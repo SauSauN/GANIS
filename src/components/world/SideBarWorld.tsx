@@ -54,7 +54,7 @@ export function SideBarWorld({
 }) {
   const { t: typed } = useTranslation("world");
   const t = typed as unknown as (key: string, options?: Record<string, unknown>) => string;
-  const { entries, settings, loaded } = useWorldEntries(projectId, module);
+  const { entries, settings, loaded, error } = useWorldEntries(projectId, module);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [closedGroups, setClosedGroups] = useState<Set<string>>(() => recallGroups(module));
   const headingId = `sidebar-world-${module}`;
@@ -96,8 +96,10 @@ export function SideBarWorld({
         {loaded && entries.length > 0 && ` (${entries.length})`}
       </h3>
 
-      {!loaded ? (
-        <p className="px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
+      {!loaded && error ? (
+        <p role="alert" className="px-4 text-xs text-destructive">{error}</p>
+      ) : !loaded ? (
+        <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
       ) : entries.length === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t(`${module}.sidebar.empty`)}</p>
       ) : !panelTree ? (

@@ -362,7 +362,7 @@
           "Family tree: in Relationships, “Tree” layout, choose a character to see their family only, generation by generation, from “Family” relations whose link is specified. A grandparent, uncle or cousin linked without the people in between makes those members appear as “Not mentioned” ghosts. Double-click a person to open their sheet.",
           "Characters › List: every character as a grid or a table, with search, filters by role and status, and sorting.",
           "Character relations: three views, Graph, Matrix and List. The graph offers several layouts (network, circle, by role, centred on one character, family tree); “Moment in the story” shows the relations at a given time.",
-          "Arcs: pick a character in the middle panel (the ↗ badge shows how many steps their arc has). Set the arc type, the belief at the start, the truth at the end, what they want and what they need.",
+          "Character arcs: pick a character in the middle panel (the ↗ badge shows how many steps their arc has). Set the arc type, the belief at the start, the truth at the end, what they want and what they need.",
           "Arcs, steps: each step is tied to a chapter or scene, with an inner state from −5 (trapped in their belief) to +5 (they have understood the truth), the character's choice and its consequence. The curve traces this change; clicking a point takes you to its step. Below, compare with the other characters' arcs."
         ]
       },
@@ -654,7 +654,7 @@
         },
         {
           "q": "How do I follow a character's change through the story?",
-          "a": "Characters › Arcs: pick the character in the middle panel, note what they believe at the start and understand at the end, then add a step for each key moment, tied to its chapter, with their inner state. The curve draws itself."
+          "a": "Characters › Character arcs: pick the character in the middle panel, note what they believe at the start and understand at the end, then add a step for each key moment, tied to its chapter, with their inner state. The curve draws itself."
         },
         {
           "q": "How do I change a name throughout my novel?",

@@ -133,7 +133,7 @@ export function TrashView({ projectId, feature }: TrashViewProps) {
       )}
 
       {!loaded && !error ? (
-        <p className="text-sm text-muted-foreground">{t("view.loading")}</p>
+        <p className="loading-delayed text-sm text-muted-foreground">{t("view.loading")}</p>
       ) : items.length === 0 ? (
         <div className="rounded-xl border border-dashed px-6 py-14 text-center text-sm text-muted-foreground">
           <Trash2 className="mx-auto mb-3 size-8 opacity-40" />

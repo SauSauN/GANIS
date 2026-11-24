@@ -121,7 +121,7 @@ function FolderNameInput({
  */
 export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNotesProps) {
   const { t } = useTranslation("notes");
-  const { folders, notes, loaded } = useProjectNotes(projectId);
+  const { folders, notes, loaded, error: loadError } = useProjectNotes(projectId);
   const createFolderIn = useNoteStore((state) => state.createFolderIn);
   const renameFolder = useNoteStore((state) => state.renameFolder);
   const moveFolder = useNoteStore((state) => state.moveFolder);
@@ -313,8 +313,10 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
         </p>
       )}
 
-      {!loaded ? (
-        <p className="px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
+      {!loaded && loadError ? (
+        <p role="alert" className="px-4 text-xs text-destructive">{loadError}</p>
+      ) : !loaded ? (
+        <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
       ) : rows.length === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t("sidebar.empty")}</p>
       ) : (

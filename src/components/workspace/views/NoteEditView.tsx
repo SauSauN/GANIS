@@ -215,7 +215,7 @@ export function NoteEditView({ projectId, noteId, onClose, onOpenFeature }: Note
             </Button>
           </>
         ) : (
-          <p>{t("edit.loading")}</p>
+          <p className="loading-delayed">{t("edit.loading")}</p>
         )}
       </main>
     );

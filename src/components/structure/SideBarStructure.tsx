@@ -57,7 +57,7 @@ export function SideBarStructure({ projectId, activeTab, onOpenFeature }: SideBa
       </h3>
 
       {!structure ? (
-        <p className="px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
+        <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
       ) : total === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t("sidebar.empty")}</p>
       ) : (

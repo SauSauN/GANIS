@@ -551,7 +551,7 @@ export default function Workspace() {
   if (!project) {
     return (
       <div className="flex min-h-0 flex-1 items-center justify-center bg-background">
-        <p className="text-sm text-muted-foreground">
+        <p className="loading-delayed text-sm text-muted-foreground">
           {t("loading")}
         </p>
       </div>

@@ -297,7 +297,7 @@ export function StickyWallView({ projectId, feature }: StickyWallViewProps) {
         }}
       >
         {!loaded && !error && (
-          <p className="p-6 text-sm text-muted-foreground">{t("wall.loading")}</p>
+          <p className="loading-delayed p-6 text-sm text-muted-foreground">{t("wall.loading")}</p>
         )}
 
         {loaded && stickies.length === 0 && (

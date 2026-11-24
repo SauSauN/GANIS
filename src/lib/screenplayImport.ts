@@ -1,3 +1,4 @@
+import { assertImportSize } from "@/lib/importFile";
 import type { ScenePlace, SceneTime, ScreenplayKind } from "@/types";
 
 /*
@@ -266,8 +267,15 @@ export function parseFdx(xml: string): ImportedScript {
   return { title, scenes: scenes.filter((s) => s.heading || s.blocks.length) };
 }
 
-/** Lit un fichier Fountain ou Final Draft selon son extension. */
+/** Taille maximale d'un scénario importé (un long métrage pèse moins de 1 Mo). */
+export const MAX_SCREENPLAY_IMPORT_BYTES = 10 * 1024 * 1024;
+
+/**
+ * Lit un fichier Fountain ou Final Draft selon son extension.
+ * Lève `FileTooLargeError` avant toute lecture si le fichier est trop gros.
+ */
 export async function readScreenplayFile(file: File): Promise<ImportedScript> {
+  assertImportSize(file, MAX_SCREENPLAY_IMPORT_BYTES);
   const text = await file.text();
   return /\.fdx$/i.test(file.name) ? parseFdx(text) : parseFountain(text);
 }

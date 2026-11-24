@@ -108,7 +108,7 @@ export function ProjectTrashList({ projects, loading }: ProjectTrashListProps) {
 
   if (loading && projects.length === 0) {
     return (
-      <p role="status" className="text-sm text-muted-foreground">
+      <p role="status" className="loading-delayed text-sm text-muted-foreground">
         {t("trash.loading")}
       </p>
     );

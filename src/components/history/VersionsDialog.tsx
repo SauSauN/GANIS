@@ -269,7 +269,7 @@ export function VersionsDialog({ open, onClose, projectId, kind, itemId, name }:
           </form>
 
           <ul className="min-h-0 flex-1 overflow-y-auto p-2" aria-label={t("listLabel")}>
-            {list === null && !error && <li className="p-3 text-sm text-muted-foreground">{t("loading")}</li>}
+            {list === null && !error && <li className="loading-delayed p-3 text-sm text-muted-foreground">{t("loading")}</li>}
             {list?.versions.length === 0 && <li className="p-3 text-sm text-muted-foreground">{t("none")}</li>}
             {list?.versions.map((item) => (
               <li key={item.id} className="group/version relative">

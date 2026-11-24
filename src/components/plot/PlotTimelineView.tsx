@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  ArrowDown,
   CalendarClock,
   CalendarRange,
   ChevronDown,
@@ -172,7 +173,7 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
       store(LEGEND_KEY, open ? "closed" : "open");
       return !open;
     });
-  const viewportRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
   const remProbeRef = useRef<HTMLSpanElement>(null);
   const undatedRef = useRef<HTMLElement>(null);
   const [viewport, setViewport] = useState(900);
@@ -192,19 +193,28 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
 
   // Largeur visible de la frise, et taille du texte : la sonde de 1 rem
   // change de taille quand l'utilisateur change la taille du texte.
+  // On suit l'élément lui-même (il peut être recréé) et on ignore les largeurs nulles
+  // (onglet masqué) : sinon la frise restait bloquée à sa largeur minimale.
+  const [viewportEl, setViewportEl] = useState<HTMLDivElement | null>(null);
+  const attachViewport = useCallback((element: HTMLDivElement | null) => {
+    viewportRef.current = element;
+    setViewportEl(element);
+  }, []);
   useEffect(() => {
-    const element = viewportRef.current;
+    const element = viewportEl;
     const probe = remProbeRef.current;
     if (!element) return;
-    const observer = new ResizeObserver(() => {
-      setViewport(element.clientWidth);
+    const measure = () => {
+      const width = element.clientWidth;
+      if (width > 0) setViewport(width);
       setRem(remInPx());
-    });
+    };
+    const observer = new ResizeObserver(measure);
     observer.observe(element);
     if (probe) observer.observe(probe);
-    setViewport(element.clientWidth);
+    measure();
     return () => observer.disconnect();
-  }, [data === null, panelOpen]);
+  }, [viewportEl, panelOpen]);
 
   const mutate = (fn: (d: PlotData) => void, key?: string) => mutateStore(projectId, fn, key ? { key } : undefined);
 
@@ -238,7 +248,7 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
   // Molette : Ctrl (ou ⌘) zoome autour du pointeur ; la molette horizontale
   // (ou Maj + molette) déplace la frise ; la molette seule fait défiler la page.
   useEffect(() => {
-    const element = viewportRef.current;
+    const element = viewportEl;
     if (!element) return;
     const onWheel = (event: WheelEvent) => {
       const scale = scaleRef.current;
@@ -253,12 +263,15 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
     };
     element.addEventListener("wheel", onWheel, { passive: false });
     return () => element.removeEventListener("wheel", onWheel);
-  }, [data === null, zoomTo, panBy]);
+  }, [viewportEl, zoomTo, panBy]);
   /** Bouton « Événement » ou « Époques » : ouvre le panneau sur ce contenu, ou le referme. */
   const togglePanel = (value: Panel) => setPanel(panel === value ? null : value);
 
   const view = useMemo(() => (data ? timeline(data) : null), [data]);
-  const range = useMemo(() => (data && view ? timelineRange(data, view.items) : null), [data, view]);
+  // Frise vide : une étendue par défaut, pour garder toujours la même structure (en-tête, trames, vue d'ensemble).
+  const dataRange = useMemo(() => (data && view ? timelineRange(data, view.items) : null), [data, view]);
+  const range = useMemo(() => dataRange ?? { from: DEFAULT_YEAR - 5, to: DEFAULT_YEAR + 5 }, [dataRange]);
+  const isEmpty = dataRange === null;
   const ordered = view?.items ?? [];
   const selectedIndex = ordered.findIndex((item) => item.event.id === selectedId);
 
@@ -539,10 +552,12 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
         </div>
       </div>
 
-      <div className={cn("grid min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable] lg:overflow-hidden", panelOpen && "lg:grid-cols-[minmax(0,1fr)_22rem]")}>
+      <div className={cn("grid min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable] lg:overflow-hidden lg:[scrollbar-gutter:auto]", panelOpen && "lg:grid-cols-[minmax(0,1fr)_22rem]")}>
         {/* Frise et événements sans année */}
-        <div className="min-w-0 space-y-6 p-4 lg:overflow-y-auto lg:[scrollbar-gutter:stable]">
-          <section className="overflow-hidden rounded-xl border bg-card shadow-sm" aria-label={t("timeline.title")}>
+        {/* Bord à bord, comme le plateau des trames. */}
+        <div className="flex min-w-0 flex-col lg:min-h-0">
+        <div className="flex min-h-0 flex-1 flex-col bg-muted/30 lg:overflow-y-auto lg:[scrollbar-gutter:stable]">
+          <section className="flex shrink-0 grow flex-col overflow-clip" aria-label={t("timeline.title")}>
             {/* Comment lire la frise : à la demande (bouton « Légende »). */}
             {range && legendOpen && (
               <div id="timeline-legend" className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b px-4 py-2 text-xs text-muted-foreground select-none">
@@ -557,21 +572,15 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
               </div>
             )}
 
-            <div ref={viewportRef} className="overflow-hidden">
-              {!range ? (
-                <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
-                  <CalendarRange className="size-8 text-muted-foreground" aria-hidden="true" />
-                  <p className="text-base font-medium">{t("timeline.emptyTitle")}</p>
-                  <p className="max-w-md text-sm text-muted-foreground">{t("timeline.empty")}</p>
-                  <Button onClick={openBoard}>
-                    <Columns3 />
-                    {t("timeline.openBoard")}
-                  </Button>
-                </div>
-              ) : (
-                <div className="relative pt-3 pb-2">
+            {/* overflow-clip (et non hidden) : rogne sans empêcher l'en-tête des dates de rester collé en haut. */}
+            <div ref={attachViewport} className="flex flex-1 flex-col overflow-clip">
+              {(
+                <div className="relative flex flex-1 flex-col">
+                  {/* En-tête (époques, dates, début du récit) : reste figé en haut quand on fait défiler les trames. */}
+                  <div className="sticky top-0 z-30 bg-background pt-3">
                   {/* Époques, en bandeaux nommés (le nom reste lisible au bord gauche). */}
-                  {data.eras.length > 0 && (
+                  {/* Toujours présente (même sans époque) : la frise garde la même hauteur. */}
+                  {(
                     <div className="relative mb-1 h-7 overflow-hidden" style={{ marginLeft: laneHead }}>
                       {data.eras.map((era) => {
                         const left = Math.max(x(era.from), 0);
@@ -618,27 +627,34 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
                           </span>
                         );
                       })}
+                      {/* Début du récit : une simple flèche dans la ligne des dates (le détail au survol). */}
+                      {storyVisible && (
+                        <span
+                          className="absolute bottom-0 z-10 flex -translate-x-1/2 rounded-full bg-primary p-0.5 text-primary-foreground"
+                          style={{ left: storyX! }}
+                          title={`${t("timeline.storyStart")} · ${instantText(view.storyStart!)}`}
+                        >
+                          <ArrowDown className="size-3" strokeWidth={3} />
+                        </span>
+                      )}
                     </div>
                   </div>
-
-                  {/* Début du récit : son étiquette sur une ligne à elle, pour ne jamais cacher un événement. */}
-                  {view.storyStart !== null && (
-                    <div className="flex h-7 select-none" aria-hidden={!storyVisible}>
-                      <div className="shrink-0" style={{ width: laneHead }} />
-                      <div className="relative flex-1 overflow-hidden">
-                        {storyVisible && (
-                          <div className="absolute top-1 bottom-0 border-l-2 border-dashed border-primary" style={{ left: storyX! }}>
-                            <span className={cn("absolute top-0 rounded-sm bg-primary/10 px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-primary", storyX! > trackW - 12 * rem ? "right-1.5" : "left-1.5")}>
-                              {t("timeline.storyStart")} · {instantText(view.storyStart)}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
+                  </div>
 
                   {/* Trames : glisser pour se déplacer dans le temps. */}
-                  <div className="relative">
+                  <div className={cn("relative flex flex-1 flex-col", (isEmpty || lanes.length === 0) && "min-h-48")}>
+                    {/* Frise vide : le message se pose sur la structure, sans la remplacer. */}
+                    {isEmpty && (
+                      <div className="absolute top-0 right-0 bottom-0 z-20 flex flex-col items-center justify-center gap-2 px-6 py-6 text-center" style={{ left: laneHead }}>
+                        <CalendarRange className="size-7 text-muted-foreground" aria-hidden="true" />
+                        <p className="text-sm font-medium">{t("timeline.emptyTitle")}</p>
+                        <p className="max-w-md text-xs text-muted-foreground">{t("timeline.empty")}</p>
+                        <Button size="sm" onClick={openBoard}>
+                          <Columns3 />
+                          {t("timeline.openBoard")}
+                        </Button>
+                      </div>
+                    )}
                     <div aria-hidden="true" className="pointer-events-none absolute top-0 right-0 bottom-0 overflow-hidden" style={{ left: laneHead }}>
                       {/* Les époques, en fond léger derrière toutes les trames. */}
                       {data.eras.map((era) => {
@@ -665,8 +681,8 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
                       const character = lane.characterId ? links.character(lane.characterId) : undefined;
                       return (
                         // Survol : toute la ligne de la trame, nom compris, s'éclaircit pour la suivre d'un bout à l'autre.
-                        <div key={lane.id} className="group flex border-b last:border-b-0" style={{ minHeight: (tracks * TRACK + 2 * LANE_PAD) * rem }}>
-                          <div className="relative z-20 flex shrink-0 items-center gap-2 border-r bg-card py-2 pr-3 pl-4 transition-colors select-none group-hover:bg-muted" style={{ width: laneHead }}>
+                        <div key={lane.id} className="group flex flex-1 border-b border-border/40 last:border-b-0" style={{ minHeight: (tracks * TRACK + 2 * LANE_PAD) * rem }}>
+                          <div className="relative z-20 flex shrink-0 items-center gap-2 border-r bg-background py-2 pr-3 pl-4 transition-colors select-none group-hover:bg-muted" style={{ width: laneHead }}>
                             <span className="absolute top-2 bottom-2 left-0 w-1 rounded-r-full" style={{ background: lane.color }} aria-hidden="true" />
                             {/* La barre de gauche porte la couleur ; l'avatar seulement si la trame suit un personnage. */}
                             {character && <CharacterAvatar projectId={projectId} character={character} size="sm" />}
@@ -736,69 +752,6 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
                       );
                     })}
                   </div>
-
-                  {/* Vue d'ensemble : où l'on est dans toute la frise (zoom seulement). */}
-                  {scale > 1.001 && (
-                    <div className="flex items-center border-t pt-2 select-none">
-                      {/* Sans titre : on comprend d'un coup d'œil (le nom reste pour les lecteurs d'écran). */}
-                      <span className="shrink-0" style={{ width: laneHead }} aria-hidden="true" />
-                      <div
-                        role="slider"
-                        tabIndex={0}
-                        aria-label={t("timeline.overview")}
-                        aria-valuemin={range.from}
-                        aria-valuemax={Math.max(range.from, range.to - visibleYears)}
-                        aria-valuenow={startNow}
-                        aria-valuetext={t("timeline.overviewValue", { value: instantText(startNow) })}
-                        className={cn("relative h-6 shrink-0 cursor-pointer touch-none overflow-hidden rounded-md bg-muted", FOCUS_RING)}
-                        style={{ width: trackW - rem / 2 }}
-                        onKeyDown={(event) => {
-                          // Les flèches déplacent la vue ici (et non d'un événement à l'autre).
-                          const moves: Record<string, number> = { ArrowLeft: -0.2, ArrowRight: 0.2, PageUp: -1, PageDown: 1 };
-                          if (event.key in moves) {
-                            event.preventDefault();
-                            event.stopPropagation();
-                            setStart(startNow + moves[event.key] * visibleYears);
-                          } else if (event.key === "Home" || event.key === "End") {
-                            event.preventDefault();
-                            event.stopPropagation();
-                            setStart(event.key === "Home" ? range.from : range.to);
-                          }
-                        }}
-                        onPointerDown={(event) => {
-                          if (event.button !== 0) return;
-                          dragRef.current = { x: event.clientX, start: startNow, moved: true, overview: true };
-                          event.currentTarget.setPointerCapture(event.pointerId);
-                          overviewTo(event.clientX, event.currentTarget);
-                        }}
-                        onPointerMove={(event) => dragRef.current?.overview && overviewTo(event.clientX, event.currentTarget)}
-                        onPointerUp={() => (dragRef.current = null)}
-                        onPointerCancel={() => (dragRef.current = null)}
-                      >
-                        {data.eras.map((era) => (
-                          <span
-                            key={era.id}
-                            aria-hidden="true"
-                            className="absolute top-0 bottom-0"
-                            style={{ left: ox(era.from), width: Math.max(1, ox(era.to) - ox(era.from)), background: `color-mix(in oklab, ${era.color} 25%, transparent)` }}
-                          />
-                        ))}
-                        {view.items.map((item) => (
-                          <span
-                            key={item.event.id}
-                            aria-hidden="true"
-                            className="absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full"
-                            style={{ left: ox(item.from), background: laneOf(data, item.event.laneId)?.color }}
-                          />
-                        ))}
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-y-0 rounded-md border-2 border-primary bg-primary/10"
-                          style={{ left: ox(startNow), width: Math.max(rem / 2, ox(startNow + visibleYears) - ox(startNow)) }}
-                        />
-                      </div>
-                    </div>
-                  )}
                 </div>
               )}
             </div>
@@ -806,7 +759,7 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
 
           {/* Événements sans année (repliable) : seulement s'il y en a. */}
           {view.undated.length > 0 && (
-            <section ref={undatedRef} className="scroll-mt-4 rounded-xl border bg-card shadow-sm" aria-labelledby="timeline-undated">
+            <section ref={undatedRef} className="scroll-mt-4 border-t bg-background" aria-labelledby="timeline-undated">
               <div className="flex items-center gap-2 px-4 py-3">
                 <button
                   type="button"
@@ -870,6 +823,70 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
               )}
             </section>
           )}
+        </div>
+
+        {/* Vue d'ensemble : où l'on est dans toute la frise ; toujours là, hors de la zone qui défile, donc figée en bas comme le pied de la trame. */}
+        {(
+          <div className="sticky bottom-0 z-30 flex shrink-0 items-center border-t bg-background py-2 select-none">
+            {/* Sans titre : on comprend d'un coup d'œil (le nom reste pour les lecteurs d'écran). */}
+            <span className="shrink-0" style={{ width: laneHead }} aria-hidden="true" />
+            <div
+              role="slider"
+              tabIndex={0}
+              aria-label={t("timeline.overview")}
+              aria-valuemin={range.from}
+              aria-valuemax={Math.max(range.from, range.to - visibleYears)}
+              aria-valuenow={startNow}
+              aria-valuetext={t("timeline.overviewValue", { value: instantText(startNow) })}
+              className={cn("relative h-6 shrink-0 cursor-pointer touch-none overflow-hidden rounded-md bg-muted", FOCUS_RING)}
+              style={{ width: trackW - rem / 2 }}
+              onKeyDown={(event) => {
+                // Les flèches déplacent la vue ici (et non d'un événement à l'autre).
+                const moves: Record<string, number> = { ArrowLeft: -0.2, ArrowRight: 0.2, PageUp: -1, PageDown: 1 };
+                if (event.key in moves) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  setStart(startNow + moves[event.key] * visibleYears);
+                } else if (event.key === "Home" || event.key === "End") {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  setStart(event.key === "Home" ? range.from : range.to);
+                }
+              }}
+              onPointerDown={(event) => {
+                if (event.button !== 0) return;
+                dragRef.current = { x: event.clientX, start: startNow, moved: true, overview: true };
+                event.currentTarget.setPointerCapture(event.pointerId);
+                overviewTo(event.clientX, event.currentTarget);
+              }}
+              onPointerMove={(event) => dragRef.current?.overview && overviewTo(event.clientX, event.currentTarget)}
+              onPointerUp={() => (dragRef.current = null)}
+              onPointerCancel={() => (dragRef.current = null)}
+            >
+              {data.eras.map((era) => (
+                <span
+                  key={era.id}
+                  aria-hidden="true"
+                  className="absolute top-0 bottom-0"
+                  style={{ left: ox(era.from), width: Math.max(1, ox(era.to) - ox(era.from)), background: `color-mix(in oklab, ${era.color} 25%, transparent)` }}
+                />
+              ))}
+              {view.items.map((item) => (
+                <span
+                  key={item.event.id}
+                  aria-hidden="true"
+                  className="absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                  style={{ left: ox(item.from), background: laneOf(data, item.event.laneId)?.color }}
+                />
+              ))}
+              <span
+                aria-hidden="true"
+                className="absolute inset-y-0 rounded-md border-2 border-primary bg-primary/10"
+                style={{ left: ox(startNow), width: Math.max(rem / 2, ox(startNow + visibleYears) - ox(startNow)) }}
+              />
+            </div>
+          </div>
+        )}
         </div>
 
         {/* Panneau : l'événement choisi, ou les époques. */}

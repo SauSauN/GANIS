@@ -42,7 +42,7 @@ export function PlotSettingsSection({ projectId }: { projectId: string }) {
             </p>
           )}
           {!data ? (
-            <p className="text-sm text-muted-foreground">{t("loading")}</p>
+            <p className="loading-delayed text-sm text-muted-foreground">{t("loading")}</p>
           ) : (
             <ul className="divide-y">
               {data.lanes.map((lane, index) => (

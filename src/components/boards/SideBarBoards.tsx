@@ -20,7 +20,7 @@ interface SideBarBoardsProps {
  */
 export function SideBarBoards({ projectId, activeTab, onOpenFeature }: SideBarBoardsProps) {
   const { t } = useTranslation("workspaceHome");
-  const { boards, loaded } = useProjectBoards(projectId);
+  const { boards, loaded, error } = useProjectBoards(projectId);
   const create = useBoardStore((s) => s.create);
   const current = boardIdOfTab(activeTab);
 
@@ -50,8 +50,10 @@ export function SideBarBoards({ projectId, activeTab, onOpenFeature }: SideBarBo
           <Plus className="size-4" />
         </button>
       </div>
-      {!loaded ? (
-        <p className="px-4 text-xs text-muted-foreground">{t("boards.loading")}</p>
+      {!loaded && error ? (
+        <p role="alert" className="px-4 text-xs text-destructive">{error}</p>
+      ) : !loaded ? (
+        <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("boards.loading")}</p>
       ) : boards.length === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t("boards.empty")}</p>
       ) : (

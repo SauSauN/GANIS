@@ -95,7 +95,7 @@
         "description": "Liens familiaux, amicaux, rivalités et alliances."
       },
       "arcs": {
-        "label": "Arcs",
+        "label": "Arcs de personnage",
         "description": "Ce que chaque personnage croit au départ, ce qu'il comprend à la fin, et son évolution chapitre par chapitre."
       }
     },

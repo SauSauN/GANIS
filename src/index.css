@@ -377,6 +377,19 @@
   .loading-dots circle { animation: none !important; opacity: 0.7; }
 }
 
+/* Message « Chargement… » : invisible pendant les premiers instants. Un
+   chargement rapide (projet vide…) passe directement au contenu ou à l'état
+   vide, sans faire clignoter un message qui ne sert à rien. Ne vise que les
+   messages (texte avec les trois points), jamais les boutons. */
+@keyframes loading-appear {
+  from { visibility: hidden; opacity: 0; }
+  to { visibility: visible; opacity: 1; }
+}
+.loading-delayed,
+:where(p, span, li, [role="status"]):not(button, button *):has(> .loading-dots) {
+  animation: loading-appear 150ms ease-out 400ms both;
+}
+
 /* Accueil : le plateau de trame se dessine une fois à l'ouverture */
 @keyframes story-draw {
   from { stroke-dashoffset: 1; }

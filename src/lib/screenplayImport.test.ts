@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { cleanCharacter, importedNames, nameKey, parseFdx, parseFountain, parseHeading } from "@/lib/screenplayImport";
+import { cleanCharacter, importedNames, MAX_SCREENPLAY_IMPORT_BYTES, nameKey, parseFdx, parseFountain, parseHeading, readScreenplayFile } from "@/lib/screenplayImport";
+import { FileTooLargeError } from "@/lib/importFile";
 
 describe("en-tête de scène", () => {
   it("lit l'intérieur, le lieu et le moment", () => {
@@ -100,5 +101,15 @@ describe("Final Draft", () => {
     expect(script.scenes[0].blocks[1]).toMatchObject({ character: "GWEN", parenthetical: "fatiguée", content: "La troisième fume." });
     expect(script.scenes[1]).toMatchObject({ location: "Grève", time: "dawn" });
     expect(() => parseFdx("<pas du xml")).toThrow();
+  });
+});
+
+describe("readScreenplayFile", () => {
+  it("refuse un fichier trop gros sans le lire", async () => {
+    const read = () => {
+      throw new Error("ne doit pas être lu");
+    };
+    const huge = { name: "film.fdx", size: MAX_SCREENPLAY_IMPORT_BYTES + 1, text: read } as unknown as File;
+    await expect(readScreenplayFile(huge)).rejects.toBeInstanceOf(FileTooLargeError);
   });
 });

@@ -170,7 +170,7 @@ export function HistoryView({ projectId, feature, onOpenFeature }: HistoryViewPr
       )}
 
       {items === null && !error ? (
-        <p className="text-sm text-muted-foreground">{t("loading")}</p>
+        <p className="loading-delayed text-sm text-muted-foreground">{t("loading")}</p>
       ) : days.length === 0 ? (
         <div className="rounded-xl border border-dashed px-6 py-14 text-center text-sm text-muted-foreground">{t("empty")}</div>
       ) : (

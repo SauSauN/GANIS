@@ -271,6 +271,7 @@
     "reading": "Lecture du fichier…",
     "empty": "Aucune scène trouvée dans ce fichier.",
     "unreadable": "Ce fichier n'a pas pu être lu.",
+    "tooLarge": "Ce fichier est trop volumineux (plus de {{max}} Mo).",
     "found_one": "{{count}} scène trouvée.",
     "found_other": "{{count}} scènes trouvées.",
     "characters_one": "{{count}} personnage",

@@ -41,7 +41,8 @@ export function BoardLinks({ inline = false, projectId, links, onChange }: Board
         <Link2 />
         {t("boards.links.button")}
         {/* Nombre d'éléments liés (ils se voient dans la fenêtre, en tête de liste). */}
-        {shown.length > 0 && <span className="rounded-full bg-primary/10 px-1.5 text-[11px] font-semibold text-primary tabular-nums">{shown.length}</span>}
+        {/* Toujours affiché (même 0), sur une largeur fixe de trois chiffres : le bouton ne bouge pas quand le nombre grandit. */}
+        <span className={cn("inline-flex w-[calc(3ch+0.75rem)] justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums", shown.length > 0 ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground")}>{shown.length}</span>
       </Button>
 
       {picking && <LinkPicker targets={targets} links={links} onChange={onChange} onClose={() => setPicking(false)} />}

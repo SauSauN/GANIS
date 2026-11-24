@@ -193,6 +193,7 @@
     "formats": "Word (.docx), Markdown (.md) or text (.txt)",
     "reading": "Reading the file…",
     "unreadable": "This file could not be read.",
+    "tooLarge": "This file is too large (over {{max}} MB).",
     "empty": "No text found in this file.",
     "splitScenes": "Split scenes at separators (* * *)",
     "asText": "Text",

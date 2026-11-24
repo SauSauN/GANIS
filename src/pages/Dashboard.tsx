@@ -721,7 +721,7 @@ export default function Dashboard() {
             {listVisible && filter !== "trash" && (
               <div id="projects-list">
                 {loading && projects.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
+                  <p className="loading-delayed text-sm text-muted-foreground">
                     {t("list.loading")}
                   </p>
                 ) : visible.length === 0 ? (

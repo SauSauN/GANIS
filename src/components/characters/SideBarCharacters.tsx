@@ -20,7 +20,7 @@ interface SideBarCharactersProps {
  */
 export function SideBarCharacters({ projectId, activeTab, onOpenFeature }: SideBarCharactersProps) {
   const { t } = useTranslation("characters");
-  const { characters, loaded } = useProjectCharacters(projectId);
+  const { characters, loaded, error } = useProjectCharacters(projectId);
 
   // Onglet « Arcs » ouvert : la liste choisit le personnage dont on voit
   // l'arc (au lieu d'ouvrir sa fiche), et marque ceux qui en ont un.
@@ -40,8 +40,10 @@ export function SideBarCharacters({ projectId, activeTab, onOpenFeature }: SideB
         {loaded && characters.length > 0 && ` (${characters.length})`}
       </h3>
 
-      {!loaded ? (
-        <p className="px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
+      {!loaded && error ? (
+        <p role="alert" className="px-4 text-xs text-destructive">{error}</p>
+      ) : !loaded ? (
+        <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
       ) : characters.length === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t("sidebar.empty")}</p>
       ) : (
@@ -78,7 +80,8 @@ export function SideBarCharacters({ projectId, activeTab, onOpenFeature }: SideB
                           title={steps > 0 ? t("arcs.hasArc", { count: steps }) : t("arcs.noArcYet")}
                         >
                           <TrendingUp className="size-3" aria-hidden="true" />
-                          {steps}
+                          {/* Largeur fixe de deux chiffres : la pastille ne grandit pas quand on passe à 10 étapes. */}
+                          <span className="inline-block w-[2ch] text-center">{steps}</span>
                         </span>
                       )}
                     </button>

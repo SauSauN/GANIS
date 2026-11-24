@@ -1,4 +1,5 @@
 import { chapterLevel, countWords, sceneLevel } from "@/lib/novel";
+import { assertImportSize } from "@/lib/importFile";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import type { ImportNode } from "@/types";
 
@@ -266,8 +267,18 @@ export function textForImport(text: string): string {
 /** Extensions acceptées. */
 export const IMPORT_EXTENSIONS = [".docx", ".md", ".markdown", ".txt"];
 
-/** Lit un fichier choisi par l'auteur et renvoie son texte en HTML nettoyé. */
+/**
+ * Taille maximale d'un manuscrit importé : bien au-delà d'un très long roman
+ * (2 millions de caractères acceptés au plus par chapitre, voir Rust).
+ */
+export const MAX_MANUSCRIPT_IMPORT_BYTES = 20 * 1024 * 1024;
+
+/**
+ * Lit un fichier choisi par l'auteur et renvoie son texte en HTML nettoyé.
+ * Lève `FileTooLargeError` avant toute lecture si le fichier est trop gros.
+ */
 export async function readManuscriptFile(file: File): Promise<string> {
+  assertImportSize(file, MAX_MANUSCRIPT_IMPORT_BYTES);
   const extension = file.name.split(".").pop()?.toLowerCase();
   if (extension === "docx") {
     const mammoth = await import("mammoth");

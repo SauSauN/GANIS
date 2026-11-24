@@ -27,7 +27,7 @@ export function SideBarPlot({ projectId, activeTab, onOpenFeature }: SideBarPlot
         {data && ` (${data.lanes.length})`}
       </h3>
       {!data ? (
-        <p className="px-4 text-xs text-muted-foreground">{t("loading")}</p>
+        <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("loading")}</p>
       ) : (
         <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
           {data.lanes.map((lane) => {

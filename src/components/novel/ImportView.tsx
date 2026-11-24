@@ -8,6 +8,7 @@ import { PageShell } from "@/components/workspace/views/PageShell";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
+import { FileTooLargeError } from "@/lib/importFile";
 import { notifyError } from "@/lib/notify";
 import { toast } from "@/stores/toastStore";
 import {
@@ -72,8 +73,12 @@ export function ImportView({ project, feature, onOpenFeature }: ImportViewProps)
       if (!found.some((s) => sectionWords(s) > 0)) setError(t("import.empty"));
       else setSections(found);
     } catch (e) {
-      console.error(e);
-      setError(t("import.unreadable"));
+      if (e instanceof FileTooLargeError) {
+        setError(t("import.tooLarge", { max: e.maxMb }));
+      } else {
+        console.error(e);
+        setError(t("import.unreadable"));
+      }
     } finally {
       setBusy(null);
       if (input.current) input.current.value = "";

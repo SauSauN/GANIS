@@ -490,7 +490,7 @@ async fn clean_input(pool: &SqlitePool, input: &CharacterInput) -> AppResult<Cle
 }
 
 /// Type réel d'une image, d'après ses premiers octets.
-fn sniff_image(bytes: &[u8]) -> Option<&'static str> {
+pub(crate) fn sniff_image(bytes: &[u8]) -> Option<&'static str> {
     if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
         Some("image/png")
     } else if bytes.starts_with(&[0xFF, 0xD8, 0xFF]) {

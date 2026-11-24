@@ -8,6 +8,7 @@ import { PageShell } from "@/components/workspace/views/PageShell";
 import { api } from "@/lib/api";
 import { fullName } from "@/lib/characters";
 import { errorText } from "@/lib/errors";
+import { FileTooLargeError } from "@/lib/importFile";
 import { notifyError } from "@/lib/notify";
 import { episodesInOrder } from "@/lib/series";
 import { importedNames, nameKey, readScreenplayFile, SCREENPLAY_IMPORT_EXTENSIONS, titleCase, type ImportedScript } from "@/lib/screenplayImport";
@@ -70,8 +71,11 @@ export function FilmImportView({ project, feature, onOpenFeature }: FilmImportVi
       const script = await readScreenplayFile(f);
       if (!script.scenes.length) notifyError(t("import.empty"), "series:import");
       else setParsed(script);
-    } catch {
-      notifyError(t("import.unreadable"), "series:import");
+    } catch (e) {
+      notifyError(
+        e instanceof FileTooLargeError ? t("import.tooLarge", { max: e.maxMb }) : t("import.unreadable"),
+        "series:import",
+      );
     } finally {
       setBusy(null);
       if (input.current) input.current.value = "";

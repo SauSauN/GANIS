@@ -23,7 +23,7 @@ interface SideBarLocationsProps {
  */
 export function SideBarLocations({ projectId, activeTab, onOpenFeature }: SideBarLocationsProps) {
   const { t } = useTranslation("locations");
-  const { locations, settings, loaded } = useProjectLocations(projectId);
+  const { locations, settings, loaded, error } = useProjectLocations(projectId);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   // Paramètres du projet › Lieux : arborescence (défaut) ou simple liste.
   const { panelTree } = useSheetDisplay(projectId, "location");
@@ -61,8 +61,10 @@ export function SideBarLocations({ projectId, activeTab, onOpenFeature }: SideBa
         {loaded && locations.length > 0 && ` (${locations.length})`}
       </h3>
 
-      {!loaded ? (
-        <p className="px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
+      {!loaded && error ? (
+        <p role="alert" className="px-4 text-xs text-destructive">{error}</p>
+      ) : !loaded ? (
+        <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
       ) : locations.length === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t("sidebar.empty")}</p>
       ) : (

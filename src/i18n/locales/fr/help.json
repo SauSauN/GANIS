@@ -362,7 +362,7 @@
           "Arbre généalogique : dans Relations, disposition « Arbre », choisissez un personnage pour voir sa famille seulement, génération par génération, d'après les relations « Famille » dont le lien est précisé. Un grand-parent, un oncle ou un cousin relié sans les personnes d'entre eux fait apparaître ces membres en fantômes « Non mentionné ». Un double clic sur une personne ouvre sa fiche.",
           "Personnages › Liste : tous les personnages en grille ou en tableau, avec recherche, filtres par rôle et par statut, et tri.",
           "Relations entre personnages : trois affichages, Graphe, Matrice et Liste. Le graphe propose plusieurs dispositions (réseau, cercle, par rôle, centré sur un personnage, arbre généalogique) ; « Moment de l'histoire » montre les relations à une période donnée.",
-          "Arcs : choisissez un personnage dans le panneau du milieu (la pastille ↗ donne le nombre d'étapes de son arc). Indiquez son type d'arc, sa croyance au départ, la vérité à la fin, ce qu'il veut et ce dont il a besoin.",
+          "Arcs de personnage : choisissez un personnage dans le panneau du milieu (la pastille ↗ donne le nombre d'étapes de son arc). Indiquez son type d'arc, sa croyance au départ, la vérité à la fin, ce qu'il veut et ce dont il a besoin.",
           "Arcs, étapes : chaque étape est reliée à un chapitre ou une scène, avec son état intérieur de −5 (enfermé dans sa croyance) à +5 (il a compris la vérité), le choix du personnage et sa conséquence. La courbe trace cette évolution ; un clic sur un point mène à son étape. En bas, comparez avec les arcs des autres personnages."
         ]
       },
@@ -654,7 +654,7 @@
         },
         {
           "q": "Comment suivre l'évolution d'un personnage au fil du récit ?",
-          "a": "Personnages › Arcs : choisissez le personnage dans le panneau du milieu, notez ce qu'il croit au départ et ce qu'il comprend à la fin, puis ajoutez une étape par moment clé, reliée à son chapitre, avec son état intérieur. La courbe se trace toute seule."
+          "a": "Personnages › Arcs de personnage : choisissez le personnage dans le panneau du milieu, notez ce qu'il croit au départ et ce qu'il comprend à la fin, puis ajoutez une étape par moment clé, reliée à son chapitre, avec son état intérieur. La courbe se trace toute seule."
         },
         {
           "q": "Comment changer un nom dans tout mon roman ?",

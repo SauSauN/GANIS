@@ -271,6 +271,7 @@
     "reading": "Reading the file…",
     "empty": "No scene found in this file.",
     "unreadable": "This file could not be read.",
+    "tooLarge": "This file is too large (over {{max}} MB).",
     "found_one": "{{count}} scene found.",
     "found_other": "{{count}} scenes found.",
     "characters_one": "{{count}} character",

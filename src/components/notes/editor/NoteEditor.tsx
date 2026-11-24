@@ -214,7 +214,7 @@ function SpellMenu({ editor, request, language, onClose }: { editor: Editor; req
       className="fixed z-[70] w-60 rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg"
       style={position}
     >
-      {suggestions === null && <p className="px-2 py-1.5 text-xs text-muted-foreground">{t("spell.loading")}</p>}
+      {suggestions === null && <p className="loading-delayed px-2 py-1.5 text-xs text-muted-foreground">{t("spell.loading")}</p>}
       {suggestions?.length === 0 && <p className="px-2 py-1.5 text-xs text-muted-foreground">{t("spell.none")}</p>}
       {suggestions?.map((word) => (
         <button key={word} type="button" role="menuitem" className={`${item} font-medium`} onClick={() => replace(word)}>
