@@ -346,10 +346,11 @@ action: Port-Brume : quais en escalier, cheminées, dirigeables amarrés, une nu
 plan: american
 lieu: brume
 moment: Jour 4 — matin
-persos: soma = Imperméable gris, carnet ; goro = Ventre énorme, pipe
+persos: soma = Imperméable gris, carnet ; goro = Ventre énorme, pipe ; riku = Brassard de lieutenant, pot de colle
 action: Sur le quai, l'inspecteur Sōma colle une affiche pendant que le maître du port compte des pièces.
 > soma: La fille a volé une carte royale. Qui la donne, je paie.
 > goro: Moi, je vends. C'est plus honnête.
+> riku: Article douze, inspecteur : une affiche par pilier. Vous en êtes à trois.
 
 --- case
 plan: insert
@@ -394,6 +395,17 @@ moment: Jour 4 — midi
 persos: akane = Les yeux sur la carte
 action: Akane s'est arrêtée de compter. Elle fixe la ligne pâle de la septième marée.
 > akane (pensée): Ce courant n'existe pas… et pourtant il est juste.
+
+--- case
+plan: closeUp
+rythme: suspense
+lieu: taverne
+moment: Jour 4 — midi
+persos: kenji = Redingote sans insigne, accoudé au comptoir
+action: Au comptoir, un jeune homme élégant a reconnu le tracé d'un seul coup d'œil. Il sourit sans se retourner.
+dessin: Kenji en amorce, la carte floue au fond. Son compas de laiton bien net à la ceinture.
+continuité: Kenji porte son compas à la ceinture dans toutes ses apparitions.
+> kenji (pensée): La carte d'Haruo… entre les mains de la sans-lune. Pas pour longtemps.
 
 --- case
 plan: medium
@@ -541,6 +553,14 @@ action: Bunta remonte le filet : quelque chose de lourd et de pâle y est pris.
 > bunta: C'est pas du poisson, ça.
 
 --- case
+plan: american
+lieu: mer
+moment: Jour 5 — aube
+persos: tetsu = Trousse à aiguilles, manches retroussées ; bunta = Recule d'un pas
+action: Le médecin de bord écarte Bunta et s'agenouille près du filet.
+> tetsu: Si ça respire, c'est pour moi. Si ça se mange, c'est pour toi. Recule.
+
+--- case
 plan: closeUp
 rythme: reveal
 lieu: mer
@@ -549,6 +569,56 @@ persos: noe = Translucide, yeux ouverts
 action: Dans le filet, un enfant à la peau presque transparente ouvre les yeux.
 continuité: Noé a la peau translucide ; ses cheveux bougent comme de l'eau même hors de l'eau.
 > noe: …Je m'appelle Noé. Je crois.
+
+=== page i2 | chapitre: ch2 | rythme: suspense | pdv: yuzu
+résumé: Interlude. Dans la cale du navire d'Aya, le novice Kohaku apporte du riz à Yuzu et lui allume une lanterne en cachette.
+
+--- case
+plan: extremeWide
+rythme: transition
+lieu: mer
+moment: Jour 4 — nuit
+action: Un navire noir aux voiles marquées de six lunes glisse sur la mer, toutes lanternes éteintes.
+> récit: Pendant ce temps, loin au sud.
+
+--- case
+plan: medium
+rythme: pause
+lieu: mer
+moment: Jour 4 — nuit
+persos: yuzu = Poignets liés, sans sa clochette ; kohaku = Demi-masque de bois, bol de riz
+action: Dans la cale, Kohaku pose un bol de riz devant Yuzu, qui détourne la tête.
+> kohaku: Pardon. C'est froid. Pardon. Mange quand même, s'il te plaît.
+> yuzu: Ma sœur va venir. Elle trouve toujours le chemin.
+
+--- case
+plan: closeUp
+lieu: mer
+moment: Jour 4 — nuit
+persos: kohaku = Paume ouverte, une petite lumière
+action: Kohaku ouvre la main : une lueur d'argent, minuscule, éclaire la cale.
+continuité: La lumière de Kohaku est toujours de la taille d'une luciole.
+> kohaku: C'est tout ce que j'ai comme lune. Pour que tu n'aies pas peur du noir.
+> sfx: fwiii
+
+--- case
+plan: full
+rythme: suspense
+lieu: mer
+moment: Jour 4 — nuit
+persos: aya = Dans l'escalier, masque d'argent ; kohaku = Ferme la main
+action: Aya descend l'escalier. La lumière s'éteint dans le poing de Kohaku.
+> aya: Une captive ne voit pas la lune, novice.
+> kohaku (pensée): Une lune, deux lunes, trois lunes…
+
+--- case
+plan: closeUp
+rythme: pause
+lieu: mer
+moment: Jour 4 — nuit
+persos: yuzu = Dans le noir, sourit
+action: Dans l'obscurité revenue, Yuzu, pour la première fois, mange une bouchée de riz.
+> yuzu (pensée): Il a menti à la dame au masque. Pour moi.
 
 === page c3p01 | chapitre: ch3 | rythme: pause | pdv: sora
 résumé: Sur la Mer des Reflets, Noé ne se souvient de rien. Akane navigue aux lunes ; Sora suit la septième marée.
@@ -647,6 +717,15 @@ moment: Jour 9 — nuit
 persos: kaede = Visage fermé
 action: Kaede pâlit.
 > kaede: La bouche… c'est le Mangeur de lunes. Le Culte ne veut pas rallumer une lune. Il veut le nourrir.
+
+--- case
+plan: medium
+lieu: archives
+moment: Jour 9 — nuit
+persos: genzo = Loupe vissée à l'œil ; nanami = Soupire
+action: Derrière les rayonnages, un vieil homme lève sa loupe vers le registre.
+> genzo: « Ou fermera le ciel. » J'ai recopié ce texte il y a cinquante ans. Il manquait déjà une ligne.
+> nanami: Grand-père, retourne te coucher.
 
 === page c3p04 | chapitre: ch3 | rythme: reveal | tourne | pdv: sora
 résumé: Dans le registre des naissances, Sora lit le nom de sa sœur, et dans celui du Culte, celui de sa mère.
@@ -903,10 +982,11 @@ plan: full
 rythme: action
 lieu: capitale
 moment: Jour 17 — matin
-persos: soma = Menottes à la main ; sora = Coincée contre un mur
+persos: soma = Menottes à la main ; sora = Coincée contre un mur ; riku = Bloque la ruelle
 action: Dans une ruelle des canaux, Sōma passe les menottes à Sora.
 > soma: Vous êtes en état d'arrestation pour vol de carte royale.
 > sora: C'est mon grand-père qui l'a dessinée !
+> riku: Article quatre, mademoiselle : on ne discute pas avec des menottes.
 
 --- case
 plan: highAngle
@@ -934,6 +1014,43 @@ persos: jin = Tend la carte à Sora ; sora = Méfiante
 action: Jin rend la carte à Sora.
 > jin: Mon père paie le Culte. Je viens avec toi. Pas pour la carte.
 > sora: Pour quoi, alors ?
+
+=== page i4 | chapitre: ch4 | rythme: suspense | pdv: kenji
+résumé: Interlude. Dans une maison de thé de Tsukishiro, Kenji Arata vend à Aya la route des Dunes salées.
+
+--- case
+plan: wide
+rythme: transition
+lieu: capitale
+moment: Jour 17 — soir
+action: Une maison de thé sur pilotis, lanternes rouges reflétées dans les canaux.
+> récit: Le même soir, à l'autre bout de la capitale.
+
+--- case
+plan: medium
+lieu: capitale
+moment: Jour 17 — soir
+persos: kenji = Redingote sans insigne, compas posé sur la table ; aya = Masque d'argent, immobile
+action: Kenji déplie une carte des Dunes salées et pose son compas en travers.
+> kenji: La fille de la carte ira chercher l'astrolabe. Elle passera par ici. Il n'y a qu'une route.
+> aya: Pourquoi nous la vendre ?
+
+--- case
+plan: closeUp
+rythme: reveal
+lieu: capitale
+moment: Jour 17 — soir
+persos: kenji = Sourire crispé
+action: Le sourire de Kenji se fige.
+> kenji: Parce qu'elle a eu la carte. Et pas moi.
+
+--- case
+plan: insert
+lieu: capitale
+moment: Jour 17 — soir
+action: Une bourse glisse sur la table, sous la main d'Aya.
+dessin: La bourse porte le sceau à six lunes du Culte.
+> sfx: tchink
 
 // ===========================================================================
 // Chapitre 5 — Les Dunes salées
@@ -965,6 +1082,15 @@ moment: Jour 28 — midi
 action: Dans le creux d'une dune, un lys de sel s'ouvre et prend la couleur argent de la lune du jour.
 continuité: Les lys des marées brillent plus fort près de Fumiko et de Jin (porteurs de Lunéa), pas près de Sora.
 > sfx: tiiinnn
+
+--- case
+plan: full
+lieu: dunes
+moment: Jour 28 — midi
+persos: sabi = Voiles de sel, bâton à clochettes, sur un chameau de sel ; ume = Tire sur sa manche ; sora = Surprise
+action: Une vieille femme aveugle, juchée sur un chameau de sel, tourne la tête vers Sora avant qu'elle ait parlé.
+> sabi: Toi, tu comptes tes pas. Tu lis. Ume, celle-là, on la guide pour rien.
+> ume: Grand-mère ! Et mes bonbons ?
 
 === page c5p02 | chapitre: ch5 | rythme: reveal | pdv: sora
 résumé: Sous le dôme d'Ōmikado, ils trouvent l'astrolabe. La Larme de la septième lune brille en son cœur.
@@ -1198,6 +1324,15 @@ persos: soma = Tourne la barre de son navire
 action: Le navire de Sōma vire de bord et s'interpose entre l'amiral et la barque.
 > soma: Inspecteur Ishida. J'arrête le Régent pour trahison.
 
+--- case
+plan: wide
+rythme: action
+lieu: mer
+moment: Jour 49 — nuit
+persos: riku = À la proue d'un second navire, brassard arraché
+action: Derrière Sōma, un deuxième navire vire de bord, puis un troisième. Riku jette son brassard à la mer.
+> riku: Article un, inspecteur : on protège les habitants de l'archipel. Tous.
+
 === page c6p03 | chapitre: ch6 | rythme: action | pdv: sora
 résumé: Sur l'île, Kaede affronte Aya et scelle les fissures de la Fosse. Sora court vers le sanctuaire.
 
@@ -1233,6 +1368,46 @@ moment: Jour 49 — nuit
 persos: sora = Court ; shiro = Devant elle
 action: Shiro guide Sora vers le sommet de l'île.
 > kaede: Va, Sora ! Je la retiens !
+
+=== page c6k | chapitre: ch6 | rythme: suspense | pdv: kohaku
+résumé: Dans les couloirs de l'Île blanche, Aya ordonne à Kohaku de porter Yuzu à la Fosse. Il fend son masque et la porte à l'Oracle.
+
+--- case
+plan: wide
+rythme: transition
+lieu: ile-blanche
+moment: Jour 49 — nuit
+persos: kohaku = Yuzu endormie dans les bras
+action: Des couloirs de sel qui tremblent à chaque coup de canon. Kohaku avance, Yuzu dans les bras.
+> récit: Au même moment, au cœur du Temple de l'Île blanche.
+
+--- case
+plan: medium
+lieu: ile-blanche
+moment: Jour 49 — nuit
+persos: aya = Masque d'argent, désigne l'escalier qui descend ; kohaku = Serre Yuzu contre lui
+action: Au croisement de deux escaliers, Aya montre celui qui descend vers la Fosse.
+> aya: En bas, novice. La bouche a faim.
+
+--- case
+plan: extremeCloseUp
+rythme: reveal
+lieu: ile-blanche
+moment: Jour 49 — nuit
+persos: kohaku = Le demi-masque se fend
+action: Kohaku serre les dents. Son demi-masque de bois se fend en deux.
+> sfx: KRAK
+> kohaku (pensée): Une lune… deux lunes… Non. Plus de lunes.
+
+--- case
+plan: lowAngle
+rythme: action
+lieu: ile-blanche
+moment: Jour 49 — nuit
+persos: kohaku = Grimpe l'escalier qui monte ; yuzu = Endormie
+action: Kohaku tourne le dos à Aya et grimpe l'escalier qui monte vers le sanctuaire de l'Oracle.
+continuité: Les deux moitiés du masque restent sur les marches.
+> kohaku: Pardon, Maîtresse. Mais non.
 
 === page c6p04 | chapitre: ch6 | rythme: reveal | tourne | pdv: sora
 résumé: Au sanctuaire, l'Oracle masquée tient Yuzu. Elle retire son masque : c'est Rei.
@@ -1428,6 +1603,14 @@ action: Kiyoshi derrière le trône, immobile. Sōma salue le nouveau roi.
 > soma: Le Régent attend son procès, Majesté. Il ne parle plus que de lunes.
 
 --- case
+plan: medium
+lieu: capitale
+moment: Six mois plus tard
+persos: tetsu = Trousse aux armes du palais ; riku = Brassard d'inspecteur neuf
+action: Au fond de la salle, Tetsu, médecin du roi, et Riku, promu inspecteur, applaudissent plus fort que tout le monde.
+> tetsu: Je l'ai recousu quatre fois, ce roi. J'ai bien le droit d'applaudir.
+
+--- case
 plan: closeUp
 lieu: capitale
 moment: Six mois plus tard
@@ -1452,6 +1635,15 @@ lieu: phare
 moment: Six mois plus tard
 action: La nouvelle carte, achevée.
 > écrit: HANAORI — SEPT LUNES — par Sora Amane, cartographe
+
+--- case
+plan: medium
+lieu: phare
+moment: Six mois plus tard
+persos: kenji = Sur le seuil, chapeau à la main ; kohaku = Balaie l'escalier
+action: En bas du phare, Kenji attend sur le seuil sans oser entrer. Kohaku, nouvel apprenti de l'atelier, lui tend un balai.
+> kohaku: Ici, on commence par l'escalier. Pardon.
+> kenji: Dis-lui que je viens apprendre. Pas corriger.
 
 --- case
 plan: closeUp

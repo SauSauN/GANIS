@@ -1,6 +1,6 @@
 import { useRef, useState, type DragEvent } from "react";
 import { useConfirmImageRemoval } from "@/components/common/useConfirmImageRemoval";
-import { PaletteFrame } from "@/components/common/PaletteFrame";
+import { paletteFrameStyle } from "@/components/common/PaletteFrame";
 import { useTranslation } from "react-i18next";
 import { ImagePlus, Maximize2, Trash2 } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
@@ -193,7 +193,6 @@ export function BannerPicker({
 
   return (
     <div className="w-full space-y-2">
-      <PaletteFrame colors={ringColors}>
       <button
         type="button"
         disabled={locked}
@@ -204,14 +203,14 @@ export function BannerPicker({
         title={dragOver ? t("image.drop") : actionLabel}
         aria-label={actionLabel}
         className={cn(
-          // Cadre réglable, sauf si la fiche a sa propre palette (son liseré le remplace).
-          ringColors.length === 0 && "profile-frame",
+          // Cadre réglable ; la palette de la fiche s'y dessine à la place du blanc.
+          "profile-frame",
           "group relative flex w-full items-center justify-center overflow-hidden rounded-lg text-white transition-shadow",
           tall ? profileTallImageClass : "aspect-square",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
           dragOver && "ring-4 ring-primary ring-offset-2 ring-offset-background",
         )}
-        style={url ? undefined : categoryBackdrop(category)}
+        style={paletteFrameStyle(ringColors, url ? undefined : categoryBackdrop(category))}
       >
         {url ? (
           <img src={url} alt="" className="size-full object-cover" style={frameStyle(frame)} />
@@ -247,7 +246,6 @@ export function BannerPicker({
           </span>
         )}
       </button>
-      </PaletteFrame>
 
       <input
         ref={inputRef}

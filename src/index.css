@@ -377,6 +377,65 @@
   .loading-dots circle { animation: none !important; opacity: 0.7; }
 }
 
+/* Démarrage : cinq points qui traversent l'écran de gauche à droite, comme
+   le chargement de Windows. Chaque point part un peu après le précédent,
+   arrive vite, ralentit au milieu (les points se regroupent), puis repart
+   vite vers la droite et disparaît. Chaque <span> occupe toute la largeur :
+   le déplacer de 0 à 100 % fait traverser son point. */
+.win-dots {
+  position: relative;
+  width: 220px;
+  height: 7px;
+  overflow: hidden;
+}
+.win-dots span {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: win-dots-slide 3.2s infinite;
+}
+.win-dots span::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: currentColor;
+}
+.win-dots span:nth-child(2) { animation-delay: 160ms; }
+.win-dots span:nth-child(3) { animation-delay: 320ms; }
+.win-dots span:nth-child(4) { animation-delay: 480ms; }
+.win-dots span:nth-child(5) { animation-delay: 640ms; }
+
+@keyframes win-dots-slide {
+  0%   { transform: translateX(0); opacity: 0; animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1); }
+  8%   { opacity: 1; }
+  30%  { transform: translateX(44%); animation-timing-function: linear; }
+  60%  { transform: translateX(52%); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4); }
+  80%  { opacity: 1; }
+  90%  { transform: translateX(100%); opacity: 0; }
+  100% { transform: translateX(100%); opacity: 0; }
+}
+
+/* Moins d'animations : les points restent immobiles, groupés au centre. */
+@media (prefers-reduced-motion: reduce) {
+  .win-dots span { animation: none !important; opacity: 0.8; }
+  .win-dots span:nth-child(1) { transform: translateX(43%); }
+  .win-dots span:nth-child(2) { transform: translateX(46.5%); }
+  .win-dots span:nth-child(3) { transform: translateX(50%); }
+  .win-dots span:nth-child(4) { transform: translateX(53.5%); }
+  .win-dots span:nth-child(5) { transform: translateX(57%); }
+}
+
+/* Fin du chargement : l'écran s'efface doucement. */
+@keyframes startup-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.startup-fade-in { animation: startup-fade-in 250ms ease-out both; }
+
 /* Message « Chargement… » : invisible pendant les premiers instants. Un
    chargement rapide (projet vide…) passe directement au contenu ou à l'état
    vide, sans faire clignoter un message qui ne sert à rien. Ne vise que les

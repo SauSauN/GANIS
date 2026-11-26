@@ -111,11 +111,11 @@ export function PortraitPicker({
           round,
           frame && "aspect-square w-full",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          ring && "p-1",
           dragOver && "ring-4 ring-primary ring-offset-2 ring-offset-background",
           !locked && "cursor-pointer",
         )}
-        style={ring ? { background: ring } : undefined}
+        // Même épaisseur que le cadre blanc : la photo ne bouge pas.
+        style={ring ? { background: ring, padding: frame ? "var(--profile-frame-width, 5px)" : "0.25rem" } : undefined}
       >
         {/* Avec une palette, son anneau sert de cadre : la photo vient
             directement dedans (sans liseré ni cadre blanc). */}

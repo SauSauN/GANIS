@@ -26,7 +26,7 @@ export interface PanelItemActionsProps {
   name: string;
   onOpen: () => void;
   /** Renommer : les champs, et l'enregistrement (au moins un champ non vide). */
-  rename?: { fields: RenameField[]; save: (values: Record<string, string>) => Promise<void> };
+  rename?: { fields: RenameField[]; save: (values: Record<string, string>) => Promise<void>; /** Vrai : un nom vide est accepté (planches : « Sans titre »). */ allowEmpty?: boolean };
   /** Ajouter dedans : libellé propre au module (« Ajouter un lieu dans… »). */
   addInside?: { label: string; run: () => void | Promise<void> };
   onDuplicate?: () => Promise<void>;
@@ -94,7 +94,7 @@ export function PanelItemActions({ name, onOpen, rename, addInside, onDuplicate,
       )}
 
       {rename && renaming && (
-        <RenameDialog name={name} fields={rename.fields} onCancel={() => setRenaming(false)} onSave={async (values) => {
+        <RenameDialog name={name} fields={rename.fields} allowEmpty={rename.allowEmpty} onCancel={() => setRenaming(false)} onSave={async (values) => {
           await rename.save(values);
           setRenaming(false);
         }} />
@@ -120,11 +120,13 @@ export function PanelItemActions({ name, onOpen, rename, addInside, onDuplicate,
 function RenameDialog({
   name,
   fields,
+  allowEmpty = false,
   onCancel,
   onSave,
 }: {
   name: string;
   fields: RenameField[];
+  allowEmpty?: boolean;
   onCancel: () => void;
   onSave: (values: Record<string, string>) => Promise<void>;
 }) {
@@ -134,7 +136,7 @@ function RenameDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const empty = fields.every((field) => !values[field.key]?.trim());
+  const empty = !allowEmpty && fields.every((field) => !values[field.key]?.trim());
   const unchanged = fields.every((field) => values[field.key] === field.value);
 
   async function save() {

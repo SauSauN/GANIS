@@ -1057,23 +1057,11 @@ pub fn trash_cutoff(now: chrono::DateTime<chrono::Utc>) -> String {
 /// corbeille, quel que soit leur propriétaire. Retourne leurs identifiants,
 /// pour que l'appelant supprime leurs dossiers.
 pub async fn purge_expired(pool: &SqlitePool, cutoff: &str) -> AppResult<Vec<String>> {
-    let ids: Vec<String> = sqlx::query_scalar(
-        "SELECT id FROM projects WHERE deleted_at IS NOT NULL AND deleted_at < ?",
-    )
-    .bind(cutoff)
-    .fetch_all(pool)
-    .await
-    .map_err(|e| AppError::database(&e).with_detail(format!("Corbeille des projets : {e}")))?;
-
-    for id in &ids {
-        sqlx::query("DELETE FROM projects WHERE id = ? AND deleted_at IS NOT NULL")
-            .bind(id)
-            .execute(pool)
-            .await
-            .map_err(|e| AppError::database(&e).with_detail(format!("Corbeille des projets : {e}")))?;
-    }
-
-    Ok(ids)
+    sqlx::query_scalar("DELETE FROM projects WHERE deleted_at < ? RETURNING id")
+        .bind(cutoff)
+        .fetch_all(pool)
+        .await
+        .map_err(|e| AppError::database(&e).with_detail(format!("Purge de la corbeille : {e}")))
 }
 
 /// Change la visibilité d'un projet. Réservé à un compte connecté.

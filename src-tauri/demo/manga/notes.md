@@ -17,13 +17,13 @@ Le vieux moine **Oboro** lui révèle ce qu'elle est : la seule à lire les mar�
 
 === note:mode-emploi ===
 # Bienvenue dans « Hanaori »
-Ce manga est un **projet d'exemple complet** de GANIS : une histoire entière, du prologue à l'épilogue, avec vingt-trois personnages, utilisée pour montrer chaque fonctionnalité. Tout est modifiable.
+Ce manga est un **projet d'exemple complet** de GANIS : une histoire entière, du prologue à l'épilogue, avec vingt-neuf personnages, utilisée pour montrer chaque fonctionnalité. Tout est modifiable.
 
 :::encadré blue
 Pour repartir de l'exemple d'origine : mettez ce projet à la corbeille depuis le tableau de bord, fermez GANIS, puis lancez `npm run seed:manga` depuis le dépôt.
 :::
 
-## Visite en douze étapes
+## Visite en quatorze étapes
 1. **Scénario › Chemin de fer** : les deux tomes en planches, de droite à gauche. Le [[node:ch2|chapitre 2]] a une planche déposée sans page : l'alerte est volontaire.
 2. **Une page** : ouvrez [[node:c1p04|la page 4 du chapitre 1]] : le dessin, le cadrage dynamique, les cases repliables une par une.
 3. **Versions** : [[node:c1p03|la page 3 du chapitre 1]] garde une version nommée : comparez-la, restaurez-la.
@@ -36,6 +36,8 @@ Pour repartir de l'exemple d'origine : mettez ce projet à la corbeille depuis l
 10. **Peuples** et **Magie** : la Voie des Sept Lunes, les Sans-Lune, la Lunéa, ses écoles et ses techniques. Regardez les cartes « Qui en fait partie » et « Qui la maîtrise ».
 11. **Documents** : [[node:ch3|chapitre 3]] pour les retours de l'éditrice et leurs versions.
 12. **Détails › Corbeille** et **Historique** : une page coupée, un personnage retiré, et le journal.
+13. **Trame › Frise chronologique** : mille ans d'histoire, de l'allumage des sept lunes (an 0) au procès du Régent (an 1025), en quatre époques ; les quarante-neuf jours sont datés au jour près, du 1er mars au 18 avril 1024. Chaque événement cite ses personnages, son lieu et les fiches du monde concernées.
+14. **Personnages › Arcs** : dix-huit arcs écrits page par page d'après le scénario, de [[char:sora|Sora]] (quatorze étapes) à [[char:kohaku|Kohaku]] le novice et [[char:kenji|Kenji]] le rival. **Planches d'inspiration** : huit planches (ton général, Sora, les lunes, l'équipage, le Culte, la capitale, les Dunes, la mise en scène du chapitre 6).
 
 === note:fiche-serie ===
 # Fiche de la série

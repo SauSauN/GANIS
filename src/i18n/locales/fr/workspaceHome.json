@@ -86,6 +86,7 @@
     "empty": "Une planche réunit images, couleurs, citations et notes pour l'ambiance d'un personnage, d'un lieu ou de tout le récit.",
     "newBoard": "Nouvelle planche",
     "defaultName": "Planche {{number}}",
+    "untitled": "Sans titre",
     "rename": "Renommer",
     "delete": "Supprimer la planche",
     "deleteTitle": "Supprimer « {{name}} » ?",
@@ -176,6 +177,21 @@
       "empty": "Le projet n'a encore aucun élément à lier.",
       "chosen_one": "Liée à {{count}} élément",
       "chosen_other": "Liée à {{count}} éléments"
+    },
+    "summary": {
+      "image_one": "image",
+      "image_other": "images",
+      "palette_one": "palette",
+      "palette_other": "palettes",
+      "quote_one": "citation",
+      "quote_other": "citations",
+      "note_one": "note",
+      "note_other": "notes",
+      "label_one": "titre",
+      "label_other": "titres",
+      "linked_one": "Liée à {{count}} fiche",
+      "linked_other": "Liée à {{count}} fiches",
+      "linkedNone": "Liée à aucune fiche"
     }
   }
 }

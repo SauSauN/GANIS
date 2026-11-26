@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Minus, Plus, Trash2, TrendingDown, TrendingUp, UserRound } from "lucide-react";
+import { ChevronRight, Minus, Plus, Trash2, TrendingDown, TrendingUp, UserRound } from "lucide-react";
 import { InfoTip } from "@/components/common/InfoTip";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { NumberStepper } from "@/components/common/NumberStepper";
@@ -130,6 +130,25 @@ function TextField({ id, label, info, value, placeholder, maxLength, rows = 2, o
 }
 
 /** Changement d'état depuis l'étape précédente : icône, texte et couleur (jamais la couleur seule). */
+/** Titre d'une section repliable : la flèche tourne quand elle est ouverte ; le nombre d'éléments reste visible une fois repliée. */
+function SectionToggle({ id, open, onToggle, count, children }: { id: string; open: boolean; onToggle: () => void; count: number; children: ReactNode }) {
+  return (
+    <h2 id={`${id}-title`} className="text-base font-semibold">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={`${id}-content`}
+        onClick={onToggle}
+        className="-ml-1 flex items-center gap-1.5 rounded-md px-1 py-0.5 text-left transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        <ChevronRight className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")} aria-hidden="true" />
+        {children}
+        {count > 0 && <span className="text-sm font-normal text-muted-foreground tabular-nums">({count})</span>}
+      </button>
+    </h2>
+  );
+}
+
 function DeltaBadge({ delta }: { delta: number }) {
   const { t } = useTranslation("characters");
   const Icon = delta > 0 ? TrendingUp : delta < 0 ? TrendingDown : Minus;
@@ -163,6 +182,9 @@ export function CharacterArcsView({ projectId, feature, onOpenFeature }: Charact
   const characterId = useArcStore((s) => s.selectedCharacterId);
   const selectCharacter = useArcStore((s) => s.selectCharacter);
   const [selectedBeat, setSelectedBeat] = useState<string | null>(null);
+  // Étapes et comparaison : repliées par défaut, la courbe suffit pour un premier coup d'œil.
+  const [beatsOpen, setBeatsOpen] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
 
   const characters = links.characters;
   const current = arcCharacterOf(characters, characterId);
@@ -186,6 +208,7 @@ export function CharacterArcsView({ projectId, feature, onOpenFeature }: Charact
   /** Choisit une étape et l'amène à l'écran (clic sur un point de la courbe). */
   const showBeat = (id: string) => {
     setSelectedBeat(id);
+    setBeatsOpen(true);
     requestAnimationFrame(() => document.getElementById(beatDomId(id))?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
   };
 
@@ -331,12 +354,14 @@ export function CharacterArcsView({ projectId, feature, onOpenFeature }: Charact
         {/* Étapes, dans l'ordre du récit, reliées comme une frise verticale. */}
         <section className="space-y-4" aria-labelledby="arc-beats-title">
           <div className="flex items-center gap-1.5">
-            <h2 id="arc-beats-title" className="text-base font-semibold">
+            <SectionToggle id="arc-beats" open={beatsOpen} onToggle={() => setBeatsOpen(!beatsOpen)} count={beats.length}>
               {t("arcs.beats")}
-            </h2>
+            </SectionToggle>
             <InfoTip>{t("arcs.beatsHint")}</InfoTip>
           </div>
 
+          {beatsOpen && (
+            <div id="arc-beats-content" className="space-y-4">
           {beats.length === 0 ? (
             <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-10 text-center">
               <TrendingUp className="size-6 text-muted-foreground" aria-hidden="true" />
@@ -435,15 +460,18 @@ export function CharacterArcsView({ projectId, feature, onOpenFeature }: Charact
               </div>
             </>
           )}
+            </div>
+          )}
         </section>
 
         {/* Comparer avec les arcs des autres personnages */}
         {others.length > 0 && (
           <section className="space-y-4" aria-labelledby="arc-compare-title">
-            <h2 id="arc-compare-title" className="text-base font-semibold">
+            <SectionToggle id="arc-compare" open={compareOpen} onToggle={() => setCompareOpen(!compareOpen)} count={others.length}>
               {t("arcs.compare")}
-            </h2>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            </SectionToggle>
+            {compareOpen && (
+            <div id="arc-compare-content" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {others.map((character) => {
                 const other = arcs[character.id];
                 return (
@@ -464,6 +492,7 @@ export function CharacterArcsView({ projectId, feature, onOpenFeature }: Charact
                 );
               })}
             </div>
+            )}
           </section>
         )}
       </div>

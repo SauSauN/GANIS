@@ -21,6 +21,7 @@
         "minWidth": 768,
         "minHeight": 600,
         "center": true,
+        "visible": false,
         "decorations": false,
         "resizable": true,
         "maximizable": true,

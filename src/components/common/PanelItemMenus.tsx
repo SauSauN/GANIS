@@ -308,16 +308,17 @@ export function BoardItemMenu({ projectId, board, onOpen, children }: { projectI
   const { t: tb } = useTranslation("workspaceHome");
   return (
     <PanelItemActions
-      name={board.name}
+      name={board.name || tb("boards.untitled")}
       onOpen={onOpen}
       rename={{
+        allowEmpty: true,
         fields: [{ key: "name", label: t("panelActions.nameLabel"), value: board.name, maxLength: 100, placeholder: tb("boards.namePlaceholder") }],
         save: async ({ name }) => {
           await useBoardStore.getState().rename(projectId, board.id, name);
         },
       }}
       onDuplicate={async () => {
-        const name = tb("boards.copyName", { name: board.name }).slice(0, 100);
+        const name = tb("boards.copyName", { name: board.name || tb("boards.untitled") }).slice(0, 100);
         await useBoardStore.getState().duplicate(projectId, board.id, name);
       }}
       remove={{

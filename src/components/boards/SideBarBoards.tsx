@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Lightbulb, Plus } from "lucide-react";
 import { BoardItemMenu } from "@/components/common/PanelItemMenus";
+import { BoardTitle } from "@/components/boards/BoardTitle";
 import { boardIdOfTab, boardTabId } from "@/lib/boards";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
@@ -72,7 +73,7 @@ export function SideBarBoards({ projectId, activeTab, onOpenFeature }: SideBarBo
                       className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-sidebar-accent", board.id === current && "bg-sidebar-accent font-medium")}
                     >
                       <Lightbulb className="size-4 shrink-0 text-primary" aria-hidden="true" />
-                      <span className="min-w-0 flex-1 truncate text-left">{board.name}</span>
+                      <BoardTitle name={board.name} className="min-w-0 flex-1 truncate text-left" />
                       <span className="text-xs text-muted-foreground tabular-nums">{board.data.items.length || ""}</span>
                     </button>
                   </li>

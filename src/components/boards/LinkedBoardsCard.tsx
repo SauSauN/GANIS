@@ -48,7 +48,7 @@ export function LinkedBoardsCard({ projectId, target, name, onOpenFeature }: Lin
                   <Lightbulb className="size-4" aria-hidden="true" />
                 </span>
               }
-              name={board.name}
+              name={board.name || t("boards.untitled")}
               onOpen={() => onOpenFeature(boardTabId(board.id))}
               detail={t("boards.count", { count: board.data.items.length })}
               secondary={

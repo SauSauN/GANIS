@@ -42,6 +42,46 @@ fn app_info() -> AppResult<AppInfo> {
     })
 }
 
+/// Étiquette de la petite fenêtre de démarrage (voir `src/startup`).
+const STARTUP_WINDOW: &str = "startup";
+
+/// Ouvre la fenêtre de démarrage ; à sa fermeture (fin du chargement ou de
+/// l'assistant, mais aussi Alt+F4 ou plantage de la page), la fenêtre
+/// principale s'affiche. `GANIS_SKIP_STARTUP` (tests de bout en bout) :
+/// la fenêtre principale s'affiche directement.
+fn open_startup_window(app: &mut tauri::App) -> tauri::Result<()> {
+    let handle = app.handle().clone();
+    let show_main = move || {
+        if let Some(main) = handle.get_webview_window("main") {
+            let _ = main.show();
+            let _ = main.set_focus();
+        }
+    };
+
+    if std::env::var_os("GANIS_SKIP_STARTUP").is_some_and(|v| !v.is_empty()) {
+        show_main();
+        return Ok(());
+    }
+
+    let startup = tauri::WebviewWindowBuilder::new(app, STARTUP_WINDOW, tauri::WebviewUrl::App("index.html".into()))
+        .title("GANIS")
+        .inner_size(525.0, 320.0)
+        .center()
+        .decorations(false)
+        .resizable(false)
+        .maximizable(false)
+        .shadow(true)
+        .build()?;
+
+    startup.on_window_event(move |event| {
+        if let tauri::WindowEvent::Destroyed = event {
+            show_main();
+        }
+    });
+
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -53,7 +93,12 @@ pub fn run() {
                 app.state::<commands::ganix::OpenedGanix>().set(path);
                 let _ = tauri::Emitter::emit(app, commands::ganix::OPENED_EVENT, ());
             }
-            if let Some(window) = app.get_webview_window("main") {
+            // Pendant le chargement ou l'assistant du premier lancement, c'est
+            // la petite fenêtre de démarrage qui passe au premier plan.
+            if let Some(window) = app
+                .get_webview_window(STARTUP_WINDOW)
+                .or_else(|| app.get_webview_window("main"))
+            {
                 let _ = window.unminimize();
                 let _ = window.show();
                 let _ = window.set_focus();
@@ -68,6 +113,14 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .setup(|app| {
+            // -----------------------------------------------------------------
+            // 0. Fenêtre de démarrage
+            // -----------------------------------------------------------------
+            // Petite fenêtre au centre de l'écran : chargement, puis assistant
+            // du premier lancement. La fenêtre principale reste cachée jusqu'à
+            // sa fermeture.
+            open_startup_window(app)?;
+
             // -----------------------------------------------------------------
             // 1. Journalisation
             // -----------------------------------------------------------------

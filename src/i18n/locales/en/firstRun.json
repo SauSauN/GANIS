@@ -1,0 +1,36 @@
+{
+  "loading": "Loading GANIS…",
+  "progress": "Step {{current}} of {{total}}",
+  "previous": "Back",
+  "next": "Next",
+  "finish": "Get started",
+  "language": {
+    "title": "Welcome to GANIS",
+    "description": "A few settings before you start. You can change them at any time in the settings.",
+    "label": "Interface language"
+  },
+  "level": {
+    "title": "What is your level?",
+    "description": "GANIS adapts the help it shows automatically. Tutorials are always available from the Help menu.",
+    "options": {
+      "beginner": {
+        "label": "I'm just starting",
+        "description": "First writing project or first time in GANIS: each tutorial opens by itself the first time."
+      },
+      "intermediate": {
+        "label": "I've written before",
+        "description": "You know the basics: only the getting-started tutorial of each project type opens by itself."
+      },
+      "expert": {
+        "label": "I'm experienced",
+        "description": "You know where you're going: no tutorial opens by itself."
+      }
+    }
+  },
+  "ready": {
+    "title": "All set",
+    "description": "Your writing space is ready. Happy writing!",
+    "language": "Language",
+    "level": "Level"
+  }
+}

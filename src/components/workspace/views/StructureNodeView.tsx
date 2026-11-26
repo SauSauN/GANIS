@@ -384,8 +384,8 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
       });
       const next = await reload();
       const fresh = next?.nodes.find((item) => item.id === nodeId);
-      // Le brouillon repart de l'élément enregistré (numéro recalculé…).
-      setDraft(null);
+      // Un nouveau brouillon peut avoir été saisi pendant l'écriture ou la relecture.
+      setDraft((current) => current === draft ? null : current);
       if (fresh) notifySaved(t("node.saved"), `node:${nodeId}`);
       return true;
     } catch (e) {

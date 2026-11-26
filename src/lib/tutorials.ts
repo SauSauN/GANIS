@@ -40,6 +40,7 @@ import {
 import { create } from "zustand";
 import i18n from "@/i18n";
 import { useHelpStore } from "@/lib/shortcuts";
+import { getExperienceLevel } from "@/lib/preferences";
 
 /*
  * Tutoriels de l'espace de travail : un par type de projet (le mode de
@@ -304,11 +305,27 @@ export const useTutorialStore = create<TutorialState>((set, get) => ({
 
 const SEEN_PREFIX = "ganis-tutorial-seen-";
 
+/** Tutoriels « par où commencer », un par type de projet. */
+const PROJECT_TUTORIALS: ReadonlySet<TutorialId> = new Set(["novel", "manga", "story", "film"]);
+
+/**
+ * Ouverture automatique selon le niveau choisi au premier lancement :
+ * tout pour un débutant, le tutoriel du type de projet pour un auteur
+ * intermédiaire, rien pour un expert.
+ */
+function autoOpenAllowed(id: TutorialId): boolean {
+  const level = getExperienceLevel();
+  if (level === "expert") return false;
+  if (level === "intermediate") return PROJECT_TUTORIALS.has(id);
+  return true;
+}
+
 /**
  * Un tutoriel s'ouvre seul une fois sur cet appareil. Si une autre fenêtre
  * d'aide est ouverte, il attend une prochaine occasion (rien n'est mémorisé).
  */
 export function showTutorialOnce(id: TutorialId) {
+  if (!autoOpenAllowed(id)) return;
   if (useTutorialStore.getState().open || useHelpStore.getState().open) return;
   try {
     if (localStorage.getItem(SEEN_PREFIX + id)) return;

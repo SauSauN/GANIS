@@ -608,3 +608,67 @@ export function setModuleOrder(order: string[] | null) {
 export function useModuleOrder(): string[] | null {
   return useSyncExternalStore(subscribeTo(MODULE_ORDER_EVENT), getModuleOrder);
 }
+
+// ----------------------------------------------------------------------------
+// Niveau de l'utilisateur (choisi à l'assistant du premier lancement)
+// ----------------------------------------------------------------------------
+
+/**
+ * Expérience de l'auteur, qui règle l'aide affichée d'office :
+ * - `beginner` : chaque tutoriel s'ouvre seul la première fois ;
+ * - `intermediate` : seul le tutoriel du type de projet s'ouvre seul ;
+ * - `expert` : aucun tutoriel ne s'ouvre seul (ils restent dans le menu Aide).
+ */
+export type ExperienceLevel = "beginner" | "intermediate" | "expert";
+
+export const EXPERIENCE_LEVELS: ExperienceLevel[] = ["beginner", "intermediate", "expert"];
+
+const LEVEL_KEY = "ganis-experience-level";
+const LEVEL_EVENT = "ganis:experience-level-change";
+
+export function getExperienceLevel(): ExperienceLevel {
+  try {
+    const saved = localStorage.getItem(LEVEL_KEY);
+    if (saved === "beginner" || saved === "intermediate" || saved === "expert") return saved;
+  } catch {
+    /* stockage indisponible : niveau par défaut */
+  }
+  return "beginner";
+}
+
+export function setExperienceLevel(level: ExperienceLevel) {
+  try {
+    localStorage.setItem(LEVEL_KEY, level);
+  } catch {
+    /* ignoré */
+  }
+  window.dispatchEvent(new Event(LEVEL_EVENT));
+}
+
+export function useExperienceLevel(): ExperienceLevel {
+  return useSyncExternalStore(subscribeTo(LEVEL_EVENT), getExperienceLevel);
+}
+
+// ----------------------------------------------------------------------------
+// Assistant du premier lancement
+// ----------------------------------------------------------------------------
+
+const FIRST_RUN_KEY = "ganis-first-run-done";
+
+/** Vrai tant que l'assistant du premier lancement n'a pas été terminé sur cet appareil. */
+export function isFirstRun(): boolean {
+  try {
+    return localStorage.getItem(FIRST_RUN_KEY) === null;
+  } catch {
+    // Stockage indisponible : on ne bloque pas l'utilisateur dans l'assistant.
+    return false;
+  }
+}
+
+export function markFirstRunDone() {
+  try {
+    localStorage.setItem(FIRST_RUN_KEY, "1");
+  } catch {
+    /* ignoré */
+  }
+}

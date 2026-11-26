@@ -84,6 +84,8 @@ export async function launchGanis(dataDir?: string): Promise<GanisApp> {
     env: {
       ...process.env,
       GANIS_DATA_DIR: path.join(dir, "data"),
+      // Pas de fenêtre de démarrage : la fenêtre principale s'ouvre directement.
+      GANIS_SKIP_STARTUP: "1",
       WEBVIEW2_USER_DATA_FOLDER: path.join(dir, "webview"),
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
     },

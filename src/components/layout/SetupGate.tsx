@@ -1,7 +1,10 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation } from "react-router-dom";
-import { LoadingDots } from "@/components/common/LoadingDots";
+import { FirstRunWizard } from "@/components/startup/FirstRunWizard";
+import { StartupSplash } from "@/components/startup/StartupSplash";
+import { isTauri } from "@/lib/api";
+import { isFirstRun } from "@/lib/preferences";
 import { Button } from "@/components/ui/button";
 import { useSetupStore } from "@/stores/setupStore";
 import { DeviceLocked } from "@/components/auth/DeviceLocked";
@@ -12,6 +15,16 @@ const SETUP_PATH = "/setup";
  * Pages liées aux comptes : sans aucun compte, elles mènent à l'assistant.
  */
 const ACCOUNT_PATHS = ["/login", "/register", "/recover"];
+
+/**
+ * Dans l'application, le chargement et l'assistant du premier lancement ont
+ * leur propre petite fenêtre (`StartupApp`) : la fenêtre principale, cachée
+ * pendant ce temps, n'en a pas besoin. Dans un simple navigateur (aperçu de
+ * développement), ils s'affichent dans la page : chargement d'au moins
+ * 3,5 s (un passage complet des points), puis l'assistant.
+ */
+const IN_PAGE_STARTUP = !isTauri();
+const SPLASH_MIN_MS = IN_PAGE_STARTUP ? 3500 : 0;
 
 /**
  * Impose l'assistant de configuration initiale pour les pages de compte
@@ -31,8 +44,16 @@ export function SetupGate({ children }: { children: ReactNode }) {
 
   const location = useLocation();
 
+  // Écran de chargement : reste affiché au moins SPLASH_MIN_MS.
+  const [splashDone, setSplashDone] = useState(SPLASH_MIN_MS === 0);
+  // Assistant du premier lancement : une seule fois sur cet appareil.
+  const [firstRun, setFirstRun] = useState(() => IN_PAGE_STARTUP && isFirstRun());
+
   useEffect(() => {
     void check();
+    if (SPLASH_MIN_MS === 0) return;
+    const timer = window.setTimeout(() => setSplashDone(true), SPLASH_MIN_MS);
+    return () => window.clearTimeout(timer);
   }, [check]);
 
   // Données chiffrées sans clé d'appareil : rien d'autre n'est possible.
@@ -54,15 +75,13 @@ export function SetupGate({ children }: { children: ReactNode }) {
     );
   }
 
-  if (needsSetup === null) {
-    return (
-      <main className="flex flex-1 items-center justify-center bg-background">
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <LoadingDots className="h-4 w-4" />
-          {t("startup")}
-        </p>
-      </main>
-    );
+  if (needsSetup === null || !splashDone) {
+    return <StartupSplash />;
+  }
+
+  // Juste après l'installation : langue et niveau, avant toute autre page.
+  if (firstRun) {
+    return <FirstRunWizard onDone={() => setFirstRun(false)} />;
   }
 
   const onSetupPage = location.pathname === SETUP_PATH;

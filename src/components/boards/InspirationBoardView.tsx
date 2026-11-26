@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowUpToLine, Heading, ImageOff, ImagePlus, Lightbulb, Palette, Plus, Quote, Search, StickyNote, Trash2, X } from "lucide-react";
+import { ArrowUpToLine, Heading, ImageOff, ImagePlus, Lightbulb, Link2, Palette, Plus, Quote, Search, StickyNote, Trash2, X } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { NumberStepper } from "@/components/common/NumberStepper";
 import { BoardLinks } from "@/components/boards/BoardLinks";
-import { BOARD_LINK_ICONS, type LinkTarget, useLinkTargets } from "@/components/boards/useLinkTargets";
+import { type LinkTarget, useLinkTargets } from "@/components/boards/useLinkTargets";
+import { BoardTitle } from "@/components/boards/BoardTitle";
 import { FilterResults } from "@/components/common/FilterResults";
-import { formatNoteDate } from "@/components/notes/FolderSelect";
 import { Input } from "@/components/ui/input";
 import { ColorMenu } from "@/components/common/ColorMenu";
 import { COLOR_CHOICES } from "@/lib/structure";
@@ -212,12 +212,12 @@ export function InspirationBoardView({ projectId, boardId, feature, onOpenFeatur
                 key={board.id}
                 defaultValue={board.name}
                 maxLength={100}
-                placeholder={t("boards.namePlaceholder")}
+                placeholder={t("boards.untitled")}
                 aria-label={t("boards.name")}
                 onBlur={(e) => {
+                  // Titre effacé : permis, la planche s'affiche alors « Sans titre ».
                   const name = e.target.value.trim();
-                  if (!name) e.target.value = board.name;
-                  else if (name !== board.name) store.rename(projectId, board.id, name).catch((err) => notifyError(errorText(err), "boards"));
+                  if (name !== board.name) store.rename(projectId, board.id, name).catch((err) => notifyError(errorText(err), "boards"));
                 }}
                 onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
                 className={cn(fieldClass, "h-8 w-56 font-semibold")}
@@ -425,7 +425,7 @@ const fold = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, 
  * la planche dans son onglet.
  */
 function BoardsOverview({ projectId, feature, boards, onOpen, onCreate }: { projectId: string; feature: WorkspaceFeature; boards: BoardEntry[]; onOpen: (id: string) => void; onCreate: () => void }) {
-  const { t, i18n } = useTranslation("workspaceHome");
+  const { t } = useTranslation("workspaceHome");
   const targets = useLinkTargets(projectId);
   const [query, setQuery] = useState("");
   const needle = fold(query.trim());
@@ -433,6 +433,7 @@ function BoardsOverview({ projectId, feature, boards, onOpen, onCreate }: { proj
   const linkedOf = (board: BoardEntry) => board.data.links.map((link) => targets.find(link)).filter((target): target is LinkTarget => !!target);
   // La recherche trouve aussi une planche par ce qui lui est lié (« Sora », « Chapitre 3 »…).
   const visible = needle ? boards.filter((board) => fold(`${board.name} ${boardText(board)} ${linkedOf(board).map((l) => l.name).join(" ")}`).includes(needle)) : boards;
+
 
   return (
     <PageShell
@@ -460,58 +461,71 @@ function BoardsOverview({ projectId, feature, boards, onOpen, onCreate }: { proj
           {boards.length === 0 ? t("boards.empty") : t("boards.noMatch")}
         </div>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
-          {visible.map((board) => {
-            const colors = board.data.items.flatMap((i) => (i.kind === "palette" ? i.colors : [])).slice(0, 8);
-            const text = boardText(board);
-            return (
-              <li key={board.id}>
-                <button
-                  type="button"
-                  onClick={() => onOpen(board.id)}
-                  className="flex h-full min-h-36 w-full flex-col gap-2 rounded-xl border bg-card p-4 text-left shadow-sm transition-colors hover:border-primary/50 hover:bg-accent/40"
-                >
-                  <span className="flex items-start gap-2">
-                    <Lightbulb className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                    <span className="flex-1 font-medium">{board.name}</span>
-                  </span>
-                  <p className="line-clamp-3 flex-1 text-sm text-muted-foreground">{text || <span className="italic">{t("boards.noText")}</span>}</p>
-                  {linkedOf(board).length > 0 && (
-                    <span className="flex flex-wrap gap-1">
-                      {linkedOf(board).slice(0, 3).map((target) => {
-                        const Icon = BOARD_LINK_ICONS[target.kind];
-                        return (
-                          <span key={`${target.kind}:${target.id}`} className="inline-flex max-w-40 items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[11px]">
-                            <Icon className="size-3 shrink-0 text-primary" aria-hidden="true" />
-                            <span className="truncate">{target.name}</span>
-                          </span>
-                        );
-                      })}
-                      {linkedOf(board).length > 3 && <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] text-muted-foreground">{t("boards.links.more", { count: linkedOf(board).length - 3 })}</span>}
-                    </span>
-                  )}
-                  <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                    <span className="flex min-w-0 items-center gap-2">
-                      {colors.length > 0 && (
-                        <span className="flex -space-x-1">
-                          {colors.map((color, index) => (
-                            <span key={index} className="size-3.5 rounded-full border-2 border-card" style={{ backgroundColor: color }} />
-                          ))}
-                        </span>
-                      )}
-                      <span className="truncate">{t("boards.count", { count: board.data.items.length })}</span>
-                    </span>
-                    <span className="shrink-0">{formatNoteDate(board.updatedAt, i18n.language)}</span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
+          {visible.map((board) => (
+            <li key={board.id} className="flex">
+              <button
+                type="button"
+                onClick={() => onOpen(board.id)}
+                className="flex h-full w-full flex-col overflow-hidden rounded-xl border bg-card text-left shadow-sm transition-colors hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                {/* Liseré aux couleurs de la planche, le contenu, puis le titre sous un séparateur. */}
+                <PaletteStrip board={board} />
+                <BoardCounts board={board} linkCount={linkedOf(board).length} />
+                <span className="mt-auto border-t px-4 py-3">
+                  <BoardTitle name={board.name} className="block truncate font-medium" />
+                </span>
+              </button>
+            </li>
+          ))}
         </ul>
       )}
     </PageShell>
   );
 }
+/** Ordre des compteurs d'une carte : les sortes d'éléments, puis les liens. */
+const COUNT_KINDS: BoardItemKind[] = ["image", "palette", "quote", "note", "label"];
+
+/**
+ * Contenu d'une planche en chiffres, zéros compris : images, palettes,
+ * citations, notes, titres et éléments liés. Rien de leur texte : la carte
+ * reste lisible même pour une planche très remplie.
+ */
+function BoardCounts({ board, linkCount }: { board: BoardEntry; linkCount: number }) {
+  const { t } = useTranslation("workspaceHome");
+  const rows = COUNT_KINDS.map((kind) => ({ kind, Icon: KIND_ICONS[kind], count: board.data.items.filter((i) => i.kind === kind).length }));
+  return (
+    <span className="flex flex-col gap-1.5 px-4 py-3.5 text-sm">
+      {rows.map(({ kind, Icon, count }) => (
+        <span key={kind} className={cn("flex min-w-0 items-center gap-1.5", count === 0 ? "text-muted-foreground/50" : "text-muted-foreground")}>
+          <Icon className="size-4 shrink-0" aria-hidden="true" />
+          <span className={cn("w-6 text-right font-medium tabular-nums", count > 0 && "text-foreground")}>{count}</span>
+          <span className="truncate" title={t(`boards.summary.${kind}`, { count })}>{t(`boards.summary.${kind}`, { count })}</span>
+        </span>
+      ))}
+      {/* Les liens ne sont pas posés sur la planche : ce sont des fiches qui y sont reliées. */}
+      <span className={cn("mt-1 flex min-w-0 items-center gap-1.5 border-t border-dashed pt-2.5", linkCount === 0 ? "text-muted-foreground/50" : "text-muted-foreground")}>
+        <Link2 className="size-4 shrink-0" aria-hidden="true" />
+        <span className="truncate" title={linkCount === 0 ? t("boards.summary.linkedNone") : t("boards.summary.linked", { count: linkCount })}>
+          {linkCount === 0 ? t("boards.summary.linkedNone") : t("boards.summary.linked", { count: linkCount })}
+        </span>
+      </span>
+    </span>
+  );
+}
+
+/** Fin liseré aux couleurs de la première palette de la planche (neutre sans palette) : on reconnaît chaque carte d'un coup d'œil. */
+function PaletteStrip({ board }: { board: BoardEntry }) {
+  const colors = board.data.items.find((i) => i.kind === "palette" && i.colors.length > 0)?.colors ?? [];
+  return (
+    <span className="flex h-1.5 w-full shrink-0 bg-muted" aria-hidden="true">
+      {colors.map((color, index) => (
+        <span key={index} className="flex-1" style={{ backgroundColor: color }} />
+      ))}
+    </span>
+  );
+}
+
 /** Contenu d'un élément de la planche. */
 function ItemFace({ item, url, known }: { item: BoardItem; url: string | undefined; known: boolean }) {
   const { t } = useTranslation("workspaceHome");

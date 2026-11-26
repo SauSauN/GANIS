@@ -38,11 +38,9 @@ fn not_found() -> AppError {
     AppError::not_found("Cette planche n'existe plus.").with_key("boards.notFound")
 }
 
+/// Titre d'une planche : vide permis (l'interface affiche alors « Sans titre »).
 fn clean_name(name: &str) -> AppResult<String> {
     let name = name.trim();
-    if name.is_empty() {
-        return Err(AppError::validation("Le nom de la planche ne peut pas être vide.").with_key("boards.nameEmpty"));
-    }
     if name.chars().count() > MAX_NAME_CHARS {
         return Err(AppError::validation("Nom trop long.").with_key("boards.nameTooLong").with_param("max", MAX_NAME_CHARS));
     }
@@ -151,7 +149,6 @@ mod tests {
     #[tokio::test]
     async fn boards_lifecycle() {
         let pool = pool().await;
-        assert!(create(&pool, "   ").await.is_err());
         assert!(create(&pool, &"x".repeat(MAX_NAME_CHARS + 1)).await.is_err());
 
         let a = create(&pool, "  Ton général  ").await.unwrap();
@@ -163,6 +160,9 @@ mod tests {
         let renamed = rename(&pool, &b.id, "Forge des Cendres").await.unwrap();
         assert_eq!(renamed.name, "Forge des Cendres");
         assert!(rename(&pool, "absent", "x").await.is_err());
+        // Titre effacé : permis, enregistré vide (l'interface affiche « Sans titre »).
+        assert_eq!(rename(&pool, &b.id, "   ").await.unwrap().name, "");
+        assert_eq!(rename(&pool, &b.id, "Forge des Cendres").await.unwrap().name, "Forge des Cendres");
 
         assert!(save_items(&pool, &a.id, "[]").await.is_err());
         save_items(&pool, &a.id, r#"{"items":[{"kind":"note","text":"Cloches fêlées"}]}"#).await.unwrap();

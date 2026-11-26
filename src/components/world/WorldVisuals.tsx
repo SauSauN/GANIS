@@ -6,7 +6,7 @@ import { ImageDialog } from "@/components/common/ImageDialog";
 import { frameStyle, portraitFrameKey } from "@/lib/imageFrame";
 import { useImageFrame } from "@/stores/imageFrameStore";
 import { useConfirmImageRemoval } from "@/components/common/useConfirmImageRemoval";
-import { PaletteFrame } from "@/components/common/PaletteFrame";
+import { paletteFrameStyle } from "@/components/common/PaletteFrame";
 import { categoryBackdrop, categoryTint, typeIcon } from "@/components/world/worldStyle";
 import type { WorldLabels } from "@/components/world/useWorldLabels";
 import { findType } from "@/lib/world";
@@ -181,7 +181,6 @@ export function WorldBanner({
 
   return (
     <div className="w-full space-y-2">
-      <PaletteFrame colors={ringColors}>
       <button
         type="button"
         disabled={locked}
@@ -192,14 +191,14 @@ export function WorldBanner({
         title={dragOver ? t("image.drop") : actionLabel}
         aria-label={actionLabel}
         className={cn(
-          // Cadre réglable, sauf si la fiche a sa propre palette (son liseré le remplace).
-          ringColors.length === 0 && "profile-frame",
+          // Cadre réglable ; la palette de la fiche s'y dessine à la place du blanc.
+          "profile-frame",
           "group relative flex w-full items-center justify-center overflow-hidden rounded-lg text-white transition-shadow",
           tall ? profileTallImageClass : "aspect-square",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
           dragOver && "ring-4 ring-primary ring-offset-2 ring-offset-background",
         )}
-        style={url ? undefined : categoryBackdrop(module, category)}
+        style={paletteFrameStyle(ringColors, url ? undefined : categoryBackdrop(module, category))}
       >
         {url ? (
           <img src={url} alt="" className="size-full object-cover" style={frameStyle(frame)} />
@@ -234,7 +233,6 @@ export function WorldBanner({
           </span>
         )}
       </button>
-      </PaletteFrame>
 
       <input
         ref={inputRef}
