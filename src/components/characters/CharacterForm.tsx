@@ -10,7 +10,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { CharacterSummary } from "@/components/characters/CharacterSummary";
+import { SectionReading } from "@/components/characters/SectionReading";
+import { SheetDock, type DockSection } from "@/components/common/SheetDock";
 import { Label } from "@/components/ui/label";
 import { PortraitPicker } from "@/components/characters/PortraitPicker";
 import { PlaceField } from "@/components/locations/PlaceField";
@@ -74,12 +75,20 @@ interface CharacterSheetProps {
   footer: ReactNode;
   disabled?: boolean;
   /**
-   * Aperçu (bouton œil de la barre d'onglets) : les panneaux du formulaire
-   * sont cachés ; un bloc montre l'essentiel, à la hauteur du profil.
+   * Second affichage (bouton livre de la barre d'onglets) : la fiche en
+   * lecture, un sous-onglet par section (identité, apparence, personnalité,
+   * pouvoirs, liens), et à droite l'inspecteur, un panneau ouvrable et
+   * fermable où chaque section se modifie. La vue l'affiche sur toute la
+   * hauteur de l'onglet (pas dans `PageShell`).
    */
   preview?: boolean;
-  /** Quitter l'aperçu (bouton « Modifier la fiche » du bloc). */
-  onExitPreview?: () => void;
+  /** Boutons du bas de l'inspecteur (enregistrer, versions, supprimer), second affichage. */
+  inspectorActions?: ReactNode;
+  /**
+   * Second affichage : chaque bloc de liens (univers, planches, trame,
+   * récit) dans son propre sous-onglet, après les sections de la fiche.
+   */
+  linkTabs?: Array<{ id: string; title: string; content: ReactNode }>;
 }
 
 const LEVEL_ICONS: Record<CharacterDetailLevel, LucideIcon> = {
@@ -123,13 +132,27 @@ const WIDE_KEYS = new Set([
 function Field({
   label,
   wide,
+  compact,
   children,
 }: {
   label: string;
   wide?: boolean;
+  /** Inspecteur : l'intitulé à gauche, le champ à droite (les textes longs dessous). */
+  compact?: boolean;
   children: (id: string) => ReactNode;
 }) {
   const id = useId();
+
+  if (compact) {
+    return (
+      <div className={cn(wide ? "space-y-1.5" : "grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] items-center gap-3")}>
+        <Label htmlFor={id} className="min-w-0 text-[0.8rem] font-normal text-muted-foreground [overflow-wrap:anywhere]">
+          {label}
+        </Label>
+        <div className="min-w-0">{children(id)}</div>
+      </div>
+    );
+  }
 
   return (
     <div className={cn("space-y-2", wide && "@md:col-span-2")}>
@@ -157,7 +180,8 @@ export function CharacterSheet({
   footer,
   disabled,
   preview = false,
-  onExitPreview,
+  inspectorActions,
+  linkTabs = [],
 }: CharacterSheetProps) {
   const { t } = useTranslation("characters");
   const listLabel = useListLabel();
@@ -165,6 +189,8 @@ export function CharacterSheet({
   const [collapsed, setCollapsed] = useState<Set<CharacterDetailLevel>>(loadCollapsed);
   const { powersEnabled } = useProjectCharacters(projectId);
   const [powersOpen, setPowersOpen] = useCollapsible("ganis.characterPowers.collapsed");
+  /** Second affichage : les champs sont rangés dans l'inspecteur, en lignes compactes. */
+  const compact = preview;
 
   function setOpen(level: CharacterDetailLevel, open: boolean) {
     setCollapsed((current) => {
@@ -176,9 +202,11 @@ export function CharacterSheet({
     });
   }
 
-  // Nom manquant : l'identité est dépliée pour que l'erreur soit visible.
+  // Nom manquant : l'identité est dépliée (et affichée, second affichage)
+  // pour que l'erreur soit visible.
   useEffect(() => {
-    if (nameError) setOpen("basic", true);
+    if (!nameError) return;
+    setOpen("basic", true);
   }, [nameError]);
 
   /** Déplie un niveau (s'il est replié) et l'amène à l'écran. */
@@ -217,7 +245,7 @@ export function CharacterSheet({
     const placeholder = example(field.key);
 
     return (
-      <Field key={field.key} label={label(field.key)} wide={WIDE_KINDS.has(field.kind) || WIDE_KEYS.has(field.key)}>
+      <Field key={field.key} label={label(field.key)} compact={compact} wide={WIDE_KINDS.has(field.kind) || WIDE_KEYS.has(field.key)}>
         {(id) => {
           switch (field.kind) {
             case "choice":
@@ -314,8 +342,8 @@ export function CharacterSheet({
     return (
       <>
         <div className="space-y-2 @md:col-span-2">
-          <p className="text-sm font-medium">{label("fullName")}</p>
-          <div className="grid gap-4 @md:grid-cols-2">
+          <p className={cn("text-sm font-medium", compact && "text-[0.8rem] font-normal text-muted-foreground")}>{label("fullName")}</p>
+          <div className={cn("grid gap-4", compact ? "gap-2" : "@md:grid-cols-2")}>
             <Input
               aria-label={label("firstName")}
               placeholder={example("firstName")}
@@ -344,7 +372,7 @@ export function CharacterSheet({
 
         {pick("nickname", "age", "birthDate", "gender")}
 
-        <Field label={label("status")}>
+        <Field label={label("status")} compact={compact}>
           {(id) => (
             <ChoiceField
               id={id}
@@ -357,7 +385,7 @@ export function CharacterSheet({
           )}
         </Field>
 
-        <Field label={label("role")}>
+        <Field label={label("role")} compact={compact}>
           {(id) => (
             <ChoiceField
               id={id}
@@ -383,8 +411,85 @@ export function CharacterSheet({
     );
   }
 
+  if (preview) {
+    /** Sections : un sous-onglet en lecture, ses champs dans l'inspecteur. */
+    const sections: DockSection[] = [
+      ...levels.map((item): DockSection => {
+        const progress = levelProgress(draft, item, images);
+        return {
+          id: item,
+          icon: LEVEL_ICONS[item],
+          title: t(`levels.${item}.theme`),
+          info: t(`levels.${item}.goal`),
+          count: `${progress.filled} / ${progress.total}`,
+          reading: (onEdit) => (
+            <SectionReading projectId={projectId} draft={draft} sectionId={item} fields={fieldsOfLevel(item)} onEdit={onEdit} />
+          ),
+          form: (
+            <>
+              {item === "basic" && renderIdentity()}
+              {item === "intermediate" && (
+                <>
+                  {fieldsOfLevel("intermediate").map(renderField)}
+                  {gallery}
+                </>
+              )}
+              {item === "advanced" && fieldsOfLevel("advanced").map(renderField)}
+            </>
+          ),
+        };
+      }),
+      ...(powersEnabled
+        ? [{
+            id: "powers",
+            icon: WandSparkles,
+            title: t("powers.title"),
+            info: t("powers.description"),
+            reading: (onEdit: () => void) => (
+              <SectionReading projectId={projectId} draft={draft} sectionId="powers" fields={POWER_FIELDS} onEdit={onEdit} />
+            ),
+            form: <>{POWER_FIELDS.map(renderField)}</>,
+          }]
+        : []),
+    ];
+
+    return (
+      <SheetDock
+        visual={
+          <PortraitPicker
+            colorKey={portrait.colorKey}
+            name={name}
+            url={portrait.url}
+            busy={portrait.busy}
+            error={portrait.error}
+            disabled={disabled}
+            frame
+            ringColors={palette}
+            onPick={portrait.onPick}
+            onRemove={portrait.onRemove}
+            projectId={projectId}
+            frameKey={portrait.frameKey}
+          />
+        }
+        name={name || t("profile.newCharacter")}
+        nameMuted={!name}
+        subtitle={nickname ? <span className="italic">{nickname}</span> : undefined}
+        badges={
+          <>
+            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{listLabel("role", draft.role)}</span>
+            <span className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">{listLabel("status", draft.status)}</span>
+          </>
+        }
+        sections={sections}
+        tabs={linkTabs}
+        actions={inspectorActions}
+        focusSection={nameError ? "basic" : null}
+      />
+    );
+  }
+
   return (
-    <div className={cn("grid gap-8 @xl:grid-cols-[17rem_minmax(0,1fr)]", preview ? "items-stretch" : "items-start")}>
+    <div className="grid items-start gap-8 @xl:grid-cols-[17rem_minmax(0,1fr)]">
       {/* ================================================================
           CARTE DE PROFIL
           ================================================================ */}
@@ -435,13 +540,6 @@ export function CharacterSheet({
         </CardContent>
       </Card>
 
-      {/* ================================================================
-          APERÇU (œil) : l'essentiel à la place des panneaux du formulaire
-          ================================================================ */}
-      {preview ? (
-        <CharacterSummary projectId={projectId} draft={draft} levels={levels} onEdit={onExitPreview} />
-      ) : (
-      <>
       {/* ================================================================
           SECTIONS PAR NIVEAU
           ================================================================ */}
@@ -542,8 +640,6 @@ export function CharacterSheet({
 
         {footer}
       </div>
-      </>
-      )}
     </div>
   );
 }

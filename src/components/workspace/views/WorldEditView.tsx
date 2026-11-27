@@ -1,5 +1,5 @@
 import { LinkedBoardsCard } from "@/components/boards/LinkedBoardsCard";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { portraitFrameKey } from "@/lib/imageFrame";
 import { FolderTree, PackageX, Plus, Save, Trash2 } from "lucide-react";
@@ -22,7 +22,8 @@ import { WorldThumb } from "@/components/world/WorldVisuals";
 import { useWorldLabels } from "@/components/world/useWorldLabels";
 import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
-import { useSheetPreview, useSheetPreviewStore } from "@/stores/sheetPreviewStore";
+import { useSheetPreview } from "@/stores/sheetPreviewStore";
+import { DockShell } from "@/components/common/SheetDock";
 import { GALLERY_MAX_SIDE, PortraitError, preparePortrait } from "@/lib/portraitImage";
 import { useUnsavedChanges } from "@/lib/unsavedChanges";
 import {
@@ -64,7 +65,6 @@ export function WorldEditView({
   const sheetDisplay = useSheetDisplay(projectId, module);
   /** Aperçu (bouton livre / crayon de la barre d'onglets) : l'essentiel à la place du formulaire. */
   const preview = useSheetPreview(worldTabId(module, entryId));
-  const togglePreview = useSheetPreviewStore((state) => state.toggle);
   const { entries, settings, loaded, error: loadError, reload } = useWorldEntries(projectId, module);
   const entry = useWorldEntry(projectId, module, entryId);
   const imageUrl = useWorldImageUrl(projectId, module, entry);
@@ -253,14 +253,98 @@ export function WorldEditView({
     </CollapsibleCard>
   );
 
+  const saveButtons = (
+    <>
+      <Button type="submit" disabled={!dirty || saving}>
+        {saving ? <LoadingDots /> : <Save />}
+        {t("common:actions.save")}
+      </Button>
+
+      {dirty && (
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={saving}
+          onClick={() => {
+            setDraft(base);
+            setShowNameError(false);
+          }}
+        >
+          {t("common:actions.cancel")}
+        </Button>
+      )}
+    </>
+  );
+
+  /** Versions et suppression : sous les sections (formulaire) ou en bas de l'inspecteur. */
+  const sheetActions = (
+    <>
+      <VersionsButton className="ml-auto" projectId={projectId} kind={module} itemId={entryId} name={entry.name} />
+
+      <Button
+        type="button"
+        variant="ghost"
+        className="text-destructive hover:text-destructive"
+        disabled={saving || deleting}
+        onClick={() => {
+          setDeleteError(null);
+          setConfirmDelete(true);
+        }}
+      >
+        <Trash2 />
+        {t("edit.delete")}
+      </Button>
+    </>
+  );
+
+  /**
+   * Blocs de liens, chacun à part : l'univers, les planches, la trame, le
+   * récit (ces deux-là masquables dans les paramètres), les fiches
+   * contenues. Formulaire : des cartes l'une sous l'autre ; second
+   * affichage : un sous-onglet chacun.
+   */
+  const tr = t as unknown as (key: string) => string;
+  const linkTabs = [
+    {
+      id: "universe",
+      title: tr("world:universe.title"),
+      content: <UniverseLinksCard projectId={projectId} self={{ kind: module, id: entry.id }} onOpenFeature={onOpenFeature} />,
+    },
+    {
+      id: "boards",
+      title: tr("workspaceHome:boards.links.cardTitle"),
+      content: <LinkedBoardsCard projectId={projectId} target={{ kind: module, id: entry.id }} name={entry.name} onOpenFeature={onOpenFeature} />,
+    },
+    ...(sheetDisplay.showPlot
+      ? [{
+          id: "plot",
+          title: tr("plot:inStory.title"),
+          content: <PlotInStoryCard projectId={projectId} target={{ type: module, id: entry.id }} name={entry.name} onOpenFeature={onOpenFeature} />,
+        }]
+      : []),
+    ...(sheetDisplay.showStory
+      ? [{
+          id: "story",
+          title: tr("structure:story.title"),
+          content: (
+            <StoryLinksCard projectId={projectId} side={module} id={entry.id} firstAppearance={entry.fields.firstAppearance} onOpenFeature={onOpenFeature} />
+          ),
+        }]
+      : []),
+    ...(childrenCard ? [{ id: "children", title: labels.text("children.title"), content: childrenCard }] : []),
+  ];
+
+  // Second affichage (bouton livre) : lecture et inspecteur sur toute la
+  // hauteur de l'onglet, l'inspecteur collé au bord droit.
+  const Shell = preview ? DockShell : PageShell;
+
   return (
-    <PageShell>
-      <form onSubmit={onSubmit} noValidate>
+    <Shell>
+      <form onSubmit={onSubmit} noValidate className={preview ? "contents" : undefined}>
         <WorldSheet
           projectId={projectId}
           module={module}
           preview={preview}
-          onExitPreview={() => togglePreview(worldTabId(module, entryId))}
           draft={draft}
           onChange={setDraft}
           selfId={entry.id}
@@ -288,56 +372,24 @@ export function WorldEditView({
           }
           extra={
             <>
-              <UniverseLinksCard projectId={projectId} self={{ kind: module, id: entry.id }} onOpenFeature={onOpenFeature} />
-            <LinkedBoardsCard projectId={projectId} target={{ kind: module, id: entry.id }} name={entry.name} onOpenFeature={onOpenFeature} />
-              {/* « Trame » et « Récit » : masquables dans les paramètres du module. */}
-              {sheetDisplay.showPlot && (
-                <PlotInStoryCard projectId={projectId} target={{ type: module, id: entry.id }} name={entry.name} onOpenFeature={onOpenFeature} />
-              )}
-              {sheetDisplay.showStory && (
-                <StoryLinksCard projectId={projectId} side={module} id={entry.id} firstAppearance={entry.fields.firstAppearance} onOpenFeature={onOpenFeature} />
-              )}
-              {childrenCard}
+              {linkTabs.map((tab) => (
+                <Fragment key={tab.id}>{tab.content}</Fragment>
+              ))}
+            </>
+          }
+          linkTabs={linkTabs}
+          inspectorActions={
+            <>
+              {saveButtons}
+              {sheetActions}
             </>
           }
           onOpenEntry={(id) => onOpenFeature(worldTabId(module, id))}
           onManage={() => onOpenFeature(worldSettingsTab(module))}
           footer={
             <div className="flex min-h-10 flex-wrap items-center gap-4">
-              <Button type="submit" disabled={!dirty || saving}>
-                {saving ? <LoadingDots /> : <Save />}
-                {t("common:actions.save")}
-              </Button>
-
-              {dirty && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  disabled={saving}
-                  onClick={() => {
-                    setDraft(base);
-                    setShowNameError(false);
-                  }}
-                >
-                  {t("common:actions.cancel")}
-                </Button>
-              )}
-
-              <VersionsButton className="ml-auto" projectId={projectId} kind={module} itemId={entryId} name={entry.name} />
-
-              <Button
-                type="button"
-                variant="ghost"
-                className="text-destructive hover:text-destructive"
-                disabled={saving || deleting}
-                onClick={() => {
-                  setDeleteError(null);
-                  setConfirmDelete(true);
-                }}
-              >
-                <Trash2 />
-                {t("edit.delete")}
-              </Button>
+              {saveButtons}
+              {sheetActions}
             </div>
           }
         />
@@ -376,6 +428,6 @@ export function WorldEditView({
           </Button>
         </DialogFooter>
       </Dialog>
-    </PageShell>
+    </Shell>
   );
 }

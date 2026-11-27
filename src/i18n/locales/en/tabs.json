@@ -10,7 +10,7 @@
     "maximizeHint": "Double-click: maximize",
     "restoreHint": "Double-click: restore layout",
     "restore": "Restore layout",
-    "preview": "Profile preview (the essentials)",
+    "preview": "Read view and inspector (tabs, fields on the right)",
     "previewEmpty": "Fill in the profile: the essentials will appear here.",
     "previewTitle": "Profile preview",
     "previewEmptyTitle": "Nothing to show yet",

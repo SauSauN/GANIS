@@ -348,5 +348,20 @@
       "steady": "Does not change",
       "down": "Changes for the worse"
     }
+  },
+  "inspector": {
+    "title": "Inspector",
+    "subtitle": "Properties of {{name}}",
+    "open": "Inspector",
+    "close": "Close the inspector",
+    "edit": "Edit",
+    "linksHint": "Links are edited directly in this tab."
+  },
+  "reading": {
+    "tabs": "Sheet sections",
+    "description": "Description",
+    "keyInfo": "Key information",
+    "empty": "Nothing in this section yet.",
+    "fill": "Fill it in the inspector"
   }
 }

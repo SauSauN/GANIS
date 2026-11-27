@@ -1,4 +1,4 @@
-import { useCallback, useId, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useId, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, type LucideIcon } from "lucide-react";
 import { InfoTip } from "@/components/common/InfoTip";
@@ -14,6 +14,22 @@ import {
   cardHeaderClass,
 } from "@/components/workspace/views/PageShell";
 import { cn } from "@/lib/utils";
+
+/**
+ * Cartes sans cadre : dans un sous-onglet qui porte déjà leur titre (second
+ * affichage de la fiche personnage), une carte repliable n'affiche que ses
+ * boutons et son contenu, toujours déplié.
+ */
+const BareCardsContext = createContext(false);
+
+export function BareCards({ children }: { children: ReactNode }) {
+  return <BareCardsContext.Provider value>{children}</BareCardsContext.Provider>;
+}
+
+/** Vrai dans un sous-onglet sans cadre : les listes prennent le style épuré de la lecture. */
+export function useBareCards(): boolean {
+  return useContext(BareCardsContext);
+}
 
 /**
  * État replié d'une carte, mémorisé sur l'appareil sous `storageKey`
@@ -84,7 +100,27 @@ export function CollapsibleCard({
 }: CollapsibleCardProps) {
   const { t } = useTranslation("characters");
   const contentId = useId();
+  const bare = useContext(BareCardsContext);
   const toggleTitle = open ? t("levels.collapse") : t("levels.expand");
+
+  if (bare) {
+    return (
+      <div id={id} className={cn("space-y-6", className)}>
+        {(description || actions || count !== undefined) && (
+          <div className="flex flex-wrap items-center gap-2">
+            {description && <InfoTip>{description}</InfoTip>}
+            {count !== undefined && (
+              <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground tabular-nums">
+                {count}
+              </span>
+            )}
+            {actions && <div className="ml-auto flex shrink-0 items-center gap-2">{actions}</div>}
+          </div>
+        )}
+        <div className={cn(contentClassName?.replace(cardContentClass, "").replace(/space-y-\d+/, "").trim(), "space-y-9")}>{children}</div>
+      </div>
+    );
+  }
 
   return (
     <Card id={id} className={cn(cardClass, "scroll-mt-4", className)}>

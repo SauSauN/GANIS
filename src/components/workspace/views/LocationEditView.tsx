@@ -1,5 +1,5 @@
 import { LinkedBoardsCard } from "@/components/boards/LinkedBoardsCard";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { VersionsButton } from "@/components/history/VersionsDialog";
 import { portraitFrameKey } from "@/lib/imageFrame";
 import { useTranslation } from "react-i18next";
@@ -57,7 +57,8 @@ import {
 } from "@/stores/locationStore";
 import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
-import { useSheetPreview, useSheetPreviewStore } from "@/stores/sheetPreviewStore";
+import { useSheetPreview } from "@/stores/sheetPreviewStore";
+import { DockShell } from "@/components/common/SheetDock";
 
 interface LocationEditViewProps {
   projectId: string;
@@ -80,7 +81,6 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
   const location = useProjectLocation(projectId, locationId);
   /** Aperçu (bouton livre / crayon de la barre d'onglets) : l'essentiel à la place du formulaire. */
   const preview = useSheetPreview(locationTabId(locationId));
-  const togglePreview = useSheetPreviewStore((state) => state.toggle);
   const imageUrl = useLocationImageUrl(projectId, location);
   const labels = useLocationLabels(settings.customTypes);
 
@@ -287,13 +287,103 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
     </CollapsibleCard>
   );
 
+  const saveButtons = (
+    <>
+      <Button type="submit" disabled={!dirty || saving}>
+        {saving ? <LoadingDots /> : <Save />}
+        {t("common:actions.save")}
+      </Button>
+
+      {dirty && (
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={saving}
+          onClick={() => {
+            setDraft(base);
+            setShowNameError(false);
+          }}
+        >
+          {t("common:actions.cancel")}
+        </Button>
+      )}
+    </>
+  );
+
+  /** Versions et suppression : sous les sections (formulaire) ou en bas de l'inspecteur. */
+  const sheetActions = (
+    <>
+      <VersionsButton
+                className="ml-auto"
+                projectId={projectId}
+                kind="location"
+                itemId={locationId}
+                name={location?.name ?? ""}
+              />
+
+      <Button
+        type="button"
+        variant="ghost"
+        className="text-destructive hover:text-destructive"
+        disabled={saving || deleting}
+        onClick={() => {
+          setDeleteError(null);
+          setConfirmDelete(true);
+        }}
+      >
+        <Trash2 />
+        {t("edit.delete")}
+      </Button>
+    </>
+  );
+
+  /**
+   * Blocs de liens, chacun à part : l'univers, les planches, la trame, le
+   * récit (ces deux-là masquables dans les paramètres), les fiches
+   * contenues. Formulaire : des cartes l'une sous l'autre ; second
+   * affichage : un sous-onglet chacun.
+   */
+  const tr = t as unknown as (key: string) => string;
+  const linkTabs = [
+    {
+      id: "universe",
+      title: tr("world:universe.title"),
+      content: <UniverseLinksCard projectId={projectId} self={{ kind: "location", id: location.id }} onOpenFeature={onOpenFeature} />,
+    },
+    {
+      id: "boards",
+      title: tr("workspaceHome:boards.links.cardTitle"),
+      content: <LinkedBoardsCard projectId={projectId} target={{ kind: "location", id: location.id }} name={location.name} onOpenFeature={onOpenFeature} />,
+    },
+    ...(sheetDisplay.showPlot
+      ? [{
+          id: "plot",
+          title: tr("plot:inStory.title"),
+          content: <PlotInStoryCard projectId={projectId} target={{ type: "location", id: location.id }} name={location.name} onOpenFeature={onOpenFeature} />,
+        }]
+      : []),
+    ...(sheetDisplay.showStory
+      ? [{
+          id: "story",
+          title: tr("structure:story.title"),
+          content: (
+            <StoryLinksCard projectId={projectId} side={"location"} id={location.id} firstAppearance={location.fields.firstAppearance} onOpenFeature={onOpenFeature} />
+          ),
+        }]
+      : []),
+    ...(childrenCard ? [{ id: "children", title: t("sections.children.title"), content: childrenCard }] : []),
+  ];
+
+  // Second affichage (bouton livre) : lecture et inspecteur sur toute la
+  // hauteur de l'onglet, l'inspecteur collé au bord droit.
+  const Shell = preview ? DockShell : PageShell;
+
   return (
-    <PageShell>
-      <form onSubmit={onSubmit} noValidate>
+    <Shell>
+      <form onSubmit={onSubmit} noValidate className={preview ? "contents" : undefined}>
         <LocationSheet
           projectId={projectId}
           preview={preview}
-          onExitPreview={() => togglePreview(locationTabId(locationId))}
           draft={draft}
           onChange={setDraft}
           selfId={location.id}
@@ -328,68 +418,24 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
           }
           extra={
             <>
-              <UniverseLinksCard projectId={projectId} self={{ kind: "location", id: location.id }} onOpenFeature={onOpenFeature} />
-            <LinkedBoardsCard projectId={projectId} target={{ kind: "location", id: location.id }} name={location.name} onOpenFeature={onOpenFeature} />
-              {/* « Récit » et « Trame » : masquables dans Paramètres du projet › Lieux. */}
-              {sheetDisplay.showStory && (
-                <StoryLinksCard
-                  projectId={projectId}
-                  side="location"
-                  id={location.id}
-                  firstAppearance={location.fields.firstAppearance}
-                  onOpenFeature={onOpenFeature}
-                />
-              )}
-              {sheetDisplay.showPlot && (
-                <PlotInStoryCard projectId={projectId} target={{ type: "location", id: location.id }} name={location.name} onOpenFeature={onOpenFeature} />
-              )}
-              {childrenCard}
+              {linkTabs.map((tab) => (
+                <Fragment key={tab.id}>{tab.content}</Fragment>
+              ))}
+            </>
+          }
+          linkTabs={linkTabs}
+          inspectorActions={
+            <>
+              {saveButtons}
+              {sheetActions}
             </>
           }
           onOpenLocation={(id) => onOpenFeature(locationTabId(id))}
           onManageTypes={() => onOpenFeature(LOCATION_SETTINGS_TAB)}
           footer={
             <div className="flex min-h-10 flex-wrap items-center gap-4">
-              <Button type="submit" disabled={!dirty || saving}>
-                {saving ? <LoadingDots /> : <Save />}
-                {t("common:actions.save")}
-              </Button>
-
-              {dirty && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  disabled={saving}
-                  onClick={() => {
-                    setDraft(base);
-                    setShowNameError(false);
-                  }}
-                >
-                  {t("common:actions.cancel")}
-                </Button>
-              )}
-
-              <VersionsButton
-                className="ml-auto"
-                projectId={projectId}
-                kind="location"
-                itemId={locationId}
-                name={location?.name ?? ""}
-              />
-
-              <Button
-                type="button"
-                variant="ghost"
-                className="text-destructive hover:text-destructive"
-                disabled={saving || deleting}
-                onClick={() => {
-                  setDeleteError(null);
-                  setConfirmDelete(true);
-                }}
-              >
-                <Trash2 />
-                {t("edit.delete")}
-              </Button>
+              {saveButtons}
+              {sheetActions}
             </div>
           }
         />
@@ -427,6 +473,6 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
           </Button>
         </DialogFooter>
       </Dialog>
-    </PageShell>
+    </Shell>
   );
 }

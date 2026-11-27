@@ -348,5 +348,20 @@
       "steady": "Il ne change pas",
       "down": "Il change en pire"
     }
+  },
+  "inspector": {
+    "title": "Inspecteur",
+    "subtitle": "Propriétés de {{name}}",
+    "open": "Inspecteur",
+    "close": "Fermer l'inspecteur",
+    "edit": "Modifier",
+    "linksHint": "Les liens se modifient directement dans ce sous-onglet."
+  },
+  "reading": {
+    "tabs": "Sections de la fiche",
+    "description": "Description",
+    "keyInfo": "Informations clés",
+    "empty": "Rien dans cette section pour l'instant.",
+    "fill": "Remplir dans l'inspecteur"
   }
 }

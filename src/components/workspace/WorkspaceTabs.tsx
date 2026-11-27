@@ -23,8 +23,8 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
-  BookOpenText,
-  SquarePen,
+  PanelLeft,
+  PanelRight,
   Circle,
   Maximize2,
   Minimize2,
@@ -783,9 +783,10 @@ export function WorkspaceTabs({
         </SortableContext>
       </DndContext>
 
-      {/* Fiche personnage : aperçu en lecture (œil). */}
-      {/* Deux états, deux icônes : un livre ouvert pour passer à l'aperçu,
-          un crayon pour revenir au formulaire. */}
+      {/* Fiches (personnage, lieu, monde) : bascule entre les deux affichages.
+          Deux états, deux icônes, chacune dessinant l'affichage où l'on va :
+          un panneau à droite (lecture + inspecteur), un panneau à gauche
+          (formulaire, carte de présentation à gauche). */}
       {onPreview && (
         <button
           type="button"
@@ -795,10 +796,10 @@ export function WorkspaceTabs({
           aria-pressed={previewActive}
           data-testid="preview-toggle"
           // Mêmes couleurs que l'onglet actif (fond de la page, icône bleue) ;
-          // l'état se lit à l'icône : livre (aperçu) ou crayon (formulaire).
+          // l'état se lit à l'icône : panneau à droite ou à gauche.
           className="flex w-9 shrink-0 items-center justify-center border-l border-border bg-background text-primary hover:bg-secondary"
         >
-          {previewActive ? <SquarePen className="h-4 w-4" /> : <BookOpenText className="h-4 w-4" />}
+          {previewActive ? <PanelLeft className="h-4 w-4" /> : <PanelRight className="h-4 w-4" />}
         </button>
       )}
 

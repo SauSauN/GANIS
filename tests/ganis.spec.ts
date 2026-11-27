@@ -78,7 +78,8 @@ const modules = () => page.getByRole("complementary", { name: "Modules du projet
 const features = () => page.getByRole("complementary", { name: "Fonctionnalités du module" });
 const tabs = () => page.getByRole("tablist", { name: "Onglets du projet" });
 /** Contenu de l'onglet actif (les autres onglets restent montés, cachés). */
-const view = () => page.getByRole("tabpanel");
+// La première : la fiche personnage a ses propres sous-onglets (sections) à l'intérieur.
+const view = () => page.getByRole("tabpanel").first();
 
 /** Ouvre un module ; un second clic sur le module actif replie son panneau. */
 async function openModule(name: string) {
@@ -514,16 +515,19 @@ test.describe("Personnages", () => {
     await save();
     await expect(activeTab()).toContainText("Mirabelle");
 
-    // Bouton œil (à droite de la barre d'onglets, seulement sur une fiche personnage) :
-    // l'essentiel à la place des panneaux du formulaire, dans le même onglet.
-    // Deux états, deux icônes : « Aperçu de la fiche » (livre), puis « Modifier la fiche » (crayon).
+    // Bouton livre (à droite de la barre d'onglets, sur une fiche) : second affichage,
+    // la fiche en lecture avec un sous-onglet par section, et l'inspecteur à droite.
+    // Deux états, deux icônes : « Lecture et inspecteur » (panneau à droite), puis « Modifier la fiche » (panneau à gauche).
     const oeil = page.getByTestId("preview-toggle");
-    await expect(oeil).toHaveAccessibleName(/Aperçu de la fiche/);
+    await expect(oeil).toHaveAccessibleName(/Lecture et inspecteur/);
     await oeil.click();
     await expect(oeil).toHaveAttribute("aria-pressed", "true");
     await expect(oeil).toHaveAccessibleName(/Modifier la fiche/);
-    await expect(fiche.getByTestId("sheet-summary")).toBeVisible();
-    await expect(field(fiche, "Prénom")).toHaveCount(0);
+    const sections = fiche.getByRole("tablist", { name: "Sections de la fiche" });
+    await expect(sections.getByRole("tab", { name: "Identité" })).toHaveAttribute("aria-selected", "true");
+    // Chaque bloc de liens a son propre sous-onglet.
+    await expect(sections.getByRole("tab", { name: "Liens avec l'univers" })).toBeVisible();
+    await expect(sections.getByRole("tab", { name: "Planches d'inspiration" })).toBeVisible();
     const apercu = fiche.getByTestId("sheet-summary");
     await expect(apercu).toContainText("Cartographe du roi");
     await expect(apercu).toContainText("Une cartographe curieuse");
@@ -533,19 +537,32 @@ test.describe("Personnages", () => {
     );
     expect(debord).toBe(false);
     if (process.env.GANIS_E2E_SHOTS) await page.screenshot({ path: `${process.env.GANIS_E2E_SHOTS}/apercu-personnage.png` });
+
+    // L'inspecteur modifie la fiche ; il se ferme et se rouvre.
+    const inspecteur = fiche.getByTestId("sheet-inspector");
+    await expect(field(inspecteur, "Âge")).toHaveValue("27 ans");
+    await field(inspecteur, "Âge").fill("28 ans");
+    await expect(apercu).toContainText("28 ans");
+    await inspecteur.getByRole("button", { name: "Enregistrer" }).click();
+    await inspecteur.getByRole("button", { name: "Fermer l'inspecteur" }).click();
+    await expect(inspecteur).toHaveCount(0);
+    await fiche.getByRole("button", { name: "Inspecteur" }).click();
+    await expect(inspecteur).toBeVisible();
+
+    // Sous-onglet « Apparence » : vide, il invite à remplir dans l'inspecteur.
+    await sections.getByRole("tab", { name: "Apparence" }).click();
+    await expect(apercu).toContainText("Rien dans cette section");
+
     // Par défaut, l'aperçu vaut pour toutes les fiches : Aldric aussi est en aperçu.
     await tabs().getByRole("tab", { name: /Aldric VENN/ }).click();
     await expect(view().getByTestId("sheet-summary")).toBeVisible();
     await expect(page.getByTestId("preview-toggle")).toHaveAttribute("aria-pressed", "true");
     await tabs().getByRole("tab", { name: /Mirabelle/ }).click();
-    // Un second clic sur l'œil ramène le formulaire…
+    // Un second clic sur le livre ramène le formulaire.
     await oeil.click();
     await expect(apercu).toHaveCount(0);
     await expect(field(fiche, "Prénom")).toHaveValue("Mirabelle");
-    // … tout comme « Modifier la fiche » dans l'aperçu.
-    await oeil.click();
-    await apercu.getByRole("button", { name: "Modifier la fiche" }).click();
-    await expect(apercu).toHaveCount(0);
+    await expect(field(fiche, "Âge")).toHaveValue("28 ans");
     await expect(oeil).toHaveAttribute("aria-pressed", "false");
   });
 
@@ -612,13 +629,18 @@ test.describe("Lieux", () => {
   test("créer des lieux", async () => {
     await createLocation("Lunéa", "Territoires politiques", "Royaume");
     await createLocation("Port-Brume", "Agglomérations", "Port");
-    // Une fiche de lieu a aussi son aperçu : l'essentiel à la place du formulaire.
+    // Une fiche de lieu a aussi le second affichage : sous-onglets en lecture, inspecteur à droite.
     const bouton = page.getByTestId("preview-toggle");
-    await expect(bouton).toHaveAccessibleName(/Aperçu de la fiche/);
+    await expect(bouton).toHaveAccessibleName(/Lecture et inspecteur/);
     await bouton.click();
     const apercu = view().getByTestId("sheet-summary");
     await expect(apercu).toBeVisible();
     await expect(apercu).toContainText("Port");
+    const sections = view().getByRole("tablist", { name: "Sections de la fiche" });
+    await expect(sections.getByRole("tab", { name: "Identité" })).toHaveAttribute("aria-selected", "true");
+    await expect(sections.getByRole("tab", { name: "Liens avec l'univers" })).toBeVisible();
+    // L'inspecteur ne montre que la section affichée : ici, l'identité.
+    await expect(field(view().getByTestId("sheet-inspector"), "Nom")).toHaveValue("Port-Brume");
     if (process.env.GANIS_E2E_SHOTS) await page.screenshot({ path: `${process.env.GANIS_E2E_SHOTS}/apercu-lieu.png` });
     await bouton.click();
     await expect(apercu).toHaveCount(0);
