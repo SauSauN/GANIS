@@ -333,6 +333,7 @@
     "unlocking": "Déverrouillage…",
     "signOut": "Se déconnecter",
     "passwordRequired": "Saisissez votre mot de passe.",
-    "failed": "Déverrouillage impossible."
+    "failed": "Déverrouillage impossible.",
+    "notClosed": "La session n'a pas pu être fermée : la clé du compte est peut-être encore en mémoire. Déconnectez-vous ou fermez GANIS."
   }
 }

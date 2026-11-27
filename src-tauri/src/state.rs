@@ -114,11 +114,14 @@ impl AppState {
     /// Ferme la session : oublie l'utilisateur, efface la clé du compte et
     /// ferme les bases des projets ouverts.
     pub async fn close_session(&self) {
-        // Copies de travail des documents ouverts ailleurs (en clair) : elles
-        // ne survivent pas à la session. Les modifications ont été reprises
-        // avant (`auth_service::logout_user`).
+        // Copies de travail des documents ouverts ailleurs (en clair) : celles
+        // dont les modifications sont dans le projet disparaissent ; les
+        // autres (reprise impossible, voir `auth_service::logout_user`) sont
+        // chiffrées avec la clé du compte, et leur reprise sera proposée à
+        // la prochaine connexion.
         if let Some(user) = self.current_user.lock().await.take() {
-            crate::services::document_service::remove_open_copies_of(&self.data_dir, &user.id);
+            let key = self.account_key.lock().await.clone();
+            crate::services::document_service::settle_open_copies_of(&self.data_dir, &user.id, key.as_ref());
         }
         *self.current_user.lock().await = None;
         // La clé est effacée de la mémoire à sa destruction (`Zeroizing`).
@@ -180,6 +183,12 @@ impl AppState {
         self.set_current_user(Some(user.clone())).await;
 
         Ok(user)
+    }
+
+    /// Indique si le moteur garde une session : un utilisateur ou une clé
+    /// de compte encore en mémoire.
+    pub async fn session_open(&self) -> bool {
+        self.current_user.lock().await.is_some() || self.account_key.lock().await.is_some()
     }
 
     /// Récupère une copie de l'utilisateur actuellement connecté.

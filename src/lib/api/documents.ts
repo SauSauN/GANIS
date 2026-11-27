@@ -11,6 +11,7 @@ import type {
   DocumentVersion,
   ExternalStatus,
   ExternalSync,
+  PendingExternalDocument,
 } from "@/types";
 
 /** Documents rangés dans le découpage. */
@@ -96,6 +97,19 @@ export const documentsApi = {
 
   closeStructureDocumentExternal: (projectId: string, documentId: string) =>
     call<StructureDocument | null>("close_structure_document_external", { projectId, documentId }),
+
+  /** Modifications faites ailleurs et restées en attente (reprise impossible, arrêt brutal). */
+  listPendingExternalDocuments: () => call<PendingExternalDocument[]>("list_pending_external_documents"),
+
+  recoverExternalDocument: (projectId: string, documentId: string) =>
+    call<StructureDocument>("recover_external_document", { projectId, documentId }),
+
+  discardExternalDocument: (projectId: string, documentId: string) =>
+    call<void>("discard_external_document", { projectId, documentId }),
+
+  /** « Enregistrer sous » d'une modification en attente ; `false` si annulé. */
+  saveExternalDocumentAs: (projectId: string, documentId: string, dialogTitle: string) =>
+    call<boolean>("save_external_document_as", { projectId, documentId, dialogTitle }),
 
   getSystemNotes: (projectId: string) => call<SystemNotesSettings>("get_system_notes", { projectId }),
 

@@ -88,6 +88,14 @@ pub async fn logout(state: State<'_, AppState>) -> AppResult<()> {
     auth_service::logout_user(&state).await
 }
 
+/// Indique si le moteur garde encore une session ouverte (utilisateur ou
+/// clé du compte). L'écran de verrouillage s'en sert pour
+/// confirmer que la fermeture a bien eu lieu.
+#[tauri::command]
+pub async fn session_open(state: State<'_, AppState>) -> AppResult<bool> {
+    Ok(state.session_open().await)
+}
+
 /// Indique si au moins un compte existe.
 ///
 /// `false` signifie que la configuration initiale doit être lancée.
@@ -167,6 +175,23 @@ pub async fn enable_email_recovery(
         user_id: created.user_id,
         secret: created.secret.to_string(),
     })
+}
+
+/// Termine l'activation de la récupération par e-mail, une fois le secret
+/// déposé sur le serveur.
+#[tauri::command]
+pub async fn confirm_email_recovery(
+    state: State<'_, AppState>,
+    input: ConfirmEmailRecoveryInput,
+) -> AppResult<()> {
+    auth_service::confirm_email_recovery(&state, &input.user_id, &input.secret).await
+}
+
+#[derive(Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ConfirmEmailRecoveryInput {
+    pub user_id: String,
+    pub secret: String,
 }
 
 /// Désactive la récupération par e-mail du compte connecté.

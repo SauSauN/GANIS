@@ -35,6 +35,7 @@ import {
   errorText,
   extensionOf,
   finishExternal,
+  externalKey,
   formatSize,
   MAX_DOCUMENT_BYTES,
   moveInList,
@@ -105,7 +106,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
       <InfoTip>{t("reading.hint")}</InfoTip>
     </div>
   );
-  const openHere = list.filter((document) => external[document.id]);
+  const openHere = list.filter((document) => external[externalKey(projectId, document.id)]);
 
   const date = (iso: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" }).format(new Date(iso));
 
@@ -208,7 +209,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
 
   const remove = (document: StructureDocument) =>
     run(async () => {
-      if (external[document.id]) await finishExternal(projectId, document.id);
+      if (external[externalKey(projectId, document.id)]) await finishExternal(projectId, document.id);
       const trashId = await api.deleteStructureDocument(projectId, document.id);
       removeDocument(projectId, document.id);
       announceDeletion(projectId, trashId, "document", document.name);
@@ -221,7 +222,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
     setBusy(t("selection.deleting", { count: chosen.length }));
     try {
       for (const document of chosen) {
-        if (external[document.id]) await finishExternal(projectId, document.id);
+        if (external[externalKey(projectId, document.id)]) await finishExternal(projectId, document.id);
         trashIds.push(await api.deleteStructureDocument(projectId, document.id));
         removeDocument(projectId, document.id);
       }
@@ -521,7 +522,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
                         </button>
                       )}
                     </div>
-                    {external[document.id] && (
+                    {external[externalKey(projectId, document.id)] && (
                       <span className="hidden rounded-full bg-primary/10 px-2 py-0.5 text-[0.7rem] text-primary sm:inline">{t("external.badge")}</span>
                     )}
                     <Button

@@ -142,11 +142,17 @@ export async function endEmailSession(): Promise<void> {
 }
 
 /**
- * Active la récupération par e-mail du compte local (code déjà vérifié) :
- * Rust crée le verrou et rend un secret, envoyé aussitôt à Supabase.
+ * Active la récupération par e-mail du compte local (code déjà vérifié),
+ * en deux temps :
  *
- * Si l'envoi échoue, le verrou est conservé mais inutilisable ; une
- * nouvelle activation le remplacera.
+ * 1. Rust crée un verrou **en attente** et rend un secret ; le verrou actif
+ *    (s'il existe, peut-être lié à une autre adresse) reste en place.
+ * 2. Le secret est déposé sur Supabase, puis Rust bascule le verrou en
+ *    attente en verrou actif.
+ *
+ * Une coupure entre les deux ne casse rien : l'ancien moyen reste valable,
+ * et le verrou en attente est aussi accepté à la récupération (le serveur
+ * peut avoir reçu le secret). Recommencer l'activation suffit.
  */
 export async function enableEmailRecovery(input: {
   supabaseUserId: string;
@@ -176,6 +182,12 @@ export async function enableEmailRecovery(input: {
   }
 
   if (result.error) {
+    throw new EmailRecoveryError("saveFailed");
+  }
+
+  try {
+    await api.confirmEmailRecovery({ userId, secret });
+  } catch {
     throw new EmailRecoveryError("saveFailed");
   }
 }

@@ -747,18 +747,29 @@ async fn create_missing_keyring(
 ///
 /// Supprime toutes les sessions de l'utilisateur de la base de données,
 /// efface la clé du compte de la mémoire et ferme ses projets.
+///
+/// La clé est effacée et les bases fermées **dans tous les cas** : une
+/// erreur sur la table des sessions est renvoyée seulement après, pour que
+/// l'écran de verrouillage ne promette jamais une fermeture non appliquée.
 pub async fn logout_user(state: &AppState) -> AppResult<()> {
+    let mut outcome = Ok(());
+
     if let Some(user) = state.current_user().await {
         // Tant que la clé du compte est là : dernières modifications des
         // documents ouverts ailleurs reprises dans les projets.
         reclaim_open_documents(state, &user.id).await;
-        session_service::delete_user_sessions(&state.app_db, &user.id).await?;
+
+        if let Err(error) = session_service::delete_user_sessions(&state.app_db, &user.id).await {
+            tracing::error!(error = %error, "Sessions du compte non supprimées à la déconnexion");
+            outcome = Err(error);
+        }
     }
 
-    // Ferme la session ; les copies de travail (en clair) sont supprimées.
+    // Ferme la session ; les copies de travail sans modification en attente
+    // sont supprimées.
     state.close_session().await;
 
-    Ok(())
+    outcome
 }
 
 /// Reprend dans leurs projets les documents enregistrés dans une autre
@@ -987,19 +998,65 @@ pub async fn enable_email_recovery(
 
     state.login_throttle.record_success(username);
 
+    // Verrou en attente : le verrou actif (s'il existe) reste en place tant
+    // que le serveur n'a pas confirmé le dépôt du nouveau secret
+    // (`confirm_email_recovery`).
     let secret = SecretKey::generate();
     let slot =
-        NewSlot::seal_off_thread(&user.id, SlotKind::Email, secret.as_bytes(), &account_key).await?;
+        NewSlot::seal_off_thread(&user.id, SlotKind::EmailPending, secret.as_bytes(), &account_key)
+            .await?;
 
     let mut conn = state.app_db.acquire().await?;
     keyring_service::replace_slot(&mut conn, &user.id, &slot).await?;
 
-    tracing::info!("Récupération par e-mail activée");
+    tracing::info!("Récupération par e-mail en cours d'activation");
 
     Ok(EmailRecoverySecret {
         user_id: user.id,
         secret: secret.to_base64(),
     })
+}
+
+/// Termine l'activation, une fois le secret déposé sur le serveur : le
+/// verrou en attente devient le verrou actif (l'ancien, lié peut-être à une
+/// autre adresse, est remplacé). Idempotent : rejouée après une coupure,
+/// elle réussit si le verrou actif ouvre déjà avec ce secret.
+///
+/// Sans session (activation juste après l'inscription) : le secret ouvre
+/// lui-même le verrou en attente, qui rend la clé du compte.
+pub async fn confirm_email_recovery(state: &AppState, user_id: &str, secret: &str) -> AppResult<()> {
+    let secret = SecretKey::from_base64(secret.trim()).map_err(|_| invalid_email_recovery())?;
+
+    let account_key =
+        match keyring_service::unlock(&state.app_db, user_id, SlotKind::EmailPending, secret.as_bytes()).await? {
+            Some(Some(key)) => key,
+            Some(None) => return Err(invalid_email_recovery()),
+            None => {
+                // Déjà basculé (confirmation rejouée) ?
+                return match keyring_service::unlock(&state.app_db, user_id, SlotKind::Email, secret.as_bytes())
+                    .await?
+                {
+                    Some(Some(_)) => Ok(()),
+                    _ => Err(invalid_email_recovery()),
+                };
+            }
+        };
+
+    let slot =
+        NewSlot::seal_off_thread(user_id, SlotKind::Email, secret.as_bytes(), &account_key).await?;
+
+    let mut tx = state.app_db.begin().await?;
+    keyring_service::replace_slot(&mut tx, user_id, &slot).await?;
+    sqlx::query("DELETE FROM user_key_slots WHERE user_id = ? AND kind = ?")
+        .bind(user_id)
+        .bind(SlotKind::EmailPending.as_str())
+        .execute(&mut *tx)
+        .await?;
+    tx.commit().await?;
+
+    tracing::info!("Récupération par e-mail activée");
+
+    Ok(())
 }
 
 /// Désactive la récupération par e-mail du compte connecté. Le secret
@@ -1008,6 +1065,7 @@ pub async fn disable_email_recovery(state: &AppState) -> AppResult<()> {
     let (user, _account_key) = state.require_session().await?;
 
     keyring_service::delete_slot(&state.app_db, &user.id, SlotKind::Email).await?;
+    keyring_service::delete_slot(&state.app_db, &user.id, SlotKind::EmailPending).await?;
 
     tracing::info!("Récupération par e-mail désactivée");
 
@@ -1052,24 +1110,23 @@ pub async fn recover_with_email(
 
     match &candidate {
         Some(user) => {
-            for secret in &secrets {
-                match keyring_service::unlock(
-                    &state.app_db,
-                    &user.id,
-                    SlotKind::Email,
-                    secret.as_bytes(),
-                )
-                .await?
-                {
-                    Some(Some(key)) => {
-                        unlocked = Some(key);
-                        break;
-                    }
-                    Some(None) => continue,
-                    None => {
-                        // Pas de verrou « email » : même coût qu'un essai.
-                        keyring_service::burn_equivalent_work(secret.as_bytes()).await;
-                        break;
+            // Verrou actif, puis verrou en attente : le serveur peut avoir
+            // reçu le nouveau secret juste avant une coupure.
+            'kinds: for kind in [SlotKind::Email, SlotKind::EmailPending] {
+                for secret in &secrets {
+                    match keyring_service::unlock(&state.app_db, &user.id, kind, secret.as_bytes()).await? {
+                        Some(Some(key)) => {
+                            unlocked = Some(key);
+                            break 'kinds;
+                        }
+                        Some(None) => continue,
+                        None => {
+                            // Pas de verrou de ce type : même coût qu'un essai.
+                            if kind == SlotKind::Email {
+                                keyring_service::burn_equivalent_work(secret.as_bytes()).await;
+                            }
+                            break;
+                        }
                     }
                 }
             }
@@ -1182,6 +1239,84 @@ mod tests {
         let migrated = user_service::find_by_id(&pool, &created.id).await.unwrap().unwrap();
         assert!(migrated.password_hash.is_empty());
         assert!(keyring_service::has_slot(&pool, &created.id, SlotKind::Password).await.unwrap());
+    }
+
+    #[tokio::test]
+    async fn logout_erases_the_key_even_if_sessions_table_fails() {
+        let pool = sqlx::sqlite::SqlitePoolOptions::new()
+            .max_connections(1)
+            .connect("sqlite::memory:")
+            .await
+            .unwrap();
+        crate::db::migrations::run_migrations(&pool, &crate::db::migrations::APP_MIGRATOR)
+            .await
+            .unwrap();
+
+        let created = register_user(&pool, "carole", "plume-violette-1", None).await.unwrap();
+        let user = user_service::find_by_id(&pool, &created.user.id).await.unwrap().unwrap();
+
+        let data_dir = std::env::temp_dir().join(format!("ganis-logout-{}", uuid::Uuid::new_v4()));
+        let state = AppState::new(pool.clone(), data_dir.clone());
+        state
+            .open_session(user, crate::security::crypto::SecretKey::generate())
+            .await;
+        assert!(state.session_open().await);
+
+        // Panne de stockage : la table des sessions n'existe plus.
+        sqlx::query("DROP TABLE sessions").execute(&pool).await.unwrap();
+
+        assert!(logout_user(&state).await.is_err());
+        assert!(!state.session_open().await);
+        assert!(state.require_account_key().await.is_err());
+
+        let _ = std::fs::remove_dir_all(data_dir);
+    }
+
+    #[tokio::test]
+    async fn email_recovery_switches_only_after_confirmation() {
+        let pool = sqlx::sqlite::SqlitePoolOptions::new()
+            .max_connections(1)
+            .connect("sqlite::memory:")
+            .await
+            .unwrap();
+        crate::db::migrations::run_migrations(&pool, &crate::db::migrations::APP_MIGRATOR)
+            .await
+            .unwrap();
+        register_user(&pool, "denise", "plume-violette-1", None).await.unwrap();
+        let data_dir = std::env::temp_dir().join(format!("ganis-email-{}", uuid::Uuid::new_v4()));
+        let state = AppState::new(pool.clone(), data_dir.clone());
+        login_user(&state, "denise", "plume-violette-1").await.unwrap();
+        let user = state.current_user().await.unwrap();
+
+        // Première activation, confirmée.
+        let first = enable_email_recovery(&state, "denise", "plume-violette-1").await.unwrap();
+        assert!(!has_email_recovery(&state).await.unwrap());
+        confirm_email_recovery(&state, &user.id, &first.secret).await.unwrap();
+        assert!(has_email_recovery(&state).await.unwrap());
+        // Rejouée après une coupure : sans effet, sans erreur.
+        confirm_email_recovery(&state, &user.id, &first.secret).await.unwrap();
+        // Un secret étranger ne confirme rien.
+        let stranger = SecretKey::generate().to_base64().to_string();
+        assert!(confirm_email_recovery(&state, &user.id, &stranger).await.is_err());
+
+        // Nouvelle adresse : coupure entre l'activation et la confirmation.
+        let second = enable_email_recovery(&state, "denise", "plume-violette-1").await.unwrap();
+        assert!(keyring_service::has_slot(&pool, &user.id, SlotKind::Email).await.unwrap());
+        assert!(keyring_service::has_slot(&pool, &user.id, SlotKind::EmailPending).await.unwrap());
+
+        // L'ancien secret marche encore, et le nouveau aussi (le serveur
+        // peut l'avoir reçu).
+        recover_with_email(&state, "denise", &[first.secret.to_string()], "plume-violette-2").await.unwrap();
+        recover_with_email(&state, "denise", &[second.secret.to_string()], "plume-violette-3").await.unwrap();
+
+        // Confirmation : seul le nouveau reste.
+        login_user(&state, "denise", "plume-violette-3").await.unwrap();
+        confirm_email_recovery(&state, &user.id, &second.secret).await.unwrap();
+        assert!(!keyring_service::has_slot(&pool, &user.id, SlotKind::EmailPending).await.unwrap());
+        assert!(recover_with_email(&state, "denise", &[first.secret.to_string()], "plume-violette-4").await.is_err());
+        recover_with_email(&state, "denise", &[second.secret.to_string()], "plume-violette-5").await.unwrap();
+
+        let _ = std::fs::remove_dir_all(data_dir);
     }
 
     #[test]

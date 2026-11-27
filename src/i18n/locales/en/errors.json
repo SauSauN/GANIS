@@ -324,7 +324,12 @@
     "fileError": "The file could not be read or written.",
     "unsafeType": "For security, this file type does not open from GANIS.",
     "openFailed": "No application could open this document.",
-    "confirmReceived": "This document comes from an imported project: confirm before opening it in another application."
+    "confirmReceived": "This document comes from an imported project: confirm before opening it in another application.",
+    "openElsewhere": "This document is already open from another project (a duplicate). Finish that edit first.",
+    "pendingRecovery": "Changes made to this document in another app haven't been brought back yet: recover or discard them first.",
+    "pendingLocked": "Sign in to recover this document.",
+    "pendingUnreadable": "This copy can't be read with this account's key.",
+    "changedDuringClose": "The document changed again while being brought back: try again in a moment."
   },
   "unexpected": "An unexpected error occurred. Try again; if it happens again, restart GANIS.",
   "load": {

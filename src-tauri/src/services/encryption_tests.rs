@@ -1030,6 +1030,8 @@ async fn email_recovery_keeps_the_projects() {
         .await
         .unwrap();
     assert!(auth_service::enable_email_recovery(&env.state, "alice", "mauvais123").await.is_err());
+    // Secret déposé sur le serveur : le verrou en attente devient actif.
+    auth_service::confirm_email_recovery(&env.state, &escrow.user_id, &escrow.secret).await.unwrap();
 
     login(&env, "alice", "plume-violette-1").await;
     assert!(auth_service::has_email_recovery(&env.state).await.unwrap());

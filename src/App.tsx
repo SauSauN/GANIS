@@ -8,6 +8,7 @@ import { ErrorBoundary } from "@/components/layout/ErrorBoundary";
 import { HelpDialogs } from "@/components/layout/HelpDialogs";
 import { IdleLock } from "@/components/layout/IdleLock";
 import { GanixProgress } from "@/components/projects/GanixProgress";
+import { PendingExternalDocuments } from "@/components/documents/PendingExternalDocuments";
 import { GanixOpenListener } from "@/components/projects/GanixOpenListener";
 import { ShortcutHandler } from "@/components/layout/ShortcutHandler";
 import { Toaster } from "@/components/layout/Toaster";
@@ -51,6 +52,9 @@ export default function App() {
 
       {/* Verrouillage après inactivité (option des paramètres du compte) */}
       <IdleLock />
+
+      {/* Modifications faites dans une autre application, restées en attente */}
+      <PendingExternalDocuments />
 
       {/* ------------------------------------------------------------------ */}
       {/* Contenu principal                                                    */}

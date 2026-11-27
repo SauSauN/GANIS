@@ -96,6 +96,25 @@ export function IdleLock() {
     if (!user) setLocked(null);
   }, [user]);
 
+  /** Ferme la session du moteur et vérifie qu'elle l'est (deux essais). */
+  async function closeEngineSession(): Promise<boolean> {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        await api.logout();
+      } catch {
+        /* la clé est effacée même si la table des sessions résiste : vérifié ci-dessous */
+      }
+
+      try {
+        if (!(await api.sessionOpen())) return true;
+      } catch {
+        /* état inconnu : nouvel essai, puis avertissement */
+      }
+    }
+
+    return false;
+  }
+
   async function lock(username: string) {
     locking.current = true;
 
@@ -107,18 +126,16 @@ export function IdleLock() {
       /* elles restent en mémoire et repartiront après le déverrouillage */
     }
 
-    try {
-      await api.logout();
-    } catch {
-      /* la session est fermée côté interface dans tous les cas */
-    }
+    // Le moteur confirme la fermeture : l'écran ne promet pas une clé
+    // effacée qui serait encore en mémoire.
+    const closed = await closeEngineSession();
 
     // Images déchiffrées gardées en cache : oubliées (les vues affichées
     // gardent leur propre copie et redemandent le reste après déverrouillage).
     forgetSessionCaches("lock");
 
     setPassword("");
-    setError(null);
+    setError(closed ? null : t("lock.notClosed"));
     setLocked(username);
     locking.current = false;
   }

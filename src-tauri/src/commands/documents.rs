@@ -418,14 +418,23 @@ pub struct ExternalSync {
 }
 
 /// Dossier des copies ouvertes sans connexion (projets publics).
-const PUBLIC_OPEN_DIR: &str = "public";
+pub const PUBLIC_OPEN_DIR: &str = "public";
 
-async fn open_dir(state: &AppState, document_id: &str) -> AppResult<PathBuf> {
-    // Copies ouvertes rangées par compte ; celles d'un invité (projets
-    // publics) dans un dossier commun.
-    let viewer = state.viewer().await;
-    let owner = viewer.user_id().unwrap_or(PUBLIC_OPEN_DIR);
-    Ok(documents::open_dir(&state.data_dir, owner, document_id))
+/// Propriétaire des copies ouvertes : le compte connecté, ou le dossier
+/// commun des invités (projets publics).
+async fn open_owner(state: &AppState) -> String {
+    state.viewer().await.user_id().unwrap_or(PUBLIC_OPEN_DIR).to_owned()
+}
+
+/// Dossier de la copie d'un document : par compte, projet et document. Une
+/// copie de l'ancienne disposition (compte/document) est reprise si elle
+/// appartient bien à ce projet.
+async fn open_dir(state: &AppState, project_id: &str, document_id: &str) -> AppResult<PathBuf> {
+    let owner = open_owner(state).await;
+    if let Some(copy) = documents::find_copy(&state.data_dir, &owner, project_id, document_id) {
+        return Ok(copy.dir);
+    }
+    Ok(documents::open_dir(&state.data_dir, &owner, project_id, document_id))
 }
 
 /// Ouvre le document avec l'application associée à son type (Word,
@@ -458,7 +467,7 @@ pub async fn open_structure_document_externally(
         .with_key("documents.confirmReceived"));
     }
 
-    let dir = open_dir(&state, &document_id).await?;
+    let dir = open_dir(&state, &project_id, &document_id).await?;
     let path = documents::write_open_copy(&dir, &project_id, &document.name, &data)?;
     tauri_plugin_opener::open_path(&path, None::<&str>).map_err(|e| {
         AppError::io(e.to_string()).with_key("documents.openFailed").with_detail(e)
@@ -473,7 +482,7 @@ pub async fn open_structure_document_externally(
 
 async fn sync(state: &AppState, project_id: &str, document_id: &str) -> AppResult<ExternalSync> {
     let pool = project_pool(state, project_id).await?;
-    let dir = open_dir(state, document_id).await?;
+    let dir = open_dir(state, project_id, document_id).await?;
     let (status, bytes) = documents::check_open_copy(&dir)?;
 
     let Some(bytes) = bytes else {
@@ -497,16 +506,114 @@ pub async fn sync_structure_document_external(
 }
 
 /// Termine la modification ailleurs : dernière reprise, puis la copie de
-/// travail (non chiffrée) est supprimée.
+/// travail (non chiffrée) est supprimée **une fois son contenu confirmé
+/// dans le projet**. Si la reprise échoue (document trop lourd, projet
+/// indisponible…), la copie est gardée : sa reprise sera proposée plus
+/// tard, et elle peut être enregistrée ailleurs.
 #[tauri::command(rename_all = "camelCase")]
 pub async fn close_structure_document_external(
     state: State<'_, AppState>,
     project_id: String,
     document_id: String,
 ) -> AppResult<Option<StructureDocument>> {
-    let result = sync(&state, &project_id, &document_id).await;
-    documents::close_open_copy(&open_dir(&state, &document_id).await?);
-    Ok(result?.document)
+    let result = sync(&state, &project_id, &document_id).await?;
+    let dir = open_dir(&state, &project_id, &document_id).await?;
+    if documents::copy_pending(&dir) {
+        // Modifié pendant la reprise : on garde la copie.
+        return Err(AppError::validation(
+            "Le document a encore changé pendant sa reprise : réessayez dans un instant.",
+        )
+        .with_key("documents.changedDuringClose"));
+    }
+    documents::close_open_copy(&dir);
+    Ok(result.document)
+}
+
+// ----------------------------------------------------------------------------
+// Modifications restées en attente (reprise impossible, arrêt brutal)
+// ----------------------------------------------------------------------------
+
+/// Documents modifiés ailleurs dont les modifications n'ont pas été reprises
+/// (compte connecté, ou espace public pour un invité).
+#[tauri::command]
+pub async fn list_pending_external_documents(
+    state: State<'_, AppState>,
+) -> AppResult<Vec<documents::PendingCopy>> {
+    let owner = open_owner(&state).await;
+    Ok(documents::pending_copies_of(&state.data_dir, &owner))
+}
+
+async fn pending_copy(state: &AppState, project_id: &str, document_id: &str) -> AppResult<documents::OpenCopy> {
+    let owner = open_owner(state).await;
+    documents::find_copy(&state.data_dir, &owner, project_id, document_id)
+        .ok_or_else(|| AppError::not_found("Aucune modification en attente pour ce document."))
+}
+
+/// Reprend dans le projet une modification restée en attente ; la copie est
+/// supprimée une fois le contenu enregistré dans la base.
+#[tauri::command(rename_all = "camelCase")]
+pub async fn recover_external_document(
+    state: State<'_, AppState>,
+    project_id: String,
+    document_id: String,
+) -> AppResult<StructureDocument> {
+    let copy = pending_copy(&state, &project_id, &document_id).await?;
+    let pool = project_pool(&state, &project_id).await?;
+    let viewer = state.viewer().await;
+    let (_, bytes) = documents::pending_content(&copy, viewer.account_key())?;
+    let document = documents::replace_content(&pool, &document_id, &bytes, None).await?;
+    history::record(&pool, "updated", KIND, &document.id, &document.name, &document.node_id).await;
+    documents::close_open_copy(&copy.dir);
+    Ok(document)
+}
+
+/// Abandonne une modification restée en attente (la copie est supprimée).
+#[tauri::command(rename_all = "camelCase")]
+pub async fn discard_external_document(
+    state: State<'_, AppState>,
+    project_id: String,
+    document_id: String,
+) -> AppResult<()> {
+    let copy = pending_copy(&state, &project_id, &document_id).await?;
+    documents::close_open_copy(&copy.dir);
+    Ok(())
+}
+
+/// Enregistre ailleurs (fenêtre « Enregistrer sous ») une modification
+/// restée en attente, par exemple un document devenu trop lourd pour le
+/// projet. Retourne `false` si l'utilisateur a annulé. La copie est gardée.
+#[tauri::command(rename_all = "camelCase")]
+pub async fn save_external_document_as(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    project_id: String,
+    document_id: String,
+    dialog_title: String,
+) -> AppResult<bool> {
+    let copy = pending_copy(&state, &project_id, &document_id).await?;
+    let viewer = state.viewer().await;
+    let (file_name, bytes) = documents::pending_content(&copy, viewer.account_key())?;
+
+    let (sender, receiver) = tokio::sync::oneshot::channel();
+    app.dialog()
+        .file()
+        .set_title(dialog_title.chars().take(100).collect::<String>())
+        .set_file_name(file_name)
+        .save_file(move |path| {
+            let _ = sender.send(path);
+        });
+
+    let Some(path) = receiver
+        .await
+        .map_err(|e| AppError::internal(e).with_detail("Fenêtre d'enregistrement interrompue"))?
+    else {
+        return Ok(false);
+    };
+    let path = path
+        .into_path()
+        .map_err(|e| AppError::io(e.to_string()).with_detail("Emplacement choisi invalide"))?;
+    std::fs::write(&path, &bytes).map_err(|e| AppError::io(e.to_string()).with_detail("Écriture du document"))?;
+    Ok(true)
 }
 
 #[cfg(test)]

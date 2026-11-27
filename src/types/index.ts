@@ -1351,6 +1351,13 @@ export interface ExternalStatus {
   path: string;
 }
 
+/** Modification faite dans une autre application et pas encore reprise. */
+export interface PendingExternalDocument {
+  projectId: string;
+  documentId: string;
+  fileName: string;
+}
+
 export interface ExternalSync {
   status: ExternalStatus;
   /** Document mis à jour : ses modifications viennent d'être reprises. */

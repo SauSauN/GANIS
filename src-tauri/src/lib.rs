@@ -172,8 +172,10 @@ pub fn run() {
             // Imports .ganix et exports interrompus par un arrêt brutal.
             services::ganix_service::clean_leftovers(&data_dir);
             // Copies de documents ouvertes dans une autre application lors
-            // d'une séance précédente (non chiffrées) : supprimées.
-            services::document_service::clean_open_copies(&data_dir);
+            // d'une séance précédente : supprimées si leur contenu est dans
+            // le projet ; sinon gardées, et leur reprise sera proposée à leur
+            // propriétaire.
+            services::document_service::prune_open_copies(&data_dir);
 
             let state = AppState::new(app_db, data_dir);
 
@@ -199,10 +201,12 @@ pub fn run() {
             commands::auth::register,
             commands::auth::login,
             commands::auth::logout,
+            commands::auth::session_open,
             commands::auth::recover_account,
             commands::auth::regenerate_recovery_key,
             commands::auth::save_recovery_key_file,
             commands::auth::enable_email_recovery,
+            commands::auth::confirm_email_recovery,
             commands::auth::disable_email_recovery,
             commands::auth::has_email_recovery,
             commands::auth::recover_with_email,
@@ -435,6 +439,10 @@ pub fn run() {
             commands::documents::open_structure_document_externally,
             commands::documents::sync_structure_document_external,
             commands::documents::close_structure_document_external,
+            commands::documents::list_pending_external_documents,
+            commands::documents::recover_external_document,
+            commands::documents::discard_external_document,
+            commands::documents::save_external_document_as,
             commands::packages::become_developer,
             commands::packages::leave_developer_mode,
             commands::packages::list_my_packages,
@@ -453,8 +461,10 @@ pub fn run() {
 }
 
 /// Fermeture de GANIS : les documents ouverts dans une autre application
-/// sont repris une dernière fois, puis leurs copies de travail (en clair)
-/// sont supprimées, au lieu d'attendre le prochain lancement.
+/// sont repris une dernière fois (compte connecté et espace public), puis
+/// les copies de travail dont le contenu est dans le projet sont
+/// supprimées. Celles qui n'ont pas pu être reprises sont gardées (chiffrées
+/// pour un compte) et leur reprise sera proposée au prochain lancement.
 fn close_open_documents_on_exit(app: &tauri::AppHandle) {
     let Some(state) = app.try_state::<AppState>() else {
         return;
@@ -464,6 +474,9 @@ fn close_open_documents_on_exit(app: &tauri::AppHandle) {
         if let Some(user) = state.current_user().await {
             services::auth_service::reclaim_open_documents(&state, &user.id).await;
         }
+        services::auth_service::reclaim_open_documents(&state, commands::documents::PUBLIC_OPEN_DIR).await;
+        // Copies du compte : supprimées ou chiffrées avec sa clé.
+        state.close_session().await;
     });
-    services::document_service::clean_open_copies(&state.data_dir);
+    services::document_service::prune_open_copies(&state.data_dir);
 }

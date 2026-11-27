@@ -109,15 +109,27 @@ export function readingPages(documents: StructureDocument[]): StructureDocument[
 /** Document ouvert dans une autre application. */
 export interface ExternalEdit {
   projectId: string;
+  documentId: string;
   nodeId: string;
   name: string;
 }
+
+/**
+ * Clé de suivi d'un document ouvert ailleurs : projet **et** document (un
+ * projet dupliqué garde les identifiants de ses documents).
+ */
+export function externalKey(projectId: string, documentId: string): string {
+  return `${projectId}\u0000${documentId}`;
+}
+
+/** Demande de revérifier les modifications en attente (après un échec de reprise). */
+export const PENDING_EXTERNAL_EVENT = "ganis:pending-external";
 
 interface DocumentState {
   projectId: string | null;
   /** Documents de chaque élément du découpage déjà lus. */
   byNode: Record<string, StructureDocument[]>;
-  /** Documents ouverts ailleurs, par identifiant. */
+  /** Documents ouverts ailleurs, par `externalKey(projet, document)`. */
   external: Record<string, ExternalEdit>;
 
   fetchNode: (projectId: string, nodeId: string) => Promise<void>;
@@ -127,8 +139,8 @@ interface DocumentState {
   remove: (projectId: string, documentId: string) => void;
   /** Tout relire (restauration depuis la corbeille…). */
   invalidate: (projectId: string) => void;
-  startExternal: (documentId: string, edit: ExternalEdit) => void;
-  stopExternal: (documentId: string) => void;
+  startExternal: (edit: ExternalEdit) => void;
+  stopExternal: (projectId: string, documentId: string) => void;
 }
 
 export const useDocumentStore = create<DocumentState>((set, get) => ({
@@ -184,10 +196,10 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
     for (const nodeId of nodes) void get().fetchNode(projectId, nodeId).catch(() => undefined);
   },
 
-  startExternal: (documentId, edit) => set({ external: { ...get().external, [documentId]: edit } }),
-  stopExternal: (documentId) => {
+  startExternal: (edit) => set({ external: { ...get().external, [externalKey(edit.projectId, edit.documentId)]: edit } }),
+  stopExternal: (projectId, documentId) => {
     const external = { ...get().external };
-    delete external[documentId];
+    delete external[externalKey(projectId, documentId)];
     set({ external });
   },
 }));
@@ -286,7 +298,7 @@ export async function openExternally(projectId: string, document: StructureDocum
 
       await api.openStructureDocumentExternally(projectId, document.id, true);
     }
-    useDocumentStore.getState().startExternal(document.id, { projectId, nodeId: document.nodeId, name: document.name });
+    useDocumentStore.getState().startExternal({ projectId, documentId: document.id, nodeId: document.nodeId, name: document.name });
     return true;
   } catch (error) {
     toast({ message: errorText(error), tone: "error" });
@@ -294,8 +306,13 @@ export async function openExternally(projectId: string, document: StructureDocum
   }
 }
 
-/** Termine la modification ailleurs (dernière reprise, copie supprimée). */
-export async function finishExternal(projectId: string, documentId: string): Promise<void> {
+/**
+ * Termine la modification ailleurs (dernière reprise, copie supprimée).
+ * Si la reprise échoue, la copie est gardée par GANIS : le suivi continue
+ * et l'auteur peut réessayer, l'enregistrer ailleurs ou l'abandonner.
+ * Renvoie `true` quand le document n'est plus ouvert ailleurs.
+ */
+export async function finishExternal(projectId: string, documentId: string): Promise<boolean> {
   const t = i18n.t.bind(i18n) as unknown as (key: string, options?: Record<string, unknown>) => string;
   try {
     const updated = await api.closeStructureDocumentExternal(projectId, documentId);
@@ -303,10 +320,13 @@ export async function finishExternal(projectId: string, documentId: string): Pro
       useDocumentStore.getState().upsert(projectId, updated);
       toast({ message: t("documents:external.synced", { name: updated.name }), tone: "success" });
     }
+    useDocumentStore.getState().stopExternal(projectId, documentId);
+    return true;
   } catch (error) {
-    toast({ message: errorText(error), tone: "error" });
-  } finally {
-    useDocumentStore.getState().stopExternal(documentId);
+    toast({ message: `${t("documents:external.keptCopy")} ${errorText(error)}`, tone: "error" });
+    useDocumentStore.getState().stopExternal(projectId, documentId);
+    window.dispatchEvent(new Event(PENDING_EXTERNAL_EVENT));
+    return false;
   }
 }
 

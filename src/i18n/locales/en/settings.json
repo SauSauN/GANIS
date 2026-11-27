@@ -333,6 +333,7 @@
     "unlocking": "Unlocking…",
     "signOut": "Sign out",
     "passwordRequired": "Enter your password.",
-    "failed": "Unable to unlock."
+    "failed": "Unable to unlock.",
+    "notClosed": "The session could not be closed: your account key may still be in memory. Sign out or quit GANIS."
   }
 }

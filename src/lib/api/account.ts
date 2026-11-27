@@ -119,6 +119,9 @@ export const accountApi = {
     call<{ userId: string; secret: string }>("enable_email_recovery", { input }),
 
   /** Désactive la récupération par e-mail du compte connecté. */
+  /** Bascule le verrou en attente une fois le secret déposé sur le serveur. */
+  confirmEmailRecovery: (input: { userId: string; secret: string }) => call<void>("confirm_email_recovery", { input }),
+
   disableEmailRecovery: () => call<void>("disable_email_recovery"),
 
   /** Vrai si le compte connecté peut être récupéré par e-mail. */
@@ -138,6 +141,12 @@ export const accountApi = {
    * Ferme la session locale courante.
    */
   logout: () => call<void>("logout"),
+
+  /**
+   * Indique si le moteur garde encore une session (utilisateur ou clé du
+   * compte en mémoire).
+   */
+  sessionOpen: () => call<boolean>("session_open"),
 
   // -------------------------------------------------------------------------
   // Phase 4 — Profil et diagnostics

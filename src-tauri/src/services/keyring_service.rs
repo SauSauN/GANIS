@@ -29,6 +29,11 @@ pub enum SlotKind {
     /// (Supabase), qui ne le rend qu'après vérification d'un code envoyé
     /// par e-mail. Il n'est jamais gardé sur cet appareil.
     Email,
+    /// Nouveau secret e-mail en cours d'activation : créé avant son dépôt
+    /// sur le serveur, il ne remplace le verrou `Email` qu'une fois ce
+    /// dépôt confirmé. Accepté à la récupération (le serveur peut l'avoir
+    /// reçu juste avant une coupure).
+    EmailPending,
 }
 
 impl SlotKind {
@@ -37,6 +42,7 @@ impl SlotKind {
             SlotKind::Password => "password",
             SlotKind::Recovery => "recovery",
             SlotKind::Email => "email",
+            SlotKind::EmailPending => "email_pending",
         }
     }
 }
