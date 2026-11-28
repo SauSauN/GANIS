@@ -585,7 +585,8 @@ export function readableOn(color: string, backgrounds: string[], target = MIN_TE
   const surface = fonds[Math.min(1, fonds.length - 1)];
   const darkSurface = luminance(surface) < 0.2;
   const worst = (c: string) => Math.min(...[...fonds, tint(c, surface, 0.15)].map((b) => contrastRatio(c, b) ?? 21));
-  let [h, s, l] = hexToHsl(color);
+  const [h, s, initialL] = hexToHsl(color);
+  let l = initialL;
   let current = color.toUpperCase();
   for (let step = 0; step < 100 && worst(current) < target; step++) {
     l = darkSurface ? Math.min(1, l + 0.01) : Math.max(0, l - 0.01);

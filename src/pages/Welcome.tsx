@@ -30,11 +30,12 @@ export default function Welcome() {
   const startGuest = useAuthStore((s) => s.startGuest);
   const needsSetup = useSetupStore((s) => s.needsSetup);
 
+  // Avant tout retour anticipé : les hooks doivent être appelés à chaque rendu.
+  const [infoOpen, setInfoOpen] = useState(false);
+
   if (user) {
     return <Navigate to="/dashboard" replace />;
   }
-
-  const [infoOpen, setInfoOpen] = useState(false);
 
   const enterPublicSpace = () => {
     startGuest();

@@ -15,6 +15,7 @@ import { resolveSaveState, useSaveStatusStore } from "@/lib/saveStatus";
 import { saveEntries, useUnsavedStore } from "@/lib/unsavedChanges";
 import { cn } from "@/lib/utils";
 import { WritingTodayStatus } from "@/components/novel/WritingToday";
+import { StatusZoom } from "@/components/layout/StatusZoom";
 import type { AppInfo } from "@/types";
 
 /** Heure courte (« 14:32 ») dans la langue de l'interface. */
@@ -76,6 +77,8 @@ export function StatusBar() {
 
       <div className="flex items-center gap-3">
         <WritingTodayStatus />
+        {/* Zoom de l'onglet affiché (plateau des trames, relations), s'il en a un : à gauche de « Prêt ». */}
+        <StatusZoom />
         <span
           role="status"
           aria-live="polite"

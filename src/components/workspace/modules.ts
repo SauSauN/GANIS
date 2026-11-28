@@ -35,6 +35,7 @@ import {
   Route,
   Search,
   Settings,
+  ShieldCheck,
   TrendingUp,
   StickyNote,
   Target,
@@ -156,6 +157,7 @@ type FeatureId =
   | "plot.board"
   | "plot.reading"
   | "plot.timeline"
+  | "plot.coherence"
   | "notes.create"
   | "notes.list"
   | "notes.wall"
@@ -271,6 +273,8 @@ export const WORKSPACE_MODULES: WorkspaceModule[] = [
     // Les mêmes événements, placés par date (voir `timeline` dans lib/plot.ts).
     defineFeature("plot.timeline", CalendarRange),
     defineFeature("plot.reading", BookOpen),
+    // Contradictions entre fiches, liens, découpage et trame (voir `lib/coherence/`).
+    defineFeature("plot.coherence", ShieldCheck),
   ]),
   defineListModule("characters", Users, [
     defineFeature("characters.create", UserPlus),

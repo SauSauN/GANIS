@@ -1232,7 +1232,7 @@ export function tourList(data: PlotData, mode: TourMode, laneId: string | null, 
 
 export interface PlotIssue {
   /** Élément à montrer (absent : remarque générale). */
-  target: { type: "event" | "lane" | "link"; id: string } | null;
+  target: { type: "event" | "lane" | "link" | "mystery"; id: string } | null;
   /** Clé de traduction (`plot:issues.*`) et valeurs. */
   key: string;
   params: Record<string, string | number>;
@@ -1307,10 +1307,10 @@ export function computeIssues(data: PlotData, untitled: string): PlotIssue[] {
 
   for (const mystery of data.mysteries) {
     if (!data.clues.some((clue) => clue.mysteryId === mystery.id)) {
-      out.push({ target: null, key: "mysteryNoClue", params: { question: mystery.question || untitled }, severity: "info" });
+      out.push({ target: { type: "mystery", id: mystery.id }, key: "mysteryNoClue", params: { question: mystery.question || untitled }, severity: "info" });
     }
     if (mystery.status === "solved" && !mystery.answer.trim()) {
-      out.push({ target: null, key: "mysteryNoAnswer", params: { question: mystery.question || untitled }, severity: "warning" });
+      out.push({ target: { type: "mystery", id: mystery.id }, key: "mysteryNoAnswer", params: { question: mystery.question || untitled }, severity: "warning" });
     }
   }
 

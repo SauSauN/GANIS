@@ -412,6 +412,8 @@ pub fn run() {
             commands::arcs_boards::rename_board,
             commands::arcs_boards::save_board_items,
             commands::arcs_boards::delete_board,
+            commands::coherence::get_coherence_settings,
+            commands::coherence::save_coherence_settings,
             commands::sheets::get_sheet_display,
             commands::sheets::set_sheet_display,
             commands::sheets::set_panel_tree,

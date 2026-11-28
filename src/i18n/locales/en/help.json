@@ -509,7 +509,7 @@
           "Link each event to the project: point of view, characters present, location, structure chapter and notes.",
           "“Story reading” shows the events in reading order (by default the structure's) with everything attached, chapter documents included.",
           "Character, location, structure item and world sheets (items, factions…) show their events in their “Plot” section. In an event’s panel, “Items, fauna and flora, factions…” adds world entries to it.",
-          "Ctrl+Z undoes each action on the board. The “Tension” button shows the tension curve; plot colours are set in Project settings › Plot.",
+          "Ctrl+Z undoes each action on the board. The zoom of the board, the relationships and the family tree is at the bottom, in the status bar (− / +, slider; clicking the percentage shows everything). The “Tension” button shows the tension curve; plot colours are set in Project settings › Plot.",
           "Timeline: the plot events placed by their date in the story, one row per plot line, with the eras in the background. It opens year by year at the start of the story; the “Story starts” button takes you back there.",
           "Zoom: the − / + buttons or + / − keys (one mark gap at a time), or Ctrl + wheel. To move: drag the timeline, use the horizontal wheel (or Shift + wheel), or the overview below the plot lines.",
           "Click an event on the timeline to see its details and the characters’ ages; ← → move from one event to the next in time. The “Key” button explains the shapes.",
@@ -517,7 +517,9 @@
           "“Walk through” follows the story event by event on the board: in outline order, in reading order, or a single plot line from start to end, with what each event triggers.",
           "Mysteries: a question the reader wants answered. Plant its clues in events, choose the event of the reveal and track its status (open, solved, dropped).",
           "Structure templates: three acts, hero's journey… place the acts and the main beats on the board's moments; you can also create your own.",
-          "Automatic pointers: invitations to look at the structure (isolated plot line, untitled event, link going back in time…), never automatic fixes.",
+          "Consistency (Plot › Consistency): GANIS compares the sheets, their links, the structure and the plot, and points out what contradicts itself: a character present after their death or in two places at the same hour, a family tree that loops, a lost object that reappears, magic that no one present masters, a clue planted after the reveal… The board's pointers (isolated plot line, untitled event, link going back in time) are there too.",
+          "Time is understood: a dated flashback stays earlier, even if it is read later. Each finding opens the items involved; nothing is fixed automatically and the analysis stays on your computer. A rule can be turned off for the project.",
+          "World rules: in the Consistency screen, set the laws of your world with lists (magic or object reserved to a group, magic impossible in a place or during an era, a cost to note in the character's state, a place forbidden before a scene). Each sheet's “Consistency” card holds its dated markers: a character's birth and death, since when a place or object is destroyed or lost, a unique object.",
           "“Events from the structure” creates an event for each item of an outline level (each chapter, for instance), tied to that item and with its summary. The clean view hides the bars to focus on the board."
         ]
       },
@@ -548,6 +550,7 @@
         "items": [
           "After a deletion, “Undo” appears for a few seconds (or Ctrl+Z outside a field). After that, the item stays 30 days in the trash.",
           "Restoring an item also brings back everything that went with it: images, relationships, sub-items…",
+          "An ignored consistency finding (“it's on purpose”) goes to the project trash, in its own list: “Restore” brings it back to the Consistency screen. Emptying the trash does not touch it.",
           "Versions: the “Versions” button of a note, the synopsis or a sheet shows its earlier states, compares them with the current one (removed in red, added in green) and lets you go back. The current state is kept before any restore.",
           "A version is taken automatically at the start of each editing session; you can also create a named one (“Before rewrite”).",
           "The project history (Details › History) lists every action of the last 90 days."

@@ -56,6 +56,7 @@ const StructureNodeView = lazy(() => import("@/components/workspace/views/Struct
 const PlotBoard = lazy(() => import("@/components/plot/PlotBoard").then((module) => ({ default: module.PlotBoard })));
 const CharacterArcsView = lazy(() => import("@/components/characters/CharacterArcsView").then((module) => ({ default: module.CharacterArcsView })));
 const InspirationBoardView = lazy(() => import("@/components/boards/InspirationBoardView").then((module) => ({ default: module.InspirationBoardView })));
+const CoherenceView = lazy(() => import("@/components/coherence/CoherenceView").then((module) => ({ default: module.CoherenceView })));
 const PlotTimelineView = lazy(() => import("@/components/plot/PlotTimelineView").then((module) => ({ default: module.PlotTimelineView })));
 const PlotReadingView = lazy(() => import("@/components/plot/PlotReadingView").then((module) => ({ default: module.PlotReadingView })));
 // Roman : manuscrit continu, suivi de rédaction, dossier éditorial.
@@ -319,6 +320,10 @@ function WorkspaceContent({
 
   if (tabId === "plot.timeline") {
     return <PlotTimelineView projectId={project.id} feature={feature} onOpenFeature={onOpenFeature} />;
+  }
+
+  if (tabId === "plot.coherence") {
+    return <CoherenceView project={project} feature={feature} onOpenFeature={onOpenFeature} />;
   }
 
   if (tabId === "plot.reading") {

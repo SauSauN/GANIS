@@ -1,3 +1,4 @@
+import { CoherenceFactsCard } from "@/components/coherence/CoherenceFactsCard";
 import { LinkedBoardsCard } from "@/components/boards/LinkedBoardsCard";
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { VersionsButton } from "@/components/history/VersionsDialog";
@@ -321,6 +322,11 @@ export function CharacterEditView({
           content: <PlotInStoryCard projectId={projectId} target={{ type: "character", id: character.id }} name={name} onOpenFeature={onOpenFeature} />,
         }]
       : []),
+    {
+      id: "coherence",
+      title: tr("coherence:facts.title"),
+      content: <CoherenceFactsCard projectId={projectId} target={{ kind: "character", id: character.id }} onOpenFeature={onOpenFeature} />,
+    },
     ...(sheetDisplay.showStory
       ? [{
           id: "story",

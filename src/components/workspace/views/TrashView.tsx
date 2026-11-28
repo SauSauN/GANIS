@@ -24,6 +24,8 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import { CoherenceTrashSection } from "@/components/coherence/CoherenceTrashSection";
+import { useCoherenceAnalysis } from "@/components/coherence/useCoherenceAnalysis";
 import { SelectionBar, SelectionCheckbox } from "@/components/common/SelectionBar";
 import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
 import { formatNoteDate } from "@/components/notes/FolderSelect";
@@ -76,6 +78,8 @@ export function TrashView({ projectId, feature }: TrashViewProps) {
   const loaded = useTrashStore((state) => mine && state.loaded);
   const error = useTrashStore((state) => (mine ? state.error : null));
   const fetchTrash = useTrashStore((state) => state.fetchTrash);
+  // Signalements de cohérence ignorés (analyse partagée avec leur section, plus bas).
+  const hasDismissed = (useCoherenceAnalysis(projectId).result?.dismissed.length ?? 0) > 0;
   const purge = useTrashStore((state) => state.purge);
   const empty = useTrashStore((state) => state.empty);
 
@@ -135,7 +139,8 @@ export function TrashView({ projectId, feature }: TrashViewProps) {
       {!loaded && !error ? (
         <p className="loading-delayed text-sm text-muted-foreground">{t("view.loading")}</p>
       ) : items.length === 0 ? (
-        <div className="rounded-xl border border-dashed px-6 py-14 text-center text-sm text-muted-foreground">
+        // Rien de supprimé mais des signalements ignorés : seule leur liste s'affiche.
+        hasDismissed ? null : <div className="rounded-xl border border-dashed px-6 py-14 text-center text-sm text-muted-foreground">
           <Trash2 className="mx-auto mb-3 size-8 opacity-40" />
           {t("view.nothing")}
         </div>
@@ -192,6 +197,9 @@ export function TrashView({ projectId, feature }: TrashViewProps) {
         </ul>
         </>
       )}
+
+      {/* Signalements de cohérence ignorés : à part, ils ne se suppriment pas. */}
+      <CoherenceTrashSection projectId={projectId} />
 
       <ConfirmDialog
         open={toPurge !== null}

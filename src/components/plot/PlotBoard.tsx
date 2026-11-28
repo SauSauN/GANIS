@@ -1,4 +1,3 @@
-import { StepperGroup } from "@/components/common/NumberStepper";
 import {
   useCallback,
   useEffect,
@@ -11,6 +10,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  ArrowRight,
   Activity,
   BookOpen,
   Columns3,
@@ -20,7 +20,6 @@ import {
   Eye,
   EyeOff,
   Footprints,
-  Maximize2,
   PanelRightClose,
   PanelRightOpen,
   Plus,
@@ -45,6 +44,8 @@ import {
   cardOrigin,
   cellCenter,
   clampZoom,
+  ZOOM_MAX,
+  ZOOM_MIN,
   GUTTER,
   HEAD,
   linkPath,
@@ -81,6 +82,7 @@ import {
 } from "@/lib/plot";
 import { cn } from "@/lib/utils";
 import { usePlotStore, useProjectPlot } from "@/stores/plotStore";
+import { useStatusZoom } from "@/stores/zoomStore";
 import { BoardSvg } from "@/components/plot/BoardSvg";
 import { InlineTitle } from "@/components/plot/InlineTitle";
 import { doubleClickHint } from "@/lib/doubleClick";
@@ -236,6 +238,19 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
     scroller.addEventListener("wheel", onWheel, { passive: false });
     return () => scroller.removeEventListener("wheel", onWheel);
   }, [setZoom, view.zoom]);
+
+  // Zoom affiché dans la barre d'état (en bas), plus dans la barre d'outils.
+  useStatusZoom({
+    value: view.zoom,
+    min: ZOOM_MIN,
+    max: ZOOM_MAX,
+    label: `${Math.round(view.zoom * 100)} %`,
+    set: setZoom,
+    zoomIn: () => setZoom(view.zoom * 1.15),
+    zoomOut: () => setZoom(view.zoom / 1.15),
+    reset: fitZoom,
+    resetTitle: `${t("toolbar.fit")} (0)`,
+  });
 
   // --- Faire défiler jusqu'à un événement ----------------------------------
 
@@ -698,19 +713,6 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
       {/* Barre d'outils : l'essentiel visible, le reste dans « Plus » */}
       {!clean && (
         <div className="flex items-center gap-2 border-b bg-card/60 px-3 py-2">
-          <StepperGroup
-            label={t("toolbar.zoom")}
-            minusLabel={`${t("toolbar.zoomOut")} (-)`}
-            plusLabel={`${t("toolbar.zoomIn")} (+)`}
-            onMinus={() => setZoom(view.zoom / 1.15)}
-            onPlus={() => setZoom(view.zoom * 1.15)}
-          >
-            <button type="button" onClick={fitZoom} title={`${t("toolbar.fit")} (0)`} className="h-full w-full px-2 tabular-nums hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-              {Math.round(view.zoom * 100)} %
-            </button>
-          </StepperGroup>
-
-          <span className="h-5 w-px bg-border" aria-hidden="true" />
           <Button variant="ghost" size="icon" disabled={!canUndo} onClick={undo} aria-label={t("toolbar.undo")} title={`${t("toolbar.undo")} (Ctrl+Z)`}>
             <Undo2 />
           </Button>
@@ -1104,13 +1106,16 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
                       </button>
                     );
                   })}
-                {/* Début de l'histoire principale : le passé narratif est au-dessus */}
+                {/* Début de l'histoire principale (le passé narratif est au-dessus) :
+                    une flèche à gauche, le texte au survol. */}
                 <span
-                  className="pointer-events-auto absolute right-2 z-[3] -translate-y-1/2 rounded-full border border-primary/40 bg-background px-2.5 py-0.5 text-xs font-medium text-primary shadow-sm select-none"
+                  role="img"
+                  aria-label={t("board.storyStart")}
+                  className="pointer-events-auto absolute left-1 z-[3] flex size-5 -translate-y-1/2 items-center justify-center rounded-full border border-primary/40 bg-background text-primary shadow-sm select-none"
                   style={{ top: past * m.row }}
-                  title={t("board.storyStartHint")}
+                  title={`${t("board.storyStart")} — ${t("board.storyStartHint")}`}
                 >
-                  {t("board.storyStart")}
+                  <ArrowRight className="size-3" aria-hidden="true" />
                 </span>
                 {Object.entries(data.acts).map(([row, act]) => (
                   <button
@@ -1222,19 +1227,6 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
 
       {clean && (
         <div className="absolute right-4 bottom-4 z-40 flex items-center gap-1.5 rounded-lg border bg-card p-1.5 opacity-60 shadow-md transition-opacity hover:opacity-100 focus-within:opacity-100">
-          <StepperGroup
-            size="sm"
-            label={t("toolbar.zoom")}
-            minusLabel={t("toolbar.zoomOut")}
-            plusLabel={t("toolbar.zoomIn")}
-            onMinus={() => setZoom(view.zoom / 1.15)}
-            onPlus={() => setZoom(view.zoom * 1.15)}
-          >
-            {Math.round(view.zoom * 100)} %
-          </StepperGroup>
-          <Button variant="ghost" size="icon-sm" onClick={fitZoom} aria-label={t("toolbar.fit")} title={t("toolbar.fit")}>
-            <Maximize2 />
-          </Button>
           <Button size="sm" onClick={() => setClean(false)} title={t("keys.escape")}>
             <Eye />
             {t("toolbar.unclean")}

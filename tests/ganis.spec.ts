@@ -63,7 +63,7 @@ test.afterAll(async () => {
 
 async function go(route: string) {
   await page.evaluate((r) => { window.location.hash = r; }, route);
-  await expect(page).toHaveURL(new RegExp(`#${route.replace(/[/]/g, "\/")}$`));
+  await expect(page).toHaveURL(new RegExp(`#${route}$`));
 }
 
 /** Ferme le guide de démarrage ou un tutoriel s'il est ouvert. */

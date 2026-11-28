@@ -675,7 +675,7 @@
     "dateHour": "{{day}} {{month}} {{year}}, {{hour}} h",
     "overview": "Vue d'ensemble de la frise",
     "overviewValue": "À partir de {{value}}",
-    "goToStoryStart": "Revenir à la vue par défaut : an par an, sur le début du récit",
+    "goToStoryStart": "Revenir sur le début du récit, au même zoom",
     "legendButton": "Légende",
     "showLegend": "Afficher la légende",
     "hideLegend": "Masquer la légende",

@@ -1,0 +1,12 @@
+# Fins de ligne : LF dans le dépôt et sur le disque, quel que soit le système.
+* text=auto eol=lf
+
+# Binaires (jamais convertis)
+*.png binary
+*.ico binary
+*.icns binary
+*.jpg binary
+*.webp binary
+*.woff2 binary
+*.ganix binary
+*.db binary

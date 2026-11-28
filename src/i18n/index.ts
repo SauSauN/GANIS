@@ -13,6 +13,7 @@ import enModules from "./locales/en/modules.json";
 import enWorkCalendar from "./locales/en/workCalendar.json";
 import enDocuments from "./locales/en/documents.json";
 import enPlot from "./locales/en/plot.json";
+import enCoherence from "./locales/en/coherence.json";
 import enGlossary from "./locales/en/glossary.json";
 import enSearch from "./locales/en/search.json";
 import enHistory from "./locales/en/history.json";
@@ -58,6 +59,7 @@ import frModules from "./locales/fr/modules.json";
 import frWorkCalendar from "./locales/fr/workCalendar.json";
 import frDocuments from "./locales/fr/documents.json";
 import frPlot from "./locales/fr/plot.json";
+import frCoherence from "./locales/fr/coherence.json";
 import frGlossary from "./locales/fr/glossary.json";
 import frSearch from "./locales/fr/search.json";
 import frHistory from "./locales/fr/history.json";
@@ -146,6 +148,7 @@ export const resources = {
     workCalendar: frWorkCalendar,
     documents: frDocuments,
     plot: frPlot,
+    coherence: frCoherence,
     glossary: frGlossary,
     search: frSearch,
     history: frHistory,
@@ -193,6 +196,7 @@ export const resources = {
     workCalendar: enWorkCalendar,
     documents: enDocuments,
     plot: enPlot,
+    coherence: enCoherence,
     glossary: enGlossary,
     search: enSearch,
     history: enHistory,

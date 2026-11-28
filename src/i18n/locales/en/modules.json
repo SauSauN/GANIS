@@ -157,6 +157,10 @@
       "timeline": {
         "label": "Timeline",
         "description": "The plot’s events placed by date, with your world’s eras and the characters’ ages."
+      },
+      "coherence": {
+        "label": "Consistency",
+        "description": "Contradictions between your sheets, links, outline and plot."
       }
     },
     "manuscript": {

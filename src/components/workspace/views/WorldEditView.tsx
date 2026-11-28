@@ -1,3 +1,4 @@
+import { CoherenceFactsCard } from "@/components/coherence/CoherenceFactsCard";
 import { LinkedBoardsCard } from "@/components/boards/LinkedBoardsCard";
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -322,6 +323,11 @@ export function WorldEditView({
           content: <PlotInStoryCard projectId={projectId} target={{ type: module, id: entry.id }} name={entry.name} onOpenFeature={onOpenFeature} />,
         }]
       : []),
+    {
+      id: "coherence",
+      title: tr("coherence:facts.title"),
+      content: <CoherenceFactsCard projectId={projectId} target={{ kind: module, id: entry.id }} onOpenFeature={onOpenFeature} />,
+    },
     ...(sheetDisplay.showStory
       ? [{
           id: "story",

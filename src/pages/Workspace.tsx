@@ -84,6 +84,7 @@ import { useProjectStore } from "@/stores/projectStore";
 import { useWritingTracker } from "@/stores/writingStore";
 import { errorText } from "@/lib/errors";
 import { useHelpStore } from "@/lib/shortcuts";
+import { useZoomStore } from "@/stores/zoomStore";
 import { READING_FEATURES, readingFeatureFor } from "@/lib/storyReading";
 
 /**
@@ -248,6 +249,12 @@ export default function Workspace() {
   useEffect(() => {
     useHelpStore.getState().setTab(activeTab);
     return () => useHelpStore.getState().setTab(null);
+  }, [activeTab]);
+
+  // Le zoom affiché dans la barre d'état est celui de l'onglet affiché (voir `zoomStore`).
+  useEffect(() => {
+    useZoomStore.getState().setActiveTab(activeTab);
+    return () => useZoomStore.getState().setActiveTab(null);
   }, [activeTab]);
 
   /**

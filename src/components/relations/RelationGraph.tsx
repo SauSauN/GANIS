@@ -1,9 +1,9 @@
+import { FlowStatusZoom } from "@/components/relations/FlowStatusZoom";
 import { memo, useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
   Background,
   BaseEdge,
   ConnectionMode,
-  Controls,
   EdgeLabelRenderer,
   Handle,
   MarkerType,
@@ -428,7 +428,8 @@ function GraphCanvas(props: RelationGraphProps) {
       className="bg-background"
     >
       <Background gap={24} size={1.2} />
-      <Controls showInteractive={false} position="bottom-left" />
+      {/* Zoom dans la barre d'état (en bas), plus en boutons sur le graphe. */}
+      <FlowStatusZoom fitOptions={{ padding: 0.12, minZoom: FIT_MIN_ZOOM }} />
       <MiniMap
         pannable
         zoomable

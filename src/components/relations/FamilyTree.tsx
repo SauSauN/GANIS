@@ -1,8 +1,8 @@
+import { FlowStatusZoom } from "@/components/relations/FlowStatusZoom";
 import { memo, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Background,
-  Controls,
   MiniMap,
   ReactFlow,
   ReactFlowProvider,
@@ -457,7 +457,8 @@ function FamilyTreeCanvas({
           className="bg-background"
         >
           <Background gap={24} size={1.2} />
-          <Controls showInteractive={false} position="bottom-left" />
+          {/* Zoom dans la barre d'état (en bas), plus en boutons sur le graphe. */}
+          <FlowStatusZoom fitOptions={{ padding: 0.12, maxZoom: 1.1 }} />
           <MiniMap
             pannable
             zoomable

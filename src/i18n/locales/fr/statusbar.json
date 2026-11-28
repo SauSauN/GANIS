@@ -16,5 +16,12 @@
     "detailsTitle": "Échec de l'enregistrement",
     "detailsDescription": "La dernière modification n'a pas pu être enregistrée. Elle reste affichée ; vous pouvez réessayer (Ctrl+S) une fois le problème réglé.",
     "close": "Fermer"
+  },
+  "zoom": {
+    "label": "Zoom",
+    "in": "Zoomer",
+    "out": "Dézoomer",
+    "slider": "Niveau de zoom",
+    "fit": "Tout voir"
   }
 }

@@ -157,6 +157,10 @@
       "timeline": {
         "label": "Frise chronologique",
         "description": "Les événements de la trame placés par date, avec les époques de votre monde et l’âge des personnages."
+      },
+      "coherence": {
+        "label": "Cohérence",
+        "description": "Les contradictions entre vos fiches, vos liens, votre découpage et votre trame."
       }
     },
     "manuscript": {

@@ -509,7 +509,7 @@
           "Reliez chaque événement au projet : point de vue, personnages présents, lieu, chapitre du découpage et notes.",
           "« Lecture de l'histoire » affiche les événements dans l'ordre du lecteur (par défaut celui du découpage) avec tout ce qui s'y rattache, documents du chapitre compris.",
           "Les fiches des personnages, des lieux, des éléments du découpage et du monde (objets, factions…) montrent leurs événements dans leur section « Trame ». Dans le panneau d'un événement, « Objets, faune et flore, factions… » y ajoute des fiches du monde.",
-          "Ctrl+Z annule chaque geste sur le plateau. Le bouton « Tension » affiche la courbe de tension ; les couleurs des trames se règlent dans Paramètres du projet › Trame.",
+          "Ctrl+Z annule chaque geste sur le plateau. Le zoom du plateau, des relations et de l'arbre généalogique est en bas, dans la barre d'état (− / +, glissière ; un clic sur le pourcentage montre tout). Le bouton « Tension » affiche la courbe de tension ; les couleurs des trames se règlent dans Paramètres du projet › Trame.",
           "Frise chronologique : les événements de la trame placés selon leur date dans l’histoire, une ligne par trame, les époques en fond. Elle s’ouvre an par an sur le début du récit ; le bouton « Début du récit » y ramène.",
           "Zoom : boutons − / + ou touches + / − (un écart de graduations à la fois), ou Ctrl + molette. Pour se déplacer : glissez la frise, utilisez la molette horizontale (ou Maj + molette), ou la vue d’ensemble sous les trames.",
           "Cliquez sur un événement de la frise pour voir son détail et l’âge des personnages ; ← → passent d’un événement à l’autre dans le temps. Le bouton « Légende » explique les formes.",
@@ -517,7 +517,9 @@
           "« Parcourir » suit l'histoire événement par événement sur le plateau : dans l'ordre du plan, dans l'ordre de lecture, ou une seule trame du début à la fin, avec ce que chaque événement déclenche.",
           "Mystères : une question dont le lecteur attend la réponse. Plantez ses indices dans des événements, choisissez l'événement de la révélation et suivez son statut (ouvert, résolu, abandonné).",
           "Modèles de structure : trois actes, voyage du héros… placent les actes et les grandes étapes sur les moments du plateau ; vous pouvez aussi créer le vôtre.",
-          "Repères automatiques : des invitations à regarder la structure (trame isolée, événement sans titre, lien qui remonte le temps…), jamais des corrections automatiques.",
+          "Cohérence (Trame › Cohérence) : GANIS compare les fiches, leurs liens, le découpage et la trame, et signale ce qui se contredit : personnage présent après sa mort ou à deux endroits à la même heure, généalogie en boucle, objet perdu qui réapparaît, magie que personne de présent ne maîtrise, indice planté après la révélation… Les repères du plateau (trame isolée, événement sans titre, lien qui remonte le temps) y figurent aussi.",
+          "Le temps est compris : un retour en arrière daté reste avant, même s'il est lu plus tard. Chaque signalement ouvre les éléments en cause ; rien n'est corrigé tout seul et l'analyse reste sur l'ordinateur. Une règle peut être désactivée pour le projet.",
+          "Règles de l'univers : dans l'écran Cohérence, posez les lois du monde avec des listes (magie ou objet réservé à un groupe, magie impossible dans un lieu ou pendant une époque, coût à noter dans l'état du personnage, lieu interdit avant une scène). La carte « Cohérence » de chaque fiche donne ses repères datés : naissance et mort d'un personnage, depuis quand un lieu ou un objet est détruit ou perdu, objet unique.",
           "« Événements depuis le découpage » crée un événement pour chaque élément d'un niveau du plan (chaque chapitre, par exemple), relié à cet élément et avec son résumé. La vue épurée masque les barres pour se concentrer sur le plateau."
         ]
       },
@@ -548,6 +550,7 @@
         "items": [
           "Après une suppression, « Annuler » apparaît quelques secondes (ou Ctrl+Z hors d'un champ). Ensuite, l'élément reste 30 jours dans la corbeille.",
           "Restaurer un élément ramène aussi ce qui avait disparu avec lui : images, relations, sous-éléments…",
+          "Un signalement de cohérence ignoré (« c'est voulu ») part dans la corbeille du projet, dans sa propre liste : « Restaurer » le fait revenir dans l'écran Cohérence. Vider la corbeille ne le touche pas.",
           "Versions : le bouton « Versions » d'une note, du synopsis ou d'une fiche montre ses états précédents, compare avec l'état actuel (supprimé en rouge, ajouté en vert) et permet de revenir en arrière. L'état actuel est gardé avant toute restauration.",
           "Une version est prise automatiquement au début de chaque séance de modification ; vous pouvez aussi en créer une avec un nom (« Avant réécriture »).",
           "L'historique du projet (Détails › Historique) liste toutes les actions des 90 derniers jours."

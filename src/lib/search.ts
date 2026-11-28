@@ -24,8 +24,8 @@ export function itemTabId(kind: HistoryKind | SearchHit["kind"], id: string): st
     case "people":
     case "magic":
       return worldTabId(kind, id);
-    case "structureNode":
     // Document : `id` est celui de l'élément du découpage qui le contient.
+    case "structureNode":
     case "document":
       return structureNodeTabId(id);
     case "note":

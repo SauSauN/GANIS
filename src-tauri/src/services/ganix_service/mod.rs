@@ -118,7 +118,8 @@ pub struct Progress {
 /// Reçoit l'avancement (la commande le transmet à l'interface).
 pub type Reporter<'a> = &'a (dyn Fn(Progress) + Send + Sync);
 
-/// Avancement ignoré (sauvegardes internes, tests).
+/// Avancement ignoré (tests).
+#[cfg(test)]
 pub fn no_progress(_: Progress) {}
 
 /// Version de la structure de l'archive (§23.1).

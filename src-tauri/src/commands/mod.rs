@@ -13,6 +13,7 @@ pub mod documents;
 pub mod ganix;
 pub mod glossary;
 pub mod arcs_boards;
+pub mod coherence;
 pub mod history;
 pub mod image_frames;
 pub mod locations;

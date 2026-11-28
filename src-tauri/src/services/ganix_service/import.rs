@@ -242,12 +242,15 @@ pub struct ImportOutcome {
 }
 
 /// Ancien dossier des sauvegardes automatiques, en clair (`.ganix`), avant
-/// qu'elles deviennent des copies chiffrées dans la corbeille.
+/// qu'elles deviennent des copies chiffrées dans la corbeille (les tests
+/// vérifient qu'il n'est plus créé).
+#[cfg(test)]
 pub(super) const LEGACY_BACKUP_DIR: &str = "sauvegardes";
 /// Suffixes des dossiers de projet pendant un remplacement.
 pub(super) const INCOMING_SUFFIX: &str = ".import";
 pub(super) const REPLACED_SUFFIX: &str = ".replaced";
 
+#[cfg(test)]
 pub fn legacy_backup_dir(data_dir: &Path) -> PathBuf {
     data_dir.join(LEGACY_BACKUP_DIR)
 }

@@ -12,6 +12,7 @@ import { sheetsApi } from "./sheets";
 import { projectImagesApi } from "./projectImages";
 import { imageFramesApi } from "./imageFrames";
 import { arcsBoardsApi } from "./arcsBoards";
+import { coherenceApi } from "./coherence";
 
 export { ApiError, isTauri, translateApiError } from "./client";
 
@@ -33,4 +34,5 @@ export const api = {
   ...projectImagesApi,
   ...imageFramesApi,
   ...arcsBoardsApi,
+  ...coherenceApi,
 };

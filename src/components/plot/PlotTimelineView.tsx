@@ -384,8 +384,8 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
   /** Bord gauche gardé dans l'étendue de la frise. */
   const clampStart = (value: number) => (range ? Math.min(Math.max(range.from, value), Math.max(range.from, range.to - visibleYears)) : 0);
   const startNow = clampStart(start ?? homeStart);
-  /** La frise est déjà sur le début du récit (le bouton pour y revenir ne sert à rien). */
-  const homeVisible = Math.abs(startNow - clampStart(homeStart)) < visibleYears * 0.01 && Math.abs(scale - yearZoom) < 1e-6;
+  /** La frise est déjà sur le début du récit, au zoom actuel (le bouton pour y revenir ne sert à rien). */
+  const homeVisible = Math.abs(startNow - clampStart(homeStart)) < visibleYears * 0.01;
   const x = (instant: number) => (instant - startNow) * perYear;
   const canZoom = maxZoom > 1.001;
   const atFinest = scale >= maxZoom - 1e-9;
@@ -507,8 +507,7 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
         {range && canZoom && (
           <>
             <Button variant="outline" onClick={() => {
-                // Vue par défaut : an par an, sur le début du récit.
-                setZoom(null);
+                // Revient sur le début du récit en gardant le zoom choisi (année, mois, jour…).
                 setStart(null);
               }}
               disabled={homeVisible} title={t("timeline.goToStoryStart")}>

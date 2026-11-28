@@ -675,7 +675,7 @@
     "dateHour": "{{month}} {{day}}, {{year}}, {{hour}}:00",
     "overview": "Timeline overview",
     "overviewValue": "From {{value}}",
-    "goToStoryStart": "Back to the default view: year by year, at the start of the story",
+    "goToStoryStart": "Go back to the start of the story, at the same zoom",
     "legendButton": "Key",
     "showLegend": "Show the key",
     "hideLegend": "Hide the key",
