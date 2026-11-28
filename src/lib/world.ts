@@ -130,26 +130,15 @@ export function isBuiltinType(module: WorldModule, type: string): boolean {
 
 /** Types proposés : par défaut, puis ajoutés par l'auteur. */
 export function allTypes(module: WorldModule, customTypes: CustomLocationType[]): WorldTypeDef[] {
-  return [
-    ...CATALOGS[module].types,
-    ...customTypes.map((item) => ({ id: item.id, category: item.category, customName: item.name })),
-  ];
+  return [...CATALOGS[module].types, ...customTypes.map((item) => ({ id: item.id, category: item.category, customName: item.name }))];
 }
 
-export function typesOfCategory(
-  module: WorldModule,
-  category: string,
-  customTypes: CustomLocationType[],
-): WorldTypeDef[] {
+export function typesOfCategory(module: WorldModule, category: string, customTypes: CustomLocationType[]): WorldTypeDef[] {
   return allTypes(module, customTypes).filter((item) => item.category === category);
 }
 
 /** Description d'un type (`undefined` : type inconnu, ex. supprimé). */
-export function findType(
-  module: WorldModule,
-  type: string,
-  customTypes: CustomLocationType[],
-): WorldTypeDef | undefined {
+export function findType(module: WorldModule, type: string, customTypes: CustomLocationType[]): WorldTypeDef | undefined {
   return allTypes(module, customTypes).find((item) => item.id === type);
 }
 
@@ -223,38 +212,17 @@ export function fieldFitsNature(field: WorldField, nature: SpeciesNature | null)
 
 const isCommon = (field: WorldField) => field.categories.length === 0 && field.types.length === 0;
 
-export function categoryFields(
-  module: WorldModule,
-  category: string | undefined,
-  nature: SpeciesNature | null = null,
-): WorldField[] {
-  return category
-    ? fieldsOf(module).filter((field) => field.categories.includes(category) && fieldFitsNature(field, nature))
-    : [];
+export function categoryFields(module: WorldModule, category: string | undefined, nature: SpeciesNature | null = null): WorldField[] {
+  return category ? fieldsOf(module).filter((field) => field.categories.includes(category) && fieldFitsNature(field, nature)) : [];
 }
 
 /** Champs propres au type (sans répéter ceux de sa catégorie). */
-export function typeFields(
-  module: WorldModule,
-  type: string,
-  category: string | undefined,
-  nature: SpeciesNature | null = null,
-): WorldField[] {
-  return fieldsOf(module).filter(
-    (field) =>
-      field.types.includes(type) &&
-      !(category && field.categories.includes(category)) &&
-      fieldFitsNature(field, nature),
-  );
+export function typeFields(module: WorldModule, type: string, category: string | undefined, nature: SpeciesNature | null = null): WorldField[] {
+  return fieldsOf(module).filter((field) => field.types.includes(type) && !(category && field.categories.includes(category)) && fieldFitsNature(field, nature));
 }
 
 /** Clés que la fiche peut montrer pour ce type et cette nature. */
-export function visibleFieldKeys(
-  module: WorldModule,
-  type: string,
-  category: string | undefined,
-  nature: SpeciesNature | null = null,
-): Set<string> {
+export function visibleFieldKeys(module: WorldModule, type: string, category: string | undefined, nature: SpeciesNature | null = null): Set<string> {
   return new Set([
     ...fieldsOf(module)
       .filter((field) => isCommon(field) && fieldFitsNature(field, nature))
@@ -335,8 +303,7 @@ export interface WorldNode {
   children: WorldNode[];
 }
 
-const byName = (a: WorldEntry, b: WorldEntry) =>
-  a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) || a.createdAt.localeCompare(b.createdAt);
+const byName = (a: WorldEntry, b: WorldEntry) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) || a.createdAt.localeCompare(b.createdAt);
 
 /** Arbre par nom à chaque niveau ; un parent introuvable (ou une boucle) : racine. */
 export function buildWorldTree(entries: WorldEntry[]): WorldNode[] {
@@ -373,10 +340,7 @@ export function buildWorldTree(entries: WorldEntry[]): WorldNode[] {
 }
 
 export function flattenWorldTree(nodes: WorldNode[], collapsed: Set<string> = new Set()): WorldNode[] {
-  return nodes.flatMap((node) => [
-    node,
-    ...(collapsed.has(node.entry.id) ? [] : flattenWorldTree(node.children, collapsed)),
-  ]);
+  return nodes.flatMap((node) => [node, ...(collapsed.has(node.entry.id) ? [] : flattenWorldTree(node.children, collapsed))]);
 }
 
 /** Groupe du panneau : une catégorie et les arbres qui en relèvent. */
@@ -393,11 +357,7 @@ export interface WorldCategoryGroup {
  * inconnus à la fin). Un élément rangé dans un autre reste sous son parent,
  * quelle que soit sa propre catégorie. Les catégories vides sont omises.
  */
-export function groupWorldTreeByCategory(
-  module: WorldModule,
-  nodes: WorldNode[],
-  customTypes: CustomLocationType[],
-): WorldCategoryGroup[] {
+export function groupWorldTreeByCategory(module: WorldModule, nodes: WorldNode[], customTypes: CustomLocationType[]): WorldCategoryGroup[] {
   const size = (node: WorldNode): number => 1 + node.children.reduce((sum, child) => sum + size(child), 0);
   const order: Array<string | null> = [...CATALOGS[module].categories, null];
   const groups = new Map<string | null, WorldNode[]>();
@@ -461,9 +421,7 @@ export function childrenOf(entries: WorldEntry[], id: string): WorldEntry[] {
  */
 export function parentCandidates(module: WorldModule, entries: WorldEntry[], selfId: string | null): WorldEntry[] {
   const excluded = selfId ? selfAndDescendants(entries, selfId) : new Set<string>();
-  return entries.filter(
-    (entry) => !excluded.has(entry.id) && (!hasNature(module) || entry.nature === "species"),
-  );
+  return entries.filter((entry) => !excluded.has(entry.id) && (!hasNature(module) || entry.nature === "species"));
 }
 
 // ----------------------------------------------------------------------------
@@ -474,12 +432,7 @@ export type WorldDraft = WorldEntryInput;
 
 export const MAX_WORLD_NAME_LENGTH = 200;
 
-export function emptyWorldDraft(
-  module: WorldModule,
-  type = "",
-  parentId: string | null = null,
-  nature: SpeciesNature | null = null,
-): WorldDraft {
+export function emptyWorldDraft(module: WorldModule, type = "", parentId: string | null = null, nature: SpeciesNature | null = null): WorldDraft {
   const resolved = hasNature(module) ? (nature ?? "species") : null;
   return { name: "", type, nature: resolved, parentId, status: defaultStatus(module, resolved), fields: {} };
 }
@@ -638,10 +591,7 @@ export function canLink(a: WorldLinkKind, b: WorldLinkKind): boolean {
  * Un type qui marche dans les deux sens n'est proposé qu'une fois (vers
  * l'avant).
  */
-export function linkChoices(
-  self: WorldLinkKind,
-  other: WorldLinkKind,
-): Array<{ type: string; forward: boolean }> {
+export function linkChoices(self: WorldLinkKind, other: WorldLinkKind): Array<{ type: string; forward: boolean }> {
   if (!canLink(self, other)) return [];
 
   const choices: Array<{ type: string; forward: boolean }> = [];
@@ -714,9 +664,7 @@ export interface MemberGroup {
 export function membersOf(links: WorldLink[], module: MembersModule, entryId: string): MemberGroup[] {
   const mine = linksOfEntry(links, entryId).filter((view) => !view.forward);
   const roles: readonly MemberRole[] = MEMBER_ROLES_OF[module];
-  return roles
-    .map((role) => ({ role, members: mine.filter((view) => view.link.type === role) }))
-    .filter((group) => group.members.length > 0);
+  return roles.map((role) => ({ role, members: mine.filter((view) => view.link.type === role) })).filter((group) => group.members.length > 0);
 }
 
 /** Membres d'une faction (chefs, fondateurs, membres, soutiens). */

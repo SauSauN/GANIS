@@ -4,15 +4,7 @@ import i18n from "@/i18n";
 import { api, ApiError } from "@/lib/api";
 import { announceDeletion, announceDeletions } from "@/lib/trash";
 import { folderAndDescendants } from "@/lib/notes";
-import type {
-  Note,
-  NoteFolder,
-  NoteSummary,
-  NoteUpdate,
-  StickyColor,
-  StickyNote,
-  StickyUpdate,
-} from "@/types";
+import type { Note, NoteFolder, NoteSummary, NoteUpdate, StickyColor, StickyNote, StickyUpdate } from "@/types";
 
 /*
  * Notes du projet ouvert : dossiers, notes (sans leur contenu) et post-it
@@ -69,16 +61,13 @@ interface NoteState {
 let latestFetch = 0;
 let latestStickies = 0;
 
-const messageOf = (error: unknown, fallback: string): string =>
-  error instanceof ApiError ? error.message : fallback;
+const messageOf = (error: unknown, fallback: string): string => (error instanceof ApiError ? error.message : fallback);
 
 const summaryOf = ({ content: _content, ...summary }: Note): NoteSummary => summary;
 
 /** Comme Rust : épinglées d'abord, puis les plus récentes. */
 function sortNotes(list: NoteSummary[]): NoteSummary[] {
-  return [...list].sort(
-    (a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt.localeCompare(a.updatedAt),
-  );
+  return [...list].sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt.localeCompare(a.updatedAt));
 }
 
 export const useNoteStore = create<NoteState>((set, get) => {
@@ -132,10 +121,7 @@ export const useNoteStore = create<NoteState>((set, get) => {
       try {
         // Notes système : titres dans la langue du logiciel, contenu à jour des fiches.
         await api.syncSystemNotes(projectId, language ?? i18n.language).catch(() => undefined);
-        const [folders, notes] = await Promise.all([
-          api.listNoteFolders(projectId),
-          api.listNotes(projectId),
-        ]);
+        const [folders, notes] = await Promise.all([api.listNoteFolders(projectId), api.listNotes(projectId)]);
 
         if (request !== latestFetch) return;
         set({ folders, notes, loaded: true, loading: false });
@@ -169,9 +155,7 @@ export const useNoteStore = create<NoteState>((set, get) => {
       const removed = folderAndDescendants(get().folders, id);
       set({
         folders: get().folders.filter((folder) => !removed.has(folder.id)),
-        notes: get().notes.map((note) =>
-          note.folderId && removed.has(note.folderId) ? { ...note, folderId: null } : note,
-        ),
+        notes: get().notes.map((note) => (note.folderId && removed.has(note.folderId) ? { ...note, folderId: null } : note)),
         createFolder: get().createFolder && removed.has(get().createFolder!) ? null : get().createFolder,
       });
     },

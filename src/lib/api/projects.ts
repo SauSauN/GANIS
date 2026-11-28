@@ -1,11 +1,5 @@
 import { call } from "./client";
-import type {
-  GanixImportMode,
-  GanixImportOutcome,
-  GanixPreview,
-  Project,
-  Synopsis,
-} from "@/types";
+import type { GanixImportMode, GanixImportOutcome, GanixPreview, Project, Synopsis } from "@/types";
 
 /** Projets, format .ganix et synopsis. */
 export const projectsApi = {
@@ -20,11 +14,7 @@ export const projectsApi = {
    * Visibilité automatique (décidée par Rust) : public sans connexion,
    * privé une fois connecté.
    */
-  createProject: (input: {
-    name: string;
-    description: string;
-    projectType: Project["type"];
-  }) => call<Project>("create_project", { input }),
+  createProject: (input: { name: string; description: string; projectType: Project["type"] }) => call<Project>("create_project", { input }),
 
   /**
    * Rend un projet privé (lié au compte connecté) ou public.
@@ -34,11 +24,7 @@ export const projectsApi = {
    * vérifie), car le projet n'est alors plus accessible aux autres
    * personnes qui utilisent cet ordinateur.
    */
-  setProjectVisibility: (
-    projectId: string,
-    visibility: Project["visibility"],
-    confirmName?: string,
-  ) =>
+  setProjectVisibility: (projectId: string, visibility: Project["visibility"], confirmName?: string) =>
     call<Project>("set_project_visibility", { projectId, visibility, confirmName }),
 
   /**
@@ -50,14 +36,12 @@ export const projectsApi = {
   /**
    * Récupère un projet précis.
    */
-  getProject: (projectId: string) =>
-    call<Project>("get_project", { projectId }),
+  getProject: (projectId: string) => call<Project>("get_project", { projectId }),
 
   /**
    * Ouvre un projet : enregistre la date d'ouverture et retourne le projet.
    */
-  openProject: (projectId: string) =>
-    call<Project>("open_project", { projectId }),
+  openProject: (projectId: string) => call<Project>("open_project", { projectId }),
 
   /**
    * Met à jour un projet existant.
@@ -84,14 +68,12 @@ export const projectsApi = {
   /**
    * Duplique un projet (métadonnées uniquement).
    */
-  duplicateProject: (projectId: string) =>
-    call<Project>("duplicate_project", { projectId }),
+  duplicateProject: (projectId: string) => call<Project>("duplicate_project", { projectId }),
 
   /**
    * Place un projet dans la corbeille (restaurable pendant 30 jours).
    */
-  deleteProject: (projectId: string) =>
-    call<void>("delete_project", { projectId }),
+  deleteProject: (projectId: string) => call<void>("delete_project", { projectId }),
 
   /**
    * Projets dans la corbeille (les projets expirés sont d'abord effacés).
@@ -101,8 +83,7 @@ export const projectsApi = {
   /**
    * Sort un projet de la corbeille.
    */
-  restoreProject: (projectId: string) =>
-    call<Project>("restore_project", { projectId }),
+  restoreProject: (projectId: string) => call<Project>("restore_project", { projectId }),
 
   /**
    * Supprime définitivement un projet de la corbeille.
@@ -110,8 +91,7 @@ export const projectsApi = {
    * Projet public (partagé sur cet ordinateur) : refusé par Rust sans
    * `confirmPublic`, posé seulement après la saisie de confirmation.
    */
-  purgeProject: (projectId: string, confirmPublic = false) =>
-    call<void>("purge_project", { projectId, confirmPublic }),
+  purgeProject: (projectId: string, confirmPublic = false) => call<void>("purge_project", { projectId, confirmPublic }),
 
   // -------------------------------------------------------------------------
   // Format .ganix
@@ -122,15 +102,13 @@ export const projectsApi = {
    * (fenêtre ouverte par Rust). Retourne le nom du fichier écrit, ou `null`
    * si l'utilisateur a annulé.
    */
-  exportProject: (projectId: string, dialogTitle: string) =>
-    call<string | null>("export_project", { projectId, dialogTitle }),
+  exportProject: (projectId: string, dialogTitle: string) => call<string | null>("export_project", { projectId, dialogTitle }),
 
   /**
    * Fait choisir un `.ganix`, le vérifie et le met en attente. Retourne
    * l'aperçu, ou `null` si l'utilisateur a annulé.
    */
-  inspectGanix: (dialogTitle: string) =>
-    call<GanixPreview | null>("inspect_ganix", { dialogTitle }),
+  inspectGanix: (dialogTitle: string) => call<GanixPreview | null>("inspect_ganix", { dialogTitle }),
 
   /**
    * `.ganix` ouvert depuis Windows (double-clic) : vérifié et mis en
@@ -140,12 +118,10 @@ export const projectsApi = {
   takeOpenedGanix: () => call<GanixPreview | null>("take_opened_ganix"),
 
   /** Ajoute au compte le projet en attente. */
-  confirmGanixImport: (stagingId: string, mode: GanixImportMode) =>
-    call<GanixImportOutcome>("confirm_ganix_import", { stagingId, mode }),
+  confirmGanixImport: (stagingId: string, mode: GanixImportMode) => call<GanixImportOutcome>("confirm_ganix_import", { stagingId, mode }),
 
   /** Abandonne un import en attente (aucune trace). */
-  cancelGanixImport: (stagingId: string) =>
-    call<void>("cancel_ganix_import", { stagingId }),
+  cancelGanixImport: (stagingId: string) => call<void>("cancel_ganix_import", { stagingId }),
 
   // -------------------------------------------------------------------------
   // Synopsis
@@ -154,8 +130,7 @@ export const projectsApi = {
   /**
    * Récupère le synopsis d'un projet.
    */
-  getSynopsis: (projectId: string) =>
-    call<Synopsis>("get_synopsis", { projectId }),
+  getSynopsis: (projectId: string) => call<Synopsis>("get_synopsis", { projectId }),
 
   /**
    * Met à jour le synopsis d'un projet.

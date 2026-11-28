@@ -46,7 +46,10 @@ test.beforeAll(async () => {
 // GANIS (le rapport de Playwright ne les prend pas pour une page CDP).
 test.afterEach(async ({}, testInfo) => {
   if (testInfo.status === testInfo.expectedStatus || !page) return;
-  const snapshot = await page.locator("body").ariaSnapshot().catch(() => "");
+  const snapshot = await page
+    .locator("body")
+    .ariaSnapshot()
+    .catch(() => "");
   await testInfo.attach("page.aria.yml", { body: snapshot, contentType: "text/yaml" });
   const screenshot = await page.screenshot().catch(() => null);
   if (screenshot) await testInfo.attach("page.png", { body: screenshot, contentType: "image/png" });
@@ -62,7 +65,9 @@ test.afterAll(async () => {
 // ---------------------------------------------------------------------------
 
 async function go(route: string) {
-  await page.evaluate((r) => { window.location.hash = r; }, route);
+  await page.evaluate((r) => {
+    window.location.hash = r;
+  }, route);
   await expect(page).toHaveURL(new RegExp(`#${route}$`));
 }
 
@@ -84,8 +89,7 @@ const view = () => page.getByRole("tabpanel").first();
 /** Ouvre un module ; un second clic sur le module actif replie son panneau. */
 async function openModule(name: string) {
   const button = modules().getByRole("button", { name, exact: true });
-  const shown = async () =>
-    (await button.getAttribute("aria-pressed")) === "true" && (await features().isVisible());
+  const shown = async () => (await button.getAttribute("aria-pressed")) === "true" && (await features().isVisible());
   for (let attempt = 0; attempt < 3 && !(await shown()); attempt++) {
     await button.click();
     await page.waitForTimeout(300);
@@ -109,7 +113,10 @@ async function login(user = FIRST) {
   await go("/login");
   await page.getByLabel("Nom d'utilisateur").fill(user.username);
   await page.getByLabel("Mot de passe", { exact: true }).fill(user.password);
-  await page.locator("form").getByRole("button", { name: /Se connecter/ }).click();
+  await page
+    .locator("form")
+    .getByRole("button", { name: /Se connecter/ })
+    .click();
   await page.waitForURL(/#\/dashboard/);
   await closeHelp();
 }
@@ -122,7 +129,9 @@ async function logout() {
 
 /** Carte d'un projet du tableau de bord. */
 const card = (name: string) =>
-  page.getByRole("main").locator("div, article, li")
+  page
+    .getByRole("main")
+    .locator("div, article, li")
     .filter({ has: page.getByRole("button", { name, exact: true }) })
     .filter({ has: page.getByRole("button", { name: "Dupliquer le projet" }) })
     .last();
@@ -152,8 +161,7 @@ async function createProject(name: string, type: string, description = "") {
 
 /** Confirme la boîte de dialogue ouverte avec le bouton `name`. */
 async function confirm(name: string | RegExp) {
-  await page.getByRole("alertdialog").or(page.getByRole("dialog")).last()
-    .getByRole("button", { name }).click();
+  await page.getByRole("alertdialog").or(page.getByRole("dialog")).last().getByRole("button", { name }).click();
 }
 
 /** Onglet affiché (les onglets en trop sont masqués de la barre). */
@@ -166,8 +174,7 @@ async function passDetailLevel() {
   if (await continuer.isVisible().catch(() => false)) await continuer.click();
 }
 
-const field = (scope: Locator, label: string | RegExp) =>
-  scope.getByLabel(label, { exact: typeof label === "string" }).first();
+const field = (scope: Locator, label: string | RegExp) => scope.getByLabel(label, { exact: typeof label === "string" }).first();
 
 // ---------------------------------------------------------------------------
 // 1. Premier lancement
@@ -464,7 +471,10 @@ test.describe("Détails du projet", () => {
     await dialog.getByLabel("Terme").fill("Lunéa");
     await dialog.getByLabel("Catégorie").fill("Lieu");
     await dialog.getByLabel("Définition").fill("Le royaume où se déroule l'histoire.");
-    await dialog.getByRole("button", { name: /Ajouter|Enregistrer|Créer/ }).last().click();
+    await dialog
+      .getByRole("button", { name: /Ajouter|Enregistrer|Créer/ })
+      .last()
+      .click();
     await expect(dialog).toBeHidden();
     await expect(view()).toContainText("Lunéa");
     await expect(view()).toContainText("Le royaume où se déroule l'histoire.");
@@ -511,7 +521,9 @@ test.describe("Personnages", () => {
     await field(fiche, "Prénom").fill("Mirabelle");
     await field(fiche, "Âge").fill("27 ans");
     await field(fiche, "Profession / Activité").fill("Cartographe du roi");
-    await field(fiche, "Description générale").fill("Une cartographe curieuse, toujours une plume à la main, qui note chaque détour du chemin. https://exemple.fr/une-adresse-tres-longue-sans-aucun-espace-qui-depasserait-largement-la-largeur-du-bloc");
+    await field(fiche, "Description générale").fill(
+      "Une cartographe curieuse, toujours une plume à la main, qui note chaque détour du chemin. https://exemple.fr/une-adresse-tres-longue-sans-aucun-espace-qui-depasserait-largement-la-largeur-du-bloc",
+    );
     await save();
     await expect(activeTab()).toContainText("Mirabelle");
 
@@ -554,10 +566,14 @@ test.describe("Personnages", () => {
     await expect(apercu).toContainText("Rien dans cette section");
 
     // Par défaut, l'aperçu vaut pour toutes les fiches : Aldric aussi est en aperçu.
-    await tabs().getByRole("tab", { name: /Aldric VENN/ }).click();
+    await tabs()
+      .getByRole("tab", { name: /Aldric VENN/ })
+      .click();
     await expect(view().getByTestId("sheet-summary")).toBeVisible();
     await expect(page.getByTestId("preview-toggle")).toHaveAttribute("aria-pressed", "true");
-    await tabs().getByRole("tab", { name: /Mirabelle/ }).click();
+    await tabs()
+      .getByRole("tab", { name: /Mirabelle/ })
+      .click();
     // Un second clic sur le livre ramène le formulaire.
     await oeil.click();
     await expect(apercu).toHaveCount(0);
@@ -587,11 +603,17 @@ test.describe("Personnages", () => {
 
   test("relation entre deux personnages", async () => {
     await openFeature("Personnages", "Relations entre personnages");
-    await view().getByRole("button", { name: /Nouvelle relation|Ajouter une relation|Créer une relation/ }).first().click();
+    await view()
+      .getByRole("button", { name: /Nouvelle relation|Ajouter une relation|Créer une relation/ })
+      .first()
+      .click();
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Personnage", { exact: true }).selectOption({ label: "Aldric VENN" });
     await dialog.getByLabel("En relation avec").selectOption({ label: "Mirabelle SOL" });
-    await dialog.getByRole("button", { name: /Créer|Enregistrer|Ajouter/ }).last().click();
+    await dialog
+      .getByRole("button", { name: /Créer|Enregistrer|Ajouter/ })
+      .last()
+      .click();
     await expect(dialog).toBeHidden();
     await expect(view()).toContainText("Aldric");
     await expect(view()).toContainText("Mirabelle");
@@ -659,7 +681,10 @@ test.describe("Lieux", () => {
 
   test("image d'un lieu : la voir en grand, la cadrer, le cadrage s'applique", async () => {
     await openModule("Lieux");
-    await features().getByRole("button", { name: /Port-Brume/ }).first().click();
+    await features()
+      .getByRole("button", { name: /Port-Brume/ })
+      .first()
+      .click();
     await expect(activeTab()).toContainText("Port-Brume");
 
     // Une image en paysage (8 × 4) : dans un cadre carré, on peut la déplacer en largeur.
@@ -758,7 +783,10 @@ test.describe("Lieux", () => {
   test("arborescence : lignes dans la liste, panneau en arbre ou en simple liste", async () => {
     // Port-Brume est situé dans Lunéa.
     await openModule("Lieux");
-    await features().getByRole("button", { name: /Port-Brume/ }).first().click();
+    await features()
+      .getByRole("button", { name: /Port-Brume/ })
+      .first()
+      .click();
     await field(view(), "Situé dans").selectOption({ label: "Lunéa" });
     await save();
 
@@ -810,7 +838,10 @@ test.describe("Découpage et trame", () => {
     await expect(view().getByRole("list", { name: "Niveaux du découpage" })).toContainText(/Parties\s*0/);
 
     for (const niveau of ["Partie", "Chapitre", "Scène"]) {
-      await view().getByRole("button", { name: `Ajouter : ${niveau}` }).first().click();
+      await view()
+        .getByRole("button", { name: `Ajouter : ${niveau}` })
+        .first()
+        .click();
       await expect(features().getByRole("treeitem", { name: `${niveau} 1` })).toBeVisible();
     }
     await expect(features().getByRole("heading", { name: "Arborescence (3)" })).toBeVisible();
@@ -820,7 +851,10 @@ test.describe("Découpage et trame", () => {
     await features().getByRole("button", { name: "Scène 1" }).click();
     await expect(activeTab()).toContainText("Scène 1");
 
-    await view().getByPlaceholder(/Sans titre/).first().fill("La lettre");
+    await view()
+      .getByPlaceholder(/Sans titre/)
+      .first()
+      .fill("La lettre");
     const texte = view().locator("[contenteditable=true]").first();
     await texte.click();
     await page.keyboard.type("Aldric ouvrit la lettre scellée de cire bleue.");
@@ -831,7 +865,10 @@ test.describe("Découpage et trame", () => {
   test("lecture complète du récit (bouton ▶)", async () => {
     await page.getByRole("button", { name: "Lire l'histoire" }).click();
     await expect(view()).toContainText("Aldric ouvrit la lettre");
-    await page.getByRole("button", { name: /Lire l'histoire|Revenir|Quitter la lecture/ }).first().click();
+    await page
+      .getByRole("button", { name: /Lire l'histoire|Revenir|Quitter la lecture/ })
+      .first()
+      .click();
   });
 
   test("plateau des trames", async () => {
@@ -860,7 +897,10 @@ test.describe("Découpage et trame", () => {
 
   test("continuité : l'état d'un personnage dans une scène, puis son parcours", async () => {
     await openModule("Découpage");
-    await features().getByRole("button", { name: /La lettre/ }).first().click();
+    await features()
+      .getByRole("button", { name: /La lettre/ })
+      .first()
+      .click();
     await expect(activeTab()).toContainText("La lettre");
 
     await view().getByRole("button", { name: "Ajouter un lien" }).click();
@@ -982,7 +1022,13 @@ test.describe("Outils du projet", () => {
     { module: "Objets", section: "Objets", activer: "Activer les objets", creer: "Créer un objet", nom: "L'épée de Lunéa" },
     { module: "Faune et flore", section: "Faune et flore", activer: "Activer la faune et la flore", creer: "Créer une fiche", nom: "Loup des neiges" },
     { module: "Factions", section: "Factions", activer: "Activer les factions", creer: "Créer une faction", nom: "L'ordre de la Brume" },
-    { module: "Peuples", section: "Peuples, cultures et religions", activer: "Activer les peuples, cultures et religions", creer: "Créer une fiche", nom: "Les Sylvains" },
+    {
+      module: "Peuples",
+      section: "Peuples, cultures et religions",
+      activer: "Activer les peuples, cultures et religions",
+      creer: "Créer une fiche",
+      nom: "Les Sylvains",
+    },
     { module: "Magie", section: "Magie et pouvoirs", activer: "Activer la magie et les pouvoirs", creer: "Créer une fiche", nom: "Magie des marées" },
   ];
 
@@ -1021,7 +1067,10 @@ test.describe("Outils du projet", () => {
         if (valeur) await type.selectOption(valeur);
       }
       await field(view(), "Nom").fill(nom);
-      await view().getByRole("button", { name: /^Créer/ }).last().click();
+      await view()
+        .getByRole("button", { name: /^Créer/ })
+        .last()
+        .click();
       await expect(activeTab()).toContainText(nom);
       // Chaque fiche du monde a aussi son aperçu (livre / crayon).
       const bouton = page.getByTestId("preview-toggle");
@@ -1036,13 +1085,19 @@ test.describe("Outils du projet", () => {
     await openFeature("Lieux", "Liste des lieux");
     await view().getByText("Port-Brume").first().click();
     await expect(activeTab()).toContainText("Port-Brume");
-    await view().getByRole("button", { name: /Supprimer/ }).first().click();
+    await view()
+      .getByRole("button", { name: /Supprimer/ })
+      .first()
+      .click();
     await confirm(/Supprimer|corbeille/);
     await expect(tabs().getByRole("tab", { name: /Port-Brume/ })).toHaveCount(0);
 
     await openFeature("Détails", "Corbeille");
     await expect(view()).toContainText("Port-Brume");
-    await view().getByRole("button", { name: /Restaurer/ }).first().click();
+    await view()
+      .getByRole("button", { name: /Restaurer/ })
+      .first()
+      .click();
     await expect(view().getByText("Port-Brume")).toHaveCount(0);
 
     await openFeature("Lieux", "Liste des lieux");
@@ -1097,7 +1152,10 @@ test.describe("Manga", () => {
 
   test("découpage manga : ajouter un tome", async () => {
     await openFeature("Découpage", "Plan du récit");
-    await view().getByRole("button", { name: /Ajouter : Tome|Ajouter à la racine/ }).first().click();
+    await view()
+      .getByRole("button", { name: /Ajouter : Tome|Ajouter à la racine/ })
+      .first()
+      .click();
     await page.waitForTimeout(300);
     const enregistrer = view().getByRole("button", { name: "Enregistrer" }).first();
     if (await enregistrer.isVisible().catch(() => false)) await enregistrer.click();
@@ -1123,10 +1181,16 @@ test.describe("Série", () => {
     await expect(features().getByRole("treeitem", { name: "Saison 1" })).toBeVisible();
     // Chaque élément est créé dans la fiche de son parent : l'épisode dans la
     // saison, la scène dans l'épisode.
-    for (const [parent, enfant] of [["Saison 1", "Épisode"], ["Épisode 1", "Scène"]]) {
+    for (const [parent, enfant] of [
+      ["Saison 1", "Épisode"],
+      ["Épisode 1", "Scène"],
+    ]) {
       await features().getByRole("button", { name: parent }).click();
       await expect(activeTab()).toContainText(parent);
-      await view().getByRole("button", { name: `Ajouter : ${enfant}` }).last().click();
+      await view()
+        .getByRole("button", { name: `Ajouter : ${enfant}` })
+        .last()
+        .click();
       await expect(features().getByRole("treeitem", { name: `${enfant} 1` })).toBeVisible();
     }
   });
@@ -1229,10 +1293,16 @@ test.describe("Film", () => {
   test("découpage : un acte, une séquence et une scène", async () => {
     await view().getByRole("button", { name: "Ajouter : Acte" }).first().click();
     await expect(features().getByRole("treeitem", { name: "Acte 1" })).toBeVisible();
-    for (const [parent, enfant] of [["Acte 1", "Séquence"], ["Séquence 1", "Scène"]]) {
+    for (const [parent, enfant] of [
+      ["Acte 1", "Séquence"],
+      ["Séquence 1", "Scène"],
+    ]) {
       await features().getByRole("button", { name: parent }).click();
       await expect(activeTab()).toContainText(parent);
-      await view().getByRole("button", { name: `Ajouter : ${enfant}` }).last().click();
+      await view()
+        .getByRole("button", { name: `Ajouter : ${enfant}` })
+        .last()
+        .click();
       await expect(features().getByRole("treeitem", { name: `${enfant} 1` })).toBeVisible();
     }
   });
@@ -1340,7 +1410,9 @@ test.describe("Film", () => {
   test("importer un scénario Fountain", async () => {
     await openFeature("Scénario", "Importer un scénario");
     const fountain = "Title: Import E2E\n\nEXT. TERRASSE - NUIT\n\nLe service est fini.\n\nNINO\nOn ferme ?\n";
-    await view().locator('input[type="file"]').setInputFiles({ name: "import.fountain", mimeType: "text/plain", buffer: Buffer.from(fountain) });
+    await view()
+      .locator('input[type="file"]')
+      .setInputFiles({ name: "import.fountain", mimeType: "text/plain", buffer: Buffer.from(fountain) });
     await expect(view().getByTestId("import-preview")).toContainText("1 scène trouvée.");
     await expect(view().getByTestId("import-preview")).toContainText("Nino (nouveau)");
     await view().getByRole("button", { name: "Importer", exact: true }).click();
@@ -1361,8 +1433,13 @@ test.describe("Paramètres généraux", () => {
   test("changer de thème depuis la barre de titre", async () => {
     const avant = await page.evaluate(() => document.documentElement.className);
     await page.getByRole("button", { name: "Changer de thème" }).click();
-    await page.getByRole("menuitem").or(page.getByRole("menuitemradio")).filter({ hasText: /Sombre/ }).first()
-      .click({ timeout: 2_000 }).catch(() => {}); // Le bouton bascule directement le thème.
+    await page
+      .getByRole("menuitem")
+      .or(page.getByRole("menuitemradio"))
+      .filter({ hasText: /Sombre/ })
+      .first()
+      .click({ timeout: 2_000 })
+      .catch(() => {}); // Le bouton bascule directement le thème.
     await expect.poll(() => page.evaluate(() => document.documentElement.className)).not.toBe(avant);
   });
 
@@ -1373,7 +1450,10 @@ test.describe("Paramètres généraux", () => {
     const main = page.getByRole("main").first();
     await expect(main).toContainText(/Compte|Apparence/);
     for (const section of ["Compte", "Apparence", "Enregistrement"]) {
-      const lien = page.getByRole("button", { name: new RegExp(section) }).or(page.getByRole("tab", { name: new RegExp(section) })).first();
+      const lien = page
+        .getByRole("button", { name: new RegExp(section) })
+        .or(page.getByRole("tab", { name: new RegExp(section) }))
+        .first();
       if (await lien.isVisible().catch(() => false)) {
         await lien.click();
         await expect(main).toContainText(section);
@@ -1381,7 +1461,10 @@ test.describe("Paramètres généraux", () => {
     }
 
     // Apparence : aperçu des fiches personnage pour toutes (par défaut) ou fiche par fiche.
-    const apparence = page.getByRole("button", { name: /Apparence/ }).or(page.getByRole("tab", { name: /Apparence/ })).first();
+    const apparence = page
+      .getByRole("button", { name: /Apparence/ })
+      .or(page.getByRole("tab", { name: /Apparence/ }))
+      .first();
     if (await apparence.isVisible().catch(() => false)) await apparence.click();
     const parFiche = page.getByRole("switch", { name: "Aperçu fiche par fiche" });
     await expect(parFiche).toHaveAttribute("aria-checked", "false");
@@ -1394,7 +1477,10 @@ test.describe("Paramètres généraux", () => {
   test("compte : profil d'auteur enregistré et affiché", async () => {
     await go("/settings");
     const main = page.getByRole("main").first();
-    const compte = page.getByRole("button", { name: /Compte/ }).or(page.getByRole("tab", { name: /Compte/ })).first();
+    const compte = page
+      .getByRole("button", { name: /Compte/ })
+      .or(page.getByRole("tab", { name: /Compte/ }))
+      .first();
     if (await compte.isVisible().catch(() => false)) await compte.click();
 
     await page.getByLabel("Nom d'auteur").fill("C. Durand");
@@ -1414,8 +1500,7 @@ test.describe("Paramètres généraux", () => {
     }
     const avant = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--primary"));
     await main.getByRole("button", { name: "Utiliser" }).first().click();
-    await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--primary")))
-      .not.toBe(avant);
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--primary"))).not.toBe(avant);
     // Retour au thème d'origine.
     await main.getByRole("button", { name: "Utiliser" }).first().click();
   });
@@ -1439,8 +1524,16 @@ test.describe("Comptes et espaces", () => {
     await go("/login");
     await page.getByLabel("Nom d'utilisateur").fill(FIRST.username);
     await page.getByLabel("Mot de passe", { exact: true }).fill("mauvais-mdp9");
-    await page.locator("form").getByRole("button", { name: /Se connecter/ }).click();
-    await expect(page.getByRole("alert").or(page.getByText(/incorrect|invalide/i)).first()).toBeVisible();
+    await page
+      .locator("form")
+      .getByRole("button", { name: /Se connecter/ })
+      .click();
+    await expect(
+      page
+        .getByRole("alert")
+        .or(page.getByText(/incorrect|invalide/i))
+        .first(),
+    ).toBeVisible();
     await expect(page).toHaveURL(/#\/login/);
   });
 

@@ -562,14 +562,25 @@ function hslToHex([h, s, l]: [number, number, number]): string {
   const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
   const p = 2 * l - q;
   const channels = s === 0 ? [l, l, l] : [hue(p, q, h + 1 / 3), hue(p, q, h), hue(p, q, h - 1 / 3)];
-  return `#${channels.map((c) => Math.round(c * 255).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+  return `#${channels
+    .map((c) =>
+      Math.round(c * 255)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")
+    .toUpperCase()}`;
 }
 
 /** Mélange de `color` (proportion `amount`) sur `background`, comme `bg-x/15`. */
 function tint(color: string, background: string, amount: number): string {
   const channel = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
   return `#${[1, 3, 5]
-    .map((i) => Math.round(channel(color, i) * amount + channel(background, i) * (1 - amount)).toString(16).padStart(2, "0"))
+    .map((i) =>
+      Math.round(channel(color, i) * amount + channel(background, i) * (1 - amount))
+        .toString(16)
+        .padStart(2, "0"),
+    )
     .join("")}`;
 }
 

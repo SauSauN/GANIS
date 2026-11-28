@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  GalleryGrid,
-  MAX_GALLERY_IMAGES,
-} from "@/components/characters/fields/GalleryField";
+import { GalleryGrid, MAX_GALLERY_IMAGES } from "@/components/characters/fields/GalleryField";
 import { api } from "@/lib/api";
 import { GALLERY_MAX_SIDE, PortraitError, preparePortrait } from "@/lib/portraitImage";
 import { useLocationStore } from "@/stores/locationStore";
@@ -38,10 +35,7 @@ export function LocationGallery({ label, projectId, locationId, disabled }: Loca
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const imageError = (e: unknown) =>
-    e instanceof PortraitError
-      ? t(`portrait.errors.${e.code}`)
-      : errorText(e);
+  const imageError = (e: unknown) => (e instanceof PortraitError ? t(`portrait.errors.${e.code}`) : errorText(e));
 
   useEffect(() => {
     let cancelled = false;

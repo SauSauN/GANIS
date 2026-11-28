@@ -6,19 +6,57 @@ import type { SceneBlock, StructureNode } from "@/types";
 
 const date = "2026-11-15T00:00:00Z";
 const node = (id: string, parentId: string | null, level: number, position: number, extra: Partial<StructureNode> = {}): StructureNode => ({
-  id, parentId, level, title: "", summary: "", position, numbered: true, number: null, contentWords: 0, wordGoal: null, writingStatus: null,
-  narrativePerson: null, narrativeTense: null, narrativeGoal: "", pageGoal: null, scriptStatus: null, rhythm: null, pageTurn: false, productionStage: null,
-  logline: "", runtimeGoal: null, episodeStatus: null, writer: "", scenePlace: null, sceneLocationId: null, sceneTime: null,
-  createdAt: date, updatedAt: date, ...extra,
+  id,
+  parentId,
+  level,
+  title: "",
+  summary: "",
+  position,
+  numbered: true,
+  number: null,
+  contentWords: 0,
+  wordGoal: null,
+  writingStatus: null,
+  narrativePerson: null,
+  narrativeTense: null,
+  narrativeGoal: "",
+  pageGoal: null,
+  scriptStatus: null,
+  rhythm: null,
+  pageTurn: false,
+  productionStage: null,
+  logline: "",
+  runtimeGoal: null,
+  episodeStatus: null,
+  writer: "",
+  scenePlace: null,
+  sceneLocationId: null,
+  sceneTime: null,
+  createdAt: date,
+  updatedAt: date,
+  ...extra,
 });
 const block = (id: string, sceneId: string, position: number, extra: Partial<SceneBlock> = {}): SceneBlock => ({
-  id, sceneId, position, kind: "action", characterId: null, parenthetical: "", content: "", ...extra,
+  id,
+  sceneId,
+  position,
+  kind: "action",
+  characterId: null,
+  parenthetical: "",
+  content: "",
+  ...extra,
 });
 
 // Acte I › Séquence 1 (s1, s2) ; Acte II › Séquence 2 (s3, s4).
 const nodes = [
-  node("a1", null, 0, 0), node("q1", "a1", 1, 0), node("s1", "q1", 2, 0), node("s2", "q1", 2, 1),
-  node("a2", null, 0, 1), node("q2", "a2", 1, 0), node("s3", "q2", 2, 0), node("s4", "q2", 2, 1),
+  node("a1", null, 0, 0),
+  node("q1", "a1", 1, 0),
+  node("s1", "q1", 2, 0),
+  node("s2", "q1", 2, 1),
+  node("a2", null, 0, 1),
+  node("q2", "a2", 1, 0),
+  node("s3", "q2", 2, 0),
+  node("s4", "q2", 2, 1),
 ];
 const entries = scenesInOrder(nodes, 3);
 const long = "x".repeat(600); // ≈ 11 lignes d'action
@@ -35,7 +73,10 @@ describe("numéros de scène", () => {
   });
 
   it("une scène ajoutée après le verrouillage prend une lettre", () => {
-    const locked = lockNumbers(entries.filter((e) => e.scene.id !== "s3"), {});
+    const locked = lockNumbers(
+      entries.filter((e) => e.scene.id !== "s3"),
+      {},
+    );
     expect(locked).toEqual({ s1: "1", s2: "2", s4: "3" });
     expect([...sceneLabels(entries, locked).values()]).toEqual(["1", "2", "2A", "3"]);
     // Avant la première scène verrouillée : A1, B1.
@@ -48,7 +89,11 @@ describe("numéros d'une série", () => {
   it("numérote épisode.scène, et verrouille ces numéros", () => {
     const labels = episodeSceneLabels(entries);
     expect([...labels.values()]).toEqual(["1.1", "1.2", "2.1", "2.2"]);
-    const locked = lockNumbers(entries.filter((e) => e.scene.id !== "s2"), {}, labels);
+    const locked = lockNumbers(
+      entries.filter((e) => e.scene.id !== "s2"),
+      {},
+      labels,
+    );
     expect([...sceneLabels(entries, locked, labels).values()]).toEqual(["1.1", "1.1A", "2.1", "2.2"]);
   });
 
@@ -109,7 +154,12 @@ describe("saisie assistée", () => {
   const names = { characters: ["Maëlle Kervran", "Loïc Le Goff"], locations: ["Phare des Sept Veilleuses"] };
 
   it("propose les transitions et les plans qui commencent comme la frappe", () => {
-    expect(completions("transition", "fondu", names).map((c) => c.value)).toEqual(["FONDU ENCHAÎNÉ :", "FONDU AU NOIR.", "FONDU AU BLANC.", "FONDU EN OUVERTURE :"]);
+    expect(completions("transition", "fondu", names).map((c) => c.value)).toEqual([
+      "FONDU ENCHAÎNÉ :",
+      "FONDU AU NOIR.",
+      "FONDU AU BLANC.",
+      "FONDU EN OUVERTURE :",
+    ]);
     expect(completions("shot", "gros", names)[0].value).toBe("GROS PLAN SUR");
     expect(completions("transition", "FONDU AU NOIR.", names)).toEqual([]);
   });

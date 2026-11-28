@@ -15,17 +15,7 @@ const ids = (...args: Parameters<typeof modulesFor>) => modulesFor(...args).map(
 
 describe("ordre des modules", () => {
   it("par défaut : le projet d'abord, puis l'univers, la recherche à la fin", () => {
-    expect(ids("manga", { species: true })).toEqual([
-      "details",
-      "notes",
-      "structure",
-      "plot",
-      "script",
-      "characters",
-      "locations",
-      "species",
-      "search",
-    ]);
+    expect(ids("manga", { species: true })).toEqual(["details", "notes", "structure", "plot", "script", "characters", "locations", "species", "search"]);
   });
 
   it("suit l'ordre choisi, avec le module du type de projet à sa place", () => {

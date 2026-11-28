@@ -26,7 +26,10 @@ interface CharacterStatesCardProps {
 export function CharacterStatesCard({ projectId, node, nodes, links, characters }: CharacterStatesCardProps) {
   const { t } = useTranslation("structure");
   const [open, setOpen] = useCollapsible("ganis.nodeSheet.continuity.collapsed");
-  const mine = useMemo(() => (links?.characters ?? []).filter((l) => l.nodeId === node.id && characters.some((c) => c.id === l.characterId)), [links, node.id, characters]);
+  const mine = useMemo(
+    () => (links?.characters ?? []).filter((l) => l.nodeId === node.id && characters.some((c) => c.id === l.characterId)),
+    [links, node.id, characters],
+  );
 
   // État noté avant cet élément, pour chaque personnage lié.
   const previous = useMemo(() => {
@@ -35,14 +38,24 @@ export function CharacterStatesCard({ projectId, node, nodes, links, characters 
     for (const link of mine) {
       const rows = characterAppearances(nodes, links, link.characterId);
       const index = rows.findIndex((r) => r.node.id === node.id);
-      const before = rows.slice(0, Math.max(0, index)).reverse().find((r) => r.state);
+      const before = rows
+        .slice(0, Math.max(0, index))
+        .reverse()
+        .find((r) => r.state);
       if (before) map.set(link.characterId, before.state);
     }
     return map;
   }, [links, mine, nodes, node.id]);
 
   return (
-    <CollapsibleCard open={open} onOpenChange={setOpen} icon={Route} title={t("continuity.sheet.title")} description={t("continuity.sheet.description")} count={mine.length}>
+    <CollapsibleCard
+      open={open}
+      onOpenChange={setOpen}
+      icon={Route}
+      title={t("continuity.sheet.title")}
+      description={t("continuity.sheet.description")}
+      count={mine.length}
+    >
       {mine.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("continuity.sheet.empty")}</p>
       ) : (

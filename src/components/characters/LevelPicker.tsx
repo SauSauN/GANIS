@@ -45,11 +45,7 @@ export function LevelPicker({ namespace = "characters", prefix = "", value, onCh
             className={cn(
               "flex cursor-pointer flex-col gap-3 rounded-lg border p-4 transition-colors",
               "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
-              selected
-                ? "border-primary bg-primary/5"
-                : included
-                  ? "border-primary/40 bg-primary/[0.02]"
-                  : "border-border hover:bg-muted",
+              selected ? "border-primary bg-primary/5" : included ? "border-primary/40 bg-primary/[0.02]" : "border-border hover:bg-muted",
               disabled && "pointer-events-none opacity-60",
             )}
           >
@@ -80,9 +76,7 @@ export function LevelPicker({ namespace = "characters", prefix = "", value, onCh
               </span>
               <span className="min-w-0">
                 <span className="block text-sm font-semibold">{t(`levels.${level}.theme`)}</span>
-                <span className="block text-xs leading-5 text-muted-foreground">
-                  {t(`levels.${level}.goal`)}
-                </span>
+                <span className="block text-xs leading-5 text-muted-foreground">{t(`levels.${level}.goal`)}</span>
               </span>
             </span>
           </label>

@@ -10,11 +10,7 @@ export function StartupSplash() {
   const { t } = useTranslation("firstRun");
 
   return (
-    <main
-      className="startup-splash flex flex-1 flex-col items-center justify-center gap-8 bg-background px-6"
-      aria-busy="true"
-      data-tauri-drag-region
-    >
+    <main className="startup-splash flex flex-1 flex-col items-center justify-center gap-8 bg-background px-6" aria-busy="true" data-tauri-drag-region>
       <div className="flex flex-col items-center gap-3">
         <img src={ganisLogo} alt="" className="h-16 w-16 select-none" draggable={false} />
         <span className="text-2xl font-semibold tracking-[0.3em] text-foreground">GANIS</span>

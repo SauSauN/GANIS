@@ -124,10 +124,14 @@ export function documentToText(document: ExportDocument): string {
     else if (script) {
       const text = block.runs.map((run) => run.text).join("");
       lines.push(block.align === "right" ? text.padStart(60) : "    ".repeat(block.inset ?? 0) + text);
-    }
-    else lines.push(block.runs.map((run) => run.text).join(""), "");
+    } else lines.push(block.runs.map((run) => run.text).join(""), "");
   }
-  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
+  return (
+    lines
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim() + "\n"
+  );
 }
 
 // ----------------------------------------------------------------------------
@@ -140,10 +144,12 @@ export async function documentToDocx(document: ExportDocument): Promise<Uint8Arr
 
   const runsOf = (runs: ExportRun[]) =>
     runs.flatMap((run) =>
-      run.text.split("\n").map(
-        (part, index) =>
-          new TextRun({ text: part, bold: run.bold, italics: run.italics, underline: run.underline ? {} : undefined, break: index > 0 ? 1 : undefined }),
-      ),
+      run.text
+        .split("\n")
+        .map(
+          (part, index) =>
+            new TextRun({ text: part, bold: run.bold, italics: run.italics, underline: run.underline ? {} : undefined, break: index > 0 ? 1 : undefined }),
+        ),
     );
 
   const children: InstanceType<typeof Paragraph>[] = [];

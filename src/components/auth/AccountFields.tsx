@@ -3,12 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Eye, EyeOff } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import {
-  checkEmail,
-  checkPassword,
-  checkUsername,
-  type ValidationIssue,
-} from "@/lib/validators";
+import { checkEmail, checkPassword, checkUsername, type ValidationIssue } from "@/lib/validators";
 
 /**
  * Pièces communes aux formulaires de création de compte (inscription,
@@ -106,11 +101,7 @@ export function FieldError({ id, issue }: { id: string; issue: ValidationIssue |
 }
 
 /** Champ mot de passe avec un bouton pour afficher ou masquer la saisie. */
-export function PasswordInput({
-  className,
-  placeholder,
-  ...props
-}: Omit<ComponentProps<typeof Input>, "type"> & { placeholder: string }) {
+export function PasswordInput({ className, placeholder, ...props }: Omit<ComponentProps<typeof Input>, "type"> & { placeholder: string }) {
   const { t } = useTranslation("common");
   const [visible, setVisible] = useState(false);
   const label = visible ? t("password.hide") : t("password.show");

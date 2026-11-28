@@ -34,12 +34,7 @@ export function ProjectLogo({ project }: { project: Project }) {
 
   return (
     <div className={cn(logoFrame, "ml-auto max-w-[min(100%,24rem)] shrink-0 justify-end")} data-testid="project-logo">
-      <img
-        src={url}
-        alt={t("logo.alt", { name: project.name })}
-        className="h-full w-auto max-w-full object-contain"
-        draggable={false}
-      />
+      <img src={url} alt={t("logo.alt", { name: project.name })} className="h-full w-auto max-w-full object-contain" draggable={false} />
     </div>
   );
 }

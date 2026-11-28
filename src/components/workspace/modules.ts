@@ -203,11 +203,7 @@ function defineFeature(id: FeatureId, icon: LucideIcon): WorkspaceFeature {
 }
 
 /** Module dont le libellé suit la langue. */
-function defineModule(
-  id: Exclude<ModuleId, "settings">,
-  icon: LucideIcon,
-  features: WorkspaceFeature[],
-): WorkspaceModule {
+function defineModule(id: Exclude<ModuleId, "settings">, icon: LucideIcon, features: WorkspaceFeature[]): WorkspaceModule {
   return {
     id,
     icon,
@@ -219,11 +215,7 @@ function defineModule(
 }
 
 /** Module avec une liste : ajoute le message affiché quand elle est vide. */
-function defineListModule(
-  id: ListModuleId,
-  icon: LucideIcon,
-  features: WorkspaceFeature[],
-): WorkspaceModule {
+function defineListModule(id: ListModuleId, icon: LucideIcon, features: WorkspaceFeature[]): WorkspaceModule {
   return Object.defineProperty(defineModule(id, icon, features), "emptyMessage", {
     enumerable: true,
     get: () => i18n.t(`modules:modules.${id}.empty`),
@@ -283,10 +275,7 @@ export const WORKSPACE_MODULES: WorkspaceModule[] = [
     // Ce qui change en chaque personnage (voir `lib/arcs.ts`).
     defineFeature("characters.arcs", TrendingUp),
   ]),
-  defineListModule("locations", MapPin, [
-    defineFeature("locations.create", Plus),
-    defineFeature("locations.list", List),
-  ]),
+  defineListModule("locations", MapPin, [defineFeature("locations.create", Plus), defineFeature("locations.list", List)]),
   defineModule("search", Search, []),
 ];
 
@@ -364,10 +353,7 @@ export const FILM_FEATURES = new Set(FILM_MODULE.features.map((feature) => featu
  * onglets restent reconnus partout ; ouverts alors que le module est
  * désactivé, ils le disent (rien n'est supprimé).
  */
-export const ITEMS_MODULE: WorkspaceModule = defineListModule("items", Package, [
-  defineFeature("items.create", Plus),
-  defineFeature("items.list", List),
-]);
+export const ITEMS_MODULE: WorkspaceModule = defineListModule("items", Package, [defineFeature("items.create", Plus), defineFeature("items.list", List)]);
 
 export const SPECIES_MODULE: WorkspaceModule = defineListModule("species", PawPrint, [
   defineFeature("species.create", Plus),
@@ -379,15 +365,9 @@ export const FACTIONS_MODULE: WorkspaceModule = defineListModule("factions", Fla
   defineFeature("factions.list", List),
 ]);
 
-export const PEOPLES_MODULE: WorkspaceModule = defineListModule("peoples", Drama, [
-  defineFeature("peoples.create", Plus),
-  defineFeature("peoples.list", List),
-]);
+export const PEOPLES_MODULE: WorkspaceModule = defineListModule("peoples", Drama, [defineFeature("peoples.create", Plus), defineFeature("peoples.list", List)]);
 
-export const MAGIC_MODULE: WorkspaceModule = defineListModule("magic", Zap, [
-  defineFeature("magic.create", Plus),
-  defineFeature("magic.list", List),
-]);
+export const MAGIC_MODULE: WorkspaceModule = defineListModule("magic", Zap, [defineFeature("magic.create", Plus), defineFeature("magic.list", List)]);
 
 /** Module de la barre de gauche de chaque module du monde. */
 export const WORLD_WORKSPACE_MODULES: Record<WorldModule, WorkspaceModule> = {
@@ -407,11 +387,7 @@ export type EnabledWorldModules = Partial<Record<WorldModule, boolean>>;
  * manga ou une BD, ou pour une série ; les personnages, les lieux et les
  * modules du monde viennent ensuite.
  */
-export function modulesFor(
-  projectType: string | null | undefined,
-  world: EnabledWorldModules = {},
-  order: readonly string[] | null = null,
-): WorkspaceModule[] {
+export function modulesFor(projectType: string | null | undefined, world: EnabledWorldModules = {}, order: readonly string[] | null = null): WorkspaceModule[] {
   return applyModuleOrder(defaultModulesFor(projectType, world), order);
 }
 
@@ -467,14 +443,16 @@ export function moduleOrderKey(id: string): ModuleOrderKey | null {
 
 /** Ordre complet : celui choisi, complété des clés manquantes à leur place par défaut. */
 export function normalizeModuleOrder(order: readonly string[] | null): ModuleOrderKey[] {
-  const known = (order ?? []).filter((key, index, all): key is ModuleOrderKey =>
-    (MODULE_ORDER_KEYS as readonly string[]).includes(key) && all.indexOf(key) === index,
+  const known = (order ?? []).filter(
+    (key, index, all): key is ModuleOrderKey => (MODULE_ORDER_KEYS as readonly string[]).includes(key) && all.indexOf(key) === index,
   );
   const result = [...known];
   // Une clé absente (module ajouté depuis) se place après celle qui la précède par défaut.
   MODULE_ORDER_KEYS.forEach((key, index) => {
     if (result.includes(key)) return;
-    const before = MODULE_ORDER_KEYS.slice(0, index).reverse().find((other) => result.includes(other));
+    const before = MODULE_ORDER_KEYS.slice(0, index)
+      .reverse()
+      .find((other) => result.includes(other));
     result.splice(before ? result.indexOf(before) + 1 : 0, 0, key);
   });
   return result;
@@ -504,10 +482,7 @@ export function projectTypeModuleId(projectType: string | null | undefined): Mod
   return PROJECT_TYPE_MODULE[projectType ?? ""]?.id ?? null;
 }
 
-function defaultModulesFor(
-  projectType: string | null | undefined,
-  world: EnabledWorldModules,
-): WorkspaceModule[] {
+function defaultModulesFor(projectType: string | null | undefined, world: EnabledWorldModules): WorkspaceModule[] {
   // Objets, Faune et flore, Factions, Peuples puis Magie, juste après les
   // Lieux, s'ils sont activés.
   const worldModules = (["item", "species", "faction", "people", "magic"] as const)
@@ -623,9 +598,7 @@ function characterFeature(tabId: string, characterId: string): WorkspaceFeature 
     id: tabId,
     icon: UserRound,
     get label() {
-      const character = useCharacterStore
-        .getState()
-        .characters.find((item) => item.id === characterId);
+      const character = useCharacterStore.getState().characters.find((item) => item.id === characterId);
 
       return (character && fullName(character)) || i18n.t("characters:tab.fallback");
     },
@@ -644,9 +617,7 @@ function locationFeature(tabId: string, locationId: string): WorkspaceFeature {
     id: tabId,
     icon: MapPinned,
     get label() {
-      const location = useLocationStore
-        .getState()
-        .locations.find((item) => item.id === locationId);
+      const location = useLocationStore.getState().locations.find((item) => item.id === locationId);
 
       return location?.name || i18n.t("locations:tab.fallback");
     },
@@ -740,9 +711,7 @@ function boardFeature(tabId: string, boardId: string): WorkspaceFeature {
 }
 
 /** Retrouve une fonctionnalité (et son module) par son identifiant. */
-export function findFeature(
-  featureId: string,
-): { module: WorkspaceModule; feature: WorkspaceFeature } | undefined {
+export function findFeature(featureId: string): { module: WorkspaceModule; feature: WorkspaceFeature } | undefined {
   const characterId = characterIdOfTab(featureId);
 
   if (characterId) {

@@ -27,10 +27,7 @@ import { WorldListView } from "@/components/workspace/views/WorldListView";
 import { NotesListView } from "@/components/workspace/views/NotesListView";
 import { TrashView } from "@/components/workspace/views/TrashView";
 import { GalleryView } from "@/components/workspace/views/GalleryView";
-import {
-  ComingSoonView,
-  EmptyListView,
-} from "@/components/workspace/views/GenericViews";
+import { ComingSoonView, EmptyListView } from "@/components/workspace/views/GenericViews";
 import { StructurePlanView } from "@/components/workspace/views/StructurePlanView";
 import { SynopsisEditView } from "@/components/workspace/views/SynopsisEditView";
 import { WorkspaceHome } from "@/components/workspace/WorkspaceHome";
@@ -112,23 +109,13 @@ export function WorkspaceView(props: WorkspaceViewProps) {
   );
 }
 
-function WorkspaceContent({
-  tabId,
-  project,
-  onOpenFeature,
-  onCloseTab,
-}: WorkspaceViewProps) {
+function WorkspaceContent({ tabId, project, onOpenFeature, onCloseTab }: WorkspaceViewProps) {
   if (tabId === HOME_TAB) {
     return <WorkspaceHome project={project} />;
   }
 
   if (tabId.startsWith(SETTINGS_PREFIX)) {
-    return (
-      <ProjectSettingsPanel
-        project={project}
-        section={tabId.slice(SETTINGS_PREFIX.length) as ProjectSettingsId}
-      />
-    );
+    return <ProjectSettingsPanel project={project} section={tabId.slice(SETTINGS_PREFIX.length) as ProjectSettingsId} />;
   }
 
   const found = findFeature(tabId);
@@ -188,14 +175,7 @@ function WorkspaceContent({
   const structureNodeId = structureNodeIdOfTab(tabId);
 
   if (structureNodeId) {
-    return (
-      <StructureNodeView
-        projectId={project.id}
-        nodeId={structureNodeId}
-        onClose={() => onCloseTab(tabId)}
-        onOpenFeature={onOpenFeature}
-      />
-    );
+    return <StructureNodeView projectId={project.id} nodeId={structureNodeId} onClose={() => onCloseTab(tabId)} onOpenFeature={onOpenFeature} />;
   }
 
   // ---------------------------------------------------------------------------
@@ -330,7 +310,6 @@ function WorkspaceContent({
     return <PlotReadingView projectId={project.id} feature={feature} onOpenFeature={onOpenFeature} />;
   }
 
-
   if (tabId === "structure.continuity") {
     if (!featureAvailable(tabId, project.type)) return null;
     return <StoryContinuityView project={project} feature={feature} onOpenFeature={onOpenFeature} />;
@@ -351,24 +330,11 @@ function WorkspaceContent({
   const characterId = characterIdOfTab(tabId);
 
   if (characterId) {
-    return (
-      <CharacterEditView
-        projectId={project.id}
-        characterId={characterId}
-        onClose={() => onCloseTab(tabId)}
-        onOpenFeature={onOpenFeature}
-      />
-    );
+    return <CharacterEditView projectId={project.id} characterId={characterId} onClose={() => onCloseTab(tabId)} onOpenFeature={onOpenFeature} />;
   }
 
   if (tabId === "characters.create") {
-    return (
-      <CharacterCreateView
-        projectId={project.id}
-        feature={feature}
-        onOpenFeature={onOpenFeature}
-      />
-    );
+    return <CharacterCreateView projectId={project.id} feature={feature} onOpenFeature={onOpenFeature} />;
   }
 
   if (tabId === "characters.arcs") {
@@ -380,13 +346,7 @@ function WorkspaceContent({
   }
 
   if (tabId === "characters.list") {
-    return (
-      <CharacterListView
-        projectId={project.id}
-        feature={feature}
-        onOpenFeature={onOpenFeature}
-      />
-    );
+    return <CharacterListView projectId={project.id} feature={feature} onOpenFeature={onOpenFeature} />;
   }
 
   // ---------------------------------------------------------------------------
@@ -395,14 +355,7 @@ function WorkspaceContent({
   const locationId = locationIdOfTab(tabId);
 
   if (locationId) {
-    return (
-      <LocationEditView
-        projectId={project.id}
-        locationId={locationId}
-        onClose={() => onCloseTab(tabId)}
-        onOpenFeature={onOpenFeature}
-      />
-    );
+    return <LocationEditView projectId={project.id} locationId={locationId} onClose={() => onCloseTab(tabId)} onOpenFeature={onOpenFeature} />;
   }
 
   if (tabId === "locations.create") {
@@ -435,29 +388,13 @@ function WorkspaceContent({
   const worldCreate = WORLD_MODULES.find((module) => createFeatureOf(module) === tabId);
   if (worldCreate) {
     const worldModule = worldCreate;
-    return (
-      <WorldCreateView
-        key={worldModule}
-        projectId={project.id}
-        module={worldModule}
-        feature={feature}
-        onOpenFeature={onOpenFeature}
-      />
-    );
+    return <WorldCreateView key={worldModule} projectId={project.id} module={worldModule} feature={feature} onOpenFeature={onOpenFeature} />;
   }
 
   const worldList = WORLD_MODULES.find((module) => listFeatureOf(module) === tabId);
   if (worldList) {
     const worldModule = worldList;
-    return (
-      <WorldListView
-        key={worldModule}
-        projectId={project.id}
-        module={worldModule}
-        feature={feature}
-        onOpenFeature={onOpenFeature}
-      />
-    );
+    return <WorldListView key={worldModule} projectId={project.id} module={worldModule} feature={feature} onOpenFeature={onOpenFeature} />;
   }
 
   // ---------------------------------------------------------------------------
@@ -498,9 +435,7 @@ function WorkspaceContent({
       <EmptyListView
         module={module}
         feature={feature}
-        createFeature={module.features.find((item) =>
-          item.id.endsWith(".create"),
-        )}
+        createFeature={module.features.find((item) => item.id.endsWith(".create"))}
         onOpenFeature={onOpenFeature}
       />
     );

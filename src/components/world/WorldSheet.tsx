@@ -79,17 +79,7 @@ interface WorldSheetProps {
   linkTabs?: DockTab[];
 }
 
-function Field({
-  label,
-  wide,
-  hint,
-  children,
-}: {
-  label: string;
-  wide?: boolean;
-  hint?: string;
-  children: (id: string) => ReactNode;
-}) {
+function Field({ label, wide, hint, children }: { label: string; wide?: boolean; hint?: string; children: (id: string) => ReactNode }) {
   const id = useId();
   const compact = useCompactFields();
 
@@ -363,30 +353,26 @@ export function WorldSheet({
   /** Champs remplis cachés (autre type, niveau de détail) : signalés sous les sections. */
   const hiddenNotes = (
     <>
-    {hidden.length > 0 && (
-      <div className="flex gap-3 rounded-lg border border-dashed bg-muted/30 px-4 py-3 text-sm">
-        <EyeOff className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <div className="space-y-1">
-          <p className="font-medium">{t("sections.hidden.title")}</p>
-          <p className="text-muted-foreground">{t("sections.hidden.description")}</p>
-          <p className="text-muted-foreground">
-            {t("sections.hidden.list", { fields: hidden.map(labels.field).join(", ") })}
-          </p>
+      {hidden.length > 0 && (
+        <div className="flex gap-3 rounded-lg border border-dashed bg-muted/30 px-4 py-3 text-sm">
+          <EyeOff className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <div className="space-y-1">
+            <p className="font-medium">{t("sections.hidden.title")}</p>
+            <p className="text-muted-foreground">{t("sections.hidden.description")}</p>
+            <p className="text-muted-foreground">{t("sections.hidden.list", { fields: hidden.map(labels.field).join(", ") })}</p>
+          </div>
         </div>
-      </div>
-    )}
+      )}
 
-    {hiddenByLevel.length > 0 && (
-      <div className="flex gap-3 rounded-lg border border-dashed bg-muted/30 px-4 py-3 text-sm">
-        <EyeOff className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <div className="space-y-1">
-          <p className="font-medium">{t("sections.hiddenByLevel.title")}</p>
-          <p className="text-muted-foreground">
-            {t("sections.hiddenByLevel.description", { fields: hiddenByLevel.map(labels.field).join(", ") })}
-          </p>
+      {hiddenByLevel.length > 0 && (
+        <div className="flex gap-3 rounded-lg border border-dashed bg-muted/30 px-4 py-3 text-sm">
+          <EyeOff className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <div className="space-y-1">
+            <p className="font-medium">{t("sections.hiddenByLevel.title")}</p>
+            <p className="text-muted-foreground">{t("sections.hiddenByLevel.description", { fields: hiddenByLevel.map(labels.field).join(", ") })}</p>
+          </div>
         </div>
-      </div>
-    )}
+      )}
     </>
   );
 
@@ -431,7 +417,7 @@ export function WorldSheet({
           <SheetReading
             description={isFilled(draft.fields.description) ? draft.fields.description.trim() : null}
             rows={[
-      ...(nature ? [{ key: "nature", label: t("natures.title"), value: labels.nature(nature) }] : []),
+              ...(nature ? [{ key: "nature", label: t("natures.title"), value: labels.nature(nature) }] : []),
               { key: "type", label: t("form.type"), value: labels.type(draft.type) },
               { key: "status", label: t("form.status"), value: labels.status(draft.status) },
               { key: "parent", label: parentLabel, value: pathText },
@@ -448,26 +434,30 @@ export function WorldSheet({
         ),
       },
       ...(category && ownFields.length > 0
-        ? [{
-            id: "category",
-            icon: CategoryIcon,
-            title: labels.category(category),
-            info: t("sections.category.description"),
-            tint: categoryTint(module, category),
-            reading: (onEdit: () => void) => <SheetReading rows={readingRows(ownFields)} onEdit={onEdit} />,
-            form: <>{ownFields.map(renderField)}</>,
-          }]
+        ? [
+            {
+              id: "category",
+              icon: CategoryIcon,
+              title: labels.category(category),
+              info: t("sections.category.description"),
+              tint: categoryTint(module, category),
+              reading: (onEdit: () => void) => <SheetReading rows={readingRows(ownFields)} onEdit={onEdit} />,
+              form: <>{ownFields.map(renderField)}</>,
+            },
+          ]
         : []),
       ...(specificFields.length > 0
-        ? [{
-            id: "type",
-            icon: TypeIcon,
-            title: t("sections.type.title", { type: labels.type(draft.type) }),
-            info: t("sections.type.description"),
-            tint: categoryTint(module, category),
-            reading: (onEdit: () => void) => <SheetReading rows={readingRows(specificFields)} onEdit={onEdit} />,
-            form: <>{specificFields.map(renderField)}</>,
-          }]
+        ? [
+            {
+              id: "type",
+              icon: TypeIcon,
+              title: t("sections.type.title", { type: labels.type(draft.type) }),
+              info: t("sections.type.description"),
+              tint: categoryTint(module, category),
+              reading: (onEdit: () => void) => <SheetReading rows={readingRows(specificFields)} onEdit={onEdit} />,
+              form: <>{specificFields.map(renderField)}</>,
+            },
+          ]
         : []),
       {
         id: "story",
@@ -483,21 +473,21 @@ export function WorldSheet({
       <>
         <SheetDock
           visual={
-          <WorldBanner
-            module={module}
-            url={banner.url}
-            type={draft.type}
-            category={category}
-            busy={banner.busy}
-            error={banner.error}
-            disabled={disabled}
-            ringColors={parseList(draft.fields.colorPalette)}
-            onPick={banner.onPick}
-            onRemove={banner.onRemove}
-            projectId={projectId}
-            frameKey={banner.frameKey}
-            name={draft.name}
-          />
+            <WorldBanner
+              module={module}
+              url={banner.url}
+              type={draft.type}
+              category={category}
+              busy={banner.busy}
+              error={banner.error}
+              disabled={disabled}
+              ringColors={parseList(draft.fields.colorPalette)}
+              onPick={banner.onPick}
+              onRemove={banner.onRemove}
+              projectId={projectId}
+              frameKey={banner.frameKey}
+              name={draft.name}
+            />
           }
           name={displayName}
           nameMuted={!draft.name.trim()}
@@ -508,11 +498,11 @@ export function WorldSheet({
             </>
           }
           badges={
-          <>
-            <WorldTypeBadge module={module} type={draft.type} customTypes={customTypes} labels={labels} />
-            {nature && <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{labels.nature(nature)}</span>}
-            <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{labels.status(draft.status)}</span>
-          </>
+            <>
+              <WorldTypeBadge module={module} type={draft.type} customTypes={customTypes} labels={labels} />
+              {nature && <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{labels.nature(nature)}</span>}
+              <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{labels.status(draft.status)}</span>
+            </>
           }
           sections={sections}
           tabs={[{ id: "gallery", title: t("sections.gallery.title"), content: gallery }, ...linkTabs]}
@@ -530,33 +520,29 @@ export function WorldSheet({
       <Card className={cn(cardClass, profileCardClass)}>
         <CardContent className="flex flex-col items-center gap-4 px-5 py-5 text-center">
           <div className="w-full">
-          <WorldBanner
-            tall
-            module={module}
-            url={banner.url}
-            type={draft.type}
-            category={category}
-            busy={banner.busy}
-            error={banner.error}
-            disabled={disabled}
-            ringColors={parseList(draft.fields.colorPalette)}
-            onPick={banner.onPick}
-            onRemove={banner.onRemove}
-            projectId={projectId}
-            frameKey={banner.frameKey}
-            name={draft.name}
-          />
+            <WorldBanner
+              tall
+              module={module}
+              url={banner.url}
+              type={draft.type}
+              category={category}
+              busy={banner.busy}
+              error={banner.error}
+              disabled={disabled}
+              ringColors={parseList(draft.fields.colorPalette)}
+              onPick={banner.onPick}
+              onRemove={banner.onRemove}
+              projectId={projectId}
+              frameKey={banner.frameKey}
+              name={draft.name}
+            />
           </div>
 
           <div className="w-full min-w-0 space-y-2">
-            <p className={cn("break-words text-lg font-semibold", !draft.name.trim() && "text-muted-foreground")}>
-              {displayName}
-            </p>
+            <p className={cn("break-words text-lg font-semibold", !draft.name.trim() && "text-muted-foreground")}>{displayName}</p>
             <div className="flex flex-wrap justify-center gap-1.5">
               <WorldTypeBadge module={module} type={draft.type} customTypes={customTypes} labels={labels} />
-              {nature && (
-                <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{labels.nature(nature)}</span>
-              )}
+              {nature && <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{labels.nature(nature)}</span>}
               <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{labels.status(draft.status)}</span>
             </div>
           </div>
@@ -570,11 +556,7 @@ export function WorldSheet({
                   <span key={item.id} className="inline-flex items-center gap-1">
                     {index > 0 && <ChevronRight className="size-3 text-muted-foreground" aria-hidden="true" />}
                     {onOpenEntry ? (
-                      <button
-                        type="button"
-                        onClick={() => onOpenEntry(item.id)}
-                        className="rounded text-primary underline-offset-4 hover:underline"
-                      >
+                      <button type="button" onClick={() => onOpenEntry(item.id)} className="rounded text-primary underline-offset-4 hover:underline">
                         {item.name}
                       </button>
                     ) : (

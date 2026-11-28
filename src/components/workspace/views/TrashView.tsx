@@ -140,61 +140,63 @@ export function TrashView({ projectId, feature }: TrashViewProps) {
         <p className="loading-delayed text-sm text-muted-foreground">{t("view.loading")}</p>
       ) : items.length === 0 ? (
         // Rien de supprimé mais des signalements ignorés : seule leur liste s'affiche.
-        hasDismissed ? null : <div className="rounded-xl border border-dashed px-6 py-14 text-center text-sm text-muted-foreground">
-          <Trash2 className="mx-auto mb-3 size-8 opacity-40" />
-          {t("view.nothing")}
-        </div>
+        hasDismissed ? null : (
+          <div className="rounded-xl border border-dashed px-6 py-14 text-center text-sm text-muted-foreground">
+            <Trash2 className="mx-auto mb-3 size-8 opacity-40" />
+            {t("view.nothing")}
+          </div>
+        )
       ) : (
         <>
-        <SelectionBar selection={selection} disabled={busy !== null} className="mb-3">
-          <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void restoreSelected()}>
-            <RotateCcw className="mr-1.5 size-3.5" />
-            {busy === "selection" ? t("view.restoring") : t("view.restoreSelected")}
-          </Button>
-          <Button variant="destructive" size="sm" disabled={busy !== null} onClick={() => setConfirmPurgeSelected(true)}>
-            <Trash2 className="mr-1.5 size-3.5" />
-            {t("view.purgeSelected")}
-          </Button>
-        </SelectionBar>
-        <ul className="divide-y rounded-xl border bg-card shadow-sm">
-          {items.map((item) => {
-            const Icon = KIND_ICONS[item.kind] ?? Trash2;
-            return (
-              <li key={item.id} className={cn("flex flex-wrap items-center gap-3 px-4 py-3", selection.isSelected(item.id) && "bg-accent/60")}>
-                <SelectionCheckbox
-                  selection={selection}
-                  id={item.id}
-                  label={t("view.select", { name: trashLabel(item.kind, item.label) })}
-                  disabled={busy !== null}
-                />
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-                  <Icon className="size-4 text-muted-foreground" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{trashLabel(item.kind, item.label)}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {t(`kinds.${item.kind}`)} · {t("view.deletedOn", { date: formatNoteDate(item.deletedAt, i18n.language) })}
-                  </p>
-                </div>
-                <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void restore(item)}>
-                  <RotateCcw className="mr-1.5 size-3.5" />
-                  {busy === item.id ? t("view.restoring") : t("view.restore")}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  disabled={busy !== null}
-                  title={t("view.purge")}
-                  aria-label={t("view.purgeNamed", { name: trashLabel(item.kind, item.label) })}
-                  onClick={() => setToPurge(item)}
-                  className="text-muted-foreground hover:text-destructive"
-                >
-                  <Trash2 className="size-4" />
-                </Button>
-              </li>
-            );
-          })}
-        </ul>
+          <SelectionBar selection={selection} disabled={busy !== null} className="mb-3">
+            <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void restoreSelected()}>
+              <RotateCcw className="mr-1.5 size-3.5" />
+              {busy === "selection" ? t("view.restoring") : t("view.restoreSelected")}
+            </Button>
+            <Button variant="destructive" size="sm" disabled={busy !== null} onClick={() => setConfirmPurgeSelected(true)}>
+              <Trash2 className="mr-1.5 size-3.5" />
+              {t("view.purgeSelected")}
+            </Button>
+          </SelectionBar>
+          <ul className="divide-y rounded-xl border bg-card shadow-sm">
+            {items.map((item) => {
+              const Icon = KIND_ICONS[item.kind] ?? Trash2;
+              return (
+                <li key={item.id} className={cn("flex flex-wrap items-center gap-3 px-4 py-3", selection.isSelected(item.id) && "bg-accent/60")}>
+                  <SelectionCheckbox
+                    selection={selection}
+                    id={item.id}
+                    label={t("view.select", { name: trashLabel(item.kind, item.label) })}
+                    disabled={busy !== null}
+                  />
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
+                    <Icon className="size-4 text-muted-foreground" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium">{trashLabel(item.kind, item.label)}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {t(`kinds.${item.kind}`)} · {t("view.deletedOn", { date: formatNoteDate(item.deletedAt, i18n.language) })}
+                    </p>
+                  </div>
+                  <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void restore(item)}>
+                    <RotateCcw className="mr-1.5 size-3.5" />
+                    {busy === item.id ? t("view.restoring") : t("view.restore")}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    disabled={busy !== null}
+                    title={t("view.purge")}
+                    aria-label={t("view.purgeNamed", { name: trashLabel(item.kind, item.label) })}
+                    onClick={() => setToPurge(item)}
+                    className="text-muted-foreground hover:text-destructive"
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
         </>
       )}
 

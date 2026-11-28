@@ -27,7 +27,6 @@ interface ProgressViewProps {
   onOpenFeature: (featureId: string) => void;
 }
 
-
 /**
  * Suivi de rédaction d'un roman : mots et objectifs (manuscrit, parties,
  * chapitres, scènes), états de rédaction des chapitres, et narration des
@@ -225,7 +224,6 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
           )}
         </p>
 
-
         {/* Tableau */}
         {chapterNodes.length === 0 && nodes.length === 0 ? (
           <p className="rounded-xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">{t("progress.noChapters")}</p>
@@ -260,26 +258,42 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
                       <td className="px-4 py-1.5">
                         <div className="flex items-center gap-1" style={{ paddingLeft: `${depth * 1.1}rem` }}>
                           {node.children.length > 0 ? (
-                            <button type="button" onClick={() => toggle(node.id)} className="rounded p-0.5 text-muted-foreground hover:bg-muted" aria-expanded={!collapsed.has(node.id)}>
+                            <button
+                              type="button"
+                              onClick={() => toggle(node.id)}
+                              className="rounded p-0.5 text-muted-foreground hover:bg-muted"
+                              aria-expanded={!collapsed.has(node.id)}
+                            >
                               {collapsed.has(node.id) ? <ChevronRight className="size-4" /> : <ChevronDown className="size-4" />}
                             </button>
                           ) : (
                             <span className="w-5" />
                           )}
-                          <button type="button" onClick={() => onOpenFeature(structureNodeTabId(node.id))} title={t("progress.open")} className="truncate text-left hover:text-primary hover:underline">
+                          <button
+                            type="button"
+                            onClick={() => onOpenFeature(structureNodeTabId(node.id))}
+                            title={t("progress.open")}
+                            className="truncate text-left hover:text-primary hover:underline"
+                          >
                             {labelOf(node)}
                           </button>
                         </div>
                       </td>
                       <td className="px-3 py-1.5 text-right tabular-nums">{words.toLocaleString()}</td>
                       <td className="px-3 py-1.5 text-right">
-                        <GoalInput value={node.wordGoal} onCommit={(value) => void saveFields(node, { wordGoal: value })} label={`${t("progress.goalColumn")} — ${labelOf(node)}`} />
+                        <GoalInput
+                          value={node.wordGoal}
+                          onCommit={(value) => void saveFields(node, { wordGoal: value })}
+                          label={`${t("progress.goalColumn")} — ${labelOf(node)}`}
+                        />
                       </td>
                       <td className="px-3 py-1.5">
                         {rowPercent !== null && (
                           <div className="flex items-center gap-2" title={rowPercent >= 100 ? t("progress.over") : t("progress.under")}>
                             <ProgressBar percent={rowPercent} />
-                            <span className="w-12 shrink-0 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums">{t("percent", { value: rowPercent })}</span>
+                            <span className="w-12 shrink-0 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                              {t("percent", { value: rowPercent })}
+                            </span>
                           </div>
                         )}
                       </td>

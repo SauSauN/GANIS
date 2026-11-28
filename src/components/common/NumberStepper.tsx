@@ -161,14 +161,10 @@ export function NumberStepper({
   const atMax = max !== undefined && value !== null && value >= max;
   const button = stepperButtonClass(size);
 
-
   return (
     // Dans le code, le champ vient avant les boutons (affiché au milieu par `order`) : un
     // clic sur un libellé qui l'entoure y place le curseur au lieu d'appuyer sur « − ».
-    <div
-      className={cn(stepperFrameClass(size), disabled && "opacity-50", className)}
-      title={title}
-    >
+    <div className={cn(stepperFrameClass(size), disabled && "opacity-50", className)} title={title}>
       <input
         id={id}
         inputMode="decimal"
@@ -198,10 +194,24 @@ export function NumberStepper({
           valueClassName,
         )}
       />
-      <button type="button" onClick={() => nudge(-1)} disabled={disabled || atMin} aria-label={decreaseLabel ?? t("stepper.decrease")} title={decreaseLabel ?? t("stepper.decrease")} className={cn(button, "order-1")}>
+      <button
+        type="button"
+        onClick={() => nudge(-1)}
+        disabled={disabled || atMin}
+        aria-label={decreaseLabel ?? t("stepper.decrease")}
+        title={decreaseLabel ?? t("stepper.decrease")}
+        className={cn(button, "order-1")}
+      >
         <Minus className="size-3.5" />
       </button>
-      <button type="button" onClick={() => nudge(1)} disabled={disabled || atMax} aria-label={increaseLabel ?? t("stepper.increase")} title={increaseLabel ?? t("stepper.increase")} className={cn(button, "order-3")}>
+      <button
+        type="button"
+        onClick={() => nudge(1)}
+        disabled={disabled || atMax}
+        aria-label={increaseLabel ?? t("stepper.increase")}
+        title={increaseLabel ?? t("stepper.increase")}
+        className={cn(button, "order-3")}
+      >
         <Plus className="size-3.5" />
       </button>
     </div>

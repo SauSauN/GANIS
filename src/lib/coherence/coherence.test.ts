@@ -12,31 +12,118 @@ import type { CoherenceSnapshot, EntityFacts, UniverseRule } from "./types";
 const at = "2026-11-28T00:00:00Z";
 
 const node = (id: string, parentId: string | null, level: number, position: number): StructureNode => ({
-  id, parentId, level, title: id, summary: "", position, numbered: true, number: null, contentWords: 0, wordGoal: null, writingStatus: null,
-  narrativePerson: null, narrativeTense: null, narrativeGoal: "", pageGoal: null, scriptStatus: null, rhythm: null, pageTurn: false, productionStage: null,
-  logline: "", runtimeGoal: null, episodeStatus: null, writer: "", scenePlace: null, sceneLocationId: null, sceneTime: null,
-  createdAt: at, updatedAt: at,
+  id,
+  parentId,
+  level,
+  title: id,
+  summary: "",
+  position,
+  numbered: true,
+  number: null,
+  contentWords: 0,
+  wordGoal: null,
+  writingStatus: null,
+  narrativePerson: null,
+  narrativeTense: null,
+  narrativeGoal: "",
+  pageGoal: null,
+  scriptStatus: null,
+  rhythm: null,
+  pageTurn: false,
+  productionStage: null,
+  logline: "",
+  runtimeGoal: null,
+  episodeStatus: null,
+  writer: "",
+  scenePlace: null,
+  sceneLocationId: null,
+  sceneTime: null,
+  createdAt: at,
+  updatedAt: at,
 });
 
 const relation = (id: string, sourceId: string, targetId: string, extra: Partial<Relation> = {}): Relation => ({
-  id, sourceId, targetId, type: "friendship", label: "", description: "", directed: false, intensity: 3, sentiment: "neutral",
-  sinceNode: null, untilNode: null, familyLink: null, createdAt: at, updatedAt: at, ...extra,
+  id,
+  sourceId,
+  targetId,
+  type: "friendship",
+  label: "",
+  description: "",
+  directed: false,
+  intensity: 3,
+  sentiment: "neutral",
+  sinceNode: null,
+  untilNode: null,
+  familyLink: null,
+  createdAt: at,
+  updatedAt: at,
+  ...extra,
 });
 
 const parent = (id: string, sourceId: string, targetId: string, familyLink: Relation["familyLink"] = "parent") =>
   relation(id, sourceId, targetId, { type: "family", familyLink, directed: true });
 
-const worldLink = (id: string, sourceKind: WorldLinkKind, sourceId: string, type: string, targetKind: WorldLinkKind, targetId: string, extra: Partial<WorldLink> = {}): WorldLink => ({
-  id, sourceKind, sourceId, targetKind, targetId, type, label: "", description: "", sinceNode: null, untilNode: null, createdAt: at, updatedAt: at, ...extra,
+const worldLink = (
+  id: string,
+  sourceKind: WorldLinkKind,
+  sourceId: string,
+  type: string,
+  targetKind: WorldLinkKind,
+  targetId: string,
+  extra: Partial<WorldLink> = {},
+): WorldLink => ({
+  id,
+  sourceKind,
+  sourceId,
+  targetKind,
+  targetId,
+  type,
+  label: "",
+  description: "",
+  sinceNode: null,
+  untilNode: null,
+  createdAt: at,
+  updatedAt: at,
+  ...extra,
 });
 
 const placeLink = (id: string, characterId: string, locationId: string, extra: Partial<CharacterLocation> = {}): CharacterLocation => ({
-  id, characterId, locationId, type: "lives", label: "", description: "", sinceNode: null, untilNode: null, createdAt: at, updatedAt: at, ...extra,
+  id,
+  characterId,
+  locationId,
+  type: "lives",
+  label: "",
+  description: "",
+  sinceNode: null,
+  untilNode: null,
+  createdAt: at,
+  updatedAt: at,
+  ...extra,
 });
 
 const ev = (id: string, extra: Partial<PlotEvent> = {}): PlotEvent => ({
-  id, laneId: "main", row: 0, title: id, note: "", pivot: true, status: "idea", tags: [], characterIds: [], povId: null, locationId: null,
-  entries: [], nodeId: null, alsoNodeIds: [], noteIds: [], date: "", year: null, yearEnd: null, yearDetail: null, yearEndDetail: null, words: 0, ...extra,
+  id,
+  laneId: "main",
+  row: 0,
+  title: id,
+  note: "",
+  pivot: true,
+  status: "idea",
+  tags: [],
+  characterIds: [],
+  povId: null,
+  locationId: null,
+  entries: [],
+  nodeId: null,
+  alsoNodeIds: [],
+  noteIds: [],
+  date: "",
+  year: null,
+  yearEnd: null,
+  yearDetail: null,
+  yearEndDetail: null,
+  words: 0,
+  ...extra,
 });
 
 const who = (nodeId: string, characterId: string): NodeCharacterLink => ({ nodeId, characterId, role: "present", state: "", createdAt: at });
@@ -123,7 +210,12 @@ describe("moteur de cohérence", () => {
 
   it("accepte une famille ordinaire", () => {
     const snap = snapshot({
-      relations: [parent("r1", "lea", "marc"), parent("r2", "lea", "orvel"), parent("r3", "marc", "orvel", "sibling"), parent("r4", "ines", "marc", "grandparent")],
+      relations: [
+        parent("r1", "lea", "marc"),
+        parent("r2", "lea", "orvel"),
+        parent("r3", "marc", "orvel", "sibling"),
+        parent("r4", "ines", "marc", "grandparent"),
+      ],
     });
     expect(runRules(snap)).toEqual([]);
   });
@@ -145,7 +237,10 @@ describe("moteur de cohérence", () => {
 
   it("repère un objet à deux propriétaires au même moment", () => {
     const shared = snapshot({
-      worldLinks: [worldLink("w1", "character", "lea", "owns", "item", "epee"), worldLink("w2", "faction", "ordre", "owns", "item", "epee", { sinceNode: "s2" })],
+      worldLinks: [
+        worldLink("w1", "character", "lea", "owns", "item", "epee"),
+        worldLink("w2", "faction", "ordre", "owns", "item", "epee", { sinceNode: "s2" }),
+      ],
     });
     expect(rulesOf(shared)).toEqual(["items.multipleOwners"]);
 
@@ -202,7 +297,17 @@ describe("moteur de cohérence", () => {
   });
 
   it("donne une clé stable, indépendante de l'ordre des éléments", () => {
-    expect(issueKey("r", [{ kind: "character", id: "b" }, { kind: "character", id: "a" }])).toBe(issueKey("r", [{ kind: "character", id: "a" }, { kind: "character", id: "b" }]));
+    expect(
+      issueKey("r", [
+        { kind: "character", id: "b" },
+        { kind: "character", id: "a" },
+      ]),
+    ).toBe(
+      issueKey("r", [
+        { kind: "character", id: "a" },
+        { kind: "character", id: "b" },
+      ]),
+    );
   });
 
   it("met de côté les signalements ignorés et saute les règles désactivées", () => {
@@ -412,7 +517,10 @@ describe("règles du temps et des personnages", () => {
   });
 
   it("repère un parent né après son enfant", () => {
-    const snap = withFacts({ "character:lea": { birth: when(null, 300) }, "character:marc": { birth: when(null, 290) } }, { relations: [parent("r1", "lea", "marc")] });
+    const snap = withFacts(
+      { "character:lea": { birth: when(null, 300) }, "character:marc": { birth: when(null, 290) } },
+      { relations: [parent("r1", "lea", "marc")] },
+    );
     expect(rulesOf(snap)).toEqual(["family.parentYounger"]);
   });
 });
@@ -422,7 +530,13 @@ describe("règles du temps et des personnages", () => {
 // ----------------------------------------------------------------------------
 
 describe("règles des objets et des lieux", () => {
-  const entry = (nodeId: string, entryId: string, role: "central" | "present" | "mentioned" = "present") => ({ nodeId, kind: "item" as const, entryId, role, createdAt: at });
+  const entry = (nodeId: string, entryId: string, role: "central" | "present" | "mentioned" = "present") => ({
+    nodeId,
+    kind: "item" as const,
+    entryId,
+    role,
+    createdAt: at,
+  });
 
   it("repère un objet détruit qui réapparaît, pas s'il est seulement cité", () => {
     const links = { characters: [], locations: [], entries: [entry("s3", "epee"), entry("s2", "epee", "mentioned")] };
@@ -478,12 +592,24 @@ describe("pouvoirs et règles de l'univers", () => {
     // Personne ne note qui maîtrise cette magie : rien à comparer.
     expect(rulesOf(snapshot({ links }))).toEqual([]);
     // Marc appartient aux Elfes, qui la maîtrisent.
-    const viaPeople = [...mastery, worldLink("w2", "people", "elfes", "masters", "magic", "feu"), worldLink("w3", "character", "marc", "belongsTo", "people", "elfes")];
+    const viaPeople = [
+      ...mastery,
+      worldLink("w2", "people", "elfes", "masters", "magic", "feu"),
+      worldLink("w3", "character", "marc", "belongsTo", "people", "elfes"),
+    ];
     expect(rulesOf(snapshot({ links, worldLinks: viaPeople }))).toEqual([]);
   });
 
   it("applique « réservé à un groupe »", () => {
-    const only: UniverseRule = { id: "u1", kind: "onlyGroup", note: "Par le sang", subjectKind: "magic", subjectId: "feu", groupKind: "faction", groupId: "ordre" };
+    const only: UniverseRule = {
+      id: "u1",
+      kind: "onlyGroup",
+      note: "Par le sang",
+      subjectKind: "magic",
+      subjectId: "feu",
+      groupKind: "faction",
+      groupId: "ordre",
+    };
     const issues = rule(only, { worldLinks: [worldLink("w1", "character", "lea", "masters", "magic", "feu")] });
     expect(issues.map((i) => `${i.rule}:${i.severity}`)).toEqual(["universe.onlyGroup:error"]);
     expect(issues[0].message).toBe("coherence:universe.kinds.onlyGroup.message");

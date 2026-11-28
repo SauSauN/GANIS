@@ -5,16 +5,7 @@ import { Activity, ChevronLeft, ChevronRight, Flame, RefreshCw, TrendingDown, Tr
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import {
-  buildYear,
-  formatDuration,
-  isoDay,
-  levelOf,
-  levelThresholds,
-  summarize,
-  type DayWork,
-  type Level,
-} from "@/lib/workCalendar";
+import { buildYear, formatDuration, isoDay, levelOf, levelThresholds, summarize, type DayWork, type Level } from "@/lib/workCalendar";
 import type { Project, WorkCalendar } from "@/types";
 import { errorText } from "@/lib/errors";
 
@@ -107,12 +98,8 @@ export function WorkCalendarCard({ projects, expanded = false }: WorkCalendarCar
     new Intl.DateTimeFormat(language, style === "long" ? { weekday: "long", day: "numeric", month: "long" } : { day: "numeric", month: "short" }).format(
       new Date(`${day}T12:00:00`),
     );
-  const monthNames = Array.from({ length: 12 }, (_, m) =>
-    new Intl.DateTimeFormat(language, { month: "short" }).format(new Date(2026, m, 1)),
-  );
-  const weekdayNames = Array.from({ length: 7 }, (_, d) =>
-    new Intl.DateTimeFormat(language, { weekday: "short" }).format(new Date(2026, 0, 5 + d)),
-  );
+  const monthNames = Array.from({ length: 12 }, (_, m) => new Intl.DateTimeFormat(language, { month: "short" }).format(new Date(2026, m, 1)));
+  const weekdayNames = Array.from({ length: 7 }, (_, d) => new Intl.DateTimeFormat(language, { weekday: "short" }).format(new Date(2026, 0, 5 + d)));
   const projectName = (id: string) => projects.find((p) => p.id === id)?.name ?? t("unknownProject");
 
   const firstYear = Math.min(calendar?.firstYear ?? currentYear, currentYear);
@@ -198,7 +185,6 @@ export function WorkCalendarCard({ projects, expanded = false }: WorkCalendarCar
         </div>
       ) : (
         <div className="space-y-4 px-6 pt-4 pb-4">
-
           {/* Calendrier */}
           <div className="relative overflow-x-auto pb-1" ref={gridRef}>
             <div className="inline-flex flex-col gap-1">
@@ -221,13 +207,7 @@ export function WorkCalendarCard({ projects, expanded = false }: WorkCalendarCar
                   ))}
                 </div>
 
-                <div
-                  role="grid"
-                  aria-label={t("gridLabel", { year })}
-                  className="relative"
-                  style={{ width, height }}
-                  onMouseLeave={() => setHover(null)}
-                >
+                <div role="grid" aria-label={t("gridLabel", { year })} className="relative" style={{ width, height }} onMouseLeave={() => setHover(null)}>
                   {cells.map((cell) => {
                     const level = cell.future ? 0 : levelOf(cell.minutes, thresholds);
                     const label = cell.future
@@ -362,81 +342,89 @@ export function WorkCalendarCard({ projects, expanded = false }: WorkCalendarCar
                 ))}
               </dl>
 
-          <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
-              {/* Volume par mois */}
-              <div>
-                <h3 className="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("months")}</h3>
-                <div className="flex h-28 items-end gap-1.5" role="list" aria-label={t("months")}>
-                  {summary.months.map((minutes, month) => (
-                    <div
-                      key={month}
-                      role="listitem"
-                      aria-label={`${monthNames[month]} : ${formatDuration(minutes)}`}
-                      title={`${monthNames[month]} : ${formatDuration(minutes)}`}
-                      className="group/month flex h-full flex-1 flex-col items-center justify-end gap-1"
-                    >
-                      <span
-                        className="relative w-full max-w-7 shrink-0 rounded-t-[4px] bg-primary transition-opacity group-hover/month:opacity-80"
-                        style={{
-                          height: minutes > 0 ? Math.max(3, Math.round((minutes / maxMonth) * 76)) : 0,
-                          opacity: month === summary.busiestMonth ? 1 : 0.55,
-                        }}
+              <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
+                {/* Volume par mois */}
+                <div>
+                  <h3 className="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("months")}</h3>
+                  <div className="flex h-28 items-end gap-1.5" role="list" aria-label={t("months")}>
+                    {summary.months.map((minutes, month) => (
+                      <div
+                        key={month}
+                        role="listitem"
+                        aria-label={`${monthNames[month]} : ${formatDuration(minutes)}`}
+                        title={`${monthNames[month]} : ${formatDuration(minutes)}`}
+                        className="group/month flex h-full flex-1 flex-col items-center justify-end gap-1"
                       >
-                        {/* Valeur affichée seulement pour le mois le plus chargé (les autres : au survol). */}
-                        {month === summary.busiestMonth && (
-                          <span className="absolute bottom-full left-1/2 mb-0.5 -translate-x-1/2 text-[0.65rem] font-medium whitespace-nowrap text-foreground tabular-nums">
-                            {formatDuration(minutes)}
-                          </span>
-                        )}
-                      </span>
-                      <span className="text-[0.65rem] text-muted-foreground">{monthNames[month].replace(".", "")}</span>
-                    </div>
-                  ))}
+                        <span
+                          className="relative w-full max-w-7 shrink-0 rounded-t-[4px] bg-primary transition-opacity group-hover/month:opacity-80"
+                          style={{
+                            height: minutes > 0 ? Math.max(3, Math.round((minutes / maxMonth) * 76)) : 0,
+                            opacity: month === summary.busiestMonth ? 1 : 0.55,
+                          }}
+                        >
+                          {/* Valeur affichée seulement pour le mois le plus chargé (les autres : au survol). */}
+                          {month === summary.busiestMonth && (
+                            <span className="absolute bottom-full left-1/2 mb-0.5 -translate-x-1/2 text-[0.65rem] font-medium whitespace-nowrap text-foreground tabular-nums">
+                              {formatDuration(minutes)}
+                            </span>
+                          )}
+                        </span>
+                        <span className="text-[0.65rem] text-muted-foreground">{monthNames[month].replace(".", "")}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
-  
-              {/* Détection du rythme */}
-              <div>
-                <h3 className="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("detection.title")}</h3>
-                {summary.rhythm === "none" ? (
-                  <p className="text-sm text-muted-foreground">{t("detection.none")}</p>
-                ) : (
-                  <ul className="space-y-2 text-sm">
-                    <li>
-                      {t("detection.pace", { days: summary.daysPerWeek.toLocaleString(language, { maximumFractionDigits: 1 }), time: formatDuration(summary.averageMinutes) })}
-                    </li>
-                    {summary.busiestWeek && (
+
+                {/* Détection du rythme */}
+                <div>
+                  <h3 className="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("detection.title")}</h3>
+                  {summary.rhythm === "none" ? (
+                    <p className="text-sm text-muted-foreground">{t("detection.none")}</p>
+                  ) : (
+                    <ul className="space-y-2 text-sm">
                       <li>
-                        {t("detection.busiestWeek", { date: dayLabel(summary.busiestWeek.monday, "short"), time: formatDuration(summary.busiestWeek.minutes) })}
-                      </li>
-                    )}
-                    {summary.busiestDay && (
-                      <li>{t("detection.busiestDay", { date: dayLabel(summary.busiestDay.day), time: formatDuration(summary.busiestDay.minutes) })}</li>
-                    )}
-                    {summary.favoriteWeekday !== null && (
-                      <li>{t("detection.weekday", { day: new Intl.DateTimeFormat(language, { weekday: "long" }).format(new Date(2026, 0, 5 + summary.favoriteWeekday)) })}</li>
-                    )}
-                    {summary.longestBreak && summary.longestBreak.days >= 7 && (
-                      <li>
-                        {t("detection.break", {
-                          count: summary.longestBreak.days,
-                          from: dayLabel(summary.longestBreak.from, "short"),
-                          to: dayLabel(summary.longestBreak.to, "short"),
+                        {t("detection.pace", {
+                          days: summary.daysPerWeek.toLocaleString(language, { maximumFractionDigits: 1 }),
+                          time: formatDuration(summary.averageMinutes),
                         })}
                       </li>
-                    )}
-                    {summary.trend !== null && (
-                      <li className="flex items-center gap-1.5">
-                        {summary.trend >= 0 ? <TrendingUp className="size-4 text-success" /> : <TrendingDown className="size-4 text-muted-foreground" />}
-                        {summary.trend >= 0
-                          ? t("detection.trendUp", { value: summary.trend })
-                          : t("detection.trendDown", { value: Math.abs(summary.trend) })}
-                      </li>
-                    )}
-                  </ul>
-                )}
+                      {summary.busiestWeek && (
+                        <li>
+                          {t("detection.busiestWeek", {
+                            date: dayLabel(summary.busiestWeek.monday, "short"),
+                            time: formatDuration(summary.busiestWeek.minutes),
+                          })}
+                        </li>
+                      )}
+                      {summary.busiestDay && (
+                        <li>{t("detection.busiestDay", { date: dayLabel(summary.busiestDay.day), time: formatDuration(summary.busiestDay.minutes) })}</li>
+                      )}
+                      {summary.favoriteWeekday !== null && (
+                        <li>
+                          {t("detection.weekday", {
+                            day: new Intl.DateTimeFormat(language, { weekday: "long" }).format(new Date(2026, 0, 5 + summary.favoriteWeekday)),
+                          })}
+                        </li>
+                      )}
+                      {summary.longestBreak && summary.longestBreak.days >= 7 && (
+                        <li>
+                          {t("detection.break", {
+                            count: summary.longestBreak.days,
+                            from: dayLabel(summary.longestBreak.from, "short"),
+                            to: dayLabel(summary.longestBreak.to, "short"),
+                          })}
+                        </li>
+                      )}
+                      {summary.trend !== null && (
+                        <li className="flex items-center gap-1.5">
+                          {summary.trend >= 0 ? <TrendingUp className="size-4 text-success" /> : <TrendingDown className="size-4 text-muted-foreground" />}
+                          {summary.trend >= 0 ? t("detection.trendUp", { value: summary.trend }) : t("detection.trendDown", { value: Math.abs(summary.trend) })}
+                        </li>
+                      )}
+                    </ul>
+                  )}
+                </div>
               </div>
-            </div>
             </div>
           </details>
         </div>

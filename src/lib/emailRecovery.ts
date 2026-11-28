@@ -50,13 +50,7 @@ function supabase(): SupabaseClient {
 }
 
 /** Problème connu, traduit par l'interface (`emailRecovery.errors.*`). */
-export type EmailRecoveryIssue =
-  | "notConfigured"
-  | "network"
-  | "rateLimited"
-  | "codeInvalid"
-  | "noAccount"
-  | "saveFailed";
+export type EmailRecoveryIssue = "notConfigured" | "network" | "rateLimited" | "codeInvalid" | "noAccount" | "saveFailed";
 
 export class EmailRecoveryError extends Error {
   constructor(public readonly issue: EmailRecoveryIssue) {
@@ -154,11 +148,7 @@ export async function endEmailSession(): Promise<void> {
  * et le verrou en attente est aussi accepté à la récupération (le serveur
  * peut avoir reçu le secret). Recommencer l'activation suffit.
  */
-export async function enableEmailRecovery(input: {
-  supabaseUserId: string;
-  username: string;
-  password: string;
-}): Promise<void> {
+export async function enableEmailRecovery(input: { supabaseUserId: string; username: string; password: string }): Promise<void> {
   const { userId, secret } = await api.enableEmailRecovery({
     username: input.username,
     password: input.password,
@@ -166,17 +156,15 @@ export async function enableEmailRecovery(input: {
 
   let result;
   try {
-    result = await supabase()
-      .from(TABLE)
-      .upsert(
-        {
-          user_id: input.supabaseUserId,
-          local_user_id: userId,
-          secret,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "user_id,local_user_id" },
-      );
+    result = await supabase().from(TABLE).upsert(
+      {
+        user_id: input.supabaseUserId,
+        local_user_id: userId,
+        secret,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "user_id,local_user_id" },
+    );
   } catch {
     throw new EmailRecoveryError("saveFailed");
   }
@@ -205,9 +193,7 @@ export async function fetchRecoverySecrets(): Promise<string[]> {
     throw new EmailRecoveryError("network");
   }
 
-  const secrets = (result.data ?? [])
-    .map((row: { secret?: unknown }) => row.secret)
-    .filter((secret): secret is string => typeof secret === "string");
+  const secrets = (result.data ?? []).map((row: { secret?: unknown }) => row.secret).filter((secret): secret is string => typeof secret === "string");
 
   if (secrets.length === 0) {
     throw new EmailRecoveryError("noAccount");

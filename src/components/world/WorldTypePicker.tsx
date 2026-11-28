@@ -11,7 +11,10 @@ import type { WorldModule, WorldSettings } from "@/types";
 
 /** Comparaison sans accents ni majuscules. */
 function normalize(text: string): string {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
 }
 
 /**
@@ -45,9 +48,7 @@ export function WorldTypePicker({
   const groups = enabledCategories(module, settings)
     .map((category) => ({
       category,
-      types: typesOfCategory(module, category, settings.customTypes).filter(
-        (item) => !needle || normalize(labels.type(item.id)).includes(needle),
-      ),
+      types: typesOfCategory(module, category, settings.customTypes).filter((item) => !needle || normalize(labels.type(item.id)).includes(needle)),
     }))
     .filter((group) => !needle || group.types.length > 0);
 
@@ -55,10 +56,7 @@ export function WorldTypePicker({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-56 flex-1">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -89,10 +87,7 @@ export function WorldTypePicker({
             return (
               <section key={category} className="flex flex-col rounded-lg border bg-card p-4" aria-label={labels.category(category)}>
                 <div className="mb-3 flex items-start gap-3">
-                  <span
-                    className="flex size-9 shrink-0 items-center justify-center rounded-md"
-                    style={categoryTint(module, category)}
-                  >
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-md" style={categoryTint(module, category)}>
                     <CategoryIcon className="size-4.5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">

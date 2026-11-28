@@ -69,9 +69,7 @@ export async function checkForUpdate(current: string, fetcher: typeof fetch = fe
   const latest = (release.tag_name ?? "").replace(/^v/i, "");
   if (!latest) return { status: "none" };
 
-  return compareVersions(latest, current) > 0
-    ? { status: "available", latest, url: release.html_url || RELEASES_PAGE }
-    : { status: "upToDate", latest };
+  return compareVersions(latest, current) > 0 ? { status: "available", latest, url: release.html_url || RELEASES_PAGE } : { status: "upToDate", latest };
 }
 
 /** Ouvre la page de téléchargement dans le navigateur par défaut. */

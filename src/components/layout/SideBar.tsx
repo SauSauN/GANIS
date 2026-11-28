@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type PointerEvent as ReactPointerEvent,
-} from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { CircleHelp } from "lucide-react";
 import { SideBarCharacters } from "@/components/characters/SideBarCharacters";
@@ -16,20 +10,8 @@ import { boardIdOfTab } from "@/lib/boards";
 import { SideBarSearch } from "@/components/search/SideBarSearch";
 import { SideBarStructure } from "@/components/structure/SideBarStructure";
 import { SideBarPlot } from "@/components/plot/SideBarPlot";
-import {
-  featureAvailable,
-  getModule,
-  type ModuleId,
-} from "@/components/workspace/modules";
-import {
-  PANEL_CLOSE_THRESHOLD,
-  PANEL_DEFAULT_WIDTH,
-  PANEL_MAX_WIDTH,
-  PANEL_MIN_WIDTH,
-  clampPanelWidth,
-  setPanelWidth,
-  usePanelWidth,
-} from "@/lib/preferences";
+import { featureAvailable, getModule, type ModuleId } from "@/components/workspace/modules";
+import { PANEL_CLOSE_THRESHOLD, PANEL_DEFAULT_WIDTH, PANEL_MAX_WIDTH, PANEL_MIN_WIDTH, clampPanelWidth, setPanelWidth, usePanelWidth } from "@/lib/preferences";
 import { tutorialForModule, tutorialText, useTutorialStore } from "@/lib/tutorials";
 import { cn } from "@/lib/utils";
 import { worldModuleOfWorkspace } from "@/lib/world";
@@ -81,15 +63,7 @@ function resetBodyStyle() {
 /** Délai (ms) dans lequel un second clic rend l'aperçu définitif. */
 const DOUBLE_CLICK_MS = 600;
 
-export function SideBar({
-  module: moduleId,
-  projectId,
-  projectName,
-  activeTab,
-  onOpenFeature,
-  onPreviewFeature,
-  onClose,
-}: SideBarProps) {
+export function SideBar({ module: moduleId, projectId, projectName, activeTab, onOpenFeature, onPreviewFeature, onClose }: SideBarProps) {
   const { t } = useTranslation("sidebar");
   const module = getModule(moduleId);
   const tutorial = tutorialForModule(moduleId);
@@ -216,10 +190,7 @@ export function SideBar({
         aria-label={t("label")}
         onDoubleClick={keepOnDoubleClick}
         aria-hidden={collapsing || undefined}
-        className={cn(
-          "flex min-w-0 flex-1 flex-col overflow-hidden bg-sidebar text-sidebar-foreground",
-          !collapsing && "border-r border-sidebar-border",
-        )}
+        className={cn("flex min-w-0 flex-1 flex-col overflow-hidden bg-sidebar text-sidebar-foreground", !collapsing && "border-r border-sidebar-border")}
       >
         <div className="flex items-start gap-2 px-4 py-3">
           <div className="min-w-0 flex-1">
@@ -243,62 +214,43 @@ export function SideBar({
           <SideBarSearch projectId={projectId} onOpenFeature={preview} />
         ) : (
           <ul className="px-2">
-            {module.features.filter((feature) => featureAvailable(feature.id, projectType)).map(({ id, label, icon: Icon }) => (
-              <li key={id}>
-                <button
-                  type="button"
-                  aria-current={activeTab === id ? "page" : undefined}
-                  onClick={() => preview(id)}
-                  className={cn(
-                    "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-sidebar-accent",
-                    activeTab === id && "bg-sidebar-accent font-medium",
-                  )}
-                >
-                  <Icon className="h-4 w-4 shrink-0 text-primary" />
-                  <span className="flex-1 truncate text-left">{label}</span>
-                </button>
-              </li>
-            ))}
+            {module.features
+              .filter((feature) => featureAvailable(feature.id, projectType))
+              .map(({ id, label, icon: Icon }) => (
+                <li key={id}>
+                  <button
+                    type="button"
+                    aria-current={activeTab === id ? "page" : undefined}
+                    onClick={() => preview(id)}
+                    className={cn(
+                      "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-sidebar-accent",
+                      activeTab === id && "bg-sidebar-accent font-medium",
+                    )}
+                  >
+                    <Icon className="h-4 w-4 shrink-0 text-primary" />
+                    <span className="flex-1 truncate text-left">{label}</span>
+                  </button>
+                </li>
+              ))}
           </ul>
         )}
 
         {/* Personnages du projet, sous les fonctionnalités du module. */}
-        {module.id === "characters" && (
-          <SideBarCharacters
-            projectId={projectId}
-            activeTab={activeTab}
-            onOpenFeature={preview}
-          />
-        )}
+        {module.id === "characters" && <SideBarCharacters projectId={projectId} activeTab={activeTab} onOpenFeature={preview} />}
 
         {/* Lieux du projet, en arborescence. */}
-        {module.id === "locations" && (
-          <SideBarLocations
-            projectId={projectId}
-            activeTab={activeTab}
-            onOpenFeature={preview}
-          />
-        )}
+        {module.id === "locations" && <SideBarLocations projectId={projectId} activeTab={activeTab} onOpenFeature={preview} />}
 
         {/* Objets, faune et flore, factions (modules facultatifs), en arborescence. */}
         {worldModuleOfWorkspace(module.id) && (
-          <SideBarWorld
-            projectId={projectId}
-            module={worldModuleOfWorkspace(module.id)!}
-            activeTab={activeTab}
-            onOpenFeature={preview}
-          />
+          <SideBarWorld projectId={projectId} module={worldModuleOfWorkspace(module.id)!} activeTab={activeTab} onOpenFeature={preview} />
         )}
 
         {/* Découpage du récit, en arborescence, sous « Plan du récit ». */}
-        {module.id === "structure" && (
-          <SideBarStructure projectId={projectId} activeTab={activeTab} onOpenFeature={preview} />
-        )}
+        {module.id === "structure" && <SideBarStructure projectId={projectId} activeTab={activeTab} onOpenFeature={preview} />}
 
         {/* Trames du projet. */}
-        {module.id === "plot" && (
-          <SideBarPlot projectId={projectId} activeTab={activeTab} onOpenFeature={preview} />
-        )}
+        {module.id === "plot" && <SideBarPlot projectId={projectId} activeTab={activeTab} onOpenFeature={preview} />}
 
         {/* Dossiers et notes, en arborescence ; les planches d'inspiration à
             leur place tant que leur onglet est ouvert. */}

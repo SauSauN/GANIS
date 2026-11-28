@@ -100,15 +100,11 @@ export function OtherThumb({ projectId, directory, view }: { projectId: string; 
   }
   if (kind === "location") {
     const location = directory.locations.find((item) => item.id === id);
-    return location ? (
-      <LocationThumb projectId={projectId} location={location} customTypes={directory.locationSettings.customTypes} size="sm" />
-    ) : null;
+    return location ? <LocationThumb projectId={projectId} location={location} customTypes={directory.locationSettings.customTypes} size="sm" /> : null;
   }
   const slice = sliceOf(directory, kind);
   const entry = slice.entries.find((item) => item.id === id);
-  return entry ? (
-    <WorldThumb projectId={projectId} module={kind} entry={entry} customTypes={slice.settings.customTypes} size="sm" />
-  ) : null;
+  return entry ? <WorldThumb projectId={projectId} module={kind} entry={entry} customTypes={slice.settings.customTypes} size="sm" /> : null;
 }
 
 /** Période d'un lien (« de Chapitre 2 à Chapitre 5 »), d'après les titres du plan. */
@@ -209,9 +205,7 @@ export function WorldLinkDialog({
 
   /** Sortes proposées pour l'autre côté : objets, espèces et factions seulement si leur module est activé. */
   const kinds = WORLD_LINK_KINDS.filter(
-    (kind) =>
-      canLink(self.kind, kind) &&
-      (isWorldKind(kind) ? enabled[kind as WorldModule] || initialView?.otherKind === kind : true),
+    (kind) => canLink(self.kind, kind) && (isWorldKind(kind) ? enabled[kind as WorldModule] || initialView?.otherKind === kind : true),
   );
 
   const [otherKind, setOtherKind] = useState<WorldLinkKind>(
@@ -236,9 +230,7 @@ export function WorldLinkDialog({
   // Autre sorte choisie : la nature du lien doit exister pour cette paire.
   useEffect(() => {
     setChoice((current) =>
-      current && choices.some((item) => item.type === current.type && item.forward === current.forward)
-        ? current
-        : (choices[0] ?? null),
+      current && choices.some((item) => item.type === current.type && item.forward === current.forward) ? current : (choices[0] ?? null),
     );
     // `choices` découle de `otherKind`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -276,9 +268,7 @@ export function WorldLinkDialog({
     const choose = t("links.dialog.choose");
     switch (otherKind) {
       case "character":
-        return (
-          <CharacterSelect id={id} projectId={projectId} value={otherId} onChange={setOtherId} emptyLabel={choose} disabled={busy} />
-        );
+        return <CharacterSelect id={id} projectId={projectId} value={otherId} onChange={setOtherId} emptyLabel={choose} disabled={busy} />;
       case "location":
         return (
           <LocationSelect
@@ -291,9 +281,7 @@ export function WorldLinkDialog({
           />
         );
       default: {
-        const entries = sliceOf(directory, otherKind).entries.filter(
-          (entry) => entry.id !== self.id,
-        );
+        const entries = sliceOf(directory, otherKind).entries.filter((entry) => entry.id !== self.id);
         return (
           <WorldEntrySelect
             id={id}
@@ -407,30 +395,17 @@ export function WorldLinkDialog({
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label={t("links.dialog.since")}>
                 {(id) => (
-                  <ReferenceField
-                    id={id}
-                    projectId={projectId}
-                    value={sinceNode ?? ""}
-                    onChange={(value) => setSinceNode(value || null)}
-                    disabled={busy}
-                  />
+                  <ReferenceField id={id} projectId={projectId} value={sinceNode ?? ""} onChange={(value) => setSinceNode(value || null)} disabled={busy} />
                 )}
               </Field>
               <Field label={t("links.dialog.until")}>
                 {(id) => (
-                  <ReferenceField
-                    id={id}
-                    projectId={projectId}
-                    value={untilNode ?? ""}
-                    onChange={(value) => setUntilNode(value || null)}
-                    disabled={busy}
-                  />
+                  <ReferenceField id={id} projectId={projectId} value={untilNode ?? ""} onChange={(value) => setUntilNode(value || null)} disabled={busy} />
                 )}
               </Field>
             </div>
           </>
         )}
-
 
         <DialogFooter className="gap-2 pt-1">
           {link && (

@@ -317,11 +317,13 @@ export function WorldEditView({
       content: <LinkedBoardsCard projectId={projectId} target={{ kind: module, id: entry.id }} name={entry.name} onOpenFeature={onOpenFeature} />,
     },
     ...(sheetDisplay.showPlot
-      ? [{
-          id: "plot",
-          title: tr("plot:inStory.title"),
-          content: <PlotInStoryCard projectId={projectId} target={{ type: module, id: entry.id }} name={entry.name} onOpenFeature={onOpenFeature} />,
-        }]
+      ? [
+          {
+            id: "plot",
+            title: tr("plot:inStory.title"),
+            content: <PlotInStoryCard projectId={projectId} target={{ type: module, id: entry.id }} name={entry.name} onOpenFeature={onOpenFeature} />,
+          },
+        ]
       : []),
     {
       id: "coherence",
@@ -329,13 +331,15 @@ export function WorldEditView({
       content: <CoherenceFactsCard projectId={projectId} target={{ kind: module, id: entry.id }} onOpenFeature={onOpenFeature} />,
     },
     ...(sheetDisplay.showStory
-      ? [{
-          id: "story",
-          title: tr("structure:story.title"),
-          content: (
-            <StoryLinksCard projectId={projectId} side={module} id={entry.id} firstAppearance={entry.fields.firstAppearance} onOpenFeature={onOpenFeature} />
-          ),
-        }]
+      ? [
+          {
+            id: "story",
+            title: tr("structure:story.title"),
+            content: (
+              <StoryLinksCard projectId={projectId} side={module} id={entry.id} firstAppearance={entry.fields.firstAppearance} onOpenFeature={onOpenFeature} />
+            ),
+          },
+        ]
       : []),
     ...(childrenCard ? [{ id: "children", title: labels.text("children.title"), content: childrenCard }] : []),
   ];
@@ -367,15 +371,7 @@ export function WorldEditView({
             onRemove: () => void dropBanner(),
             frameKey: portraitFrameKey(module, entry.id),
           }}
-          gallery={
-            <WorldGallery
-              label={t("sections.gallery.title")}
-              projectId={projectId}
-              module={module}
-              entryId={entry.id}
-              disabled={deleting}
-            />
-          }
+          gallery={<WorldGallery label={t("sections.gallery.title")} projectId={projectId} module={module} entryId={entry.id} disabled={deleting} />}
           extra={
             <>
               {linkTabs.map((tab) => (
@@ -409,9 +405,7 @@ export function WorldEditView({
             {children.length > 0 && (
               <>
                 {" "}
-                {parent
-                  ? t("edit.deleteChildrenUp", { count: children.length, parent: parent.name })
-                  : t("edit.deleteChildrenTop", { count: children.length })}
+                {parent ? t("edit.deleteChildrenUp", { count: children.length, parent: parent.name }) : t("edit.deleteChildrenTop", { count: children.length })}
               </>
             )}
             {entry.characterId && <> {t("edit.deleteKeepsCharacter")}</>}

@@ -48,9 +48,7 @@ export function SectionReading({
         return names.location(value);
       case "date": {
         const date = new Date(`${value}T00:00:00`);
-        return Number.isNaN(date.getTime())
-          ? value
-          : date.toLocaleDateString(i18n.resolvedLanguage, { day: "numeric", month: "long", year: "numeric" });
+        return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString(i18n.resolvedLanguage, { day: "numeric", month: "long", year: "numeric" });
       }
       default:
         return value;

@@ -88,8 +88,7 @@ export function assembleStory(
     const text = texts.get(node.id);
     return text && text.words > 0 ? text : null;
   };
-  const own = (node: StructureNode) =>
-    Boolean(node.summary.trim()) || textOf(node) !== null || (events.get(node.id)?.length ?? 0) > 0;
+  const own = (node: StructureNode) => Boolean(node.summary.trim()) || textOf(node) !== null || (events.get(node.id)?.length ?? 0) > 0;
 
   const walk = (list: StructureTreeNode[], depth: number) => {
     let previousScene = false;

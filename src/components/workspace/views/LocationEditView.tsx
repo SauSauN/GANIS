@@ -7,20 +7,8 @@ import { useTranslation } from "react-i18next";
 import { MapPinOff, Network, Plus, Save, Trash2 } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { LocationGallery } from "@/components/locations/LocationGallery";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
 import { UniverseLinksCard } from "@/components/links/UniverseLinksCard";
@@ -31,12 +19,7 @@ import { useSheetDisplay } from "@/stores/sheetDisplayStore";
 import { LocationSheet } from "@/components/locations/LocationSheet";
 import { LocationThumb } from "@/components/locations/LocationVisuals";
 import { useLocationLabels } from "@/components/locations/useLocationLabels";
-import {
-  PageShell,
-  cardClass,
-  cardContentClass,
-  cardHeaderClass,
-} from "@/components/workspace/views/PageShell";
+import { PageShell, cardClass, cardContentClass, cardHeaderClass } from "@/components/workspace/views/PageShell";
 import {
   LOCATION_SETTINGS_TAB,
   MAX_LOCATION_NAME_LENGTH,
@@ -50,12 +33,7 @@ import {
 } from "@/lib/locations";
 import { GALLERY_MAX_SIDE, PortraitError, preparePortrait } from "@/lib/portraitImage";
 import { useUnsavedChanges } from "@/lib/unsavedChanges";
-import {
-  useLocationImageUrl,
-  useLocationStore,
-  useProjectLocation,
-  useProjectLocations,
-} from "@/stores/locationStore";
+import { useLocationImageUrl, useLocationStore, useProjectLocation, useProjectLocations } from "@/stores/locationStore";
 import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { useSheetPreview } from "@/stores/sheetPreviewStore";
@@ -153,11 +131,7 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
       const { data } = await preparePortrait(file, GALLERY_MAX_SIDE);
       await setPortrait(projectId, locationId, data);
     } catch (e) {
-      setBannerError(
-        e instanceof PortraitError
-          ? t(`characters:portrait.errors.${e.code}`)
-          : errorText(e),
-      );
+      setBannerError(e instanceof PortraitError ? t(`characters:portrait.errors.${e.code}`) : errorText(e));
     } finally {
       setBannerBusy(false);
     }
@@ -256,35 +230,29 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
       description={t("sections.children.description", { name: location.name })}
       count={children.length}
       actions={
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={addInside}
-          disabled={deleting}
-        >
+        <Button type="button" size="sm" variant="outline" onClick={addInside} disabled={deleting}>
           <Plus />
           <span className="hidden sm:inline">{t("sections.children.add")}</span>
         </Button>
       }
     >
-        {children.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("sections.children.empty")}</p>
-        ) : (
-          // Même présentation que « Liens avec l'univers » : une ligne par
-          // lieu contenu, cliquable sur toute sa largeur.
-          <LinkList>
-            {children.map((child) => (
-              <LinkRow
-                key={child.id}
-                thumb={<LocationThumb projectId={projectId} location={child} customTypes={settings.customTypes} size="sm" />}
-                name={child.name}
-                onOpen={() => onOpenFeature(locationTabId(child.id))}
-                badge={labels.type(child.type)}
-              />
-            ))}
-          </LinkList>
-        )}
+      {children.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t("sections.children.empty")}</p>
+      ) : (
+        // Même présentation que « Liens avec l'univers » : une ligne par
+        // lieu contenu, cliquable sur toute sa largeur.
+        <LinkList>
+          {children.map((child) => (
+            <LinkRow
+              key={child.id}
+              thumb={<LocationThumb projectId={projectId} location={child} customTypes={settings.customTypes} size="sm" />}
+              name={child.name}
+              onOpen={() => onOpenFeature(locationTabId(child.id))}
+              badge={labels.type(child.type)}
+            />
+          ))}
+        </LinkList>
+      )}
     </CollapsibleCard>
   );
 
@@ -314,13 +282,7 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
   /** Versions et suppression : sous les sections (formulaire) ou en bas de l'inspecteur. */
   const sheetActions = (
     <>
-      <VersionsButton
-                className="ml-auto"
-                projectId={projectId}
-                kind="location"
-                itemId={locationId}
-                name={location?.name ?? ""}
-              />
+      <VersionsButton className="ml-auto" projectId={projectId} kind="location" itemId={locationId} name={location?.name ?? ""} />
 
       <Button
         type="button"
@@ -357,11 +319,15 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
       content: <LinkedBoardsCard projectId={projectId} target={{ kind: "location", id: location.id }} name={location.name} onOpenFeature={onOpenFeature} />,
     },
     ...(sheetDisplay.showPlot
-      ? [{
-          id: "plot",
-          title: tr("plot:inStory.title"),
-          content: <PlotInStoryCard projectId={projectId} target={{ type: "location", id: location.id }} name={location.name} onOpenFeature={onOpenFeature} />,
-        }]
+      ? [
+          {
+            id: "plot",
+            title: tr("plot:inStory.title"),
+            content: (
+              <PlotInStoryCard projectId={projectId} target={{ type: "location", id: location.id }} name={location.name} onOpenFeature={onOpenFeature} />
+            ),
+          },
+        ]
       : []),
     {
       id: "coherence",
@@ -369,13 +335,21 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
       content: <CoherenceFactsCard projectId={projectId} target={{ kind: "location", id: location.id }} onOpenFeature={onOpenFeature} />,
     },
     ...(sheetDisplay.showStory
-      ? [{
-          id: "story",
-          title: tr("structure:story.title"),
-          content: (
-            <StoryLinksCard projectId={projectId} side={"location"} id={location.id} firstAppearance={location.fields.firstAppearance} onOpenFeature={onOpenFeature} />
-          ),
-        }]
+      ? [
+          {
+            id: "story",
+            title: tr("structure:story.title"),
+            content: (
+              <StoryLinksCard
+                projectId={projectId}
+                side={"location"}
+                id={location.id}
+                firstAppearance={location.fields.firstAppearance}
+                onOpenFeature={onOpenFeature}
+              />
+            ),
+          },
+        ]
       : []),
     ...(childrenCard ? [{ id: "children", title: t("sections.children.title"), content: childrenCard }] : []),
   ];
@@ -414,14 +388,7 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
             onRemove: () => void dropBanner(),
             frameKey: portraitFrameKey("location", location.id),
           }}
-          gallery={
-            <LocationGallery
-              label={t("sections.gallery.title")}
-              projectId={projectId}
-              locationId={location.id}
-              disabled={deleting}
-            />
-          }
+          gallery={<LocationGallery label={t("sections.gallery.title")} projectId={projectId} locationId={location.id} disabled={deleting} />}
           extra={
             <>
               {linkTabs.map((tab) => (
@@ -455,9 +422,7 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
             {children.length > 0 && (
               <>
                 {" "}
-                {parent
-                  ? t("edit.deleteChildrenUp", { count: children.length, parent: parent.name })
-                  : t("edit.deleteChildrenTop", { count: children.length })}
+                {parent ? t("edit.deleteChildrenUp", { count: children.length, parent: parent.name }) : t("edit.deleteChildrenTop", { count: children.length })}
               </>
             )}
           </DialogDescription>

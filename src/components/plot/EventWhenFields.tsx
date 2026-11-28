@@ -47,7 +47,12 @@ export function EventWhenFields({ event, precision, onChange, idPrefix }: EventW
           />
         </FieldBlock>
         <FieldBlock id={`${idPrefix}-year-end`} label={t("event.yearEnd")}>
-          <YearInput id={`${idPrefix}-year-end`} value={event.yearEnd} onChange={(year) => onChange("end", { year }, `ev:${event.id}:yearEnd`)} className="flex w-full" />
+          <YearInput
+            id={`${idPrefix}-year-end`}
+            value={event.yearEnd}
+            onChange={(year) => onChange("end", { year }, `ev:${event.id}:yearEnd`)}
+            className="flex w-full"
+          />
         </FieldBlock>
       </div>
     );
@@ -115,7 +120,13 @@ function DateFields({
       <legend className="text-xs font-medium text-muted-foreground">{legend}</legend>
       <div className="grid grid-cols-2 gap-2">
         <FieldBlock id={`${idPrefix}-year`} label={t("when.year")}>
-          <YearInput id={`${idPrefix}-year`} value={year} placeholder={yearPlaceholder} onChange={(value) => onChange({ year: value }, "year")} className="flex w-full" />
+          <YearInput
+            id={`${idPrefix}-year`}
+            value={year}
+            placeholder={yearPlaceholder}
+            onChange={(value) => onChange({ year: value }, "year")}
+            className="flex w-full"
+          />
         </FieldBlock>
         <FieldBlock id={`${idPrefix}-month`} label={t("when.month")}>
           <select

@@ -5,11 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, isTauri } from "@/lib/api";
-import {
-  normalizeRecoveryGroup,
-  RECOVERY_KEY_GROUPS,
-  splitRecoveryKey,
-} from "@/lib/recoveryKey";
+import { normalizeRecoveryGroup, RECOVERY_KEY_GROUPS, splitRecoveryKey } from "@/lib/recoveryKey";
 
 /**
  * Raison de l'affichage de la clé :
@@ -36,26 +32,18 @@ type ActionStatus = "copied" | "saved" | "copyFailed" | "saveFailed" | null;
  * ressaisir l'un des six groupes (tiré au hasard) pour continuer : c'est la
  * preuve qu'il l'a bien notée quelque part.
  */
-export function RecoveryKeyPanel({
-  recoveryKey,
-  username,
-  context,
-  onConfirmed,
-}: RecoveryKeyPanelProps) {
+export function RecoveryKeyPanel({ recoveryKey, username, context, onConfirmed }: RecoveryKeyPanelProps) {
   const { t, i18n } = useTranslation(["recovery", "common"]);
 
   const groups = splitRecoveryKey(recoveryKey);
 
   // Groupe à ressaisir, tiré une fois pour toutes à l'affichage.
-  const [checkIndex] = useState(() =>
-    Math.floor(Math.random() * RECOVERY_KEY_GROUPS),
-  );
+  const [checkIndex] = useState(() => Math.floor(Math.random() * RECOVERY_KEY_GROUPS));
   const [typed, setTyped] = useState("");
   const [status, setStatus] = useState<ActionStatus>(null);
   const [saving, setSaving] = useState(false);
 
-  const confirmed =
-    normalizeRecoveryGroup(typed) === groups[checkIndex];
+  const confirmed = normalizeRecoveryGroup(typed) === groups[checkIndex];
 
   async function copy() {
     try {
@@ -104,9 +92,7 @@ export function RecoveryKeyPanel({
 
         <h2 className="text-lg font-semibold">{t(`panel.title.${context}`)}</h2>
 
-        <p className="text-sm text-muted-foreground">
-          {t(`panel.intro.${context}`)}
-        </p>
+        <p className="text-sm text-muted-foreground">{t(`panel.intro.${context}`)}</p>
       </div>
 
       {/* Clé : six groupes, en police à chasse fixe pour éviter les confusions */}
@@ -123,27 +109,13 @@ export function RecoveryKeyPanel({
 
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" size="sm" onClick={() => void copy()}>
-          {status === "copied" ? (
-            <Check className="h-4 w-4" />
-          ) : (
-            <Copy className="h-4 w-4" />
-          )}
+          {status === "copied" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
           {status === "copied" ? t("panel.copied") : t("panel.copy")}
         </Button>
 
         {isTauri() && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={saving}
-            onClick={() => void saveToFile()}
-          >
-            {status === "saved" ? (
-              <Check className="h-4 w-4" />
-            ) : (
-              <Download className="h-4 w-4" />
-            )}
+          <Button type="button" variant="outline" size="sm" disabled={saving} onClick={() => void saveToFile()}>
+            {status === "saved" ? <Check className="h-4 w-4" /> : <Download className="h-4 w-4" />}
             {status === "saved" ? t("panel.saved") : t("panel.save")}
           </Button>
         )}
@@ -161,16 +133,12 @@ export function RecoveryKeyPanel({
         <div className="space-y-1">
           <p className="font-medium">{t("panel.warningTitle")}</p>
           <p className="text-muted-foreground">{t("panel.warning")}</p>
-          {context === "regenerated" && (
-            <p className="text-muted-foreground">{t("panel.oldKeyRevoked")}</p>
-          )}
+          {context === "regenerated" && <p className="text-muted-foreground">{t("panel.oldKeyRevoked")}</p>}
         </div>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="recovery-check">
-          {t("panel.check", { number: checkIndex + 1 })}
-        </Label>
+        <Label htmlFor="recovery-check">{t("panel.check", { number: checkIndex + 1 })}</Label>
 
         <Input
           id="recovery-check"

@@ -7,13 +7,7 @@ import { api } from "@/lib/api";
 import { fullName, MAX_NAME_LENGTH } from "@/lib/characters";
 import { MAX_LOCATION_NAME_LENGTH } from "@/lib/locations";
 import { MAX_NOTE_TITLE } from "@/lib/notes";
-import {
-  duplicateCharacter,
-  duplicateLocation,
-  duplicateNote,
-  duplicateStructureNode,
-  duplicateWorldEntry,
-} from "@/lib/panelActions";
+import { duplicateCharacter, duplicateLocation, duplicateNote, duplicateStructureNode, duplicateWorldEntry } from "@/lib/panelActions";
 import { structureNodeTabId } from "@/lib/structure";
 import { createFeatureOf, hasNature, MAX_WORLD_NAME_LENGTH } from "@/lib/world";
 import { useCharacterStore } from "@/stores/characterStore";

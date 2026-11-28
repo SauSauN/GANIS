@@ -74,10 +74,18 @@ export function RuleSettings({ analysis }: { analysis: Analysis }) {
                   return (
                     <li key={rule.id}>
                       <label className={cn("flex items-center gap-2 rounded-md px-1 py-1 text-sm hover:bg-muted/40", !on && "text-muted-foreground")}>
-                        <input type="checkbox" checked={on} onChange={(e) => change((s) => setRuleEnabled(s, rule.id, e.target.checked))} className="size-4 accent-primary" />
+                        <input
+                          type="checkbox"
+                          checked={on}
+                          onChange={(e) => change((s) => setRuleEnabled(s, rule.id, e.target.checked))}
+                          className="size-4 accent-primary"
+                        />
                         <span className="min-w-0 flex-1">{tAny(`rules.${rule.id}.name`)}</span>
                         {on && count > 0 && (
-                          <span className="rounded-full bg-muted px-2 py-0.5 text-xs tabular-nums text-muted-foreground" title={t("settings.current", { count })}>
+                          <span
+                            className="rounded-full bg-muted px-2 py-0.5 text-xs tabular-nums text-muted-foreground"
+                            title={t("settings.current", { count })}
+                          >
                             {count}
                           </span>
                         )}

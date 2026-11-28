@@ -22,8 +22,7 @@ export const arcsBoardsApi = {
   listCharacterArcs: (projectId: string) => call<StoredCharacterArc[]>("list_character_arcs", { projectId }),
 
   /** Enregistre tout l'arc d'un personnage ; renvoie l'heure d'enregistrement. */
-  saveCharacterArc: (projectId: string, characterId: string, data: string) =>
-    call<string>("save_character_arc", { projectId, characterId, data }),
+  saveCharacterArc: (projectId: string, characterId: string, data: string) => call<string>("save_character_arc", { projectId, characterId, data }),
 
   listBoards: (projectId: string) => call<StoredBoard[]>("list_boards", { projectId }),
 

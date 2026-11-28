@@ -164,8 +164,6 @@ export function ImportView({ project, feature, onOpenFeature }: ImportViewProps)
           </button>
         )}
 
-
-
         {sections && (
           <section className="rounded-xl border bg-card shadow-sm">
             <header className="space-y-3 border-b px-5 py-4">

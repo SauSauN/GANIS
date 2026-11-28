@@ -284,8 +284,7 @@ export function blankPlot(mainName: string): PlotData {
 
 const str = (value: unknown, max = MAX_TEXT) => (typeof value === "string" ? value.slice(0, max) : "");
 const idOrNull = (value: unknown) => (typeof value === "string" && value ? value : null);
-const ids = (value: unknown) =>
-  Array.isArray(value) ? [...new Set(value.filter((v): v is string => typeof v === "string" && v.length > 0))] : [];
+const ids = (value: unknown) => (Array.isArray(value) ? [...new Set(value.filter((v): v is string => typeof v === "string" && v.length > 0))] : []);
 
 /** Étiquettes : sans doublon (accents et majuscules ignorés), sans vide. */
 export function cleanTags(values: unknown): string[] {
@@ -494,7 +493,12 @@ export function customBeats(steps: string[]): number[] {
 export function parseSteps(text: string): string[] {
   return text
     .split("\n")
-    .map((line) => line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").trim().slice(0, 80))
+    .map((line) =>
+      line
+        .replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "")
+        .trim()
+        .slice(0, 80),
+    )
     .filter(Boolean)
     .slice(0, MAX_STEPS);
 }
@@ -507,9 +511,7 @@ export function actsInOrder(data: PlotData): string[] {
 }
 
 function cluesOf(o: Record<string, unknown>, eventIds: Set<string>): Pick<PlotData, "clues"> {
-  const mysteryIds = new Set(
-    (Array.isArray(o.mysteries) ? o.mysteries : []).map((m) => (m as Record<string, unknown>)?.id).filter(Boolean),
-  );
+  const mysteryIds = new Set((Array.isArray(o.mysteries) ? o.mysteries : []).map((m) => (m as Record<string, unknown>)?.id).filter(Boolean));
   return {
     clues: (Array.isArray(o.clues) ? o.clues : [])
       .map((value) => {
@@ -744,10 +746,7 @@ export function timeline(data: PlotData): { items: TimelineItem[]; undated: Plot
 
 /** Étendue de la frise : toutes les années utilisées (événements, époques), avec une marge. */
 export function timelineRange(data: PlotData, items: TimelineItem[]): { from: number; to: number } | null {
-  const years = [
-    ...items.flatMap((item) => [item.from, item.to]),
-    ...data.eras.flatMap((era) => [era.from, era.to]),
-  ];
+  const years = [...items.flatMap((item) => [item.from, item.to]), ...data.eras.flatMap((era) => [era.from, era.to])];
   if (!years.length) return null;
   let from = Math.min(...years);
   let to = Math.max(...years);
@@ -821,7 +820,8 @@ const SUB_YEAR_STEPS: Array<{ unit: Exclude<TimePrecision, "year">; step: number
  */
 export function timelineGaps(precision: TimePrecision, span: number): number[] {
   const gaps: number[] = [];
-  for (let power = 1; power <= Math.max(1, span); power *= 10) for (const factor of [1, 2, 5]) if (factor * power <= Math.max(1, span)) gaps.push(factor * power);
+  for (let power = 1; power <= Math.max(1, span); power *= 10)
+    for (const factor of [1, 2, 5]) if (factor * power <= Math.max(1, span)) gaps.push(factor * power);
   gaps.sort((a, b) => b - a);
   for (const { unit, step } of [...SUB_YEAR_STEPS].reverse()) if (precisionAllows(precision, unit)) gaps.push(UNIT_YEARS[unit] * step);
   return gaps;
@@ -1058,12 +1058,7 @@ export function reach(data: PlotData, id: string, direction: "out" | "in"): stri
   return out;
 }
 
-export type PlotSelection =
-  | { type: "event"; id: string }
-  | { type: "link"; id: string }
-  | { type: "lane"; id: string }
-  | { type: "row"; id: number }
-  | null;
+export type PlotSelection = { type: "event"; id: string } | { type: "link"; id: string } | { type: "lane"; id: string } | { type: "row"; id: number } | null;
 
 /** Ce qui reste net quand un événement ou un lien est choisi (le reste s'estompe). */
 export function computeFocus(data: PlotData, selection: PlotSelection): { nodes: Set<string>; links: Set<string> } | null {
@@ -1105,7 +1100,11 @@ export function computeFocus(data: PlotData, selection: PlotSelection): { nodes:
 // ----------------------------------------------------------------------------
 
 export function fold(value: string): string {
-  return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+  return value
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim();
 }
 
 export interface PlotFilter {
@@ -1310,7 +1309,12 @@ export function computeIssues(data: PlotData, untitled: string): PlotIssue[] {
       out.push({ target: { type: "mystery", id: mystery.id }, key: "mysteryNoClue", params: { question: mystery.question || untitled }, severity: "info" });
     }
     if (mystery.status === "solved" && !mystery.answer.trim()) {
-      out.push({ target: { type: "mystery", id: mystery.id }, key: "mysteryNoAnswer", params: { question: mystery.question || untitled }, severity: "warning" });
+      out.push({
+        target: { type: "mystery", id: mystery.id },
+        key: "mysteryNoAnswer",
+        params: { question: mystery.question || untitled },
+        severity: "warning",
+      });
     }
   }
 
@@ -1365,7 +1369,9 @@ export function attachToNode(data: PlotData, eventId: string, nodeId: string | n
   event.nodeId = nodeId;
   event.alsoNodeIds = event.alsoNodeIds.filter((x) => x !== nodeId);
   if (nodeId) {
-    const current = eventsOfNode(data, nodeId).map((e) => e.id).filter((x) => x !== eventId);
+    const current = eventsOfNode(data, nodeId)
+      .map((e) => e.id)
+      .filter((x) => x !== eventId);
     data.sceneOrder[nodeId] = [...current, eventId];
   }
 }

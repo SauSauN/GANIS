@@ -23,9 +23,7 @@ describe("ColorMenu", () => {
 
   it("« Autre couleur… » enregistre la couleur choisie dans le sélecteur du système", () => {
     const onSelect = vi.fn();
-    render(
-      <ColorMenu label="Couleur" options={options} value="#ffffff" onSelect={onSelect} custom={{ label: "Autre couleur…" }} />,
-    );
+    render(<ColorMenu label="Couleur" options={options} value="#ffffff" onSelect={onSelect} custom={{ label: "Autre couleur…" }} />);
 
     fireEvent.click(screen.getByRole("button", { name: /Couleur/ }));
     fireEvent.click(screen.getByRole("button", { name: "Autre couleur…" }));

@@ -2,15 +2,7 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  layoutsFor,
-  layoutVariant,
-  PAGE_HEIGHT,
-  PAGE_WIDTH,
-  panelShapes,
-  useLayoutPrefs,
-  useReadingDirection,
-} from "@/lib/mangaLayouts";
+import { layoutsFor, layoutVariant, PAGE_HEIGHT, PAGE_WIDTH, panelShapes, useLayoutPrefs, useReadingDirection } from "@/lib/mangaLayouts";
 import type { Panel } from "@/types";
 
 /** Les cases d'un modèle, numérotées. Remplit son parent, positionné. */

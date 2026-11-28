@@ -143,8 +143,6 @@ function parse(data: string): BoardData {
   }
 }
 
-
-
 export const useBoardStore = create<BoardState>((set, get) => ({
   projectId: null,
   boards: [],
@@ -253,6 +251,5 @@ export function useProjectBoards(projectId: string) {
 
   return { boards: boards ?? EMPTY, loaded, error };
 }
-
 
 const EMPTY: BoardEntry[] = [];

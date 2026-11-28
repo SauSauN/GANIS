@@ -66,14 +66,7 @@ export interface LoginResult {
 // Projets narratifs
 // ----------------------------------------------------------------------------
 
-export type ProjectType =
-  | "manga"
-  | "novel"
-  | "film"
-  | "series"
-  | "game"
-  | "rpg"
-  | "custom";
+export type ProjectType = "manga" | "novel" | "film" | "series" | "game" | "rpg" | "custom";
 
 export type ProjectStatus = "preparing" | "in_progress" | "paused" | "done";
 
@@ -174,14 +167,7 @@ export interface Synopsis {
  * trois niveaux (ex. roman : Partie › Chapitre › Scène). Voir
  * `lib/structure.ts`.
  */
-export type StructureTemplateId =
-  | "novel"
-  | "manga"
-  | "film"
-  | "series"
-  | "game"
-  | "rpg"
-  | "generic";
+export type StructureTemplateId = "novel" | "manga" | "film" | "series" | "game" | "rpg" | "generic";
 
 /**
  * Numérotation d'un niveau : continue dans tout le projet, qui repart dans
@@ -469,19 +455,7 @@ export interface MangaSettings {
 export type ProductionStage = "storyboard" | "pencils" | "inks" | "tones" | "lettering" | "done";
 
 /** Sorte de page hors récit d'un tome. */
-export type ExtraPageKind =
-  | "cover"
-  | "title"
-  | "toc"
-  | "credits"
-  | "cast"
-  | "foreword"
-  | "bonus"
-  | "afterword"
-  | "preview"
-  | "blank"
-  | "backCover"
-  | "other";
+export type ExtraPageKind = "cover" | "title" | "toc" | "credits" | "cast" | "foreword" | "bonus" | "afterword" | "preview" | "blank" | "backCover" | "other";
 
 /** Avant (`front`) ou après (`back`) le récit. */
 export type ExtraPagePlacement = "front" | "back";
@@ -948,18 +922,7 @@ export type WorldLinkInput = Omit<WorldLink, "id" | "createdAt" | "updatedAt">;
 
 /** Type de relation (couleur et nom dans `lib/relations.ts`). */
 export type RelationType =
-  | "family"
-  | "love"
-  | "friendship"
-  | "alliance"
-  | "professional"
-  | "mentor"
-  | "political"
-  | "rivalry"
-  | "enmity"
-  | "betrayal"
-  | "secret"
-  | "other";
+  "family" | "love" | "friendship" | "alliance" | "professional" | "mentor" | "political" | "rivalry" | "enmity" | "betrayal" | "secret" | "other";
 
 export type RelationSentiment = "positive" | "neutral" | "negative";
 
@@ -1113,15 +1076,7 @@ export interface Diagnostics {
  * Codes d'erreur renvoyés par Rust (voir `error.rs`, enum `ErrorCode`).
  * Toute valeur hors de cette liste doit être traitée comme `INTERNAL`.
  */
-export type ErrorCode =
-  | "INTERNAL"
-  | "VALIDATION"
-  | "NOT_FOUND"
-  | "UNAUTHORIZED"
-  | "FORBIDDEN"
-  | "CONFLICT"
-  | "DATABASE"
-  | "IO";
+export type ErrorCode = "INTERNAL" | "VALIDATION" | "NOT_FOUND" | "UNAUTHORIZED" | "FORBIDDEN" | "CONFLICT" | "DATABASE" | "IO";
 
 /** Forme exacte de l'erreur renvoyée par Rust (voir `error.rs`). */
 export interface ApiErrorPayload {
@@ -1256,7 +1211,8 @@ export interface Activity {
 }
 
 /** Éléments qui ont des versions. */
-export type VersionKind = "character" | "location" | "item" | "species" | "faction" | "people" | "magic" | "structureNode" | "note" | "synopsis" | "plot" | "editorial";
+export type VersionKind =
+  "character" | "location" | "item" | "species" | "faction" | "people" | "magic" | "structureNode" | "note" | "synopsis" | "plot" | "editorial";
 
 export interface Version {
   id: string;
@@ -1285,7 +1241,21 @@ export interface WorkCalendar {
 }
 
 /** `document` : l'identifiant est celui de l'élément du découpage qui le contient. */
-export type SearchKind = "character" | "location" | "item" | "species" | "faction" | "people" | "magic" | "structureNode" | "document" | "plotEvent" | "note" | "noteFolder" | "sticky" | "glossaryTerm";
+export type SearchKind =
+  | "character"
+  | "location"
+  | "item"
+  | "species"
+  | "faction"
+  | "people"
+  | "magic"
+  | "structureNode"
+  | "document"
+  | "plotEvent"
+  | "note"
+  | "noteFolder"
+  | "sticky"
+  | "glossaryTerm";
 
 export interface SearchHit {
   kind: SearchKind;

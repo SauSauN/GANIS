@@ -82,4 +82,3 @@ export function useMutate(projectId: string) {
   const mutate = usePlotStore((s) => s.mutate);
   return (fn: (d: PlotData) => void, key?: string) => mutate(projectId, fn, key ? { key } : undefined);
 }
-

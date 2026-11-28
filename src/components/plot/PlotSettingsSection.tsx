@@ -80,7 +80,12 @@ export function PlotSettingsSection({ projectId }: { projectId: string }) {
               {t("settings.precision")}
             </p>
             {/* Chaque niveau active aussi les précédents : « Jour » permet le mois et le jour. */}
-            <div role="radiogroup" aria-labelledby="plot-precision-label" aria-describedby="plot-precision-help" className={cn(SEGMENTED_GROUP, "flex w-full max-w-md")}>
+            <div
+              role="radiogroup"
+              aria-labelledby="plot-precision-label"
+              aria-describedby="plot-precision-help"
+              className={cn(SEGMENTED_GROUP, "flex w-full max-w-md")}
+            >
               {TIME_PRECISIONS.map((value) => {
                 const Icon = PRECISION_ICONS[value];
                 const on = data.timePrecision === value;

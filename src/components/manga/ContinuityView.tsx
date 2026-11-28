@@ -55,7 +55,17 @@ export function ContinuityView({ project, feature, onOpenFeature }: ContinuityVi
   const selected = characterId || appearing[0]?.id || "";
 
   const rows = useMemo(() => {
-    const out: Array<{ key: string; pageId: string; where: string; place: string; number: number; state: string; changed: boolean; lines: number; action: string }> = [];
+    const out: Array<{
+      key: string;
+      pageId: string;
+      where: string;
+      place: string;
+      number: number;
+      state: string;
+      changed: boolean;
+      lines: number;
+      action: string;
+    }> = [];
     let previous = "";
     for (const entry of entries) {
       (byPage.get(entry.page.id) ?? []).forEach((panel, index) => {
@@ -84,10 +94,7 @@ export function ContinuityView({ project, feature, onOpenFeature }: ContinuityVi
 
   // Tableau des présences : pages où apparaît chaque personnage, par chapitre (ou niveau choisi).
   const columnLevel = level ?? mangaLevels(levelCount).chapter;
-  const table = useMemo(
-    () => (structure ? presenceTable(structure.nodes, panelPresences(panels ?? []), columnLevel) : null),
-    [structure, panels, columnLevel],
-  );
+  const table = useMemo(() => (structure ? presenceTable(structure.nodes, panelPresences(panels ?? []), columnLevel) : null), [structure, panels, columnLevel]);
   const characterName = (id: string) => {
     const c = characters.find((item) => item.id === id);
     return c ? fullName(c) || "—" : "—";
@@ -166,7 +173,13 @@ export function ContinuityView({ project, feature, onOpenFeature }: ContinuityVi
               <ol className="relative space-y-2 border-l pl-5">
                 {rows.map((row) => (
                   <li key={row.key} className="relative">
-                    <span className={cn("absolute top-3 -left-[25px] size-2.5 rounded-full border-2 border-background", row.changed ? "bg-warning" : "bg-primary/60")} aria-hidden="true" />
+                    <span
+                      className={cn(
+                        "absolute top-3 -left-[25px] size-2.5 rounded-full border-2 border-background",
+                        row.changed ? "bg-warning" : "bg-primary/60",
+                      )}
+                      aria-hidden="true"
+                    />
                     <button
                       type="button"
                       onClick={() => onOpenFeature(structureNodeTabId(row.pageId))}
@@ -176,11 +189,15 @@ export function ContinuityView({ project, feature, onOpenFeature }: ContinuityVi
                         <span className="font-medium">{row.where}</span>
                         <span className="text-muted-foreground">· {t("panel.title", { number: row.number })}</span>
                         {row.place && <span className="text-muted-foreground">· {row.place}</span>}
-                        {row.lines > 0 && <span className="ml-auto text-xs text-muted-foreground tabular-nums">{t("continuity.speaks", { count: row.lines })}</span>}
+                        {row.lines > 0 && (
+                          <span className="ml-auto text-xs text-muted-foreground tabular-nums">{t("continuity.speaks", { count: row.lines })}</span>
+                        )}
                       </p>
                       <p className="mt-1 flex items-center gap-2 text-sm">
                         <span className="text-xs font-medium text-muted-foreground">{t("continuity.state")}</span>
-                        <span className={cn(!row.state && "text-muted-foreground", row.changed && "font-medium text-warning")}>{row.state || t("continuity.noState")}</span>
+                        <span className={cn(!row.state && "text-muted-foreground", row.changed && "font-medium text-warning")}>
+                          {row.state || t("continuity.noState")}
+                        </span>
                         {row.changed && (
                           <span className="flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-xs text-warning">
                             <History className="size-3" aria-hidden="true" />

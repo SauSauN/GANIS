@@ -18,7 +18,11 @@ describe("versions", () => {
   it("champs modifiés d'un personnage, références remplacées par un nom", () => {
     const id = "123e4567-e89b-12d3-a456-426614174000";
     const resolve = (value: string) => (value === id ? "Valona" : null);
-    const before = readableFields("character", { first_name: "Aldric", last_name: "", role: "main", status: "alive", fields: JSON.stringify({ origin: id }) }, resolve);
+    const before = readableFields(
+      "character",
+      { first_name: "Aldric", last_name: "", role: "main", status: "alive", fields: JSON.stringify({ origin: id }) },
+      resolve,
+    );
     const after = readableFields("character", { first_name: "Aldric", last_name: "Venn", role: "main", status: "alive", fields: "{}" }, resolve);
     const changes = changedFields(before, after);
     expect(changes.map((c) => c.key)).toEqual(["lastName", "fields.origin"]);

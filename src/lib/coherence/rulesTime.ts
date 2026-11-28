@@ -50,7 +50,11 @@ const causeAfterEffect: CoherenceRule = {
       if (!cause?.time || !effect?.time) continue;
       if (cause.time.start < effect.time.end) continue;
       out.push({
-        targets: [{ kind: "event", id: link.from }, { kind: "event", id: link.to }, { kind: "plotLink", id: link.id }],
+        targets: [
+          { kind: "event", id: link.from },
+          { kind: "event", id: link.to },
+          { kind: "plotLink", id: link.id },
+        ],
         params: { cause: ctx.eventLabel(link.from), effect: ctx.eventLabel(link.to) },
       });
     }
@@ -160,7 +164,11 @@ const ubiquity: CoherenceRule = {
           const b = mine[j];
           if (ctx.related(a.event.locationId!, b.event.locationId!) || !sameTime(a.moment!, b.moment!)) continue;
           out.push({
-            targets: [{ kind: "character", id: character.id }, { kind: "event", id: a.event.id }, { kind: "event", id: b.event.id }],
+            targets: [
+              { kind: "character", id: character.id },
+              { kind: "event", id: a.event.id },
+              { kind: "event", id: b.event.id },
+            ],
             params: {
               name: ctx.nameOf("character", character.id),
               a: ctx.eventLabel(a.event.id),
@@ -205,7 +213,10 @@ const parentYounger: CoherenceRule = {
       if (!elder?.moment.time || !younger?.moment.time) continue;
       if (elder.moment.time.start < younger.moment.time.start) continue;
       out.push({
-        targets: [{ kind: "character", id: r.sourceId }, { kind: "character", id: r.targetId }],
+        targets: [
+          { kind: "character", id: r.sourceId },
+          { kind: "character", id: r.targetId },
+        ],
         severity: elder.parsed || younger.parsed ? "warning" : "error",
         params: {
           elder: ctx.nameOf("character", r.sourceId),

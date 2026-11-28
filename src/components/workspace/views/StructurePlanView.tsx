@@ -1,38 +1,10 @@
 import { NumberStepper } from "@/components/common/NumberStepper";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentProps,
-  type FormEvent,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ArrowDown,
-  ArrowUp,
-  ChevronDown,
-  ChevronRight,
-  CornerDownRight,
-  IdCard,
-  ListOrdered,
-  ListTree,
-  Pencil,
-  Plus,
-  Settings2,
-  Trash2,
-} from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, CornerDownRight, IdCard, ListOrdered, ListTree, Pencil, Plus, Settings2, Trash2 } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StructureLevelsEditor } from "@/components/structure/StructureLevelsEditor";
@@ -42,15 +14,7 @@ import { useStructureStore } from "@/stores/structureStore";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { api } from "@/lib/api";
 import { announceDeletion } from "@/lib/trash";
-import {
-  buildStructureTree,
-  countByLevel,
-  flattenVisible,
-  levelOf,
-  MAX_NUMBER,
-  structureNodeTabId,
-  type StructureTreeNode,
-} from "@/lib/structure";
+import { buildStructureTree, countByLevel, flattenVisible, levelOf, MAX_NUMBER, structureNodeTabId, type StructureTreeNode } from "@/lib/structure";
 import { useUnsavedChanges } from "@/lib/unsavedChanges";
 import { TreeGuides } from "@/components/common/TreeGuides";
 import { cn } from "@/lib/utils";
@@ -111,12 +75,8 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
   for (const event of plot?.events ?? []) if (event.nodeId) plotCounts.set(event.nodeId, (plotCounts.get(event.nodeId) ?? 0) + 1);
   const usesPlot = plotCounts.size > 0;
 
-  const structure = useStructureStore((state) =>
-    state.projectId === project.id ? state.structure : null,
-  );
-  const loadError = useStructureStore((state) =>
-    state.projectId === project.id ? state.error : null,
-  );
+  const structure = useStructureStore((state) => (state.projectId === project.id ? state.structure : null));
+  const loadError = useStructureStore((state) => (state.projectId === project.id ? state.error : null));
   const fetchStructure = useStructureStore((state) => state.fetchStructure);
   const focus = useStructureStore((state) => state.focus);
   const clearFocus = useStructureStore((state) => state.clearFocus);
@@ -175,10 +135,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
 
   const dirty =
     draft !== null &&
-    (draft.title !== draft.savedTitle ||
-      draft.summary !== draft.savedSummary ||
-      draft.numbered !== draft.savedNumbered ||
-      draft.number !== draft.savedNumber);
+    (draft.title !== draft.savedTitle || draft.summary !== draft.savedSummary || draft.numbered !== draft.savedNumbered || draft.number !== draft.savedNumber);
 
   async function saveDraft(): Promise<boolean> {
     if (!draft) return true;
@@ -215,9 +172,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
   useUnsavedChanges({
     dirty,
     save: saveDraft,
-    revision: draft
-      ? `${draft.title}\u0000${draft.summary}\u0000${draft.numbered}\u0000${draft.number}`
-      : null,
+    revision: draft ? `${draft.title}\u0000${draft.summary}\u0000${draft.numbered}\u0000${draft.number}` : null,
   });
 
   function startEditing(node: StructureNode) {
@@ -280,11 +235,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
       startEditing(node);
     }
 
-    requestAnimationFrame(() =>
-      document
-        .getElementById(`structure-node-${node.id}`)
-        ?.scrollIntoView({ block: "center", behavior: "smooth" }),
-    );
+    requestAnimationFrame(() => document.getElementById(`structure-node-${node.id}`)?.scrollIntoView({ block: "center", behavior: "smooth" }));
     // Seulement à chaque nouvelle demande.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focus, structure]);
@@ -312,9 +263,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
   async function addNode(parentId: string | null, level: number, afterId: string | null = null) {
     if (!structure) return;
 
-    const created = await run(() =>
-      api.createStructureNode(project.id, { parentId, level, afterId }),
-    );
+    const created = await run(() => api.createStructureNode(project.id, { parentId, level, afterId }));
 
     if (created && parentId) {
       setCollapsed((current) => {
@@ -361,21 +310,12 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
   // Affichage
   // ---------------------------------------------------------------------------
 
-  const roots = useMemo(
-    () => (structure ? buildStructureTree(structure.nodes) : []),
-    [structure],
-  );
+  const roots = useMemo(() => (structure ? buildStructureTree(structure.nodes) : []), [structure]);
   const rows = useMemo(() => flattenVisible(roots, collapsed), [roots, collapsed]);
-  const counts = useMemo(
-    () => (structure ? countByLevel(structure.nodes, Math.max(levels.length, 1)) : []),
-    [structure, levels.length],
-  );
+  const counts = useMemo(() => (structure ? countByLevel(structure.nodes, Math.max(levels.length, 1)) : []), [structure, levels.length]);
 
   /** Frères (même parent), pour savoir si on peut monter ou descendre. */
-  const siblingsOf = (node: StructureTreeNode) =>
-    node.parentId
-      ? (structure?.nodes ?? []).filter((n) => n.parentId === node.parentId)
-      : roots;
+  const siblingsOf = (node: StructureTreeNode) => (node.parentId ? (structure?.nodes ?? []).filter((n) => n.parentId === node.parentId) : roots);
 
   if (loadError && !structure) {
     return (
@@ -442,11 +382,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
               </span>
             </li>
           ))}
-          {structure.levelsCustom && (
-            <li className="ml-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
-              {t("template.custom")}
-            </li>
-          )}
+          {structure.levelsCustom && <li className="ml-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{t("template.custom")}</li>}
         </ol>
 
         {customizing && (
@@ -506,7 +442,6 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
           )}
         </span>
       </div>
-
 
       {/* =====================================================================
           PLAN
@@ -596,15 +531,14 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
                     )}
                   </button>
 
-                  {node.summary && (
-                    <span className="hidden min-w-0 flex-1 truncate text-xs text-muted-foreground md:inline">
-                      — {node.summary}
-                    </span>
-                  )}
+                  {node.summary && <span className="hidden min-w-0 flex-1 truncate text-xs text-muted-foreground md:inline">— {node.summary}</span>}
 
                   <span className="ml-auto flex shrink-0 items-center gap-0.5">
                     {plotCounts.get(node.id) ? (
-                      <span className="mr-2 inline-flex items-center gap-1 text-xs text-muted-foreground" title={tp("plan.events", { count: plotCounts.get(node.id) })}>
+                      <span
+                        className="mr-2 inline-flex items-center gap-1 text-xs text-muted-foreground"
+                        title={tp("plan.events", { count: plotCounts.get(node.id) })}
+                      >
                         <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
                         {plotCounts.get(node.id)}
                       </span>
@@ -614,19 +548,11 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
                         {tp("plan.noEvents")}
                       </span>
                     ) : null}
-                    {node.descendants > 0 && (
-                      <span className="mr-2 text-xs text-muted-foreground">
-                        {t("plan.contains", { count: node.descendants })}
-                      </span>
-                    )}
+                    {node.descendants > 0 && <span className="mr-2 text-xs text-muted-foreground">{t("plan.contains", { count: node.descendants })}</span>}
 
                     <span className="flex items-center gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
                       {childLevel < levels.length && (
-                        <IconButton
-                          label={t("plan.add", { name: levelName(childLevel) })}
-                          disabled={busy}
-                          onClick={() => void addNode(node.id, childLevel)}
-                        >
+                        <IconButton label={t("plan.add", { name: levelName(childLevel) })} disabled={busy} onClick={() => void addNode(node.id, childLevel)}>
                           <Plus className="h-3.5 w-3.5" />
                         </IconButton>
                       )}
@@ -652,22 +578,14 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
                         <ArrowDown className="h-3.5 w-3.5" />
                       </IconButton>
                       {onOpenFeature && (
-                        <IconButton
-                          label={t("plan.actions.open")}
-                          onClick={() => onOpenFeature(structureNodeTabId(node.id))}
-                        >
+                        <IconButton label={t("plan.actions.open")} onClick={() => onOpenFeature(structureNodeTabId(node.id))}>
                           <IdCard className="h-3.5 w-3.5" />
                         </IconButton>
                       )}
                       <IconButton label={t("plan.actions.edit")} onClick={() => startEditing(node)}>
                         <Pencil className="h-3.5 w-3.5" />
                       </IconButton>
-                      <IconButton
-                        label={t("plan.actions.delete")}
-                        disabled={busy}
-                        onClick={() => setToDelete(node)}
-                        className="hover:text-destructive"
-                      >
+                      <IconButton label={t("plan.actions.delete")} disabled={busy} onClick={() => setToDelete(node)} className="hover:text-destructive">
                         <Trash2 className="h-3.5 w-3.5" />
                       </IconButton>
                     </span>
@@ -676,11 +594,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
 
                 {/* Modification du titre et du résumé */}
                 {editing && draft && (
-                  <form
-                    onSubmit={onDraftSubmit}
-                    className="space-y-3 border-t bg-muted/20 py-4 pr-4"
-                    style={{ paddingLeft: `${2.75 + node.depth * 1.5}rem` }}
-                  >
+                  <form onSubmit={onDraftSubmit} className="space-y-3 border-t bg-muted/20 py-4 pr-4" style={{ paddingLeft: `${2.75 + node.depth * 1.5}rem` }}>
                     <div className="max-w-xl space-y-1.5">
                       <Label htmlFor={`node-title-${node.id}`}>{t("plan.edit.title")}</Label>
                       <Input
@@ -696,22 +610,20 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
                       />
                     </div>
 
-                    {!autoNumbering &&
-                      draft.numbered &&
-                      levelOf(levels, node.level)?.numbering !== "none" && (
-                        <div className="max-w-40 space-y-1.5">
-                          <Label htmlFor={`node-number-${node.id}`}>{t("plan.edit.number")}</Label>
-                          <NumberStepper
-                            id={`node-number-${node.id}`}
-                            placeholder={t("common:placeholders.number")}
-                            value={draft.number.trim() === "" || !Number.isFinite(Number(draft.number)) ? null : Number(draft.number)}
-                            min={0}
-                            max={MAX_NUMBER}
-                            allowEmpty
-                            onChange={(value) => setDraft({ ...draft, number: value === null ? "" : String(Math.trunc(value)) })}
-                          />
-                        </div>
-                      )}
+                    {!autoNumbering && draft.numbered && levelOf(levels, node.level)?.numbering !== "none" && (
+                      <div className="max-w-40 space-y-1.5">
+                        <Label htmlFor={`node-number-${node.id}`}>{t("plan.edit.number")}</Label>
+                        <NumberStepper
+                          id={`node-number-${node.id}`}
+                          placeholder={t("common:placeholders.number")}
+                          value={draft.number.trim() === "" || !Number.isFinite(Number(draft.number)) ? null : Number(draft.number)}
+                          min={0}
+                          max={MAX_NUMBER}
+                          allowEmpty
+                          onChange={(value) => setDraft({ ...draft, number: value === null ? "" : String(Math.trunc(value)) })}
+                        />
+                      </div>
+                    )}
 
                     <label className="flex max-w-xl items-start gap-2 text-sm">
                       <input
@@ -722,9 +634,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
                       />
                       <span>
                         {t("plan.edit.numbered")}
-                        <span className="block text-xs text-muted-foreground">
-                          {t("plan.edit.numberedHint")}
-                        </span>
+                        <span className="block text-xs text-muted-foreground">{t("plan.edit.numberedHint")}</span>
                       </span>
                     </label>
 
@@ -794,10 +704,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
         <DialogHeader>
           <DialogTitle>{t("plan.delete.title", { title: toDelete ? headingOf(toDelete).label : "" })}</DialogTitle>
           <DialogDescription>
-            {toDelete && toDelete.descendants > 0
-              ? t("plan.delete.withChildren", { count: toDelete.descendants })
-              : null}{" "}
-            {t("plan.delete.description")}
+            {toDelete && toDelete.descendants > 0 ? t("plan.delete.withChildren", { count: toDelete.descendants }) : null} {t("plan.delete.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -831,11 +738,7 @@ function Shell({ feature, children }: { feature: WorkspaceFeature; children: Rea
 }
 
 /** Petit bouton d'action d'une ligne, avec son nom en infobulle. */
-function IconButton({
-  label,
-  className,
-  ...props
-}: ComponentProps<"button"> & { label: string }) {
+function IconButton({ label, className, ...props }: ComponentProps<"button"> & { label: string }) {
   return (
     <button
       type="button"

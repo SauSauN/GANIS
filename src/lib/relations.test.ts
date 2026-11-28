@@ -154,7 +154,13 @@ describe("dispositions", () => {
   });
 
   it("centré : distances et anneaux", () => {
-    expect(distancesFrom("a", links)).toEqual(new Map([["a", 0], ["b", 1], ["c", 2]]));
+    expect(distancesFrom("a", links)).toEqual(
+      new Map([
+        ["a", 0],
+        ["b", 1],
+        ["c", 2],
+      ]),
+    );
 
     const { positions } = egoLayout("a", ids, links);
     const r = (id: string) => Math.hypot(positions[id].x, positions[id].y);
@@ -165,21 +171,20 @@ describe("dispositions", () => {
   });
 
   it("ordre en cercle : les personnages liés sont voisins", () => {
-    const order = circularOrder(["a", "x", "b", "y"], [
-      { source: "a", target: "b" },
-      { source: "x", target: "y" },
-      { source: "a", target: "b" },
-    ]);
+    const order = circularOrder(
+      ["a", "x", "b", "y"],
+      [
+        { source: "a", target: "b" },
+        { source: "x", target: "y" },
+        { source: "a", target: "b" },
+      ],
+    );
     expect(order).toHaveLength(4);
     expect(Math.abs(order.indexOf("a") - order.indexOf("b"))).toBe(1);
   });
 
   it("relations multiples entre deux personnages : arcs écartés", () => {
-    const offsets = parallelOffsets([
-      relation("r1", "a", "b"),
-      relation("r2", "b", "a"),
-      relation("r3", "a", "c"),
-    ]);
+    const offsets = parallelOffsets([relation("r1", "a", "b"), relation("r2", "b", "a"), relation("r3", "a", "c")]);
     expect(offsets.get("r3")).toBe(0);
     expect(Math.abs(offsets.get("r1")!)).toBe(0.5);
     // Sens opposés, mais arcs de part et d'autre (pas superposés).

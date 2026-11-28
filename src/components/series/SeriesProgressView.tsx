@@ -10,7 +10,17 @@ import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { goalPercent } from "@/lib/novel";
-import { EPISODE_STATUS_COLORS, episodeFieldsOf, episodeProgress, episodeStatusOf, formatMinutes, isFilmProject, isOverdue, seriesLevels, type EpisodeProgress } from "@/lib/series";
+import {
+  EPISODE_STATUS_COLORS,
+  episodeFieldsOf,
+  episodeProgress,
+  episodeStatusOf,
+  formatMinutes,
+  isFilmProject,
+  isOverdue,
+  seriesLevels,
+  type EpisodeProgress,
+} from "@/lib/series";
 import { structureNodeTabId } from "@/lib/structure";
 import { cn } from "@/lib/utils";
 import { useFilmDetails, useSeriesBlocks } from "@/stores/seriesStore";
@@ -90,10 +100,7 @@ export function SeriesProgressView({ project, feature, onOpenFeature }: SeriesPr
 
   async function setStatus(episode: StructureNode, status: EpisodeStatus) {
     try {
-      applyNode(
-        project.id,
-        await api.setSeriesEpisode(project.id, episode.id, { ...episodeFieldsOf(episode), episodeStatus: status }),
-      );
+      applyNode(project.id, await api.setSeriesEpisode(project.id, episode.id, { ...episodeFieldsOf(episode), episodeStatus: status }));
     } catch (e) {
       notifyError(errorText(e), "series:progress");
     }
@@ -192,7 +199,9 @@ export function SeriesProgressView({ project, feature, onOpenFeature }: SeriesPr
                                   >
                                     {labelOf(p.episode)}
                                   </button>
-                                  {(film ? p.episode.summary : p.episode.logline) && <p className="truncate text-xs text-muted-foreground">{film ? p.episode.summary : p.episode.logline}</p>}
+                                  {(film ? p.episode.summary : p.episode.logline) && (
+                                    <p className="truncate text-xs text-muted-foreground">{film ? p.episode.summary : p.episode.logline}</p>
+                                  )}
                                 </td>
                                 <td className="px-3 py-2">
                                   <span className="inline-flex items-center gap-1.5">
@@ -231,7 +240,12 @@ export function SeriesProgressView({ project, feature, onOpenFeature }: SeriesPr
                                   </td>
                                 )}
                                 {!film && (
-                                  <td className={cn("px-5 py-2 text-right tabular-nums", isOverdue(p.episode) ? "font-medium text-destructive" : "text-muted-foreground")}>
+                                  <td
+                                    className={cn(
+                                      "px-5 py-2 text-right tabular-nums",
+                                      isOverdue(p.episode) ? "font-medium text-destructive" : "text-muted-foreground",
+                                    )}
+                                  >
                                     {p.episode.dueDate ? new Date(`${p.episode.dueDate}T00:00:00`).toLocaleDateString() : "—"}
                                     {isOverdue(p.episode) && <span className="sr-only"> — {t("episode.overdue")}</span>}
                                   </td>

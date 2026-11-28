@@ -44,16 +44,26 @@ export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
   const summary = (rule: UniverseRule) => {
     switch (rule.kind) {
       case "onlyGroup":
-        return t("universe.kinds.onlyGroup.summary", { subject: nameIn(world[rule.subjectKind], rule.subjectId), group: nameIn(world[rule.groupKind], rule.groupId) });
+        return t("universe.kinds.onlyGroup.summary", {
+          subject: nameIn(world[rule.subjectKind], rule.subjectId),
+          group: nameIn(world[rule.groupKind], rule.groupId),
+        });
       case "forbiddenPlace":
         return t("universe.kinds.forbiddenPlace.summary", { magic: nameIn(world.magic, rule.magicId), place: nameIn(locations, rule.locationId) });
       case "forbiddenEra":
-        return t("universe.kinds.forbiddenEra.summary", { magic: nameIn(world.magic, rule.magicId), era: eras.find((e) => e.id === rule.eraId)?.name || untitled });
+        return t("universe.kinds.forbiddenEra.summary", {
+          magic: nameIn(world.magic, rule.magicId),
+          era: eras.find((e) => e.id === rule.eraId)?.name || untitled,
+        });
       case "cost":
         return t("universe.kinds.cost.summary", { magic: nameIn(world.magic, rule.magicId), cost: rule.cost || "—" });
       case "noEntryBefore": {
         const node = structure?.nodes.find((n) => n.id === rule.nodeId);
-        return t("universe.kinds.noEntryBefore.summary", { name: characterName(rule.characterId), place: nameIn(locations, rule.locationId), scene: node ? labelOf(node) : untitled });
+        return t("universe.kinds.noEntryBefore.summary", {
+          name: characterName(rule.characterId),
+          place: nameIn(locations, rule.locationId),
+          scene: node ? labelOf(node) : untitled,
+        });
       }
     }
   };
@@ -97,7 +107,12 @@ export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("universe.kind")}>
           {(id) => (
-            <select id={id} value={draft.kind} onChange={(e) => setDraft({ ...blank(e.target.value as UniverseRuleKind), id: draft.id, note: draft.note })} className={field}>
+            <select
+              id={id}
+              value={draft.kind}
+              onChange={(e) => setDraft({ ...blank(e.target.value as UniverseRuleKind), id: draft.id, note: draft.note })}
+              className={field}
+            >
               {UNIVERSE_RULE_KINDS.map((kind) => (
                 <option key={kind} value={kind}>
                   {tAny(`universe.kinds.${kind}.label`)}
@@ -128,12 +143,22 @@ export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
             {pick(t("universe.fields.group"), "groupId", world[draft.groupKind === "people" ? "people" : "faction"])}
           </>
         )}
-        {(draft.kind === "forbiddenPlace" || draft.kind === "forbiddenEra" || draft.kind === "cost") && pick(t("universe.fields.magic"), "magicId", world.magic)}
+        {(draft.kind === "forbiddenPlace" || draft.kind === "forbiddenEra" || draft.kind === "cost") &&
+          pick(t("universe.fields.magic"), "magicId", world.magic)}
         {draft.kind === "forbiddenPlace" && pick(t("universe.fields.location"), "locationId", locations)}
         {draft.kind === "forbiddenEra" && pick(t("universe.fields.era"), "eraId", eras)}
         {draft.kind === "cost" && (
           <Field label={t("universe.fields.cost")}>
-            {(id) => <input id={id} value={draft.cost ?? ""} maxLength={300} placeholder={t("universe.fields.costPlaceholder")} onChange={(e) => set({ cost: e.target.value })} className={field} />}
+            {(id) => (
+              <input
+                id={id}
+                value={draft.cost ?? ""}
+                maxLength={300}
+                placeholder={t("universe.fields.costPlaceholder")}
+                onChange={(e) => set({ cost: e.target.value })}
+                className={field}
+              />
+            )}
           </Field>
         )}
         {draft.kind === "noEntryBefore" && (
@@ -145,9 +170,22 @@ export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
         )}
       </div>
       <Field label={t("universe.note")}>
-        {(id) => <input id={id} value={draft.note} maxLength={2000} placeholder={t("universe.notePlaceholder")} onChange={(e) => set({ note: e.target.value })} className={field} />}
+        {(id) => (
+          <input
+            id={id}
+            value={draft.note}
+            maxLength={2000}
+            placeholder={t("universe.notePlaceholder")}
+            onChange={(e) => set({ note: e.target.value })}
+            className={field}
+          />
+        )}
       </Field>
-      {error && <p className="text-xs text-destructive" role="alert">{t("universe.incomplete")}</p>}
+      {error && (
+        <p className="text-xs text-destructive" role="alert">
+          {t("universe.incomplete")}
+        </p>
+      )}
       <div className="flex gap-2">
         <Button type="button" size="sm" onClick={submit}>
           {t("universe.save")}
@@ -194,7 +232,14 @@ export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
           {rules.map((rule) => (
             <li key={rule.id} className="relative">
               <span className="absolute top-2 right-2 z-10 flex">
-                <Button type="button" size="icon-sm" variant="ghost" aria-label={t("universe.delete")} title={t("universe.delete")} onClick={() => change((s) => deleteUniverseRule(s, rule.id))}>
+                <Button
+                  type="button"
+                  size="icon-sm"
+                  variant="ghost"
+                  aria-label={t("universe.delete")}
+                  title={t("universe.delete")}
+                  onClick={() => change((s) => deleteUniverseRule(s, rule.id))}
+                >
                   <Trash2 aria-hidden="true" />
                 </Button>
               </span>
@@ -208,9 +253,7 @@ export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
                 )}
               >
                 <span className="font-medium">{summary(rule)}</span>
-                <p className="line-clamp-3 flex-1 text-sm text-muted-foreground">
-                  {rule.note || <span className="italic">{t("universe.noNote")}</span>}
-                </p>
+                <p className="line-clamp-3 flex-1 text-sm text-muted-foreground">{rule.note || <span className="italic">{t("universe.noNote")}</span>}</p>
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
                   <Scale className="size-3 shrink-0" aria-hidden="true" />
                   {tAny(`universe.kinds.${rule.kind}.label`)}

@@ -41,21 +41,30 @@ const boundsReversed: CoherenceRule = {
     for (const r of ctx.snapshot.relations) {
       if (!reversed(r)) continue;
       out.push({
-        targets: [{ kind: "character", id: r.sourceId }, { kind: "relation", id: r.id }],
+        targets: [
+          { kind: "character", id: r.sourceId },
+          { kind: "relation", id: r.id },
+        ],
         params: { from: ctx.nameOf("character", r.sourceId), to: ctx.nameOf("character", r.targetId), ...bounds(r) },
       });
     }
     for (const l of ctx.snapshot.placeLinks) {
       if (!reversed(l)) continue;
       out.push({
-        targets: [{ kind: "character", id: l.characterId }, { kind: "placeLink", id: l.id }],
+        targets: [
+          { kind: "character", id: l.characterId },
+          { kind: "placeLink", id: l.id },
+        ],
         params: { from: ctx.nameOf("character", l.characterId), to: ctx.nameOf("location", l.locationId), ...bounds(l) },
       });
     }
     for (const w of ctx.snapshot.worldLinks) {
       if (!reversed(w)) continue;
       out.push({
-        targets: [{ kind: w.sourceKind, id: w.sourceId }, { kind: "worldLink", id: w.id }],
+        targets: [
+          { kind: w.sourceKind, id: w.sourceId },
+          { kind: "worldLink", id: w.id },
+        ],
         params: { from: ctx.nameOf(w.sourceKind, w.sourceId), to: ctx.nameOf(w.targetKind, w.targetId), ...bounds(w) },
       });
     }
@@ -137,7 +146,10 @@ const familyConflict: CoherenceRule = {
       // de A) : c'est un cycle, signalé par la règle précédente.
       if (links.size < 2) continue;
       out.push({
-        targets: [{ kind: "character", id: a }, { kind: "character", id: b }],
+        targets: [
+          { kind: "character", id: a },
+          { kind: "character", id: b },
+        ],
         params: { a: ctx.nameOf("character", a), b: ctx.nameOf("character", b), links: [...links].sort().join(", ") },
       });
     }
@@ -289,12 +301,14 @@ const eventPlaceNotInScene: CoherenceRule = {
     const out: IssueDraft[] = [];
     for (const event of plot.events) {
       if (!event.locationId || !event.nodeId || !ctx.order.has(event.nodeId) || !ctx.exists("location", event.locationId)) continue;
-      const places = ctx.snapshot.links.locations
-        .filter((l) => l.nodeId === event.nodeId && ctx.exists("location", l.locationId))
-        .map((l) => l.locationId);
+      const places = ctx.snapshot.links.locations.filter((l) => l.nodeId === event.nodeId && ctx.exists("location", l.locationId)).map((l) => l.locationId);
       if (!places.length || places.some((p) => related(p, event.locationId!))) continue;
       out.push({
-        targets: [{ kind: "event", id: event.id }, { kind: "node", id: event.nodeId }, { kind: "location", id: event.locationId }],
+        targets: [
+          { kind: "event", id: event.id },
+          { kind: "node", id: event.nodeId },
+          { kind: "location", id: event.locationId },
+        ],
         params: {
           event: eventTitle(ctx, event),
           place: ctx.nameOf("location", event.locationId),
@@ -351,7 +365,10 @@ const clueAfterReveal: CoherenceRule = {
       const revealed = rank.get(mystery.payoffEventId);
       if (planted === undefined || revealed === undefined || planted <= revealed) continue;
       out.push({
-        targets: [{ kind: "event", id: clue.eventId }, { kind: "mystery", id: mystery.id }],
+        targets: [
+          { kind: "event", id: clue.eventId },
+          { kind: "mystery", id: mystery.id },
+        ],
         params: { clue: clue.text.trim() || ctx.snapshot.untitled, question: mystery.question.trim() || ctx.snapshot.untitled },
       });
     }
@@ -376,7 +393,11 @@ const characterMissingFromScene: CoherenceRule = {
       for (const id of event.characterIds) {
         if (present.has(id) || !ctx.exists("character", id)) continue;
         out.push({
-          targets: [{ kind: "event", id: event.id }, { kind: "node", id: event.nodeId }, { kind: "character", id }],
+          targets: [
+            { kind: "event", id: event.id },
+            { kind: "node", id: event.nodeId },
+            { kind: "character", id },
+          ],
           params: { name: ctx.nameOf("character", id), event: eventTitle(ctx, event), scene: ctx.nodeLabel(event.nodeId) },
         });
       }

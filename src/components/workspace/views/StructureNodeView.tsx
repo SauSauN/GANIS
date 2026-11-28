@@ -27,30 +27,11 @@ import { onNovelTextChanged } from "@/lib/novelEvents";
 import { refreshWriting } from "@/stores/writingStore";
 import type { Editor } from "@tiptap/react";
 import { useTranslation } from "react-i18next";
-import {
-  FileQuestion,
-  Flag,
-  Globe,
-  Info,
-  ListTree,
-  MapPinned,
-  Network,
-  Plus,
-  Save,
-  Trash2,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
+import { FileQuestion, Flag, Globe, Info, ListTree, MapPinned, Network, Plus, Save, Trash2, Users, type LucideIcon } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CharacterAvatar } from "@/components/characters/CharacterAvatar";
@@ -58,27 +39,12 @@ import { LocationThumb, TypeBadge } from "@/components/locations/LocationVisuals
 import { useLocationLabels } from "@/components/locations/useLocationLabels";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
-import {
-  PageShell,
-  cardClass,
-  cardContentClass,
-  cardHeaderClass,
-  fieldClass,
-  profileCardClass,
-} from "@/components/workspace/views/PageShell";
+import { PageShell, cardClass, cardContentClass, cardHeaderClass, fieldClass, profileCardClass } from "@/components/workspace/views/PageShell";
 import { api } from "@/lib/api";
 import { announceDeletion } from "@/lib/trash";
 import { characterTabId, fullName } from "@/lib/characters";
 import { locationTabId } from "@/lib/locations";
-import {
-  buildStructureTree,
-  descendantIdsOf,
-  flattenVisible,
-  levelOf,
-  MAX_NUMBER,
-  nodeLinks,
-  structureNodeTabId,
-} from "@/lib/structure";
+import { buildStructureTree, descendantIdsOf, flattenVisible, levelOf, MAX_NUMBER, nodeLinks, structureNodeTabId } from "@/lib/structure";
 import { useUnsavedChanges } from "@/lib/unsavedChanges";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { useDocumentsOf, useNodeDocuments } from "@/lib/documents";
@@ -107,8 +73,7 @@ interface Draft {
   number: string;
 }
 
-const sameDraft = (a: Draft, b: Draft) =>
-  a.title === b.title && a.summary === b.summary && a.numbered === b.numbered && a.number === b.number;
+const sameDraft = (a: Draft, b: Draft) => a.title === b.title && a.summary === b.summary && a.numbered === b.numbered && a.number === b.number;
 
 interface StructureNodeViewProps {
   projectId: string;
@@ -143,7 +108,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
   const linkEntry = useStructureStore((state) => state.linkEntry);
   const unlinkEntry = useStructureStore((state) => state.unlinkEntry);
   // Fiches du monde (objets, faune et flore, factions, peuples, magie).
-  const worldEntries = useNodeEntryItems(projectId, nodeId, links ? links.entries ?? [] : null);
+  const worldEntries = useNodeEntryItems(projectId, nodeId, links ? (links.entries ?? []) : null);
   const focusNode = useStructureStore((state) => state.focusNode);
 
   const node = structure?.nodes.find((item) => item.id === nodeId) ?? null;
@@ -186,7 +151,10 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
     const chapterId = isMangaChapter ? nodeId : all.find((entry) => entry.page.id === nodeId)?.chapter?.id;
     return chapterId ? all.filter((entry) => entry.chapter?.id === chapterId) : all.filter((entry) => entry.page.id === nodeId);
   }, [structure, levelCount, isMangaPage, isMangaChapter, nodeId]);
-  const artNodeIds = useMemo(() => [...new Set(artEntries.flatMap((entry) => (entry.chapter ? [entry.page.id, entry.chapter.id] : [entry.page.id])))].sort(), [artEntries]);
+  const artNodeIds = useMemo(
+    () => [...new Set(artEntries.flatMap((entry) => (entry.chapter ? [entry.page.id, entry.chapter.id] : [entry.page.id])))].sort(),
+    [artEntries],
+  );
   const artDocuments = useDocumentsOf(projectId, artNodeIds);
   const assignedArt = useMemo(() => assignArt(artEntries, artDocuments), [artEntries, artDocuments]);
   const pageArt = isMangaPage ? assignedArt.art.get(nodeId) : undefined;
@@ -385,7 +353,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
       const next = await reload();
       const fresh = next?.nodes.find((item) => item.id === nodeId);
       // Un nouveau brouillon peut avoir été saisi pendant l'écriture ou la relecture.
-      setDraft((current) => current === draft ? null : current);
+      setDraft((current) => (current === draft ? null : current));
       if (fresh) notifySaved(t("node.saved"), `node:${nodeId}`);
       return true;
     } catch (e) {
@@ -487,10 +455,9 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
   const color = colorOf(node);
   const contained = descendantIdsOf(structure.nodes, node.id).size;
   const children =
-    buildStructureTree(structure.nodes)
-      .flatMap(function walk(item): typeof item[] {
-        return item.id === node.id ? [item] : item.children.flatMap(walk);
-      })[0]?.children ?? [];
+    buildStructureTree(structure.nodes).flatMap(function walk(item): (typeof item)[] {
+      return item.id === node.id ? [item] : item.children.flatMap(walk);
+    })[0]?.children ?? [];
   const childLevel = node.level + 1;
   const name = heading.label;
 
@@ -541,24 +508,14 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
                 // Pas encore de dessin : le modèle de page selon le nombre de cases.
                 <PageLayoutPreview projectId={projectId} pageId={nodeId} framings={script.draft.panels.map((panel) => panel.framing)} />
               ) : (
-                <span
-                  className="flex size-24 items-center justify-center rounded-2xl"
-                  style={{ backgroundColor: `${color}1f`, color }}
-                  aria-hidden="true"
-                >
-                  {heading.number !== null ? (
-                    <span className="text-3xl font-semibold tabular-nums">{heading.number}</span>
-                  ) : (
-                    <ListTree className="size-10" />
-                  )}
+                <span className="flex size-24 items-center justify-center rounded-2xl" style={{ backgroundColor: `${color}1f`, color }} aria-hidden="true">
+                  {heading.number !== null ? <span className="text-3xl font-semibold tabular-nums">{heading.number}</span> : <ListTree className="size-10" />}
                 </span>
               )}
 
               <div className="w-full min-w-0 space-y-2">
                 <p className="break-words text-lg font-semibold">{heading.prefix}</p>
-                {heading.number !== null && heading.title && (
-                  <p className="break-words text-base">{heading.title}</p>
-                )}
+                {heading.number !== null && heading.title && <p className="break-words text-base">{heading.title}</p>}
 
                 <div className="flex flex-wrap justify-center gap-1.5">
                   <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs">
@@ -566,17 +523,13 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
                     {level?.one}
                   </span>
                   {heading.number === null && (
-                    <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
-                      {t("node.profile.unnumbered")}
-                    </span>
+                    <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{t("node.profile.unnumbered")}</span>
                   )}
                 </div>
               </div>
 
               {node.summary && !isMangaPage && (
-                <p className="w-full border-t pt-4 text-left text-sm leading-6 whitespace-pre-line text-muted-foreground">
-                  {node.summary}
-                </p>
+                <p className="w-full border-t pt-4 text-left text-sm leading-6 whitespace-pre-line text-muted-foreground">{node.summary}</p>
               )}
             </div>
 
@@ -611,7 +564,10 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
               settings={mangaSettings}
               otherPages={pagesInOrder(structure.nodes, levelCount)
                 .filter((entry) => entry.page.id !== nodeId)
-                .map((entry) => ({ id: entry.page.id, label: [entry.chapter ? labelOfNode(entry.chapter.id) : "", labelOfNode(entry.page.id)].filter(Boolean).join(" › ") }))}
+                .map((entry) => ({
+                  id: entry.page.id,
+                  label: [entry.chapter ? labelOfNode(entry.chapter.id) : "", labelOfNode(entry.page.id)].filter(Boolean).join(" › "),
+                }))}
               onMovePanel={movePanel}
             />
           )}
@@ -707,13 +663,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
                     {t("common:actions.cancel")}
                   </Button>
                 )}
-                <VersionsButton
-                  className="ml-auto"
-                  projectId={projectId}
-                  kind="structureNode"
-                  itemId={nodeId}
-                  name={name}
-                />
+                <VersionsButton className="ml-auto" projectId={projectId} kind="structureNode" itemId={nodeId} name={name} />
                 <Button
                   type="button"
                   variant="ghost"
@@ -734,11 +684,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
               node={node}
               pages={structure.nodes.filter((n) => n.parentId === node.id && n.level >= mangaLevel.page).length}
               writtenPages={
-                new Set(
-                  (allPanels ?? [])
-                    .map((p) => p.pageId)
-                    .filter((pageId) => structure.nodes.find((n) => n.id === pageId)?.parentId === node.id),
-                ).size
+                new Set((allPanels ?? []).map((p) => p.pageId).filter((pageId) => structure.nodes.find((n) => n.id === pageId)?.parentId === node.id)).size
               }
             />
           )}
@@ -759,9 +705,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
               projectId={projectId}
               node={node}
               totalWords={
-                (wordTotals(structure.nodes, (n) => n.contentWords).get(node.id) ?? 0) -
-                node.contentWords +
-                (holdsText ? textWords : node.contentWords)
+                (wordTotals(structure.nodes, (n) => n.contentWords).get(node.id) ?? 0) - node.contentWords + (holdsText ? textWords : node.contentWords)
               }
               isChapter={node.level === chapterLevel(levelCount)}
               isScene={holdsText || node.level >= sceneLevel(levelCount)}
@@ -770,7 +714,13 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
             />
           )}
 
-          <DocumentsCard projectId={projectId} nodeId={nodeId} name={name} nodeOptions={nodeOptions} readingOrder={chapterReading.length ? chapterReading : undefined} />
+          <DocumentsCard
+            projectId={projectId}
+            nodeId={nodeId}
+            name={name}
+            nodeOptions={nodeOptions}
+            readingOrder={chapterReading.length ? chapterReading : undefined}
+          />
 
           <SceneEventsCard projectId={projectId} nodeId={nodeId} name={name} onOpenFeature={onOpenFeature} />
 
@@ -812,23 +762,8 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
                   id: l.id,
                   name: l.name,
                   visual: <LocationThumb projectId={projectId} location={l} customTypes={settings.customTypes} size="sm" />,
-                  chip: (
-                    <LocationThumb
-                      projectId={projectId}
-                      location={l}
-                      customTypes={settings.customTypes}
-                      size="xs"
-                      className="rounded-full"
-                    />
-                  ),
-                  badge: (
-                    <TypeBadge
-                      type={l.type}
-                      customTypes={settings.customTypes}
-                      labels={locationLabels}
-                      className="hidden sm:inline-flex"
-                    />
-                  ),
+                  chip: <LocationThumb projectId={projectId} location={l} customTypes={settings.customTypes} size="xs" className="rounded-full" />,
+                  badge: <TypeBadge type={l.type} customTypes={settings.customTypes} labels={locationLabels} className="hidden sm:inline-flex" />,
                   tab: locationTabId(l.id),
                 })),
                 direct: (related?.locations.direct ?? []).map((l) => ({ id: l.locationId, role: l.role })),
@@ -870,9 +805,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
           />
 
           {/* Continuité : l'état des personnages liés (le manga note le sien case par case) */}
-          {!manga && structure && (
-            <CharacterStatesCard projectId={projectId} node={node} nodes={structure.nodes} links={links} characters={characters} />
-          )}
+          {!manga && structure && <CharacterStatesCard projectId={projectId} node={node} nodes={structure.nodes} links={links} characters={characters} />}
 
           <ChildrenCard
             name={name}
@@ -917,13 +850,7 @@ function InfoCard({ children }: { children: ReactNode }) {
   const [open, setOpen] = useCollapsible("ganis.nodeSheet.info.collapsed");
 
   return (
-    <CollapsibleCard
-      open={open}
-      onOpenChange={setOpen}
-      icon={Info}
-      title={t("node.sections.info.title")}
-      description={t("node.sections.info.description")}
-    >
+    <CollapsibleCard open={open} onOpenChange={setOpen} icon={Info} title={t("node.sections.info.title")} description={t("node.sections.info.description")}>
       {children}
     </CollapsibleCard>
   );
@@ -1130,10 +1057,7 @@ function UniverseLinksSection({ name, loading, groups, labelOfNode, onOpenFeatur
                     label={group.title}
                     name={item.name}
                     onOpen={() => onOpenFeature(item.tab)}
-                    detail={
-                      nodeIds.map(labelOfNode).slice(0, 2).join(", ") +
-                      (nodeIds.length > 2 ? ` +${nodeIds.length - 2}` : "")
-                    }
+                    detail={nodeIds.map(labelOfNode).slice(0, 2).join(", ") + (nodeIds.length > 2 ? ` +${nodeIds.length - 2}` : "")}
                     hint={nodeIds.map(labelOfNode).join(", ")}
                     onEdit={busy ? undefined : () => void act(() => group.onLink(item.id, group.roles[0]))}
                     editLabel={`${t("node.sections.universe.add")} : ${item.name}`}
@@ -1147,9 +1071,7 @@ function UniverseLinksSection({ name, loading, groups, labelOfNode, onOpenFeatur
         </>
       )}
 
-      {editing && editingGroup && (
-        <NodeLinkDialog group={editingGroup} initial={editing} onClose={() => setEditing(null)} />
-      )}
+      {editing && editingGroup && <NodeLinkDialog group={editingGroup} initial={editing} onClose={() => setEditing(null)} />}
     </CollapsibleCard>
   );
 }
@@ -1169,9 +1091,7 @@ function NodeLinkDialog({ group, initial, onClose }: { group: LinkGroupSpec; ini
   const editingExisting = initial.id !== "";
 
   const linked = new Set(group.direct.map((link) => link.id));
-  const choices = group.items
-    .filter((item) => item.id === initial.id || !linked.has(item.id))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const choices = group.items.filter((item) => item.id === initial.id || !linked.has(item.id)).sort((a, b) => a.name.localeCompare(b.name));
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -1187,9 +1107,7 @@ function NodeLinkDialog({ group, initial, onClose }: { group: LinkGroupSpec; ini
   return createPortal(
     <Dialog open onOpenChange={(value) => !value && !busy && onClose()} className="max-w-lg">
       <DialogHeader>
-        <DialogTitle>
-          {editingExisting ? t("story.editLink") : `${t("node.sections.universe.add")} · ${group.title}`}
-        </DialogTitle>
+        <DialogTitle>{editingExisting ? t("story.editLink") : `${t("node.sections.universe.add")} · ${group.title}`}</DialogTitle>
       </DialogHeader>
 
       <div className="mt-5 space-y-4">

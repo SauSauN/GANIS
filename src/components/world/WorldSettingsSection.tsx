@@ -57,9 +57,7 @@ export function WorldSettingsSection({ projectId, module }: { projectId: string;
   }
 
   function toggleCategory(category: string) {
-    const next = settings.categories.includes(category)
-      ? settings.categories.filter((item) => item !== category)
-      : [...settings.categories, category];
+    const next = settings.categories.includes(category) ? settings.categories.filter((item) => item !== category) : [...settings.categories, category];
     if (next.length === 0) return;
     void run("categories", () => setCategories(projectId, module, next));
   }
@@ -297,7 +295,6 @@ function CustomTypesCard({ projectId, module }: { projectId: string; module: Wor
             {t("settings.types.add")}
           </Button>
         </div>
-
       </CardContent>
     </Card>
   );

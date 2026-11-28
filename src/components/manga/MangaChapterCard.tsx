@@ -57,7 +57,6 @@ export function MangaChapterCard({ projectId, node, pages, writtenPages }: Manga
 
   useEffect(() => setGoal(node.narrativeGoal), [node.narrativeGoal]);
 
-
   const fields: MangaChapterFields = { narrativeGoal: node.narrativeGoal, pageGoal: node.pageGoal, scriptStatus: node.scriptStatus };
 
   async function save(changes: Partial<MangaChapterFields>) {
@@ -71,7 +70,6 @@ export function MangaChapterCard({ projectId, node, pages, writtenPages }: Manga
       setBusy(false);
     }
   }
-
 
   async function addPages() {
     if (newPageCount < 1) return;
@@ -178,7 +176,6 @@ export function MangaChapterCard({ projectId, node, pages, writtenPages }: Manga
             })}
           </div>
         </div>
-
       </div>
     </CollapsibleCard>
   );

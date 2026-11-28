@@ -28,7 +28,6 @@ import { notifyError, notifySaved } from "@/lib/notify";
 const fieldClass =
   "w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 
-
 /** Niveau en cours de modification. */
 interface DraftLevel {
   /** Clé d'affichage (stable pendant la modification). */
@@ -66,9 +65,7 @@ function toDraft(levels: ResolvedLevel[], counts: number[]): DraftLevel[] {
 
 /** Les champs comparés pour savoir s'il y a des modifications. */
 const signature = (levels: DraftLevel[]) =>
-  JSON.stringify(
-    levels.map(({ id, one, other, numbering, start, digits, color }) => [id, one, other, numbering, start, digits, color]),
-  );
+  JSON.stringify(levels.map(({ id, one, other, numbering, start, digits, color }) => [id, one, other, numbering, start, digits, color]));
 
 interface StructureLevelsEditorProps {
   projectId: string;
@@ -173,9 +170,7 @@ export function StructureLevelsEditor({
     }
   }
 
-  const example = levelsExample(
-    draft.map((level) => ({ ...level, one: level.one.trim() || "…" })),
-  );
+  const example = levelsExample(draft.map((level) => ({ ...level, one: level.one.trim() || "…" })));
 
   return (
     <div className="space-y-4">
@@ -187,13 +182,8 @@ export function StructureLevelsEditor({
           return (
             <li key={level.key} className="rounded-lg border bg-background p-3">
               <div className="mb-3 flex items-center gap-2">
-                <span
-                  className="h-2.5 w-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: level.color ?? defaultLevelColor(index) }}
-                />
-                <span className="text-xs font-medium text-muted-foreground">
-                  {t("levels.position", { number: index + 1 })}
-                </span>
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: level.color ?? defaultLevelColor(index) }} />
+                <span className="text-xs font-medium text-muted-foreground">{t("levels.position", { number: index + 1 })}</span>
                 {level.count > 0 && (
                   <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground tabular-nums">
                     {t("levels.count", { count: level.count })}
@@ -201,18 +191,10 @@ export function StructureLevelsEditor({
                 )}
 
                 <span className="ml-auto flex items-center gap-0.5">
-                  <IconAction
-                    label={t("levels.insertAbove")}
-                    disabled={saving || draft.length >= MAX_LEVELS}
-                    onClick={() => insert(index)}
-                  >
+                  <IconAction label={t("levels.insertAbove")} disabled={saving || draft.length >= MAX_LEVELS} onClick={() => insert(index)}>
                     <BetweenHorizontalStart className="h-4 w-4" />
                   </IconAction>
-                  <IconAction
-                    label={t("levels.insertBelow")}
-                    disabled={saving || draft.length >= MAX_LEVELS}
-                    onClick={() => insert(index + 1)}
-                  >
+                  <IconAction label={t("levels.insertBelow")} disabled={saving || draft.length >= MAX_LEVELS} onClick={() => insert(index + 1)}>
                     <BetweenHorizontalEnd className="h-4 w-4" />
                   </IconAction>
                   <IconAction
@@ -333,34 +315,24 @@ export function StructureLevelsEditor({
       {!showColors && onOpenColorSettings && (
         <p className="text-xs text-muted-foreground">
           {t("colors.inSettings")}{" "}
-          <button
-            type="button"
-            onClick={onOpenColorSettings}
-            className="font-medium text-primary underline-offset-4 hover:underline"
-          >
+          <button type="button" onClick={onOpenColorSettings} className="font-medium text-primary underline-offset-4 hover:underline">
             {t("colors.openSettings")}
           </button>
         </p>
       )}
 
-      {draft.length >= MAX_LEVELS && (
-        <p className="text-xs text-muted-foreground">{t("levels.max", { max: MAX_LEVELS })}</p>
-      )}
+      {draft.length >= MAX_LEVELS && <p className="text-xs text-muted-foreground">{t("levels.max", { max: MAX_LEVELS })}</p>}
 
       <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 rounded-md bg-muted/50 px-3 py-2 text-sm">
         <span className="text-muted-foreground">{t("levels.example")} :</span>
         {example.split(" › ").map((part, index) => (
           <span key={index} className="inline-flex items-center gap-1.5 font-medium">
             {index > 0 && <span className="text-muted-foreground">›</span>}
-            <span
-              className="size-2 rounded-full"
-              style={{ backgroundColor: draft[index]?.color ?? defaultLevelColor(index) }}
-            />
+            <span className="size-2 rounded-full" style={{ backgroundColor: draft[index]?.color ?? defaultLevelColor(index) }} />
             {part}
           </span>
         ))}
       </p>
-
 
       <div className="flex flex-wrap gap-2">
         <Button type="button" size="sm" disabled={!dirty || !valid || saving} onClick={() => void save()}>
@@ -382,11 +354,7 @@ export function StructureLevelsEditor({
   );
 }
 
-function IconAction({
-  label,
-  className,
-  ...props
-}: ComponentProps<"button"> & { label: string }) {
+function IconAction({ label, className, ...props }: ComponentProps<"button"> & { label: string }) {
   return (
     <button
       type="button"

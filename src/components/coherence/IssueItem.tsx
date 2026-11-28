@@ -187,10 +187,17 @@ export function IssueItem({ issue, dismissed, analysis, onOpenFeature, self, com
           {t("actions.restore")}
         </Button>
       ) : (
-        <Button type="button" size="sm" variant="ghost" className="shrink-0" title={t("actions.dismissHint")} onClick={() => {
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          className="shrink-0"
+          title={t("actions.dismissHint")}
+          onClick={() => {
             analysis.change((s) => dismiss(s, issue.id));
             noticeTrashOnce(t("trash.firstNotice"), t("trash.open"), () => onOpenFeature("trash"));
-          }}>
+          }}
+        >
           <Trash2 aria-hidden="true" />
           {t("actions.dismiss")}
         </Button>

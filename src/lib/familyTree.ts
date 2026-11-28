@@ -224,8 +224,7 @@ export function withGhosts(relations: Relation[]): Relation[] {
   for (const r of family) if (r.familyLink === "parent") addParent(r.targetId, r.sourceId);
 
   const siblingKeys = new Set(family.filter((r) => r.familyLink === "sibling").map((r) => pairKey(r.sourceId, r.targetId)));
-  const areSiblings = (a: string, b: string) =>
-    a !== b && (siblingKeys.has(pairKey(a, b)) || parentsOf(a).some((p) => parentsOf(b).includes(p)));
+  const areSiblings = (a: string, b: string) => a !== b && (siblingKeys.has(pairKey(a, b)) || parentsOf(a).some((p) => parentsOf(b).includes(p)));
 
   /** Un parent sans ambiguïté pour y rattacher un ancêtre : un fantôme, existant ou à créer. */
   const anchor = (id: string): string | null => {

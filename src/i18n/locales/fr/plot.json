@@ -327,13 +327,7 @@
     "three": {
       "name": "Trois actes",
       "description": "La structure classique : mise en place, confrontation, résolution.",
-      "beats": [
-        "Acte I : mise en place",
-        "Incident déclencheur",
-        "Acte II : confrontation",
-        "Point de non-retour",
-        "Acte III : résolution"
-      ]
+      "beats": ["Acte I : mise en place", "Incident déclencheur", "Acte II : confrontation", "Point de non-retour", "Acte III : résolution"]
     },
     "hero": {
       "name": "Voyage du héros (résumé)",
@@ -372,62 +366,27 @@
     "circle": {
       "name": "Cercle en huit points",
       "description": "Confort, besoin, inconnu, épreuves, retour transformé.",
-      "beats": [
-        "Zone de confort",
-        "Un besoin",
-        "Environnement inconnu",
-        "Adaptation",
-        "Ce qu'il obtient",
-        "Ce que ça coûte",
-        "Retour",
-        "Changement"
-      ]
+      "beats": ["Zone de confort", "Un besoin", "Environnement inconnu", "Adaptation", "Ce qu'il obtient", "Ce que ça coûte", "Retour", "Changement"]
     },
     "five": {
       "name": "Cinq actes (Freytag)",
       "description": "La pyramide classique du théâtre : exposition, montée, climax, chute, dénouement.",
-      "beats": [
-        "Exposition",
-        "Action montante",
-        "Climax",
-        "Action descendante",
-        "Dénouement"
-      ]
+      "beats": ["Exposition", "Action montante", "Climax", "Action descendante", "Dénouement"]
     },
     "seven": {
       "name": "Structure en sept points",
       "description": "Dan Wells : on part de la fin pour construire le chemin.",
-      "beats": [
-        "Accroche",
-        "Premier pivot",
-        "Premier pincement",
-        "Point médian",
-        "Second pincement",
-        "Second pivot",
-        "Résolution"
-      ]
+      "beats": ["Accroche", "Premier pivot", "Premier pincement", "Point médian", "Second pincement", "Second pivot", "Résolution"]
     },
     "kishotenketsu": {
       "name": "Kishōtenketsu",
       "description": "Structure en quatre temps venue d’Asie, très utilisée en manga : sans conflit obligatoire.",
-      "beats": [
-        "Ki : introduction",
-        "Shō : développement",
-        "Ten : retournement",
-        "Ketsu : conclusion"
-      ]
+      "beats": ["Ki : introduction", "Shō : développement", "Ten : retournement", "Ketsu : conclusion"]
     },
     "fichtean": {
       "name": "Courbe de Fichte",
       "description": "Une suite de crises de plus en plus fortes, idéale pour le suspense.",
-      "beats": [
-        "Crise d'ouverture",
-        "Première crise",
-        "Complication",
-        "Crise majeure",
-        "Climax",
-        "Retombée"
-      ]
+      "beats": ["Crise d'ouverture", "Première crise", "Complication", "Crise majeure", "Climax", "Retombée"]
     },
     "spine": {
       "name": "Colonne vertébrale du récit",
@@ -445,29 +404,12 @@
     "mystery": {
       "name": "Enquête / polar",
       "description": "Les étapes d'une intrigue policière, du crime au démasquage.",
-      "beats": [
-        "Le crime",
-        "L'enquête commence",
-        "Fausses pistes",
-        "Révélation à mi-parcours",
-        "L'enquêteur en danger",
-        "Démasquage",
-        "Épilogue"
-      ]
+      "beats": ["Le crime", "L'enquête commence", "Fausses pistes", "Révélation à mi-parcours", "L'enquêteur en danger", "Démasquage", "Épilogue"]
     },
     "romance": {
       "name": "Romance",
       "description": "Les grandes étapes d’une histoire d’amour, de la rencontre au dénouement.",
-      "beats": [
-        "La rencontre",
-        "L'attirance",
-        "Le rapprochement",
-        "Point médian : l'engagement",
-        "Les doutes",
-        "La rupture",
-        "Le grand geste",
-        "Ensemble"
-      ]
+      "beats": ["La rencontre", "L'attirance", "Le rapprochement", "Point médian : l'engagement", "Les doutes", "La rupture", "Le grand geste", "Ensemble"]
     },
     "steps_one": "{{count}} étape",
     "steps_other": "{{count}} étapes",

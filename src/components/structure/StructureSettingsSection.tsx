@@ -2,11 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { StructureLevelsEditor } from "@/components/structure/StructureLevelsEditor";
 import { StructureTemplatePicker } from "@/components/structure/StructureTemplatePicker";
 import { useStructureLabels } from "@/components/structure/useProjectStructure";
@@ -110,9 +106,7 @@ export function StructureSettingsSection({ project }: { project: Project }) {
               <p id="structure-auto-numbering" className="text-sm font-medium">
                 {t("numbering.toggle")}
               </p>
-              <p className="text-sm text-muted-foreground">
-                {structure.autoNumbering ? t("numbering.statusOn") : t("numbering.statusOff")}
-              </p>
+              <p className="text-sm text-muted-foreground">{structure.autoNumbering ? t("numbering.statusOn") : t("numbering.statusOff")}</p>
             </div>
             <Switch
               checked={structure.autoNumbering}
@@ -129,13 +123,7 @@ export function StructureSettingsSection({ project }: { project: Project }) {
           <TitleWithInfo info={t("levels.description")}>{t("levels.title")}</TitleWithInfo>
         </CardHeader>
         <CardContent className={cardContentClass}>
-          <StructureLevelsEditor
-            projectId={project.id}
-            structure={structure}
-            levels={levels}
-            onSaved={load}
-            showColors
-          />
+          <StructureLevelsEditor projectId={project.id} structure={structure} levels={levels} onSaved={load} showColors />
         </CardContent>
       </Card>
     </div>
@@ -167,12 +155,7 @@ function Switch({
         checked ? "bg-primary" : "bg-input",
       )}
     >
-      <span
-        className={cn(
-          "inline-block h-5 w-5 rounded-full bg-background shadow transition-transform",
-          checked ? "translate-x-5" : "translate-x-0",
-        )}
-      />
+      <span className={cn("inline-block h-5 w-5 rounded-full bg-background shadow transition-transform", checked ? "translate-x-5" : "translate-x-0")} />
     </button>
   );
 }

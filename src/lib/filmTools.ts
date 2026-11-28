@@ -128,11 +128,7 @@ export interface BeatReport {
  * à la place attendue. La durée de référence est la durée visée du film,
  * sinon sa durée estimée.
  */
-export function beatsReport(
-  beats: Partial<Record<FilmBeat, string>>,
-  times: Map<string, { start: number; minutes: number }>,
-  runtime: number,
-): BeatReport[] {
+export function beatsReport(beats: Partial<Record<FilmBeat, string>>, times: Map<string, { start: number; minutes: number }>, runtime: number): BeatReport[] {
   return FILM_BEATS.map((beat) => {
     const expected = Math.round(BEAT_TARGETS[beat] * runtime * 10) / 10;
     const sceneId = beats[beat] && times.has(beats[beat]!) ? beats[beat]! : null;

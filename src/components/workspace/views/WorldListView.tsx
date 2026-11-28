@@ -18,17 +18,7 @@ import type { WorldLabels } from "@/components/world/useWorldLabels";
 import { parseList } from "@/lib/characters";
 import { cn } from "@/lib/utils";
 import { TreeGuides } from "@/components/common/TreeGuides";
-import {
-  buildWorldTree,
-  catalogOf,
-  createFeatureOf,
-  defaultStatus,
-  findType,
-  flattenWorldTree,
-  hasNature,
-  worldSettingsTab,
-  worldTabId,
-} from "@/lib/world";
+import { buildWorldTree, catalogOf, createFeatureOf, defaultStatus, findType, flattenWorldTree, hasNature, worldSettingsTab, worldTabId } from "@/lib/world";
 import { useWorldEntries, useWorldImageUrl, useWorldStore } from "@/stores/worldStore";
 import type { CustomLocationType, SpeciesNature, WorldEntry, WorldModule } from "@/types";
 
@@ -57,19 +47,14 @@ function saveLayout(module: WorldModule, layout: Layout) {
 }
 
 function normalize(text: string): string {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
 }
 
 /** Onglet d'un module désactivé (ouvert avant la désactivation) : rien n'est perdu. */
-export function WorldDisabledNotice({
-  module,
-  title,
-  onOpenFeature,
-}: {
-  module: WorldModule;
-  title: string;
-  onOpenFeature: (featureId: string) => void;
-}) {
+export function WorldDisabledNotice({ module, title, onOpenFeature }: { module: WorldModule; title: string; onOpenFeature: (featureId: string) => void }) {
   const { t } = useTranslation("world");
   const Icon = MODULE_ICONS[module];
 
@@ -160,14 +145,10 @@ export function WorldListView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtering, entries, needle, category, nature]);
 
-  const rows = flattenWorldTree(buildWorldTree(entries), filtering ? new Set() : collapsed).filter(
-    (node) => !visible || visible.has(node.entry.id),
-  );
+  const rows = flattenWorldTree(buildWorldTree(entries), filtering ? new Set() : collapsed).filter((node) => !visible || visible.has(node.entry.id));
 
   /** Cartes : les fiches trouvées seulement, par nom. */
-  const cards = entries
-    .filter(matches)
-    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+  const cards = entries.filter(matches).sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
 
   function toggle(id: string) {
@@ -224,13 +205,7 @@ export function WorldListView({
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative min-w-56 flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("list.search")}
-            aria-label={t("list.search")}
-            className="pl-8"
-          />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("list.search")} aria-label={t("list.search")} className="pl-8" />
         </div>
 
         <select
@@ -298,7 +273,7 @@ export function WorldListView({
       )}
 
       {(layout === "tree" ? rows.length : cards.length) === 0 ? (
-<div className="rounded-xl border border-dashed px-6 py-14 text-center text-sm text-muted-foreground">
+        <div className="rounded-xl border border-dashed px-6 py-14 text-center text-sm text-muted-foreground">
           <ModuleIcon className="mx-auto mb-3 size-8 opacity-40" aria-hidden="true" />
           {entries.length === 0 ? labels.text("list.emptyTitle") : t("list.noResult")}
         </div>
@@ -356,23 +331,15 @@ export function WorldListView({
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5 truncate text-sm font-medium group-hover:text-primary">
                       {entry.name}
-                      {entry.characterId && (
-                        <UserRound className="size-3.5 shrink-0 text-primary" aria-label={t("animalCharacter.badge")} />
-                      )}
+                      {entry.characterId && <UserRound className="size-3.5 shrink-0 text-primary" aria-label={t("animalCharacter.badge")} />}
                     </span>
-                    {entry.fields.aliases && (
-                      <span className="block truncate text-xs text-muted-foreground">{entry.fields.aliases}</span>
-                    )}
+                    {entry.fields.aliases && <span className="block truncate text-xs text-muted-foreground">{entry.fields.aliases}</span>}
                   </span>
                   <WorldTypeBadge module={module} type={entry.type} customTypes={customTypes} labels={labels} className="hidden sm:inline-flex" />
                   {entry.nature && (
-                    <span className="hidden rounded-full border px-2 py-0.5 text-xs text-muted-foreground md:inline">
-                      {labels.nature(entry.nature)}
-                    </span>
+                    <span className="hidden rounded-full border px-2 py-0.5 text-xs text-muted-foreground md:inline">{labels.nature(entry.nature)}</span>
                   )}
-                  <span className="hidden w-24 truncate text-right text-xs text-muted-foreground lg:inline">
-                    {labels.status(entry.status)}
-                  </span>
+                  <span className="hidden w-24 truncate text-right text-xs text-muted-foreground lg:inline">{labels.status(entry.status)}</span>
                 </button>
 
                 {(!hasNature(module) || entry.nature === "species") && depth + 1 < MAX_NESTING && (
@@ -437,22 +404,14 @@ function WorldCard({
       <span className="min-w-0">
         <span className="flex items-center gap-1.5 text-lg font-semibold group-hover:text-primary">
           <span className="truncate">{entry.name}</span>
-          {entry.characterId && (
-            <UserRound className="size-4 shrink-0 text-primary" aria-label={t("animalCharacter.badge")} />
-          )}
+          {entry.characterId && <UserRound className="size-4 shrink-0 text-primary" aria-label={t("animalCharacter.badge")} />}
         </span>
-        {entry.fields.aliases && (
-          <span className="block truncate text-sm text-muted-foreground">{entry.fields.aliases}</span>
-        )}
+        {entry.fields.aliases && <span className="block truncate text-sm text-muted-foreground">{entry.fields.aliases}</span>}
       </span>
       <span className="flex flex-wrap items-center gap-1.5">
         <WorldTypeBadge module={module} type={entry.type} customTypes={customTypes} labels={labels} />
-        {entry.nature && (
-          <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{labels.nature(entry.nature)}</span>
-        )}
-        {unusualStatus && (
-          <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{labels.status(entry.status)}</span>
-        )}
+        {entry.nature && <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{labels.nature(entry.nature)}</span>}
+        {unusualStatus && <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{labels.status(entry.status)}</span>}
       </span>
       {parent && <span className="truncate text-xs text-muted-foreground">{t("list.inside", { name: parent.name })}</span>}
       {summary && <span className="line-clamp-3 text-sm leading-6 text-muted-foreground">{summary}</span>}

@@ -177,9 +177,7 @@ export function HistoryView({ projectId, feature, onOpenFeature }: HistoryViewPr
         <div className="space-y-6">
           {days.map((group) => (
             <section key={group.day}>
-              <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase first-letter:uppercase">
-                {group.day}
-              </h2>
+              <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase first-letter:uppercase">{group.day}</h2>
               <ol className="divide-y rounded-xl border bg-card shadow-sm">
                 {group.items.map((item) => {
                   const Icon = ICONS[item.kind] ?? FileText;

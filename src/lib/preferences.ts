@@ -135,9 +135,7 @@ const PANEL_WIDTH_EVENT = "ganis:panel-width-change";
 
 /** Ramène une largeur dans les bornes autorisées. */
 export function clampPanelWidth(width: number): number {
-  return Math.round(
-    Math.min(Math.max(width, PANEL_MIN_WIDTH), PANEL_MAX_WIDTH),
-  );
+  return Math.round(Math.min(Math.max(width, PANEL_MIN_WIDTH), PANEL_MAX_WIDTH));
 }
 
 /** Largeur enregistrée du panneau du milieu. */
@@ -509,13 +507,8 @@ export function getProfileFrame(): ProfileFrame {
     const parsed = raw ? (JSON.parse(raw) as Partial<ProfileFrame>) : {};
     profileFrameCache = {
       enabled: typeof parsed.enabled === "boolean" ? parsed.enabled : DEFAULT_PROFILE_FRAME.enabled,
-      color:
-        typeof parsed.color === "string" && /^#[0-9a-f]{6}$/i.test(parsed.color)
-          ? parsed.color.toLowerCase()
-          : DEFAULT_PROFILE_FRAME.color,
-      width: PROFILE_FRAME_WIDTHS.includes(parsed.width as ProfileFrameWidth)
-        ? (parsed.width as ProfileFrameWidth)
-        : DEFAULT_PROFILE_FRAME.width,
+      color: typeof parsed.color === "string" && /^#[0-9a-f]{6}$/i.test(parsed.color) ? parsed.color.toLowerCase() : DEFAULT_PROFILE_FRAME.color,
+      width: PROFILE_FRAME_WIDTHS.includes(parsed.width as ProfileFrameWidth) ? (parsed.width as ProfileFrameWidth) : DEFAULT_PROFILE_FRAME.width,
     };
   } catch {
     profileFrameCache = DEFAULT_PROFILE_FRAME;

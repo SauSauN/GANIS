@@ -17,7 +17,19 @@ import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { fieldClass, PageShell } from "@/components/workspace/views/PageShell";
 import { api } from "@/lib/api";
-import { BOARD_HEIGHT, BOARD_WIDTH, boardTabId, MAX_COLORS, MAX_ITEM_WIDTH, MIN_ITEM_WIDTH, newItem, topZ, type BoardData, type BoardItem, type BoardItemKind } from "@/lib/boards";
+import {
+  BOARD_HEIGHT,
+  BOARD_WIDTH,
+  boardTabId,
+  MAX_COLORS,
+  MAX_ITEM_WIDTH,
+  MIN_ITEM_WIDTH,
+  newItem,
+  topZ,
+  type BoardData,
+  type BoardItem,
+  type BoardItemKind,
+} from "@/lib/boards";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { sessionMap } from "@/lib/sessionCache";
@@ -185,7 +197,15 @@ export function InspirationBoardView({ projectId, boardId, feature, onOpenFeatur
 
   // Onglet « Planches d'inspiration » : toutes les planches, comme la liste des notes.
   if (!boardId) {
-    return <BoardsOverview projectId={projectId} feature={feature} boards={boards} onOpen={(id) => onOpenFeature(boardTabId(id))} onCreate={() => void createBoard()} />;
+    return (
+      <BoardsOverview
+        projectId={projectId}
+        feature={feature}
+        boards={boards}
+        onOpen={(id) => onOpenFeature(boardTabId(id))}
+        onCreate={() => void createBoard()}
+      />
+    );
   }
 
   return (
@@ -193,7 +213,6 @@ export function InspirationBoardView({ projectId, boardId, feature, onOpenFeatur
       <h1 className="sr-only">{feature.label}</h1>
 
       <div className="flex min-h-0 flex-1 flex-col">
-
         {!board ? (
           <div className="flex flex-col items-center justify-center gap-3 p-8 text-center">
             <Lightbulb className="size-8 text-muted-foreground" aria-hidden="true" />
@@ -223,7 +242,6 @@ export function InspirationBoardView({ projectId, boardId, feature, onOpenFeatur
                 className={cn(fieldClass, "h-8 w-56 font-semibold")}
               />
               <span className="flex-1" />
-
               <Button variant="outline" size="sm" onClick={() => setPicking(true)}>
                 <ImagePlus />
                 {t("boards.addImage")}
@@ -243,14 +261,9 @@ export function InspirationBoardView({ projectId, boardId, feature, onOpenFeatur
               <Button variant="outline" size="sm" onClick={() => add("label", { text: t("boards.defaults.label") })}>
                 <Heading />
                 {t("boards.addLabel")}
-              </Button>              {/* Éléments du projet liés à la planche : à droite, après les ajouts. */}
-              <BoardLinks
-                inline
-                projectId={projectId}
-                links={board.data.links}
-                onChange={(links) => edit((data) => void (data.links = links))}
-              />
-
+              </Button>{" "}
+              {/* Éléments du projet liés à la planche : à droite, après les ajouts. */}
+              <BoardLinks inline projectId={projectId} links={board.data.links} onChange={(links) => edit((data) => void (data.links = links))} />
               <Button
                 variant="ghost"
                 size="icon-sm"
@@ -263,10 +276,13 @@ export function InspirationBoardView({ projectId, boardId, feature, onOpenFeatur
               </Button>
             </div>
 
-
             <div className={cn("grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]", item && "xl:grid-cols-[minmax(0,1fr)_17rem]")}>
               {/* Surface */}
-              <div ref={scrollRef} className="relative min-h-[28rem] overflow-auto bg-muted/30" onPointerDown={(e) => e.target === e.currentTarget && setSelectedItem(null)}>
+              <div
+                ref={scrollRef}
+                className="relative min-h-[28rem] overflow-auto bg-muted/30"
+                onPointerDown={(e) => e.target === e.currentTarget && setSelectedItem(null)}
+              >
                 <div
                   className="relative"
                   style={{
@@ -314,7 +330,11 @@ export function InspirationBoardView({ projectId, boardId, feature, onOpenFeatur
                           transform: it.rot ? `rotate(${it.rot}deg)` : undefined,
                         }}
                       >
-                        <ItemFace item={it} url={it.imageId ? gallery.urls[it.imageId] : undefined} known={!it.imageId || !gallery.images || gallery.images.some((g) => g.id === it.imageId)} />
+                        <ItemFace
+                          item={it}
+                          url={it.imageId ? gallery.urls[it.imageId] : undefined}
+                          known={!it.imageId || !gallery.images || gallery.images.some((g) => g.id === it.imageId)}
+                        />
                       </div>
                     );
                   })}
@@ -417,14 +437,30 @@ function boardText(board: BoardEntry): string {
 }
 
 /** Sans accents ni majuscules, pour chercher « foret » et trouver « Forêt ». */
-const fold = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+const fold = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
 
 /**
  * Toutes les planches, présentées comme la liste des notes : recherche,
  * cartes sur trois colonnes (quatre sur un très grand écran). Un clic ouvre
  * la planche dans son onglet.
  */
-function BoardsOverview({ projectId, feature, boards, onOpen, onCreate }: { projectId: string; feature: WorkspaceFeature; boards: BoardEntry[]; onOpen: (id: string) => void; onCreate: () => void }) {
+function BoardsOverview({
+  projectId,
+  feature,
+  boards,
+  onOpen,
+  onCreate,
+}: {
+  projectId: string;
+  feature: WorkspaceFeature;
+  boards: BoardEntry[];
+  onOpen: (id: string) => void;
+  onCreate: () => void;
+}) {
   const { t } = useTranslation("workspaceHome");
   const targets = useLinkTargets(projectId);
   const [query, setQuery] = useState("");
@@ -432,8 +468,15 @@ function BoardsOverview({ projectId, feature, boards, onOpen, onCreate }: { proj
   // Éléments liés encore présents (un élément supprimé depuis est ignoré).
   const linkedOf = (board: BoardEntry) => board.data.links.map((link) => targets.find(link)).filter((target): target is LinkTarget => !!target);
   // La recherche trouve aussi une planche par ce qui lui est lié (« Sora », « Chapitre 3 »…).
-  const visible = needle ? boards.filter((board) => fold(`${board.name} ${boardText(board)} ${linkedOf(board).map((l) => l.name).join(" ")}`).includes(needle)) : boards;
-
+  const visible = needle
+    ? boards.filter((board) =>
+        fold(
+          `${board.name} ${boardText(board)} ${linkedOf(board)
+            .map((l) => l.name)
+            .join(" ")}`,
+        ).includes(needle),
+      )
+    : boards;
 
   return (
     <PageShell
@@ -449,7 +492,13 @@ function BoardsOverview({ projectId, feature, boards, onOpen, onCreate }: { proj
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <div className="relative min-w-56 flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("boards.search")} aria-label={t("boards.search")} className="pl-8" />
+          <Input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t("boards.search")}
+            aria-label={t("boards.search")}
+            className="pl-8"
+          />
         </div>
       </div>
 
@@ -500,11 +549,18 @@ function BoardCounts({ board, linkCount }: { board: BoardEntry; linkCount: numbe
         <span key={kind} className={cn("flex min-w-0 items-center gap-1.5", count === 0 ? "text-muted-foreground/50" : "text-muted-foreground")}>
           <Icon className="size-4 shrink-0" aria-hidden="true" />
           <span className={cn("w-6 text-right font-medium tabular-nums", count > 0 && "text-foreground")}>{count}</span>
-          <span className="truncate" title={t(`boards.summary.${kind}`, { count })}>{t(`boards.summary.${kind}`, { count })}</span>
+          <span className="truncate" title={t(`boards.summary.${kind}`, { count })}>
+            {t(`boards.summary.${kind}`, { count })}
+          </span>
         </span>
       ))}
       {/* Les liens ne sont pas posés sur la planche : ce sont des fiches qui y sont reliées. */}
-      <span className={cn("mt-1 flex min-w-0 items-center gap-1.5 border-t border-dashed pt-2.5", linkCount === 0 ? "text-muted-foreground/50" : "text-muted-foreground")}>
+      <span
+        className={cn(
+          "mt-1 flex min-w-0 items-center gap-1.5 border-t border-dashed pt-2.5",
+          linkCount === 0 ? "text-muted-foreground/50" : "text-muted-foreground",
+        )}
+      >
         <Link2 className="size-4 shrink-0" aria-hidden="true" />
         <span className="truncate" title={linkCount === 0 ? t("boards.summary.linkedNone") : t("boards.summary.linked", { count: linkCount })}>
           {linkCount === 0 ? t("boards.summary.linkedNone") : t("boards.summary.linked", { count: linkCount })}
@@ -553,7 +609,11 @@ function ItemFace({ item, url, known }: { item: BoardItem; url: string | undefin
       <div className="space-y-1.5 rounded-lg bg-card p-2">
         <div className="flex gap-1">
           {item.colors.map((color, index) => (
-            <div key={index} className="flex h-14 flex-1 items-end justify-center rounded-md pb-1 font-mono text-[9px] text-white/90 uppercase" style={{ background: color }}>
+            <div
+              key={index}
+              className="flex h-14 flex-1 items-end justify-center rounded-md pb-1 font-mono text-[9px] text-white/90 uppercase"
+              style={{ background: color }}
+            >
               {color.slice(1)}
             </div>
           ))}

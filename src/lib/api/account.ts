@@ -1,12 +1,5 @@
 import { call } from "./client";
-import type {
-  AccountCreated,
-  AuthorProfile,
-  AppInfo,
-  DeviceStatus,
-  LoginResult,
-  User,
-} from "@/types";
+import type { AccountCreated, AuthorProfile, AppInfo, DeviceStatus, LoginResult, User } from "@/types";
 
 /** Compte : configuration initiale, authentification, récupération, profil. */
 export const accountApi = {
@@ -24,11 +17,7 @@ export const accountApi = {
    * Crée le premier compte (un compte « Utilisateur » comme les autres).
    * Retourne aussi sa clé de récupération, à montrer une seule fois.
    */
-  setupFirstAccount: (input: {
-    username: string;
-    password: string;
-    email?: string;
-  }) => call<AccountCreated>("setup_first_account", { input }),
+  setupFirstAccount: (input: { username: string; password: string; email?: string }) => call<AccountCreated>("setup_first_account", { input }),
 
   /**
    * Indique si au moins un compte utilisateur existe.
@@ -49,8 +38,7 @@ export const accountApi = {
   restoreDeviceKey: (dialogTitle: string) => call<boolean>("restore_device_key", { dialogTitle }),
 
   /** Enregistre la clé de secours des données de cet ordinateur. */
-  saveDeviceKeyBackup: (input: { language: string; dialogTitle: string }) =>
-    call<string | null>("save_device_key_backup", { input }),
+  saveDeviceKeyBackup: (input: { language: string; dialogTitle: string }) => call<string | null>("save_device_key_backup", { input }),
 
   // -------------------------------------------------------------------------
   // Phase 3 — Authentification
@@ -60,19 +48,12 @@ export const accountApi = {
    * Crée un nouveau compte utilisateur local.
    * Retourne aussi sa clé de récupération, à montrer une seule fois.
    */
-  register: (input: {
-    username: string;
-    password: string;
-    email?: string;
-  }) => call<AccountCreated>("register", { input }),
+  register: (input: { username: string; password: string; email?: string }) => call<AccountCreated>("register", { input }),
 
   /**
    * Authentifie un utilisateur existant et ouvre la clé de son compte.
    */
-  login: (input: {
-    username: string;
-    password: string;
-  }) => call<LoginResult>("login", { input }),
+  login: (input: { username: string; password: string }) => call<LoginResult>("login", { input }),
 
   // -------------------------------------------------------------------------
   // Clé de récupération
@@ -82,29 +63,20 @@ export const accountApi = {
    * Mot de passe oublié : choisit un nouveau mot de passe grâce à la clé
    * de récupération. Les projets sont conservés.
    */
-  recoverAccount: (input: {
-    username: string;
-    recoveryKey: string;
-    newPassword: string;
-  }) => call<void>("recover_account", { input }),
+  recoverAccount: (input: { username: string; recoveryKey: string; newPassword: string }) => call<void>("recover_account", { input }),
 
   /**
    * Remplace la clé de récupération du compte connecté et retourne la
    * nouvelle. L'ancienne cesse aussitôt de fonctionner.
    */
-  regenerateRecoveryKey: (input: { currentPassword: string }) =>
-    call<string>("regenerate_recovery_key", { input }),
+  regenerateRecoveryKey: (input: { currentPassword: string }) => call<string>("regenerate_recovery_key", { input }),
 
   /**
    * Enregistre la clé de récupération dans un fichier texte (fenêtre
    * « Enregistrer sous » ouverte par Rust). `false` si l'utilisateur annule.
    */
-  saveRecoveryKeyFile: (input: {
-    recoveryKey: string;
-    username: string;
-    language: string;
-    dialogTitle: string;
-  }) => call<boolean>("save_recovery_key_file", { input }),
+  saveRecoveryKeyFile: (input: { recoveryKey: string; username: string; language: string; dialogTitle: string }) =>
+    call<boolean>("save_recovery_key_file", { input }),
 
   // -------------------------------------------------------------------------
   // Récupération par e-mail (Supabase)
@@ -115,8 +87,7 @@ export const accountApi = {
    * vérifié par Rust ; le secret retourné doit être envoyé à Supabase puis
    * oublié. Un ancien secret cesse de fonctionner.
    */
-  enableEmailRecovery: (input: { username: string; password: string }) =>
-    call<{ userId: string; secret: string }>("enable_email_recovery", { input }),
+  enableEmailRecovery: (input: { username: string; password: string }) => call<{ userId: string; secret: string }>("enable_email_recovery", { input }),
 
   /** Désactive la récupération par e-mail du compte connecté. */
   /** Bascule le verrou en attente une fois le secret déposé sur le serveur. */
@@ -131,11 +102,7 @@ export const accountApi = {
    * Mot de passe oublié, par e-mail : `secrets` sont ceux rendus par
    * Supabase après vérification du code.
    */
-  recoverWithEmail: (input: {
-    username: string;
-    secrets: string[];
-    newPassword: string;
-  }) => call<void>("recover_with_email", { input }),
+  recoverWithEmail: (input: { username: string; secrets: string[]; newPassword: string }) => call<void>("recover_with_email", { input }),
 
   /**
    * Ferme la session locale courante.
@@ -156,30 +123,24 @@ export const accountApi = {
    * Met à jour l'adresse e-mail du compte connecté.
    * Une valeur vide supprime l'adresse.
    */
-  updateProfile: (input: { email?: string }) =>
-    call<User>("update_profile", { input }),
+  updateProfile: (input: { email?: string }) => call<User>("update_profile", { input }),
 
   /**
    * Met à jour le profil d'auteur du compte connecté (nom d'auteur, nom
    * complet, site web, biographie). Tous les champs vides l'effacent.
    */
-  updateAuthorProfile: (profile: AuthorProfile) =>
-    call<User>("update_author_profile", { profile }),
+  updateAuthorProfile: (profile: AuthorProfile) => call<User>("update_author_profile", { profile }),
 
   /**
    * Change le mot de passe du compte connecté.
    */
-  changePassword: (input: {
-    currentPassword: string;
-    newPassword: string;
-  }) => call<void>("change_password", { input }),
+  changePassword: (input: { currentPassword: string; newPassword: string }) => call<void>("change_password", { input }),
 
   /**
    * Supprime le compte connecté (mot de passe demandé), avec ses projets
    * privés. La session est fermée.
    */
-  deleteAccount: (password: string) =>
-    call<void>("delete_account", { input: { password } }),
+  deleteAccount: (password: string) => call<void>("delete_account", { input: { password } }),
 
   // Commande de diagnostic désactivée côté Rust (mise en commentaire
   // dans src-tauri/src/lib.rs). À décommenter en même temps qu'elle.

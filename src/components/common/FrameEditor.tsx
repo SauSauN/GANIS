@@ -132,14 +132,7 @@ export function FrameEditor({ url, frame, busy = false, onCancel, onSave }: Fram
           onKeyDown={onKeyDown}
           className="relative aspect-square h-full max-w-full shrink cursor-grab touch-none overflow-hidden select-none rounded-lg bg-muted ring-1 ring-border outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
         >
-          <img
-            ref={imageRef}
-            src={url}
-            alt=""
-            draggable={false}
-            className="pointer-events-none size-full object-cover select-none"
-            style={style}
-          />
+          <img ref={imageRef} src={url} alt="" draggable={false} className="pointer-events-none size-full object-cover select-none" style={style} />
           {/* Repères des tiers, pour placer un visage ou un sujet. */}
           <span className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3" aria-hidden="true">
             {Array.from({ length: 9 }, (_, i) => (

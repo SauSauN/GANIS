@@ -137,7 +137,6 @@ export function CoherenceView({ project, feature, onOpenFeature }: CoherenceView
           <RuleSettings analysis={analysis} />
         ) : (
           <>
-
             {/* L'explication de l'onglet, derrière un « i », au-dessus des signalements. */}
             <InfoTip className="-mt-[27px] size-7">{t("hint")}</InfoTip>
 
@@ -160,7 +159,6 @@ export function CoherenceView({ project, feature, onOpenFeature }: CoherenceView
                 </section>
               ))
             )}
-
           </>
         )}
       </div>

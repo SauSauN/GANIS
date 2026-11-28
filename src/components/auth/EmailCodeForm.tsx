@@ -91,9 +91,7 @@ export function EmailCodeForm({
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        {t("email.code.sentTo", { email: email.trim() })}
-      </p>
+      <p className="text-sm text-muted-foreground">{t("email.code.sentTo", { email: email.trim() })}</p>
 
       <div className="space-y-2">
         <Label htmlFor="email-code">{t("email.code.label")}</Label>
@@ -126,18 +124,8 @@ export function EmailCodeForm({
           <Button type="button" variant="ghost" size="sm" onClick={onBack}>
             {t("email.code.back")}
           </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={sending || cooldown > 0}
-            onClick={() => void send()}
-          >
-            {sending
-              ? t("email.code.sending")
-              : cooldown > 0
-                ? t("email.code.resendIn", { seconds: cooldown })
-                : t("email.code.resend")}
+          <Button type="button" variant="ghost" size="sm" disabled={sending || cooldown > 0} onClick={() => void send()}>
+            {sending ? t("email.code.sending") : cooldown > 0 ? t("email.code.resendIn", { seconds: cooldown }) : t("email.code.resend")}
           </Button>
         </div>
       </div>

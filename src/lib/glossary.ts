@@ -20,9 +20,7 @@ export function fold(text: string): string {
 
 /** Termes triés par ordre alphabétique (puis par date de création). */
 export function sortTerms(terms: GlossaryTerm[]): GlossaryTerm[] {
-  return [...terms].sort(
-    (a, b) => collator.compare(a.term.trim(), b.term.trim()) || a.createdAt.localeCompare(b.createdAt),
-  );
+  return [...terms].sort((a, b) => collator.compare(a.term.trim(), b.term.trim()) || a.createdAt.localeCompare(b.createdAt));
 }
 
 /** Lettre sous laquelle le terme est rangé (« É » → « E », « 7e lune » → « # »). */
@@ -35,7 +33,7 @@ export function letterOf(term: string): string {
 }
 
 /** Ligatures rangées sous leur première lettre (« Œil » sous O). */
-const LIGATURES: Record<string, string> = { "œ": "o", "æ": "a", "ß": "s" };
+const LIGATURES: Record<string, string> = { œ: "o", æ: "a", ß: "s" };
 
 export interface LetterGroup {
   letter: string;

@@ -44,16 +44,9 @@ export function NotesListView({ projectId, feature, onOpenFeature }: NotesListVi
   const folderOptions = useFolderOptions(folders);
 
   const visible = useMemo(() => {
-    const inFolder =
-      filter === ALL
-        ? null
-        : filter === ""
-          ? new Set<string | null>([null])
-          : new Set<string | null>(folderAndDescendants(folders, filter));
+    const inFolder = filter === ALL ? null : filter === "" ? new Set<string | null>([null]) : new Set<string | null>(folderAndDescendants(folders, filter));
 
-    return notes.filter(
-      (note) => (!inFolder || inFolder.has(note.folderId ?? null)) && matchesNote(note, query),
-    );
+    return notes.filter((note) => (!inFolder || inFolder.has(note.folderId ?? null)) && matchesNote(note, query));
   }, [notes, folders, filter, query]);
 
   // Sélection multiple : les notes système (liées aux fiches) en sont exclues.
@@ -103,12 +96,7 @@ export function NotesListView({ projectId, feature, onOpenFeature }: NotesListVi
           />
         </div>
 
-        <select
-          aria-label={t("list.allFolders")}
-          value={filter}
-          onChange={(event) => setFilter(event.target.value)}
-          className={cn(fieldClass, "h-9 w-56")}
-        >
+        <select aria-label={t("list.allFolders")} value={filter} onChange={(event) => setFilter(event.target.value)} className={cn(fieldClass, "h-9 w-56")}>
           <option value={ALL}>{t("list.allFolders")}</option>
           <option value="">{t("list.rootOnly")}</option>
           {folderOptions.map((option) => (
@@ -117,7 +105,6 @@ export function NotesListView({ projectId, feature, onOpenFeature }: NotesListVi
             </option>
           ))}
         </select>
-
       </div>
 
       {loaded && (query.trim() !== "" || filter !== ALL) && (
@@ -176,12 +163,7 @@ export function NotesListView({ projectId, feature, onOpenFeature }: NotesListVi
               <li key={note.id} className="relative">
                 {!note.system && (
                   <span className="absolute top-3 right-3 z-10 flex">
-                    <SelectionCheckbox
-                      selection={selection}
-                      id={note.id}
-                      label={t("list.select", { name: note.title || t("untitled") })}
-                      disabled={busy}
-                    />
+                    <SelectionCheckbox selection={selection} id={note.id} label={t("list.select", { name: note.title || t("untitled") })} disabled={busy} />
                   </span>
                 )}
                 <button
@@ -193,14 +175,10 @@ export function NotesListView({ projectId, feature, onOpenFeature }: NotesListVi
                   )}
                 >
                   <div className="flex items-start gap-2">
-                    <span className={cn("flex-1 font-medium", !note.title && "text-muted-foreground italic")}>
-                      {note.title || t("untitled")}
-                    </span>
+                    <span className={cn("flex-1 font-medium", !note.title && "text-muted-foreground italic")}>{note.title || t("untitled")}</span>
                     {note.pinned && <Pin aria-label={t("list.pinned")} className="mt-0.5 size-3.5 shrink-0 text-primary" />}
                   </div>
-                  <p className="line-clamp-3 flex-1 text-sm text-muted-foreground">
-                    {note.excerpt || <span className="italic">{t("list.noExcerpt")}</span>}
-                  </p>
+                  <p className="line-clamp-3 flex-1 text-sm text-muted-foreground">{note.excerpt || <span className="italic">{t("list.noExcerpt")}</span>}</p>
                   <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                     <span className="flex min-w-0 items-center gap-1">
                       {path.length > 0 && (

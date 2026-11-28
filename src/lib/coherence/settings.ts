@@ -1,12 +1,6 @@
 import { readYear } from "@/lib/plot";
 import { EMPTY_SETTINGS } from "./engine";
-import {
-  UNIVERSE_RULE_KINDS,
-  type CoherenceSettings,
-  type EntityFacts,
-  type MomentRef,
-  type UniverseRule,
-} from "./types";
+import { UNIVERSE_RULE_KINDS, type CoherenceSettings, type EntityFacts, type MomentRef, type UniverseRule } from "./types";
 
 /*
  * Document de cohérence du projet : ce que l'auteur a décidé (signalements

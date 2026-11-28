@@ -222,7 +222,9 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
                           {entry.source === "documents" ? <FileText className="size-3.5" /> : <PenLine className="size-3.5" />}
                           {labelOf(entry.node)}
                         </button>
-                        {entry.source === "documents" && <p className="mt-1 max-w-56 text-right text-[0.65rem] leading-tight text-muted-foreground">{t("manuscript.fromDocuments")}</p>}
+                        {entry.source === "documents" && (
+                          <p className="mt-1 max-w-56 text-right text-[0.65rem] leading-tight text-muted-foreground">{t("manuscript.fromDocuments")}</p>
+                        )}
                       </div>
                     </section>
                   ),

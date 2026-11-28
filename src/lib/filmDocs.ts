@@ -109,7 +109,14 @@ export function buildFilmDossier(input: DossierInput): ExportDocument {
     blocks.push({ type: "heading", level: 1, text: title, pageBreakBefore: blocks.length > 0 }, ...body);
   };
   const top: ExportBlock[] = [];
-  if (details.logline.trim()) top.push({ type: "paragraph", runs: [{ text: `${labels.logline} `, bold: true }, { text: details.logline.trim(), italics: true }] });
+  if (details.logline.trim())
+    top.push({
+      type: "paragraph",
+      runs: [
+        { text: `${labels.logline} `, bold: true },
+        { text: details.logline.trim(), italics: true },
+      ],
+    });
   top.push(...paragraphs(details.pitch));
   section(labels.pitch, top);
   section(labels.intention, paragraphs(details.intention));
@@ -125,12 +132,14 @@ export function buildFilmDossier(input: DossierInput): ExportDocument {
     labels.outline,
     input.outline.flatMap((group) => [
       ...(group.act ? [{ type: "heading" as const, level: 2 as const, text: input.labelOf(group.act) }] : []),
-      ...group.sequences.map(
-        (s): ExportBlock => ({
-          type: "paragraph",
-          runs: [{ text: `${input.labelOf(s.node)} — `, bold: true }, { text: s.node.summary.trim() || "…" }, { text: ` (${input.duration(s.minutes)})`, italics: true }],
-        }),
-      ),
+      ...group.sequences.map((s): ExportBlock => ({
+        type: "paragraph",
+        runs: [
+          { text: `${input.labelOf(s.node)} — `, bold: true },
+          { text: s.node.summary.trim() || "…" },
+          { text: ` (${input.duration(s.minutes)})`, italics: true },
+        ],
+      })),
     ]),
   );
   section(
@@ -220,7 +229,12 @@ export interface BreakdownLabels {
 }
 
 /** Fiches de dépouillement : une par scène. */
-export function buildBreakdownDoc(project: Pick<Project, "name">, scenes: BreakdownScene[], duration: (m: number) => string, labels: BreakdownLabels): ExportDocument {
+export function buildBreakdownDoc(
+  project: Pick<Project, "name">,
+  scenes: BreakdownScene[],
+  duration: (m: number) => string,
+  labels: BreakdownLabels,
+): ExportDocument {
   const blocks: ExportBlock[] = [];
   const line = (label: string, value: string) => {
     if (value.trim()) blocks.push({ type: "paragraph", runs: [{ text: `${label} : `, bold: true }, { text: value.trim() }] });
@@ -236,7 +250,12 @@ export function buildBreakdownDoc(project: Pick<Project, "name">, scenes: Breakd
 }
 
 /** Plan de travail : un groupe par décor et par moment. */
-export function buildScheduleDoc(project: Pick<Project, "name">, groups: ScheduleGroup[], duration: (m: number) => string, labels: BreakdownLabels): ExportDocument {
+export function buildScheduleDoc(
+  project: Pick<Project, "name">,
+  groups: ScheduleGroup[],
+  duration: (m: number) => string,
+  labels: BreakdownLabels,
+): ExportDocument {
   const blocks: ExportBlock[] = [];
   for (const g of groups) {
     const where = [g.place ? labels.place(g.place) : "", g.location || labels.noLocation].filter(Boolean).join(" ");
@@ -286,7 +305,10 @@ export function buildSeriesBible(input: BibleInput): ExportDocument {
   section(labels.concept, input.synopsis);
   section(
     labels.characters,
-    input.characters.flatMap((c) => [{ type: "heading" as const, level: 3 as const, text: `${c.name} — ${c.role}` }, ...(c.description.trim() ? paragraphs(c.description) : [])]),
+    input.characters.flatMap((c) => [
+      { type: "heading" as const, level: 3 as const, text: `${c.name} — ${c.role}` },
+      ...(c.description.trim() ? paragraphs(c.description) : []),
+    ]),
   );
   section(
     labels.seasons,
@@ -294,10 +316,22 @@ export function buildSeriesBible(input: BibleInput): ExportDocument {
       ...(group.act ? [{ type: "heading" as const, level: 2 as const, text: input.labelOf(group.act) }, ...paragraphs(group.act.summary)] : []),
       ...group.sequences.flatMap((e): ExportBlock[] => {
         const node = e.node;
-        const meta = [node.writer.trim() && `${labels.writer} ${node.writer.trim()}`, node.runtimeGoal ? labels.runtime(input.duration(node.runtimeGoal)) : ""].filter(Boolean).join(" · ");
+        const meta = [node.writer.trim() && `${labels.writer} ${node.writer.trim()}`, node.runtimeGoal ? labels.runtime(input.duration(node.runtimeGoal)) : ""]
+          .filter(Boolean)
+          .join(" · ");
         return [
           { type: "heading", level: 3, text: input.labelOf(node) },
-          ...(node.logline.trim() ? [{ type: "paragraph" as const, runs: [{ text: `${labels.logline} `, bold: true }, { text: node.logline.trim(), italics: true }] }] : []),
+          ...(node.logline.trim()
+            ? [
+                {
+                  type: "paragraph" as const,
+                  runs: [
+                    { text: `${labels.logline} `, bold: true },
+                    { text: node.logline.trim(), italics: true },
+                  ],
+                },
+              ]
+            : []),
           ...paragraphs(node.summary),
           ...(meta ? [{ type: "paragraph" as const, runs: [{ text: meta, italics: true }] }] : []),
         ];

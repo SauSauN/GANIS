@@ -259,11 +259,7 @@ export function WorldCreateView({
           settings={settings}
           labels={labels}
           disabled={saving}
-          nameError={
-            showNameError && nameProblem
-              ? t(`world:errors.${nameProblem}`, { max: MAX_WORLD_NAME_LENGTH })
-              : null
-          }
+          nameError={showNameError && nameProblem ? t(`world:errors.${nameProblem}`, { max: MAX_WORLD_NAME_LENGTH }) : null}
           banner={{
             url: banner?.url ?? null,
             busy: bannerBusy,
@@ -271,9 +267,7 @@ export function WorldCreateView({
             onPick: (file) => void pickBanner(file),
             onRemove: () => setBanner(null),
           }}
-          gallery={
-            <PendingGallery label={t("sections.gallery.title")} images={gallery} onChange={setGallery} disabled={saving} />
-          }
+          gallery={<PendingGallery label={t("sections.gallery.title")} images={gallery} onChange={setGallery} disabled={saving} />}
           onManage={manage}
           footer={
             <div className="flex min-h-10 flex-wrap items-center gap-4">

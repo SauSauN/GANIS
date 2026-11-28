@@ -127,7 +127,9 @@ export function UniverseLinksCard({ projectId, self, onOpenFeature }: { projectI
       const own = location
         ? LOCATION_CHARACTER_FIELDS.flatMap((field) => {
             const character = characters.find((item) => item.id === location.fields[field]);
-            return character ? [{ key: `own-${field}-${character.id}`, label: locationLabels.field(field), location: null, character: character as Character | null }] : [];
+            return character
+              ? [{ key: `own-${field}-${character.id}`, label: locationLabels.field(field), location: null, character: character as Character | null }]
+              : [];
           })
         : [];
       return [...own, ...citing];
@@ -282,17 +284,31 @@ export function UniverseLinksCard({ projectId, self, onOpenFeature }: { projectI
   const count = [...rows.values()].reduce((sum, list) => sum + list.length, 0);
 
   // --- « Ajouter un lien » : une entrée par sorte possible -------------------
-  const worldKinds = GROUPS.filter(
-    (kind) => (!isWorldKind(kind) || enabled[kind as WorldModule]) && linkChoices(self.kind, kind).length > 0,
-  );
+  const worldKinds = GROUPS.filter((kind) => (!isWorldKind(kind) || enabled[kind as WorldModule]) && linkChoices(self.kind, kind).length > 0);
   const addItems: MenuItem[] = [];
   if (isCharacter) {
     addItems.push(
-      { id: "relation", label: worldLabels.kind("character"), icon: UserRound, disabled: characters.length < 2, run: () => setDialog({ kind: "relation", relationId: null, initial: emptyRelation(self.id) }) },
-      { id: "place", label: worldLabels.kind("location"), icon: MapPin, run: () => setDialog({ kind: "place", linkId: null, initial: emptyPlaceLink(self.id, "") }) },
+      {
+        id: "relation",
+        label: worldLabels.kind("character"),
+        icon: UserRound,
+        disabled: characters.length < 2,
+        run: () => setDialog({ kind: "relation", relationId: null, initial: emptyRelation(self.id) }),
+      },
+      {
+        id: "place",
+        label: worldLabels.kind("location"),
+        icon: MapPin,
+        run: () => setDialog({ kind: "place", linkId: null, initial: emptyPlaceLink(self.id, "") }),
+      },
     );
   } else if (isLocation) {
-    addItems.push({ id: "place", label: worldLabels.kind("character"), icon: UserRound, run: () => setDialog({ kind: "place", linkId: null, initial: emptyPlaceLink("", self.id) }) });
+    addItems.push({
+      id: "place",
+      label: worldLabels.kind("character"),
+      icon: UserRound,
+      run: () => setDialog({ kind: "place", linkId: null, initial: emptyPlaceLink("", self.id) }),
+    });
   }
   worldKinds
     .filter((kind) => !(isCharacter && (kind === "character" || kind === "location")) && !(isLocation && kind === "character"))
@@ -309,7 +325,13 @@ export function UniverseLinksCard({ projectId, self, onOpenFeature }: { projectI
     addItems.push({ id: "animal", label: t("world:universe.animalAdd"), icon: PawPrint, separated: true, run: () => setDialog({ kind: "animal" }) });
   }
   if (individual && !individual.characterId) {
-    addItems.push({ id: "animalCharacter", label: t("world:universe.characterAdd"), icon: UserPlus, separated: true, run: () => setDialog({ kind: "animalCharacter" }) });
+    addItems.push({
+      id: "animalCharacter",
+      label: t("world:universe.characterAdd"),
+      icon: UserPlus,
+      separated: true,
+      run: () => setDialog({ kind: "animalCharacter" }),
+    });
   }
 
   const description: string = isCharacter
@@ -330,7 +352,14 @@ export function UniverseLinksCard({ projectId, self, onOpenFeature }: { projectI
       actions={
         <>
           {isCharacter && (
-            <Button type="button" size="sm" variant="ghost" onClick={() => onOpenFeature("characters.relations")} title={t("relations:sheet.graph")} aria-label={t("relations:sheet.graph")}>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => onOpenFeature("characters.relations")}
+              title={t("relations:sheet.graph")}
+              aria-label={t("relations:sheet.graph")}
+            >
               <Network />
             </Button>
           )}
@@ -376,16 +405,36 @@ export function UniverseLinksCard({ projectId, self, onOpenFeature }: { projectI
         onClose={() => setDialog(null)}
       />
       {dialog?.kind === "place" && (
-        <PlaceLinkDialog projectId={projectId} linkId={dialog.linkId} initial={dialog.initial} fixed={isCharacter ? "character" : "location"} onClose={() => setDialog(null)} />
+        <PlaceLinkDialog
+          projectId={projectId}
+          linkId={dialog.linkId}
+          initial={dialog.initial}
+          fixed={isCharacter ? "character" : "location"}
+          onClose={() => setDialog(null)}
+        />
       )}
       {dialog?.kind === "world" && (
-        <WorldLinkDialog projectId={projectId} self={self} link={dialog.link} directory={directory} initialKind={dialog.initialKind} onClose={() => setDialog(null)} />
+        <WorldLinkDialog
+          projectId={projectId}
+          self={self}
+          link={dialog.link}
+          directory={directory}
+          initialKind={dialog.initialKind}
+          onClose={() => setDialog(null)}
+        />
       )}
       {dialog?.kind === "animal" && (
         <AnimalDialog projectId={projectId} characterId={self.id} animal={animal} entries={speciesSlice.entries} onClose={() => setDialog(null)} />
       )}
       {dialog?.kind === "animalCharacter" && individual && (
-        <AnimalCharacterDialog projectId={projectId} entry={individual} characters={characters} entries={speciesSlice.entries} onOpenFeature={onOpenFeature} onClose={() => setDialog(null)} />
+        <AnimalCharacterDialog
+          projectId={projectId}
+          entry={individual}
+          characters={characters}
+          entries={speciesSlice.entries}
+          onOpenFeature={onOpenFeature}
+          onClose={() => setDialog(null)}
+        />
       )}
     </CollapsibleCard>
   );
@@ -445,7 +494,13 @@ function AnimalDialog({
       ) : (
         <div className="mt-5 space-y-1.5">
           <Label htmlFor={selectId}>{t("characterAnimal.pickLabel")}</Label>
-          <select id={selectId} value={picked} disabled={busy || free.length === 0} onChange={(e) => setPicked(e.target.value)} className={cn(fieldClass, "h-9")}>
+          <select
+            id={selectId}
+            value={picked}
+            disabled={busy || free.length === 0}
+            onChange={(e) => setPicked(e.target.value)}
+            className={cn(fieldClass, "h-9")}
+          >
             <option value="">{free.length === 0 ? t("characterAnimal.noFree") : t("links.dialog.choose")}</option>
             {free.map((item) => (
               <option key={item.id} value={item.id}>
@@ -458,7 +513,13 @@ function AnimalDialog({
 
       <DialogFooter className="mt-6 gap-2">
         {animal && (
-          <Button type="button" variant="ghost" className="mr-auto text-destructive hover:text-destructive" disabled={busy} onClick={() => void run(() => setCharacter(projectId, animal.id, null))}>
+          <Button
+            type="button"
+            variant="ghost"
+            className="mr-auto text-destructive hover:text-destructive"
+            disabled={busy}
+            onClick={() => void run(() => setCharacter(projectId, animal.id, null))}
+          >
             <Unlink />
             {t("animalCharacter.unlink")}
           </Button>
@@ -537,7 +598,13 @@ function AnimalCharacterDialog({
           </Button>
           <div className="space-y-1.5">
             <Label htmlFor={selectId}>{t("animalCharacter.pickLabel")}</Label>
-            <select id={selectId} value={picked} disabled={busy || free.length === 0} onChange={(e) => setPicked(e.target.value)} className={cn(fieldClass, "h-9")}>
+            <select
+              id={selectId}
+              value={picked}
+              disabled={busy || free.length === 0}
+              onChange={(e) => setPicked(e.target.value)}
+              className={cn(fieldClass, "h-9")}
+            >
               <option value="">{free.length === 0 ? t("animalCharacter.noFree") : t("links.dialog.choose")}</option>
               {free.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -551,7 +618,14 @@ function AnimalCharacterDialog({
 
       <DialogFooter className="mt-6 gap-2">
         {entry.characterId && (
-          <Button type="button" variant="ghost" className="mr-auto text-destructive hover:text-destructive" disabled={busy} title={t("animalCharacter.unlinkHint")} onClick={() => void run(() => setCharacter(projectId, entry.id, null))}>
+          <Button
+            type="button"
+            variant="ghost"
+            className="mr-auto text-destructive hover:text-destructive"
+            disabled={busy}
+            title={t("animalCharacter.unlinkHint")}
+            onClick={() => void run(() => setCharacter(projectId, entry.id, null))}
+          >
             <Unlink />
             {t("animalCharacter.unlink")}
           </Button>

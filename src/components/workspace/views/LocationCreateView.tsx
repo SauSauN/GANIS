@@ -170,9 +170,7 @@ export function LocationCreateView({ projectId, feature, onOpenFeature }: Locati
       const { data, mime } = await preparePortrait(file, GALLERY_MAX_SIDE);
       setBanner({ data, url: `data:${mime};base64,${data}` });
     } catch (e) {
-      setBannerError(
-        t(`characters:portrait.errors.${e instanceof PortraitError ? e.code : "unreadable"}`),
-      );
+      setBannerError(t(`characters:portrait.errors.${e instanceof PortraitError ? e.code : "unreadable"}`));
     } finally {
       setBannerBusy(false);
     }
@@ -296,14 +294,7 @@ export function LocationCreateView({ projectId, feature, onOpenFeature }: Locati
             onPick: (file) => void pickBanner(file),
             onRemove: () => setBanner(null),
           }}
-          gallery={
-            <PendingGallery
-              label={t("sections.gallery.title")}
-              images={gallery}
-              onChange={setGallery}
-              disabled={saving}
-            />
-          }
+          gallery={<PendingGallery label={t("sections.gallery.title")} images={gallery} onChange={setGallery} disabled={saving} />}
           onManageTypes={manageTypes}
           footer={
             <div className="flex min-h-10 flex-wrap items-center gap-4">
@@ -317,7 +308,6 @@ export function LocationCreateView({ projectId, feature, onOpenFeature }: Locati
                   {t("create.reset")}
                 </Button>
               )}
-
             </div>
           }
         />

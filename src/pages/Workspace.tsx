@@ -22,10 +22,7 @@ import {
   projectTypeModuleId,
   type ModuleId,
 } from "@/components/workspace/modules";
-import {
-  WorkspaceTabs,
-  type TabInfo,
-} from "@/components/workspace/WorkspaceTabs";
+import { WorkspaceTabs, type TabInfo } from "@/components/workspace/WorkspaceTabs";
 import { WorkspaceView } from "@/components/workspace/WorkspaceView";
 import { CreateChooser } from "@/components/workspace/CreateChooser";
 import { TutorialDialog } from "@/components/workspace/TutorialDialog";
@@ -34,13 +31,7 @@ import { CommandPalette } from "@/components/search/CommandPalette";
 import i18n from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/lib/useMediaQuery";
-import {
-  setRailExpanded,
-  getPreviewTabsEnabled,
-  usePreviewTabsEnabled,
-  useModuleOrder,
-  useRailExpanded,
-} from "@/lib/preferences";
+import { setRailExpanded, getPreviewTabsEnabled, usePreviewTabsEnabled, useModuleOrder, useRailExpanded } from "@/lib/preferences";
 import {
   addTab,
   closeTabs as closeTabsInLayout,
@@ -57,22 +48,11 @@ import {
   type CloseScope,
   type TabLayout,
 } from "@/lib/tabLayout";
-import {
-  UnsavedTabContext,
-  discardEntries,
-  saveEntries,
-  useUnsavedStore,
-} from "@/lib/unsavedChanges";
+import { UnsavedTabContext, discardEntries, saveEntries, useUnsavedStore } from "@/lib/unsavedChanges";
 import { api } from "@/lib/api";
 import { confirmGanixExport } from "@/lib/ganixExport";
 import { useRegisterCommands } from "@/lib/commands";
-import {
-  showTutorialOnce,
-  tutorialForModule,
-  tutorialForProject,
-  tutorialText,
-  useTutorialStore,
-} from "@/lib/tutorials";
+import { showTutorialOnce, tutorialForModule, tutorialForProject, tutorialText, useTutorialStore } from "@/lib/tutorials";
 import { toast } from "@/stores/toastStore";
 import { useReloadStore } from "@/stores/reloadStore";
 import { useCharacterStore } from "@/stores/characterStore";
@@ -93,18 +73,14 @@ import { READING_FEATURES, readingFeatureFor } from "@/lib/storyReading";
  * Appelée pendant le rendu : le libellé suit donc la langue courante
  * (le composant se re-rend au changement de langue via `useTranslation`).
  */
-function tabMeta(
-  tabId: string,
-): { label: string; icon: LucideIcon } | null {
+function tabMeta(tabId: string): { label: string; icon: LucideIcon } | null {
   if (tabId === HOME_TAB) {
     return { label: i18n.t("workspace:homeTab"), icon: FileText };
   }
 
   const found = findFeature(tabId);
 
-  return found
-    ? { label: found.feature.label, icon: found.feature.icon }
-    : null;
+  return found ? { label: found.feature.label, icon: found.feature.icon } : null;
 }
 
 /** Ctrl+N : ce qui se crée dans chaque module (ailleurs : « Que voulez-vous créer ? »). */
@@ -136,25 +112,17 @@ export default function Workspace() {
   /**
    * Projet actuellement ouvert.
    */
-  const project = useProjectStore((state) =>
-    state.projects.find(
-      (item) => item.id === projectId,
-    ),
-  );
+  const project = useProjectStore((state) => state.projects.find((item) => item.id === projectId));
 
   /**
    * Charge le projet depuis Rust si nécessaire.
    */
-  const openProject = useProjectStore(
-    (state) => state.openProject,
-  );
+  const openProject = useProjectStore((state) => state.openProject);
 
   /**
    * Réinitialise le projet courant lorsqu'on quitte le workspace.
    */
-  const closeProject = useProjectStore(
-    (state) => state.closeProject,
-  );
+  const closeProject = useProjectStore((state) => state.closeProject);
 
   // Roman : mots écrits aujourd'hui et séance (barre d'état, suivi de rédaction).
   useWritingTracker(projectId ?? "", Boolean(projectId) && project?.type === "novel");
@@ -182,15 +150,12 @@ export default function Workspace() {
    * (l'accueil du projet, donc « Détails ») : la barre de gauche et la
    * zone centrale restent ainsi toujours cohérentes.
    */
-  const [activeModule, setActiveModule] = useState<ModuleId>(
-    () => findFeature(startTab ?? HOME_TAB)?.module.id ?? "details",
-  );
+  const [activeModule, setActiveModule] = useState<ModuleId>(() => findFeature(startTab ?? HOME_TAB)?.module.id ?? "details");
 
   /**
    * État d'ouverture du panneau du milieu.
    */
-  const [panelOpen, setPanelOpen] =
-    useState(true);
+  const [panelOpen, setPanelOpen] = useState(true);
 
   /**
    * Fenêtre étroite (petite fenêtre, ou zoom à 200 %) : la barre de gauche
@@ -226,24 +191,14 @@ export default function Workspace() {
    * Les onglets épinglés sont mémorisés par projet et retrouvés
    * à la prochaine ouverture.
    */
-  const [layout, setLayout] = useState<TabLayout>(() =>
-    initialLayout(
-      projectId ?? "",
-      HOME_TAB,
-      (id) => tabMeta(id) !== null,
-    ),
-  );
+  const [layout, setLayout] = useState<TabLayout>(() => initialLayout(projectId ?? "", HOME_TAB, (id) => tabMeta(id) !== null));
 
   /**
    * Onglet actuellement actif.
    *
    * null = aucun onglet ouvert.
    */
-  const [activeTab, setActiveTab] = useState<string | null>(() =>
-    startTab && layout.tabs.includes(startTab)
-      ? startTab
-      : (layout.tabs[0] ?? null),
-  );
+  const [activeTab, setActiveTab] = useState<string | null>(() => (startTab && layout.tabs.includes(startTab) ? startTab : (layout.tabs[0] ?? null)));
 
   // L'aide s'ouvre sur la rubrique de l'onglet affiché (voir `helpSectionOfTab`).
   useEffect(() => {
@@ -516,9 +471,7 @@ export default function Workspace() {
     // Outils du manga / de la BD : même règle.
     const reserved = (id: string) => !featureAvailable(id, projectType);
     for (const tabId of layoutRef.current.tabs.filter(reserved)) forceCloseTab(tabId);
-    setActiveModule((current) =>
-      PROJECT_TYPE_MODULES.has(current) && current !== projectTypeModuleId(projectType) ? "details" : current,
-    );
+    setActiveModule((current) => (PROJECT_TYPE_MODULES.has(current) && current !== projectTypeModuleId(projectType) ? "details" : current));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectType]);
 
@@ -544,11 +497,7 @@ export default function Workspace() {
    * Si le projet est inexistant ou a été supprimé,
    * retour au tableau de bord.
    */
-  if (
-    !projectId ||
-    missing ||
-    (!project && seenRef.current)
-  ) {
+  if (!projectId || missing || (!project && seenRef.current)) {
     return <Navigate to="/dashboard" replace />;
   }
 
@@ -558,9 +507,7 @@ export default function Workspace() {
   if (!project) {
     return (
       <div className="flex min-h-0 flex-1 items-center justify-center bg-background">
-        <p className="loading-delayed text-sm text-muted-foreground">
-          {t("loading")}
-        </p>
+        <p className="loading-delayed text-sm text-muted-foreground">{t("loading")}</p>
       </div>
     );
   }
@@ -806,9 +753,7 @@ export default function Workspace() {
   /**
    * Module qui contient l'onglet actif (repéré dans la barre de gauche).
    */
-  const linkedModule = activeTab
-    ? (findFeature(activeTab)?.module.id ?? null)
-    : null;
+  const linkedModule = activeTab ? (findFeature(activeTab)?.module.id ?? null) : null;
 
   /**
    * Ordre de rendu du contenu : indépendant de l'ordre des onglets,
@@ -846,17 +791,15 @@ export default function Workspace() {
             BARRE DE GAUCHE (modules)
             ========================================================= */}
         {!isMaximized && (
-        <ActivityBar
-          modules={modulesFor(project.type, worldModules, moduleOrder).filter((module) => module.id !== "search")}
-          active={activeModule}
-          linked={linkedModule}
-          panelOpen={panelOpen}
-          expanded={railExpanded && !compact}
-          onToggleExpanded={compact ? undefined : () =>
-            setRailExpanded(!railExpanded)
-          }
-          onSelect={selectModule}
-        />
+          <ActivityBar
+            modules={modulesFor(project.type, worldModules, moduleOrder).filter((module) => module.id !== "search")}
+            active={activeModule}
+            linked={linkedModule}
+            panelOpen={panelOpen}
+            expanded={railExpanded && !compact}
+            onToggleExpanded={compact ? undefined : () => setRailExpanded(!railExpanded)}
+            onSelect={selectModule}
+          />
         )}
 
         {/* =========================================================
@@ -933,16 +876,11 @@ export default function Workspace() {
                 key={tabId}
                 role="tabpanel"
                 aria-label={tabMeta(tabId)?.label ?? tabId}
-                className={cn(
-                  "flex min-h-0 flex-1 flex-col",
-                  activeTab !== tabId && "hidden",
-                )}
+                className={cn("flex min-h-0 flex-1 flex-col", activeTab !== tabId && "hidden")}
               >
                 {/* L'onglet est connu des écrans qui signalent leurs
                     modifications non enregistrées. */}
-                <UnsavedTabContext.Provider
-                  value={{ id: tabId, label: tabMeta(tabId)?.label ?? tabId }}
-                >
+                <UnsavedTabContext.Provider value={{ id: tabId, label: tabMeta(tabId)?.label ?? tabId }}>
                   <WorkspaceView
                     // Recréé après une restauration de version (voir `reloadStore`).
                     key={reloadCounts[tabId] ?? 0}

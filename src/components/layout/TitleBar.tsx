@@ -18,8 +18,7 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import { useProjectStore } from "@/stores/projectStore";
 
-const iconButton =
-  "flex h-7 w-7 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground";
+const iconButton = "flex h-7 w-7 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground";
 
 /**
  * Barre de titre unique de l'application.
@@ -48,16 +47,12 @@ export function TitleBar() {
   const match = useMatch("/workspace/:projectId");
   const projectId = match?.params.projectId;
 
-  const projectName = useProjectStore((s) =>
-    s.projects.find((project) => project.id === projectId)?.name,
-  );
+  const projectName = useProjectStore((s) => s.projects.find((project) => project.id === projectId)?.name);
 
   // Dernier projet ouvert : hors de l'espace de travail (paramètres
   // généraux, packages, tableau de bord…), un bouton y ramène directement,
   // avec ses onglets tels qu'on les a laissés.
-  const lastProject = useProjectStore((s) =>
-    s.projects.find((project) => project.id === s.lastProjectId),
-  );
+  const lastProject = useProjectStore((s) => s.projects.find((project) => project.id === s.lastProjectId));
   const showBackToProject = Boolean(inApp && lastProject && !projectId);
 
   // Titre de la fenêtre (barre des tâches, Alt+Tab) : le projet ouvert.
@@ -65,7 +60,10 @@ export function TitleBar() {
     const title = projectName ? `${projectName} — GANIS` : "GANIS";
 
     document.title = title;
-    if (isTauri()) void getCurrentWindow().setTitle(title).catch(() => {});
+    if (isTauri())
+      void getCurrentWindow()
+        .setTitle(title)
+        .catch(() => {});
   }, [projectName]);
 
   const theme = useResolvedTheme();
@@ -108,10 +106,7 @@ export function TitleBar() {
       {/* Logo + navigation                                                   */}
       {/* ------------------------------------------------------------------ */}
 
-      <div
-        className="flex shrink-0 items-center gap-1"
-        onMouseDown={stopDrag}
-      >
+      <div className="flex shrink-0 items-center gap-1" onMouseDown={stopDrag}>
         <button
           type="button"
           title={t("home")}
@@ -120,16 +115,9 @@ export function TitleBar() {
           onClick={() => navigate(inApp ? "/dashboard" : "/")}
           className="flex h-7 items-center gap-2 rounded px-2 font-semibold hover:bg-secondary"
         >
-          <img
-            src={ganisLogo}
-            alt=""
-            aria-hidden="true"
-            className="h-6 w-6 shrink-0 object-contain"
-          />
+          <img src={ganisLogo} alt="" aria-hidden="true" className="h-6 w-6 shrink-0 object-contain" />
 
-          <span className="hidden sm:inline">
-            GANIS
-          </span>
+          <span className="hidden sm:inline">GANIS</span>
         </button>
 
         {/* Menus de l'application (voir `MenuBar`) */}
@@ -140,23 +128,15 @@ export function TitleBar() {
       {/* Zone centrale draggable                                             */}
       {/* ------------------------------------------------------------------ */}
 
-      <div
-        data-tauri-drag-region
-        className="flex h-full min-w-0 flex-1 items-center justify-center px-3"
-      >
-        <span className="pointer-events-none truncate text-xs text-muted-foreground">
-          {projectName ?? ""}
-        </span>
+      <div data-tauri-drag-region className="flex h-full min-w-0 flex-1 items-center justify-center px-3">
+        <span className="pointer-events-none truncate text-xs text-muted-foreground">{projectName ?? ""}</span>
       </div>
 
       {/* ------------------------------------------------------------------ */}
       {/* Actions utilisateur                                                 */}
       {/* ------------------------------------------------------------------ */}
 
-      <div
-        className="flex shrink-0 items-center gap-1 pr-2"
-        onMouseDown={stopDrag}
-      >
+      <div className="flex shrink-0 items-center gap-1 pr-2" onMouseDown={stopDrag}>
         {/* Langue de l'interface avant connexion (accueil, connexion,
             inscription, configuration). Une fois connecté, elle se change
             dans le menu du compte. */}
@@ -205,40 +185,20 @@ export function TitleBar() {
           </button>
         )}
 
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label={t("toggleTheme")}
-          title={t("toggleTheme")}
-          className={iconButton}
-        >
-          {theme === "dark" ? (
-            <Sun className="h-4 w-4" />
-          ) : (
-            <Moon className="h-4 w-4" />
-          )}
+        <button type="button" onClick={toggleTheme} aria-label={t("toggleTheme")} title={t("toggleTheme")} className={iconButton}>
+          {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </button>
 
         {/* Rythme de travail : seulement sur le tableau de bord */}
         {user && onDashboard && (
-          <button
-            type="button"
-            onClick={() => navigate("/activity")}
-            aria-label={t("activity")}
-            title={t("activity")}
-            className={iconButton}
-          >
+          <button type="button" onClick={() => navigate("/activity")} aria-label={t("activity")} title={t("activity")} className={iconButton}>
             <Activity className="h-4 w-4" />
           </button>
         )}
 
         {/* Sans compte : connexion */}
         {!user && guest && (
-          <button
-            type="button"
-            onClick={() => navigate("/login")}
-            className="flex h-7 items-center gap-1.5 rounded px-2 text-sm hover:bg-secondary"
-          >
+          <button type="button" onClick={() => navigate("/login")} className="flex h-7 items-center gap-1.5 rounded px-2 text-sm hover:bg-secondary">
             <LogIn className="h-4 w-4" />
             <span className="hidden sm:inline">{t("guest.signIn")}</span>
           </button>

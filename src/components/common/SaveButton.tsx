@@ -26,15 +26,7 @@ export function SaveButton({ saving, disabled, onClick, type = "button", size = 
   const Icon = saving ? LoadingDots : Save;
 
   return (
-    <Button
-      type={type}
-      size={size}
-      variant={variant}
-      className={className}
-      onClick={onClick}
-      disabled={saving || disabled}
-      aria-busy={saving || undefined}
-    >
+    <Button type={type} size={size} variant={variant} className={className} onClick={onClick} disabled={saving || disabled} aria-busy={saving || undefined}>
       <Icon className="mr-1.5 size-4" aria-hidden="true" />
       {label ?? t("actions.save")}
     </Button>

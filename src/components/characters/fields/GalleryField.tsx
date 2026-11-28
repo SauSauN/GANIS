@@ -10,18 +10,9 @@ import { Button } from "@/components/ui/button";
 import { frameStyle, imageFrameKey } from "@/lib/imageFrame";
 import { notifyError } from "@/lib/notify";
 import { useImageFrame, useImageFrameStore } from "@/stores/imageFrameStore";
-import {
-  Dialog,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { api } from "@/lib/api";
-import {
-  GALLERY_MAX_SIDE,
-  PORTRAIT_ACCEPT,
-  PortraitError,
-  preparePortrait,
-} from "@/lib/portraitImage";
+import { GALLERY_MAX_SIDE, PORTRAIT_ACCEPT, PortraitError, preparePortrait } from "@/lib/portraitImage";
 import { cn } from "@/lib/utils";
 import { useCharacterStore } from "@/stores/characterStore";
 import type { GalleryImage } from "@/types";
@@ -68,7 +59,11 @@ export function GalleryGrid({ label, items, busy, error, disabled, onAdd, onRemo
   const locked = disabled || busy || full;
   const removal = useConfirmImageRemoval<string>(async (id) => {
     await onRemove(id);
-    if (projectId) void useImageFrameStore.getState().setFrame(projectId, imageFrameKey(id), null).catch(() => {});
+    if (projectId)
+      void useImageFrameStore
+        .getState()
+        .setFrame(projectId, imageFrameKey(id), null)
+        .catch(() => {});
     // L'image affichée en grand vient d'être retirée : on referme.
     setZoomed(null);
   });
@@ -93,10 +88,7 @@ export function GalleryGrid({ label, items, busy, error, disabled, onAdd, onRemo
         }}
         onDragLeave={() => setDragOver(false)}
         onDrop={onDrop}
-        className={cn(
-          "grid grid-cols-3 gap-3 rounded-lg sm:grid-cols-4 lg:grid-cols-5",
-          dragOver && "ring-2 ring-primary ring-offset-4 ring-offset-card",
-        )}
+        className={cn("grid grid-cols-3 gap-3 rounded-lg sm:grid-cols-4 lg:grid-cols-5", dragOver && "ring-2 ring-primary ring-offset-4 ring-offset-card")}
       >
         {items.map((item) => (
           <div key={item.id} className="group relative aspect-square overflow-hidden rounded-lg border bg-muted">
@@ -162,9 +154,7 @@ export function GalleryGrid({ label, items, busy, error, disabled, onAdd, onRemo
           {error}
         </p>
       ) : (
-        <p className="text-xs text-muted-foreground">
-          {t("gallery.hint", { count: items.length, max: MAX_GALLERY_IMAGES })}
-        </p>
+        <p className="text-xs text-muted-foreground">{t("gallery.hint", { count: items.length, max: MAX_GALLERY_IMAGES })}</p>
       )}
 
       <ImageViewer
@@ -242,11 +232,7 @@ function ImageViewer({
   // Rendue hors de la fiche (portail) : la carte de la fiche ne doit pas
   // enfermer la fenêtre (voir `ImageDialog`).
   return createPortal(
-    <Dialog
-      open={open}
-      onOpenChange={(next) => !next && onIndexChange(null)}
-      className="relative w-auto max-w-[96vw] overflow-hidden p-2"
-    >
+    <Dialog open={open} onOpenChange={(next) => !next && onIndexChange(null)} className="relative w-auto max-w-[96vw] overflow-hidden p-2">
       <DialogHeader>
         <DialogTitle className="sr-only">{label}</DialogTitle>
       </DialogHeader>
@@ -277,12 +263,7 @@ function ImageViewer({
           />
         </div>
       ) : item?.url ? (
-        <img
-          src={item.url}
-          alt=""
-          className="mx-auto block max-h-[calc(100vh-4rem)] max-w-full rounded-md object-contain"
-          data-testid="gallery-viewer-image"
-        />
+        <img src={item.url} alt="" className="mx-auto block max-h-[calc(100vh-4rem)] max-w-full rounded-md object-contain" data-testid="gallery-viewer-image" />
       ) : (
         <span className="flex size-40 items-center justify-center">
           <LoadingDots className="size-6 text-muted-foreground" />
@@ -302,7 +283,13 @@ function ImageViewer({
       {item?.url && !framing && (projectId || onRemove) && (
         <div className="absolute right-3 bottom-3 flex gap-2">
           {onRemove && (
-            <Button type="button" size="sm" variant="outline" className="bg-background/90 text-destructive shadow-md hover:text-destructive" onClick={() => onRemove(item.id)}>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="bg-background/90 text-destructive shadow-md hover:text-destructive"
+              onClick={() => onRemove(item.id)}
+            >
               <Trash2 />
               {t("common:image.remove")}
             </Button>

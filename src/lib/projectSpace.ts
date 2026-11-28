@@ -18,9 +18,6 @@ export function spaceOf(signedIn: boolean): ProjectSpace {
 }
 
 /** Projets qui appartiennent à l'espace donné. */
-export function projectsInSpace(
-  projects: Project[],
-  space: ProjectSpace,
-): Project[] {
+export function projectsInSpace(projects: Project[], space: ProjectSpace): Project[] {
   return projects.filter((project) => project.visibility === space);
 }

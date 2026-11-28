@@ -35,7 +35,12 @@ export function PresenceTable({ table, labelOf, characterName, onOpenFeature, on
                 <th className="sticky left-0 z-10 bg-card px-4 py-2 text-left font-medium" />
                 {table.columns.map(({ node }) => (
                   <th key={node.id} className="px-1 py-2 align-bottom text-xs font-normal text-muted-foreground">
-                    <button type="button" className="max-w-24 truncate hover:text-foreground hover:underline" title={labelOf(node)} onClick={() => onOpenFeature(structureNodeTabId(node.id))}>
+                    <button
+                      type="button"
+                      className="max-w-24 truncate hover:text-foreground hover:underline"
+                      title={labelOf(node)}
+                      onClick={() => onOpenFeature(structureNodeTabId(node.id))}
+                    >
                       {labelOf(node)}
                     </button>
                   </th>
@@ -53,7 +58,10 @@ export function PresenceTable({ table, labelOf, characterName, onOpenFeature, on
                   {row.cells.map((n, i) => (
                     <td key={table.columns[i].node.id} className="px-1 py-1.5 text-center">
                       <span
-                        className={cn("inline-flex size-6 items-center justify-center rounded text-xs tabular-nums", n > 0 ? "bg-primary/15 font-medium text-primary" : "text-muted-foreground/30")}
+                        className={cn(
+                          "inline-flex size-6 items-center justify-center rounded text-xs tabular-nums",
+                          n > 0 ? "bg-primary/15 font-medium text-primary" : "text-muted-foreground/30",
+                        )}
                         title={n > 0 ? t("continuity.appearances", { count: n }) : t("continuity.absent")}
                       >
                         {n > 0 ? n : "·"}

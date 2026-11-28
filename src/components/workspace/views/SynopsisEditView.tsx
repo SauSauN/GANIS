@@ -9,25 +9,15 @@ import StarterKit from "@tiptap/starter-kit";
 import { Plus, RefreshCw, Save, X } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  useProjectSynopsis,
-  useSynopsisStore,
-} from "@/stores/synopsisStore";
+import { useProjectSynopsis, useSynopsisStore } from "@/stores/synopsisStore";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 
 /** Limites appliquées aussi côté Rust (voir `synopsis_service.rs`). */
 const MAX_TAGS = 20;
 const MAX_TAG_LENGTH = 50;
-
 
 /** Dernière version enregistrée (ou chargée) : sert à repérer les modifications. */
 interface Baseline {
@@ -37,8 +27,7 @@ interface Baseline {
   tone: string[];
 }
 
-const sameList = (a: string[], b: string[]) =>
-  a.length === b.length && a.every((item, index) => item === b[index]);
+const sameList = (a: string[], b: string[]) => a.length === b.length && a.every((item, index) => item === b[index]);
 
 interface SynopsisEditViewProps {
   projectId: string;
@@ -62,14 +51,7 @@ interface TagListProps {
   onChange: (values: string[]) => void;
 }
 
-function TagList({
-  id,
-  label,
-  placeholder,
-  values,
-  disabled,
-  onChange,
-}: TagListProps) {
+function TagList({ id, label, placeholder, values, disabled, onChange }: TagListProps) {
   const { t } = useTranslation(["synopsis", "common"]);
   const [draft, setDraft] = useState("");
 
@@ -83,9 +65,7 @@ function TagList({
     }
 
     // Évite les doublons sans tenir compte de la casse.
-    const exists = values.some(
-      (item) => item.toLowerCase() === value.toLowerCase(),
-    );
+    const exists = values.some((item) => item.toLowerCase() === value.toLowerCase());
 
     if (!exists) {
       onChange([...values, value]);
@@ -112,10 +92,7 @@ function TagList({
       {values.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {values.map((tag) => (
-            <span
-              key={tag}
-              className="inline-flex items-center gap-1 rounded-md border bg-muted/40 px-2.5 py-1 text-xs font-medium"
-            >
+            <span key={tag} className="inline-flex items-center gap-1 rounded-md border bg-muted/40 px-2.5 py-1 text-xs font-medium">
               {tag}
 
               <button
@@ -139,19 +116,12 @@ function TagList({
           value={draft}
           disabled={disabled || full}
           maxLength={MAX_TAG_LENGTH}
-          placeholder={
-            full ? t("tags.full", { max: MAX_TAGS }) : placeholder
-          }
+          placeholder={full ? t("tags.full", { max: MAX_TAGS }) : placeholder}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={handleKeyDown}
         />
 
-        <Button
-          type="button"
-          variant="outline"
-          onClick={addTag}
-          disabled={disabled || full || !draft.trim()}
-        >
+        <Button type="button" variant="outline" onClick={addTag} disabled={disabled || full || !draft.trim()}>
           <Plus />
           {t("tags.add")}
         </Button>
@@ -174,23 +144,16 @@ function TagList({
  * - l'éditeur n'est rempli qu'une fois par projet : un chargement tardif
  *   ou un enregistrement ne remplace jamais ce que l'utilisateur tape.
  */
-export function SynopsisEditView({
-  projectId,
-  feature,
-}: SynopsisEditViewProps) {
+export function SynopsisEditView({ projectId, feature }: SynopsisEditViewProps) {
   const { t } = useTranslation(["synopsis", "common"]);
-  const { synopsis, loading, saving, error } =
-    useProjectSynopsis(projectId);
+  const { synopsis, loading, saving, error } = useProjectSynopsis(projectId);
 
   const fetchSynopsis = useSynopsisStore((state) => state.fetchSynopsis);
-  const updateSynopsis = useSynopsisStore(
-    (state) => state.updateSynopsis,
-  );
+  const updateSynopsis = useSynopsisStore((state) => state.updateSynopsis);
 
   const [genres, setGenres] = useState<string[]>([]);
   const [subgenres, setSubgenres] = useState<string[]>([]);
   const [tone, setTone] = useState<string[]>([]);
-
 
   /** Texte actuel de l'éditeur (HTML), mis à jour à chaque frappe. */
   const [contentHtml, setContentHtml] = useState("");
@@ -221,8 +184,7 @@ export function SynopsisEditView({
     onUpdate: ({ editor: current }) => setContentHtml(current.getHTML()),
     editorProps: {
       attributes: {
-        class:
-          "prose prose-sm dark:prose-invert max-w-none focus:outline-none min-h-[240px]",
+        class: "prose prose-sm dark:prose-invert max-w-none focus:outline-none min-h-[240px]",
       },
     },
   });
@@ -333,10 +295,7 @@ export function SynopsisEditView({
 
   const dirty =
     baseline !== null &&
-    (contentHtml !== baseline.content ||
-      !sameList(genres, baseline.genres) ||
-      !sameList(subgenres, baseline.subgenres) ||
-      !sameList(tone, baseline.tone));
+    (contentHtml !== baseline.content || !sameList(genres, baseline.genres) || !sameList(subgenres, baseline.subgenres) || !sameList(tone, baseline.tone));
 
   useUnsavedChanges({
     dirty,
@@ -360,12 +319,9 @@ export function SynopsisEditView({
             ================================================================ */}
 
         <header className="mb-6">
-
           <h1 className="sr-only">{feature.label}</h1>
 
-          <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-            {feature.description}
-          </p>
+          <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{feature.description}</p>
         </header>
 
         {/* ================================================================
@@ -380,12 +336,7 @@ export function SynopsisEditView({
             <p>{error}</p>
 
             {loadFailed && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => void fetchSynopsis(projectId)}
-              >
+              <Button type="button" variant="outline" size="sm" onClick={() => void fetchSynopsis(projectId)}>
                 <RefreshCw className="mr-2 h-4 w-4" />
                 {t("retry")}
               </Button>
@@ -403,13 +354,9 @@ export function SynopsisEditView({
 
         <Card className="mb-8 gap-0 border py-0 shadow-sm ring-0">
           <CardHeader className="border-b px-6 py-5">
-            <CardTitle className="text-base">
-              {t("card.title")}
-            </CardTitle>
+            <CardTitle className="text-base">{t("card.title")}</CardTitle>
 
-            <CardDescription>
-              {t("card.description")}
-            </CardDescription>
+            <CardDescription>{t("card.description")}</CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-8 px-6 py-6">
@@ -478,23 +425,13 @@ export function SynopsisEditView({
             ================================================================ */}
 
         <div className="flex min-h-10 items-center gap-4">
-          <Button
-            onClick={() => void handleSave()}
-            disabled={saving || loading || !synopsis}
-          >
+          <Button onClick={() => void handleSave()} disabled={saving || loading || !synopsis}>
             {saving ? <LoadingDots className="mr-2 h-4 w-4" aria-hidden="true" /> : <Save className="mr-2 h-4 w-4" aria-hidden="true" />}
 
             {t("common:actions.save")}
           </Button>
 
-
-          <VersionsButton
-            className="ml-auto"
-            projectId={projectId}
-            kind="synopsis"
-            itemId="default"
-            name={t("card.title")}
-          />
+          <VersionsButton className="ml-auto" projectId={projectId} kind="synopsis" itemId="default" name={t("card.title")} />
         </div>
       </div>
     </main>

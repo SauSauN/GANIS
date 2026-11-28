@@ -27,13 +27,45 @@ import type { Character, Location, SceneBlock, StructureNode } from "@/types";
 
 const date = "2026-11-15T00:00:00Z";
 const node = (id: string, parentId: string | null, level: number, position: number, extra: Partial<StructureNode> = {}): StructureNode => ({
-  id, parentId, level, title: "", summary: "", position, numbered: true, number: null, contentWords: 0, wordGoal: null, writingStatus: null,
-  narrativePerson: null, narrativeTense: null, narrativeGoal: "", pageGoal: null, scriptStatus: null, rhythm: null, pageTurn: false, productionStage: null,
-  logline: "", runtimeGoal: null, episodeStatus: null, writer: "", scenePlace: null, sceneLocationId: null, sceneTime: null,
-  createdAt: date, updatedAt: date, ...extra,
+  id,
+  parentId,
+  level,
+  title: "",
+  summary: "",
+  position,
+  numbered: true,
+  number: null,
+  contentWords: 0,
+  wordGoal: null,
+  writingStatus: null,
+  narrativePerson: null,
+  narrativeTense: null,
+  narrativeGoal: "",
+  pageGoal: null,
+  scriptStatus: null,
+  rhythm: null,
+  pageTurn: false,
+  productionStage: null,
+  logline: "",
+  runtimeGoal: null,
+  episodeStatus: null,
+  writer: "",
+  scenePlace: null,
+  sceneLocationId: null,
+  sceneTime: null,
+  createdAt: date,
+  updatedAt: date,
+  ...extra,
 });
 const block = (id: string, sceneId: string, position: number, extra: Partial<SceneBlock> = {}): SceneBlock => ({
-  id, sceneId, position, kind: "action", characterId: null, parenthetical: "", content: "", ...extra,
+  id,
+  sceneId,
+  position,
+  kind: "action",
+  characterId: null,
+  parenthetical: "",
+  content: "",
+  ...extra,
 });
 const character = (id: string, firstName: string): Character => ({ id, firstName, lastName: "", fields: {} }) as unknown as Character;
 const location = (id: string, name: string): Location => ({ id, name, fields: {} }) as unknown as Location;
@@ -170,7 +202,18 @@ describe("export", () => {
     const doc = buildSeriesExport(input());
     expect(doc.titlePage).toBe(true);
     const text = documentToText(doc);
-    for (const part of ["SAISON 1", "Épisode 1", "INT. CUISINE — NUIT", "LÉA", "(bas)", "Il y a quelqu'un ?", "CUT TO:", "SCÈNE 2", "Pas encore écrite.", "Écrit par : Sam"]) {
+    for (const part of [
+      "SAISON 1",
+      "Épisode 1",
+      "INT. CUISINE — NUIT",
+      "LÉA",
+      "(bas)",
+      "Il y a quelqu'un ?",
+      "CUT TO:",
+      "SCÈNE 2",
+      "Pas encore écrite.",
+      "Écrit par : Sam",
+    ]) {
       expect(text).toContain(part);
     }
     expect(text).not.toContain("secret");

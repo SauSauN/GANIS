@@ -6,24 +6,13 @@
  * (`t(\`validation.${code}\`)`, espace de noms `common`).
  */
 
-export type UsernameIssue =
-  | "usernameTooShort"
-  | "usernameTooLong"
-  | "usernameInvalidChars";
+export type UsernameIssue = "usernameTooShort" | "usernameTooLong" | "usernameInvalidChars";
 
-export type PasswordIssue =
-  | "passwordTooShort"
-  | "passwordTooLong"
-  | "passwordNeedsLetterAndDigit"
-  | "passwordWeak";
+export type PasswordIssue = "passwordTooShort" | "passwordTooLong" | "passwordNeedsLetterAndDigit" | "passwordWeak";
 
 export type EmailIssue = "emailInvalid";
 
-export type ValidationIssue =
-  | UsernameIssue
-  | PasswordIssue
-  | EmailIssue
-  | "passwordMismatch";
+export type ValidationIssue = UsernameIssue | PasswordIssue | EmailIssue | "passwordMismatch";
 
 // ----------------------------------------------------------------------------
 // Règles (codes)
@@ -46,18 +35,95 @@ export const PASSWORD_MIN_LENGTH = 12;
  * refusés même entourés de chiffres ou de symboles (« azerty2024! »).
  */
 const COMMON_PASSWORDS = new Set([
-  "password", "passw0rd", "motdepasse", "mot de passe", "mot-de-passe", "mdp", "secret",
-  "azerty", "azertyuiop", "qwerty", "qwertyuiop", "qwertz", "abc", "abcd", "abcdef",
-  "abcdefgh", "abcdefghijkl", "aaaa", "admin", "administrateur", "administrator", "root",
-  "user", "utilisateur", "login", "welcome", "bienvenue", "bonjour", "hello", "salut",
-  "coucou", "test", "testing", "demo", "default", "changeme", "letmein", "iloveyou",
-  "jetaime", "je t'aime", "loulou", "doudou", "chouchou", "nicolas", "julien", "camille",
-  "marseille", "paris", "lyon", "france", "football", "soleil", "chocolat", "princesse",
-  "dragon", "monkey", "master", "shadow", "sunshine", "superman", "batman", "pokemon",
-  "naruto", "starwars", "harrypotter", "minecraft", "freedom", "liberte", "amour",
-  "trustno", "zxcvbn", "asdf", "asdfgh", "asdfghjkl", "wxcvbn", "qsdfgh", "ganis",
-  "roman", "manga", "auteur", "ecrivain", "histoire", "livre", "chapitre", "scenario",
-  "novel", "story", "writer", "author",
+  "password",
+  "passw0rd",
+  "motdepasse",
+  "mot de passe",
+  "mot-de-passe",
+  "mdp",
+  "secret",
+  "azerty",
+  "azertyuiop",
+  "qwerty",
+  "qwertyuiop",
+  "qwertz",
+  "abc",
+  "abcd",
+  "abcdef",
+  "abcdefgh",
+  "abcdefghijkl",
+  "aaaa",
+  "admin",
+  "administrateur",
+  "administrator",
+  "root",
+  "user",
+  "utilisateur",
+  "login",
+  "welcome",
+  "bienvenue",
+  "bonjour",
+  "hello",
+  "salut",
+  "coucou",
+  "test",
+  "testing",
+  "demo",
+  "default",
+  "changeme",
+  "letmein",
+  "iloveyou",
+  "jetaime",
+  "je t'aime",
+  "loulou",
+  "doudou",
+  "chouchou",
+  "nicolas",
+  "julien",
+  "camille",
+  "marseille",
+  "paris",
+  "lyon",
+  "france",
+  "football",
+  "soleil",
+  "chocolat",
+  "princesse",
+  "dragon",
+  "monkey",
+  "master",
+  "shadow",
+  "sunshine",
+  "superman",
+  "batman",
+  "pokemon",
+  "naruto",
+  "starwars",
+  "harrypotter",
+  "minecraft",
+  "freedom",
+  "liberte",
+  "amour",
+  "trustno",
+  "zxcvbn",
+  "asdf",
+  "asdfgh",
+  "asdfghjkl",
+  "wxcvbn",
+  "qsdfgh",
+  "ganis",
+  "roman",
+  "manga",
+  "auteur",
+  "ecrivain",
+  "histoire",
+  "livre",
+  "chapitre",
+  "scenario",
+  "novel",
+  "story",
+  "writer",
+  "author",
 ]);
 
 /** Vrai si le mot de passe est trop facile à deviner (voir Rust). */

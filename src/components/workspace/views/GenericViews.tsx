@@ -1,18 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ViewShell } from "@/components/workspace/views/ViewShell";
-import type {
-  WorkspaceFeature,
-  WorkspaceModule,
-} from "@/components/workspace/modules";
+import type { WorkspaceFeature, WorkspaceModule } from "@/components/workspace/modules";
 
 interface EmptyListViewProps {
   module: WorkspaceModule;
@@ -26,24 +17,15 @@ interface EmptyListViewProps {
  * Liste d'un module. Pour l'instant sans contenu : elle propose
  * de créer le premier élément.
  */
-export function EmptyListView({
-  module,
-  feature,
-  createFeature,
-  onOpenFeature,
-}: EmptyListViewProps) {
+export function EmptyListView({ module, feature, createFeature, onOpenFeature }: EmptyListViewProps) {
   const { t } = useTranslation("views");
 
   return (
     <ViewShell title={feature.label} description={feature.description}>
       <Card>
         <CardHeader>
-          <CardTitle>
-            {module.emptyMessage ?? t("emptyList.title")}
-          </CardTitle>
-          <CardDescription>
-            {t("emptyList.description")}
-          </CardDescription>
+          <CardTitle>{module.emptyMessage ?? t("emptyList.title")}</CardTitle>
+          <CardDescription>{t("emptyList.description")}</CardDescription>
         </CardHeader>
 
         {createFeature && (
@@ -68,9 +50,7 @@ export function ComingSoonView({ feature }: { feature: WorkspaceFeature }) {
       <Card>
         <CardHeader>
           <CardTitle>{t("comingSoon.title")}</CardTitle>
-          <CardDescription>
-            {t("comingSoon.description")}
-          </CardDescription>
+          <CardDescription>{t("comingSoon.description")}</CardDescription>
         </CardHeader>
       </Card>
     </ViewShell>

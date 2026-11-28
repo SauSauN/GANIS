@@ -77,9 +77,7 @@ function useDarkMode(): boolean {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
 
   useEffect(() => {
-    const observer = new MutationObserver(() =>
-      setDark(document.documentElement.classList.contains("dark")),
-    );
+    const observer = new MutationObserver(() => setDark(document.documentElement.classList.contains("dark")));
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     return () => observer.disconnect();
   }, []);
@@ -107,13 +105,7 @@ const CharacterNode = memo(function CharacterNode({ data }: NodeProps<CharacterN
   const nameScale = useNameScale();
 
   return (
-    <div
-      className={cn(
-        "group flex flex-col items-center gap-2 transition-opacity",
-        data.dimmed && "opacity-25",
-      )}
-      style={{ width: NODE_WIDTH }}
-    >
+    <div className={cn("group flex flex-col items-center gap-2 transition-opacity", data.dimmed && "opacity-25")} style={{ width: NODE_WIDTH }}>
       <div
         className={cn(
           "relative rounded-full bg-background p-1 shadow-md ring-[3px] transition-shadow",
@@ -384,10 +376,7 @@ function GraphCanvas(props: RelationGraphProps) {
     }));
   }, [relations, showLabels, labelOf, dimmedIds, relationColors]);
 
-  const onNodesChange = useCallback(
-    (changes: NodeChange[]) => setNodes((current) => applyNodeChanges(changes, current)),
-    [],
-  );
+  const onNodesChange = useCallback((changes: NodeChange[]) => setNodes((current) => applyNodeChanges(changes, current)), []);
 
   return (
     <ReactFlow
@@ -408,10 +397,7 @@ function GraphCanvas(props: RelationGraphProps) {
       onEdgeClick={(_, edge) => onEditRelation(edge.id)}
       onPaneClick={() => onSelect(null)}
       onConnect={(connection: Connection) =>
-        connection.source &&
-        connection.target &&
-        connection.source !== connection.target &&
-        onConnect(connection.source, connection.target)
+        connection.source && connection.target && connection.source !== connection.target && onConnect(connection.source, connection.target)
       }
       connectionMode={ConnectionMode.Loose}
       connectionLineStyle={{ strokeWidth: 2, strokeDasharray: "4 4" }}

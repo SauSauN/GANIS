@@ -63,8 +63,7 @@ export const useSetupStore = create<SetupState>((set) => ({
     } catch (e) {
       set({
         needsSetup: null,
-        error:
-          errorText(e, "errors:load.setup"),
+        error: errorText(e, "errors:load.setup"),
       });
     }
   },

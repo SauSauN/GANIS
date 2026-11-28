@@ -61,9 +61,7 @@ const SECTION_IDS: SectionId[] = ["colors", "relations", "shape"];
 function loadCollapsed(): Set<SectionId> {
   try {
     const raw: unknown = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? "[]");
-    return new Set(
-      Array.isArray(raw) ? SECTION_IDS.filter((id) => raw.includes(id)) : [],
-    );
+    return new Set(Array.isArray(raw) ? SECTION_IDS.filter((id) => raw.includes(id)) : []);
   } catch {
     return new Set();
   }
@@ -91,13 +89,7 @@ export interface FormInitial {
   version?: string;
 }
 
-export function ThemeForm({
-  initial,
-  starters,
-}: {
-  initial: FormInitial;
-  starters: { id: string; name: string; theme: ThemeData }[];
-}) {
+export function ThemeForm({ initial, starters }: { initial: FormInitial; starters: { id: string; name: string; theme: ThemeData }[] }) {
   const { t } = useTranslation(["packages", "relations"]);
   const navigate = useNavigate();
   const createTheme = usePackageStore((s) => s.createTheme);
@@ -126,19 +118,10 @@ export function ThemeForm({
   const palette = theme[mode];
   const otherMode: Mode = mode === "light" ? "dark" : "light";
   const modeLabel = (m: Mode) => t(`editor.colors.${m}`);
-  const invalid = useMemo(
-    () => ({ light: invalidKeys(theme.light), dark: invalidKeys(theme.dark) }),
-    [theme],
-  );
-  const invalidRelations = RELATION_TYPES.filter(
-    (type) => theme.relations?.[type] !== undefined && !isHexColor(theme.relations[type]),
-  );
+  const invalid = useMemo(() => ({ light: invalidKeys(theme.light), dark: invalidKeys(theme.dark) }), [theme]);
+  const invalidRelations = RELATION_TYPES.filter((type) => theme.relations?.[type] !== undefined && !isHexColor(theme.relations[type]));
   const nameMissing = name.trim() === "";
-  const hasErrors =
-    nameMissing ||
-    invalid.light.length > 0 ||
-    invalid.dark.length > 0 ||
-    invalidRelations.length > 0;
+  const hasErrors = nameMissing || invalid.light.length > 0 || invalid.dark.length > 0 || invalidRelations.length > 0;
 
   function setColor(key: PaletteKey, value: string) {
     setTheme((current) => ({
@@ -213,9 +196,7 @@ export function ThemeForm({
     };
 
     try {
-      const saved = initial.id
-        ? await updateTheme(initial.id, input)
-        : await createTheme(input);
+      const saved = initial.id ? await updateTheme(initial.id, input) : await createTheme(input);
       if (use) {
         setActiveColorTheme(saved.id, saved.theme);
       }
@@ -231,10 +212,7 @@ export function ThemeForm({
   // Modifications non enregistrées : question avant de fermer GANIS ou de
   // quitter la page. Pas d'enregistrement automatique ici : un nouveau
   // thème serait créé à chaque délai.
-  const dirty =
-    name !== initial.name ||
-    description !== initial.description ||
-    JSON.stringify(theme) !== JSON.stringify(initial.theme);
+  const dirty = name !== initial.name || description !== initial.description || JSON.stringify(theme) !== JSON.stringify(initial.theme);
   useUnsavedChanges({
     id: `theme-editor:${initial.id ?? "new"}`,
     label: name.trim() || t("editor.createTitle"),
@@ -252,15 +230,8 @@ export function ThemeForm({
   const accentContrast = contrastRatio(palette.primaryForeground, palette.primary);
 
   return (
-    <EditorFrame
-      title={t(initial.id ? "editor.editTitle" : "editor.createTitle")}
-      subtitle={t("editor.description")}
-    >
-      <form
-        noValidate
-        onSubmit={onSubmit}
-        className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]"
-      >
+    <EditorFrame title={t(initial.id ? "editor.editTitle" : "editor.createTitle")} subtitle={t("editor.description")}>
+      <form noValidate onSubmit={onSubmit} className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         {/* ============================ Colonne formulaire */}
         <div className="min-w-0 space-y-8">
           {/* Informations */}
@@ -273,9 +244,7 @@ export function ThemeForm({
               <div className="space-y-2">
                 <div className="flex items-baseline justify-between gap-2">
                   <Label htmlFor="theme-name">{t("editor.identity.name")}</Label>
-                  <span className="text-xs tabular-nums text-muted-foreground">
-                    {t("editor.identity.counter", { count: name.length, max: NAME_MAX })}
-                  </span>
+                  <span className="text-xs tabular-nums text-muted-foreground">{t("editor.identity.counter", { count: name.length, max: NAME_MAX })}</span>
                 </div>
                 <Input
                   id="theme-name"
@@ -315,8 +284,7 @@ export function ThemeForm({
               </div>
               {initial.packageId && (
                 <p className="text-xs text-muted-foreground">
-                  {t("editor.identity.packageId", { id: initial.packageId })} ·{" "}
-                  {t("editor.identity.version", { version: initial.version })}
+                  {t("editor.identity.packageId", { id: initial.packageId })} · {t("editor.identity.version", { version: initial.version })}
                 </p>
               )}
             </CardContent>
@@ -333,11 +301,7 @@ export function ThemeForm({
             <CardContent className="space-y-6 px-6 py-6">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 {/* Mode à modifier */}
-                <div
-                  role="radiogroup"
-                  aria-label={t("editor.colors.modeLabel")}
-                  className="inline-flex rounded-lg border bg-muted/40 p-0.5"
-                >
+                <div role="radiogroup" aria-label={t("editor.colors.modeLabel")} className="inline-flex rounded-lg border bg-muted/40 p-0.5">
                   {(["light", "dark"] as const).map((m) => (
                     <button
                       key={m}
@@ -347,15 +311,11 @@ export function ThemeForm({
                       onClick={() => setMode(m)}
                       className={cn(
                         "flex items-center gap-1.5 rounded-md px-3 py-1 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        mode === m
-                          ? "bg-background font-medium shadow-sm"
-                          : "text-muted-foreground hover:text-foreground",
+                        mode === m ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground",
                       )}
                     >
                       {modeLabel(m)}
-                      {submitted && invalid[m].length > 0 && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-destructive" aria-hidden />
-                      )}
+                      {submitted && invalid[m].length > 0 && <span className="h-1.5 w-1.5 rounded-full bg-destructive" aria-hidden />}
                     </button>
                   ))}
                 </div>
@@ -384,9 +344,7 @@ export function ThemeForm({
               </div>
               {COLOR_GROUPS.map((group) => (
                 <fieldset key={group.id} className="space-y-3">
-                  <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    {t(`editor.colors.groups.${group.id}`)}
-                  </legend>
+                  <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t(`editor.colors.groups.${group.id}`)}</legend>
                   <div className="grid gap-3 sm:grid-cols-2">
                     {group.keys.map((key) => (
                       <ColorField
@@ -429,13 +387,7 @@ export function ThemeForm({
                   />
                 ))}
               </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={!theme.relations}
-                onClick={resetRelationColors}
-              >
+              <Button type="button" variant="outline" size="sm" disabled={!theme.relations} onClick={resetRelationColors}>
                 <RotateCcw />
                 {t("editor.relations.reset")}
               </Button>
@@ -448,7 +400,7 @@ export function ThemeForm({
             description={t("editor.shape.description")}
             open={!collapsed.has("shape")}
             onOpenChange={(open) => setSectionOpen("shape", open)}
->
+          >
             <CardContent className="space-y-3 px-6 py-6">
               <div className="flex items-center justify-between gap-3">
                 <Label htmlFor="theme-radius">{t("editor.shape.radius")}</Label>
@@ -475,53 +427,33 @@ export function ThemeForm({
             </h2>
             <span className="text-xs text-muted-foreground">{modeLabel(mode)}</span>
           </div>
-          <ThemePreview
-            palette={withFallback(palette, initial.theme[mode])}
-            radius={theme.radius}
-            modeLabel={modeLabel(mode)}
-          />
+          <ThemePreview palette={withFallback(palette, initial.theme[mode])} radius={theme.radius} modeLabel={modeLabel(mode)} />
           <div className="space-y-2 rounded-xl border bg-card p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              {t("editor.contrast.title")}
-            </p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("editor.contrast.title")}</p>
             <ContrastRow label={t("editor.contrast.text")} ratio={textContrast} />
             <ContrastRow label={t("editor.contrast.accent")} ratio={accentContrast} />
+          </div>
+          {/* Actions de l'éditeur, placées sous la carte Lisibilité. */}
+          <div className="space-y-3">
+            {(submitted && hasErrors) || error ? (
+              <p role="alert" className="text-sm text-destructive">
+                {submitted && hasErrors ? t("editor.fixErrors") : error}
+              </p>
+            ) : null}
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button type="button" variant="ghost" onClick={() => navigate("/packages?view=installed")} disabled={saving}>
+                {t("editor.cancel")}
+              </Button>
+              <Button type="button" variant="outline" onClick={() => void save(false)} disabled={saving}>
+                {saving ? t("editor.saving") : t("editor.save")}
+              </Button>
+              <Button type="button" onClick={() => void save(true)} disabled={saving}>
+                <Check />
+                Utiliser
+              </Button>
             </div>
-            {/* Actions de l'éditeur, placées sous la carte Lisibilité. */}
-            <div className="space-y-3">
-              {(submitted && hasErrors) || error ? (
-                <p role="alert" className="text-sm text-destructive">
-                  {submitted && hasErrors ? t("editor.fixErrors") : error}
-                </p>
-              ) : null}
-              <div className="flex flex-wrap justify-end gap-2">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => navigate("/packages?view=installed")}
-                  disabled={saving}
-                >
-                  {t("editor.cancel")}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => void save(false)}
-                  disabled={saving}
-                >
-                  {saving ? t("editor.saving") : t("editor.save")}
-                </Button>
-                <Button
-                  type="button"
-                  onClick={() => void save(true)}
-                  disabled={saving}
-                >
-                  <Check />
-                  Utiliser
-                </Button>
-              </div>
-            </div>
-            </aside>
+          </div>
+        </aside>
       </form>
     </EditorFrame>
   );
@@ -529,29 +461,17 @@ export function ThemeForm({
 
 /** Couleurs en majuscules, comme Rust les enregistre. */
 function upper(palette: ThemePalette): ThemePalette {
-  return Object.fromEntries(
-    PALETTE_KEYS.map((key) => [key, palette[key].trim().toUpperCase()]),
-  ) as unknown as ThemePalette;
+  return Object.fromEntries(PALETTE_KEYS.map((key) => [key, palette[key].trim().toUpperCase()])) as unknown as ThemePalette;
 }
 
 /** Couleurs des relations en majuscules ; aucune couleur : champ absent. */
-function upperRelations(
-  relations: ThemeData["relations"],
-): ThemeData["relations"] {
+function upperRelations(relations: ThemeData["relations"]): ThemeData["relations"] {
   if (!relations) return undefined;
-  const entries = Object.entries(relations).map(([type, color]) => [
-    type,
-    (color ?? "").trim().toUpperCase(),
-  ]);
+  const entries = Object.entries(relations).map(([type, color]) => [type, (color ?? "").trim().toUpperCase()]);
   return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 }
 
 /** Pendant la saisie, une couleur invalide garde sa valeur précédente dans l'aperçu. */
 function withFallback(palette: ThemePalette, fallback: ThemePalette): ThemePalette {
-  return Object.fromEntries(
-    PALETTE_KEYS.map((key) => [
-      key,
-      isHexColor(palette[key]) ? palette[key] : fallback[key],
-    ]),
-  ) as unknown as ThemePalette;
+  return Object.fromEntries(PALETTE_KEYS.map((key) => [key, isHexColor(palette[key]) ? palette[key] : fallback[key]])) as unknown as ThemePalette;
 }

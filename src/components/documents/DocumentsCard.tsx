@@ -201,8 +201,20 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
     run(async () => {
       const next = moveInList(list, index, delta);
       if (next === list) return;
-      setNode(projectId, nodeId, next.map((document, position) => ({ ...document, position })));
-      setNode(projectId, nodeId, await api.reorderStructureDocuments(projectId, nodeId, next.map((document) => document.id)));
+      setNode(
+        projectId,
+        nodeId,
+        next.map((document, position) => ({ ...document, position })),
+      );
+      setNode(
+        projectId,
+        nodeId,
+        await api.reorderStructureDocuments(
+          projectId,
+          nodeId,
+          next.map((document) => document.id),
+        ),
+      );
       // Le focus suit le document déplacé.
       window.setTimeout(() => listRef.current?.querySelectorAll<HTMLElement>("[data-row]")[index + delta]?.focus(), 0);
     });
@@ -313,12 +325,31 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
         disabled: !canOpenExternally(document.name),
         run: () => void openExternally(projectId, document),
       },
-      { id: "rename", label: t("actions.rename"), icon: PencilLine, hint: "F2", separated: true, run: () => setRenaming({ id: document.id, value: document.name }) },
-      { id: "note", label: document.note ? t("actions.editNote") : t("actions.addNote"), icon: MessageSquareText, run: () => setNoteOf({ document, value: document.note }) },
+      {
+        id: "rename",
+        label: t("actions.rename"),
+        icon: PencilLine,
+        hint: "F2",
+        separated: true,
+        run: () => setRenaming({ id: document.id, value: document.name }),
+      },
+      {
+        id: "note",
+        label: document.note ? t("actions.editNote") : t("actions.addNote"),
+        icon: MessageSquareText,
+        run: () => setNoteOf({ document, value: document.note }),
+      },
       { id: "replace", label: t("actions.replace"), icon: RefreshCw, run: () => void replace(document) },
       { id: "versions", label: t("actions.versionsCount", { count: document.versions }), icon: History, run: () => setVersionsOf(document) },
       { id: "saveAs", label: t("actions.saveAs"), icon: Download, run: () => void saveAs(document) },
-      { id: "move", label: t("actions.move"), icon: FolderInput, separated: true, disabled: nodeOptions.length < 2, run: () => setMoving({ document, target: document.nodeId }) },
+      {
+        id: "move",
+        label: t("actions.move"),
+        icon: FolderInput,
+        separated: true,
+        disabled: nodeOptions.length < 2,
+        run: () => setMoving({ document, target: document.nodeId }),
+      },
       { id: "up", label: t("actions.up"), icon: ArrowUp, hint: "Alt+↑", disabled: index === 0, run: () => void reorder(index, -1) },
       { id: "down", label: t("actions.down"), icon: ArrowDown, hint: "Alt+↓", disabled: index === list.length - 1, run: () => void reorder(index, 1) },
       { id: "delete", label: t("actions.delete"), icon: Trash2, hint: t("keys.delete"), danger: true, separated: true, run: () => void remove(document) },
@@ -389,7 +420,11 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
           )}
 
           {openHere.map((document) => (
-            <div key={document.id} role="status" className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
+            <div
+              key={document.id}
+              role="status"
+              className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm"
+            >
               <ExternalLink className="size-4 shrink-0 text-primary" />
               <span className="min-w-0 flex-1">
                 <span className="font-medium">{t("external.open", { name: document.name })}</span>
@@ -508,7 +543,12 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
                         </button>
                       )}
                       <p className="truncate text-xs text-muted-foreground">
-                        {[extensionOf(document.name) || t("kinds.other"), formatSize(document.size), t("updatedOn", { date: date(document.updatedAt) }), document.versions ? t("versionsShort", { count: document.versions }) : null]
+                        {[
+                          extensionOf(document.name) || t("kinds.other"),
+                          formatSize(document.size),
+                          t("updatedOn", { date: date(document.updatedAt) }),
+                          document.versions ? t("versionsShort", { count: document.versions }) : null,
+                        ]
                           .filter(Boolean)
                           .join(" · ")}
                       </p>

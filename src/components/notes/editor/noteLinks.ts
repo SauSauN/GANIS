@@ -85,11 +85,7 @@ function useGalleryImages(projectId: string): ProjectImage[] {
   return images;
 }
 
-export function useNoteLinks(
-  projectId: string,
-  onOpenFeature?: (featureId: string) => void,
-  onViewImage?: (image: MentionItem) => void,
-): NoteLinks {
+export function useNoteLinks(projectId: string, onOpenFeature?: (featureId: string) => void, onViewImage?: (image: MentionItem) => void): NoteLinks {
   const { characters } = useProjectCharacters(projectId);
   const { locations } = useProjectLocations(projectId);
   const { structure, labelOf } = useProjectStructure(projectId);
@@ -117,9 +113,7 @@ export function useNoteLinks(
       ...locations.map((l) => ({ kind: "location" as const, id: l.id, label: l.name })),
       ...(structure?.nodes ?? []).map((n) => ({ kind: "node" as const, id: n.id, label: labelOf(n) })),
       // Modules du monde désactivés : rien à proposer (leurs fiches restent citées).
-      ...WORLD_MODULES.flatMap((module) =>
-        enabled[module] ? world[module].map((e) => ({ kind: module, id: e.id, label: e.name })) : [],
-      ),
+      ...WORLD_MODULES.flatMap((module) => (enabled[module] ? world[module].map((e) => ({ kind: module, id: e.id, label: e.name })) : [])),
       ...notes.map((n) => ({ kind: "note" as const, id: n.id, label: n.title })),
       // Image sans nom : rien à taper pour la trouver.
       ...images.map((img) => ({ kind: "image" as const, id: img.id, label: img.caption ?? "" })),
@@ -162,7 +156,24 @@ export function useNoteLinks(
     };
     // `world` est recréé à chaque rendu : on suit ses listes une par une.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [characters, locations, structure, labelOf, notes, images, enabled.item, enabled.species, enabled.faction, enabled.people, enabled.magic, world.item, world.species, world.faction, world.people, world.magic]);
+  }, [
+    characters,
+    locations,
+    structure,
+    labelOf,
+    notes,
+    images,
+    enabled.item,
+    enabled.species,
+    enabled.faction,
+    enabled.people,
+    enabled.magic,
+    world.item,
+    world.species,
+    world.faction,
+    world.people,
+    world.magic,
+  ]);
 }
 
 /** Sans accents ni majuscules, pour comparer. */

@@ -101,7 +101,14 @@ export function FilmBreakdownView({ project, feature, onOpenFeature }: FilmBreak
     <>
       <div className={SEGMENTED_GROUP} role="tablist" aria-label={feature.label}>
         {(["scenes", "schedule"] as const).map((id) => (
-          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={cn(SEGMENTED_ITEM, tab === id && SEGMENTED_ON)}>
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={cn(SEGMENTED_ITEM, tab === id && SEGMENTED_ON)}
+          >
             {id === "scenes" ? <ListChecks aria-hidden="true" /> : <CalendarRange aria-hidden="true" />}
             {t(`breakdown.tabs.${id}`)}
           </button>
@@ -165,7 +172,12 @@ export function FilmBreakdownView({ project, feature, onOpenFeature }: FilmBreak
                           {s.entries.length > 0 && ` · ${s.entries.map((e) => e.name).join(", ")}`}
                         </span>
                       </span>
-                      <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs", dayOrNight(s.time) === "night" ? "bg-slate-800 text-slate-100" : "bg-amber-100 text-amber-900")}>
+                      <span
+                        className={cn(
+                          "shrink-0 rounded-full px-2 py-0.5 text-xs",
+                          dayOrNight(s.time) === "night" ? "bg-slate-800 text-slate-100" : "bg-amber-100 text-amber-900",
+                        )}
+                      >
                         {t(`breakdown.moment.${dayOrNight(s.time)}`)}
                       </span>
                       <span className="w-16 shrink-0 text-right tabular-nums text-muted-foreground">{duration(s.minutes)}</span>

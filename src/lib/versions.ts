@@ -41,7 +41,13 @@ export function noteText(content: string | number | null): string {
     const attrs = record.attrs as Record<string, unknown> | undefined;
     const data = attrs?.data as { boxes?: Array<{ label?: unknown }> } | undefined;
     if (Array.isArray(data?.boxes)) {
-      parts.push(data.boxes.map((box) => (typeof box.label === "string" ? box.label : "")).filter(Boolean).join(" → "), "\n");
+      parts.push(
+        data.boxes
+          .map((box) => (typeof box.label === "string" ? box.label : ""))
+          .filter(Boolean)
+          .join(" → "),
+        "\n",
+      );
     }
   };
   try {
@@ -49,7 +55,10 @@ export function noteText(content: string | number | null): string {
   } catch {
     return "";
   }
-  return parts.join("").replace(/\n{3,}/g, "\n\n").trim();
+  return parts
+    .join("")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 /** Texte d'un HTML (synopsis), sans jamais l'insérer dans la page. */
@@ -114,7 +123,10 @@ export function panelsText(value: string | number | null, named: (id: string) =>
     const panels = JSON.parse(value) as Array<{ action: string; texts: Array<{ characterId: string | null; content: string }> }>;
     return panels
       .map((panel, index) =>
-        [`#${index + 1} ${panel.action}`.trim(), ...panel.texts.map((text) => (text.characterId ? `${named(text.characterId)} : ${text.content}` : text.content))].join("\n"),
+        [
+          `#${index + 1} ${panel.action}`.trim(),
+          ...panel.texts.map((text) => (text.characterId ? `${named(text.characterId)} : ${text.content}` : text.content)),
+        ].join("\n"),
       )
       .join("\n\n");
   } catch {
@@ -152,7 +164,13 @@ export function readableFields(kind: VersionKind, row: Row, resolve: (id: string
         ...(row.manga_panels ? [{ key: "panels", label: "versions:fields.panels", text: panelsText(row.manga_panels, named) }] : []),
         // Série : en-tête et scénario de la scène (absents des versions anciennes).
         ...(row.scene_place || row.scene_time || row.scene_location_id
-          ? [{ key: "sceneHeading", label: "versions:fields.sceneHeading", text: [str(row.scene_place), row.scene_location_id ? named(str(row.scene_location_id)) : "", str(row.scene_time)].filter(Boolean).join(" · ") }]
+          ? [
+              {
+                key: "sceneHeading",
+                label: "versions:fields.sceneHeading",
+                text: [str(row.scene_place), row.scene_location_id ? named(str(row.scene_location_id)) : "", str(row.scene_time)].filter(Boolean).join(" · "),
+              },
+            ]
           : []),
         ...(row.series_scene_blocks && row.series_scene_blocks !== "[]"
           ? [{ key: "screenplay", label: "versions:fields.screenplay", text: screenplayText(row.series_scene_blocks, named) }]
@@ -247,11 +265,8 @@ export function diffWords(before: string, after: string): DiffPart[] {
   const a = before.split(/(\s+)/).filter(Boolean);
   const b = after.split(/(\s+)/).filter(Boolean);
 
-  if (a.length * b.length > MAX_DIFF_TOKENS * MAX_DIFF_TOKENS / 4 || a.length > MAX_DIFF_TOKENS || b.length > MAX_DIFF_TOKENS) {
-    return [
-      ...(before ? [{ kind: "removed" as const, text: before }] : []),
-      ...(after ? [{ kind: "added" as const, text: after }] : []),
-    ];
+  if (a.length * b.length > (MAX_DIFF_TOKENS * MAX_DIFF_TOKENS) / 4 || a.length > MAX_DIFF_TOKENS || b.length > MAX_DIFF_TOKENS) {
+    return [...(before ? [{ kind: "removed" as const, text: before }] : []), ...(after ? [{ kind: "added" as const, text: after }] : [])];
   }
 
   // Table des longueurs (de la fin vers le début).

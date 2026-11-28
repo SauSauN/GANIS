@@ -15,8 +15,17 @@ describe("adaptCase", () => {
 describe("groupMatches", () => {
   it("regroupe par élément dans l'ordre du plan", () => {
     const m = (nodeId: string, index: number) => ({ nodeId, index, before: "", text: "x", after: "" });
-    const groups = groupMatches([m("b", 0), m("a", 0), m("b", 1)], new Map([["a", 0], ["b", 1]]));
-    expect(groups.map((g) => [g.nodeId, g.matches.length])).toEqual([["a", 1], ["b", 2]]);
+    const groups = groupMatches(
+      [m("b", 0), m("a", 0), m("b", 1)],
+      new Map([
+        ["a", 0],
+        ["b", 1],
+      ]),
+    );
+    expect(groups.map((g) => [g.nodeId, g.matches.length])).toEqual([
+      ["a", 1],
+      ["b", 2],
+    ]);
     expect(matchKey(m("a", 3))).toBe("a:3");
   });
 });

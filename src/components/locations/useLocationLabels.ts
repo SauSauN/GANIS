@@ -1,10 +1,5 @@
 import { useTranslation } from "react-i18next";
-import {
-  findType,
-  isBuiltinType,
-  isDefaultStatus,
-  type LocationCategory,
-} from "@/lib/locations";
+import { findType, isBuiltinType, isDefaultStatus, type LocationCategory } from "@/lib/locations";
 import type { CustomLocationType } from "@/types";
 
 /** `t` sans typage des clés : les clés des lieux viennent du catalogue. */

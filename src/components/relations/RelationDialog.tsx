@@ -115,14 +115,7 @@ function PersonPicker({
  * L'intensité, la tonalité, la période et la description sont repliées
  * dans « Plus de détails ».
  */
-export function RelationDialog({
-  projectId,
-  open,
-  relationId,
-  initial,
-  onClose,
-  fullscreen = false,
-}: RelationDialogProps) {
+export function RelationDialog({ projectId, open, relationId, initial, onClose, fullscreen = false }: RelationDialogProps) {
   const { t } = useTranslation(["relations", "common"]);
   useReturnFocus(open);
   const story = useStory(projectId);
@@ -173,8 +166,7 @@ export function RelationDialog({
     return found ? fullName(found) : t("family.someone");
   };
 
-  const set = <K extends keyof RelationInput>(key: K, value: RelationInput[K]) =>
-    setDraft((current) => ({ ...current, [key]: value }));
+  const set = <K extends keyof RelationInput>(key: K, value: RelationInput[K]) => setDraft((current) => ({ ...current, [key]: value }));
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -244,13 +236,7 @@ export function RelationDialog({
   const drawer = (
     <div className={cn("z-50 flex justify-end", host ? "absolute inset-0" : "fixed inset-0")}>
       {/* Voile léger : un clic à côté ferme le panneau. */}
-      <button
-        type="button"
-        aria-label={t("form.cancel")}
-        tabIndex={-1}
-        onClick={() => !busy && onClose()}
-        className="flex-1 cursor-default bg-background/30"
-      />
+      <button type="button" aria-label={t("form.cancel")} tabIndex={-1} onClick={() => !busy && onClose()} className="flex-1 cursor-default bg-background/30" />
 
       <div
         ref={panelRef}
@@ -294,9 +280,7 @@ export function RelationDialog({
                   >
                     {draft.directed ? <ArrowRight className="size-4" /> : <ArrowLeftRight className="size-4" />}
                   </button>
-                  <span className="text-[0.7rem] font-medium text-muted-foreground">
-                    {draft.directed ? t("form.oneWay") : t("form.mutual")}
-                  </span>
+                  <span className="text-[0.7rem] font-medium text-muted-foreground">{draft.directed ? t("form.oneWay") : t("form.mutual")}</span>
                   <Button
                     type="button"
                     variant="ghost"
@@ -304,9 +288,7 @@ export function RelationDialog({
                     disabled={busy}
                     title={t("form.swap")}
                     aria-label={t("form.swap")}
-                    onClick={() =>
-                      setDraft((current) => ({ ...current, sourceId: current.targetId, targetId: current.sourceId }))
-                    }
+                    onClick={() => setDraft((current) => ({ ...current, sourceId: current.targetId, targetId: current.sourceId }))}
                   >
                     <Repeat />
                   </Button>

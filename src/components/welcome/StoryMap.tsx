@@ -59,24 +59,10 @@ export function StoryMap({ className }: { className?: string }) {
   const delay = () => ({ animationDelay: `${120 + order++ * 70}ms` });
 
   return (
-    <svg
-      viewBox="0 0 580 420"
-      aria-hidden
-      focusable="false"
-      className={className}
-      fill="none"
-    >
+    <svg viewBox="0 0 580 420" aria-hidden focusable="false" className={className} fill="none">
       {/* Chapitres : repères verticaux discrets */}
       {[170, 330, 470].map((x) => (
-        <line
-          key={x}
-          x1={x}
-          x2={x}
-          y1={226}
-          y2={404}
-          stroke="var(--border)"
-          strokeDasharray="2 6"
-        />
+        <line key={x} x1={x} x2={x} y1={226} y2={404} stroke="var(--border)" strokeDasharray="2 6" />
       ))}
 
       {/* Intrigues */}
@@ -139,11 +125,7 @@ export function StoryMap({ className }: { className?: string }) {
               width={CARD_W}
               height={CARD_H}
               rx={6}
-              fill={
-                scene.accent
-                  ? "color-mix(in oklab, var(--primary) 14%, var(--card))"
-                  : "var(--card)"
-              }
+              fill={scene.accent ? "color-mix(in oklab, var(--primary) 14%, var(--card))" : "var(--card)"}
               stroke={scene.accent ? "var(--primary)" : "var(--border)"}
               strokeOpacity={scene.accent ? 0.6 : 1}
             />
@@ -184,42 +166,21 @@ export function StoryMap({ className }: { className?: string }) {
             strokeWidth={index === 1 ? 1.5 : 1}
           />
           {/* Silhouette */}
-          <circle
-            cx={character.x}
-            cy={character.y - 5}
-            r={6}
-            fill="color-mix(in oklab, var(--primary) 70%, var(--card))"
-          />
-          <path
-            d={`M ${character.x - 11} ${character.y + 13} a 11 9 0 0 1 22 0`}
-            fill="color-mix(in oklab, var(--primary) 40%, var(--card))"
-          />
+          <circle cx={character.x} cy={character.y - 5} r={6} fill="color-mix(in oklab, var(--primary) 70%, var(--card))" />
+          <path d={`M ${character.x - 11} ${character.y + 13} a 11 9 0 0 1 22 0`} fill="color-mix(in oklab, var(--primary) 40%, var(--card))" />
         </g>
       ))}
 
       {/* Lieu */}
       <g className="story-fade" style={delay()}>
-        <ellipse
-          cx={PLACE.x}
-          cy={PLACE.y + 8}
-          rx={16}
-          ry={4}
-          fill="var(--muted-foreground)"
-          fillOpacity={0.15}
-        />
+        <ellipse cx={PLACE.x} cy={PLACE.y + 8} rx={16} ry={4} fill="var(--muted-foreground)" fillOpacity={0.15} />
         <path
           d={`M ${PLACE.x} ${PLACE.y + 6} C ${PLACE.x - 4} ${PLACE.y - 4}, ${PLACE.x - 13} ${PLACE.y - 10}, ${PLACE.x - 13} ${PLACE.y - 20} a 13 13 0 0 1 26 0 C ${PLACE.x + 13} ${PLACE.y - 10}, ${PLACE.x + 4} ${PLACE.y - 4}, ${PLACE.x} ${PLACE.y + 6} Z`}
           fill="var(--card)"
           stroke="var(--muted-foreground)"
           strokeOpacity={0.7}
         />
-        <circle
-          cx={PLACE.x}
-          cy={PLACE.y - 20}
-          r={4.5}
-          fill="var(--muted-foreground)"
-          fillOpacity={0.7}
-        />
+        <circle cx={PLACE.x} cy={PLACE.y - 20} r={4.5} fill="var(--muted-foreground)" fillOpacity={0.7} />
       </g>
     </svg>
   );

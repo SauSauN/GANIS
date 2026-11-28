@@ -1,7 +1,17 @@
 import { useRef, useState } from "react";
 
 /** Titre modifié directement sur la carte (double-clic, F2). */
-export function InlineTitle({ initial, fontSize, label, onDone }: { initial: string; fontSize: number; label: string; onDone: (value: string | null) => void }) {
+export function InlineTitle({
+  initial,
+  fontSize,
+  label,
+  onDone,
+}: {
+  initial: string;
+  fontSize: number;
+  label: string;
+  onDone: (value: string | null) => void;
+}) {
   const [value, setValue] = useState(initial);
   const done = useRef(false);
   const finish = (save: boolean) => {

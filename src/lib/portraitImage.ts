@@ -98,10 +98,7 @@ export function looksLikeImage(file: File): boolean {
  * Renvoie l'image encodée en base64 (prête pour `setCharacterPortrait`)
  * et son type.
  */
-export async function preparePortrait(
-  file: File,
-  maxSide: number = PORTRAIT_MAX_SIDE,
-): Promise<PreparedPortrait> {
+export async function preparePortrait(file: File, maxSide: number = PORTRAIT_MAX_SIDE): Promise<PreparedPortrait> {
   if (!looksLikeImage(file)) {
     throw new PortraitError("notImage");
   }

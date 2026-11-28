@@ -17,13 +17,7 @@ import type { CharacterDetailLevel, CustomLocationType, Location, LocationInput,
 // Catégories et types
 // ----------------------------------------------------------------------------
 
-export type LocationCategory =
-  | "settlement"
-  | "political"
-  | "region"
-  | "built"
-  | "natural"
-  | "special";
+export type LocationCategory = "settlement" | "political" | "region" | "built" | "natural" | "special";
 
 export const LOCATION_CATEGORIES = catalog.categories as LocationCategory[];
 
@@ -60,25 +54,17 @@ export function allTypes(customTypes: CustomLocationType[]): LocationTypeDef[] {
 }
 
 /** Types d'une catégorie (par défaut puis ajoutés par l'auteur). */
-export function typesOfCategory(
-  category: LocationCategory,
-  customTypes: CustomLocationType[],
-): LocationTypeDef[] {
+export function typesOfCategory(category: LocationCategory, customTypes: CustomLocationType[]): LocationTypeDef[] {
   return allTypes(customTypes).filter((item) => item.category === category);
 }
 
 /** Description d'un type (`undefined` : type inconnu, ex. supprimé). */
-export function findType(
-  type: string,
-  customTypes: CustomLocationType[],
-): LocationTypeDef | undefined {
+export function findType(type: string, customTypes: CustomLocationType[]): LocationTypeDef | undefined {
   const builtin = BUILTIN_BY_ID.get(type);
   if (builtin) return builtin;
 
   const custom = customTypes.find((item) => item.id === type);
-  return custom
-    ? { id: custom.id, category: custom.category as LocationCategory, customName: custom.name }
-    : undefined;
+  return custom ? { id: custom.id, category: custom.category as LocationCategory, customName: custom.name } : undefined;
 }
 
 // ----------------------------------------------------------------------------
@@ -102,15 +88,7 @@ export function isDefaultStatus(value: string): boolean {
 // Champs
 // ----------------------------------------------------------------------------
 
-export type LocationFieldKind =
-  | "text"
-  | "longText"
-  | "tags"
-  | "choice"
-  | "reference"
-  | "location"
-  | "character"
-  | "colors";
+export type LocationFieldKind = "text" | "longText" | "tags" | "choice" | "reference" | "location" | "character" | "colors";
 
 export interface LocationField {
   key: string;
@@ -171,11 +149,7 @@ export function levelParts(level: CharacterDetailLevel | null) {
 }
 
 /** Clés montrées par la fiche d'un lieu de ce type, à ce niveau. */
-export function levelFieldKeys(
-  type: string,
-  category: LocationCategory | undefined,
-  level: CharacterDetailLevel | null,
-): Set<string> {
+export function levelFieldKeys(type: string, category: LocationCategory | undefined, level: CharacterDetailLevel | null): Set<string> {
   const parts = levelParts(level);
   return new Set([
     ...parts.identity,
@@ -197,8 +171,7 @@ export function levelHiddenFilledKeys(
   return Object.keys(fields).filter((key) => visible.has(key) && !shown.has(key) && fields[key]);
 }
 
-const isCommon = (field: LocationField) =>
-  field.categories.length === 0 && field.types.length === 0;
+const isCommon = (field: LocationField) => field.categories.length === 0 && field.types.length === 0;
 
 export function fieldByKey(key: string): LocationField | undefined {
   return LOCATION_FIELDS.find((field) => field.key === key);
@@ -214,10 +187,7 @@ export function categoryFields(category: LocationCategory | undefined): Location
  * pas répété (ex. « Climat » pour une forêt).
  */
 export function typeFields(type: string, category: LocationCategory | undefined): LocationField[] {
-  return LOCATION_FIELDS.filter(
-    (field) =>
-      field.types.includes(type) && !(category && field.categories.includes(category)),
-  );
+  return LOCATION_FIELDS.filter((field) => field.types.includes(type) && !(category && field.categories.includes(category)));
 }
 
 /** Clés affichées par la fiche d'un lieu de ce type. */
@@ -233,11 +203,7 @@ export function visibleFieldKeys(type: string, category: LocationCategory | unde
  * Champs remplis que la fiche n'affiche plus (gardés d'un ancien type) :
  * ils ne sont pas effacés, et réapparaissent si l'on revient au type.
  */
-export function hiddenFilledKeys(
-  fields: Record<string, string>,
-  type: string,
-  category: LocationCategory | undefined,
-): string[] {
+export function hiddenFilledKeys(fields: Record<string, string>, type: string, category: LocationCategory | undefined): string[] {
   const visible = visibleFieldKeys(type, category);
   return Object.keys(fields).filter((key) => FIELD_KEYS.has(key) && !visible.has(key) && fields[key]);
 }
@@ -252,9 +218,7 @@ export interface LocationNode {
   children: LocationNode[];
 }
 
-const byName = (a: Location, b: Location) =>
-  a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) ||
-  a.createdAt.localeCompare(b.createdAt);
+const byName = (a: Location, b: Location) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) || a.createdAt.localeCompare(b.createdAt);
 
 /**
  * Arbre des lieux, par nom à chaque niveau. Un lieu dont le parent est
@@ -296,10 +260,7 @@ export function buildLocationTree(locations: Location[]): LocationNode[] {
 
 /** Nœuds dans l'ordre d'affichage ; les branches repliées sont sautées. */
 export function flattenTree(nodes: LocationNode[], collapsed: Set<string> = new Set()): LocationNode[] {
-  return nodes.flatMap((node) => [
-    node,
-    ...(collapsed.has(node.location.id) ? [] : flattenTree(node.children, collapsed)),
-  ]);
+  return nodes.flatMap((node) => [node, ...(collapsed.has(node.location.id) ? [] : flattenTree(node.children, collapsed))]);
 }
 
 /** Parents d'un lieu, du plus haut au plus proche. */
@@ -379,12 +340,7 @@ function cleanFields(fields: Record<string, string>): Record<string, string> {
 
 /** Vrai si les deux fiches enregistreraient la même chose. */
 export function sameLocationDraft(a: LocationDraft, b: LocationDraft): boolean {
-  if (
-    a.name.trim() !== b.name.trim() ||
-    a.type !== b.type ||
-    (a.parentId ?? null) !== (b.parentId ?? null) ||
-    a.status !== b.status
-  ) {
+  if (a.name.trim() !== b.name.trim() || a.type !== b.type || (a.parentId ?? null) !== (b.parentId ?? null) || a.status !== b.status) {
     return false;
   }
 

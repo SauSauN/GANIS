@@ -16,7 +16,10 @@ export function PageArtPreview({ projectId, document, title }: { projectId: stri
 
   if (documentKind(document) !== "image") {
     return (
-      <div className="flex aspect-[5/7] w-full max-w-60 flex-col items-center justify-center gap-1 rounded-sm border-2 border-success bg-card px-3 text-center" title={document.name}>
+      <div
+        className="flex aspect-[5/7] w-full max-w-60 flex-col items-center justify-center gap-1 rounded-sm border-2 border-success bg-card px-3 text-center"
+        title={document.name}
+      >
         <span className="text-lg font-semibold text-muted-foreground">{extensionOf(document.name)}</span>
         <span className="line-clamp-2 text-xs break-all text-muted-foreground">{document.name}</span>
       </div>

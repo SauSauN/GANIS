@@ -13,14 +13,7 @@ import { Label } from "@/components/ui/label";
 import { fieldClass } from "@/components/workspace/views/PageShell";
 import { errorText } from "@/lib/errors";
 import { sessionMap } from "@/lib/sessionCache";
-import {
-  EXTRA_PAGE_KINDS,
-  isCoverKind,
-  PRODUCTION_STAGE_COLORS,
-  PRODUCTION_STAGES,
-  type ScriptExportLabels,
-  type VolumeExtras,
-} from "@/lib/manga";
+import { EXTRA_PAGE_KINDS, isCoverKind, PRODUCTION_STAGE_COLORS, PRODUCTION_STAGES, type ScriptExportLabels, type VolumeExtras } from "@/lib/manga";
 import type { ExportDocument } from "@/lib/novelExport";
 import { cn } from "@/lib/utils";
 import { useMangaStore } from "@/stores/mangaStore";
@@ -37,7 +30,13 @@ import type { ExtraPageKind, ExtraPagePlacement, MangaExtraPage, ProductionStage
 
 /** Pastille de couleur d'une étape. */
 export function StageDot({ stage, className }: { stage: ProductionStage | null; className?: string }) {
-  return <span className={cn("inline-block size-2.5 shrink-0 rounded-full", className)} style={{ backgroundColor: PRODUCTION_STAGE_COLORS[stage ?? "none"] }} aria-hidden="true" />;
+  return (
+    <span
+      className={cn("inline-block size-2.5 shrink-0 rounded-full", className)}
+      style={{ backgroundColor: PRODUCTION_STAGE_COLORS[stage ?? "none"] }}
+      aria-hidden="true"
+    />
+  );
 }
 
 /** Liste déroulante des étapes ; « Pas commencée » vaut `null`. */
@@ -264,7 +263,9 @@ export function ExtraPageDialog({ projectId, volumeId, extra, volumeExtras, onCl
               {(art || (art === undefined && currentArt)) && (
                 <span className="relative block aspect-[5/7] w-16 overflow-hidden rounded-sm border bg-white">
                   {art ? (
-                    <span className="absolute inset-0 flex items-center justify-center p-1 text-center text-[0.6rem] break-all text-muted-foreground">{art.name}</span>
+                    <span className="absolute inset-0 flex items-center justify-center p-1 text-center text-[0.6rem] break-all text-muted-foreground">
+                      {art.name}
+                    </span>
                   ) : (
                     <img src={currentArt ?? ""} alt="" className="size-full object-contain" />
                   )}
@@ -345,7 +346,12 @@ export function ExtrasManager({ projectId, volumeId, extras }: { projectId: stri
   };
 
   const groups: Array<{ key: string; title: string; items: MangaExtraPage[]; movable: boolean }> = [
-    { key: "covers", title: t("flatplan.covers"), items: [extras.cover, extras.backCover].filter((item): item is MangaExtraPage => item !== null), movable: false },
+    {
+      key: "covers",
+      title: t("flatplan.covers"),
+      items: [extras.cover, extras.backCover].filter((item): item is MangaExtraPage => item !== null),
+      movable: false,
+    },
     { key: "front", title: t("extras.placement.front"), items: extras.front, movable: true },
     { key: "back", title: t("extras.placement.back"), items: extras.back, movable: true },
   ];
@@ -379,18 +385,48 @@ export function ExtrasManager({ projectId, volumeId, extras }: { projectId: stri
                         </span>
                         {group.movable && (
                           <>
-                            <Button type="button" size="icon-xs" variant="ghost" disabled={index === 0} onClick={() => move(group.items, index, -1)} aria-label={t("extras.moveUp", { name })} title={t("extras.moveUp", { name })}>
+                            <Button
+                              type="button"
+                              size="icon-xs"
+                              variant="ghost"
+                              disabled={index === 0}
+                              onClick={() => move(group.items, index, -1)}
+                              aria-label={t("extras.moveUp", { name })}
+                              title={t("extras.moveUp", { name })}
+                            >
                               <ArrowUp />
                             </Button>
-                            <Button type="button" size="icon-xs" variant="ghost" disabled={index === group.items.length - 1} onClick={() => move(group.items, index, 1)} aria-label={t("extras.moveDown", { name })} title={t("extras.moveDown", { name })}>
+                            <Button
+                              type="button"
+                              size="icon-xs"
+                              variant="ghost"
+                              disabled={index === group.items.length - 1}
+                              onClick={() => move(group.items, index, 1)}
+                              aria-label={t("extras.moveDown", { name })}
+                              title={t("extras.moveDown", { name })}
+                            >
                               <ArrowDown />
                             </Button>
                           </>
                         )}
-                        <Button type="button" size="icon-xs" variant="ghost" onClick={() => setEditing(extra)} aria-label={t("extras.edit", { name })} title={t("extras.edit", { name })}>
+                        <Button
+                          type="button"
+                          size="icon-xs"
+                          variant="ghost"
+                          onClick={() => setEditing(extra)}
+                          aria-label={t("extras.edit", { name })}
+                          title={t("extras.edit", { name })}
+                        >
                           <Pencil />
                         </Button>
-                        <Button type="button" size="icon-xs" variant="ghost" onClick={() => void run(() => deleteExtra(projectId, extra.id, extra.title.trim() || `@${extra.kind}`))} aria-label={t("extras.delete", { name })} title={t("extras.delete", { name })}>
+                        <Button
+                          type="button"
+                          size="icon-xs"
+                          variant="ghost"
+                          onClick={() => void run(() => deleteExtra(projectId, extra.id, extra.title.trim() || `@${extra.kind}`))}
+                          aria-label={t("extras.delete", { name })}
+                          title={t("extras.delete", { name })}
+                        >
                           <Trash2 />
                         </Button>
                       </li>
@@ -407,7 +443,9 @@ export function ExtrasManager({ projectId, volumeId, extras }: { projectId: stri
         {t("extras.add")}
       </Button>
 
-      {editing !== undefined && <ExtraPageDialog projectId={projectId} volumeId={volumeId} extra={editing} volumeExtras={extras} onClose={() => setEditing(undefined)} />}
+      {editing !== undefined && (
+        <ExtraPageDialog projectId={projectId} volumeId={volumeId} extra={editing} volumeExtras={extras} onClose={() => setEditing(undefined)} />
+      )}
     </div>
   );
 }
@@ -452,7 +490,17 @@ export function useScriptExportLabels(): ScriptExportLabels {
 }
 
 /** Bouton « Exporter le scénario » (Word, PDF, texte). */
-export function ScriptExportMenu({ fileBase, build, disabled, compact }: { fileBase: string; build: () => ExportDocument; disabled?: boolean; compact?: boolean }) {
+export function ScriptExportMenu({
+  fileBase,
+  build,
+  disabled,
+  compact,
+}: {
+  fileBase: string;
+  build: () => ExportDocument;
+  disabled?: boolean;
+  compact?: boolean;
+}) {
   const { t } = useTranslation("manga");
   return (
     <ExportMenu

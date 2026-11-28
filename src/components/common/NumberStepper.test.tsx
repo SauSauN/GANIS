@@ -7,7 +7,18 @@ import { NumberStepper } from "./NumberStepper";
 
 afterEach(cleanup);
 
-function Harness({ initial, onChange, ...props }: { initial: number | null; onChange?: (v: number | null) => void; min?: number; max?: number; step?: number; allowEmpty?: boolean }) {
+function Harness({
+  initial,
+  onChange,
+  ...props
+}: {
+  initial: number | null;
+  onChange?: (v: number | null) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  allowEmpty?: boolean;
+}) {
   const [value, setValue] = useState(initial);
   return (
     <label>

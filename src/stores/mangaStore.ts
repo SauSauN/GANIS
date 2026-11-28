@@ -112,9 +112,7 @@ export const useMangaStore = create<MangaState>((set, get) => ({
   },
 
   setExtraArt: async (projectId, id, file) => {
-    const saved = file
-      ? await api.setMangaExtraArt(projectId, id, file.name, await file.arrayBuffer())
-      : await api.removeMangaExtraArt(projectId, id);
+    const saved = file ? await api.setMangaExtraArt(projectId, id, file.name, await file.arrayBuffer()) : await api.removeMangaExtraArt(projectId, id);
     if (mine(get(), projectId)) set((state) => ({ extras: (state.extras ?? []).map((item) => (item.id === id ? saved : item)) }));
   },
 

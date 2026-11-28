@@ -52,7 +52,9 @@ export function SideBarBoards({ projectId, activeTab, onOpenFeature }: SideBarBo
         </button>
       </div>
       {!loaded && error ? (
-        <p role="alert" className="px-4 text-xs text-destructive">{error}</p>
+        <p role="alert" className="px-4 text-xs text-destructive">
+          {error}
+        </p>
       ) : !loaded ? (
         <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("boards.loading")}</p>
       ) : boards.length === 0 ? (
@@ -70,7 +72,10 @@ export function SideBarBoards({ projectId, activeTab, onOpenFeature }: SideBarBo
                       type="button"
                       aria-current={board.id === current ? "page" : undefined}
                       onClick={open}
-                      className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-sidebar-accent", board.id === current && "bg-sidebar-accent font-medium")}
+                      className={cn(
+                        "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-sidebar-accent",
+                        board.id === current && "bg-sidebar-accent font-medium",
+                      )}
                     >
                       <Lightbulb className="size-4 shrink-0 text-primary" aria-hidden="true" />
                       <BoardTitle name={board.name} className="min-w-0 flex-1 truncate text-left" />

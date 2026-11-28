@@ -119,7 +119,12 @@ function chunksOf(elements: ScreenplayElement[], labels: LayoutLabels): Chunk[] 
       wrap(text, col.width).map((t) => ({ text: t, indent: col.indent, revised, ...extra }));
     switch (el.type) {
       case "section":
-        chunks.push({ kind: "section", before: 2, pageBreakBefore: el.pageBreakBefore, lines: lines(el.text.toUpperCase(), COLUMNS.section, { align: "center", underline: true, bold: true }) });
+        chunks.push({
+          kind: "section",
+          before: 2,
+          pageBreakBefore: el.pageBreakBefore,
+          lines: lines(el.text.toUpperCase(), COLUMNS.section, { align: "center", underline: true, bold: true }),
+        });
         break;
       case "heading": {
         const ls = lines(el.text.toUpperCase(), COLUMNS.heading, { bold: true });
@@ -141,7 +146,13 @@ function chunksOf(elements: ScreenplayElement[], labels: LayoutLabels): Chunk[] 
         const head = [...lines(name, COLUMNS.character)];
         const paren = el.parenthetical?.trim();
         if (paren) head.push(...lines(`(${paren.replace(/^\(|\)$/g, "")})`, COLUMNS.parenthetical));
-        chunks.push({ kind: "dialogue", before: 1, character: el.character.toUpperCase(), head: head.length, lines: [...head, ...lines(el.text, COLUMNS.dialogue)] });
+        chunks.push({
+          kind: "dialogue",
+          before: 1,
+          character: el.character.toUpperCase(),
+          head: head.length,
+          lines: [...head, ...lines(el.text, COLUMNS.dialogue)],
+        });
         break;
       }
     }
@@ -317,10 +328,14 @@ export async function pagesToPdf(pages: Page[], title: string, options: RenderOp
     createPdf: (definition: unknown) => { getBuffer: (cb: (buffer: ArrayBuffer | Uint8Array) => void) => void };
   };
   pdfMake.vfs = { ...(pdfMake.vfs ?? {}), ...(await courierFiles()) };
-  pdfMake.fonts = { ...(pdfMake.fonts ?? {}), Courier: { normal: "Courier", bold: "Courier-Bold", italics: "Courier-Oblique", bolditalics: "Courier-BoldOblique" } };
+  pdfMake.fonts = {
+    ...(pdfMake.fonts ?? {}),
+    Courier: { normal: "Courier", bold: "Courier-Bold", italics: "Courier-Oblique", bolditalics: "Courier-BoldOblique" },
+  };
 
   const content: Record<string, unknown>[] = [];
-  const at = (text: string, x: number, y: number, extra: Record<string, unknown> = {}) => content.push({ text: winAnsi(text), absolutePosition: { x, y }, ...extra });
+  const at = (text: string, x: number, y: number, extra: Record<string, unknown> = {}) =>
+    content.push({ text: winAnsi(text), absolutePosition: { x, y }, ...extra });
   let first = true;
   const startPage = () => {
     if (!first) content.push({ text: "", pageBreak: "before" });
@@ -384,7 +399,12 @@ export async function elementsToDocx(elements: ScreenplayElement[], labels: Layo
   const { AlignmentType, Document, Header, Packer, PageBreak, PageNumber, Paragraph, TextRun, TabStopType } = docx;
   const TW = 144; // un caractère de Courier 12 en vingtièmes de point
   const para = (text: string, indent: number, extra: Record<string, unknown> = {}, runs: Record<string, unknown> = {}) =>
-    new Paragraph({ indent: { left: indent * TW }, spacing: { line: 240, lineRule: "exact" as never, before: 0, after: 0 }, children: [new TextRun({ text, ...runs })], ...extra });
+    new Paragraph({
+      indent: { left: indent * TW },
+      spacing: { line: 240, lineRule: "exact" as never, before: 0, after: 0 },
+      children: [new TextRun({ text, ...runs })],
+      ...extra,
+    });
   const blank = () => para("", 0);
   const children: InstanceType<typeof Paragraph>[] = [];
 
@@ -428,9 +448,17 @@ export async function elementsToDocx(elements: ScreenplayElement[], labels: Layo
         children.push(blank(), new Paragraph({ alignment: AlignmentType.RIGHT, indent: { right: 0 }, children: [new TextRun(el.text.toUpperCase())] }));
         break;
       case "dialogue":
-        children.push(blank(), para(el.contd ? `${el.character.toUpperCase()} ${labels.contd}` : el.character.toUpperCase(), COLUMNS.character.indent, { keepNext: true }));
-        if (el.parenthetical?.trim()) children.push(para(`(${el.parenthetical.trim().replace(/^\(|\)$/g, "")})`, COLUMNS.parenthetical.indent, { keepNext: true }));
-        children.push(para(el.text, COLUMNS.dialogue.indent, { indent: { left: COLUMNS.dialogue.indent * TW, right: (PAGE_WIDTH - COLUMNS.dialogue.indent - COLUMNS.dialogue.width) * TW } }));
+        children.push(
+          blank(),
+          para(el.contd ? `${el.character.toUpperCase()} ${labels.contd}` : el.character.toUpperCase(), COLUMNS.character.indent, { keepNext: true }),
+        );
+        if (el.parenthetical?.trim())
+          children.push(para(`(${el.parenthetical.trim().replace(/^\(|\)$/g, "")})`, COLUMNS.parenthetical.indent, { keepNext: true }));
+        children.push(
+          para(el.text, COLUMNS.dialogue.indent, {
+            indent: { left: COLUMNS.dialogue.indent * TW, right: (PAGE_WIDTH - COLUMNS.dialogue.indent - COLUMNS.dialogue.width) * TW },
+          }),
+        );
         break;
     }
   }

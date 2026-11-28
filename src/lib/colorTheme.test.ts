@@ -118,10 +118,7 @@ describe("thème actif", () => {
   });
 
   it("ignore un cache falsifié", () => {
-    localStorage.setItem(
-      "ganis-color-theme",
-      JSON.stringify({ id: "x", theme: { ...sample, light: { ...sample.light, background: "red;}" } } }),
-    );
+    localStorage.setItem("ganis-color-theme", JSON.stringify({ id: "x", theme: { ...sample, light: { ...sample.light, background: "red;}" } } }));
     initColorTheme();
     expect(getActiveColorThemeId()).toBe(DEFAULT_THEME_ID);
     expect(styleTag()).toBeNull();

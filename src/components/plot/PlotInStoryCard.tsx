@@ -3,16 +3,7 @@ import { Waypoints } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LinkList, LinkMark, LinkRow } from "@/components/links/LinkRow";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
-import {
-  eventsOfCharacter,
-  eventsOfEntry,
-  eventsOfLocation,
-  eventsOfNode,
-  laneOf,
-  momentNumber,
-  STATUS_COLORS,
-  type PlotEvent,
-} from "@/lib/plot";
+import { eventsOfCharacter, eventsOfEntry, eventsOfLocation, eventsOfNode, laneOf, momentNumber, STATUS_COLORS, type PlotEvent } from "@/lib/plot";
 import { usePlotStore, useProjectPlot } from "@/stores/plotStore";
 import type { WorldModule } from "@/types";
 

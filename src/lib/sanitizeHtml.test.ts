@@ -4,9 +4,9 @@ import { sanitizeHtml } from "@/lib/sanitizeHtml";
 
 describe("sanitizeHtml", () => {
   it("keeps text formatting", () => {
-    const html = "<h1>Chapitre 1</h1><p><strong>Kai</strong> <em>court</em>.</p><ul><li>un</li></ul><table><tr><td colspan=\"2\">x</td></tr></table>";
+    const html = '<h1>Chapitre 1</h1><p><strong>Kai</strong> <em>court</em>.</p><ul><li>un</li></ul><table><tr><td colspan="2">x</td></tr></table>';
     expect(sanitizeHtml(html)).toBe(
-      "<h1>Chapitre 1</h1><p><strong>Kai</strong> <em>court</em>.</p><ul><li>un</li></ul><table><tbody><tr><td colspan=\"2\">x</td></tr></tbody></table>",
+      '<h1>Chapitre 1</h1><p><strong>Kai</strong> <em>court</em>.</p><ul><li>un</li></ul><table><tbody><tr><td colspan="2">x</td></tr></tbody></table>',
     );
   });
 
@@ -18,7 +18,9 @@ describe("sanitizeHtml", () => {
   });
 
   it("keeps embedded images and footnote anchors only", () => {
-    const out = sanitizeHtml('<p><img src="data:image/png;base64,iVBORw0K" alt="planche"><a href="#footnote-1" id="footnote-ref-1">[1]</a></p><p><img src="data:text/html;base64,PHNjcmlwdD4="></p>');
+    const out = sanitizeHtml(
+      '<p><img src="data:image/png;base64,iVBORw0K" alt="planche"><a href="#footnote-1" id="footnote-ref-1">[1]</a></p><p><img src="data:text/html;base64,PHNjcmlwdD4="></p>',
+    );
     expect(out).toBe('<p><img src="data:image/png;base64,iVBORw0K" alt="planche"><a href="#footnote-1" id="footnote-ref-1">[1]</a></p><p></p>');
   });
 

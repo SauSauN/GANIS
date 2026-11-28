@@ -36,8 +36,7 @@ interface RelationState {
 
 let latestFetch = 0;
 
-const messageOf = (error: unknown, fallback: string): string =>
-  error instanceof ApiError ? error.message : fallback;
+const messageOf = (error: unknown, fallback: string): string => (error instanceof ApiError ? error.message : fallback);
 
 export const useRelationStore = create<RelationState>((set, get) => {
   const mine = (projectId: string) => get().projectId === projectId;
@@ -64,10 +63,7 @@ export const useRelationStore = create<RelationState>((set, get) => {
       });
 
       try {
-        const [relations, positions] = await Promise.all([
-          api.listRelations(projectId),
-          api.getGraphPositions(projectId),
-        ]);
+        const [relations, positions] = await Promise.all([api.listRelations(projectId), api.getGraphPositions(projectId)]);
 
         if (request !== latestFetch) return;
 
@@ -99,7 +95,15 @@ export const useRelationStore = create<RelationState>((set, get) => {
 
     deleteRelation: async (projectId, id) => {
       const trashId = await api.deleteRelation(projectId, id);
-      announceDeletion(projectId, trashId, "relation", relationLabel(projectId, get().relations.find((r) => r.id === id)));
+      announceDeletion(
+        projectId,
+        trashId,
+        "relation",
+        relationLabel(
+          projectId,
+          get().relations.find((r) => r.id === id),
+        ),
+      );
       if (mine(projectId)) set({ relations: get().relations.filter((r) => r.id !== id) });
     },
 
@@ -124,9 +128,7 @@ export const useRelationStore = create<RelationState>((set, get) => {
       delete positions[characterId];
 
       set({
-        relations: get().relations.filter(
-          (r) => r.sourceId !== characterId && r.targetId !== characterId,
-        ),
+        relations: get().relations.filter((r) => r.sourceId !== characterId && r.targetId !== characterId),
         positions,
       });
     },

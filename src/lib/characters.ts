@@ -1,12 +1,6 @@
 import catalog from "@/lib/characterFields.json";
 import powerCatalog from "@/lib/characterPowerFields.json";
-import type {
-  Character,
-  CharacterDetailLevel,
-  CharacterInput,
-  CharacterListKey,
-  CharacterSettings,
-} from "@/types";
+import type { Character, CharacterDetailLevel, CharacterInput, CharacterListKey, CharacterSettings } from "@/types";
 
 /*
  * Fiche de personnage : trois niveaux de 15 champs.
@@ -63,10 +57,7 @@ export const DEFAULT_LISTS: Record<CharacterListKey, string[]> = {
 };
 
 /** Valeurs d'une liste pour ce projet. */
-export function listValues(
-  lists: CharacterSettings["lists"],
-  key: CharacterListKey,
-): string[] {
+export function listValues(lists: CharacterSettings["lists"], key: CharacterListKey): string[] {
   return lists[key] ?? DEFAULT_LISTS[key];
 }
 
@@ -150,10 +141,7 @@ export function fullName(person: { firstName: string; lastName: string }): strin
 }
 
 /** Erreur du prénom et du nom, vérifiée avant l'envoi (Rust vérifie aussi). */
-export function nameError(
-  firstName: string,
-  lastName: string,
-): "nameRequired" | "nameTooLong" | null {
+export function nameError(firstName: string, lastName: string): "nameRequired" | "nameTooLong" | null {
   const first = firstName.trim();
   const last = lastName.trim();
 
@@ -197,12 +185,7 @@ function cleanFields(fields: Record<string, string>): Record<string, string> {
 
 /** Vrai si les deux fiches enregistreraient la même chose. */
 export function sameDraft(a: CharacterDraft, b: CharacterDraft): boolean {
-  if (
-    a.firstName.trim() !== b.firstName.trim() ||
-    a.lastName.trim() !== b.lastName.trim() ||
-    a.role !== b.role ||
-    a.status !== b.status
-  ) {
+  if (a.firstName.trim() !== b.firstName.trim() || a.lastName.trim() !== b.lastName.trim() || a.role !== b.role || a.status !== b.status) {
     return false;
   }
 
@@ -241,11 +224,7 @@ export interface LevelProgress {
  * Champs remplis d'un niveau, sur 15. Le rôle et le statut ont toujours
  * une valeur ; le nom, l'image et la galerie comptent s'ils sont présents.
  */
-export function levelProgress(
-  draft: CharacterDraft,
-  level: CharacterDetailLevel,
-  images: { portrait: boolean; gallery: number },
-): LevelProgress {
+export function levelProgress(draft: CharacterDraft, level: CharacterDetailLevel, images: { portrait: boolean; gallery: number }): LevelProgress {
   const fields = cleanFields(draft.fields);
   let filled = fieldsOfLevel(level).filter((field) => field.key in fields).length;
 

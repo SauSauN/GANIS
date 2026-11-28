@@ -45,8 +45,14 @@ const REST = String.raw`(?:\s*[.:—–-].*)?`;
 const PART = new RegExp(String.raw`^(?:(?:partie|part|livre|book|tome|volume)\s+${NUM}|${ORDINAL}\s+(?:partie|part))\b${REST}$`, "i");
 const CHAPTER = new RegExp(String.raw`^(?:chapitre|chapter|chap\.)\s*${NUM}\b${REST}$`, "i");
 const NUMBER_ONLY = /^(?:[0-9]{1,3}|[IVXLCDM]{1,7})\.?$/;
-const UNNUMBERED = new RegExp(String.raw`^(?:prologue|[ée]pilogue|interlude|interm[eè]de|avant-propos|pr[ée]face|postface|introduction|foreword|afterword)\b${REST}$`, "i");
-const KEYWORD = new RegExp(String.raw`^(?:${ORDINAL}\s+(?:partie|part)|(?:partie|part|livre|book|tome|volume|chapitre|chapter)\b\.?\s*${NUM}?\b|chap\.\s*${NUM}?)`, "i");
+const UNNUMBERED = new RegExp(
+  String.raw`^(?:prologue|[ée]pilogue|interlude|interm[eè]de|avant-propos|pr[ée]face|postface|introduction|foreword|afterword)\b${REST}$`,
+  "i",
+);
+const KEYWORD = new RegExp(
+  String.raw`^(?:${ORDINAL}\s+(?:partie|part)|(?:partie|part|livre|book|tome|volume|chapitre|chapter)\b\.?\s*${NUM}?\b|chap\.\s*${NUM}?)`,
+  "i",
+);
 /** Séparateur de scène : symboles seuls, sans lettre ni chiffre. */
 const SEPARATOR = /^[\s*#~•·⁂◊§_—–-]{1,24}$/;
 
@@ -57,7 +63,10 @@ const MAX_HEADING_CHARS = 120;
 export function cleanTitle(text: string): string {
   const trimmed = text.trim();
   if (NUMBER_ONLY.test(trimmed)) return "";
-  return trimmed.replace(KEYWORD, "").replace(/^[\s.:—–-]+/, "").trim();
+  return trimmed
+    .replace(KEYWORD, "")
+    .replace(/^[\s.:—–-]+/, "")
+    .trim();
 }
 
 function classify(text: string, tag: string): { kind: HeadingKind; numbered: boolean; keyword: boolean } | null {

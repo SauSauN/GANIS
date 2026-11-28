@@ -117,7 +117,11 @@ function checkOnlyGroup(ctx: CoherenceContext, rule: RuleOf<"onlyGroup">): Issue
     if (member) continue;
     out.push({
       targets: [{ kind: "character", id: w.sourceId }, { kind: rule.subjectKind, id: rule.subjectId }, ruleTarget(rule)],
-      params: { name: ctx.nameOf("character", w.sourceId), subject: ctx.nameOf(rule.subjectKind, rule.subjectId), group: ctx.nameOf(rule.groupKind, rule.groupId) },
+      params: {
+        name: ctx.nameOf("character", w.sourceId),
+        subject: ctx.nameOf(rule.subjectKind, rule.subjectId),
+        group: ctx.nameOf(rule.groupKind, rule.groupId),
+      },
     });
   }
   return out;
@@ -177,14 +181,20 @@ function checkNoEntryBefore(ctx: CoherenceContext, rule: RuleOf<"noEntryBefore">
     const here = ctx.snapshot.links.locations.some((l) => l.nodeId === link.nodeId && l.role !== "mentioned" && ctx.within(l.locationId, rule.locationId));
     const moment = here ? ctx.time.ofNode(link.nodeId) : null;
     if (!moment || !comesBefore(moment, limit)) continue;
-    out.push({ targets: [{ kind: "character", id: rule.characterId }, { kind: "node", id: link.nodeId }, ruleTarget(rule)], params: params(ctx.nodeLabel(link.nodeId)) });
+    out.push({
+      targets: [{ kind: "character", id: rule.characterId }, { kind: "node", id: link.nodeId }, ruleTarget(rule)],
+      params: params(ctx.nodeLabel(link.nodeId)),
+    });
   }
   for (const event of ctx.snapshot.plot?.events ?? []) {
     if (!event.locationId || !ctx.within(event.locationId, rule.locationId)) continue;
     if (!event.characterIds.includes(rule.characterId) && event.povId !== rule.characterId) continue;
     const moment = ctx.time.ofEvent(event.id);
     if (!moment || !comesBefore(moment, limit)) continue;
-    out.push({ targets: [{ kind: "character", id: rule.characterId }, { kind: "event", id: event.id }, ruleTarget(rule)], params: params(ctx.eventLabel(event.id)) });
+    out.push({
+      targets: [{ kind: "character", id: rule.characterId }, { kind: "event", id: event.id }, ruleTarget(rule)],
+      params: params(ctx.eventLabel(event.id)),
+    });
   }
   return out;
 }

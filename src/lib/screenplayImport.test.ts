@@ -1,6 +1,15 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { cleanCharacter, importedNames, MAX_SCREENPLAY_IMPORT_BYTES, nameKey, parseFdx, parseFountain, parseHeading, readScreenplayFile } from "@/lib/screenplayImport";
+import {
+  cleanCharacter,
+  importedNames,
+  MAX_SCREENPLAY_IMPORT_BYTES,
+  nameKey,
+  parseFdx,
+  parseFountain,
+  parseHeading,
+  readScreenplayFile,
+} from "@/lib/screenplayImport";
 import { FileTooLargeError } from "@/lib/importFile";
 
 describe("en-tête de scène", () => {

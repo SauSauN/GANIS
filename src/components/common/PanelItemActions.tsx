@@ -26,7 +26,11 @@ export interface PanelItemActionsProps {
   name: string;
   onOpen: () => void;
   /** Renommer : les champs, et l'enregistrement (au moins un champ non vide). */
-  rename?: { fields: RenameField[]; save: (values: Record<string, string>) => Promise<void>; /** Vrai : un nom vide est accepté (planches : « Sans titre »). */ allowEmpty?: boolean };
+  rename?: {
+    fields: RenameField[];
+    save: (values: Record<string, string>) => Promise<void>;
+    /** Vrai : un nom vide est accepté (planches : « Sans titre »). */ allowEmpty?: boolean;
+  };
   /** Ajouter dedans : libellé propre au module (« Ajouter un lieu dans… »). */
   addInside?: { label: string; run: () => void | Promise<void> };
   onDuplicate?: () => Promise<void>;
@@ -70,9 +74,7 @@ export function PanelItemActions({ name, onOpen, rename, addInside, onDuplicate,
     ...(rename ? [{ id: "rename", label: t("panelActions.rename"), icon: Pencil, run: () => setRenaming(true) }] : []),
     ...(addInside ? [{ id: "add", label: addInside.label, icon: Plus, run: attempt(addInside.run) }] : []),
     ...(onDuplicate ? [{ id: "duplicate", label: t("panelActions.duplicate"), icon: Copy, run: attempt(onDuplicate) }] : []),
-    ...(remove
-      ? [{ id: "delete", label: t("panelActions.delete"), icon: Trash2, danger: true, separated: true, run: () => setDeleting(true) }]
-      : []),
+    ...(remove ? [{ id: "delete", label: t("panelActions.delete"), icon: Trash2, danger: true, separated: true, run: () => setDeleting(true) }] : []),
   ];
 
   return (
@@ -94,10 +96,16 @@ export function PanelItemActions({ name, onOpen, rename, addInside, onDuplicate,
       )}
 
       {rename && renaming && (
-        <RenameDialog name={name} fields={rename.fields} allowEmpty={rename.allowEmpty} onCancel={() => setRenaming(false)} onSave={async (values) => {
-          await rename.save(values);
-          setRenaming(false);
-        }} />
+        <RenameDialog
+          name={name}
+          fields={rename.fields}
+          allowEmpty={rename.allowEmpty}
+          onCancel={() => setRenaming(false)}
+          onSave={async (values) => {
+            await rename.save(values);
+            setRenaming(false);
+          }}
+        />
       )}
 
       {remove && (

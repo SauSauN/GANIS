@@ -195,7 +195,13 @@ export function parseFountain(text: string): ImportedScript {
     // Action (forcée par « ! »), jusqu'à la ligne vide.
     const paragraph: string[] = [];
     while (i < lines.length && lines[i].trim() !== "") {
-      paragraph.push(lines[i].trim().replace(/^!/, "").replace(/^>(.*)<$/, "$1").trim());
+      paragraph.push(
+        lines[i]
+          .trim()
+          .replace(/^!/, "")
+          .replace(/^>(.*)<$/, "$1")
+          .trim(),
+      );
       i += 1;
     }
     ensureScene().blocks.push({ kind: "action", character: null, parenthetical: "", content: paragraph.join("\n") });

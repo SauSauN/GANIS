@@ -53,16 +53,15 @@ export function SideBarLocations({ projectId, activeTab, onOpenFeature }: SideBa
 
   return (
     <section aria-labelledby="sidebar-locations" className="mt-4 flex min-h-0 flex-1 flex-col">
-      <h3
-        id="sidebar-locations"
-        className="px-4 pb-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase"
-      >
+      <h3 id="sidebar-locations" className="px-4 pb-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
         {t("sidebar.title")}
         {loaded && locations.length > 0 && ` (${locations.length})`}
       </h3>
 
       {!loaded && error ? (
-        <p role="alert" className="px-4 text-xs text-destructive">{error}</p>
+        <p role="alert" className="px-4 text-xs text-destructive">
+          {error}
+        </p>
       ) : !loaded ? (
         <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
       ) : locations.length === 0 ? (
@@ -96,10 +95,10 @@ export function SideBarLocations({ projectId, activeTab, onOpenFeature }: SideBa
                         className={cn(
                           "flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-sidebar-accent",
                           children.length === 0 && "invisible",
-                      )}
-                    >
-                      {open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
-                    </button>
+                        )}
+                      >
+                        {open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+                      </button>
                     )}
 
                     <button
@@ -111,12 +110,7 @@ export function SideBarLocations({ projectId, activeTab, onOpenFeature }: SideBa
                         active && "bg-sidebar-accent font-medium",
                       )}
                     >
-                      <LocationThumb
-                        projectId={projectId}
-                        location={location}
-                        customTypes={settings.customTypes}
-                        size="panel"
-                      />
+                      <LocationThumb projectId={projectId} location={location} customTypes={settings.customTypes} size="panel" />
                       <span className="flex-1 truncate text-left">{location.name}</span>
                     </button>
                   </li>

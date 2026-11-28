@@ -134,8 +134,7 @@ export function ProjectGalleryBoard({ projectId }: { projectId: string }) {
   const storeLogo = useProjectLogoStore((state) => state.setLogo);
   const [viewingLogo, setViewingLogo] = useState(false);
 
-  const showError = (e: unknown) =>
-    notifyError(e instanceof PortraitError ? tc(`portrait.errors.${e.code}`) : errorText(e), `gallery:${projectId}`);
+  const showError = (e: unknown) => notifyError(e instanceof PortraitError ? tc(`portrait.errors.${e.code}`) : errorText(e), `gallery:${projectId}`);
 
   function chooseTab(next: Tab) {
     setTab(next);
@@ -438,7 +437,13 @@ export function ProjectGalleryBoard({ projectId }: { projectId: string }) {
             Largeur minimale : s'il n'y a pas la place, ce groupe passe à la ligne au lieu d'être écrasé. */}
         <div className="flex min-w-[14rem] flex-1 items-center gap-2">
           {insideFolder && (
-            <Button variant="ghost" size="sm" onClick={back} className="-ml-1 shrink-0 text-primary hover:text-primary" aria-label={t("gallery.backTo", { name: backLabel })}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={back}
+              className="-ml-1 shrink-0 text-primary hover:text-primary"
+              aria-label={t("gallery.backTo", { name: backLabel })}
+            >
               <ChevronLeft />
               {backLabel}
             </Button>
@@ -450,9 +455,7 @@ export function ProjectGalleryBoard({ projectId }: { projectId: string }) {
           {tab === "photos" && <span className="shrink-0 text-sm text-muted-foreground tabular-nums">{t("gallery.total", { count: images.length })}</span>}
           {insideFolder && (
             <span className="shrink-0 text-sm text-muted-foreground tabular-nums" data-testid="gallery-folder-count">
-              {inLogo
-                ? t("gallery.logoCount", { count: logo ? 1 : 0 })
-                : t("gallery.folderCount", { count: visible.length, max: MAX_PER_FOLDER })}
+              {inLogo ? t("gallery.logoCount", { count: logo ? 1 : 0 }) : t("gallery.folderCount", { count: visible.length, max: MAX_PER_FOLDER })}
             </span>
           )}
         </div>
@@ -509,11 +512,7 @@ export function ProjectGalleryBoard({ projectId }: { projectId: string }) {
               {/* « Sans dossier » : les photos pas encore rangées (liste des dossiers seulement), en premier. */}
               {withoutFolder.length > 0 && (
                 <li>
-                  <FolderCard
-                    name={t("gallery.root")}
-                    muted
-                    onOpen={() => setOpenFolder(NO_FOLDER)}
-                  />
+                  <FolderCard name={t("gallery.root")} muted onOpen={() => setOpenFolder(NO_FOLDER)} />
                 </li>
               )}
               {folderCards.map((folder) => {
@@ -528,7 +527,14 @@ export function ProjectGalleryBoard({ projectId }: { projectId: string }) {
                           trigger={<MoreHorizontal className="size-4" />}
                           items={[
                             { id: "rename", label: t("gallery.rename"), icon: Pencil, run: () => setNaming({ kind: "rename", folder }) },
-                            { id: "delete", label: t("gallery.deleteFolder"), icon: Trash2, danger: true, separated: true, run: () => setConfirmDelete(folder) },
+                            {
+                              id: "delete",
+                              label: t("gallery.deleteFolder"),
+                              icon: Trash2,
+                              danger: true,
+                              separated: true,
+                              run: () => setConfirmDelete(folder),
+                            },
                           ]}
                         />
                       }
@@ -591,7 +597,14 @@ export function ProjectGalleryBoard({ projectId }: { projectId: string }) {
                         if (dragged?.kind !== "image" || isFiles(event)) return;
                         event.preventDefault();
                         event.stopPropagation();
-                        if (dragged.id !== image.id) void reorder(moveBefore(images.map((item) => item.id), dragged.id, image.id));
+                        if (dragged.id !== image.id)
+                          void reorder(
+                            moveBefore(
+                              images.map((item) => item.id),
+                              dragged.id,
+                              image.id,
+                            ),
+                          );
                         setDragged(null);
                         setOverId(null);
                       }}
@@ -781,7 +794,16 @@ function FolderArt({ name, muted }: { name: string; muted?: boolean }) {
         if (shape.kind === "ring")
           return <circle key={index} cx={shape.x} cy={shape.y} r={shape.size / 2} fill="none" stroke={fill} strokeWidth={shape.size / 7} {...common} />;
         return (
-          <rect key={index} x={shape.x - shape.size / 2} y={shape.y - shape.size / 2} width={shape.size} height={shape.size} rx={shape.size / 6} fill={fill} {...common} />
+          <rect
+            key={index}
+            x={shape.x - shape.size / 2}
+            y={shape.y - shape.size / 2}
+            width={shape.size}
+            height={shape.size}
+            rx={shape.size / 6}
+            fill={fill}
+            {...common}
+          />
         );
       })}
     </svg>
@@ -854,7 +876,10 @@ function PhotoTile({ image, url, position, onOpen }: { image: ProjectImage; url:
           {/* Icône et nom en bas, comme sur les cartes des dossiers. Le nom
               tient sur une ligne, coupé par « … » : il ne sort jamais de l'image
               (le nom complet est dans l'info-bulle). */}
-          <span className="pointer-events-none absolute inset-x-0 bottom-0 flex min-w-0 items-center gap-1.5 bg-gradient-to-t from-black/60 to-transparent px-3 pt-8 pb-2.5 text-white" aria-hidden="true">
+          <span
+            className="pointer-events-none absolute inset-x-0 bottom-0 flex min-w-0 items-center gap-1.5 bg-gradient-to-t from-black/60 to-transparent px-3 pt-8 pb-2.5 text-white"
+            aria-hidden="true"
+          >
             <ImageIcon className="size-4 shrink-0 drop-shadow-sm" data-testid="gallery-photo-icon" />
             <span className="min-w-0 flex-1 truncate text-left text-sm font-semibold drop-shadow-sm" data-testid="gallery-photo-name">
               {name}
@@ -908,7 +933,14 @@ function FolderNameDialog({
       <form onSubmit={(event) => void submit(event)} className="mt-4 space-y-4">
         <div className="space-y-2">
           <Label htmlFor="gallery-folder-name">{t("gallery.folderName")}</Label>
-          <Input id="gallery-folder-name" autoFocus value={name} maxLength={MAX.folder} placeholder={t("gallery.folderPlaceholder")} onChange={(event) => setName(event.target.value)} />
+          <Input
+            id="gallery-folder-name"
+            autoFocus
+            value={name}
+            maxLength={MAX.folder}
+            placeholder={t("gallery.folderPlaceholder")}
+            onChange={(event) => setName(event.target.value)}
+          />
         </div>
         <div className="flex justify-end gap-2">
           <Button type="button" variant="ghost" onClick={onCancel}>
@@ -999,7 +1031,6 @@ function GalleryImageDialog({ image, url, folders, isFull, index, total, onClose
     void save();
   }
 
-
   return createPortal(
     <>
       <Dialog open onOpenChange={(next) => !next && !saving && onClose()} className="relative w-[min(96vw,84rem)] max-w-[min(96vw,84rem)] overflow-hidden">
@@ -1023,7 +1054,13 @@ function GalleryImageDialog({ image, url, folders, isFull, index, total, onClose
             </Button>
           </div>
         </DialogHeader>
-        <button type="button" onClick={onClose} aria-label={tc("actions.close")} title={tc("actions.close")} className="absolute top-4 right-4 flex size-8 items-center justify-center rounded-full hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={tc("actions.close")}
+          title={tc("actions.close")}
+          className="absolute top-4 right-4 flex size-8 items-center justify-center rounded-full hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
           <X className="size-4" />
         </button>
 
@@ -1036,78 +1073,97 @@ function GalleryImageDialog({ image, url, folders, isFull, index, total, onClose
               ) : (
                 <LoadingDots className="size-6 text-muted-foreground" />
               )}
-              <button type="button" onClick={() => void go(-1)} disabled={index === 0 || saving} aria-label={t("gallery.previous")} title={`${t("gallery.previous")} (←)`} className="absolute top-1/2 left-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 shadow-sm hover:bg-background disabled:hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+              <button
+                type="button"
+                onClick={() => void go(-1)}
+                disabled={index === 0 || saving}
+                aria-label={t("gallery.previous")}
+                title={`${t("gallery.previous")} (←)`}
+                className="absolute top-1/2 left-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 shadow-sm hover:bg-background disabled:hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
                 <ChevronLeft className="size-5" />
               </button>
-              <button type="button" onClick={() => void go(1)} disabled={index === total - 1 || saving} aria-label={t("gallery.next")} title={`${t("gallery.next")} (→)`} className="absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 shadow-sm hover:bg-background disabled:hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+              <button
+                type="button"
+                onClick={() => void go(1)}
+                disabled={index === total - 1 || saving}
+                aria-label={t("gallery.next")}
+                title={`${t("gallery.next")} (→)`}
+                className="absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 shadow-sm hover:bg-background disabled:hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
                 <ChevronRight className="size-5" />
               </button>
             </div>
-
           </div>
 
           {/* Informations (affichées par « Modifier ») */}
           {editing && (
-          <form onSubmit={onSubmit} className="flex max-h-[min(calc(100vh-9.5rem),56rem)] min-w-0 flex-col gap-4 overflow-y-auto">
-            <div className="space-y-2">
-              <Label htmlFor="gallery-image-name">{t("gallery.name")}</Label>
-              <Input id="gallery-image-name" value={caption} maxLength={MAX.caption} placeholder={t("gallery.namePlaceholder")} onChange={(e) => setCaption(e.target.value)} />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="gallery-image-folder">{t("gallery.folder")}</Label>
-              <select
-                id="gallery-image-folder"
-                value={folderId}
-                onChange={(e) => setFolderId(e.target.value)}
-                className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
-              >
-                {/* Un dossier plein (sauf celui de l'image) ne peut pas être choisi. */}
-                <option value="" disabled={image.folderId !== null && isFull(null)}>
-                  {t("gallery.root")}
-                  {image.folderId !== null && isFull(null) ? ` (${t("gallery.folderFull")})` : ""}
-                </option>
-                {folderOptions.map((option) => {
-                  const blocked = option.id !== image.folderId && isFull(option.id);
-                  return (
-                    <option key={option.id} value={option.id} disabled={blocked}>
-                      {option.label}
-                      {blocked ? ` (${t("gallery.folderFull")})` : ""}
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
-
-            <div className="flex min-h-0 flex-1 flex-col space-y-2">
-              <div className="flex items-baseline justify-between gap-3">
-                <Label htmlFor="gallery-image-description">{t("gallery.description")}</Label>
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {description.length} / {MAX.description}
-                </span>
+            <form onSubmit={onSubmit} className="flex max-h-[min(calc(100vh-9.5rem),56rem)] min-w-0 flex-col gap-4 overflow-y-auto">
+              <div className="space-y-2">
+                <Label htmlFor="gallery-image-name">{t("gallery.name")}</Label>
+                <Input
+                  id="gallery-image-name"
+                  value={caption}
+                  maxLength={MAX.caption}
+                  placeholder={t("gallery.namePlaceholder")}
+                  onChange={(e) => setCaption(e.target.value)}
+                />
               </div>
-              <textarea
-                id="gallery-image-description"
-                rows={7}
-                maxLength={MAX.description}
-                value={description}
-                placeholder={t("gallery.descriptionPlaceholder")}
-                onChange={(e) => setDescription(e.target.value)}
-                className="min-h-32 w-full flex-1 resize-y rounded-lg border border-input bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-border/30"
-              />
-            </div>
 
-            <div className="flex items-center gap-2">
-              <Button type="button" variant="ghost" className="mr-auto text-destructive hover:text-destructive" onClick={() => removal.ask()}>
-                <Trash2 />
-                {t("gallery.delete")}
-              </Button>
-              <Button type="submit" disabled={!dirty || saving}>
-                {saving && <LoadingDots />}
-                {tc("actions.save")}
-              </Button>
-            </div>
-          </form>
+              <div className="space-y-2">
+                <Label htmlFor="gallery-image-folder">{t("gallery.folder")}</Label>
+                <select
+                  id="gallery-image-folder"
+                  value={folderId}
+                  onChange={(e) => setFolderId(e.target.value)}
+                  className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+                >
+                  {/* Un dossier plein (sauf celui de l'image) ne peut pas être choisi. */}
+                  <option value="" disabled={image.folderId !== null && isFull(null)}>
+                    {t("gallery.root")}
+                    {image.folderId !== null && isFull(null) ? ` (${t("gallery.folderFull")})` : ""}
+                  </option>
+                  {folderOptions.map((option) => {
+                    const blocked = option.id !== image.folderId && isFull(option.id);
+                    return (
+                      <option key={option.id} value={option.id} disabled={blocked}>
+                        {option.label}
+                        {blocked ? ` (${t("gallery.folderFull")})` : ""}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+
+              <div className="flex min-h-0 flex-1 flex-col space-y-2">
+                <div className="flex items-baseline justify-between gap-3">
+                  <Label htmlFor="gallery-image-description">{t("gallery.description")}</Label>
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {description.length} / {MAX.description}
+                  </span>
+                </div>
+                <textarea
+                  id="gallery-image-description"
+                  rows={7}
+                  maxLength={MAX.description}
+                  value={description}
+                  placeholder={t("gallery.descriptionPlaceholder")}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className="min-h-32 w-full flex-1 resize-y rounded-lg border border-input bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-border/30"
+                />
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Button type="button" variant="ghost" className="mr-auto text-destructive hover:text-destructive" onClick={() => removal.ask()}>
+                  <Trash2 />
+                  {t("gallery.delete")}
+                </Button>
+                <Button type="submit" disabled={!dirty || saving}>
+                  {saving && <LoadingDots />}
+                  {tc("actions.save")}
+                </Button>
+              </div>
+            </form>
           )}
         </div>
       </Dialog>

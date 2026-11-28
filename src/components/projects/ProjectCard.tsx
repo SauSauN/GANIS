@@ -2,26 +2,9 @@ import type { MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { enUS, fr } from "date-fns/locale";
-import {
-  Archive,
-  ArchiveRestore,
-  Copy,
-  Download,
-  FileText,
-  Globe,
-  Lock,
-  Pencil,
-  Star,
-  Trash2,
-} from "lucide-react";
+import { Archive, ArchiveRestore, Copy, Download, FileText, Globe, Lock, Pencil, Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types";
 
@@ -47,29 +30,14 @@ interface ProjectCardProps {
  * Un clic sur la carte ouvre le projet. Les boutons d'action
  * bloquent la propagation pour ne pas déclencher l'ouverture.
  */
-export function ProjectCard({
-  project,
-  busy = false,
-  onOpen,
-  onToggleFavorite,
-  onToggleArchive,
-  onEdit,
-  onDuplicate,
-  onExport,
-  onDelete,
-}: ProjectCardProps) {
+export function ProjectCard({ project, busy = false, onOpen, onToggleFavorite, onToggleArchive, onEdit, onDuplicate, onExport, onDelete }: ProjectCardProps) {
   const { t, i18n } = useTranslation("projects");
 
-  const dateLocale =
-    i18n.resolvedLanguage === "en" ? DATE_LOCALES.en : DATE_LOCALES.fr;
+  const dateLocale = i18n.resolvedLanguage === "en" ? DATE_LOCALES.en : DATE_LOCALES.fr;
 
-  const favoriteLabel = project.isFavorite
-    ? t("card.removeFavorite")
-    : t("card.addFavorite");
+  const favoriteLabel = project.isFavorite ? t("card.removeFavorite") : t("card.addFavorite");
 
-  const archiveLabel = project.isArchived
-    ? t("card.unarchive")
-    : t("card.archive");
+  const archiveLabel = project.isArchived ? t("card.unarchive") : t("card.archive");
 
   const isPublic = project.visibility === "public";
   const VisibilityIcon = isPublic ? Globe : Lock;
@@ -108,73 +76,28 @@ export function ProjectCard({
               aria-pressed={project.isFavorite}
               onClick={action(onToggleFavorite)}
             >
-              <Star
-                className={cn(
-                  "h-4 w-4",
-                  project.isFavorite &&
-                    "fill-warning text-warning",
-                )}
-              />
+              <Star className={cn("h-4 w-4", project.isFavorite && "fill-warning text-warning")} />
             </Button>
 
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              title={t("card.edit")}
-              aria-label={t("card.edit")}
-              onClick={action(onEdit)}
-            >
+            <Button type="button" variant="ghost" size="icon-sm" title={t("card.edit")} aria-label={t("card.edit")} onClick={action(onEdit)}>
               <Pencil className="h-4 w-4" />
             </Button>
 
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              title={t("card.duplicate")}
-              aria-label={t("card.duplicate")}
-              onClick={action(onDuplicate)}
-            >
+            <Button type="button" variant="ghost" size="icon-sm" title={t("card.duplicate")} aria-label={t("card.duplicate")} onClick={action(onDuplicate)}>
               <Copy className="h-4 w-4" />
             </Button>
 
             {onExport && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                title={t("card.export")}
-                aria-label={t("card.export")}
-                onClick={action(onExport)}
-              >
+              <Button type="button" variant="ghost" size="icon-sm" title={t("card.export")} aria-label={t("card.export")} onClick={action(onExport)}>
                 <Download className="h-4 w-4" />
               </Button>
             )}
 
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              title={archiveLabel}
-              aria-label={archiveLabel}
-              onClick={action(onToggleArchive)}
-            >
-              {project.isArchived ? (
-                <ArchiveRestore className="h-4 w-4" />
-              ) : (
-                <Archive className="h-4 w-4" />
-              )}
+            <Button type="button" variant="ghost" size="icon-sm" title={archiveLabel} aria-label={archiveLabel} onClick={action(onToggleArchive)}>
+              {project.isArchived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
             </Button>
 
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              title={t("card.delete")}
-              aria-label={t("card.delete")}
-              onClick={action(onDelete)}
-            >
+            <Button type="button" variant="ghost" size="icon-sm" title={t("card.delete")} aria-label={t("card.delete")} onClick={action(onDelete)}>
               <Trash2 className="h-4 w-4 text-destructive" />
             </Button>
           </div>
@@ -192,9 +115,7 @@ export function ProjectCard({
           </button>
         </CardTitle>
 
-        <CardDescription className="line-clamp-2">
-          {project.description || t("card.noDescription")}
-        </CardDescription>
+        <CardDescription className="line-clamp-2">{project.description || t("card.noDescription")}</CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-1 text-xs text-muted-foreground">

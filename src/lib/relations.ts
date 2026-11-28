@@ -1,11 +1,5 @@
 import { buildStructureTree, flattenVisible } from "@/lib/structure";
-import type {
-  Relation,
-  RelationInput,
-  RelationSentiment,
-  RelationType,
-  StructureNode,
-} from "@/types";
+import type { Relation, RelationInput, RelationSentiment, RelationType, StructureNode } from "@/types";
 
 /*
  * Relations entre personnages : types, période, dispositions du graphe.
@@ -99,11 +93,7 @@ export function storyOrder(nodes: StructureNode[]): StructureNode[] {
  * `storyOrder`). `index === null` : toute l'histoire. Une borne inconnue
  * (élément supprimé) est ignorée.
  */
-export function isActiveAt(
-  relation: Relation,
-  index: number | null,
-  positionOf: Map<string, number>,
-): boolean {
+export function isActiveAt(relation: Relation, index: number | null, positionOf: Map<string, number>): boolean {
   if (index === null) return true;
 
   const since = relation.sinceNode ? positionOf.get(relation.sinceNode) : undefined;
@@ -158,11 +148,7 @@ export function circleLayout(ids: string[], center: Point = { x: 0, y: 0 }, minR
  * rapprochent, les autres se repoussent. Déterministe : le même graphe
  * donne toujours le même dessin.
  */
-export function forceLayout(
-  ids: string[],
-  links: Array<{ source: string; target: string; weight?: number }>,
-  iterations = 300,
-): Positions {
+export function forceLayout(ids: string[], links: Array<{ source: string; target: string; weight?: number }>, iterations = 300): Positions {
   const n = ids.length;
   if (n <= 1) return circleLayout(ids);
 
@@ -290,9 +276,7 @@ export function fillSpace(positions: Positions): Positions {
   rotated = rotated.map((p) => ({ x: p.x, y: p.y * stretch }));
 
   // Écart typique entre voisins ramené à SPACING : ni amas, ni vide.
-  const nearest = rotated.map((p, i) =>
-    Math.min(...rotated.filter((_, j) => j !== i).map((q) => Math.hypot(p.x - q.x, p.y - q.y))),
-  );
+  const nearest = rotated.map((p, i) => Math.min(...rotated.filter((_, j) => j !== i).map((q) => Math.hypot(p.x - q.x, p.y - q.y))));
   const sorted = [...nearest].sort((a, b) => a - b);
   const median = sorted[Math.floor(n / 2)];
   const closest = Math.max(sorted[0], 0.01);
@@ -304,9 +288,7 @@ export function fillSpace(positions: Positions): Positions {
 }
 
 function roundPositions(positions: Positions): Positions {
-  return Object.fromEntries(
-    Object.entries(positions).map(([id, p]) => [id, { x: Math.round(p.x), y: Math.round(p.y) }]),
-  );
+  return Object.fromEntries(Object.entries(positions).map(([id, p]) => [id, { x: Math.round(p.x), y: Math.round(p.y) }]));
 }
 
 /**
@@ -321,8 +303,7 @@ export function groupLayout(groups: Array<{ key: string; ids: string[] }>): {
   const centers: Record<string, Point & { radius: number }> = {};
   const columns = Math.ceil(Math.sqrt(groups.length));
 
-  const radiusOf = (count: number) =>
-    count <= 1 ? 0 : Math.max((SPACING * count) / (2 * Math.PI), SPACING * 0.6);
+  const radiusOf = (count: number) => (count <= 1 ? 0 : Math.max((SPACING * count) / (2 * Math.PI), SPACING * 0.6));
 
   let x = 0;
   let y = 0;
@@ -390,10 +371,7 @@ export function circularOrder(ids: string[], links: Array<{ source: string; targ
 }
 
 /** Distance (en nombre de relations) de chaque personnage à `centerId`. */
-export function distancesFrom(
-  centerId: string,
-  links: Array<{ source: string; target: string }>,
-): Map<string, number> {
+export function distancesFrom(centerId: string, links: Array<{ source: string; target: string }>): Map<string, number> {
   const neighbours = new Map<string, Set<string>>();
 
   for (const { source, target } of links) {

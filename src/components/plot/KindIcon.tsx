@@ -13,11 +13,18 @@ export function KindIcon({ kind, className }: { kind: PlotLinkKind; className?: 
         </>
       ) : (
         <>
-          <line x1="4" y1="6" x2="26" y2="6" stroke="currentColor" strokeWidth={kind === "impact" ? 2.8 : 2.2} strokeDasharray={kind === "influence" ? "4 3.5" : undefined} />
+          <line
+            x1="4"
+            y1="6"
+            x2="26"
+            y2="6"
+            stroke="currentColor"
+            strokeWidth={kind === "impact" ? 2.8 : 2.2}
+            strokeDasharray={kind === "influence" ? "4 3.5" : undefined}
+          />
           <path d="M23,1.2 L32.5,6 L23,10.8Z" fill="currentColor" />
         </>
       )}
     </svg>
   );
 }
-

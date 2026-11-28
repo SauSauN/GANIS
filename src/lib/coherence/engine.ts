@@ -14,7 +14,10 @@ export const EMPTY_SETTINGS: CoherenceSettings = { version: 1, dismissed: [], di
 
 /** Clé stable d'un signalement : la règle et les éléments en cause (dans un ordre fixe). */
 export function issueKey(rule: string, targets: CoherenceIssue["targets"]): string {
-  return `${rule}|${targets.map((t) => `${t.kind}:${t.id}`).sort().join(",")}`;
+  return `${rule}|${targets
+    .map((t) => `${t.kind}:${t.id}`)
+    .sort()
+    .join(",")}`;
 }
 
 export function runRules(snapshot: CoherenceSnapshot, rules: CoherenceRule[] = RULES, disabled: ReadonlySet<string> = new Set()): CoherenceIssue[] {
@@ -40,7 +43,7 @@ export function runRules(snapshot: CoherenceSnapshot, rules: CoherenceRule[] = R
     }
   }
 
-  const rank = <T,>(list: readonly T[], value: T) => list.indexOf(value);
+  const rank = <T>(list: readonly T[], value: T) => list.indexOf(value);
   return issues.sort(
     (a, b) =>
       rank(SEVERITIES, a.severity) - rank(SEVERITIES, b.severity) ||

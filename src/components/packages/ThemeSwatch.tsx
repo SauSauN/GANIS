@@ -22,22 +22,9 @@ export function themeStyle(palette: ThemePalette, radius?: number): CSSPropertie
  * (panneau latéral, titre, texte, carte et boutons).
  * Purement décorative : le nom du thème est donné à côté.
  */
-export function ThemeSwatch({
-  palette,
-  className,
-}: {
-  palette: ThemePalette;
-  className?: string;
-}) {
+export function ThemeSwatch({ palette, className }: { palette: ThemePalette; className?: string }) {
   return (
-    <div
-      aria-hidden="true"
-      style={themeStyle(palette)}
-      className={cn(
-        "flex h-20 overflow-hidden rounded-md border border-border bg-background",
-        className,
-      )}
-    >
+    <div aria-hidden="true" style={themeStyle(palette)} className={cn("flex h-20 overflow-hidden rounded-md border border-border bg-background", className)}>
       <div className="flex w-1/4 flex-col gap-1 border-r border-sidebar-border bg-sidebar p-1.5">
         <span className="h-1.5 w-full rounded-full bg-sidebar-accent" />
         <span className="h-1 w-3/4 rounded-full bg-muted-foreground/40" />

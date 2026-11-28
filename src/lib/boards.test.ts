@@ -34,7 +34,10 @@ describe("planches d'inspiration", () => {
         { kind: "note", id: "" },
       ],
     });
-    expect(board.links).toEqual([{ kind: "character", id: "c1" }, { kind: "node", id: "ch3" }]);
+    expect(board.links).toEqual([
+      { kind: "character", id: "c1" },
+      { kind: "node", id: "ch3" },
+    ]);
     expect(boardLinksTo(board, "character", "c1")).toBe(true);
     expect(boardLinksTo(board, "location", "c1")).toBe(false);
     expect(normalizeBoard({}).links).toEqual([]);

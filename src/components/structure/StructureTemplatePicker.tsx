@@ -1,13 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { STRUCTURE_TEMPLATES, templateForProjectType } from "@/lib/structure";
 import { cn } from "@/lib/utils";
@@ -31,23 +25,12 @@ interface StructureTemplatePickerProps {
  * Choix du modèle de découpage. Si les niveaux ont été personnalisés,
  * une confirmation est demandée : le modèle les remplace.
  */
-export function StructureTemplatePicker({
-  structure,
-  projectType,
-  disabled,
-  onChange,
-  showHint = true,
-  className,
-}: StructureTemplatePickerProps) {
+export function StructureTemplatePicker({ structure, projectType, disabled, onChange, showHint = true, className }: StructureTemplatePickerProps) {
   const { t } = useTranslation(["structure", "common"]);
   const [pending, setPending] = useState<string | null>(null);
 
   const autoTemplate = templateForProjectType(projectType);
-  const current = structure.levelsCustom
-    ? ""
-    : structure.templateChosen
-      ? structure.template
-      : AUTO;
+  const current = structure.levelsCustom ? "" : structure.templateChosen ? structure.template : AUTO;
 
   function choose(value: string) {
     if (structure.levelsCustom) {
@@ -62,8 +45,7 @@ export function StructureTemplatePicker({
     onChange(value === AUTO ? null : (value as StructureTemplateId));
   }
 
-  const pendingName =
-    pending === AUTO ? t(`templates.${autoTemplate}.name`) : pending ? t(`templates.${pending as StructureTemplateId}.name`) : "";
+  const pendingName = pending === AUTO ? t(`templates.${autoTemplate}.name`) : pending ? t(`templates.${pending as StructureTemplateId}.name`) : "";
 
   return (
     <div className={cn("space-y-2", className)}>

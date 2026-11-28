@@ -4,14 +4,7 @@ import { findFeature } from "@/components/workspace/modules";
 import en from "@/i18n/locales/en/tutorials.json";
 import fr from "@/i18n/locales/fr/tutorials.json";
 import { useHelpStore } from "@/lib/shortcuts";
-import {
-  showTutorialOnce,
-  TUTORIALS,
-  tutorialForModule,
-  tutorialForProject,
-  useTutorialStore,
-  type TutorialId,
-} from "@/lib/tutorials";
+import { showTutorialOnce, TUTORIALS, tutorialForModule, tutorialForProject, useTutorialStore, type TutorialId } from "@/lib/tutorials";
 
 const IDS = Object.keys(TUTORIALS) as TutorialId[];
 

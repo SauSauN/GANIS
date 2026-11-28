@@ -52,27 +52,23 @@ export function SideBarSearch({ projectId, onOpenFeature }: SideBarSearchProps) 
       </div>
 
       <p className="px-4 pt-2 text-xs text-muted-foreground" role="status" aria-live="polite">
-        {!searching
-          ? t("hint")
-          : loading
-            ? (
-                <span className="inline-flex items-center gap-1">
-                  <LoadingDots className="size-3" /> {t("searching")}
-                </span>
-              )
-            : error
-              ? <span className="text-destructive">{error}</span>
-              : hits.length === 0
-                ? t("none")
-                : t("count", { count: hits.length })}
+        {!searching ? (
+          t("hint")
+        ) : loading ? (
+          <span className="inline-flex items-center gap-1">
+            <LoadingDots className="size-3" /> {t("searching")}
+          </span>
+        ) : error ? (
+          <span className="text-destructive">{error}</span>
+        ) : hits.length === 0 ? (
+          t("none")
+        ) : (
+          t("count", { count: hits.length })
+        )}
       </p>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
-        <SearchResults
-          hits={hits}
-          query={query}
-          onOpen={(hit) => openSearchHit(hit, onOpenFeature)}
-        />
+        <SearchResults hits={hits} query={query} onOpen={(hit) => openSearchHit(hit, onOpenFeature)} />
       </div>
     </div>
   );

@@ -32,16 +32,15 @@ export function SideBarCharacters({ projectId, activeTab, onOpenFeature }: SideB
 
   return (
     <section aria-labelledby="sidebar-characters" className="mt-4 flex min-h-0 flex-1 flex-col">
-      <h3
-        id="sidebar-characters"
-        className="px-4 pb-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase"
-      >
+      <h3 id="sidebar-characters" className="px-4 pb-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
         {t("sidebar.title")}
         {loaded && characters.length > 0 && ` (${characters.length})`}
       </h3>
 
       {!loaded && error ? (
-        <p role="alert" className="px-4 text-xs text-destructive">{error}</p>
+        <p role="alert" className="px-4 text-xs text-destructive">
+          {error}
+        </p>
       ) : !loaded ? (
         <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
       ) : characters.length === 0 ? (

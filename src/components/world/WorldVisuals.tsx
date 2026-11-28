@@ -204,10 +204,7 @@ export function WorldBanner({
           <img src={url} alt="" className="size-full object-cover" style={frameStyle(frame)} />
         ) : (
           <Icon
-            className={cn(
-              "size-14 opacity-90 drop-shadow transition-opacity",
-              !locked && "group-hover:opacity-0 group-focus-visible:opacity-0",
-            )}
+            className={cn("size-14 opacity-90 drop-shadow transition-opacity", !locked && "group-hover:opacity-0 group-focus-visible:opacity-0")}
             aria-hidden="true"
           />
         )}

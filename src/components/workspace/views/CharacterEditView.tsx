@@ -7,50 +7,19 @@ import { useTranslation } from "react-i18next";
 import { Save, Trash2, UserX } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CharacterSheet } from "@/components/characters/CharacterForm";
 import { CharacterGallery } from "@/components/characters/fields/GalleryField";
 import { UniverseLinksCard } from "@/components/links/UniverseLinksCard";
 import { StoryLinksCard } from "@/components/structure/StoryLinksCard";
 import { PlotInStoryCard } from "@/components/plot/PlotInStoryCard";
 import { useSheetDisplay } from "@/stores/sheetDisplayStore";
-import {
-  PageShell,
-  cardClass,
-  cardContentClass,
-  cardHeaderClass,
-} from "@/components/workspace/views/PageShell";
-import {
-  MAX_NAME_LENGTH,
-  characterTabId,
-  draftFromCharacter,
-  fullName,
-  nameError,
-  sameDraft,
-  toInput,
-  type CharacterDraft,
-} from "@/lib/characters";
+import { PageShell, cardClass, cardContentClass, cardHeaderClass } from "@/components/workspace/views/PageShell";
+import { MAX_NAME_LENGTH, characterTabId, draftFromCharacter, fullName, nameError, sameDraft, toInput, type CharacterDraft } from "@/lib/characters";
 import { PortraitError, preparePortrait } from "@/lib/portraitImage";
 import { useUnsavedChanges } from "@/lib/unsavedChanges";
-import {
-  useCharacterStore,
-  usePortraitUrl,
-  useProjectCharacter,
-  useProjectCharacters,
-} from "@/stores/characterStore";
+import { useCharacterStore, usePortraitUrl, useProjectCharacter, useProjectCharacters } from "@/stores/characterStore";
 import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { useSheetPreview } from "@/stores/sheetPreviewStore";
@@ -73,12 +42,7 @@ interface CharacterEditViewProps {
  * qu'elles sont en cours. La photo est enregistrée dès qu'elle est choisie
  * ou retirée.
  */
-export function CharacterEditView({
-  projectId,
-  characterId,
-  onClose,
-  onOpenFeature,
-}: CharacterEditViewProps) {
+export function CharacterEditView({ projectId, characterId, onClose, onOpenFeature }: CharacterEditViewProps) {
   const { t } = useTranslation(["characters", "common"]);
   const sheetDisplay = useSheetDisplay(projectId, "character");
 
@@ -158,11 +122,7 @@ export function CharacterEditView({
       const { data } = await preparePortrait(file);
       await setPortrait(projectId, characterId, data);
     } catch (e) {
-      setPortraitError(
-        e instanceof PortraitError
-          ? t(`portrait.errors.${e.code}`)
-          : errorText(e),
-      );
+      setPortraitError(e instanceof PortraitError ? t(`portrait.errors.${e.code}`) : errorText(e));
     } finally {
       setPortraitBusy(false);
     }
@@ -272,13 +232,7 @@ export function CharacterEditView({
   /** Versions et suppression : sous les cartes (formulaire) ou en bas de l'inspecteur. */
   const sheetActions = (
     <>
-      <VersionsButton
-        className="ml-auto"
-        projectId={projectId}
-        kind="character"
-        itemId={characterId}
-        name={character ? fullName(character) : ""}
-      />
+      <VersionsButton className="ml-auto" projectId={projectId} kind="character" itemId={characterId} name={character ? fullName(character) : ""} />
 
       <Button
         type="button"
@@ -316,11 +270,13 @@ export function CharacterEditView({
       content: <LinkedBoardsCard projectId={projectId} target={{ kind: "character", id: character.id }} name={name} onOpenFeature={onOpenFeature} />,
     },
     ...(sheetDisplay.showPlot
-      ? [{
-          id: "plot",
-          title: tr("plot:inStory.title"),
-          content: <PlotInStoryCard projectId={projectId} target={{ type: "character", id: character.id }} name={name} onOpenFeature={onOpenFeature} />,
-        }]
+      ? [
+          {
+            id: "plot",
+            title: tr("plot:inStory.title"),
+            content: <PlotInStoryCard projectId={projectId} target={{ type: "character", id: character.id }} name={name} onOpenFeature={onOpenFeature} />,
+          },
+        ]
       : []),
     {
       id: "coherence",
@@ -328,19 +284,21 @@ export function CharacterEditView({
       content: <CoherenceFactsCard projectId={projectId} target={{ kind: "character", id: character.id }} onOpenFeature={onOpenFeature} />,
     },
     ...(sheetDisplay.showStory
-      ? [{
-          id: "story",
-          title: tr("structure:story.title"),
-          content: (
-            <StoryLinksCard
-              projectId={projectId}
-              side="character"
-              id={character.id}
-              firstAppearance={character.fields.firstAppearance}
-              onOpenFeature={onOpenFeature}
-            />
-          ),
-        }]
+      ? [
+          {
+            id: "story",
+            title: tr("structure:story.title"),
+            content: (
+              <StoryLinksCard
+                projectId={projectId}
+                side="character"
+                id={character.id}
+                firstAppearance={character.fields.firstAppearance}
+                onOpenFeature={onOpenFeature}
+              />
+            ),
+          },
+        ]
       : []),
   ];
 
@@ -369,9 +327,7 @@ export function CharacterEditView({
           // Pas désactivée pendant un enregistrement (automatique) : le
           // champ en cours de saisie perdrait le focus.
           disabled={deleting}
-          nameError={
-            showNameError && nameProblem ? t(`errors.${nameProblem}`, { max: MAX_NAME_LENGTH }) : null
-          }
+          nameError={showNameError && nameProblem ? t(`errors.${nameProblem}`, { max: MAX_NAME_LENGTH }) : null}
           portrait={{
             colorKey: character.id,
             url: portraitUrl,
@@ -381,14 +337,7 @@ export function CharacterEditView({
             onRemove: () => void dropPortrait(),
             frameKey: portraitFrameKey("character", character.id),
           }}
-          gallery={
-            <CharacterGallery
-              label={t("fields.gallery")}
-              projectId={projectId}
-              characterId={character.id}
-              disabled={deleting}
-            />
-          }
+          gallery={<CharacterGallery label={t("fields.gallery")} projectId={projectId} characterId={character.id} disabled={deleting} />}
           galleryCount={character.galleryCount}
           footer={
             <>

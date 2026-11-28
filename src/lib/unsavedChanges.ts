@@ -153,14 +153,7 @@ interface UseUnsavedChangesOptions {
  * Les modifications sont retirées du registre quand elles sont
  * enregistrées (`dirty` redevient faux) ou quand l'écran disparaît.
  */
-export function useUnsavedChanges({
-  dirty,
-  save,
-  revision,
-  id: ownId,
-  label: ownLabel,
-  autoSave = true,
-}: UseUnsavedChangesOptions) {
+export function useUnsavedChanges({ dirty, save, revision, id: ownId, label: ownLabel, autoSave = true }: UseUnsavedChangesOptions) {
   const tab = useContext(UnsavedTabContext);
   const id = ownId ?? tab?.id;
   const label = ownLabel ?? tab?.label ?? "";

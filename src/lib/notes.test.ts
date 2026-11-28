@@ -1,15 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  buildFolderTree,
-  folderAndDescendants,
-  folderPath,
-  makeExcerpt,
-  matchesNote,
-  noteIdOfTab,
-  notesIn,
-  noteTabId,
-  parseNoteContent,
-} from "@/lib/notes";
+import { buildFolderTree, folderAndDescendants, folderPath, makeExcerpt, matchesNote, noteIdOfTab, notesIn, noteTabId, parseNoteContent } from "@/lib/notes";
 import { readDiagram } from "@/components/notes/editor/Diagram";
 import type { NoteFolder, NoteSummary } from "@/types";
 
@@ -42,12 +32,7 @@ describe("onglets de note", () => {
 });
 
 describe("arborescence des dossiers", () => {
-  const folders = [
-    folder("b", "Recherches"),
-    folder("a", "Idées"),
-    folder("c", "Époque", "b"),
-    folder("d", "Orphelin", "disparu"),
-  ];
+  const folders = [folder("b", "Recherches"), folder("a", "Idées"), folder("c", "Époque", "b"), folder("d", "Orphelin", "disparu")];
 
   it("trie par nom et rattache les orphelins à la racine", () => {
     const tree = buildFolderTree(folders);
@@ -101,11 +86,7 @@ describe("contenu", () => {
 
   it("schéma : données invalides écartées, flèches orphelines retirées", () => {
     const data = readDiagram({
-      boxes: [
-        { id: "a", x: 10, y: "x", label: "A", color: "pink" },
-        { id: "b", x: 1, y: 2, label: 42, color: "rouge" },
-        "pas une boîte",
-      ],
+      boxes: [{ id: "a", x: 10, y: "x", label: "A", color: "pink" }, { id: "b", x: 1, y: 2, label: 42, color: "rouge" }, "pas une boîte"],
       links: [
         { id: "l1", source: "a", target: "b", label: "vers" },
         { id: "l2", source: "a", target: "inconnu" },

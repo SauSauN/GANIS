@@ -21,25 +21,19 @@ export const worldApi = {
   // Réglages
   // -------------------------------------------------------------------------
 
-  getWorldSettings: (projectId: string, module: WorldModule) =>
-    call<WorldSettings>("get_world_settings", { projectId, module }),
+  getWorldSettings: (projectId: string, module: WorldModule) => call<WorldSettings>("get_world_settings", { projectId, module }),
 
   /** Active ou désactive le module (rien n'est supprimé). */
-  setWorldEnabled: (projectId: string, module: WorldModule, enabled: boolean) =>
-    call<WorldSettings>("set_world_enabled", { projectId, module, enabled }),
+  setWorldEnabled: (projectId: string, module: WorldModule, enabled: boolean) => call<WorldSettings>("set_world_enabled", { projectId, module, enabled }),
 
   /** Catégories utilisées (au moins une). */
   setWorldCategories: (projectId: string, module: WorldModule, categories: string[]) =>
     call<WorldSettings>("set_world_categories", { projectId, module, categories }),
 
-  setWorldDetailLevel: (projectId: string, module: WorldModule, level: string) =>
-    call<WorldSettings>("set_world_detail_level", { projectId, module, level }),
+  setWorldDetailLevel: (projectId: string, module: WorldModule, level: string) => call<WorldSettings>("set_world_detail_level", { projectId, module, level }),
 
-  setWorldCustomTypes: (
-    projectId: string,
-    module: WorldModule,
-    types: Array<Omit<CustomLocationType, "id"> & { id?: string }>,
-  ) => call<WorldSettings>("set_world_custom_types", { projectId, module, types }),
+  setWorldCustomTypes: (projectId: string, module: WorldModule, types: Array<Omit<CustomLocationType, "id"> & { id?: string }>) =>
+    call<WorldSettings>("set_world_custom_types", { projectId, module, types }),
 
   setWorldList: (projectId: string, module: WorldModule, list: "status", values: string[] | null) =>
     call<WorldSettings>("set_world_list", { projectId, module, list, values }),
@@ -48,18 +42,15 @@ export const worldApi = {
   // Fiches
   // -------------------------------------------------------------------------
 
-  listWorldEntries: (projectId: string, module: WorldModule) =>
-    call<WorldEntry[]>("list_world_entries", { projectId, module }),
+  listWorldEntries: (projectId: string, module: WorldModule) => call<WorldEntry[]>("list_world_entries", { projectId, module }),
 
-  createWorldEntry: (projectId: string, module: WorldModule, input: WorldEntryInput) =>
-    call<WorldEntry>("create_world_entry", { projectId, module, input }),
+  createWorldEntry: (projectId: string, module: WorldModule, input: WorldEntryInput) => call<WorldEntry>("create_world_entry", { projectId, module, input }),
 
   updateWorldEntry: (projectId: string, module: WorldModule, entryId: string, input: WorldEntryInput) =>
     call<WorldEntry>("update_world_entry", { projectId, module, entryId, input }),
 
   /** Supprime une fiche (corbeille) ; renvoie l'identifiant de l'entrée. */
-  deleteWorldEntry: (projectId: string, module: WorldModule, entryId: string) =>
-    call<string>("delete_world_entry", { projectId, module, entryId }),
+  deleteWorldEntry: (projectId: string, module: WorldModule, entryId: string) => call<string>("delete_world_entry", { projectId, module, entryId }),
 
   // -------------------------------------------------------------------------
   // Animal personnage
@@ -92,13 +83,8 @@ export const worldApi = {
   getWorldEntryGalleryImage: (projectId: string, module: WorldModule, imageId: string) =>
     call<CharacterPortrait>("get_world_entry_gallery_image", { projectId, module, imageId }),
 
-  addWorldEntryGalleryImage: (
-    projectId: string,
-    module: WorldModule,
-    entryId: string,
-    data: string,
-    caption: string | null = null,
-  ) => call<WorldImage>("add_world_entry_gallery_image", { projectId, module, entryId, data, caption }),
+  addWorldEntryGalleryImage: (projectId: string, module: WorldModule, entryId: string, data: string, caption: string | null = null) =>
+    call<WorldImage>("add_world_entry_gallery_image", { projectId, module, entryId, data, caption }),
 
   setWorldEntryGalleryCaption: (projectId: string, module: WorldModule, imageId: string, caption: string | null) =>
     call<void>("set_world_entry_gallery_caption", { projectId, module, imageId, caption }),
@@ -112,11 +98,9 @@ export const worldApi = {
 
   listWorldLinks: (projectId: string) => call<WorldLink[]>("list_world_links", { projectId }),
 
-  createWorldLink: (projectId: string, input: WorldLinkInput) =>
-    call<WorldLink>("create_world_link", { projectId, input }),
+  createWorldLink: (projectId: string, input: WorldLinkInput) => call<WorldLink>("create_world_link", { projectId, input }),
 
-  updateWorldLink: (projectId: string, linkId: string, input: WorldLinkInput) =>
-    call<WorldLink>("update_world_link", { projectId, linkId, input }),
+  updateWorldLink: (projectId: string, linkId: string, input: WorldLinkInput) => call<WorldLink>("update_world_link", { projectId, linkId, input }),
 
   deleteWorldLink: (projectId: string, linkId: string) => call<string>("delete_world_link", { projectId, linkId }),
 };

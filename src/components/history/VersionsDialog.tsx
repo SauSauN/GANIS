@@ -139,9 +139,7 @@ export function VersionsDialog({ open, onClose, projectId, kind, itemId, name }:
     try {
       const result = await api.listVersions(projectId, kind, itemId);
       setList(result);
-      setSelected((current) =>
-        current && result.versions.some((v) => v.id === current) ? current : (result.versions[0]?.id ?? null),
-      );
+      setSelected((current) => (current && result.versions.some((v) => v.id === current) ? current : (result.versions[0]?.id ?? null)));
     } catch (cause) {
       setError(errorText(cause));
     }
@@ -283,9 +281,7 @@ export function VersionsDialog({ open, onClose, projectId, kind, itemId, name }:
                   )}
                 >
                   <span className="text-sm font-medium">{formatNoteDate(item.createdAt, i18n.language)}</span>
-                  <span className={cn("truncate text-xs", item.name ? "text-primary" : "text-muted-foreground")}>
-                    {item.name || t("auto")}
-                  </span>
+                  <span className={cn("truncate text-xs", item.name ? "text-primary" : "text-muted-foreground")}>{item.name || t("auto")}</span>
                 </button>
                 {confirming === item.id ? (
                   <button
@@ -359,9 +355,7 @@ export function VersionsDialog({ open, onClose, projectId, kind, itemId, name }:
 }
 
 /** Bouton « Versions » des écrans (note, synopsis, fiches). */
-export function VersionsButton(
-  props: Omit<VersionsDialogProps, "open" | "onClose"> & { className?: string; iconOnly?: boolean },
-) {
+export function VersionsButton(props: Omit<VersionsDialogProps, "open" | "onClose"> & { className?: string; iconOnly?: boolean }) {
   const { t } = useTranslation("versions");
   const [open, setOpen] = useState(false);
   const { className, iconOnly, ...rest } = props;

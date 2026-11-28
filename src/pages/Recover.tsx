@@ -3,14 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
@@ -24,10 +17,7 @@ import { errorText } from "@/lib/errors";
  * On garde un code plutôt qu'un texte : le message suit la langue si elle
  * change pendant qu'il est affiché. `text` sert aux erreurs de Rust.
  */
-type RecoverIssue =
-  | { local: "usernameRequired" | "keyFormat" }
-  | { issue: ValidationIssue }
-  | { text: string };
+type RecoverIssue = { local: "usernameRequired" | "keyFormat" } | { issue: ValidationIssue } | { text: string };
 
 /**
  * Mot de passe oublié.
@@ -52,9 +42,7 @@ export default function Recover() {
     if (!username.trim()) return { local: "usernameRequired" };
     if (!isRecoveryKeyFormat(recoveryKey)) return { local: "keyFormat" };
 
-    const issue =
-      checkPassword(password, username) ??
-      (password !== confirm ? "passwordMismatch" : null);
+    const issue = checkPassword(password, username) ?? (password !== confirm ? "passwordMismatch" : null);
 
     return issue ? { issue } : null;
   }
@@ -99,10 +87,7 @@ export default function Recover() {
           </CardHeader>
 
           <CardFooter className="mt-4">
-            <Button
-              className="w-full"
-              onClick={() => navigate("/login", { replace: true })}
-            >
+            <Button className="w-full" onClick={() => navigate("/login", { replace: true })}>
               {t("forgot.success.login")}
             </Button>
           </CardFooter>
@@ -132,7 +117,8 @@ export default function Recover() {
             <div className="space-y-2">
               <Label htmlFor="recover-username">{t("forgot.username")}</Label>
               <Input
-                id="recover-username" placeholder={t("common:placeholders.username")}
+                id="recover-username"
+                placeholder={t("common:placeholders.username")}
                 autoComplete="username"
                 autoFocus
                 value={username}
@@ -151,15 +137,14 @@ export default function Recover() {
                 value={recoveryKey}
                 onChange={(e) => setRecoveryKey(e.target.value)}
               />
-              <p className="text-xs text-muted-foreground">
-                {t("forgot.recoveryKeyHint")}
-              </p>
+              <p className="text-xs text-muted-foreground">{t("forgot.recoveryKeyHint")}</p>
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="recover-password">{t("forgot.newPassword")}</Label>
               <Input
-                id="recover-password" placeholder={t("common:placeholders.newPassword")}
+                id="recover-password"
+                placeholder={t("common:placeholders.newPassword")}
                 type="password"
                 autoComplete="new-password"
                 value={password}
@@ -170,7 +155,8 @@ export default function Recover() {
             <div className="space-y-2">
               <Label htmlFor="recover-confirm">{t("forgot.confirm")}</Label>
               <Input
-                id="recover-confirm" placeholder={t("common:placeholders.confirmPassword")}
+                id="recover-confirm"
+                placeholder={t("common:placeholders.confirmPassword")}
                 type="password"
                 autoComplete="new-password"
                 value={confirm}
@@ -192,10 +178,7 @@ export default function Recover() {
               {loading ? t("forgot.submitting") : t("forgot.submit")}
             </Button>
 
-            <Link
-              to="/login"
-              className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-            >
+            <Link to="/login" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
               {t("forgot.back")}
             </Link>
           </CardFooter>

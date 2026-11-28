@@ -74,7 +74,9 @@ export function EditorialView({ project, feature }: EditorialViewProps) {
     };
   }, [project.id]);
 
-  const dirty = Boolean(draft && saved && (draft.pitch !== saved.pitch || draft.summaryShort !== saved.summaryShort || draft.summaryLong !== saved.summaryLong));
+  const dirty = Boolean(
+    draft && saved && (draft.pitch !== saved.pitch || draft.summaryShort !== saved.summaryShort || draft.summaryLong !== saved.summaryLong),
+  );
 
   async function save(): Promise<boolean> {
     if (!draft) return true;
@@ -93,7 +95,6 @@ export function EditorialView({ project, feature }: EditorialViewProps) {
   }
 
   useUnsavedChanges({ dirty, save, revision: draft ? JSON.stringify(draft) : null });
-
 
   async function fromSynopsis(field: Field) {
     try {

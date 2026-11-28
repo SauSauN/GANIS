@@ -36,15 +36,7 @@ import { writeText as writeNativeClipboard } from "@tauri-apps/plugin-clipboard-
 import { api, isTauri } from "@/lib/api";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { toast } from "@/stores/toastStore";
-import {
-  checkForUpdate,
-  openReleasePage,
-  setAutoUpdateCheck,
-  shouldAutoCheck,
-  UPDATE_HOST,
-  useAutoUpdateCheck,
-  type UpdateCheck,
-} from "@/lib/updates";
+import { checkForUpdate, openReleasePage, setAutoUpdateCheck, shouldAutoCheck, UPDATE_HOST, useAutoUpdateCheck, type UpdateCheck } from "@/lib/updates";
 import { buildReport } from "@/lib/problemReport";
 import { RELEASES, releaseId, shouldShowWhatsNew } from "@/lib/releaseNotes";
 import { useSaveStatusStore } from "@/lib/saveStatus";
@@ -102,9 +94,7 @@ function GuideDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
     // défilement sur un écran d'ordinateur portable.
     <Dialog open={open} onOpenChange={(value) => !value && onClose()} className="max-w-5xl" guardInput={false}>
       <DialogHeader>
-        <p className="text-xs font-medium text-primary">
-          {t("guide.progress", { current: step + 1, total: STEPS.length })}
-        </p>
+        <p className="text-xs font-medium text-primary">{t("guide.progress", { current: step + 1, total: STEPS.length })}</p>
         <DialogTitle>{t("guide.title")}</DialogTitle>
         <DialogDescription>{t("guide.description")}</DialogDescription>
       </DialogHeader>
@@ -113,11 +103,7 @@ function GuideDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
           garde la hauteur de la plus longue, et les boutons ne bougent pas. */}
       <div className="mt-5 grid rounded-lg border bg-muted/30">
         {STEPS.map(({ id, icon: Icon }, index) => (
-          <div
-            key={id}
-            aria-hidden={index !== step}
-            className={cn("col-start-1 row-start-1 flex gap-4 p-5", index !== step && "invisible")}
-          >
+          <div key={id} aria-hidden={index !== step} className={cn("col-start-1 row-start-1 flex gap-4 p-5", index !== step && "invisible")}>
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Icon className="size-5" />
             </span>
@@ -153,12 +139,7 @@ function GuideDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
             onClick={() => setStep(index)}
             className="flex size-6 items-center justify-center"
           >
-            <span
-              className={cn(
-                "size-2 rounded-full bg-muted-foreground/30 transition-all",
-                index === step && "w-5 bg-primary",
-              )}
-            />
+            <span className={cn("size-2 rounded-full bg-muted-foreground/30 transition-all", index === step && "w-5 bg-primary")} />
           </button>
         ))}
       </div>
@@ -196,10 +177,7 @@ function Keys({ keys }: { keys: string[] }) {
   return (
     <span className="flex flex-wrap justify-end gap-1">
       {keys.map((key) => (
-        <kbd
-          key={key}
-          className="rounded border border-b-2 bg-muted px-1.5 py-0.5 text-[0.7rem] font-medium text-foreground"
-        >
+        <kbd key={key} className="rounded border border-b-2 bg-muted px-1.5 py-0.5 text-[0.7rem] font-medium text-foreground">
           {key}
         </kbd>
       ))}
@@ -265,9 +243,7 @@ function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void
       <div className="mt-5 grid gap-6 lg:grid-cols-3">
         {groups.map((group) => (
           <section key={group.id}>
-            <h3 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              {tt(`shortcuts.groups.${group.id}`)}
-            </h3>
+            <h3 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{tt(`shortcuts.groups.${group.id}`)}</h3>
             <dl className="divide-y rounded-lg border">
               {group.rows.map((row) => (
                 <div key={row.label} className="flex items-center justify-between gap-3 px-3 py-1.5 text-sm">
@@ -281,7 +257,6 @@ function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void
           </section>
         ))}
       </div>
-
     </Dialog>
   );
 }
@@ -298,9 +273,7 @@ function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void
 function UpdateSection({ version }: { version: string | null }) {
   const { t } = useTranslation("help");
   const auto = useAutoUpdateCheck();
-  const [state, setState] = useState<
-    { step: "idle" } | { step: "checking" } | { step: "done"; result: UpdateCheck } | { step: "failed" }
-  >({ step: "idle" });
+  const [state, setState] = useState<{ step: "idle" } | { step: "checking" } | { step: "done"; result: UpdateCheck } | { step: "failed" }>({ step: "idle" });
 
   async function check() {
     if (!version) return;
@@ -375,26 +348,26 @@ function AboutDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
       </div>
 
       <div className="mt-5 space-y-4 text-sm">
-          <p className="leading-6">{t("about.description")}</p>
-          <section>
-            <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("about.types")}</h3>
-            <ul className="mt-2 flex flex-wrap gap-1.5">
-              {ABOUT_TYPES.map((type) => (
-                <li key={type} className="rounded-full border px-2.5 py-0.5 text-xs">
-                  {t(`projects:types.${type}`)}
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section>
-            <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("about.privacy")}</h3>
-            <p className="mt-1 leading-6 text-muted-foreground">{t("about.offline")}</p>
-          </section>
-          <UpdateSection version={version} />
-          <section>
-            <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("about.credits")}</h3>
-            <p className="mt-1 text-xs leading-5 text-muted-foreground">{t("about.dictionaries")}</p>
-          </section>
+        <p className="leading-6">{t("about.description")}</p>
+        <section>
+          <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("about.types")}</h3>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {ABOUT_TYPES.map((type) => (
+              <li key={type} className="rounded-full border px-2.5 py-0.5 text-xs">
+                {t(`projects:types.${type}`)}
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section>
+          <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("about.privacy")}</h3>
+          <p className="mt-1 leading-6 text-muted-foreground">{t("about.offline")}</p>
+        </section>
+        <UpdateSection version={version} />
+        <section>
+          <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("about.credits")}</h3>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">{t("about.dictionaries")}</p>
+        </section>
       </div>
 
       <DialogFooter className="mt-6">
@@ -426,7 +399,11 @@ interface FaqContent {
   items: Array<{ q: string; a: string }>;
 }
 
-const foldText = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+const foldText = (value: string) =>
+  value
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
 
 function HelpCenterDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation(["help", "common"]);
@@ -443,9 +420,7 @@ function HelpCenterDialog({ open, onClose }: { open: boolean; onClose: () => voi
   }, [open]);
 
   const contentOf = (id: CenterSection): SectionContent | FaqContent =>
-    id === "faq"
-      ? (tr("center.faq", { returnObjects: true }) as FaqContent)
-      : (tr(`center.sections.${id}`, { returnObjects: true }) as SectionContent);
+    id === "faq" ? (tr("center.faq", { returnObjects: true }) as FaqContent) : (tr(`center.sections.${id}`, { returnObjects: true }) as SectionContent);
 
   const q = foldText(query.trim());
   const matches = (id: CenterSection) => {
@@ -462,7 +437,12 @@ function HelpCenterDialog({ open, onClose }: { open: boolean; onClose: () => voi
   const content = current ? contentOf(current) : null;
 
   return (
-    <Dialog open={open} onOpenChange={(value) => !value && onClose()} className="flex h-[min(46rem,calc(100vh-2rem))] max-w-5xl flex-col p-0" guardInput={false}>
+    <Dialog
+      open={open}
+      onOpenChange={(value) => !value && onClose()}
+      className="flex h-[min(46rem,calc(100vh-2rem))] max-w-5xl flex-col p-0"
+      guardInput={false}
+    >
       <div className="flex items-start justify-between gap-4 border-b px-6 py-4">
         <div>
           <DialogTitle className="flex items-center gap-2">

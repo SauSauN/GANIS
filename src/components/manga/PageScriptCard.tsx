@@ -139,7 +139,12 @@ export function PageScriptCard({ draft, failed, onChange, characters, locations,
               <InfoTip>{t("page.pageTurnHint")}</InfoTip>
             </span>
             {draft.panels.length > 1 && (
-              <Button variant="ghost" size="sm" className="ml-auto h-7 px-2 text-xs" onClick={() => setClosed(allClosed ? new Set() : new Set(draft.panels.map((p) => p.key)))}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="ml-auto h-7 px-2 text-xs"
+                onClick={() => setClosed(allClosed ? new Set() : new Set(draft.panels.map((p) => p.key)))}
+              >
                 {allClosed ? <ChevronsUpDown className="size-3.5" /> : <ChevronsDownUp className="size-3.5" />}
                 {allClosed ? t("page.expandAll") : t("page.collapseAll")}
               </Button>
@@ -152,7 +157,9 @@ export function PageScriptCard({ draft, failed, onChange, characters, locations,
             </p>
           )}
 
-          {draft.panels.length === 0 && <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">{t("page.empty")}</p>}
+          {draft.panels.length === 0 && (
+            <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">{t("page.empty")}</p>
+          )}
 
           <ol className="space-y-3">
             {draft.panels.map((panel, index) => (
@@ -262,7 +269,11 @@ function PanelEditor(props: PanelEditorProps) {
           onClick={props.onToggle}
           className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1 text-left hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          {open ? <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" /> : <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
+          {open ? (
+            <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          ) : (
+            <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          )}
           <span className="shrink-0 text-sm font-semibold tabular-nums">{t("panel.title", { number })}</span>
           {!open && <span className="min-w-0 truncate text-sm text-muted-foreground">{panel.action.trim() || t("panel.noAction")}</span>}
         </button>
@@ -289,7 +300,13 @@ function PanelEditor(props: PanelEditorProps) {
           {/* Ce que montre la case */}
           <div className="space-y-3">
             <Labeled label={t("panel.action")}>
-              <textarea rows={2} value={panel.action} placeholder={t("panel.actionPlaceholder")} onChange={(e) => set("action", e.target.value)} className={area} />
+              <textarea
+                rows={2}
+                value={panel.action}
+                placeholder={t("panel.actionPlaceholder")}
+                onChange={(e) => set("action", e.target.value)}
+                className={area}
+              />
             </Labeled>
             <div className="grid gap-3 sm:grid-cols-2">
               <Labeled label={t("panel.framing")}>
@@ -328,10 +345,15 @@ function PanelEditor(props: PanelEditorProps) {
                   value={c.state}
                   maxLength={300}
                   placeholder={t("panel.statePlaceholder")}
-                  onChange={(e) => onChange((p) => ({ ...p, characters: p.characters.map((x) => (x.characterId === c.characterId ? { ...x, state: e.target.value } : x)) }))}
+                  onChange={(e) =>
+                    onChange((p) => ({ ...p, characters: p.characters.map((x) => (x.characterId === c.characterId ? { ...x, state: e.target.value } : x)) }))
+                  }
                   className={cn(field, "h-8 min-w-0 flex-1")}
                 />
-                <IconButton label={t("panel.removeCharacter", { name: nameOf(c.characterId) })} onClick={() => onChange((p) => ({ ...p, characters: p.characters.filter((x) => x.characterId !== c.characterId) }))}>
+                <IconButton
+                  label={t("panel.removeCharacter", { name: nameOf(c.characterId) })}
+                  onClick={() => onChange((p) => ({ ...p, characters: p.characters.filter((x) => x.characterId !== c.characterId) }))}
+                >
                   <X />
                 </IconButton>
               </div>
@@ -364,7 +386,11 @@ function PanelEditor(props: PanelEditorProps) {
                     value={text.kind}
                     onChange={(e) => {
                       const kind = e.target.value as PanelTextKind;
-                      setText(text.key, (x) => ({ ...x, kind, characterId: kind === "dialogue" || kind === "thought" ? (x.characterId ?? defaultSpeaker) : null }));
+                      setText(text.key, (x) => ({
+                        ...x,
+                        kind,
+                        characterId: kind === "dialogue" || kind === "thought" ? (x.characterId ?? defaultSpeaker) : null,
+                      }));
                     }}
                     className={cn(select, "w-36")}
                   >
@@ -393,10 +419,18 @@ function PanelEditor(props: PanelEditorProps) {
                     <IconButton label={t("panel.textUp")} disabled={i === 0} onClick={() => onChange((p) => ({ ...p, texts: moveItem(p.texts, i, i - 1) }))}>
                       <ChevronUp />
                     </IconButton>
-                    <IconButton label={t("panel.textDown")} disabled={i === panel.texts.length - 1} onClick={() => onChange((p) => ({ ...p, texts: moveItem(p.texts, i, i + 1) }))}>
+                    <IconButton
+                      label={t("panel.textDown")}
+                      disabled={i === panel.texts.length - 1}
+                      onClick={() => onChange((p) => ({ ...p, texts: moveItem(p.texts, i, i + 1) }))}
+                    >
                       <ChevronDown />
                     </IconButton>
-                    <IconButton label={t("panel.textDelete")} danger onClick={() => onChange((p) => ({ ...p, texts: p.texts.filter((x) => x.key !== text.key) }))}>
+                    <IconButton
+                      label={t("panel.textDelete")}
+                      danger
+                      onClick={() => onChange((p) => ({ ...p, texts: p.texts.filter((x) => x.key !== text.key) }))}
+                    >
                       <X />
                     </IconButton>
                   </div>
@@ -453,17 +487,41 @@ function PanelEditor(props: PanelEditorProps) {
                   </select>
                 </Labeled>
                 <Labeled label={t("panel.moment")}>
-                  <input value={panel.moment} maxLength={300} placeholder={t("panel.momentPlaceholder")} onChange={(e) => set("moment", e.target.value)} className={cn(field, "h-8")} />
+                  <input
+                    value={panel.moment}
+                    maxLength={300}
+                    placeholder={t("panel.momentPlaceholder")}
+                    onChange={(e) => set("moment", e.target.value)}
+                    className={cn(field, "h-8")}
+                  />
                 </Labeled>
                 <Labeled label={t("panel.setting")} help={t("panel.settingPlaceholder")}>
-                  <textarea rows={2} value={panel.setting} placeholder={t("panel.settingExample")} onChange={(e) => set("setting", e.target.value)} className={area} />
+                  <textarea
+                    rows={2}
+                    value={panel.setting}
+                    placeholder={t("panel.settingExample")}
+                    onChange={(e) => set("setting", e.target.value)}
+                    className={area}
+                  />
                 </Labeled>
                 <Labeled label={t("panel.notes")} help={t("panel.notesPlaceholder")}>
-                  <textarea rows={2} value={panel.artistNotes} placeholder={t("panel.notesExample")} onChange={(e) => set("artistNotes", e.target.value)} className={area} />
+                  <textarea
+                    rows={2}
+                    value={panel.artistNotes}
+                    placeholder={t("panel.notesExample")}
+                    onChange={(e) => set("artistNotes", e.target.value)}
+                    className={area}
+                  />
                 </Labeled>
                 <div className="sm:col-span-2">
                   <Labeled label={t("panel.continuity")} help={t("panel.continuityPlaceholder")}>
-                    <textarea rows={2} value={panel.continuity} placeholder={t("panel.continuityExample")} onChange={(e) => set("continuity", e.target.value)} className={area} />
+                    <textarea
+                      rows={2}
+                      value={panel.continuity}
+                      placeholder={t("panel.continuityExample")}
+                      onChange={(e) => set("continuity", e.target.value)}
+                      className={area}
+                    />
                   </Labeled>
                 </div>
               </div>
@@ -512,7 +570,19 @@ function Labeled({ label, help, children }: { label: string; help?: string; chil
   );
 }
 
-function IconButton({ label, onClick, disabled, danger, children }: { label: string; onClick: () => void; disabled?: boolean; danger?: boolean; children: ReactNode }) {
+function IconButton({
+  label,
+  onClick,
+  disabled,
+  danger,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  danger?: boolean;
+  children: ReactNode;
+}) {
   return (
     <button
       type="button"

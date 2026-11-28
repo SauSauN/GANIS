@@ -4,12 +4,7 @@ import { TitleWithInfo } from "@/components/common/TitleWithInfo";
 import { cardClass, cardHeaderClass } from "@/components/settings/styles";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import {
-  PREVIOUS_MODULE_ORDER,
-  getModule,
-  normalizeModuleOrder,
-  type ModuleOrderKey,
-} from "@/components/workspace/modules";
+import { PREVIOUS_MODULE_ORDER, getModule, normalizeModuleOrder, type ModuleOrderKey } from "@/components/workspace/modules";
 import { setModuleOrder, useModuleOrder } from "@/lib/preferences";
 
 /**

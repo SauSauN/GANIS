@@ -50,7 +50,9 @@ export function CoherenceFactsCard({ projectId, target, onOpenFeature }: Coheren
         ? ""
         : (analysis.world[target.kind].find((e) => e.id === target.id)?.status ?? "");
   const statusLabel =
-    target.kind === "location" ? loose(`locations:statuses.${status}`, { defaultValue: status }) : loose(`world:${target.kind}.statuses.${status}`, { defaultValue: status });
+    target.kind === "location"
+      ? loose(`locations:statuses.${status}`, { defaultValue: status })
+      : loose(`world:${target.kind}.statuses.${status}`, { defaultValue: status });
   const gone = (target.kind === "location" && PLACE_GONE.has(status)) || (target.kind === "item" && ITEM_GONE.has(status));
 
   const self: CoherenceTarget = { kind: target.kind, id: target.id };
@@ -59,53 +61,62 @@ export function CoherenceFactsCard({ projectId, target, onOpenFeature }: Coheren
 
   return (
     <CollapsibleCard open={open} onOpenChange={setOpen} icon={ShieldCheck} title={t("facts.title")} description={t("facts.description")} count={mine.length}>
-    <div className="space-y-4">
+      <div className="space-y-4">
+        {target.kind === "character" && (
+          <div className="space-y-4">
+            <MomentPicker label={t("facts.birth")} value={facts.birth} analysis={analysis} onChange={(birth) => update({ birth })} />
+            {!facts.birth && parsedBirth !== null && <p className="-mt-2 text-xs text-muted-foreground">{t("facts.birthFromText", { year: parsedBirth })}</p>}
+            <MomentPicker label={t("facts.death")} value={facts.death} analysis={analysis} onChange={(death) => update({ death })} />
+            <p className="text-xs text-muted-foreground">{t("facts.momentHint")}</p>
+          </div>
+        )}
 
-      {target.kind === "character" && (
-        <div className="space-y-4">
-          <MomentPicker label={t("facts.birth")} value={facts.birth} analysis={analysis} onChange={(birth) => update({ birth })} />
-          {!facts.birth && parsedBirth !== null && <p className="-mt-2 text-xs text-muted-foreground">{t("facts.birthFromText", { year: parsedBirth })}</p>}
-          <MomentPicker label={t("facts.death")} value={facts.death} analysis={analysis} onChange={(death) => update({ death })} />
-          <p className="text-xs text-muted-foreground">{t("facts.momentHint")}</p>
-        </div>
-      )}
+        {gone && (
+          <div className="space-y-1">
+            <MomentPicker
+              label={t("facts.statusSince", { status: statusLabel })}
+              value={facts.statusSince}
+              analysis={analysis}
+              onChange={(statusSince) => update({ statusSince })}
+            />
+            <p className="text-xs text-muted-foreground">{t("facts.statusSinceHint", { status: statusLabel })}</p>
+          </div>
+        )}
 
-      {gone && (
-        <div className="space-y-1">
-          <MomentPicker label={t("facts.statusSince", { status: statusLabel })} value={facts.statusSince} analysis={analysis} onChange={(statusSince) => update({ statusSince })} />
-          <p className="text-xs text-muted-foreground">{t("facts.statusSinceHint", { status: statusLabel })}</p>
-        </div>
-      )}
+        {target.kind === "item" && (
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={Boolean(facts.unique)}
+              onChange={(e) => update({ unique: e.target.checked || undefined })}
+              className="mt-0.5 size-4 accent-primary"
+            />
+            <span>
+              {t("facts.unique")}
+              <span className="block text-xs text-muted-foreground">{t("facts.uniqueHint")}</span>
+            </span>
+          </label>
+        )}
 
-      {target.kind === "item" && (
-        <label className="flex items-start gap-2 text-sm">
-          <input type="checkbox" checked={Boolean(facts.unique)} onChange={(e) => update({ unique: e.target.checked || undefined })} className="mt-0.5 size-4 accent-primary" />
-          <span>
-            {t("facts.unique")}
-            <span className="block text-xs text-muted-foreground">{t("facts.uniqueHint")}</span>
-          </span>
-        </label>
-      )}
-
-      {!loading && (
-        <div className="space-y-2 border-t pt-4">
-          <p className="flex items-center gap-2 text-sm font-medium">
-            <ShieldCheck className="size-4 text-muted-foreground" aria-hidden="true" />
-            {mine.length ? t("facts.issues", { count: mine.length }) : t("facts.noIssues")}
-          </p>
-          {mine.length > 0 && (
-            <ul className="space-y-2">
-              {mine.slice(0, 8).map((issue) => (
-                <IssueItem key={issue.id} issue={issue} dismissed={false} analysis={analysis} onOpenFeature={onOpenFeature} self={self} compact />
-              ))}
-            </ul>
-          )}
-          <Button type="button" size="sm" variant="ghost" onClick={() => onOpenFeature("plot.coherence")}>
-            {t("facts.openAll")}
-          </Button>
-        </div>
-      )}
-    </div>
+        {!loading && (
+          <div className="space-y-2 border-t pt-4">
+            <p className="flex items-center gap-2 text-sm font-medium">
+              <ShieldCheck className="size-4 text-muted-foreground" aria-hidden="true" />
+              {mine.length ? t("facts.issues", { count: mine.length }) : t("facts.noIssues")}
+            </p>
+            {mine.length > 0 && (
+              <ul className="space-y-2">
+                {mine.slice(0, 8).map((issue) => (
+                  <IssueItem key={issue.id} issue={issue} dismissed={false} analysis={analysis} onOpenFeature={onOpenFeature} self={self} compact />
+                ))}
+              </ul>
+            )}
+            <Button type="button" size="sm" variant="ghost" onClick={() => onOpenFeature("plot.coherence")}>
+              {t("facts.openAll")}
+            </Button>
+          </div>
+        )}
+      </div>
     </CollapsibleCard>
   );
 }

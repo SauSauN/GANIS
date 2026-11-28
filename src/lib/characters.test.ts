@@ -51,8 +51,7 @@ describe("nom et initiales", () => {
 });
 
 describe("niveaux de la fiche", () => {
-  const keys = (level: "basic" | "intermediate" | "advanced") =>
-    fieldsOfLevel(level).map((field) => field.key);
+  const keys = (level: "basic" | "intermediate" | "advanced") => fieldsOfLevel(level).map((field) => field.key);
 
   it("15 champs par niveau (avec nom, rôle, statut, image et galerie)", () => {
     expect(keys("basic")).toHaveLength(11);
@@ -115,9 +114,11 @@ describe("brouillon", () => {
   });
 
   it("nettoie la fiche avant l'envoi (et retire les champs inconnus)", () => {
-    expect(
-      toInput({ ...emptyDraft(), firstName: " Ana ", fields: { nickname: " Jo ", notes: "  ", species: "Elfe" } }),
-    ).toEqual({ ...emptyDraft(), firstName: "Ana", fields: { nickname: "Jo" } });
+    expect(toInput({ ...emptyDraft(), firstName: " Ana ", fields: { nickname: " Jo ", notes: "  ", species: "Elfe" } })).toEqual({
+      ...emptyDraft(),
+      firstName: "Ana",
+      fields: { nickname: "Jo" },
+    });
     expect(isBlankDraft({ ...emptyDraft(), fields: { notes: "  " } })).toBe(true);
   });
 });

@@ -8,11 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  EMAIL_RECOVERY_ENABLED,
-  enableEmailRecovery,
-  endEmailSession,
-} from "@/lib/emailRecovery";
+import { EMAIL_RECOVERY_ENABLED, enableEmailRecovery, endEmailSession } from "@/lib/emailRecovery";
 import { notifyError } from "@/lib/notify";
 import { RECOVERY_KEY_ENABLED } from "@/lib/recoveryKey";
 import { useAuthStore } from "@/stores/authStore";
@@ -112,12 +108,7 @@ export default function Register() {
             <CardDescription>{t("recovery:email.signup.subtitle")}</CardDescription>
           </CardHeader>
           <CardContent className="mt-4">
-            <EmailCodeForm
-              email={email}
-              createUser
-              onVerified={createAccount}
-              onBack={() => setVerifyingEmail(false)}
-            />
+            <EmailCodeForm email={email} createUser onVerified={createAccount} onBack={() => setVerifyingEmail(false)} />
           </CardContent>
         </Card>
       </main>
@@ -143,7 +134,6 @@ export default function Register() {
 
   return (
     <main className="relative flex flex-1 items-center justify-center bg-background px-4 py-6">
-
       <Card className="w-full max-w-sm">
         <form onSubmit={onSubmit} noValidate>
           <CardHeader>
@@ -154,40 +144,65 @@ export default function Register() {
           <CardContent className="mt-4 space-y-4">
             <div className="space-y-2">
               <Label htmlFor="username">{t("username")}</Label>
-              <Input placeholder={t("common:placeholders.chooseUsername")} autoComplete="username" value={username}
+              <Input
+                placeholder={t("common:placeholders.chooseUsername")}
+                autoComplete="username"
+                value={username}
                 {...validation.fieldProps("username")}
-                onChange={(e) => setUsername(e.target.value)} />
+                onChange={(e) => setUsername(e.target.value)}
+              />
               <FieldError id={validation.errorId("username")} issue={validation.shown("username")} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="email">{t("email")}</Label>
-              <Input placeholder={t("common:placeholders.email")} type="email" autoComplete="email" value={email}
+              <Input
+                placeholder={t("common:placeholders.email")}
+                type="email"
+                autoComplete="email"
+                value={email}
                 {...validation.fieldProps("email", EMAIL_RECOVERY_ENABLED ? "email-hint" : undefined)}
-                onChange={(e) => setEmail(e.target.value)} />
+                onChange={(e) => setEmail(e.target.value)}
+              />
               <FieldError id={validation.errorId("email")} issue={validation.shown("email")} />
               {EMAIL_RECOVERY_ENABLED && (
-                <p id="email-hint" className="text-xs text-muted-foreground">{t("recovery:email.signup.emailHint")}</p>
+                <p id="email-hint" className="text-xs text-muted-foreground">
+                  {t("recovery:email.signup.emailHint")}
+                </p>
               )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">{t("password")}</Label>
-              <PasswordInput placeholder={t("common:placeholders.newPassword")} autoComplete="new-password" value={password}
+              <PasswordInput
+                placeholder={t("common:placeholders.newPassword")}
+                autoComplete="new-password"
+                value={password}
                 {...validation.fieldProps("password", showPasswordWarning ? "password-hint" : undefined)}
-                onChange={(e) => setPassword(e.target.value)} />
+                onChange={(e) => setPassword(e.target.value)}
+              />
               <FieldError id={validation.errorId("password")} issue={validation.shown("password")} />
               {showPasswordWarning && (
-                <p id="password-hint" className="text-xs text-muted-foreground">{t("passwordWarning")}</p>
+                <p id="password-hint" className="text-xs text-muted-foreground">
+                  {t("passwordWarning")}
+                </p>
               )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="confirm">{t("confirm")}</Label>
-              <PasswordInput placeholder={t("common:placeholders.confirmPassword")} autoComplete="new-password" value={confirm}
+              <PasswordInput
+                placeholder={t("common:placeholders.confirmPassword")}
+                autoComplete="new-password"
+                value={confirm}
                 {...validation.fieldProps("confirm")}
-                onChange={(e) => setConfirm(e.target.value)} />
+                onChange={(e) => setConfirm(e.target.value)}
+              />
               <FieldError id={validation.errorId("confirm")} issue={validation.shown("confirm")} />
             </div>
 
-            {shownError && <p role="alert" className="text-sm text-destructive">{shownError}</p>}
+            {shownError && (
+              <p role="alert" className="text-sm text-destructive">
+                {shownError}
+              </p>
+            )}
           </CardContent>
 
           <CardFooter className="mt-4 flex-col gap-3">

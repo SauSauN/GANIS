@@ -66,27 +66,13 @@ async function saveAndReload() {
   window.location.reload();
 }
 
-function CrashScreen({
-  error,
-  scope,
-  onRetry,
-}: {
-  error: Error;
-  scope: "app" | "tab";
-  onRetry: () => void;
-}) {
+function CrashScreen({ error, scope, onRetry }: { error: Error; scope: "app" | "tab"; onRetry: () => void }) {
   const { t } = useTranslation("common");
   const [details, setDetails] = useState(false);
   const [reloading, setReloading] = useState(false);
 
   return (
-    <main
-      className={
-        scope === "app"
-          ? "flex flex-1 items-center justify-center bg-background p-6"
-          : "flex min-h-0 flex-1 items-center justify-center p-6"
-      }
-    >
+    <main className={scope === "app" ? "flex flex-1 items-center justify-center bg-background p-6" : "flex min-h-0 flex-1 items-center justify-center p-6"}>
       <div role="alert" className="w-full max-w-lg space-y-4 rounded-xl border border-destructive/30 bg-card p-6 shadow-sm">
         <div className="flex items-start gap-3">
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true" />

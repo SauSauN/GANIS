@@ -4,13 +4,7 @@ import { Check, Compass, Feather, Languages, PartyPopper, Sparkles, Trophy, type
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { DEFAULT_LANGUAGE, isLanguage, LANGUAGE_NAMES, LANGUAGES, setLanguage } from "@/i18n";
-import {
-  EXPERIENCE_LEVELS,
-  getExperienceLevel,
-  markFirstRunDone,
-  setExperienceLevel,
-  type ExperienceLevel,
-} from "@/lib/preferences";
+import { EXPERIENCE_LEVELS, getExperienceLevel, markFirstRunDone, setExperienceLevel, type ExperienceLevel } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 
 const STEPS = ["language", "level", "ready"] as const;
@@ -64,12 +58,7 @@ export function FirstRunWizard({
   }
 
   return (
-    <main
-      className={cn(
-        "startup-fade-in flex flex-1 bg-background",
-        inWindow ? "flex-col" : "items-center justify-center px-4 py-6",
-      )}
-    >
+    <main className={cn("startup-fade-in flex flex-1 bg-background", inWindow ? "flex-col" : "items-center justify-center px-4 py-6")}>
       <Card className={inWindow ? "flex-1 rounded-none border-0 shadow-none ring-0" : "w-full max-w-lg"}>
         <CardHeader>
           <div className="mb-3 flex items-center justify-between">
@@ -77,9 +66,7 @@ export function FirstRunWizard({
               <StepIcon className="h-6 w-6" />
             </div>
 
-            <p className="text-xs text-muted-foreground">
-              {t("progress", { current: index + 1, total: STEPS.length })}
-            </p>
+            <p className="text-xs text-muted-foreground">{t("progress", { current: index + 1, total: STEPS.length })}</p>
           </div>
 
           <CardTitle>{t(`${step}.title`)}</CardTitle>
@@ -102,9 +89,7 @@ export function FirstRunWizard({
                     className={cn(optionTileClass(selected), "items-center justify-between")}
                   >
                     <span className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-lg border bg-background text-xs font-semibold uppercase">
-                        {lng}
-                      </span>
+                      <span className="flex h-9 w-9 items-center justify-center rounded-lg border bg-background text-xs font-semibold uppercase">{lng}</span>
                       <span className="text-sm font-medium">{LANGUAGE_NAMES[lng]}</span>
                     </span>
                     {selected && <Check className="h-4 w-4 text-primary" />}
@@ -159,10 +144,7 @@ export function FirstRunWizard({
           {/* Points d'avancement */}
           <div className="flex gap-1.5" aria-hidden="true">
             {STEPS.map((s, i) => (
-              <span
-                key={s}
-                className={cn("h-1.5 rounded-full transition-all", i === index ? "w-5 bg-primary" : "w-1.5 bg-muted-foreground/30")}
-              />
+              <span key={s} className={cn("h-1.5 rounded-full transition-all", i === index ? "w-5 bg-primary" : "w-1.5 bg-muted-foreground/30")} />
             ))}
           </div>
 

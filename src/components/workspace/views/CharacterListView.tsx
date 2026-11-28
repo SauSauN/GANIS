@@ -4,34 +4,15 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { portraitFrameKey } from "@/lib/imageFrame";
 import { useImageFrame } from "@/stores/imageFrameStore";
-import {
-  ArrowDownAZ,
-  LayoutGrid,
-  Plus,
-  Rows3,
-  Search,
-  Users,
-  Waypoints,
-} from "lucide-react";
+import { ArrowDownAZ, LayoutGrid, Plus, Rows3, Search, Users, Waypoints } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AvatarFace, CharacterAvatar } from "@/components/characters/CharacterAvatar";
 import { useListLabel } from "@/components/characters/fields/SpecialFields";
-import {
-  PageShell,
-  fieldClass,
-} from "@/components/workspace/views/PageShell";
+import { PageShell, fieldClass } from "@/components/workspace/views/PageShell";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
-import {
-  characterTabId,
-  draftFromCharacter,
-  fullName,
-  levelProgress,
-  levelsUpTo,
-  listValues,
-  parseList,
-} from "@/lib/characters";
+import { characterTabId, draftFromCharacter, fullName, levelProgress, levelsUpTo, listValues, parseList } from "@/lib/characters";
 import { cn } from "@/lib/utils";
 import { usePortraitUrl, useProjectCharacters } from "@/stores/characterStore";
 import { useProjectRelations } from "@/stores/relationStore";
@@ -80,9 +61,7 @@ function matches(character: Character, query: string): boolean {
   if (!query.trim()) return true;
 
   const f = character.fields;
-  const haystack = normalize(
-    [fullName(character), f.nickname, f.occupation, f.origin, f.description].filter(Boolean).join(" "),
-  );
+  const haystack = normalize([fullName(character), f.nickname, f.occupation, f.origin, f.description].filter(Boolean).join(" "));
 
   return normalize(query)
     .split(/\s+/)
@@ -144,10 +123,7 @@ export function CharacterListView({ projectId, feature, onOpenFeature }: Charact
     return count;
   }, [relations]);
 
-  const completionOf = useMemo(
-    () => new Map(characters.map((c) => [c.id, completion(c, level)])),
-    [characters, level],
-  );
+  const completionOf = useMemo(() => new Map(characters.map((c) => [c.id, completion(c, level)])), [characters, level]);
 
   // Rôles et statuts présents, dans l'ordre des listes du projet.
   const ordered = (list: "role" | "status", used: string[]) => {
@@ -158,9 +134,7 @@ export function CharacterListView({ projectId, feature, onOpenFeature }: Charact
 
   const visible = useMemo(() => {
     const roleOrder = listValues(lists, "role");
-    const filtered = characters.filter(
-      (c) => (!role || c.role === role) && (!status || c.status === status) && matches(c, query),
-    );
+    const filtered = characters.filter((c) => (!role || c.role === role) && (!status || c.status === status) && matches(c, query));
 
     return [...filtered].sort((a, b) => {
       switch (prefs.sort) {
@@ -198,8 +172,12 @@ export function CharacterListView({ projectId, feature, onOpenFeature }: Charact
       <PageShell title={feature.label}>
         {error ? (
           <div className="space-y-3">
-            <p role="alert" className="text-sm text-destructive">{error}</p>
-            <Button variant="outline" onClick={() => void reload()}>{t("list.retry")}</Button>
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+            <Button variant="outline" onClick={() => void reload()}>
+              {t("list.retry")}
+            </Button>
           </div>
         ) : (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -232,12 +210,7 @@ export function CharacterListView({ projectId, feature, onOpenFeature }: Charact
           />
         </div>
 
-        <select
-          aria-label={t("fields.role")}
-          value={role ?? ""}
-          onChange={(e) => setRole(e.target.value || null)}
-          className={cn(fieldClass, "h-9 w-52")}
-        >
+        <select aria-label={t("fields.role")} value={role ?? ""} onChange={(e) => setRole(e.target.value || null)} className={cn(fieldClass, "h-9 w-52")}>
           <option value="">
             {t("list.allRolesOption")} ({characters.length})
           </option>
@@ -248,26 +221,25 @@ export function CharacterListView({ projectId, feature, onOpenFeature }: Charact
           ))}
         </select>
 
-
         <label className="relative">
           <span className="sr-only">{t("list.sortLabel")}</span>
           <ArrowDownAZ className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <select
-            value={prefs.sort}
-            onChange={(e) => updatePrefs({ sort: e.target.value as Sort })}
-            className={cn(fieldClass, "h-9 w-52 pl-8")}
-          >
+          <select value={prefs.sort} onChange={(e) => updatePrefs({ sort: e.target.value as Sort })} className={cn(fieldClass, "h-9 w-52 pl-8")}>
             {(["name", "recent", "completion", "role"] as const).map((value) => (
-              <option key={value} value={value}>{t(`list.sort.${value}`)}</option>
+              <option key={value} value={value}>
+                {t(`list.sort.${value}`)}
+              </option>
             ))}
           </select>
         </label>
 
         <div role="radiogroup" aria-label={t("list.layoutLabel")} className={cn(SEGMENTED_GROUP, "h-9")}>
-          {([
-            ["grid", LayoutGrid],
-            ["table", Rows3],
-          ] as const).map(([value, Icon]) => (
+          {(
+            [
+              ["grid", LayoutGrid],
+              ["table", Rows3],
+            ] as const
+          ).map(([value, Icon]) => (
             <button
               key={value}
               type="button"
@@ -296,7 +268,7 @@ export function CharacterListView({ projectId, feature, onOpenFeature }: Charact
       )}
 
       {visible.length === 0 ? (
-<div className="rounded-xl border border-dashed px-6 py-14 text-center text-sm text-muted-foreground">
+        <div className="rounded-xl border border-dashed px-6 py-14 text-center text-sm text-muted-foreground">
           <Users className="mx-auto mb-3 size-8 opacity-40" aria-hidden="true" />
           {characters.length === 0 ? t("list.emptyTitle") : t("list.noMatch")}
         </div>
@@ -315,13 +287,7 @@ export function CharacterListView({ projectId, feature, onOpenFeature }: Charact
           ))}
         </ul>
       ) : (
-        <CharacterTable
-          projectId={projectId}
-          characters={visible}
-          completionOf={completionOf}
-          relationCount={relationCount}
-          onOpen={open}
-        />
+        <CharacterTable projectId={projectId} characters={visible} completionOf={completionOf} relationCount={relationCount} onOpen={open} />
       )}
     </PageShell>
   );
@@ -384,10 +350,7 @@ function CharacterCard({
           <span
             className="block size-full"
             style={{
-              background:
-                palette.length === 1
-                  ? palette[0]
-                  : `linear-gradient(120deg, ${palette.join(", ")})`,
+              background: palette.length === 1 ? palette[0] : `linear-gradient(120deg, ${palette.join(", ")})`,
             }}
           />
         ) : url ? (
@@ -408,19 +371,14 @@ function CharacterCard({
           url={url}
           frame={frame}
           size="lg"
-          className={cn(
-            "relative z-10 size-20 text-2xl ring-0",
-            palette.length > 0 ? "border-4 shadow-sm" : "profile-frame profile-frame-card",
-          )}
+          className={cn("relative z-10 size-20 text-2xl ring-0", palette.length > 0 ? "border-4 shadow-sm" : "profile-frame profile-frame-card")}
           style={palette.length > 0 ? { borderColor: palette[0] } : undefined}
         />
 
         <span className="min-w-0">
           <span className="block truncate text-lg font-semibold group-hover:text-primary">{name}</span>
           {(nickname || occupation) && (
-            <span className="block truncate text-sm text-muted-foreground">
-              {[nickname && `« ${nickname} »`, occupation].filter(Boolean).join(" · ")}
-            </span>
+            <span className="block truncate text-sm text-muted-foreground">{[nickname && `« ${nickname} »`, occupation].filter(Boolean).join(" · ")}</span>
           )}
         </span>
 
@@ -435,9 +393,7 @@ function CharacterCard({
 
           <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5">
-              {character.status !== "alive" && (
-                <span className="rounded-full border px-2 py-0.5">{listLabel("status", character.status)}</span>
-              )}
+              {character.status !== "alive" && <span className="rounded-full border px-2 py-0.5">{listLabel("status", character.status)}</span>}
               <span className="inline-flex items-center gap-1">
                 <Waypoints className="size-3.5" aria-hidden="true" />
                 {t("relations:view.count", { count: relations })}
@@ -447,11 +403,7 @@ function CharacterCard({
             {palette.length > 0 && (
               <span className="flex -space-x-1">
                 {palette.slice(0, 5).map((color, index) => (
-                  <span
-                    key={`${color}-${index}`}
-                    className="size-4 rounded-full border-2 border-card"
-                    style={{ backgroundColor: color }}
-                  />
+                  <span key={`${color}-${index}`} className="size-4 rounded-full border-2 border-card" style={{ backgroundColor: color }} />
                 ))}
               </span>
             )}
@@ -509,29 +461,19 @@ function CharacterTable({
                   <CharacterAvatar projectId={projectId} character={character} size="md" />
                   <span className="min-w-0">
                     <span className="block truncate font-medium">{fullName(character)}</span>
-                    {character.fields.nickname && (
-                      <span className="block truncate text-xs text-muted-foreground italic">
-                        {character.fields.nickname}
-                      </span>
-                    )}
+                    {character.fields.nickname && <span className="block truncate text-xs text-muted-foreground italic">{character.fields.nickname}</span>}
                   </span>
                 </span>
               </td>
               <td className="px-4 py-3">
-                <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
-                  {listLabel("role", character.role)}
-                </span>
+                <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{listLabel("role", character.role)}</span>
               </td>
-              <td className="hidden max-w-48 truncate px-4 py-3 text-muted-foreground md:table-cell">
-                {character.fields.occupation || "—"}
-              </td>
+              <td className="hidden max-w-48 truncate px-4 py-3 text-muted-foreground md:table-cell">{character.fields.occupation || "—"}</td>
               <td className="px-4 py-3 text-muted-foreground">{listLabel("status", character.status)}</td>
               <td className="hidden px-4 py-3 lg:table-cell">
                 <CompletionBar value={completionOf.get(character.id) ?? 0} />
               </td>
-              <td className="px-4 py-3 text-right text-muted-foreground tabular-nums">
-                {relationCount.get(character.id) ?? 0}
-              </td>
+              <td className="px-4 py-3 text-right text-muted-foreground tabular-nums">{relationCount.get(character.id) ?? 0}</td>
             </tr>
           ))}
         </tbody>

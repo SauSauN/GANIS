@@ -5,14 +5,7 @@ import { RecoveryKeyPanel } from "@/components/auth/RecoveryKeyPanel";
 import { FieldError, PasswordInput, useAccountValidation } from "@/components/auth/AccountFields";
 import { Feather } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, ApiError } from "@/lib/api";
@@ -25,9 +18,7 @@ import { useSetupStore } from "@/stores/setupStore";
  * saisie, elles, s'affichent sous chaque champ). `text` ne sert qu'aux
  * erreurs renvoyées par Rust (encore en français).
  */
-type SetupError =
-  | { key: "failed" }
-  | { text: string };
+type SetupError = { key: "failed" } | { text: string };
 
 /**
  * Assistant de configuration initiale (§37.9).
@@ -119,23 +110,14 @@ export default function Setup() {
     navigate("/dashboard", { replace: true });
   }
 
-  const errorMessage = !error
-    ? null
-    : "key" in error
-        ? t("errors.failed")
-        : error.text;
+  const errorMessage = !error ? null : "key" in error ? t("errors.failed") : error.text;
 
   if (recoveryKey) {
     return (
       <main className="flex flex-1 items-center justify-center bg-background px-4 py-6">
         <Card className="w-full max-w-lg">
           <CardContent className="py-2">
-            <RecoveryKeyPanel
-              recoveryKey={recoveryKey}
-              username={username.trim()}
-              context="created"
-              onConfirmed={onRecoveryKeyConfirmed}
-            />
+            <RecoveryKeyPanel recoveryKey={recoveryKey} username={username.trim()} context="created" onConfirmed={onRecoveryKeyConfirmed} />
           </CardContent>
         </Card>
       </main>

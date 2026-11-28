@@ -1,21 +1,8 @@
 {
-  "statuses": [
-    "living",
-    "growing",
-    "declining",
-    "endangered",
-    "persecuted",
-    "extinct",
-    "legendary",
-    "unknown"
-  ],
+  "statuses": ["living", "growing", "declining", "endangered", "persecuted", "extinct", "legendary", "unknown"],
   "defaultStatus": "living",
   "natures": [],
-  "categories": [
-    "people",
-    "culture",
-    "religion"
-  ],
+  "categories": ["people", "culture", "religion"],
   "types": [
     {
       "id": "ethnicGroup",
@@ -112,13 +99,7 @@
       "key": "spread",
       "kind": "choice",
       "maxLength": 60,
-      "options": [
-        "local",
-        "regional",
-        "national",
-        "continental",
-        "worldwide"
-      ]
+      "options": ["local", "regional", "national", "continental", "worldwide"]
     },
     {
       "key": "origins",
@@ -139,231 +120,165 @@
       "key": "population",
       "kind": "text",
       "maxLength": 1000,
-      "categories": [
-        "people"
-      ]
+      "categories": ["people"]
     },
     {
       "key": "appearance",
       "kind": "longText",
       "maxLength": 20000,
-      "categories": [
-        "people"
-      ],
-      "types": [
-        "deity"
-      ]
+      "categories": ["people"],
+      "types": ["deity"]
     },
     {
       "key": "lifespan",
       "kind": "text",
       "maxLength": 1000,
-      "categories": [
-        "people"
-      ]
+      "categories": ["people"]
     },
     {
       "key": "temperament",
       "kind": "longText",
       "maxLength": 20000,
-      "categories": [
-        "people"
-      ]
+      "categories": ["people"]
     },
     {
       "key": "society",
       "kind": "longText",
       "maxLength": 20000,
-      "categories": [
-        "people",
-        "culture"
-      ]
+      "categories": ["people", "culture"]
     },
     {
       "key": "customs",
       "kind": "longText",
       "maxLength": 20000,
-      "categories": [
-        "people",
-        "culture"
-      ]
+      "categories": ["people", "culture"]
     },
     {
       "key": "values",
       "kind": "longText",
       "maxLength": 20000,
-      "categories": [
-        "culture",
-        "people"
-      ]
+      "categories": ["culture", "people"]
     },
     {
       "key": "arts",
       "kind": "longText",
       "maxLength": 20000,
-      "categories": [
-        "culture"
-      ]
+      "categories": ["culture"]
     },
     {
       "key": "cuisine",
       "kind": "longText",
       "maxLength": 20000,
-      "categories": [
-        "culture"
-      ]
+      "categories": ["culture"]
     },
     {
       "key": "clothing",
       "kind": "longText",
       "maxLength": 20000,
-      "categories": [
-        "culture",
-        "people"
-      ]
+      "categories": ["culture", "people"]
     },
     {
       "key": "beliefs",
       "kind": "longText",
       "maxLength": 20000,
-      "categories": [
-        "religion"
-      ]
+      "categories": ["religion"]
     },
     {
       "key": "followers",
       "kind": "text",
       "maxLength": 1000,
-      "categories": [
-        "religion"
-      ]
+      "categories": ["religion"]
     },
     {
       "key": "sacredTexts",
       "kind": "text",
       "maxLength": 1000,
-      "categories": [
-        "religion"
-      ]
+      "categories": ["religion"]
     },
     {
       "key": "rituals",
       "kind": "longText",
       "maxLength": 20000,
-      "categories": [
-        "religion"
-      ],
-      "types": [
-        "tradition"
-      ]
+      "categories": ["religion"],
+      "types": ["tradition"]
     },
     {
       "key": "afterlife",
       "kind": "longText",
       "maxLength": 20000,
-      "categories": [
-        "religion"
-      ]
+      "categories": ["religion"]
     },
     {
       "key": "taboos",
       "kind": "longText",
       "maxLength": 20000,
-      "categories": [
-        "culture",
-        "religion"
-      ]
+      "categories": ["culture", "religion"]
     },
     {
       "key": "celebrations",
       "kind": "longText",
       "maxLength": 20000,
-      "categories": [
-        "culture",
-        "religion"
-      ]
+      "categories": ["culture", "religion"]
     },
     {
       "key": "writingSystem",
       "kind": "text",
       "maxLength": 1000,
-      "types": [
-        "language"
-      ]
+      "types": ["language"]
     },
     {
       "key": "vocabulary",
       "kind": "longText",
       "maxLength": 20000,
-      "types": [
-        "language"
-      ]
+      "types": ["language"]
     },
     {
       "key": "pronunciation",
       "kind": "text",
       "maxLength": 1000,
-      "types": [
-        "language"
-      ]
+      "types": ["language"]
     },
     {
       "key": "occasion",
       "kind": "text",
       "maxLength": 1000,
-      "types": [
-        "tradition"
-      ]
+      "types": ["tradition"]
     },
     {
       "key": "privileges",
       "kind": "longText",
       "maxLength": 20000,
-      "types": [
-        "socialClass"
-      ]
+      "types": ["socialClass"]
     },
     {
       "key": "domains",
       "kind": "tags",
       "maxLength": 20000,
-      "types": [
-        "deity",
-        "pantheon"
-      ]
+      "types": ["deity", "pantheon"]
     },
     {
       "key": "myths",
       "kind": "longText",
       "maxLength": 20000,
-      "types": [
-        "mythology",
-        "pantheon"
-      ]
+      "types": ["mythology", "pantheon"]
     },
     {
       "key": "principles",
       "kind": "longText",
       "maxLength": 20000,
-      "types": [
-        "philosophy"
-      ]
+      "types": ["philosophy"]
     },
     {
       "key": "prophecyText",
       "kind": "longText",
       "maxLength": 20000,
-      "types": [
-        "prophecy"
-      ]
+      "types": ["prophecy"]
     },
     {
       "key": "fulfilment",
       "kind": "longText",
       "maxLength": 20000,
-      "types": [
-        "prophecy"
-      ]
+      "types": ["prophecy"]
     }
   ]
 }

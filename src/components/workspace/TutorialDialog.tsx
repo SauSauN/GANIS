@@ -65,11 +65,7 @@ export function TutorialDialog({ projectType, onOpenFeature }: TutorialDialogPro
           const pointList = Array.isArray(points) ? (points as string[]) : [];
           const feature = open && featureAvailable(open, projectType) ? findFeature(open)?.feature : undefined;
           return (
-            <div
-              key={stepId}
-              aria-hidden={index !== step}
-              className={cn("col-start-1 row-start-1 flex gap-4 p-5", index !== step && "invisible")}
-            >
+            <div key={stepId} aria-hidden={index !== step} className={cn("col-start-1 row-start-1 flex gap-4 p-5", index !== step && "invisible")}>
               <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <Icon className="size-5" aria-hidden="true" />
               </span>

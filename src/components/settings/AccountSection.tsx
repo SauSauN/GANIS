@@ -5,36 +5,16 @@ import { notifyError, notifySaved } from "@/lib/notify";
 import { CalendarDays, Feather, Mail, ShieldCheck, Trash2, User as UserIcon } from "lucide-react";
 import { EmailCodeForm } from "@/components/auth/EmailCodeForm";
 import { RecoveryKeyPanel } from "@/components/auth/RecoveryKeyPanel";
-import {
-  cardClass,
-  cardFooterClass,
-  cardHeaderClass,
-} from "@/components/settings/styles";
+import { cardClass, cardFooterClass, cardHeaderClass } from "@/components/settings/styles";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, isTauri } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import {
-  checkEmail,
-  checkPassword,
-  type ValidationIssue,
-} from "@/lib/validators";
+import { checkEmail, checkPassword, type ValidationIssue } from "@/lib/validators";
 import { IDLE_LOCK_DELAYS, setIdleLock, useIdleLock, type IdleLockDelay } from "@/lib/preferences";
-import {
-  EMAIL_RECOVERY_ENABLED,
-  EmailRecoveryError,
-  enableEmailRecovery,
-  endEmailSession,
-} from "@/lib/emailRecovery";
+import { EMAIL_RECOVERY_ENABLED, EmailRecoveryError, enableEmailRecovery, endEmailSession } from "@/lib/emailRecovery";
 import { RECOVERY_KEY_ENABLED } from "@/lib/recoveryKey";
 import { useAuthStore } from "@/stores/authStore";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
@@ -68,14 +48,10 @@ type AccountMessage =
  * langue si elle change pendant qu'il est affiché. `text` ne sert qu'aux
  * erreurs renvoyées par Rust (encore en français).
  */
-type Feedback =
-  | { kind: "success" | "error"; key: AccountMessage }
-  | { kind: "error"; issue: ValidationIssue }
-  | { kind: "error"; text: string };
+type Feedback = { kind: "success" | "error"; key: AccountMessage } | { kind: "error"; issue: ValidationIssue } | { kind: "error"; text: string };
 
 /** Erreur de Rust si elle a un message, sinon le message de secours traduit. */
-const failure = (e: unknown, key: AccountMessage): Feedback =>
-  e instanceof Error ? { kind: "error", text: e.message } : { kind: "error", key };
+const failure = (e: unknown, key: AccountMessage): Feedback => (e instanceof Error ? { kind: "error", text: e.message } : { kind: "error", key });
 
 /**
  * Retour d'une action du compte : en notification, pas dans la page, pour
@@ -90,12 +66,7 @@ function FeedbackMessage({ feedback }: { feedback: Feedback | null }) {
       return;
     }
 
-    const message =
-      "key" in feedback
-        ? t(feedback.key)
-        : "issue" in feedback
-          ? t(`common:validation.${feedback.issue}`)
-          : feedback.text;
+    const message = "key" in feedback ? t(feedback.key) : "issue" in feedback ? t(`common:validation.${feedback.issue}`) : feedback.text;
 
     if (feedback.kind === "error") {
       notifyError(message, "account");
@@ -110,15 +81,7 @@ function FeedbackMessage({ feedback }: { feedback: Feedback | null }) {
 }
 
 /** Une information du compte, avec son icône : posée directement sur la carte, sans cadre. */
-function InfoCell({
-  icon: Icon,
-  label,
-  children,
-}: {
-  icon: typeof UserIcon;
-  label: string;
-  children: ReactNode;
-}) {
+function InfoCell({ icon: Icon, label, children }: { icon: typeof UserIcon; label: string; children: ReactNode }) {
   return (
     <div className="flex items-start gap-3">
       <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
@@ -309,9 +272,7 @@ function RecoveryKeyCard({ username }: { username: string }) {
 
         <CardContent className="space-y-6 px-6 py-6">
           <div className="max-w-md space-y-2">
-            <Label htmlFor="recovery-current-password">
-              {t("account.recovery.current")}
-            </Label>
+            <Label htmlFor="recovery-current-password">{t("account.recovery.current")}</Label>
 
             <Input
               id="recovery-current-password"
@@ -328,9 +289,7 @@ function RecoveryKeyCard({ username }: { username: string }) {
 
         <CardFooter className={cardFooterClass}>
           <Button type="submit" variant="outline" disabled={saving}>
-            {saving
-              ? t("account.recovery.submitting")
-              : t("account.recovery.submit")}
+            {saving ? t("account.recovery.submitting") : t("account.recovery.submit")}
           </Button>
         </CardFooter>
       </form>
@@ -445,9 +404,7 @@ function EmailRecoveryCard({ user }: { user: User }) {
       setFeedback({ kind: "success", key: "account.emailRecovery.enabled" });
     } catch (e) {
       setFeedback(
-        e instanceof EmailRecoveryError
-          ? { kind: "error", text: t(`recovery:email.errors.${e.issue}`) }
-          : failure(e, "account.emailRecovery.failed"),
+        e instanceof EmailRecoveryError ? { kind: "error", text: t(`recovery:email.errors.${e.issue}`) } : failure(e, "account.emailRecovery.failed"),
       );
     } finally {
       setCurrentPassword("");
@@ -477,21 +434,12 @@ function EmailRecoveryCard({ user }: { user: User }) {
 
       <CardContent className="space-y-6 px-6 py-6">
         <p className="text-sm text-muted-foreground">
-          {active === null
-            ? "…"
-            : active
-              ? t("account.emailRecovery.statusOn")
-              : t("account.emailRecovery.statusOff")}
+          {active === null ? "…" : active ? t("account.emailRecovery.statusOn") : t("account.emailRecovery.statusOff")}
         </p>
 
         {step === "code" ? (
           <div className="max-w-md">
-            <EmailCodeForm
-              email={email}
-              createUser
-              onVerified={onVerified}
-              onBack={() => setStep("form")}
-            />
+            <EmailCodeForm email={email} createUser onVerified={onVerified} onBack={() => setStep("form")} />
           </div>
         ) : (
           <form id="email-recovery-form" onSubmit={handleSubmit} noValidate className="grid max-w-2xl gap-x-6 gap-y-5 sm:grid-cols-2">
@@ -626,9 +574,7 @@ function DeleteAccountCard() {
         </CardHeader>
 
         <CardContent className="space-y-6 px-6 py-6">
-          <p className="rounded-md border border-warning/30 bg-warning/5 px-3 py-2 text-sm text-muted-foreground">
-            {t("account.delete.exportFirst")}
-          </p>
+          <p className="rounded-md border border-warning/30 bg-warning/5 px-3 py-2 text-sm text-muted-foreground">{t("account.delete.exportFirst")}</p>
 
           <div className="max-w-md space-y-2">
             <Label htmlFor="delete-account-password">{t("account.delete.password")}</Label>
@@ -644,12 +590,7 @@ function DeleteAccountCard() {
           </div>
 
           <label className="flex items-start gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="mt-0.5 size-4 shrink-0 accent-primary"
-              checked={understood}
-              onChange={(e) => setUnderstood(e.target.checked)}
-            />
+            <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-primary" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} />
             {t("account.delete.understand")}
           </label>
 
@@ -684,8 +625,7 @@ export function AccountSection() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordSaving, setPasswordSaving] = useState(false);
-  const [passwordFeedback, setPasswordFeedback] =
-    useState<Feedback | null>(null);
+  const [passwordFeedback, setPasswordFeedback] = useState<Feedback | null>(null);
 
   if (!user) {
     return null;
@@ -732,9 +672,7 @@ export function AccountSection() {
       return;
     }
 
-    const issue =
-      checkPassword(newPassword, user?.username) ??
-      (newPassword !== confirmPassword ? "passwordMismatch" : null);
+    const issue = checkPassword(newPassword, user?.username) ?? (newPassword !== confirmPassword ? "passwordMismatch" : null);
 
     if (issue) {
       setPasswordFeedback({ kind: "error", issue });
@@ -758,10 +696,7 @@ export function AccountSection() {
   }
 
   // Date au format de la langue choisie (« 8 octobre 2026 » / « October 8, 2026 »).
-  const createdAt = new Date(user.createdAt).toLocaleDateString(
-    i18n.resolvedLanguage,
-    { day: "numeric", month: "long", year: "numeric" },
-  );
+  const createdAt = new Date(user.createdAt).toLocaleDateString(i18n.resolvedLanguage, { day: "numeric", month: "long", year: "numeric" });
 
   return (
     <div className="space-y-8">
@@ -783,11 +718,7 @@ export function AccountSection() {
             </InfoCell>
 
             <InfoCell icon={Mail} label={t("account.info.email")}>
-              {user.email ?? (
-                <span className="font-normal text-muted-foreground">
-                  {t("account.info.emailEmpty")}
-                </span>
-              )}
+              {user.email ?? <span className="font-normal text-muted-foreground">{t("account.info.emailEmpty")}</span>}
             </InfoCell>
 
             <InfoCell icon={ShieldCheck} label={t("account.info.role")}>
@@ -862,9 +793,7 @@ export function AccountSection() {
 
           <CardContent className="space-y-6 px-6 py-6">
             <div className="max-w-md space-y-2">
-              <Label htmlFor="current-password">
-                {t("account.password.current")}
-              </Label>
+              <Label htmlFor="current-password">{t("account.password.current")}</Label>
 
               <Input
                 id="current-password"
@@ -891,9 +820,7 @@ export function AccountSection() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="confirm-password">
-                  {t("account.password.confirm")}
-                </Label>
+                <Label htmlFor="confirm-password">{t("account.password.confirm")}</Label>
 
                 <Input
                   id="confirm-password"
@@ -911,9 +838,7 @@ export function AccountSection() {
 
           <CardFooter className={cardFooterClass}>
             <Button type="submit" disabled={passwordSaving}>
-              {passwordSaving
-                ? t("account.password.submitting")
-                : t("account.password.submit")}
+              {passwordSaving ? t("account.password.submitting") : t("account.password.submit")}
             </Button>
           </CardFooter>
         </form>

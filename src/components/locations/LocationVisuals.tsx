@@ -7,11 +7,7 @@ import { LoadingDots } from "@/components/common/LoadingDots";
 import { ImageDialog } from "@/components/common/ImageDialog";
 import { frameStyle, portraitFrameKey } from "@/lib/imageFrame";
 import { useImageFrame } from "@/stores/imageFrameStore";
-import {
-  categoryBackdrop,
-  categoryTint,
-  typeIcon,
-} from "@/components/locations/locationStyle";
+import { categoryBackdrop, categoryTint, typeIcon } from "@/components/locations/locationStyle";
 import type { LocationLabels } from "@/components/locations/useLocationLabels";
 import { findType, type LocationCategory } from "@/lib/locations";
 import { PORTRAIT_ACCEPT } from "@/lib/portraitImage";
@@ -89,19 +85,11 @@ export function LocationThumb({
 
   return (
     <span
-      className={cn(
-        "flex shrink-0 items-center justify-center overflow-hidden text-white",
-        THUMB_SIZES[size],
-        className,
-      )}
+      className={cn("flex shrink-0 items-center justify-center overflow-hidden text-white", THUMB_SIZES[size], className)}
       style={url ? undefined : categoryBackdrop(category)}
       aria-hidden="true"
     >
-      {url ? (
-        <img src={url} alt="" className="size-full object-cover" style={frameStyle(frame)} />
-      ) : (
-        <Icon className={THUMB_ICONS[size]} />
-      )}
+      {url ? <img src={url} alt="" className="size-full object-cover" style={frameStyle(frame)} /> : <Icon className={THUMB_ICONS[size]} />}
     </span>
   );
 }
@@ -216,10 +204,7 @@ export function BannerPicker({
           <img src={url} alt="" className="size-full object-cover" style={frameStyle(frame)} />
         ) : (
           <Icon
-            className={cn(
-              "size-14 opacity-90 drop-shadow transition-opacity",
-              !locked && "group-hover:opacity-0 group-focus-visible:opacity-0",
-            )}
+            className={cn("size-14 opacity-90 drop-shadow transition-opacity", !locked && "group-hover:opacity-0 group-focus-visible:opacity-0")}
             aria-hidden="true"
           />
         )}

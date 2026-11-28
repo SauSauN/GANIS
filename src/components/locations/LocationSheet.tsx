@@ -3,44 +3,19 @@ import { useTranslation } from "react-i18next";
 import { isFilled, useLinkedNames } from "@/components/common/SheetSummary";
 import { SheetDock, useCompactFields, type DockSection, type DockTab } from "@/components/common/SheetDock";
 import { SheetReading, type ReadingRow } from "@/components/common/SheetReading";
-import {
-  BookOpen,
-  ChevronRight,
-  EyeOff,
-  Fingerprint,
-  Images,
-  Repeat2,
-  type LucideIcon,
-} from "lucide-react";
+import { BookOpen, ChevronRight, EyeOff, Fingerprint, Images, Repeat2, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  LocationFieldInput,
-  ParentSelect,
-  StatusSelect,
-} from "@/components/locations/LocationFields";
+import { LocationFieldInput, ParentSelect, StatusSelect } from "@/components/locations/LocationFields";
 import { LocationTypePicker } from "@/components/locations/LocationTypePicker";
 import { BannerPicker, TypeBadge } from "@/components/locations/LocationVisuals";
-import {
-  CATEGORY_ICONS,
-  categoryTint,
-  typeIcon,
-} from "@/components/locations/locationStyle";
+import { CATEGORY_ICONS, categoryTint, typeIcon } from "@/components/locations/locationStyle";
 import type { LocationLabels } from "@/components/locations/useLocationLabels";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
-import {
-  profileCardClass,
-  cardClass,
-  cardContentClass,
-} from "@/components/workspace/views/PageShell";
+import { profileCardClass, cardClass, cardContentClass } from "@/components/workspace/views/PageShell";
 import {
   MAX_LOCATION_NAME_LENGTH,
   ancestorsOf,
@@ -106,17 +81,7 @@ interface LocationSheetProps {
 }
 
 /** Libellé + champ, avec un identifiant commun. */
-function Field({
-  label,
-  wide,
-  hint,
-  children,
-}: {
-  label: string;
-  wide?: boolean;
-  hint?: string;
-  children: (id: string) => ReactNode;
-}) {
+function Field({ label, wide, hint, children }: { label: string; wide?: boolean; hint?: string; children: (id: string) => ReactNode }) {
   const id = useId();
   const compact = useCompactFields();
 
@@ -194,13 +159,7 @@ function GallerySection({ children }: { children: ReactNode }) {
   const [open, setOpen] = useCollapsible("ganis.locationSheet.gallery.collapsed");
 
   return (
-    <CollapsibleCard
-      open={open}
-      onOpenChange={setOpen}
-      icon={Images}
-      title={t("sections.gallery.title")}
-      description={t("sections.gallery.description")}
-    >
+    <CollapsibleCard open={open} onOpenChange={setOpen} icon={Images} title={t("sections.gallery.title")} description={t("sections.gallery.description")}>
       {children}
     </CollapsibleCard>
   );
@@ -254,11 +213,9 @@ export function LocationSheet({
   const path = parent ? [...ancestorsOf(locations, parent.id), parent] : [];
   const contained = selfId ? childrenOf(locations, selfId).length : 0;
 
-  const set = <K extends keyof LocationDraft>(key: K, value: LocationDraft[K]) =>
-    onChange({ ...draft, [key]: value });
+  const set = <K extends keyof LocationDraft>(key: K, value: LocationDraft[K]) => onChange({ ...draft, [key]: value });
 
-  const setField = (key: string, value: string) =>
-    onChange({ ...draft, fields: { ...draft.fields, [key]: value } });
+  const setField = (key: string, value: string) => onChange({ ...draft, fields: { ...draft.fields, [key]: value } });
 
   function renderField(field: LocationField | undefined) {
     if (!field) return null;
@@ -344,13 +301,7 @@ export function LocationSheet({
               <TypeIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span className="truncate">{labels.type(draft.type)}</span>
             </span>
-            <Button
-              type="button"
-              size="xs"
-              variant="ghost"
-              disabled={disabled}
-              onClick={() => setChangingType(true)}
-            >
+            <Button type="button" size="xs" variant="ghost" disabled={disabled} onClick={() => setChangingType(true)}>
               <Repeat2 />
               {t("picker.change")}
             </Button>
@@ -374,14 +325,7 @@ export function LocationSheet({
 
       <Field label={t("form.parent")} wide hint={t("form.parentHint")}>
         {(id) => (
-          <ParentSelect
-            id={id}
-            value={draft.parentId}
-            onChange={(value) => set("parentId", value)}
-            locations={locations}
-            selfId={selfId}
-            disabled={disabled}
-          />
+          <ParentSelect id={id} value={draft.parentId} onChange={(value) => set("parentId", value)} locations={locations} selfId={selfId} disabled={disabled} />
         )}
       </Field>
 
@@ -392,30 +336,26 @@ export function LocationSheet({
   /** Champs remplis cachés (autre type, niveau de détail) : signalés sous les sections. */
   const hiddenNotes = (
     <>
-    {hidden.length > 0 && (
-      <div className="flex gap-3 rounded-lg border border-dashed bg-muted/30 px-4 py-3 text-sm">
-        <EyeOff className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <div className="space-y-1">
-          <p className="font-medium">{t("sections.hidden.title")}</p>
-          <p className="text-muted-foreground">{t("sections.hidden.description")}</p>
-          <p className="text-muted-foreground">
-            {t("sections.hidden.list", { fields: hidden.map(labels.field).join(", ") })}
-          </p>
+      {hidden.length > 0 && (
+        <div className="flex gap-3 rounded-lg border border-dashed bg-muted/30 px-4 py-3 text-sm">
+          <EyeOff className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <div className="space-y-1">
+            <p className="font-medium">{t("sections.hidden.title")}</p>
+            <p className="text-muted-foreground">{t("sections.hidden.description")}</p>
+            <p className="text-muted-foreground">{t("sections.hidden.list", { fields: hidden.map(labels.field).join(", ") })}</p>
+          </div>
         </div>
-      </div>
-    )}
+      )}
 
-    {hiddenByLevel.length > 0 && (
-      <div className="flex gap-3 rounded-lg border border-dashed bg-muted/30 px-4 py-3 text-sm">
-        <EyeOff className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <div className="space-y-1">
-          <p className="font-medium">{t("sections.hiddenByLevel.title")}</p>
-          <p className="text-muted-foreground">
-            {t("sections.hiddenByLevel.description", { fields: hiddenByLevel.map(labels.field).join(", ") })}
-          </p>
+      {hiddenByLevel.length > 0 && (
+        <div className="flex gap-3 rounded-lg border border-dashed bg-muted/30 px-4 py-3 text-sm">
+          <EyeOff className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <div className="space-y-1">
+            <p className="font-medium">{t("sections.hiddenByLevel.title")}</p>
+            <p className="text-muted-foreground">{t("sections.hiddenByLevel.description", { fields: hiddenByLevel.map(labels.field).join(", ") })}</p>
+          </div>
         </div>
-      </div>
-    )}
+      )}
     </>
   );
 
@@ -423,9 +363,7 @@ export function LocationSheet({
   const typeDialog = (
     <Dialog open={changingType} onOpenChange={setChangingType} className="max-w-5xl">
       <DialogHeader>
-        <DialogTitle>
-          {t("picker.changeTitle", { name: draft.name.trim() || t("profile.newLocation") })}
-        </DialogTitle>
+        <DialogTitle>{t("picker.changeTitle", { name: draft.name.trim() || t("profile.newLocation") })}</DialogTitle>
         <DialogDescription>{t("picker.changeDescription")}</DialogDescription>
       </DialogHeader>
 
@@ -478,26 +416,30 @@ export function LocationSheet({
         ),
       },
       ...(category && ownFields.length > 0
-        ? [{
-            id: "category",
-            icon: CategoryIcon,
-            title: labels.category(category),
-            info: t("sections.category.description"),
-            tint: categoryTint(category),
-            reading: (onEdit: () => void) => <SheetReading rows={readingRows(ownFields)} onEdit={onEdit} />,
-            form: <>{ownFields.map(renderField)}</>,
-          }]
+        ? [
+            {
+              id: "category",
+              icon: CategoryIcon,
+              title: labels.category(category),
+              info: t("sections.category.description"),
+              tint: categoryTint(category),
+              reading: (onEdit: () => void) => <SheetReading rows={readingRows(ownFields)} onEdit={onEdit} />,
+              form: <>{ownFields.map(renderField)}</>,
+            },
+          ]
         : []),
       ...(specificFields.length > 0
-        ? [{
-            id: "type",
-            icon: TypeIcon,
-            title: t("sections.type.title", { type: labels.type(draft.type) }),
-            info: t("sections.type.description"),
-            tint: categoryTint(category),
-            reading: (onEdit: () => void) => <SheetReading rows={readingRows(specificFields)} onEdit={onEdit} />,
-            form: <>{specificFields.map(renderField)}</>,
-          }]
+        ? [
+            {
+              id: "type",
+              icon: TypeIcon,
+              title: t("sections.type.title", { type: labels.type(draft.type) }),
+              info: t("sections.type.description"),
+              tint: categoryTint(category),
+              reading: (onEdit: () => void) => <SheetReading rows={readingRows(specificFields)} onEdit={onEdit} />,
+              form: <>{specificFields.map(renderField)}</>,
+            },
+          ]
         : []),
       {
         id: "story",
@@ -513,20 +455,20 @@ export function LocationSheet({
       <>
         <SheetDock
           visual={
-          <BannerPicker
-            url={banner.url}
-            type={draft.type}
-            category={category}
-            busy={banner.busy}
-            error={banner.error}
-            disabled={disabled}
-            ringColors={parseList(draft.fields.colorPalette)}
-            onPick={banner.onPick}
-            onRemove={banner.onRemove}
-            projectId={projectId}
-            frameKey={banner.frameKey}
-            name={draft.name}
-          />
+            <BannerPicker
+              url={banner.url}
+              type={draft.type}
+              category={category}
+              busy={banner.busy}
+              error={banner.error}
+              disabled={disabled}
+              ringColors={parseList(draft.fields.colorPalette)}
+              onPick={banner.onPick}
+              onRemove={banner.onRemove}
+              projectId={projectId}
+              frameKey={banner.frameKey}
+              name={draft.name}
+            />
           }
           name={draft.name.trim() || t("profile.newLocation")}
           nameMuted={!draft.name.trim()}
@@ -537,10 +479,10 @@ export function LocationSheet({
             </>
           }
           badges={
-          <>
-            <TypeBadge type={draft.type} customTypes={customTypes} labels={labels} />
-            <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{labels.status(draft.status)}</span>
-          </>
+            <>
+              <TypeBadge type={draft.type} customTypes={customTypes} labels={labels} />
+              <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{labels.status(draft.status)}</span>
+            </>
           }
           sections={sections}
           tabs={[{ id: "gallery", title: t("sections.gallery.title"), content: gallery }, ...linkTabs]}
@@ -560,21 +502,21 @@ export function LocationSheet({
       <Card className={cn(cardClass, profileCardClass)}>
         <CardContent className="flex flex-col items-center gap-4 px-5 py-5 text-center">
           <div className="w-full">
-          <BannerPicker
-            tall
-            url={banner.url}
-            type={draft.type}
-            category={category}
-            busy={banner.busy}
-            error={banner.error}
-            disabled={disabled}
-            ringColors={parseList(draft.fields.colorPalette)}
-            onPick={banner.onPick}
-            onRemove={banner.onRemove}
-            projectId={projectId}
-            frameKey={banner.frameKey}
-            name={draft.name}
-          />
+            <BannerPicker
+              tall
+              url={banner.url}
+              type={draft.type}
+              category={category}
+              busy={banner.busy}
+              error={banner.error}
+              disabled={disabled}
+              ringColors={parseList(draft.fields.colorPalette)}
+              onPick={banner.onPick}
+              onRemove={banner.onRemove}
+              projectId={projectId}
+              frameKey={banner.frameKey}
+              name={draft.name}
+            />
           </div>
 
           <div className="w-full min-w-0 space-y-2">
@@ -584,9 +526,7 @@ export function LocationSheet({
 
             <div className="flex flex-wrap justify-center gap-1.5">
               <TypeBadge type={draft.type} customTypes={customTypes} labels={labels} />
-              <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
-                {labels.status(draft.status)}
-              </span>
+              <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{labels.status(draft.status)}</span>
             </div>
           </div>
 
@@ -599,11 +539,7 @@ export function LocationSheet({
                   <span key={item.id} className="inline-flex items-center gap-1">
                     {index > 0 && <ChevronRight className="size-3 text-muted-foreground" aria-hidden="true" />}
                     {onOpenLocation ? (
-                      <button
-                        type="button"
-                        onClick={() => onOpenLocation(item.id)}
-                        className="rounded text-primary underline-offset-4 hover:underline"
-                      >
+                      <button type="button" onClick={() => onOpenLocation(item.id)} className="rounded text-primary underline-offset-4 hover:underline">
                         {item.name}
                       </button>
                     ) : (
@@ -614,9 +550,7 @@ export function LocationSheet({
               </nav>
             )}
 
-            {contained > 0 && (
-              <p className="text-xs text-muted-foreground">{t("profile.contains", { count: contained })}</p>
-            )}
+            {contained > 0 && <p className="text-xs text-muted-foreground">{t("profile.contains", { count: contained })}</p>}
           </div>
         </CardContent>
       </Card>
@@ -659,12 +593,7 @@ export function LocationSheet({
           </Section>
         )}
 
-        <Section
-          sectionKey="story"
-          icon={BookOpen}
-          title={t("sections.story.title")}
-          description={t("sections.story.description")}
-        >
+        <Section sectionKey="story" icon={BookOpen} title={t("sections.story.title")} description={t("sections.story.description")}>
           {parts.story.map((key) => renderField(fieldByKey(key)))}
         </Section>
 

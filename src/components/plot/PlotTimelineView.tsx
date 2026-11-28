@@ -185,7 +185,9 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
    */
   const [start, setStart] = useState<number | null>(null);
   /** Échelle du dernier rendu, lue par la molette, le glisser et le zoom. */
-  const scaleRef = useRef<{ from: number; to: number; start: number; perYear: number; laneHead: number; trackW: number; zoom: number; maxZoom: number } | null>(null);
+  const scaleRef = useRef<{ from: number; to: number; start: number; perYear: number; laneHead: number; trackW: number; zoom: number; maxZoom: number } | null>(
+    null,
+  );
   /** Glisser en cours sur la frise ou sur la vue d'ensemble. */
   const dragRef = useRef<{ x: number; start: number; moved: boolean; overview: boolean } | null>(null);
   /** Palier de zoom suivant ou précédent (lu par les touches + / −). */
@@ -275,10 +277,13 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
   const ordered = view?.items ?? [];
   const selectedIndex = ordered.findIndex((item) => item.event.id === selectedId);
 
-  const select = useCallback((id: string | null) => {
-    setSelectedId(id);
-    if (id) setPanel("event");
-  }, [setPanel]);
+  const select = useCallback(
+    (id: string | null) => {
+      setSelectedId(id);
+      if (id) setPanel("event");
+    },
+    [setPanel],
+  );
 
   const go = useCallback(
     (direction: -1 | 1) => {
@@ -394,7 +399,9 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
   // Graduations de la partie visible seulement.
   const scaleTicks = range ? timelineTicks(startNow - visibleYears * 0.05, startNow + visibleYears * 1.05, perYear, TICK_GAP * rem, precision) : null;
   const ticks = scaleTicks?.ticks ?? [];
-  const stepKey = ({ year: "timeline.stepYear", month: "timeline.stepMonth", day: "timeline.stepDay", hour: "timeline.stepHour" } as const)[scaleTicks?.unit ?? "year"];
+  const stepKey = ({ year: "timeline.stepYear", month: "timeline.stepMonth", day: "timeline.stepDay", hour: "timeline.stepHour" } as const)[
+    scaleTicks?.unit ?? "year"
+  ];
   /**
    * Chaque graduation et la colonne qui la suit (jusqu'à la suivante).
    * Quand chaque unité a sa graduation (1 an, 1 mois, 1 jour, 1 heure), le
@@ -492,7 +499,13 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
       {/* Barre d'outils : explication, étendue, sans année, zoom, panneau */}
       <div className="flex flex-wrap items-center gap-3 border-b bg-card/60 px-3 py-2 select-none">
         {range && (
-          <Button variant={legendOpen ? "secondary" : "ghost"} onClick={toggleLegend} aria-pressed={legendOpen} aria-controls="timeline-legend" title={legendOpen ? t("timeline.hideLegend") : t("timeline.showLegend")}>
+          <Button
+            variant={legendOpen ? "secondary" : "ghost"}
+            onClick={toggleLegend}
+            aria-pressed={legendOpen}
+            aria-controls="timeline-legend"
+            title={legendOpen ? t("timeline.hideLegend") : t("timeline.showLegend")}
+          >
             <Shapes aria-hidden="true" />
             {t("timeline.legendButton")}
           </Button>
@@ -506,11 +519,15 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
         <span className="flex-1" />
         {range && canZoom && (
           <>
-            <Button variant="outline" onClick={() => {
+            <Button
+              variant="outline"
+              onClick={() => {
                 // Revient sur le début du récit en gardant le zoom choisi (année, mois, jour…).
                 setStart(null);
               }}
-              disabled={homeVisible} title={t("timeline.goToStoryStart")}>
+              disabled={homeVisible}
+              title={t("timeline.goToStoryStart")}
+            >
               <LocateFixed aria-hidden="true" />
               {view.storyStart !== null ? t("timeline.storyStart") : t("timeline.first")}
             </Button>
@@ -523,7 +540,11 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
               onMinus={() => zoomTo(zoomLevel(-1))}
               onPlus={() => zoomTo(zoomLevel(1))}
             >
-              <span className="flex h-full min-w-24 items-center justify-center px-2 text-sm whitespace-nowrap tabular-nums" title={t("timeline.stepTitle")} aria-live="polite">
+              <span
+                className="flex h-full min-w-24 items-center justify-center px-2 text-sm whitespace-nowrap tabular-nums"
+                title={t("timeline.stepTitle")}
+                aria-live="polite"
+              >
                 {t(stepKey, { count: scaleTicks?.step ?? 1 })}
               </span>
             </StepperGroup>
@@ -551,236 +572,291 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
         </div>
       </div>
 
-      <div className={cn("grid min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable] lg:overflow-hidden lg:[scrollbar-gutter:auto]", panelOpen && "lg:grid-cols-[minmax(0,1fr)_22rem]")}>
+      <div
+        className={cn(
+          "grid min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable] lg:overflow-hidden lg:[scrollbar-gutter:auto]",
+          panelOpen && "lg:grid-cols-[minmax(0,1fr)_22rem]",
+        )}
+      >
         {/* Frise et événements sans année */}
         {/* Bord à bord, comme le plateau des trames. */}
         <div className="flex min-w-0 flex-col lg:min-h-0">
-        <div className="flex min-h-0 flex-1 flex-col bg-muted/30 lg:overflow-y-auto lg:[scrollbar-gutter:stable]">
-          <section className="flex shrink-0 grow flex-col overflow-clip" aria-label={t("timeline.title")}>
-            {/* Comment lire la frise : à la demande (bouton « Légende »). */}
-            {range && legendOpen && (
-              <div id="timeline-legend" className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b px-4 py-2 text-xs text-muted-foreground select-none">
-                <span className="font-medium text-foreground">{t("timeline.legend")}</span>
-                <LegendItem mark={<span className="size-2.5 rounded-full bg-primary" />}>{t("timeline.legendPoint")}</LegendItem>
-                <LegendItem mark={<span className="h-2.5 w-6 rounded-full bg-primary/25" />}>{t("timeline.legendSpan")}</LegendItem>
-                <LegendItem mark={<span className="h-3 w-6 rounded-full border border-dashed border-muted-foreground" />}>{t("timeline.legendPast")}</LegendItem>
-                <LegendItem mark={<span className="h-3 w-6 rounded-full border bg-card opacity-60" />}>
-                  <span className="italic">{t("timeline.legendDefault", { year: yearText(DEFAULT_YEAR) })}</span>
-                </LegendItem>
-                {view.storyStart !== null && <LegendItem mark={<span className="h-3 border-l-2 border-dashed border-primary" />}>{t("timeline.storyStart")}</LegendItem>}
-              </div>
-            )}
-
-            {/* overflow-clip (et non hidden) : rogne sans empêcher l'en-tête des dates de rester collé en haut. */}
-            <div ref={attachViewport} className="flex flex-1 flex-col overflow-clip">
-              {(
-                <div className="relative flex flex-1 flex-col">
-                  {/* En-tête (époques, dates, début du récit) : reste figé en haut quand on fait défiler les trames. */}
-                  <div className="sticky top-0 z-30 bg-background pt-3">
-                  {/* Époques, en bandeaux nommés (le nom reste lisible au bord gauche). */}
-                  {/* Toujours présente (même sans époque) : la frise garde la même hauteur. */}
-                  {(
-                    <div className="relative mb-1 h-7 overflow-hidden" style={{ marginLeft: laneHead }}>
-                      {data.eras.map((era) => {
-                        const left = Math.max(x(era.from), 0);
-                        const right = Math.min(x(era.to), trackW);
-                        if (right <= 0 || left >= trackW) return null;
-                        const name = era.name || t("timeline.newEra");
-                        return (
-                          <button
-                            type="button"
-                            key={era.id}
-                            onClick={() => openEras(era.id)}
-                            className={cn("absolute top-0 flex h-6 items-center gap-1.5 overflow-hidden rounded-md border-l-2 px-2 text-xs font-medium whitespace-nowrap text-foreground transition-shadow hover:shadow-sm", FOCUS_RING)}
-                            style={{ left, width: Math.max(4, right - left - 3), borderLeftColor: era.color, background: `color-mix(in oklab, ${era.color} 14%, var(--card))` }}
-                            title={`${name} (${yearText(era.from)} – ${yearText(era.to)}) · ${t("timeline.editEras")}`}
-                          >
-                            <Flag className="size-3 shrink-0" style={{ color: era.color }} aria-hidden="true" />
-                            <span className="truncate">{name}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+          <div className="flex min-h-0 flex-1 flex-col bg-muted/30 lg:overflow-y-auto lg:[scrollbar-gutter:stable]">
+            <section className="flex shrink-0 grow flex-col overflow-clip" aria-label={t("timeline.title")}>
+              {/* Comment lire la frise : à la demande (bouton « Légende »). */}
+              {range && legendOpen && (
+                <div
+                  id="timeline-legend"
+                  className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b px-4 py-2 text-xs text-muted-foreground select-none"
+                >
+                  <span className="font-medium text-foreground">{t("timeline.legend")}</span>
+                  <LegendItem mark={<span className="size-2.5 rounded-full bg-primary" />}>{t("timeline.legendPoint")}</LegendItem>
+                  <LegendItem mark={<span className="h-2.5 w-6 rounded-full bg-primary/25" />}>{t("timeline.legendSpan")}</LegendItem>
+                  <LegendItem mark={<span className="h-3 w-6 rounded-full border border-dashed border-muted-foreground" />}>
+                    {t("timeline.legendPast")}
+                  </LegendItem>
+                  <LegendItem mark={<span className="h-3 w-6 rounded-full border bg-card opacity-60" />}>
+                    <span className="italic">{t("timeline.legendDefault", { year: yearText(DEFAULT_YEAR) })}</span>
+                  </LegendItem>
+                  {view.storyStart !== null && (
+                    <LegendItem mark={<span className="h-3 border-l-2 border-dashed border-primary" />}>{t("timeline.storyStart")}</LegendItem>
                   )}
-
-                  {/* Graduations ; à gauche, où l'on est quand elles n'écrivent plus l'année. */}
-                  <div className="flex h-6 border-b select-none" aria-hidden="true">
-                    <div className="flex shrink-0 items-end px-3 pb-1 text-xs font-medium text-foreground" style={{ width: laneHead }}>
-                      <span className="truncate">{context}</span>
-                    </div>
-                    <div className="relative flex-1 overflow-hidden">
-                      {columns.map(({ tick, left, right }) => {
-                        if (right < 0 || left > trackW) return null;
-                        const place = labelPlace(left, right);
-                        return (
-                          <span
-                            key={tick.at}
-                            className={cn(
-                              "absolute bottom-1 text-xs whitespace-nowrap tabular-nums",
-                              place.align === "center" ? "-translate-x-1/2" : place.align === "end" && "-translate-x-full",
-                              tick.major && scaleTicks?.unit !== "year" ? "font-medium text-foreground" : "text-muted-foreground",
-                            )}
-                            style={{ left: place.left }}
-                          >
-                            {tickLabel(tick)}
-                          </span>
-                        );
-                      })}
-                      {/* Début du récit : une simple flèche dans la ligne des dates (le détail au survol). */}
-                      {storyVisible && (
-                        <span
-                          className="absolute bottom-0 z-10 flex -translate-x-1/2 rounded-full bg-primary p-0.5 text-primary-foreground"
-                          style={{ left: storyX! }}
-                          title={`${t("timeline.storyStart")} · ${instantText(view.storyStart!)}`}
-                        >
-                          <ArrowDown className="size-3" strokeWidth={3} />
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  </div>
-
-                  {/* Trames : glisser pour se déplacer dans le temps. */}
-                  <div className={cn("relative flex flex-1 flex-col", (isEmpty || lanes.length === 0) && "min-h-48")}>
-                    {/* Frise vide : le message se pose sur la structure, sans la remplacer. */}
-                    {isEmpty && (
-                      <div className="absolute top-0 right-0 bottom-0 z-20 flex flex-col items-center justify-center gap-2 px-6 py-6 text-center" style={{ left: laneHead }}>
-                        <CalendarRange className="size-7 text-muted-foreground" aria-hidden="true" />
-                        <p className="text-sm font-medium">{t("timeline.emptyTitle")}</p>
-                        <p className="max-w-md text-xs text-muted-foreground">{t("timeline.empty")}</p>
-                        <Button size="sm" onClick={openBoard}>
-                          <Columns3 />
-                          {t("timeline.openBoard")}
-                        </Button>
-                      </div>
-                    )}
-                    <div aria-hidden="true" className="pointer-events-none absolute top-0 right-0 bottom-0 overflow-hidden" style={{ left: laneHead }}>
-                      {/* Les époques, en fond léger derrière toutes les trames. */}
-                      {data.eras.map((era) => {
-                        const left = Math.max(x(era.from), 0);
-                        const right = Math.min(x(era.to), trackW);
-                        return right > left ? (
-                          <div key={era.id} className="absolute top-0 bottom-0" style={{ left, width: right - left, background: `color-mix(in oklab, ${era.color} 6%, transparent)` }} />
-                        ) : null;
-                      })}
-                      {/* Une colonne sur deux, en fond léger, pour suivre une date vers le bas. */}
-                      {columns.map(({ tick, left, right, striped }) =>
-                        striped && right > 0 && left < trackW ? <span key={`band-${tick.at}`} className="absolute top-0 bottom-0 bg-muted/50" style={{ left, width: right - left }} /> : null,
-                      )}
-                      {/* Lignes des graduations. */}
-                      {ticks.map((tick) => (
-                        <span key={tick.at} className={cn("absolute top-0 bottom-0 w-px", tick.major && scaleTicks?.unit !== "year" ? "bg-border" : "bg-border/60")} style={{ left: x(tick.at) }} />
-                      ))}
-                      {storyVisible && <div className="absolute top-0 bottom-0 z-10 border-l-2 border-dashed border-primary" style={{ left: storyX! }} />}
-                    </div>
-                    {lanes.map((lane) => {
-                      const laneItems = view.items.filter((item) => item.event.laneId === lane.id);
-                      const placed = packTracks(laneItems, x, rem);
-                      const tracks = Math.max(1, ...placed.map((p) => p.track + 1));
-                      const character = lane.characterId ? links.character(lane.characterId) : undefined;
-                      return (
-                        // Survol : toute la ligne de la trame, nom compris, s'éclaircit pour la suivre d'un bout à l'autre.
-                        <div key={lane.id} className="group flex flex-1 border-b border-border/40 last:border-b-0" style={{ minHeight: (tracks * TRACK + 2 * LANE_PAD) * rem }}>
-                          <div className="relative z-20 flex shrink-0 items-center gap-2 border-r bg-background py-2 pr-3 pl-4 transition-colors select-none group-hover:bg-muted" style={{ width: laneHead }}>
-                            <span className="absolute top-2 bottom-2 left-0 w-1 rounded-r-full" style={{ background: lane.color }} aria-hidden="true" />
-                            {/* La barre de gauche porte la couleur ; l'avatar seulement si la trame suit un personnage. */}
-                            {character && <CharacterAvatar projectId={projectId} character={character} size="sm" />}
-                            <span className="min-w-0">
-                              <span className="block truncate text-sm font-medium" title={lane.name}>
-                                {lane.name}
-                              </span>
-                            </span>
-                          </div>
-                          <div
-                            className={cn("relative flex-1 touch-pan-y overflow-hidden transition-colors group-hover:bg-muted/30", canZoom && scale > 1.001 && "cursor-grab active:cursor-grabbing")}
-                            onPointerDown={onTrackPointerDown}
-                            onPointerMove={onTrackPointerMove}
-                            onPointerUp={onTrackPointerUp}
-                            onPointerCancel={onTrackPointerUp}
-                          >
-                            {placed.map(({ item, track, left }) => {
-                              const { event } = item;
-                              const period = item.to > item.from;
-                              const right = period ? x(item.to) : left + CHIP_MAX * rem;
-                              // Hors de la partie visible : rien à dessiner.
-                              if (right < -rem || left > trackW + rem) return null;
-                              const past = event.row < 0;
-                              const on = event.id === selectedId;
-                              // Sans année : placé en l'an 2000 en attendant, montré plus pâle et en italique.
-                              const byDefault = event.year === null;
-                              // Une longue période est coupée aux bords, son titre reste lisible.
-                              const drawLeft = period ? Math.max(left, -rem) : left - DOT_OFFSET * rem;
-                              const drawRight = period ? Math.min(right, trackW + rem) : 0;
-                              const when =
-                                event.year === null
-                                  ? `${yearText(DEFAULT_YEAR)} (${t("timeline.defaultYear")})`
-                                  : `${whenText(event.year, event.yearDetail)}${event.yearEnd !== null && period ? ` – ${whenText(event.yearEnd, event.yearEndDetail)}` : ""}`;
-                              return (
-                                <button
-                                  key={event.id}
-                                  type="button"
-                                  data-timeline-event={event.id}
-                                  onClick={() => select(on ? null : event.id)}
-                                  aria-pressed={on}
-                                  title={`${event.title || t("untitled")} · ${when}`}
-                                  className={cn(
-                                    "absolute flex h-7 max-w-64 items-center gap-1.5 rounded-full border text-xs whitespace-nowrap shadow-sm transition-shadow hover:z-10 hover:shadow-md",
-                                    FOCUS_RING,
-                                    period ? "px-2.5" : "pr-2.5 pl-1",
-                                    period && "max-w-none",
-                                    past && "border-dashed",
-                                    byDefault && !on && "italic opacity-60",
-                                    on && "z-10 font-medium shadow-md",
-                                  )}
-                                  style={{
-                                    left: drawLeft,
-                                    top: (LANE_PAD + track * TRACK) * rem,
-                                    width: period ? Math.max(drawRight - drawLeft, 2.5 * rem) : undefined,
-                                    background: period || on ? `color-mix(in oklab, ${lane.color} ${on ? 24 : 16}%, var(--card))` : "var(--card)",
-                                    borderColor: on ? lane.color : period ? `color-mix(in oklab, ${lane.color} 45%, var(--border))` : "var(--border)",
-                                    boxShadow: on ? `0 0 0 2px ${lane.color}` : undefined,
-                                  }}
-                                >
-                                  {!period && <span className="size-3 shrink-0 rounded-full border-2 border-card" style={{ background: lane.color }} aria-hidden="true" />}
-                                  <span className="truncate">{event.title || t("untitled")}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
                 </div>
               )}
-            </div>
-          </section>
 
-          {/* Événements sans année (repliable) : seulement s'il y en a. */}
-          {view.undated.length > 0 && (
-            <section ref={undatedRef} className="scroll-mt-4 border-t bg-background" aria-labelledby="timeline-undated">
-              <div className="flex items-center gap-2 px-4 py-3">
-                <button
-                  type="button"
-                  onClick={() => setUndatedOpen((open) => !open)}
-                  aria-expanded={undatedOpen}
-                  aria-controls="timeline-undated-list"
-                  className={cn("-mx-1 flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-0.5 text-left transition-colors hover:text-foreground", FOCUS_RING)}
-                >
-                  <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", !undatedOpen && "-rotate-90")} aria-hidden="true" />
-                  <CalendarClock className="size-4 shrink-0 text-primary" aria-hidden="true" />
-                  <h2 id="timeline-undated" className="truncate text-sm font-semibold">
-                    {t("timeline.undated")}
-                  </h2>
-                </button>
-                <InfoTip>{t("timeline.undatedInfo", { year: yearText(DEFAULT_YEAR) })}</InfoTip>
-                <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2.5 py-0.5 text-xs font-medium text-warning tabular-nums">
-                  <TriangleAlert className="size-3 shrink-0" aria-hidden="true" />
-                  {view.undated.length}
-                </span>
+              {/* overflow-clip (et non hidden) : rogne sans empêcher l'en-tête des dates de rester collé en haut. */}
+              <div ref={attachViewport} className="flex flex-1 flex-col overflow-clip">
+                {
+                  <div className="relative flex flex-1 flex-col">
+                    {/* En-tête (époques, dates, début du récit) : reste figé en haut quand on fait défiler les trames. */}
+                    <div className="sticky top-0 z-30 bg-background pt-3">
+                      {/* Époques, en bandeaux nommés (le nom reste lisible au bord gauche). */}
+                      {/* Toujours présente (même sans époque) : la frise garde la même hauteur. */}
+                      {
+                        <div className="relative mb-1 h-7 overflow-hidden" style={{ marginLeft: laneHead }}>
+                          {data.eras.map((era) => {
+                            const left = Math.max(x(era.from), 0);
+                            const right = Math.min(x(era.to), trackW);
+                            if (right <= 0 || left >= trackW) return null;
+                            const name = era.name || t("timeline.newEra");
+                            return (
+                              <button
+                                type="button"
+                                key={era.id}
+                                onClick={() => openEras(era.id)}
+                                className={cn(
+                                  "absolute top-0 flex h-6 items-center gap-1.5 overflow-hidden rounded-md border-l-2 px-2 text-xs font-medium whitespace-nowrap text-foreground transition-shadow hover:shadow-sm",
+                                  FOCUS_RING,
+                                )}
+                                style={{
+                                  left,
+                                  width: Math.max(4, right - left - 3),
+                                  borderLeftColor: era.color,
+                                  background: `color-mix(in oklab, ${era.color} 14%, var(--card))`,
+                                }}
+                                title={`${name} (${yearText(era.from)} – ${yearText(era.to)}) · ${t("timeline.editEras")}`}
+                              >
+                                <Flag className="size-3 shrink-0" style={{ color: era.color }} aria-hidden="true" />
+                                <span className="truncate">{name}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      }
+
+                      {/* Graduations ; à gauche, où l'on est quand elles n'écrivent plus l'année. */}
+                      <div className="flex h-6 border-b select-none" aria-hidden="true">
+                        <div className="flex shrink-0 items-end px-3 pb-1 text-xs font-medium text-foreground" style={{ width: laneHead }}>
+                          <span className="truncate">{context}</span>
+                        </div>
+                        <div className="relative flex-1 overflow-hidden">
+                          {columns.map(({ tick, left, right }) => {
+                            if (right < 0 || left > trackW) return null;
+                            const place = labelPlace(left, right);
+                            return (
+                              <span
+                                key={tick.at}
+                                className={cn(
+                                  "absolute bottom-1 text-xs whitespace-nowrap tabular-nums",
+                                  place.align === "center" ? "-translate-x-1/2" : place.align === "end" && "-translate-x-full",
+                                  tick.major && scaleTicks?.unit !== "year" ? "font-medium text-foreground" : "text-muted-foreground",
+                                )}
+                                style={{ left: place.left }}
+                              >
+                                {tickLabel(tick)}
+                              </span>
+                            );
+                          })}
+                          {/* Début du récit : une simple flèche dans la ligne des dates (le détail au survol). */}
+                          {storyVisible && (
+                            <span
+                              className="absolute bottom-0 z-10 flex -translate-x-1/2 rounded-full bg-primary p-0.5 text-primary-foreground"
+                              style={{ left: storyX! }}
+                              title={`${t("timeline.storyStart")} · ${instantText(view.storyStart!)}`}
+                            >
+                              <ArrowDown className="size-3" strokeWidth={3} />
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Trames : glisser pour se déplacer dans le temps. */}
+                    <div className={cn("relative flex flex-1 flex-col", (isEmpty || lanes.length === 0) && "min-h-48")}>
+                      {/* Frise vide : le message se pose sur la structure, sans la remplacer. */}
+                      {isEmpty && (
+                        <div
+                          className="absolute top-0 right-0 bottom-0 z-20 flex flex-col items-center justify-center gap-2 px-6 py-6 text-center"
+                          style={{ left: laneHead }}
+                        >
+                          <CalendarRange className="size-7 text-muted-foreground" aria-hidden="true" />
+                          <p className="text-sm font-medium">{t("timeline.emptyTitle")}</p>
+                          <p className="max-w-md text-xs text-muted-foreground">{t("timeline.empty")}</p>
+                          <Button size="sm" onClick={openBoard}>
+                            <Columns3 />
+                            {t("timeline.openBoard")}
+                          </Button>
+                        </div>
+                      )}
+                      <div aria-hidden="true" className="pointer-events-none absolute top-0 right-0 bottom-0 overflow-hidden" style={{ left: laneHead }}>
+                        {/* Les époques, en fond léger derrière toutes les trames. */}
+                        {data.eras.map((era) => {
+                          const left = Math.max(x(era.from), 0);
+                          const right = Math.min(x(era.to), trackW);
+                          return right > left ? (
+                            <div
+                              key={era.id}
+                              className="absolute top-0 bottom-0"
+                              style={{ left, width: right - left, background: `color-mix(in oklab, ${era.color} 6%, transparent)` }}
+                            />
+                          ) : null;
+                        })}
+                        {/* Une colonne sur deux, en fond léger, pour suivre une date vers le bas. */}
+                        {columns.map(({ tick, left, right, striped }) =>
+                          striped && right > 0 && left < trackW ? (
+                            <span key={`band-${tick.at}`} className="absolute top-0 bottom-0 bg-muted/50" style={{ left, width: right - left }} />
+                          ) : null,
+                        )}
+                        {/* Lignes des graduations. */}
+                        {ticks.map((tick) => (
+                          <span
+                            key={tick.at}
+                            className={cn("absolute top-0 bottom-0 w-px", tick.major && scaleTicks?.unit !== "year" ? "bg-border" : "bg-border/60")}
+                            style={{ left: x(tick.at) }}
+                          />
+                        ))}
+                        {storyVisible && <div className="absolute top-0 bottom-0 z-10 border-l-2 border-dashed border-primary" style={{ left: storyX! }} />}
+                      </div>
+                      {lanes.map((lane) => {
+                        const laneItems = view.items.filter((item) => item.event.laneId === lane.id);
+                        const placed = packTracks(laneItems, x, rem);
+                        const tracks = Math.max(1, ...placed.map((p) => p.track + 1));
+                        const character = lane.characterId ? links.character(lane.characterId) : undefined;
+                        return (
+                          // Survol : toute la ligne de la trame, nom compris, s'éclaircit pour la suivre d'un bout à l'autre.
+                          <div
+                            key={lane.id}
+                            className="group flex flex-1 border-b border-border/40 last:border-b-0"
+                            style={{ minHeight: (tracks * TRACK + 2 * LANE_PAD) * rem }}
+                          >
+                            <div
+                              className="relative z-20 flex shrink-0 items-center gap-2 border-r bg-background py-2 pr-3 pl-4 transition-colors select-none group-hover:bg-muted"
+                              style={{ width: laneHead }}
+                            >
+                              <span className="absolute top-2 bottom-2 left-0 w-1 rounded-r-full" style={{ background: lane.color }} aria-hidden="true" />
+                              {/* La barre de gauche porte la couleur ; l'avatar seulement si la trame suit un personnage. */}
+                              {character && <CharacterAvatar projectId={projectId} character={character} size="sm" />}
+                              <span className="min-w-0">
+                                <span className="block truncate text-sm font-medium" title={lane.name}>
+                                  {lane.name}
+                                </span>
+                              </span>
+                            </div>
+                            <div
+                              className={cn(
+                                "relative flex-1 touch-pan-y overflow-hidden transition-colors group-hover:bg-muted/30",
+                                canZoom && scale > 1.001 && "cursor-grab active:cursor-grabbing",
+                              )}
+                              onPointerDown={onTrackPointerDown}
+                              onPointerMove={onTrackPointerMove}
+                              onPointerUp={onTrackPointerUp}
+                              onPointerCancel={onTrackPointerUp}
+                            >
+                              {placed.map(({ item, track, left }) => {
+                                const { event } = item;
+                                const period = item.to > item.from;
+                                const right = period ? x(item.to) : left + CHIP_MAX * rem;
+                                // Hors de la partie visible : rien à dessiner.
+                                if (right < -rem || left > trackW + rem) return null;
+                                const past = event.row < 0;
+                                const on = event.id === selectedId;
+                                // Sans année : placé en l'an 2000 en attendant, montré plus pâle et en italique.
+                                const byDefault = event.year === null;
+                                // Une longue période est coupée aux bords, son titre reste lisible.
+                                const drawLeft = period ? Math.max(left, -rem) : left - DOT_OFFSET * rem;
+                                const drawRight = period ? Math.min(right, trackW + rem) : 0;
+                                const when =
+                                  event.year === null
+                                    ? `${yearText(DEFAULT_YEAR)} (${t("timeline.defaultYear")})`
+                                    : `${whenText(event.year, event.yearDetail)}${event.yearEnd !== null && period ? ` – ${whenText(event.yearEnd, event.yearEndDetail)}` : ""}`;
+                                return (
+                                  <button
+                                    key={event.id}
+                                    type="button"
+                                    data-timeline-event={event.id}
+                                    onClick={() => select(on ? null : event.id)}
+                                    aria-pressed={on}
+                                    title={`${event.title || t("untitled")} · ${when}`}
+                                    className={cn(
+                                      "absolute flex h-7 max-w-64 items-center gap-1.5 rounded-full border text-xs whitespace-nowrap shadow-sm transition-shadow hover:z-10 hover:shadow-md",
+                                      FOCUS_RING,
+                                      period ? "px-2.5" : "pr-2.5 pl-1",
+                                      period && "max-w-none",
+                                      past && "border-dashed",
+                                      byDefault && !on && "italic opacity-60",
+                                      on && "z-10 font-medium shadow-md",
+                                    )}
+                                    style={{
+                                      left: drawLeft,
+                                      top: (LANE_PAD + track * TRACK) * rem,
+                                      width: period ? Math.max(drawRight - drawLeft, 2.5 * rem) : undefined,
+                                      background: period || on ? `color-mix(in oklab, ${lane.color} ${on ? 24 : 16}%, var(--card))` : "var(--card)",
+                                      borderColor: on ? lane.color : period ? `color-mix(in oklab, ${lane.color} 45%, var(--border))` : "var(--border)",
+                                      boxShadow: on ? `0 0 0 2px ${lane.color}` : undefined,
+                                    }}
+                                  >
+                                    {!period && (
+                                      <span
+                                        className="size-3 shrink-0 rounded-full border-2 border-card"
+                                        style={{ background: lane.color }}
+                                        aria-hidden="true"
+                                      />
+                                    )}
+                                    <span className="truncate">{event.title || t("untitled")}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                }
               </div>
-              {undatedOpen && (
-                <div id="timeline-undated-list" className="border-t px-4 pt-3 pb-3">
+            </section>
+
+            {/* Événements sans année (repliable) : seulement s'il y en a. */}
+            {view.undated.length > 0 && (
+              <section ref={undatedRef} className="scroll-mt-4 border-t bg-background" aria-labelledby="timeline-undated">
+                <div className="flex items-center gap-2 px-4 py-3">
+                  <button
+                    type="button"
+                    onClick={() => setUndatedOpen((open) => !open)}
+                    aria-expanded={undatedOpen}
+                    aria-controls="timeline-undated-list"
+                    className={cn(
+                      "-mx-1 flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-0.5 text-left transition-colors hover:text-foreground",
+                      FOCUS_RING,
+                    )}
+                  >
+                    <ChevronDown
+                      className={cn("size-4 shrink-0 text-muted-foreground transition-transform", !undatedOpen && "-rotate-90")}
+                      aria-hidden="true"
+                    />
+                    <CalendarClock className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                    <h2 id="timeline-undated" className="truncate text-sm font-semibold">
+                      {t("timeline.undated")}
+                    </h2>
+                  </button>
+                  <InfoTip>{t("timeline.undatedInfo", { year: yearText(DEFAULT_YEAR) })}</InfoTip>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2.5 py-0.5 text-xs font-medium text-warning tabular-nums">
+                    <TriangleAlert className="size-3 shrink-0" aria-hidden="true" />
+                    {view.undated.length}
+                  </span>
+                </div>
+                {undatedOpen && (
+                  <div id="timeline-undated-list" className="border-t px-4 pt-3 pb-3">
                     <p className="text-xs text-muted-foreground">{t("timeline.undatedHint", { year: yearText(DEFAULT_YEAR) })}</p>
                     <ul className="mt-2 divide-y">
                       {view.undated.map((event) => {
@@ -818,79 +894,87 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
                         );
                       })}
                     </ul>
-                </div>
-              )}
-            </section>
-          )}
-        </div>
-
-        {/* Vue d'ensemble : où l'on est dans toute la frise ; toujours là, hors de la zone qui défile, donc figée en bas comme le pied de la trame. */}
-        {(
-          <div className="sticky bottom-0 z-30 flex shrink-0 items-center border-t bg-background py-2 select-none">
-            {/* Sans titre : on comprend d'un coup d'œil (le nom reste pour les lecteurs d'écran). */}
-            <span className="shrink-0" style={{ width: laneHead }} aria-hidden="true" />
-            <div
-              role="slider"
-              tabIndex={0}
-              aria-label={t("timeline.overview")}
-              aria-valuemin={range.from}
-              aria-valuemax={Math.max(range.from, range.to - visibleYears)}
-              aria-valuenow={startNow}
-              aria-valuetext={t("timeline.overviewValue", { value: instantText(startNow) })}
-              className={cn("relative h-6 shrink-0 cursor-pointer touch-none overflow-hidden rounded-md bg-muted", FOCUS_RING)}
-              style={{ width: trackW - rem / 2 }}
-              onKeyDown={(event) => {
-                // Les flèches déplacent la vue ici (et non d'un événement à l'autre).
-                const moves: Record<string, number> = { ArrowLeft: -0.2, ArrowRight: 0.2, PageUp: -1, PageDown: 1 };
-                if (event.key in moves) {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  setStart(startNow + moves[event.key] * visibleYears);
-                } else if (event.key === "Home" || event.key === "End") {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  setStart(event.key === "Home" ? range.from : range.to);
-                }
-              }}
-              onPointerDown={(event) => {
-                if (event.button !== 0) return;
-                dragRef.current = { x: event.clientX, start: startNow, moved: true, overview: true };
-                event.currentTarget.setPointerCapture(event.pointerId);
-                overviewTo(event.clientX, event.currentTarget);
-              }}
-              onPointerMove={(event) => dragRef.current?.overview && overviewTo(event.clientX, event.currentTarget)}
-              onPointerUp={() => (dragRef.current = null)}
-              onPointerCancel={() => (dragRef.current = null)}
-            >
-              {data.eras.map((era) => (
-                <span
-                  key={era.id}
-                  aria-hidden="true"
-                  className="absolute top-0 bottom-0"
-                  style={{ left: ox(era.from), width: Math.max(1, ox(era.to) - ox(era.from)), background: `color-mix(in oklab, ${era.color} 25%, transparent)` }}
-                />
-              ))}
-              {view.items.map((item) => (
-                <span
-                  key={item.event.id}
-                  aria-hidden="true"
-                  className="absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full"
-                  style={{ left: ox(item.from), background: laneOf(data, item.event.laneId)?.color }}
-                />
-              ))}
-              <span
-                aria-hidden="true"
-                className="absolute inset-y-0 rounded-md border-2 border-primary bg-primary/10"
-                style={{ left: ox(startNow), width: Math.max(rem / 2, ox(startNow + visibleYears) - ox(startNow)) }}
-              />
-            </div>
+                  </div>
+                )}
+              </section>
+            )}
           </div>
-        )}
+
+          {/* Vue d'ensemble : où l'on est dans toute la frise ; toujours là, hors de la zone qui défile, donc figée en bas comme le pied de la trame. */}
+          {
+            <div className="sticky bottom-0 z-30 flex shrink-0 items-center border-t bg-background py-2 select-none">
+              {/* Sans titre : on comprend d'un coup d'œil (le nom reste pour les lecteurs d'écran). */}
+              <span className="shrink-0" style={{ width: laneHead }} aria-hidden="true" />
+              <div
+                role="slider"
+                tabIndex={0}
+                aria-label={t("timeline.overview")}
+                aria-valuemin={range.from}
+                aria-valuemax={Math.max(range.from, range.to - visibleYears)}
+                aria-valuenow={startNow}
+                aria-valuetext={t("timeline.overviewValue", { value: instantText(startNow) })}
+                className={cn("relative h-6 shrink-0 cursor-pointer touch-none overflow-hidden rounded-md bg-muted", FOCUS_RING)}
+                style={{ width: trackW - rem / 2 }}
+                onKeyDown={(event) => {
+                  // Les flèches déplacent la vue ici (et non d'un événement à l'autre).
+                  const moves: Record<string, number> = { ArrowLeft: -0.2, ArrowRight: 0.2, PageUp: -1, PageDown: 1 };
+                  if (event.key in moves) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setStart(startNow + moves[event.key] * visibleYears);
+                  } else if (event.key === "Home" || event.key === "End") {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setStart(event.key === "Home" ? range.from : range.to);
+                  }
+                }}
+                onPointerDown={(event) => {
+                  if (event.button !== 0) return;
+                  dragRef.current = { x: event.clientX, start: startNow, moved: true, overview: true };
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                  overviewTo(event.clientX, event.currentTarget);
+                }}
+                onPointerMove={(event) => dragRef.current?.overview && overviewTo(event.clientX, event.currentTarget)}
+                onPointerUp={() => (dragRef.current = null)}
+                onPointerCancel={() => (dragRef.current = null)}
+              >
+                {data.eras.map((era) => (
+                  <span
+                    key={era.id}
+                    aria-hidden="true"
+                    className="absolute top-0 bottom-0"
+                    style={{
+                      left: ox(era.from),
+                      width: Math.max(1, ox(era.to) - ox(era.from)),
+                      background: `color-mix(in oklab, ${era.color} 25%, transparent)`,
+                    }}
+                  />
+                ))}
+                {view.items.map((item) => (
+                  <span
+                    key={item.event.id}
+                    aria-hidden="true"
+                    className="absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                    style={{ left: ox(item.from), background: laneOf(data, item.event.laneId)?.color }}
+                  />
+                ))}
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-y-0 rounded-md border-2 border-primary bg-primary/10"
+                  style={{ left: ox(startNow), width: Math.max(rem / 2, ox(startNow + visibleYears) - ox(startNow)) }}
+                />
+              </div>
+            </div>
+          }
         </div>
 
         {/* Panneau : l'événement choisi, ou les époques. */}
         {panel && (
-          <aside id="timeline-panel" aria-label={t(`timeline.tabs.${panel}`)} className="flex min-h-0 min-w-0 flex-col border-t bg-card/40 lg:border-t-0 lg:border-l">
+          <aside
+            id="timeline-panel"
+            aria-label={t(`timeline.tabs.${panel}`)}
+            className="flex min-h-0 min-w-0 flex-col border-t bg-card/40 lg:border-t-0 lg:border-l"
+          >
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 [scrollbar-gutter:stable]">
               {panel === "eras" ? (
                 <ErasEditor data={data} mutate={mutate} yearText={yearText} openId={openEraId} onOpenChange={setOpenEraId} onShow={showEra} />
@@ -985,11 +1069,27 @@ function EventPanel({
     <div className="space-y-4">
       {/* Navigation dans le temps */}
       <div className="flex items-center gap-2">
-        <Button variant="outline" size="icon-sm" onClick={onPrevious} disabled={index <= 0} aria-label={t("timeline.previous")} title={`${t("timeline.previous")} (←)`}>
+        <Button
+          variant="outline"
+          size="icon-sm"
+          onClick={onPrevious}
+          disabled={index <= 0}
+          aria-label={t("timeline.previous")}
+          title={`${t("timeline.previous")} (←)`}
+        >
           <ChevronLeft />
         </Button>
-        <span className="flex-1 text-center text-xs text-muted-foreground tabular-nums">{index >= 0 ? t("timeline.position", { index: index + 1, total }) : "—"}</span>
-        <Button variant="outline" size="icon-sm" onClick={onNext} disabled={index < 0 || index >= total - 1} aria-label={t("timeline.next")} title={`${t("timeline.next")} (→)`}>
+        <span className="flex-1 text-center text-xs text-muted-foreground tabular-nums">
+          {index >= 0 ? t("timeline.position", { index: index + 1, total }) : "—"}
+        </span>
+        <Button
+          variant="outline"
+          size="icon-sm"
+          onClick={onNext}
+          disabled={index < 0 || index >= total - 1}
+          aria-label={t("timeline.next")}
+          title={`${t("timeline.next")} (→)`}
+        >
           <ChevronRight />
         </Button>
       </div>

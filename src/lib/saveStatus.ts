@@ -78,8 +78,7 @@ export const useSaveStatusStore = create<SaveStatusState>((set, get) => ({
       lastError: null,
       errorDismissed: false,
     }),
-  fail: (message) =>
-    set({ pending: Math.max(0, get().pending - 1), lastError: message, errorDismissed: false }),
+  fail: (message) => set({ pending: Math.max(0, get().pending - 1), lastError: message, errorDismissed: false }),
   // Le message reste connu (bouton « Détails ») : seul l'affichage change.
   dismissError: () => set({ errorDismissed: get().lastError !== null }),
 }));

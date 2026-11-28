@@ -89,7 +89,10 @@ export function FilmBoardView({ project, feature, onOpenFeature }: FilmBoardView
         e.preventDefault();
         void drop(columnId, index);
       }}
-      className={cn("h-2 rounded transition-all", over?.column === columnId && over.index === index && "h-10 border-2 border-dashed border-primary/60 bg-primary/5")}
+      className={cn(
+        "h-2 rounded transition-all",
+        over?.column === columnId && over.index === index && "h-10 border-2 border-dashed border-primary/60 bg-primary/5",
+      )}
     />
   );
 
@@ -115,11 +118,18 @@ export function FilmBoardView({ project, feature, onOpenFeature }: FilmBoardView
                   {actChanged && col.act ? labelOf(col.act) : ""}
                 </p>
                 <header className="mb-2 rounded-lg border-t-4 bg-card px-3 py-2 shadow-sm" style={{ borderTopColor: col.color }}>
-                  <button type="button" className="block w-full truncate text-left text-sm font-semibold hover:underline" onClick={() => onOpenFeature(structureNodeTabId(col.sequence.id))}>
+                  <button
+                    type="button"
+                    className="block w-full truncate text-left text-sm font-semibold hover:underline"
+                    onClick={() => onOpenFeature(structureNodeTabId(col.sequence.id))}
+                  >
                     {labelOf(col.sequence)}
                   </button>
                   <p className="text-xs tabular-nums text-muted-foreground">
-                    {t("dossier.sequenceMeta", { count: col.scenes.length, duration: duration(col.scenes.reduce((sum, s) => sum + (times.get(s.id)?.minutes ?? 0), 0)) })}
+                    {t("dossier.sequenceMeta", {
+                      count: col.scenes.length,
+                      duration: duration(col.scenes.reduce((sum, s) => sum + (times.get(s.id)?.minutes ?? 0), 0)),
+                    })}
                   </p>
                 </header>
                 <div className="flex min-h-24 flex-1 flex-col rounded-lg bg-muted/40 p-2">

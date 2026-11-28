@@ -1,12 +1,4 @@
-import {
-  File,
-  FileAudio,
-  FileImage,
-  FileText,
-  FileType,
-  FileVideo,
-  type LucideIcon,
-} from "lucide-react";
+import { File, FileAudio, FileImage, FileText, FileType, FileVideo, type LucideIcon } from "lucide-react";
 import { documentKind, extensionOf, type DocumentKind } from "@/lib/documents";
 import { cn } from "@/lib/utils";
 import type { StructureDocument } from "@/types";
@@ -38,15 +30,10 @@ export function DocumentIcon({ document, className }: { document: Pick<Structure
   const Icon = ICONS[kind];
   const ext = extensionOf(document.name);
   return (
-    <span
-      className={cn("relative flex size-9 shrink-0 items-center justify-center rounded-lg", TINTS[kind], className)}
-      aria-hidden="true"
-    >
+    <span className={cn("relative flex size-9 shrink-0 items-center justify-center rounded-lg", TINTS[kind], className)} aria-hidden="true">
       <Icon className="size-4.5" />
       {ext && ext.length <= 4 && (
-        <span className="absolute -bottom-1 rounded bg-card px-0.5 text-[0.55rem] leading-3 font-semibold shadow-sm ring-1 ring-border">
-          {ext}
-        </span>
+        <span className="absolute -bottom-1 rounded bg-card px-0.5 text-[0.55rem] leading-3 font-semibold shadow-sm ring-1 ring-border">{ext}</span>
       )}
     </span>
   );

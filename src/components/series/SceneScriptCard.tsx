@@ -25,7 +25,8 @@ import { SCENE_PLACES, SCENE_TIMES, SCREENPLAY_KINDS, type Character, type Locat
 const field = "rounded-md border border-input bg-background px-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
 const select = cn(field, "h-8 pr-7");
 /** Zone de texte qui grandit avec son contenu (police du scénario). */
-const area = "block w-full resize-none bg-transparent font-mono text-sm leading-6 outline-none [field-sizing:content] min-h-6 placeholder:text-muted-foreground/60";
+const area =
+  "block w-full resize-none bg-transparent font-mono text-sm leading-6 outline-none [field-sizing:content] min-h-6 placeholder:text-muted-foreground/60";
 
 interface SceneScriptCardProps {
   draft: SceneDraft | null;
@@ -52,7 +53,10 @@ export function SceneScriptCard({ draft, failed, onChange, characters, locations
   const focusKey = useRef<string | null>(null);
   // Élément en cours de frappe : ses suggestions s'affichent dessous.
   const [active, setActive] = useState<string | null>(null);
-  const names = useMemo(() => ({ characters: characters.map((c) => fullName(c)).filter(Boolean), locations: locations.map((l) => l.name) }), [characters, locations]);
+  const names = useMemo(
+    () => ({ characters: characters.map((c) => fullName(c)).filter(Boolean), locations: locations.map((l) => l.name) }),
+    [characters, locations],
+  );
   const refs = useRef(new Map<string, HTMLTextAreaElement>());
   useEffect(() => {
     if (!focusKey.current) return;
@@ -196,9 +200,7 @@ export function SceneScriptCard({ draft, failed, onChange, characters, locations
               {heading || <span className="font-normal text-muted-foreground">{t("scene.headingPlaceholder")}</span>}
             </p>
 
-            {draft.blocks.length === 0 && (
-              <p className="py-4 text-center text-sm text-muted-foreground">{t("scene.empty")}</p>
-            )}
+            {draft.blocks.length === 0 && <p className="py-4 text-center text-sm text-muted-foreground">{t("scene.empty")}</p>}
 
             <ParentheticalList />
             <ol className="space-y-3">
@@ -250,7 +252,10 @@ export function SceneScriptCard({ draft, failed, onChange, characters, locations
                         className={area}
                       />
                       {active === block.key && (
-                        <Suggestions items={completions("dialogue", block.content, names)} onPick={(value) => update(index, (b) => ({ ...b, content: value }))} />
+                        <Suggestions
+                          items={completions("dialogue", block.content, names)}
+                          onPick={(value) => update(index, (b) => ({ ...b, content: value }))}
+                        />
                       )}
                     </div>
                   ) : (
@@ -330,10 +335,22 @@ function BlockTools({ kind, first, last, onKind, onMove, onDelete }: BlockToolsP
           </option>
         ))}
       </select>
-      <button type="button" className="rounded p-0.5 hover:bg-muted disabled:opacity-30" disabled={first} aria-label={t("scene.moveUp")} onClick={() => onMove(-1)}>
+      <button
+        type="button"
+        className="rounded p-0.5 hover:bg-muted disabled:opacity-30"
+        disabled={first}
+        aria-label={t("scene.moveUp")}
+        onClick={() => onMove(-1)}
+      >
         <ArrowUp className="size-3.5" />
       </button>
-      <button type="button" className="rounded p-0.5 hover:bg-muted disabled:opacity-30" disabled={last} aria-label={t("scene.moveDown")} onClick={() => onMove(1)}>
+      <button
+        type="button"
+        className="rounded p-0.5 hover:bg-muted disabled:opacity-30"
+        disabled={last}
+        aria-label={t("scene.moveDown")}
+        onClick={() => onMove(1)}
+      >
         <ArrowDown className="size-3.5" />
       </button>
       <button type="button" className="rounded p-0.5 text-destructive hover:bg-muted" aria-label={t("scene.remove")} onClick={onDelete}>
@@ -344,7 +361,15 @@ function BlockTools({ kind, first, last, onKind, onMove, onDelete }: BlockToolsP
 }
 
 /** Suggestions sous l'élément en cours de frappe ; un clic les écrit (la frappe garde le focus). */
-function Suggestions({ items, onPick, align = "left" }: { items: Array<{ label: string; value: string }>; onPick: (value: string) => void; align?: "left" | "right" }) {
+function Suggestions({
+  items,
+  onPick,
+  align = "left",
+}: {
+  items: Array<{ label: string; value: string }>;
+  onPick: (value: string) => void;
+  align?: "left" | "right";
+}) {
   const { t } = useTranslation("series");
   if (!items.length) return null;
   return (

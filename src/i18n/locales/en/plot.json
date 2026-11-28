@@ -327,13 +327,7 @@
     "three": {
       "name": "Three acts",
       "description": "The classic structure: setup, confrontation, resolution.",
-      "beats": [
-        "Act I: setup",
-        "Inciting incident",
-        "Act II: confrontation",
-        "Point of no return",
-        "Act III: resolution"
-      ]
+      "beats": ["Act I: setup", "Inciting incident", "Act II: confrontation", "Point of no return", "Act III: resolution"]
     },
     "hero": {
       "name": "Hero's journey (summary)",
@@ -372,102 +366,42 @@
     "circle": {
       "name": "Eight-point circle",
       "description": "Comfort, need, the unknown, trials, return transformed.",
-      "beats": [
-        "Comfort zone",
-        "A need",
-        "Unfamiliar situation",
-        "Adapting",
-        "What they get",
-        "What it costs",
-        "Return",
-        "Change"
-      ]
+      "beats": ["Comfort zone", "A need", "Unfamiliar situation", "Adapting", "What they get", "What it costs", "Return", "Change"]
     },
     "five": {
       "name": "Five acts (Freytag)",
       "description": "The classic dramatic pyramid: exposition, rising action, climax, falling action, resolution.",
-      "beats": [
-        "Exposition",
-        "Rising action",
-        "Climax",
-        "Falling action",
-        "Resolution"
-      ]
+      "beats": ["Exposition", "Rising action", "Climax", "Falling action", "Resolution"]
     },
     "seven": {
       "name": "Seven-point structure",
       "description": "Dan Wells: start from the ending and build the path to it.",
-      "beats": [
-        "Hook",
-        "First plot turn",
-        "First pinch",
-        "Midpoint",
-        "Second pinch",
-        "Second plot turn",
-        "Resolution"
-      ]
+      "beats": ["Hook", "First plot turn", "First pinch", "Midpoint", "Second pinch", "Second plot turn", "Resolution"]
     },
     "kishotenketsu": {
       "name": "Kishōtenketsu",
       "description": "A four-part structure from East Asia, common in manga, with no mandatory conflict.",
-      "beats": [
-        "Ki: introduction",
-        "Shō: development",
-        "Ten: twist",
-        "Ketsu: conclusion"
-      ]
+      "beats": ["Ki: introduction", "Shō: development", "Ten: twist", "Ketsu: conclusion"]
     },
     "fichtean": {
       "name": "Fichtean curve",
       "description": "A series of ever-stronger crises, ideal for suspense.",
-      "beats": [
-        "Opening crisis",
-        "First crisis",
-        "Complication",
-        "Major crisis",
-        "Climax",
-        "Falling action"
-      ]
+      "beats": ["Opening crisis", "First crisis", "Complication", "Major crisis", "Climax", "Falling action"]
     },
     "spine": {
       "name": "Story spine",
       "description": "Kenn Adams: “Once upon a time… until one day…”",
-      "beats": [
-        "Once upon a time",
-        "Every day",
-        "But one day",
-        "Because of that",
-        "Because of that, again",
-        "Until finally",
-        "And ever since then"
-      ]
+      "beats": ["Once upon a time", "Every day", "But one day", "Because of that", "Because of that, again", "Until finally", "And ever since then"]
     },
     "mystery": {
       "name": "Mystery",
       "description": "The beats of a detective plot, from the crime to the reveal.",
-      "beats": [
-        "The crime",
-        "The investigation begins",
-        "Red herrings",
-        "Midpoint revelation",
-        "The detective in danger",
-        "The reveal",
-        "Epilogue"
-      ]
+      "beats": ["The crime", "The investigation begins", "Red herrings", "Midpoint revelation", "The detective in danger", "The reveal", "Epilogue"]
     },
     "romance": {
       "name": "Romance",
       "description": "The main beats of a love story, from meeting to ending.",
-      "beats": [
-        "The meet",
-        "Attraction",
-        "Getting closer",
-        "Midpoint: commitment",
-        "Doubts",
-        "The break-up",
-        "The grand gesture",
-        "Together"
-      ]
+      "beats": ["The meet", "Attraction", "Getting closer", "Midpoint: commitment", "Doubts", "The break-up", "The grand gesture", "Together"]
     },
     "steps_one": "{{count}} step",
     "steps_other": "{{count}} steps",

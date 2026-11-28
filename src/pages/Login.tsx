@@ -18,9 +18,7 @@ export default function Login() {
   const { login, loading, error, clearError } = useAuthStore();
   const user = useAuthStore((state) => state.user);
   const pendingRecoveryKey = useAuthStore((state) => state.pendingRecoveryKey);
-  const clearPendingRecoveryKey = useAuthStore(
-    (state) => state.clearPendingRecoveryKey,
-  );
+  const clearPendingRecoveryKey = useAuthStore((state) => state.clearPendingRecoveryKey);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   // On garde le code du problème (pas le texte) : le message suit la langue
@@ -81,7 +79,6 @@ export default function Login() {
 
   return (
     <main className="relative flex flex-1 items-center justify-center bg-background px-4 py-6">
-
       <Card className="w-full max-w-sm">
         <form onSubmit={onSubmit}>
           <CardHeader>
@@ -92,8 +89,13 @@ export default function Login() {
           <CardContent className="mt-4 space-y-4">
             <div className="space-y-2">
               <Label htmlFor="username">{t("username")}</Label>
-              <Input id="username" placeholder={t("common:placeholders.username")} autoComplete="username" value={username}
-                onChange={(e) => setUsername(e.target.value)} />
+              <Input
+                id="username"
+                placeholder={t("common:placeholders.username")}
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+              />
             </div>
             <div className="space-y-2">
               <div className="flex items-baseline justify-between gap-2">
@@ -107,11 +109,21 @@ export default function Login() {
                   </Link>
                 )}
               </div>
-              <Input id="password" placeholder={t("common:placeholders.password")} type="password" autoComplete="current-password" value={password}
-                onChange={(e) => setPassword(e.target.value)} />
+              <Input
+                id="password"
+                placeholder={t("common:placeholders.password")}
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
             </div>
 
-            {shownError && <p role="alert" className="text-sm text-destructive">{shownError}</p>}
+            {shownError && (
+              <p role="alert" className="text-sm text-destructive">
+                {shownError}
+              </p>
+            )}
           </CardContent>
 
           <CardFooter className="mt-4 flex-col gap-3">

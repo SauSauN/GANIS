@@ -52,7 +52,10 @@ function quantile(sorted: number[], q: number): number {
  * 8 jours travaillés, seuils fixes : 15 min, 1 h, 2 h 30.
  */
 export function levelThresholds(days: DayWork[]): [number, number, number] {
-  const active = days.map((d) => d.minutes).filter((m) => m > 0).sort((a, b) => a - b);
+  const active = days
+    .map((d) => d.minutes)
+    .filter((m) => m > 0)
+    .sort((a, b) => a - b);
   if (active.length < 8) return DEFAULT_THRESHOLDS;
   const t: [number, number, number] = [quantile(active, 0.25), quantile(active, 0.5), quantile(active, 0.75)];
   // Seuils strictement croissants, même si beaucoup de jours se ressemblent.
@@ -85,7 +88,11 @@ export interface CalendarCell {
  * Cases de l'année, du 1er janvier au 31 décembre, rangées en semaines
  * (colonnes) commençant le lundi. `today` sert à griser les jours à venir.
  */
-export function buildYear(year: number, data: DayWork[], today: Date = new Date()): {
+export function buildYear(
+  year: number,
+  data: DayWork[],
+  today: Date = new Date(),
+): {
   cells: CalendarCell[];
   weeks: number;
   /** Première colonne de chaque mois (pour les libellés). */
@@ -172,9 +179,7 @@ export function summarize(year: number, data: DayWork[], today: Date = new Date(
   const start = `${year}-01-01`;
   const elapsedDays = end < start ? 0 : daysBetween(start, end) + 1;
 
-  const days = data
-    .filter((d) => d.minutes > 0 && d.day >= start && d.day <= end)
-    .sort((a, b) => a.day.localeCompare(b.day));
+  const days = data.filter((d) => d.minutes > 0 && d.day >= start && d.day <= end).sort((a, b) => a.day.localeCompare(b.day));
   const byDay = new Map(days.map((d) => [d.day, d]));
 
   const totalMinutes = days.reduce((sum, d) => sum + d.minutes, 0);
@@ -233,10 +238,7 @@ export function summarize(year: number, data: DayWork[], today: Date = new Date(
 
   const busiestDay = days.reduce<DayWork | null>((best, d) => (!best || d.minutes > best.minutes ? d : best), null);
   const busiestMonthValue = Math.max(...months);
-  const busiestWeekEntry = [...weeks.entries()].reduce<[string, number] | null>(
-    (best, entry) => (!best || entry[1] > best[1] ? entry : best),
-    null,
-  );
+  const busiestWeekEntry = [...weeks.entries()].reduce<[string, number] | null>((best, entry) => (!best || entry[1] > best[1] ? entry : best), null);
   const favoriteValue = Math.max(...weekdays);
 
   const elapsedWeeks = Math.max(1, Math.ceil(elapsedDays / 7));
@@ -246,19 +248,12 @@ export function summarize(year: number, data: DayWork[], today: Date = new Date(
 
   // Rythme : jours par semaine et temps moyen par jour travaillé.
   const rhythm: WorkSummary["rhythm"] =
-    days.length === 0
-      ? "none"
-      : daysPerWeek >= 4 && averageMinutes >= 90
-        ? "intense"
-        : daysPerWeek >= 2 || regularity >= 0.6
-          ? "regular"
-          : "occasional";
+    days.length === 0 ? "none" : daysPerWeek >= 4 && averageMinutes >= 90 ? "intense" : daysPerWeek >= 2 || regularity >= 0.6 ? "regular" : "occasional";
 
   // Tendance : 30 derniers jours contre les 30 d'avant (si l'année le permet).
   let trend: number | null = null;
   if (end === todayKey) {
-    const sum = (from: string, to: string) =>
-      days.filter((d) => d.day >= from && d.day <= to).reduce((s, d) => s + d.minutes, 0);
+    const sum = (from: string, to: string) => days.filter((d) => d.day >= from && d.day <= to).reduce((s, d) => s + d.minutes, 0);
     const recent = sum(addDays(end, -29), end);
     const before = sum(addDays(end, -59), addDays(end, -30));
     if (before > 0 && addDays(end, -59) >= start) trend = Math.round(((recent - before) / before) * 100);

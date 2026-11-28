@@ -116,13 +116,14 @@ const usedWithoutHolder: CoherenceRule = {
         const holders = holdersAt(ctx, entry.id, read);
         if (!holders.length) continue;
         const present = holders.some((h) =>
-          h.sourceKind === "character"
-            ? people.includes(h.sourceId)
-            : people.some((p) => groupsOf(ctx, p, read).has(`${h.sourceKind}:${h.sourceId}`)),
+          h.sourceKind === "character" ? people.includes(h.sourceId) : people.some((p) => groupsOf(ctx, p, read).has(`${h.sourceKind}:${h.sourceId}`)),
         );
         if (present) continue;
         out.push({
-          targets: [{ kind: "event", id: event.id }, { kind: "item", id: entry.id }],
+          targets: [
+            { kind: "event", id: event.id },
+            { kind: "item", id: entry.id },
+          ],
           params: {
             item: ctx.nameOf("item", entry.id),
             event: ctx.eventLabel(event.id),
@@ -157,7 +158,10 @@ const notWhereItIs: CoherenceRule = {
         const present = new Set(ctx.snapshot.links.characters.filter((c) => c.nodeId === link.nodeId).map((c) => c.characterId));
         if (holdersAt(ctx, link.entryId, read).some((h) => h.sourceKind === "character" && present.has(h.sourceId))) continue;
         out.push({
-          targets: [{ kind: "item", id: link.entryId }, { kind: "node", id: link.nodeId }],
+          targets: [
+            { kind: "item", id: link.entryId },
+            { kind: "node", id: link.nodeId },
+          ],
           params: {
             item: ctx.nameOf("item", link.entryId),
             place: ctx.nameOf("location", where.targetId),

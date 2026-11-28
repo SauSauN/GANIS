@@ -145,9 +145,7 @@ export function PortraitPicker({
               aria-hidden="true"
             >
               <ActionIcon className="size-5" />
-              <span className="px-2 text-center leading-tight">
-                {dragOver ? t("portrait.drop") : actionLabel}
-              </span>
+              <span className="px-2 text-center leading-tight">{dragOver ? t("portrait.drop") : actionLabel}</span>
             </span>
           )}
         </span>

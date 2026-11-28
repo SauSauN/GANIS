@@ -11,8 +11,7 @@ const SNAP_DELAY_MS = 600;
 /** Windows : les Snap Layouts existent (Windows 11 ; sans effet sur Windows 10). */
 const onWindows = typeof navigator !== "undefined" && /Windows/i.test(navigator.userAgent);
 
-const base =
-  "flex h-full w-[2.875rem] items-center justify-center text-foreground transition-colors";
+const base = "flex h-full w-[2.875rem] items-center justify-center text-foreground transition-colors";
 
 /** Boutons Réduire / Agrandir-Restaurer / Fermer, style Windows. */
 export function WindowControls() {
@@ -48,13 +47,11 @@ export function WindowControls() {
   }, []);
 
   // Empêche le clic de remonter vers la zone de drag et exécute l'action Tauri.
-  const run =
-    (action: (w: ReturnType<typeof getCurrentWindow>) => Promise<void>) =>
-    (e: React.MouseEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (isTauri()) action(getCurrentWindow()).catch(() => {});
-    };
+  const run = (action: (w: ReturnType<typeof getCurrentWindow>) => Promise<void>) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (isTauri()) action(getCurrentWindow()).catch(() => {});
+  };
 
   // Bloque aussi le mousedown pour éviter tout début de drag
   const stopDrag = (e: React.MouseEvent) => {

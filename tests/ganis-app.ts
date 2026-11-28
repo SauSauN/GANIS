@@ -64,8 +64,7 @@ async function waitForCdp(port: number, child: ChildProcess, timeoutMs = 60_000)
 async function windowLabel(page: Page): Promise<string | null> {
   return page
     .evaluate(() => {
-      const internals = (window as unknown as { __TAURI_INTERNALS__?: { metadata?: { currentWindow?: { label?: string } } } })
-        .__TAURI_INTERNALS__;
+      const internals = (window as unknown as { __TAURI_INTERNALS__?: { metadata?: { currentWindow?: { label?: string } } } }).__TAURI_INTERNALS__;
       return internals?.metadata?.currentWindow?.label ?? null;
     })
     .catch(() => null);

@@ -34,7 +34,11 @@ export function FilmDossierExport({ project }: { project: Project }) {
       headingOf,
       numbers,
       duration,
-      characters: characters.map((c) => ({ name: fullName(c) || "—", role: t(`dossier.roles.${c.role}`, { defaultValue: c.role }), description: c.fields.description ?? "" })),
+      characters: characters.map((c) => ({
+        name: fullName(c) || "—",
+        role: t(`dossier.roles.${c.role}`, { defaultValue: c.role }),
+        description: c.fields.description ?? "",
+      })),
       labels: {
         subtitle: t("dossier.subtitle"),
         writer: t("read.writer"),

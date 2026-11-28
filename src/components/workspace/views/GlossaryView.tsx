@@ -1,32 +1,10 @@
 import { FilterResults } from "@/components/common/FilterResults";
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  BookA,
-  Drama,
-  Flag,
-  MapPinned,
-  Package,
-  PawPrint,
-  Pencil,
-  Plus,
-  RefreshCw,
-  Search,
-  Trash2,
-  UserRound,
-  X,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
+import { BookA, Drama, Flag, MapPinned, Package, PawPrint, Pencil, Plus, RefreshCw, Search, Trash2, UserRound, X, Zap, type LucideIcon } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
@@ -262,9 +240,7 @@ export function GlossaryView({ projectId, feature, onOpenFeature }: GlossaryView
                         <div className="min-w-0 flex-1">
                           <dt className="flex flex-wrap items-baseline gap-2">
                             <span className="font-semibold">{term.term}</span>
-                            {term.category && (
-                              <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{term.category}</span>
-                            )}
+                            {term.category && <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{term.category}</span>}
                           </dt>
                           <dd className="mt-1 text-sm leading-6 whitespace-pre-line text-muted-foreground">
                             {term.definition || <span className="italic">{t("noDefinition")}</span>}
@@ -325,13 +301,7 @@ export function GlossaryView({ projectId, feature, onOpenFeature }: GlossaryView
       )}
 
       {editing !== undefined && (
-        <TermDialog
-          projectId={projectId}
-          term={editing}
-          categories={categories}
-          sheets={sheets}
-          onClose={() => setEditing(undefined)}
-        />
+        <TermDialog projectId={projectId} term={editing} categories={categories} sheets={sheets} onClose={() => setEditing(undefined)} />
       )}
     </PageShell>
   );
@@ -360,9 +330,7 @@ function TermDialog({ projectId, term, categories, sheets, onClose }: TermDialog
   const [category, setCategory] = useState(term?.category ?? "");
   const [definition, setDefinition] = useState(term?.definition ?? "");
   // Les fiches supprimées depuis disparaissent à l'enregistrement.
-  const [links, setLinks] = useState<GlossaryLink[]>(
-    () => term?.links.filter((link) => sheets[link.kind].some((sheet) => sheet.id === link.id)) ?? [],
-  );
+  const [links, setLinks] = useState<GlossaryLink[]>(() => term?.links.filter((link) => sheets[link.kind].some((sheet) => sheet.id === link.id)) ?? []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

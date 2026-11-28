@@ -67,9 +67,7 @@ const MAX_LABEL = 300;
 const HEIGHTS = { small: 320, large: 560 } as const;
 
 const newId = () =>
-  typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+  typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 
 const str = (value: unknown, max = MAX_LABEL) => (typeof value === "string" ? value.slice(0, max) : "");
 const num = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : 0);
@@ -215,9 +213,7 @@ function useDarkMode(): boolean {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
 
   useEffect(() => {
-    const observer = new MutationObserver(() =>
-      setDark(document.documentElement.classList.contains("dark")),
-    );
+    const observer = new MutationObserver(() => setDark(document.documentElement.classList.contains("dark")));
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     return () => observer.disconnect();
   }, []);
@@ -310,9 +306,7 @@ function DiagramCanvas({ node, updateAttributes, deleteNode, editor }: ReactNode
   function addBox() {
     // Au centre de la partie visible du schéma.
     const bounds = wrapperRef.current?.getBoundingClientRect();
-    const center = bounds
-      ? flow.screenToFlowPosition({ x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 })
-      : { x: 0, y: 0 };
+    const center = bounds ? flow.screenToFlowPosition({ x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 }) : { x: 0, y: 0 };
     const box: BoxNode = {
       id: newId(),
       type: "box",
@@ -331,18 +325,14 @@ function DiagramCanvas({ node, updateAttributes, deleteNode, editor }: ReactNode
   const selectedEdge = selectedNode ? null : (edges.find((item) => item.selected) ?? null);
 
   function setNodeData(id: string, patch: Partial<BoxNode["data"]>) {
-    const next = nodesRef.current.map((item) =>
-      item.id === id ? { ...item, data: { ...item.data, ...patch } } : item,
-    );
+    const next = nodesRef.current.map((item) => (item.id === id ? { ...item, data: { ...item.data, ...patch } } : item));
     nodesRef.current = next;
     setNodes(next);
     persist(next, edgesRef.current);
   }
 
   function setEdgeLabel(id: string, label: string) {
-    const next = edgesRef.current.map((item) =>
-      item.id === id ? { ...item, label: label || undefined } : item,
-    );
+    const next = edgesRef.current.map((item) => (item.id === id ? { ...item, label: label || undefined } : item));
     edgesRef.current = next;
     setEdges(next);
     persist(nodesRef.current, next);
@@ -351,9 +341,7 @@ function DiagramCanvas({ node, updateAttributes, deleteNode, editor }: ReactNode
   function removeSelection() {
     const nodeIds = new Set(nodesRef.current.filter((item) => item.selected).map((item) => item.id));
     const nextNodes = nodesRef.current.filter((item) => !nodeIds.has(item.id));
-    const nextEdges = edgesRef.current.filter(
-      (edge) => !edge.selected && !nodeIds.has(edge.source) && !nodeIds.has(edge.target),
-    );
+    const nextEdges = edgesRef.current.filter((edge) => !edge.selected && !nodeIds.has(edge.source) && !nodeIds.has(edge.target));
     nodesRef.current = nextNodes;
     edgesRef.current = nextEdges;
     setNodes(nextNodes);
@@ -394,9 +382,7 @@ function DiagramCanvas({ node, updateAttributes, deleteNode, editor }: ReactNode
                 value={selectedNode.data.color ?? null}
                 current={selectedNode.data.color ? STICKY_STYLES[selectedNode.data.color].swatch : null}
                 none={{ label: t("editor.diagram.noColor") }}
-                onSelect={(color) =>
-                  setNodeData(selectedNode.id, { color: color && isStickyColor(color) ? color : null })
-                }
+                onSelect={(color) => setNodeData(selectedNode.id, { color: color && isStickyColor(color) ? color : null })}
               />
             </>
           )}
@@ -422,9 +408,7 @@ function DiagramCanvas({ node, updateAttributes, deleteNode, editor }: ReactNode
             </button>
           )}
 
-          {!selectedNode && !selectedEdge && (
-            <span className="flex-1 text-muted-foreground">{t("editor.diagram.hint")}</span>
-          )}
+          {!selectedNode && !selectedEdge && <span className="flex-1 text-muted-foreground">{t("editor.diagram.hint")}</span>}
 
           <div className="ml-auto flex items-center gap-1">
             <button

@@ -115,23 +115,14 @@ export function CollapsibleCard({
             </CardTitle>
             <CardDescription className="mt-1.5">{description}</CardDescription>
           </span>
-          <ChevronDown
-            className={cn(
-              "size-5 shrink-0 text-muted-foreground transition-transform duration-300",
-              !open && "-rotate-90",
-            )}
-            aria-hidden="true"
-          />
+          <ChevronDown className={cn("size-5 shrink-0 text-muted-foreground transition-transform duration-300", !open && "-rotate-90")} aria-hidden="true" />
         </button>
       </CardHeader>
       {/* Repli animé : la hauteur passe de 0 à « auto » (grille 0fr → 1fr). */}
       <div
         id={contentId}
         inert={!open}
-        className={cn(
-          "grid transition-[grid-template-rows] duration-300 ease-out",
-          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
-        )}
+        className={cn("grid transition-[grid-template-rows] duration-300 ease-out", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}
       >
         <div className="min-h-0 overflow-hidden">{children}</div>
       </div>
@@ -158,15 +149,9 @@ export function ContrastRow({ label, ratio }: { label: string; ratio: number | n
         className={cn("flex shrink-0 items-center gap-1 tabular-nums", good ? "" : "text-destructive")}
         title={t(good ? "editor.contrast.good" : "editor.contrast.low")}
       >
-        {good ? (
-          <Check className="h-3.5 w-3.5 text-success" />
-        ) : (
-          <AlertTriangle className="h-3.5 w-3.5" />
-        )}
+        {good ? <Check className="h-3.5 w-3.5 text-success" /> : <AlertTriangle className="h-3.5 w-3.5" />}
         {t("editor.contrast.ratio", { ratio: value })}
-        <span className="sr-only">
-          {" "}— {t(good ? "editor.contrast.good" : "editor.contrast.low")}
-        </span>
+        <span className="sr-only"> — {t(good ? "editor.contrast.good" : "editor.contrast.low")}</span>
       </span>
     </div>
   );

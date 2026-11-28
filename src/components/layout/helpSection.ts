@@ -1,7 +1,31 @@
 import { findFeature, SETTINGS_PREFIX } from "@/components/workspace/modules";
 
 /** Rubriques de l'aide intégrée, dans l'ordre de la liste. Textes : `help.json` → `center.sections.<id>` (et `center.faq`). */
-export const CENTER_SECTIONS = ["start", "workspace", "details", "characters", "locations", "items", "species", "factions", "peoples", "magic", "structure", "manuscript", "script", "screen", "reading", "plot", "notes", "search", "history", "files", "settings", "about", "faq"] as const;
+export const CENTER_SECTIONS = [
+  "start",
+  "workspace",
+  "details",
+  "characters",
+  "locations",
+  "items",
+  "species",
+  "factions",
+  "peoples",
+  "magic",
+  "structure",
+  "manuscript",
+  "script",
+  "screen",
+  "reading",
+  "plot",
+  "notes",
+  "search",
+  "history",
+  "files",
+  "settings",
+  "about",
+  "faq",
+] as const;
 export type CenterSection = (typeof CENTER_SECTIONS)[number];
 
 /** Onglets qui ont leur propre rubrique (sinon : celle de leur module). */

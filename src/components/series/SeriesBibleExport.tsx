@@ -23,7 +23,11 @@ export function SeriesBibleExport({ project }: { project: Project }) {
     const doc = buildSeriesBible({
       project,
       synopsis: synopsis.content.trim() ? htmlToBlocks(synopsis.content, false) : [],
-      characters: characters.map((c) => ({ name: fullName(c) || "—", role: t(`dossier.roles.${c.role}`, { defaultValue: c.role }), description: c.fields.description ?? "" })),
+      characters: characters.map((c) => ({
+        name: fullName(c) || "—",
+        role: t(`dossier.roles.${c.role}`, { defaultValue: c.role }),
+        description: c.fields.description ?? "",
+      })),
       outline,
       labelOf,
       duration,

@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkForUpdate, compareVersions, RELEASES_PAGE } from "./updates";
 
-const reply = (status: number, body: unknown = {}) =>
-  (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
+const reply = (status: number, body: unknown = {}) => (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
 
 describe("mises à jour", () => {
   it("compare les numéros de version", () => {

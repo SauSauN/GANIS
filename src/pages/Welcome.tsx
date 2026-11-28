@@ -57,8 +57,7 @@ export default function Welcome() {
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_70%_65%_at_65%_50%,black,transparent)]"
         style={{
-          backgroundImage:
-            "radial-gradient(circle, var(--border) 1px, transparent 1.5px)",
+          backgroundImage: "radial-gradient(circle, var(--border) 1px, transparent 1.5px)",
           backgroundSize: "22px 22px",
         }}
       />
@@ -68,8 +67,7 @@ export default function Welcome() {
         aria-hidden
         className="pointer-events-none absolute -z-10 right-[-10%] top-1/2 h-[42rem] w-[42rem] -translate-y-1/2 rounded-full opacity-60 blur-3xl"
         style={{
-          background:
-            "radial-gradient(circle, color-mix(in oklab, var(--primary) 18%, transparent), transparent 65%)",
+          background: "radial-gradient(circle, color-mix(in oklab, var(--primary) 18%, transparent), transparent 65%)",
         }}
       />
 
@@ -77,46 +75,28 @@ export default function Welcome() {
         {/* Marque, message, actions */}
         <section className="relative z-10 max-w-md">
           <div className="flex items-center gap-3">
-            <img
-              src={ganisLogo}
-              alt=""
-              className="h-11 w-11 shrink-0 object-contain"
-            />
+            <img src={ganisLogo} alt="" className="h-11 w-11 shrink-0 object-contain" />
             <div className="leading-tight">
               <p className="text-lg font-semibold tracking-tight">GANIS</p>
               <p className="text-sm text-muted-foreground">{t("tagline")}</p>
             </div>
           </div>
 
-          <h1 className="mt-10 text-[2.75rem] font-semibold leading-[1.05] tracking-[-0.03em] text-balance sm:text-6xl">
-            {t("headline")}
-          </h1>
+          <h1 className="mt-10 text-[2.75rem] font-semibold leading-[1.05] tracking-[-0.03em] text-balance sm:text-6xl">{t("headline")}</h1>
 
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <Button size="lg" className="sm:min-w-36" onClick={handleStart}>
               {t("actions.start")}
             </Button>
 
-            <Button
-              size="lg"
-              variant="outline"
-              className="bg-background/70 backdrop-blur sm:min-w-36"
-              onClick={handleSignIn}
-            >
+            <Button size="lg" variant="outline" className="bg-background/70 backdrop-blur sm:min-w-36" onClick={handleSignIn}>
               <LogIn />
               {t("actions.signIn")}
             </Button>
           </div>
         </section>
 
-        <SpaceInfoDialog
-          open={infoOpen}
-          space="public"
-          mode="start"
-          onClose={() => setInfoOpen(false)}
-          onContinue={enterPublicSpace}
-          onSignIn={handleSignIn}
-        />
+        <SpaceInfoDialog open={infoOpen} space="public" mode="start" onClose={() => setInfoOpen(false)} onContinue={enterPublicSpace} onSignIn={handleSignIn} />
 
         {/* Plateau de trame en miniature */}
         <div className="relative -mx-4 sm:mx-0">

@@ -3,13 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Check, CircleAlert, CircleDot, HardDrive, Info, Save, WifiOff, X } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { api } from "@/lib/api";
 import { resolveSaveState, useSaveStatusStore } from "@/lib/saveStatus";
 import { saveEntries, useUnsavedStore } from "@/lib/unsavedChanges";
@@ -50,7 +44,10 @@ export function StatusBar() {
 
   useEffect(() => {
     // Teste le pont Rust. En simple navigateur (sans Tauri), l'appel échoue : on l'ignore.
-    api.appInfo().then(setInfo).catch(() => setInfo(null));
+    api
+      .appInfo()
+      .then(setInfo)
+      .catch(() => setInfo(null));
   }, []);
 
   const state = resolveSaveState(pending, lastError, unsaved, lastSavedAt, errorDismissed);
@@ -98,15 +95,7 @@ export function StatusBar() {
             ? t("save.savedAt", { time: timeOf(lastSavedAt, i18n.language) })
             : state === "unsaved"
               ? t("save.unsaved", { count: unsaved })
-              : t(
-                  state === "saving"
-                    ? "save.saving"
-                    : state === "error"
-                      ? "save.error"
-                      : state === "failed"
-                        ? "save.failed"
-                        : "save.idle",
-                )}
+              : t(state === "saving" ? "save.saving" : state === "error" ? "save.error" : state === "failed" ? "save.failed" : "save.idle")}
         </span>
 
         {/* Détail de l'échec : au clic (et au clavier), pas seulement au survol. */}

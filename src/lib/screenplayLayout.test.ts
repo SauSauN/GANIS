@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { COLUMNS, LINES_PER_PAGE, pagesToPdf, pagesToText, paginate, winAnsi, wrap, type ScreenplayElement } from "@/lib/screenplayLayout";
 
 const labels = { more: "(À SUIVRE)", contd: "(SUITE)" };
-const action = (n: number): ScreenplayElement => ({ type: "action", text: Array.from({ length: n }, (_, i) => `Ligne d'action numéro ${i + 1} qui remplit la largeur de la page.`).join("\n") });
+const action = (n: number): ScreenplayElement => ({
+  type: "action",
+  text: Array.from({ length: n }, (_, i) => `Ligne d'action numéro ${i + 1} qui remplit la largeur de la page.`).join("\n"),
+});
 
 describe("découpage des lignes", () => {
   it("coupe aux mots, sans dépasser la colonne", () => {
@@ -45,7 +48,10 @@ describe("pagination", () => {
 
   it("le texte paginé numérote les pages et encadre les numéros de scène", () => {
     const text = pagesToText(
-      paginate([{ type: "heading", text: "EXT. MARAIS — JOUR", number: "12A" }, { type: "action", text: "Elle tire le sel.", revised: true }, action(60)], labels),
+      paginate(
+        [{ type: "heading", text: "EXT. MARAIS — JOUR", number: "12A" }, { type: "action", text: "Elle tire le sel.", revised: true }, action(60)],
+        labels,
+      ),
       { header: "Révision bleue", titlePage: { title: "Le Sel", lines: ["Scénario"] } },
     );
     expect(text).toMatch(/12A {3}EXT\. MARAIS — JOUR\s+12A/);
@@ -63,7 +69,10 @@ describe("pagination", () => {
 
 describe("PDF", () => {
   it("écrit un PDF en Courier, une page par page du scénario", async () => {
-    const pages = paginate([{ type: "heading", text: "INT. PHARE — NUIT", number: "1" }, { type: "dialogue", character: "Gwen", text: "La troisième fume. Kōmori." }, action(80)], labels);
+    const pages = paginate(
+      [{ type: "heading", text: "INT. PHARE — NUIT", number: "1" }, { type: "dialogue", character: "Gwen", text: "La troisième fume. Kōmori." }, action(80)],
+      labels,
+    );
     const pdf = await pagesToPdf(pages, "Le Sel", { titlePage: { title: "Le Sel", lines: ["Scénario"] }, header: "Révision bleue" });
     const text = new TextDecoder("latin1").decode(pdf);
     expect(text.startsWith("%PDF")).toBe(true);
@@ -72,4 +81,3 @@ describe("PDF", () => {
     expect(text.match(/\/Type\s*\/Page[^s]/g)?.length).toBe(pages.length + 1);
   }, 30_000);
 });
-

@@ -74,12 +74,55 @@ export const MAX_DOCUMENT_BYTES = 300 * 1024 * 1024;
  * pages web, SVG…) se garde avec « Enregistrer sous… » seulement.
  */
 export const OPENABLE_EXTENSIONS = new Set([
-  "doc", "docx", "odt", "ott", "rtf", "txt", "md", "markdown", "pdf", "epub",
-  "fdx", "fountain", "celtx",
-  "xls", "xlsx", "ods", "csv", "ppt", "pptx", "odp",
-  "png", "jpg", "jpeg", "gif", "webp", "bmp", "tif", "tiff", "heic", "psd", "kra", "clip", "xcf",
-  "ora", "mdp", "sai", "ai",
-  "mp3", "wav", "ogg", "flac", "m4a", "aac", "mp4", "mov", "webm", "mkv", "avi", "m4v",
+  "doc",
+  "docx",
+  "odt",
+  "ott",
+  "rtf",
+  "txt",
+  "md",
+  "markdown",
+  "pdf",
+  "epub",
+  "fdx",
+  "fountain",
+  "celtx",
+  "xls",
+  "xlsx",
+  "ods",
+  "csv",
+  "ppt",
+  "pptx",
+  "odp",
+  "png",
+  "jpg",
+  "jpeg",
+  "gif",
+  "webp",
+  "bmp",
+  "tif",
+  "tiff",
+  "heic",
+  "psd",
+  "kra",
+  "clip",
+  "xcf",
+  "ora",
+  "mdp",
+  "sai",
+  "ai",
+  "mp3",
+  "wav",
+  "ogg",
+  "flac",
+  "m4a",
+  "aac",
+  "mp4",
+  "mov",
+  "webm",
+  "mkv",
+  "avi",
+  "m4v",
 ]);
 
 export function canOpenExternally(name: string): boolean {
@@ -170,9 +213,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
     if (list) {
       const index = list.findIndex((item) => item.id === document.id);
       byNode[document.nodeId] =
-        index >= 0
-          ? list.map((item) => (item.id === document.id ? document : item))
-          : [...list, document].sort((a, b) => a.position - b.position);
+        index >= 0 ? list.map((item) => (item.id === document.id ? document : item)) : [...list, document].sort((a, b) => a.position - b.position);
     }
     set({ byNode });
   },
@@ -193,7 +234,10 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
     // Les éléments affichés se relisent (voir `useNodeDocuments`).
     const nodes = Object.keys(state.byNode);
     set({ byNode: {} });
-    for (const nodeId of nodes) void get().fetchNode(projectId, nodeId).catch(() => undefined);
+    for (const nodeId of nodes)
+      void get()
+        .fetchNode(projectId, nodeId)
+        .catch(() => undefined);
   },
 
   startExternal: (edit) => set({ external: { ...get().external, [externalKey(edit.projectId, edit.documentId)]: edit } }),
@@ -205,11 +249,14 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
 }));
 
 /** Documents d'un élément du découpage (lus à la première demande). */
-export function useNodeDocuments(projectId: string, nodeId: string): {
+export function useNodeDocuments(
+  projectId: string,
+  nodeId: string,
+): {
   documents: StructureDocument[] | null;
   reload: () => Promise<void>;
 } {
-  const documents = useDocumentStore((state) => (state.projectId === projectId ? state.byNode[nodeId] ?? null : null));
+  const documents = useDocumentStore((state) => (state.projectId === projectId ? (state.byNode[nodeId] ?? null) : null));
   const fetchNode = useDocumentStore((state) => state.fetchNode);
 
   useEffect(() => {
@@ -264,9 +311,7 @@ export function useDocumentsOf(projectId: string, nodeIds: string[]): Map<string
 
 /** Contenu d'un document (ou d'une version) sous forme de `Blob` typé. */
 export async function loadDocumentBlob(projectId: string, document: Pick<StructureDocument, "id" | "mime">, versionId?: string): Promise<Blob> {
-  const data = versionId
-    ? await api.getDocumentVersionContent(projectId, versionId)
-    : await api.getStructureDocumentContent(projectId, document.id);
+  const data = versionId ? await api.getDocumentVersionContent(projectId, versionId) : await api.getStructureDocumentContent(projectId, document.id);
   return new Blob([data], { type: document.mime });
 }
 

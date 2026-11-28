@@ -81,13 +81,13 @@ export function useCoherenceAnalysis(projectId: string) {
     !settingsLoaded;
   const failed = Boolean(
     structureFailed ||
-      characters.error ||
-      locations.error ||
-      relations.error ||
-      worldLinks.error ||
-      placeLinks.error ||
-      plot.error ||
-      WORLD_MODULES.some((m) => world[m].error),
+    characters.error ||
+    locations.error ||
+    relations.error ||
+    worldLinks.error ||
+    placeLinks.error ||
+    plot.error ||
+    WORLD_MODULES.some((m) => world[m].error),
   );
 
   const snapshot = useMemo<CoherenceSnapshot>(
@@ -172,6 +172,9 @@ export function useCoherenceAnalysis(projectId: string) {
     plot: plot.data,
     characters: characters.characters,
     locations: locations.locations,
-    world: { item: item.entries, species: species.entries, faction: faction.entries, people: people.entries, magic: magic.entries } as Record<WorldModule, WorldEntry[]>,
+    world: { item: item.entries, species: species.entries, faction: faction.entries, people: people.entries, magic: magic.entries } as Record<
+      WorldModule,
+      WorldEntry[]
+    >,
   };
 }

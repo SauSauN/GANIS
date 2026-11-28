@@ -60,15 +60,9 @@ export function SideBarWorld({
   const headingId = `sidebar-world-${module}`;
   // Paramètres du projet : arborescence par catégorie (défaut) ou simple liste.
   const { panelTree } = useSheetDisplay(projectId, module);
-  const sorted = useMemo(
-    () => [...entries].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" })),
-    [entries],
-  );
+  const sorted = useMemo(() => [...entries].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" })), [entries]);
 
-  const groups = useMemo(
-    () => groupWorldTreeByCategory(module, buildWorldTree(entries), settings.customTypes),
-    [module, entries, settings.customTypes],
-  );
+  const groups = useMemo(() => groupWorldTreeByCategory(module, buildWorldTree(entries), settings.customTypes), [module, entries, settings.customTypes]);
 
   function toggle(id: string) {
     setCollapsed((current) => {
@@ -97,7 +91,9 @@ export function SideBarWorld({
       </h3>
 
       {!loaded && error ? (
-        <p role="alert" className="px-4 text-xs text-destructive">{error}</p>
+        <p role="alert" className="px-4 text-xs text-destructive">
+          {error}
+        </p>
       ) : !loaded ? (
         <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
       ) : entries.length === 0 ? (
@@ -109,7 +105,14 @@ export function SideBarWorld({
             const tabId = worldTabId(module, entry.id);
             const active = activeTab === tabId;
             return (
-              <WorldItemMenu key={entry.id} projectId={projectId} module={module} entry={entry} onOpen={() => onOpenFeature(tabId)} onOpenFeature={onOpenFeature}>
+              <WorldItemMenu
+                key={entry.id}
+                projectId={projectId}
+                module={module}
+                entry={entry}
+                onOpen={() => onOpenFeature(tabId)}
+                onOpenFeature={onOpenFeature}
+              >
                 {(onContextMenu) => (
                   <li onContextMenu={onContextMenu}>
                     <button
@@ -166,7 +169,14 @@ export function SideBarWorld({
                       const expanded = !collapsed.has(entry.id);
 
                       return (
-                        <WorldItemMenu key={entry.id} projectId={projectId} module={module} entry={entry} onOpen={() => onOpenFeature(tabId)} onOpenFeature={onOpenFeature}>
+                        <WorldItemMenu
+                          key={entry.id}
+                          projectId={projectId}
+                          module={module}
+                          entry={entry}
+                          onOpen={() => onOpenFeature(tabId)}
+                          onOpenFeature={onOpenFeature}
+                        >
                           {(onContextMenu) => (
                             <li
                               onContextMenu={onContextMenu}

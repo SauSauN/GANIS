@@ -52,8 +52,7 @@ export function PendingExternalDocuments() {
   if (dismissed || pending.length === 0) return null;
 
   const keyOf = (item: PendingExternalDocument) => externalKey(item.projectId, item.documentId);
-  const drop = (item: PendingExternalDocument) =>
-    setPending((list) => list.filter((other) => keyOf(other) !== keyOf(item)));
+  const drop = (item: PendingExternalDocument) => setPending((list) => list.filter((other) => keyOf(other) !== keyOf(item)));
 
   async function run(item: PendingExternalDocument, action: () => Promise<void>) {
     setBusy(keyOf(item));

@@ -55,5 +55,7 @@ export function StartupApp() {
 async function finish() {
   // La fenêtre principale relit la langue choisie, puis cette fenêtre se ferme.
   await emitTo("main", STARTUP_DONE_EVENT).catch(() => {});
-  await getCurrentWindow().close().catch(() => {});
+  await getCurrentWindow()
+    .close()
+    .catch(() => {});
 }

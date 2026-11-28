@@ -72,10 +72,7 @@ export function FilmImportView({ project, feature, onOpenFeature }: FilmImportVi
       if (!script.scenes.length) notifyError(t("import.empty"), "series:import");
       else setParsed(script);
     } catch (e) {
-      notifyError(
-        e instanceof FileTooLargeError ? t("import.tooLarge", { max: e.maxMb }) : t("import.unreadable"),
-        "series:import",
-      );
+      notifyError(e instanceof FileTooLargeError ? t("import.tooLarge", { max: e.maxMb }) : t("import.unreadable"), "series:import");
     } finally {
       setBusy(null);
       if (input.current) input.current.value = "";
@@ -101,7 +98,10 @@ export function FilmImportView({ project, feature, onOpenFeature }: FilmImportVi
         locIds.set(nameKey(name), created.id);
       }
       let afterId: string | null = null;
-      const lastChild = structure.nodes.filter((n) => n.parentId === parentNode.id).sort((a, b) => a.position - b.position).pop();
+      const lastChild = structure.nodes
+        .filter((n) => n.parentId === parentNode.id)
+        .sort((a, b) => a.position - b.position)
+        .pop();
       afterId = lastChild?.id ?? null;
       for (const [index, scene] of parsed.scenes.entries()) {
         const node = await api.createStructureNode(project.id, { parentId: parentNode.id, level: parentNode.level + 1, title: "", afterId });
@@ -182,7 +182,9 @@ export function FilmImportView({ project, feature, onOpenFeature }: FilmImportVi
               </div>
               <div className="space-y-1 text-sm">
                 <p className="font-medium">{t("import.locations", { count: names.locations.length })}</p>
-                <p className="text-muted-foreground">{names.locations.map((n) => (newLocations.includes(n) ? `${n} (${t("import.new")})` : n)).join(", ") || "—"}</p>
+                <p className="text-muted-foreground">
+                  {names.locations.map((n) => (newLocations.includes(n) ? `${n} (${t("import.new")})` : n)).join(", ") || "—"}
+                </p>
               </div>
             </div>
             <ol className="max-h-56 list-inside list-decimal overflow-y-auto rounded-md border bg-background px-4 py-2 font-mono text-xs">

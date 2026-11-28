@@ -38,17 +38,7 @@ import { characterTabId } from "@/lib/characters";
 import { errorText, useNodeDocuments } from "@/lib/documents";
 import { locationTabId } from "@/lib/locations";
 import { noteTabId } from "@/lib/notes";
-import {
-  eventOf,
-  laneOf,
-  momentNumber,
-  STATUS_COLORS,
-  tourList,
-  type PlotData,
-  type PlotEvent,
-  type TourMode,
-  EMPTY_FILTER,
-} from "@/lib/plot";
+import { eventOf, laneOf, momentNumber, STATUS_COLORS, tourList, type PlotData, type PlotEvent, type TourMode, EMPTY_FILTER } from "@/lib/plot";
 import { ancestorsOf, structureNodeTabId } from "@/lib/structure";
 import { cn } from "@/lib/utils";
 import { useProjectLocations } from "@/stores/locationStore";
@@ -326,7 +316,12 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
         </div>
         {/* Trame suivie : après les deux réglages, pour ne pas s'intercaler entre eux. */}
         {mode === "lane" && (
-          <select aria-label={t("tour.pickLane")} value={effectiveLane ?? ""} onChange={(e) => setLaneId(e.target.value)} className={cn(fieldClass, "h-8 w-44 min-w-0")}>
+          <select
+            aria-label={t("tour.pickLane")}
+            value={effectiveLane ?? ""}
+            onChange={(e) => setLaneId(e.target.value)}
+            className={cn(fieldClass, "h-8 w-44 min-w-0")}
+          >
             {data.lanes.map((l) => (
               <option key={l.id} value={l.id}>
                 {l.name}
@@ -341,10 +336,24 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
               {index + 1} / {list.length}
             </span>
           )}
-          <Button variant="outline" size="icon-sm" disabled={index <= 0} onClick={() => go(list[index - 1].id)} aria-label={t("tour.previous")} title={`${t("tour.previous")} (←)`}>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            disabled={index <= 0}
+            onClick={() => go(list[index - 1].id)}
+            aria-label={t("tour.previous")}
+            title={`${t("tour.previous")} (←)`}
+          >
             <ChevronLeft />
           </Button>
-          <Button variant="outline" size="icon-sm" disabled={index >= list.length - 1} onClick={() => go(list[index + 1].id)} aria-label={t("tour.next")} title={`${t("tour.next")} (→)`}>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            disabled={index >= list.length - 1}
+            onClick={() => go(list[index + 1].id)}
+            aria-label={t("tour.next")}
+            title={`${t("tour.next")} (→)`}
+          >
             <ChevronRight />
           </Button>
           {current && (
@@ -405,7 +414,9 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
               const lane = laneOf(data, event.laneId);
               return (
                 <div key={event.id}>
-                  {showAct && mode === "structure" && <p className="px-3 pt-3 pb-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">{act}</p>}
+                  {showAct && mode === "structure" && (
+                    <p className="px-3 pt-3 pb-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">{act}</p>
+                  )}
                   <div className={cn("group/toc flex items-center hover:bg-muted", event.id === current?.id && "bg-muted")}>
                     <button
                       type="button"
@@ -417,7 +428,9 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
                       <span className="min-w-0 flex-1">
                         <span className="block truncate">{event.title || t("untitled")}</span>
                         <span className="block truncate text-xs text-muted-foreground">
-                          {event.nodeId && links.nodePath(event.nodeId) ? links.nodePath(event.nodeId) : `${lane?.name}, ${t("board.moment", { number: momentNumber(event.row) }).toLowerCase()}`}
+                          {event.nodeId && links.nodePath(event.nodeId)
+                            ? links.nodePath(event.nodeId)
+                            : `${lane?.name}, ${t("board.moment", { number: momentNumber(event.row) }).toLowerCase()}`}
                         </span>
                       </span>
                     </button>
@@ -442,14 +455,33 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
             <div className="mx-auto max-w-3xl px-6 py-8">
               {list.map((event, i) => (
                 <div key={event.id} data-reading={event.id} className={cn("scroll-mt-4", i > 0 && "mt-10 border-t pt-10")}>
-                  <EventReading projectId={projectId} data={data} links={links} event={event} position={i + 1} total={list.length} onGo={go} onOpenFeature={onOpenFeature} compact />
+                  <EventReading
+                    projectId={projectId}
+                    data={data}
+                    links={links}
+                    event={event}
+                    position={i + 1}
+                    total={list.length}
+                    onGo={go}
+                    onOpenFeature={onOpenFeature}
+                    compact
+                  />
                 </div>
               ))}
             </div>
           ) : (
             current && (
               <div className="mx-auto max-w-3xl px-6 py-8">
-                <EventReading projectId={projectId} data={data} links={links} event={current} position={index + 1} total={list.length} onGo={go} onOpenFeature={onOpenFeature} />
+                <EventReading
+                  projectId={projectId}
+                  data={data}
+                  links={links}
+                  event={current}
+                  position={index + 1}
+                  total={list.length}
+                  onGo={go}
+                  onOpenFeature={onOpenFeature}
+                />
               </div>
             )
           )}
@@ -526,7 +558,13 @@ function Block({ id, icon: Icon, title, summary, children }: { id: string; icon:
   const bodyId = useId();
   return (
     <section className="rounded-xl border bg-card/60">
-      <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={toggle} className="flex min-h-11 w-full items-center gap-2.5 rounded-xl px-4 py-2 text-left hover:bg-muted/50">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={bodyId}
+        onClick={toggle}
+        className="flex min-h-11 w-full items-center gap-2.5 rounded-xl px-4 py-2 text-left hover:bg-muted/50"
+      >
         <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <span className="shrink-0 text-sm font-semibold">{title}</span>
         {!open && summary ? <span className="min-w-0 flex-1 truncate text-right text-xs text-muted-foreground">{summary}</span> : <span className="flex-1" />}
@@ -559,7 +597,11 @@ function EventReading({ projectId, data, links, event, position, total, onGo, on
   const castRelations = relations.filter((r) => cast.has(r.sourceId) && cast.has(r.targetId));
   const place = links.location(event.locationId);
   const placeParents: string[] = [];
-  for (let parent = place?.parentId ? links.location(place.parentId) : undefined; parent && placeParents.length < 4; parent = parent.parentId ? links.location(parent.parentId) : undefined) {
+  for (
+    let parent = place?.parentId ? links.location(place.parentId) : undefined;
+    parent && placeParents.length < 4;
+    parent = parent.parentId ? links.location(parent.parentId) : undefined
+  ) {
     placeParents.push(parent.name);
   }
   const node = links.node(event.nodeId);
@@ -632,7 +674,10 @@ function EventReading({ projectId, data, links, event, position, total, onGo, on
       <h2 className={cn("mt-3 leading-tight font-semibold text-balance", compact ? "text-2xl" : "text-3xl")}>
         {event.title || t("untitled")}
         {event.pivot && (
-          <span className="ml-2 inline-flex translate-y-[-3px] items-center gap-1 rounded-full px-2 py-0.5 align-middle text-xs font-semibold text-white" style={{ backgroundColor: lane?.color }}>
+          <span
+            className="ml-2 inline-flex translate-y-[-3px] items-center gap-1 rounded-full px-2 py-0.5 align-middle text-xs font-semibold text-white"
+            style={{ backgroundColor: lane?.color }}
+          >
             ◆ {t("board.pivot")}
           </span>
         )}
@@ -695,12 +740,20 @@ function EventReading({ projectId, data, links, event, position, total, onGo, on
 
         {place && (
           <Block id="place" icon={MapPin} title={t("reading.place")} summary={place.name}>
-            <button type="button" onClick={() => onOpenFeature(locationTabId(place.id))} className="flex w-full min-w-0 items-start gap-3 rounded-lg p-1 text-left hover:bg-muted/60">
+            <button
+              type="button"
+              onClick={() => onOpenFeature(locationTabId(place.id))}
+              className="flex w-full min-w-0 items-start gap-3 rounded-lg p-1 text-left hover:bg-muted/60"
+            >
               <LocationThumb projectId={projectId} location={place} customTypes={settings.customTypes} size="md" />
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{place.name}</span>
-                {placeParents.length > 0 && <span className="block text-xs text-muted-foreground">{t("reading.inside", { places: placeParents.join(", ") })}</span>}
-                {place.fields.description && <span className="mt-1 line-clamp-3 block text-sm leading-6 text-muted-foreground">{place.fields.description}</span>}
+                {placeParents.length > 0 && (
+                  <span className="block text-xs text-muted-foreground">{t("reading.inside", { places: placeParents.join(", ") })}</span>
+                )}
+                {place.fields.description && (
+                  <span className="mt-1 line-clamp-3 block text-sm leading-6 text-muted-foreground">{place.fields.description}</span>
+                )}
               </span>
             </button>
           </Block>
@@ -722,7 +775,12 @@ function EventReading({ projectId, data, links, event, position, total, onGo, on
                 <Repeat2 className="size-3.5" aria-hidden="true" />
                 {t("reading.alsoTold")}
                 {event.alsoNodeIds.map((id) => (
-                  <button key={id} type="button" onClick={() => onOpenFeature(structureNodeTabId(id))} className="rounded-full border bg-card px-2 py-0.5 text-foreground hover:border-foreground/30">
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => onOpenFeature(structureNodeTabId(id))}
+                    className="rounded-full border bg-card px-2 py-0.5 text-foreground hover:border-foreground/30"
+                  >
                     {links.nodeLabel(id) ?? "—"}
                   </button>
                 ))}
@@ -736,7 +794,11 @@ function EventReading({ projectId, data, links, event, position, total, onGo, on
             <ul className="mb-3 space-y-1.5">
               {notes.map((n) => (
                 <li key={n.id}>
-                  <button type="button" onClick={() => onOpenFeature(noteTabId(n.id))} className="block w-full min-w-0 rounded-lg border bg-card px-3 py-2 text-left hover:border-foreground/30">
+                  <button
+                    type="button"
+                    onClick={() => onOpenFeature(noteTabId(n.id))}
+                    className="block w-full min-w-0 rounded-lg border bg-card px-3 py-2 text-left hover:border-foreground/30"
+                  >
                     <span className="block truncate text-sm font-medium">{n.title || t("untitled")}</span>
                     {n.excerpt && <span className="mt-0.5 line-clamp-2 block text-xs leading-5 text-muted-foreground">{n.excerpt}</span>}
                   </button>
@@ -787,7 +849,9 @@ function EventReading({ projectId, data, links, event, position, total, onGo, on
                 return (
                   <li key={c.id} className="rounded-r-md border-l-[3px] border-l-sky-500 bg-card px-3 py-1.5">
                     <span className="text-xs text-muted-foreground">{t("reading.cluePlanted")}</span> {c.text}
-                    {mystery?.question && <span className="block text-xs text-muted-foreground">{t("reading.forMystery", { question: mystery.question })}</span>}
+                    {mystery?.question && (
+                      <span className="block text-xs text-muted-foreground">{t("reading.forMystery", { question: mystery.question })}</span>
+                    )}
                   </li>
                 );
               })}
@@ -801,12 +865,25 @@ function EventReading({ projectId, data, links, event, position, total, onGo, on
           </Block>
         )}
       </div>
-
     </article>
   );
 }
 
-function ChainItem({ data, event, kind, label, note, onGo }: { data: PlotData; event: PlotEvent; kind: "impact" | "influence" | "meeting"; label: string; note: string; onGo: (id: string) => void }) {
+function ChainItem({
+  data,
+  event,
+  kind,
+  label,
+  note,
+  onGo,
+}: {
+  data: PlotData;
+  event: PlotEvent;
+  kind: "impact" | "influence" | "meeting";
+  label: string;
+  note: string;
+  onGo: (id: string) => void;
+}) {
   const { t } = useTranslation("plot");
   const lane = laneOf(data, event.laneId);
   return (
@@ -856,7 +933,11 @@ function NodeBlock({
   const list = documents ?? [];
   return (
     <div className="min-w-0">
-      <button type="button" onClick={() => onOpenFeature(structureNodeTabId(nodeId))} className="flex max-w-full min-w-0 items-center gap-2 text-left hover:underline">
+      <button
+        type="button"
+        onClick={() => onOpenFeature(structureNodeTabId(nodeId))}
+        className="flex max-w-full min-w-0 items-center gap-2 text-left hover:underline"
+      >
         <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: color ?? undefined }} />
         <span className="truncate font-medium">{label}</span>
       </button>

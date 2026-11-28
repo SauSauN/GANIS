@@ -4,14 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { CheckCircle2 } from "lucide-react";
 import { EmailCodeForm } from "@/components/auth/EmailCodeForm";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
@@ -22,10 +15,7 @@ import { checkEmail, checkPassword, type ValidationIssue } from "@/lib/validator
 
 type Step = "identify" | "code" | "password" | "done";
 
-type Problem =
-  | { local: "usernameRequired" | "emailRequired" }
-  | { issue: ValidationIssue }
-  | { text: string };
+type Problem = { local: "usernameRequired" | "emailRequired" } | { issue: ValidationIssue } | { text: string };
 
 /**
  * Mot de passe oublié, par e-mail.
@@ -125,9 +115,7 @@ export default function RecoverEmail() {
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>{t("forgot.title")}</CardTitle>
-          <CardDescription>
-            {step === "password" ? t("email.recover.passwordSubtitle") : t("email.recover.subtitle")}
-          </CardDescription>
+          <CardDescription>{step === "password" ? t("email.recover.passwordSubtitle") : t("email.recover.subtitle")}</CardDescription>
         </CardHeader>
 
         <CardContent className="mt-4">
@@ -157,7 +145,11 @@ export default function RecoverEmail() {
                 <p className="text-xs text-muted-foreground">{t("email.recover.emailHint")}</p>
               </div>
 
-              {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
+              {message && (
+                <p role="alert" className="text-sm text-destructive">
+                  {message}
+                </p>
+              )}
 
               <Button type="submit" className="w-full">
                 {t("email.recover.sendCode")}
@@ -165,14 +157,7 @@ export default function RecoverEmail() {
             </form>
           )}
 
-          {step === "code" && (
-            <EmailCodeForm
-              email={email}
-              createUser={false}
-              onVerified={onVerified}
-              onBack={() => setStep("identify")}
-            />
-          )}
+          {step === "code" && <EmailCodeForm email={email} createUser={false} onVerified={onVerified} onBack={() => setStep("identify")} />}
 
           {step === "password" && (
             <form onSubmit={onSubmitPassword} noValidate className="space-y-4">
@@ -200,7 +185,11 @@ export default function RecoverEmail() {
                 />
               </div>
 
-              {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
+              {message && (
+                <p role="alert" className="text-sm text-destructive">
+                  {message}
+                </p>
+              )}
 
               <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? t("forgot.submitting") : t("forgot.submit")}
@@ -211,17 +200,11 @@ export default function RecoverEmail() {
 
         <CardFooter className="mt-4 flex-col gap-2">
           {RECOVERY_KEY_ENABLED && step === "identify" && (
-            <Link
-              to="/recover"
-              className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-            >
+            <Link to="/recover" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
               {t("email.recover.useKey")}
             </Link>
           )}
-          <Link
-            to="/login"
-            className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-          >
+          <Link to="/login" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
             {t("forgot.back")}
           </Link>
         </CardFooter>

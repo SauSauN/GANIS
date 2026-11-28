@@ -17,14 +17,7 @@ import { useTrashStore } from "@/stores/trashStore";
 import { useStructureStore } from "@/stores/structureStore";
 import { useSynopsisStore } from "@/stores/synopsisStore";
 import { useProjectLogoStore } from "@/stores/projectLogoStore";
-import type {
-  GanixImportMode,
-  GanixImportOutcome,
-  Project,
-  ProjectStatus,
-  ProjectType,
-  ProjectVisibility,
-} from "@/types";
+import type { GanixImportMode, GanixImportOutcome, Project, ProjectStatus, ProjectType, ProjectVisibility } from "@/types";
 
 interface CreateProjectInput {
   name: string;
@@ -60,13 +53,9 @@ interface ProjectState {
 
   fetchProjects: () => Promise<void>;
 
-  createProject: (
-    input: CreateProjectInput,
-  ) => Promise<Project>;
+  createProject: (input: CreateProjectInput) => Promise<Project>;
 
-  updateProject: (
-    input: UpdateProjectInput,
-  ) => Promise<Project>;
+  updateProject: (input: UpdateProjectInput) => Promise<Project>;
 
   duplicateProject: (id: string) => Promise<Project>;
 
@@ -74,11 +63,7 @@ interface ProjectState {
    * Rend un projet privé ou public (connexion nécessaire). Public → privé :
    * `confirmName` reprend le nom du projet, retapé par l'utilisateur.
    */
-  setVisibility: (
-    id: string,
-    visibility: ProjectVisibility,
-    confirmName?: string,
-  ) => Promise<Project>;
+  setVisibility: (id: string, visibility: ProjectVisibility, confirmName?: string) => Promise<Project>;
 
   /** Place un projet dans la corbeille (30 jours). */
   deleteProject: (id: string) => Promise<void>;
@@ -107,17 +92,7 @@ interface ProjectState {
   reset: () => void;
 }
 
-const initial: Pick<
-  ProjectState,
-  | "projects"
-  | "currentProjectId"
-  | "lastProjectId"
-  | "query"
-  | "loading"
-  | "error"
-  | "trash"
-  | "trashLoading"
-> = {
+const initial: Pick<ProjectState, "projects" | "currentProjectId" | "lastProjectId" | "query" | "loading" | "error" | "trash" | "trashLoading"> = {
   projects: [],
   currentProjectId: null,
   lastProjectId: null,
@@ -137,317 +112,158 @@ function messageOf(error: unknown, fallback: string): string {
 function upsert(projects: Project[], project: Project): Project[] {
   const exists = projects.some((item) => item.id === project.id);
 
-  return exists
-    ? projects.map((item) =>
-        item.id === project.id ? project : item,
-      )
-    : [project, ...projects];
+  return exists ? projects.map((item) => (item.id === project.id ? project : item)) : [project, ...projects];
 }
 
-export const useProjectStore =
-  create<ProjectState>((set, get) => {
-    /** Enregistre l'erreur dans le store puis la relance. */
-    function fail(error: unknown, fallback: string): never {
-      const message = messageOf(error, fallback);
+export const useProjectStore = create<ProjectState>((set, get) => {
+  /** Enregistre l'erreur dans le store puis la relance. */
+  function fail(error: unknown, fallback: string): never {
+    const message = messageOf(error, fallback);
 
+    set({
+      loading: false,
+      error: message,
+    });
+
+    throw error instanceof Error ? error : new Error(message);
+  }
+
+  return {
+    ...initial,
+
+    setQuery: (query) => {
+      set({ query });
+    },
+
+    clearError: () => {
+      set({ error: null });
+    },
+
+    fetchProjects: async () => {
       set({
-        loading: false,
-        error: message,
+        loading: true,
+        error: null,
       });
 
-      throw error instanceof Error
-        ? error
-        : new Error(message);
-    }
+      try {
+        const projects = await api.listProjects();
 
-    return {
-      ...initial,
-
-      setQuery: (query) => {
-        set({ query });
-      },
-
-      clearError: () => {
-        set({ error: null });
-      },
-
-      fetchProjects: async () => {
         set({
-          loading: true,
+          projects,
+          loading: false,
           error: null,
         });
-
-        try {
-          const projects = await api.listProjects();
-
-          set({
-            projects,
-            loading: false,
-            error: null,
-          });
-        } catch (error) {
-          set({
-            loading: false,
-            error: messageOf(
-              error,
-              i18n.t("errors:load.projects"),
-            ),
-          });
-        }
-      },
-
-      createProject: async (input) => {
+      } catch (error) {
         set({
-          loading: true,
-          error: null,
+          loading: false,
+          error: messageOf(error, i18n.t("errors:load.projects")),
         });
+      }
+    },
 
-        try {
-          const project = await api.createProject({
-            name: input.name,
-            description: input.description,
-            projectType: input.projectType,
-          });
+    createProject: async (input) => {
+      set({
+        loading: true,
+        error: null,
+      });
 
-          set((state) => ({
-            projects: upsert(state.projects, project),
-            loading: false,
-            error: null,
-          }));
-
-          return project;
-        } catch (error) {
-          return fail(
-            error,
-            i18n.t("errors:load.createProject"),
-          );
-        }
-      },
-
-      updateProject: async (input) => {
-        set({
-          loading: true,
-          error: null,
+      try {
+        const project = await api.createProject({
+          name: input.name,
+          description: input.description,
+          projectType: input.projectType,
         });
-
-        try {
-          const {
-            id,
-            name,
-            description,
-            projectType,
-            status,
-            isFavorite,
-            isArchived,
-          } = input;
-
-          const project = await api.updateProject(id, {
-            name,
-            description,
-            projectType,
-            status,
-            isFavorite,
-            isArchived,
-          });
-
-          set((state) => ({
-            projects: upsert(state.projects, project),
-            loading: false,
-            error: null,
-          }));
-
-          return project;
-        } catch (error) {
-          return fail(
-            error,
-            i18n.t("errors:load.updateProject"),
-          );
-        }
-      },
-
-      duplicateProject: async (id) => {
-        set({
-          loading: true,
-          error: null,
-        });
-
-        try {
-          const project = await api.duplicateProject(id);
-
-          set((state) => ({
-            projects: upsert(state.projects, project),
-            loading: false,
-            error: null,
-          }));
-
-          return project;
-        } catch (error) {
-          return fail(
-            error,
-            i18n.t("errors:load.duplicateProject"),
-          );
-        }
-      },
-
-      setVisibility: async (id, visibility, confirmName) => {
-        set({
-          loading: true,
-          error: null,
-        });
-
-        try {
-          const project = await api.setProjectVisibility(id, visibility, confirmName);
-
-          set((state) => ({
-            projects: upsert(state.projects, project),
-            loading: false,
-            error: null,
-          }));
-
-          return project;
-        } catch (error) {
-          return fail(
-            error,
-            i18n.t("errors:load.visibility"),
-          );
-        }
-      },
-
-      importGanix: async (stagingId, mode) => {
-        const outcome = await api.confirmGanixImport(stagingId, mode);
-
-        // Remplacement : les données gardées en mémoire pour ce projet sont
-        // périmées et seront relues à la prochaine ouverture.
-        if (outcome.backup) {
-          useSynopsisStore.getState().reset();
-          useProjectLogoStore.getState().reset();
-          useCharacterStore.getState().reset();
-          useRelationStore.getState().reset();
-          useLocationStore.getState().reset();
-          usePlaceLinkStore.getState().reset();
-          useWorldStore.getState().reset();
-          useWorldLinkStore.getState().reset();
-          useStructureStore.getState().reset();
-          useNoteStore.getState().reset();
-          usePlotStore.getState().reset();
-          useGlossaryStore.getState().reset();
-          useSheetDisplayStore.getState().reset();
-          useTrashStore.getState().reset();
-          useToastStore.getState().clear();
-          forgetSessionCaches();
-        }
 
         set((state) => ({
-          projects: upsert(state.projects, outcome.project),
+          projects: upsert(state.projects, project),
+          loading: false,
           error: null,
         }));
 
-        // La sauvegarde de l'ancienne version est dans la corbeille des projets.
-        if (outcome.backup) void get().fetchTrash();
+        return project;
+      } catch (error) {
+        return fail(error, i18n.t("errors:load.createProject"));
+      }
+    },
 
-        return outcome;
-      },
+    updateProject: async (input) => {
+      set({
+        loading: true,
+        error: null,
+      });
 
-      deleteProject: async (id) => {
-        set({
-          loading: true,
+      try {
+        const { id, name, description, projectType, status, isFavorite, isArchived } = input;
+
+        const project = await api.updateProject(id, {
+          name,
+          description,
+          projectType,
+          status,
+          isFavorite,
+          isArchived,
+        });
+
+        set((state) => ({
+          projects: upsert(state.projects, project),
+          loading: false,
           error: null,
-        });
+        }));
 
-        try {
-          await api.deleteProject(id);
+        return project;
+      } catch (error) {
+        return fail(error, i18n.t("errors:load.updateProject"));
+      }
+    },
 
-          set((state) => ({
-            projects: state.projects.filter(
-              (project) => project.id !== id,
-            ),
-            currentProjectId:
-              state.currentProjectId === id
-                ? null
-                : state.currentProjectId,
-            lastProjectId:
-              state.lastProjectId === id ? null : state.lastProjectId,
-            loading: false,
-            error: null,
-          }));
-          // Le projet est maintenant dans la corbeille : son compteur suit.
-          void get().fetchTrash().catch(() => {});
-        } catch (error) {
-          fail(
-            error,
-            i18n.t("errors:load.deleteProject"),
-          );
-        }
-      },
+    duplicateProject: async (id) => {
+      set({
+        loading: true,
+        error: null,
+      });
 
-      fetchTrash: async () => {
-        set({ trashLoading: true });
+      try {
+        const project = await api.duplicateProject(id);
 
-        try {
-          const trash = await api.listProjectTrash();
-          set({ trash, trashLoading: false });
-        } catch (error) {
-          set({ trashLoading: false });
-          throw error;
-        }
-      },
+        set((state) => ({
+          projects: upsert(state.projects, project),
+          loading: false,
+          error: null,
+        }));
 
-      restoreProjects: async (ids) => {
-        const restored: Project[] = [];
+        return project;
+      } catch (error) {
+        return fail(error, i18n.t("errors:load.duplicateProject"));
+      }
+    },
 
-        try {
-          for (const id of ids) {
-            restored.push(await api.restoreProject(id));
-          }
-        } finally {
-          const back = new Set(restored.map((project) => project.id));
+    setVisibility: async (id, visibility, confirmName) => {
+      set({
+        loading: true,
+        error: null,
+      });
 
-          set((state) => ({
-            projects: restored.reduce(upsert, state.projects),
-            trash: state.trash.filter((project) => !back.has(project.id)),
-          }));
-        }
+      try {
+        const project = await api.setProjectVisibility(id, visibility, confirmName);
 
-        return restored;
-      },
+        set((state) => ({
+          projects: upsert(state.projects, project),
+          loading: false,
+          error: null,
+        }));
 
-      purgeProjects: async (ids, confirmPublic = false) => {
-        const purged = new Set<string>();
+        return project;
+      } catch (error) {
+        return fail(error, i18n.t("errors:load.visibility"));
+      }
+    },
 
-        try {
-          for (const id of ids) {
-            await api.purgeProject(id, confirmPublic);
-            purged.add(id);
-          }
-        } finally {
-          set((state) => ({
-            trash: state.trash.filter((project) => !purged.has(project.id)),
-          }));
-        }
-      },
+    importGanix: async (stagingId, mode) => {
+      const outcome = await api.confirmGanixImport(stagingId, mode);
 
-      openProject: async (id) => {
-        try {
-          const project = await api.openProject(id);
-
-          set((state) => ({
-            projects: upsert(state.projects, project),
-            currentProjectId: id,
-            lastProjectId: id,
-            error: null,
-          }));
-
-          return project;
-        } catch (error) {
-          return fail(
-            error,
-            i18n.t("errors:load.openProject"),
-          );
-        }
-      },
-
-      closeProject: () => {
-        // Le synopsis, les personnages et les lieux appartiennent au projet qu'on quitte.
+      // Remplacement : les données gardées en mémoire pour ce projet sont
+      // périmées et seront relues à la prochaine ouverture.
+      if (outcome.backup) {
         useSynopsisStore.getState().reset();
         useProjectLogoStore.getState().reset();
         useCharacterStore.getState().reset();
@@ -463,35 +279,154 @@ export const useProjectStore =
         useSheetDisplayStore.getState().reset();
         useTrashStore.getState().reset();
         useToastStore.getState().clear();
-
-        set({
-          currentProjectId: null,
-        });
-      },
-
-      reset: () => {
-        // Appelé à la connexion, à la déconnexion et en quittant le mode
-        // invité : aucune donnée de la session précédente ne doit rester
-        // en mémoire.
-        useSynopsisStore.getState().reset();
-        useProjectLogoStore.getState().reset();
-        useCharacterStore.getState().reset();
-        useRelationStore.getState().reset();
-        useLocationStore.getState().reset();
-        usePlaceLinkStore.getState().reset();
-        useWorldStore.getState().reset();
-        useWorldLinkStore.getState().reset();
-        useStructureStore.getState().reset();
-        useNoteStore.getState().reset();
-        usePlotStore.getState().reset();
-        useGlossaryStore.getState().reset();
-        useSheetDisplayStore.getState().reset();
-        useTrashStore.getState().reset();
-        useToastStore.getState().clear();
-        // Caches d'images déchiffrées et autres stores inscrits (manga, série…).
         forgetSessionCaches();
+      }
 
-        set(initial);
-      },
-    };
-  });
+      set((state) => ({
+        projects: upsert(state.projects, outcome.project),
+        error: null,
+      }));
+
+      // La sauvegarde de l'ancienne version est dans la corbeille des projets.
+      if (outcome.backup) void get().fetchTrash();
+
+      return outcome;
+    },
+
+    deleteProject: async (id) => {
+      set({
+        loading: true,
+        error: null,
+      });
+
+      try {
+        await api.deleteProject(id);
+
+        set((state) => ({
+          projects: state.projects.filter((project) => project.id !== id),
+          currentProjectId: state.currentProjectId === id ? null : state.currentProjectId,
+          lastProjectId: state.lastProjectId === id ? null : state.lastProjectId,
+          loading: false,
+          error: null,
+        }));
+        // Le projet est maintenant dans la corbeille : son compteur suit.
+        void get()
+          .fetchTrash()
+          .catch(() => {});
+      } catch (error) {
+        fail(error, i18n.t("errors:load.deleteProject"));
+      }
+    },
+
+    fetchTrash: async () => {
+      set({ trashLoading: true });
+
+      try {
+        const trash = await api.listProjectTrash();
+        set({ trash, trashLoading: false });
+      } catch (error) {
+        set({ trashLoading: false });
+        throw error;
+      }
+    },
+
+    restoreProjects: async (ids) => {
+      const restored: Project[] = [];
+
+      try {
+        for (const id of ids) {
+          restored.push(await api.restoreProject(id));
+        }
+      } finally {
+        const back = new Set(restored.map((project) => project.id));
+
+        set((state) => ({
+          projects: restored.reduce(upsert, state.projects),
+          trash: state.trash.filter((project) => !back.has(project.id)),
+        }));
+      }
+
+      return restored;
+    },
+
+    purgeProjects: async (ids, confirmPublic = false) => {
+      const purged = new Set<string>();
+
+      try {
+        for (const id of ids) {
+          await api.purgeProject(id, confirmPublic);
+          purged.add(id);
+        }
+      } finally {
+        set((state) => ({
+          trash: state.trash.filter((project) => !purged.has(project.id)),
+        }));
+      }
+    },
+
+    openProject: async (id) => {
+      try {
+        const project = await api.openProject(id);
+
+        set((state) => ({
+          projects: upsert(state.projects, project),
+          currentProjectId: id,
+          lastProjectId: id,
+          error: null,
+        }));
+
+        return project;
+      } catch (error) {
+        return fail(error, i18n.t("errors:load.openProject"));
+      }
+    },
+
+    closeProject: () => {
+      // Le synopsis, les personnages et les lieux appartiennent au projet qu'on quitte.
+      useSynopsisStore.getState().reset();
+      useProjectLogoStore.getState().reset();
+      useCharacterStore.getState().reset();
+      useRelationStore.getState().reset();
+      useLocationStore.getState().reset();
+      usePlaceLinkStore.getState().reset();
+      useWorldStore.getState().reset();
+      useWorldLinkStore.getState().reset();
+      useStructureStore.getState().reset();
+      useNoteStore.getState().reset();
+      usePlotStore.getState().reset();
+      useGlossaryStore.getState().reset();
+      useSheetDisplayStore.getState().reset();
+      useTrashStore.getState().reset();
+      useToastStore.getState().clear();
+
+      set({
+        currentProjectId: null,
+      });
+    },
+
+    reset: () => {
+      // Appelé à la connexion, à la déconnexion et en quittant le mode
+      // invité : aucune donnée de la session précédente ne doit rester
+      // en mémoire.
+      useSynopsisStore.getState().reset();
+      useProjectLogoStore.getState().reset();
+      useCharacterStore.getState().reset();
+      useRelationStore.getState().reset();
+      useLocationStore.getState().reset();
+      usePlaceLinkStore.getState().reset();
+      useWorldStore.getState().reset();
+      useWorldLinkStore.getState().reset();
+      useStructureStore.getState().reset();
+      useNoteStore.getState().reset();
+      usePlotStore.getState().reset();
+      useGlossaryStore.getState().reset();
+      useSheetDisplayStore.getState().reset();
+      useTrashStore.getState().reset();
+      useToastStore.getState().clear();
+      // Caches d'images déchiffrées et autres stores inscrits (manga, série…).
+      forgetSessionCaches();
+
+      set(initial);
+    },
+  };
+});

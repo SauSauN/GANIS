@@ -96,43 +96,45 @@ export function StoryContinuityView({ project, feature, onOpenFeature }: StoryCo
           <span className="h-8" />
         ) : (
           <>
-              <ContinuityModeSwitch
-                mode={tab}
-                onMode={setTab}
-                label={feature.label}
-                labels={{ path: t("continuity.tabs.path"), presence: t("continuity.tabs.presence") }}
-              />
-              {tab === "presence" ? (
-                <ContinuityLevelSelect levels={levels} level={columnLevel} onLevel={setLevel} hint={t("continuity.presenceHint")} />
-              ) : (
-                <>
-                  <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <span className="shrink-0">{t("continuity.character")}</span>
-                    <select value={selected} onChange={(e) => setCharacterId(e.target.value)} className={cn(select, "w-64 text-foreground")}>
-                      {appearing.length === 0 && <option value="">—</option>}
-                      {appearing.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {fullName(c) || "—"} ({counts.get(c.id)})
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <span className="shrink-0">{t("continuity.location")}</span>
-                    <select value={locationId} onChange={(e) => setLocationId(e.target.value)} className={cn(select, "w-56 text-foreground")}>
-                      <option value="">{t("continuity.allLocations")}</option>
-                      {locations.map((l) => (
-                        <option key={l.id} value={l.id}>
-                          {l.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </>
-              )}
-              <p className="ml-auto text-xs text-muted-foreground tabular-nums">
-                {tab === "presence" ? table && t("continuity.characters", { count: table.rows.length }) : selected && t("continuity.appearances", { count: rows.length })}
-              </p>
+            <ContinuityModeSwitch
+              mode={tab}
+              onMode={setTab}
+              label={feature.label}
+              labels={{ path: t("continuity.tabs.path"), presence: t("continuity.tabs.presence") }}
+            />
+            {tab === "presence" ? (
+              <ContinuityLevelSelect levels={levels} level={columnLevel} onLevel={setLevel} hint={t("continuity.presenceHint")} />
+            ) : (
+              <>
+                <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <span className="shrink-0">{t("continuity.character")}</span>
+                  <select value={selected} onChange={(e) => setCharacterId(e.target.value)} className={cn(select, "w-64 text-foreground")}>
+                    {appearing.length === 0 && <option value="">—</option>}
+                    {appearing.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {fullName(c) || "—"} ({counts.get(c.id)})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <span className="shrink-0">{t("continuity.location")}</span>
+                  <select value={locationId} onChange={(e) => setLocationId(e.target.value)} className={cn(select, "w-56 text-foreground")}>
+                    <option value="">{t("continuity.allLocations")}</option>
+                    {locations.map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {l.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </>
+            )}
+            <p className="ml-auto text-xs text-muted-foreground tabular-nums">
+              {tab === "presence"
+                ? table && t("continuity.characters", { count: table.rows.length })
+                : selected && t("continuity.appearances", { count: rows.length })}
+            </p>
           </>
         )
       }
@@ -159,47 +161,52 @@ export function StoryContinuityView({ project, feature, onOpenFeature }: StoryCo
               )
             ) : appearing.length === 0 ? (
               <p className="rounded-xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">{t("continuity.choose")}</p>
+            ) : rows.length === 0 ? (
+              <p className="rounded-xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">{t("continuity.none")}</p>
             ) : (
-              rows.length === 0 ? (
-                <p className="rounded-xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">{t("continuity.none")}</p>
-              ) : (
-                <ol className="relative space-y-2 border-l pl-5" data-testid="continuity-path">
-                  {rows.map((row) => {
-                    const places = row.places.map(locationName).filter(Boolean).join(", ");
-                    return (
-                      <li key={row.node.id} className="relative">
-                        <span
-                          className={cn("absolute top-3 -left-[25px] size-2.5 rounded-full border-2 border-background", row.changed ? "bg-warning" : row.role === "mentioned" ? "bg-muted-foreground/40" : "bg-primary/60")}
-                          aria-hidden="true"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => onOpenFeature(structureNodeTabId(row.node.id))}
-                          className="w-full rounded-lg border bg-card px-4 py-2.5 text-left shadow-sm transition-colors hover:bg-muted/40"
-                        >
-                          <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
-                            <span className="font-medium">{whereOf(row)}</span>
-                            <span className="text-muted-foreground">· {row.role ? t(`node.roles.character.${row.role}`) : t("continuity.speaksOnly")}</span>
-                            {places && <span className="text-muted-foreground">· {places}</span>}
-                            {row.lines > 0 && <span className="ml-auto text-xs text-muted-foreground tabular-nums">{t("continuity.speaks", { count: row.lines })}</span>}
-                          </p>
-                          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm">
-                            <span className="text-xs font-medium text-muted-foreground">{t("continuity.state")}</span>
-                            <span className={cn(!row.state && "text-muted-foreground", row.changed && "font-medium text-warning")}>{row.state || t("continuity.noState")}</span>
-                            {row.changed && (
-                              <span className="flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-xs text-warning">
-                                <History className="size-3" aria-hidden="true" />
-                                {t("continuity.changed")} · {t("continuity.was", { state: row.previousState })}
-                              </span>
-                            )}
-                          </p>
-                          {row.node.summary.trim() && <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{row.node.summary.trim()}</p>}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ol>
-              )
+              <ol className="relative space-y-2 border-l pl-5" data-testid="continuity-path">
+                {rows.map((row) => {
+                  const places = row.places.map(locationName).filter(Boolean).join(", ");
+                  return (
+                    <li key={row.node.id} className="relative">
+                      <span
+                        className={cn(
+                          "absolute top-3 -left-[25px] size-2.5 rounded-full border-2 border-background",
+                          row.changed ? "bg-warning" : row.role === "mentioned" ? "bg-muted-foreground/40" : "bg-primary/60",
+                        )}
+                        aria-hidden="true"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => onOpenFeature(structureNodeTabId(row.node.id))}
+                        className="w-full rounded-lg border bg-card px-4 py-2.5 text-left shadow-sm transition-colors hover:bg-muted/40"
+                      >
+                        <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
+                          <span className="font-medium">{whereOf(row)}</span>
+                          <span className="text-muted-foreground">· {row.role ? t(`node.roles.character.${row.role}`) : t("continuity.speaksOnly")}</span>
+                          {places && <span className="text-muted-foreground">· {places}</span>}
+                          {row.lines > 0 && (
+                            <span className="ml-auto text-xs text-muted-foreground tabular-nums">{t("continuity.speaks", { count: row.lines })}</span>
+                          )}
+                        </p>
+                        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+                          <span className="text-xs font-medium text-muted-foreground">{t("continuity.state")}</span>
+                          <span className={cn(!row.state && "text-muted-foreground", row.changed && "font-medium text-warning")}>
+                            {row.state || t("continuity.noState")}
+                          </span>
+                          {row.changed && (
+                            <span className="flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-xs text-warning">
+                              <History className="size-3" aria-hidden="true" />
+                              {t("continuity.changed")} · {t("continuity.was", { state: row.previousState })}
+                            </span>
+                          )}
+                        </p>
+                        {row.node.summary.trim() && <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{row.node.summary.trim()}</p>}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
             )}
           </>
         )}

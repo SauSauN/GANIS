@@ -70,41 +70,23 @@ export default function App() {
               {/* Configuration initiale (premier lancement)                    */}
               {/* ============================================================ */}
 
-              <Route
-                path="/setup"
-                element={<Setup />}
-              />
+              <Route path="/setup" element={<Setup />} />
 
               {/* ============================================================ */}
               {/* Routes publiques                                              */}
               {/* ============================================================ */}
 
-              <Route
-                path="/"
-                element={<Welcome />}
-              />
+              <Route path="/" element={<Welcome />} />
 
-              <Route
-                path="/login"
-                element={<Login />}
-              />
+              <Route path="/login" element={<Login />} />
 
-              <Route
-                path="/register"
-                element={<Register />}
-              />
+              <Route path="/register" element={<Register />} />
 
               {/* Mot de passe oublié : clé de récupération */}
-              <Route
-                path="/recover"
-                element={<Recover />}
-              />
+              <Route path="/recover" element={<Recover />} />
 
               {/* Mot de passe oublié : code envoyé par e-mail (Supabase) */}
-              <Route
-                path="/recover-email"
-                element={<RecoverEmail />}
-              />
+              <Route path="/recover-email" element={<RecoverEmail />} />
 
               {/* ============================================================ */}
               {/* Projets : avec ou sans connexion                              */}
@@ -114,29 +96,17 @@ export default function App() {
 
               <Route element={<ProtectedRoute allowGuest />}>
                 {/* Tableau de bord */}
-                <Route
-                  path="/dashboard"
-                  element={<Dashboard />}
-                />
+                <Route path="/dashboard" element={<Dashboard />} />
 
                 {/* Espace de travail d'un projet */}
-                <Route
-                  path="/workspace/:projectId"
-                  element={<Workspace />}
-                />
+                <Route path="/workspace/:projectId" element={<Workspace />} />
 
                 {/* Paramètres généraux : sans compte, seulement ce qui est
                     propre à l'appareil (apparence, enregistrement). */}
-                <Route
-                  path="/settings"
-                  element={<Settings />}
-                />
+                <Route path="/settings" element={<Settings />} />
 
                 {/* Packages : thèmes système et créations de l'utilisateur */}
-                <Route
-                  path="/packages"
-                  element={<Packages />}
-                />
+                <Route path="/packages" element={<Packages />} />
               </Route>
 
               {/* ============================================================ */}
@@ -145,37 +115,22 @@ export default function App() {
 
               <Route element={<ProtectedRoute />}>
                 {/* Rythme de travail (bouton de la barre du haut, sur le tableau de bord) */}
-                <Route
-                  path="/activity"
-                  element={<Activity />}
-                />
+                <Route path="/activity" element={<Activity />} />
 
                 {/* Éditeur de thème (mode développeur, vérifié par Rust) */}
-                <Route
-                  path="/packages/themes/new"
-                  element={<ThemeEditor />}
-                />
+                <Route path="/packages/themes/new" element={<ThemeEditor />} />
 
-                <Route
-                  path="/packages/themes/:packageId"
-                  element={<ThemeEditor />}
-                />
+                <Route path="/packages/themes/:packageId" element={<ThemeEditor />} />
 
                 {/* Ancienne adresse du profil : redirigée vers les paramètres */}
-                <Route
-                  path="/profile"
-                  element={<Navigate to="/settings" replace />}
-                />
+                <Route path="/profile" element={<Navigate to="/settings" replace />} />
               </Route>
 
               {/* ============================================================ */}
               {/* Route inconnue                                                */}
               {/* ============================================================ */}
 
-              <Route
-                path="*"
-                element={<Navigate to="/" replace />}
-              />
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </SetupGate>
         </ErrorBoundary>

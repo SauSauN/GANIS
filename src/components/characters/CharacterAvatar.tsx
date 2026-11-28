@@ -45,12 +45,7 @@ interface AvatarFaceProps {
 export function AvatarFace({ colorKey, name, url, size = "md", square = false, className, style, frame }: AvatarFaceProps) {
   const { t } = useTranslation("characters");
 
-  const shape = cn(
-    "shrink-0 overflow-hidden ring-1 ring-border",
-    square ? "rounded-lg" : "rounded-full",
-    SIZES[size],
-    className,
-  );
+  const shape = cn("shrink-0 overflow-hidden ring-1 ring-border", square ? "rounded-lg" : "rounded-full", SIZES[size], className);
 
   const framed = frameStyle(frame);
   if (url && framed) {
@@ -63,15 +58,7 @@ export function AvatarFace({ colorKey, name, url, size = "md", square = false, c
   }
 
   if (url) {
-    return (
-      <img
-        src={url}
-        alt={t("portrait.alt", { name })}
-        draggable={false}
-        className={cn(shape, "bg-muted object-cover")}
-        style={style}
-      />
-    );
+    return <img src={url} alt={t("portrait.alt", { name })} draggable={false} className={cn(shape, "bg-muted object-cover")} style={style} />;
   }
 
   return (
@@ -97,14 +84,5 @@ export function CharacterAvatar({ projectId, character, size, className }: Chara
   const url = usePortraitUrl(projectId, character);
   const frame = useImageFrame(projectId, portraitFrameKey("character", character.id));
 
-  return (
-    <AvatarFace
-      colorKey={character.id}
-      name={fullName(character)}
-      url={url}
-      frame={frame}
-      size={size}
-      className={className}
-    />
-  );
+  return <AvatarFace colorKey={character.id} name={fullName(character)} url={url} frame={frame} size={size} className={className} />;
 }

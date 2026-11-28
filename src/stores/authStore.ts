@@ -54,22 +54,14 @@ interface AuthState {
   /** Oublie la clé de récupération une fois notée par l'utilisateur. */
   clearPendingRecoveryKey: () => void;
 
-  login: (
-    username: string,
-    password: string,
-    options?: LoginOptions,
-  ) => Promise<boolean>;
+  login: (username: string, password: string, options?: LoginOptions) => Promise<boolean>;
 
   /**
    * Crée un compte. Retourne `null` en cas d'échec ; sinon la clé de
    * récupération du compte (à montrer une seule fois), qui vaut `null`
    * tant que les clés de récupération sont désactivées.
    */
-  register: (input: {
-    username: string;
-    password: string;
-    email?: string;
-  }) => Promise<{ recoveryKey: string | null } | null>;
+  register: (input: { username: string; password: string; email?: string }) => Promise<{ recoveryKey: string | null } | null>;
 
   logout: () => Promise<void>;
 
@@ -130,10 +122,7 @@ function resetSession(set: (state: Partial<AuthState>) => void) {
   });
 }
 
-const messageOf = (e: unknown): string =>
-  e instanceof ApiError
-    ? e.message
-    : i18n.t("errors:unexpected");
+const messageOf = (e: unknown): string => (e instanceof ApiError ? e.message : i18n.t("errors:unexpected"));
 
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,

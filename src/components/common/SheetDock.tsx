@@ -137,9 +137,7 @@ export function SheetDock({ visual, name, nameMuted, subtitle, badges, sections,
   /** « Modifier » : ouvre l'inspecteur et met le curseur dans le premier champ. */
   function edit() {
     setInspectorOpen(true);
-    requestAnimationFrame(() =>
-      document.getElementById(inspectorId)?.querySelector<HTMLElement>("input, textarea, select, button[role='combobox']")?.focus(),
-    );
+    requestAnimationFrame(() => document.getElementById(inspectorId)?.querySelector<HTMLElement>("input, textarea, select, button[role='combobox']")?.focus());
   }
 
   function onTabsKeyDown(event: React.KeyboardEvent) {
@@ -147,11 +145,15 @@ export function SheetDock({ visual, name, nameMuted, subtitle, badges, sections,
     const ids = all.map((item) => item.id);
     const index = ids.indexOf(selectedId ?? "");
     const next =
-      event.key === "ArrowRight" ? ids[(index + 1) % ids.length]
-      : event.key === "ArrowLeft" ? ids[(index - 1 + ids.length) % ids.length]
-      : event.key === "Home" ? ids[0]
-      : event.key === "End" ? ids[ids.length - 1]
-      : null;
+      event.key === "ArrowRight"
+        ? ids[(index + 1) % ids.length]
+        : event.key === "ArrowLeft"
+          ? ids[(index - 1 + ids.length) % ids.length]
+          : event.key === "Home"
+            ? ids[0]
+            : event.key === "End"
+              ? ids[ids.length - 1]
+              : null;
     if (!next) return;
     event.preventDefault();
     setSelected(next);
@@ -251,7 +253,11 @@ export function SheetDock({ visual, name, nameMuted, subtitle, badges, sections,
             ) : (
               <section id={inspectorId} aria-labelledby={`${inspectorId}-title`}>
                 <div className="flex items-center gap-2 px-4 pt-4 pb-2">
-                  <current.icon className={cn("size-4 shrink-0", !current.tint && "text-primary")} style={current.tint ? { color: current.tint.color } : undefined} aria-hidden="true" />
+                  <current.icon
+                    className={cn("size-4 shrink-0", !current.tint && "text-primary")}
+                    style={current.tint ? { color: current.tint.color } : undefined}
+                    aria-hidden="true"
+                  />
                   <h3 id={`${inspectorId}-title`} className="min-w-0 flex-1 truncate text-sm font-semibold">
                     {current.title}
                   </h3>

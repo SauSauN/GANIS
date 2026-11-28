@@ -115,7 +115,10 @@ export function ReplaceView({ project, feature, onOpenFeature }: ReplaceViewProp
       const versionName = t("replace.versionName", { from: result.options.query, to: replacement || t("replace.empty") });
       const outcome = await api.replaceInManuscript(project.id, result.options, replacement, targets, versionName);
       outcome.nodes.forEach(({ node }) => applyNode(project.id, node));
-      notifyNovelTextChanged(project.id, outcome.nodes.map(({ node }) => node.id));
+      notifyNovelTextChanged(
+        project.id,
+        outcome.nodes.map(({ node }) => node.id),
+      );
       refreshWriting(project.id);
       setDone({ result: outcome, undone: false });
       // Résultat en notification (rien ne bouge dans la page), avec « Annuler ».
@@ -143,7 +146,10 @@ export function ReplaceView({ project, feature, onOpenFeature }: ReplaceViewProp
       for (const { node, before } of replaced.nodes) {
         applyNode(project.id, await api.setStructureNodeContent(project.id, node.id, before));
       }
-      notifyNovelTextChanged(project.id, replaced.nodes.map(({ node }) => node.id));
+      notifyNovelTextChanged(
+        project.id,
+        replaced.nodes.map(({ node }) => node.id),
+      );
       refreshWriting(project.id);
       setDone({ result: replaced, undone: true });
       toast({ tone: "success", key: `replace:${project.id}`, message: t("replace.undone") });
@@ -174,11 +180,25 @@ export function ReplaceView({ project, feature, onOpenFeature }: ReplaceViewProp
           <div className="grid gap-3 md:grid-cols-2">
             <label className="space-y-1.5 text-sm font-medium">
               {t("replace.find")}
-              <input ref={queryRef} value={query} maxLength={500} placeholder={t("common:placeholders.find")} onChange={(e) => setQuery(e.target.value)} className={fieldClass} autoFocus />
+              <input
+                ref={queryRef}
+                value={query}
+                maxLength={500}
+                placeholder={t("common:placeholders.find")}
+                onChange={(e) => setQuery(e.target.value)}
+                className={fieldClass}
+                autoFocus
+              />
             </label>
             <label className="space-y-1.5 text-sm font-medium">
               {t("replace.replaceWith")}
-              <input value={replacement} maxLength={500} placeholder={t("common:placeholders.replaceWith")} onChange={(e) => setReplacement(e.target.value)} className={fieldClass} />
+              <input
+                value={replacement}
+                maxLength={500}
+                placeholder={t("common:placeholders.replaceWith")}
+                onChange={(e) => setReplacement(e.target.value)}
+                className={fieldClass}
+              />
             </label>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -196,8 +216,6 @@ export function ReplaceView({ project, feature, onOpenFeature }: ReplaceViewProp
             </Button>
           </div>
         </form>
-
-
 
         {result && (
           <section className="rounded-xl border bg-card shadow-sm">
@@ -219,7 +237,9 @@ export function ReplaceView({ project, feature, onOpenFeature }: ReplaceViewProp
                 </>
               )}
             </header>
-            {result.found.truncated && <p className="border-b px-5 py-2 text-xs text-muted-foreground">{t("replace.truncated", { count: result.found.matches.length })}</p>}
+            {result.found.truncated && (
+              <p className="border-b px-5 py-2 text-xs text-muted-foreground">{t("replace.truncated", { count: result.found.matches.length })}</p>
+            )}
             <div className="divide-y">
               {groups.map((group) => {
                 const node = nodeOf(group.nodeId);
@@ -254,10 +274,20 @@ export function ReplaceView({ project, feature, onOpenFeature }: ReplaceViewProp
                         return (
                           <li key={key}>
                             <label className="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1 text-sm hover:bg-muted/60">
-                              <input type="checkbox" checked={on} onChange={(e) => toggle([key], e.target.checked)} className="mt-1 size-3.5 shrink-0 accent-primary" />
+                              <input
+                                type="checkbox"
+                                checked={on}
+                                onChange={(e) => toggle([key], e.target.checked)}
+                                className="mt-1 size-3.5 shrink-0 accent-primary"
+                              />
                               <span className={cn("min-w-0 font-serif leading-6", !on && "opacity-60")}>
                                 <span className="text-muted-foreground">{match.before}</span>
-                                <mark className={cn("rounded-sm px-0.5 text-foreground", on ? "bg-destructive/15 line-through decoration-destructive/70" : "bg-warning/25")}>
+                                <mark
+                                  className={cn(
+                                    "rounded-sm px-0.5 text-foreground",
+                                    on ? "bg-destructive/15 line-through decoration-destructive/70" : "bg-warning/25",
+                                  )}
+                                >
                                   {match.text}
                                 </mark>
                                 {on && replacement && <ins className="rounded-sm bg-success/20 px-0.5 text-foreground no-underline">{preview(match.text)}</ins>}

@@ -125,7 +125,10 @@ describe("plot", () => {
     expect(messy.lanes.filter((l) => l.main)).toHaveLength(1);
     expect(messy.lanes[1].name).toBe("Principale");
     expect(messy.lanes[1].color).toMatch(/^#/);
-    expect(messy.events.map((e) => [e.id, e.row])).toEqual([["1", 2], ["2", 3]]);
+    expect(messy.events.map((e) => [e.id, e.row])).toEqual([
+      ["1", 2],
+      ["2", 3],
+    ]);
     expect(messy.events[0].status).toBe("idea");
     expect(messy.events[0].tags).toEqual(["Brume"]);
     expect(messy.links).toHaveLength(1);
@@ -144,8 +147,18 @@ describe("plot", () => {
     expect(data.events.find((e) => e.id === "m2")!.row).toBe(3);
     expect(p1).toMatchObject({ laneId: "b", row: 1 });
 
-    placeEvent(data, data.events.find((e) => e.id === "e1")!, "b", 2);
-    expect(data.events.filter((e) => e.laneId === "b").map((e) => e.row).sort()).toEqual([1, 2, 3, 4]);
+    placeEvent(
+      data,
+      data.events.find((e) => e.id === "e1")!,
+      "b",
+      2,
+    );
+    expect(
+      data.events
+        .filter((e) => e.laneId === "b")
+        .map((e) => e.row)
+        .sort(),
+    ).toEqual([1, 2, 3, 4]);
   });
 
   it("inserts and removes moments with their labels, acts and tension", () => {
@@ -215,7 +228,10 @@ describe("plot", () => {
     data.events[1].yearEnd = 318;
     const { items, undated, storyStart } = timeline(data);
     // Les deux événements datés, puis ceux sans année, placés en l'an 2000.
-    expect(items.slice(0, 2).map((i) => [i.event.id, i.from, i.to])).toEqual([["e2", 301, 318], ["e1", 322, 322]]);
+    expect(items.slice(0, 2).map((i) => [i.event.id, i.from, i.to])).toEqual([
+      ["e2", 301, 318],
+      ["e1", 322, 322],
+    ]);
     expect(items.slice(2).every((i) => i.from === DEFAULT_YEAR && i.event.year === null)).toBe(true);
     expect(items.length).toBe(data.events.length);
     expect(undated.length).toBe(data.events.length - 2);
@@ -246,13 +262,23 @@ describe("plot", () => {
           { id: "a", laneId: "l1", row: 0, year: "312", yearEnd: 300 },
           { id: "b", laneId: "l1", row: 1, year: 1.5, yearEnd: 4 },
         ],
-        eras: [{ name: "Exil", from: 330, to: 318 }, { name: "Paix", from: 280, to: 301 }, { name: "?", from: "x", to: 2 }],
+        eras: [
+          { name: "Exil", from: 330, to: 318 },
+          { name: "Paix", from: 280, to: 301 },
+          { name: "?", from: "x", to: 2 },
+        ],
         yearLabel: "  an  ",
       },
       "Principale",
     );
-    expect(read.events.map((e) => [e.year, e.yearEnd])).toEqual([[312, null], [null, null]]);
-    expect(read.eras.map((e) => [e.name, e.from, e.to])).toEqual([["Paix", 280, 301], ["Exil", 318, 330]]);
+    expect(read.events.map((e) => [e.year, e.yearEnd])).toEqual([
+      [312, null],
+      [null, null],
+    ]);
+    expect(read.eras.map((e) => [e.name, e.from, e.to])).toEqual([
+      ["Paix", 280, 301],
+      ["Exil", 318, 330],
+    ]);
     expect(read.yearLabel).toBe("an");
 
     applyTemplate(data, [0, 0.5, 1], ["Début", "Milieu", "Fin"], 9, true);
@@ -269,7 +295,15 @@ describe("trames toutes supprimées", () => {
     const empty = normalizePlot({ lanes: [], events: [{ id: "e", laneId: "x", row: 0, title: "?" }] }, "Principale");
     expect(empty.lanes).toEqual([]);
     expect(empty.events).toEqual([]);
-    const two = normalizePlot({ lanes: [{ id: "a", name: "A" }, { id: "b", name: "B" }] }, "Principale");
+    const two = normalizePlot(
+      {
+        lanes: [
+          { id: "a", name: "A" },
+          { id: "b", name: "B" },
+        ],
+      },
+      "Principale",
+    );
     expect(two.lanes.map((l) => l.main)).toEqual([true, false]);
   });
 });
@@ -285,7 +319,10 @@ describe("scènes et événements", () => {
     expect(eventsOfNode(data, "s1").map((e) => e.id)).toEqual(["a", "b"]);
     moveInScene(data, "s1", "b", -1);
     expect(eventsOfNode(data, "s1").map((e) => e.id)).toEqual(["b", "a"]);
-    const order = new Map([["s1", 0], ["s2", 1]]);
+    const order = new Map([
+      ["s1", 0],
+      ["s2", 1],
+    ]);
     expect(readingOrder(data, order).map((e) => e.id)).toEqual(["b", "a", "c"]);
     data.events[2].alsoNodeIds = ["s1"];
     expect(eventsRetoldIn(data, "s1").map((e) => e.id)).toEqual(["c"]);
@@ -321,7 +358,11 @@ describe("passé narratif (moments négatifs)", () => {
   it("le passé vient avant l'histoire dans l'ordre du plan", () => {
     const data = sample();
     data.events.push(ev("f1", "b", -1), ev("f2", "a", -2));
-    expect(planOrder(data).slice(0, 3).map((e) => e.id)).toEqual(["f2", "f1", "e1"]);
+    expect(
+      planOrder(data)
+        .slice(0, 3)
+        .map((e) => e.id),
+    ).toEqual(["f2", "f1", "e1"]);
   });
 
   it("affiche assez de passé au-dessus du moment le plus ancien", () => {
@@ -396,13 +437,26 @@ describe("fiches du monde dans la trame", () => {
       {
         lanes: [{ id: "a", name: "A" }],
         events: [
-          { id: "e1", laneId: "a", row: 0, entries: [{ kind: "item", id: "i1" }, { kind: "item", id: "i1" }, { kind: "plot", id: "x" }, { kind: "faction", id: "f1" }] },
+          {
+            id: "e1",
+            laneId: "a",
+            row: 0,
+            entries: [
+              { kind: "item", id: "i1" },
+              { kind: "item", id: "i1" },
+              { kind: "plot", id: "x" },
+              { kind: "faction", id: "f1" },
+            ],
+          },
           { id: "e2", laneId: "a", row: 1 },
         ],
       },
       "A",
     );
-    expect(data.events[0].entries).toEqual([{ kind: "item", id: "i1" }, { kind: "faction", id: "f1" }]);
+    expect(data.events[0].entries).toEqual([
+      { kind: "item", id: "i1" },
+      { kind: "faction", id: "f1" },
+    ]);
     expect(data.events[1].entries).toEqual([]);
     expect(eventsOfEntry(data, "item", "i1").map((e) => e.id)).toEqual(["e1"]);
     expect(eventsOfEntry(data, "magic", "i1")).toEqual([]);
@@ -473,7 +527,24 @@ describe("frise au mois, au jour, à l'heure", () => {
       const { unit, step } = timelineTicks(1850, 1850.01, (64 / gap) * 1.0001, 64, "hour");
       return `${step} ${unit}`;
     });
-    expect(shown).toEqual(["100 year", "50 year", "20 year", "10 year", "5 year", "2 year", "1 year", "6 month", "3 month", "1 month", "7 day", "1 day", "12 hour", "6 hour", "3 hour", "1 hour"]);
+    expect(shown).toEqual([
+      "100 year",
+      "50 year",
+      "20 year",
+      "10 year",
+      "5 year",
+      "2 year",
+      "1 year",
+      "6 month",
+      "3 month",
+      "1 month",
+      "7 day",
+      "1 day",
+      "12 hour",
+      "6 hour",
+      "3 hour",
+      "1 hour",
+    ]);
     expect(timelineGaps("year", 10)).toEqual([10, 5, 2, 1]);
   });
 

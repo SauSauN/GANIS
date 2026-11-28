@@ -207,10 +207,7 @@ export const LINES_PER_PAGE = 55;
 const ACTION_WIDTH = 60;
 const DIALOGUE_WIDTH = 35;
 
-const wrapped = (text: string, width: number) =>
-  text
-    .split("\n")
-    .reduce((sum, line) => sum + Math.max(1, Math.ceil(line.trim().length / width)), 0);
+const wrapped = (text: string, width: number) => text.split("\n").reduce((sum, line) => sum + Math.max(1, Math.ceil(line.trim().length / width)), 0);
 
 /** Lignes occupées par un élément, interligne suivant compris. */
 export function blockLines(block: Pick<SceneBlock, "kind" | "parenthetical" | "content">): number {
@@ -241,7 +238,10 @@ export function linesToMinutes(lines: number): number {
 }
 
 /** « 12 min », « 1 h 05 », « < 1 min ». */
-export function formatMinutes(minutes: number, labels: { lessThanOne: string; minutes: (n: number) => string; hours: (h: number, m: string) => string }): string {
+export function formatMinutes(
+  minutes: number,
+  labels: { lessThanOne: string; minutes: (n: number) => string; hours: (h: number, m: string) => string },
+): string {
   if (minutes <= 0) return labels.minutes(0);
   if (minutes < 1) return labels.lessThanOne;
   const rounded = Math.round(minutes);
@@ -400,8 +400,16 @@ export function buildSeriesExport(input: SeriesExportInput): ExportDocument {
       if (entry.episode) {
         const firstOfSeason = out.length > 0 && out[out.length - 1].type === "heading" && (out[out.length - 1] as { level: number }).level === 1;
         out.push({ type: "heading", level: 2, text: input.labelOf(entry.episode), pageBreakBefore: out.length > 0 && !firstOfSeason });
-        if (entry.episode.logline.trim()) out.push({ type: "paragraph", runs: [{ text: `${labels.logline} `, bold: true }, { text: entry.episode.logline.trim(), italics: true }] });
-        if (entry.episode.writer.trim()) out.push({ type: "paragraph", runs: [{ text: `${labels.writer} `, bold: true }, { text: entry.episode.writer.trim() }] });
+        if (entry.episode.logline.trim())
+          out.push({
+            type: "paragraph",
+            runs: [
+              { text: `${labels.logline} `, bold: true },
+              { text: entry.episode.logline.trim(), italics: true },
+            ],
+          });
+        if (entry.episode.writer.trim())
+          out.push({ type: "paragraph", runs: [{ text: `${labels.writer} `, bold: true }, { text: entry.episode.writer.trim() }] });
       }
     }
 
@@ -486,5 +494,10 @@ export function buildFountain(input: SeriesExportInput): string {
       else lines.push(`!${content}`, "");
     }
   });
-  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
+  return (
+    lines
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim() + "\n"
+  );
 }

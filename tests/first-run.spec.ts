@@ -28,7 +28,10 @@ test("profil neuf : chargement, assistant, puis fenêtre principale ; l'assistan
   const languages = startup.getByRole("radiogroup", { name: "Langue de l'interface" });
   await languages.getByRole("radio", { name: /English/ }).click();
   await expect(startup.getByRole("button", { name: "Next" })).toBeVisible();
-  await startup.getByRole("radiogroup").getByRole("radio", { name: /Français/ }).click();
+  await startup
+    .getByRole("radiogroup")
+    .getByRole("radio", { name: /Français/ })
+    .click();
   await startup.getByRole("button", { name: "Suivant" }).click();
 
   // Niveau.

@@ -122,7 +122,12 @@ export function ProductionView({ project, feature, onOpenFeature }: ProductionVi
 
   const volumeSelect =
     groups.length > 1 ? (
-      <select aria-label={t("flatplan.volume")} value={groupVolumeId ?? ""} onChange={(e) => setVolumeId(e.target.value)} className={cn(fieldClass, "h-9 max-w-72")}>
+      <select
+        aria-label={t("flatplan.volume")}
+        value={groupVolumeId ?? ""}
+        onChange={(e) => setVolumeId(e.target.value)}
+        className={cn(fieldClass, "h-9 max-w-72")}
+      >
         {groups.map((g) => (
           <option key={g.volume?.id ?? ""} value={g.volume?.id ?? ""}>
             {g.volume ? labelOf(g.volume) : t("flatplan.noVolume")}
@@ -180,7 +185,12 @@ export function ProductionView({ project, feature, onOpenFeature }: ProductionVi
               label={t("production.setSelected")}
               disabled={busy}
               className="w-48"
-              onChange={(stage) => void apply(rows.filter((row) => selection.isSelected(row.id)), stage)}
+              onChange={(stage) =>
+                void apply(
+                  rows.filter((row) => selection.isSelected(row.id)),
+                  stage,
+                )
+              }
             />
           </SelectionBar>
 
@@ -191,7 +201,9 @@ export function ProductionView({ project, feature, onOpenFeature }: ProductionVi
                 <section key={section.key}>
                   <h2 className="mb-2 flex items-baseline justify-between gap-3 text-sm font-semibold">
                     <span className="truncate">{section.title}</span>
-                    <span className="shrink-0 text-xs font-normal text-muted-foreground tabular-nums">{t("production.percent", { percent: productionPercent(sectionStages) })}</span>
+                    <span className="shrink-0 text-xs font-normal text-muted-foreground tabular-nums">
+                      {t("production.percent", { percent: productionPercent(sectionStages) })}
+                    </span>
                   </h2>
                   <ul className="divide-y rounded-lg border bg-card">
                     {section.rows.map((row) => (

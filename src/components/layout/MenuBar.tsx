@@ -6,14 +6,7 @@ import { useGuardedNavigate } from "@/components/layout/UnsavedChangesGuard";
 import { isTauri } from "@/lib/api";
 import { runCommand, useCommand, useDashboardIntent, type CommandId } from "@/lib/commands";
 import { hasEditTarget, runEditAction, type EditAction } from "@/lib/editCommands";
-import {
-  PANEL_IMAGE_DEFAULT,
-  PANEL_IMAGE_MAX,
-  PANEL_IMAGE_MIN,
-  PANEL_IMAGE_STEP,
-  setPanelImageSize,
-  usePanelImageSize,
-} from "@/lib/preferences";
+import { PANEL_IMAGE_DEFAULT, PANEL_IMAGE_MAX, PANEL_IMAGE_MIN, PANEL_IMAGE_STEP, setPanelImageSize, usePanelImageSize } from "@/lib/preferences";
 import { formatCombo, shortcutOf, useHelpStore, type AppAction } from "@/lib/shortcuts";
 import { useKeyLabels } from "@/lib/keyLabels";
 import { applyTheme, useResolvedTheme } from "@/lib/theme";
@@ -157,7 +150,10 @@ export function MenuBar() {
         label: t("file.quit"),
         shortcut: "Alt+F4",
         disabled: !isTauri(),
-        onSelect: () => void getCurrentWindow().close().catch(() => {}),
+        onSelect: () =>
+          void getCurrentWindow()
+            .close()
+            .catch(() => {}),
       },
     ],
     edit: [
@@ -260,9 +256,7 @@ export function MenuBar() {
     ]);
   };
   const entries = open ? entriesOf(open) : [];
-  const enabledIndexes = entries
-    .map((entry, index) => (entry.kind === "item" && !entry.disabled ? index : -1))
-    .filter((index) => index >= 0);
+  const enabledIndexes = entries.map((entry, index) => (entry.kind === "item" && !entry.disabled ? index : -1)).filter((index) => index >= 0);
 
   // Fermeture au clic extérieur.
   useEffect(() => {
@@ -314,7 +308,8 @@ export function MenuBar() {
     const onKey = (event: KeyboardEvent) => {
       if (["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End", "Escape", "Enter", " ", "Tab"].includes(event.key)) {
         // Entrée / Espace sur un bouton de la barre : laissés au bouton.
-        if ((event.key === "Enter" || event.key === " ") && !barRef.current?.querySelector('[role="menu"]')?.contains(document.activeElement) && active < 0) return;
+        if ((event.key === "Enter" || event.key === " ") && !barRef.current?.querySelector('[role="menu"]')?.contains(document.activeElement) && active < 0)
+          return;
         event.stopPropagation();
         keyHandler.current(event);
       }
@@ -495,9 +490,7 @@ export function MenuBar() {
                     )}
                   >
                     <span className="flex-1 truncate">{entry.label}</span>
-                    {entry.shortcut && (
-                      <span className="shrink-0 text-xs text-muted-foreground">{entry.shortcut}</span>
-                    )}
+                    {entry.shortcut && <span className="shrink-0 text-xs text-muted-foreground">{entry.shortcut}</span>}
                   </button>
                 ),
               )}

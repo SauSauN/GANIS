@@ -58,9 +58,7 @@ export function RelationTypeSelect({ id, value, onChange, disabled = false }: Re
 
   useEffect(() => {
     if (!open) return;
-    listRef.current
-      ?.querySelector<HTMLElement>(`[id="${CSS.escape(optionId(active))}"]`)
-      ?.scrollIntoView({ block: "nearest" });
+    listRef.current?.querySelector<HTMLElement>(`[id="${CSS.escape(optionId(active))}"]`)?.scrollIntoView({ block: "nearest" });
   }, [open, active]);
 
   // Un clic en dehors ferme la liste.
@@ -116,9 +114,7 @@ export function RelationTypeSelect({ id, value, onChange, disabled = false }: Re
         // Première lettre : saute au type correspondant.
         if (event.key.length === 1) {
           const letter = event.key.toLocaleLowerCase();
-          const match = RELATION_TYPES.find((type) =>
-            t(`types.${type}`).toLocaleLowerCase().startsWith(letter),
-          );
+          const match = RELATION_TYPES.find((type) => t(`types.${type}`).toLocaleLowerCase().startsWith(letter));
           if (match) setActive(match);
         }
         return;
@@ -151,10 +147,7 @@ export function RelationTypeSelect({ id, value, onChange, disabled = false }: Re
       >
         <span className="size-3 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
         <span className="min-w-0 flex-1 truncate font-medium">{t(`types.${value}`)}</span>
-        <ChevronDown
-          className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")}
-          aria-hidden="true"
-        />
+        <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} aria-hidden="true" />
       </button>
 
       {open && (
@@ -185,11 +178,7 @@ export function RelationTypeSelect({ id, value, onChange, disabled = false }: Re
                   selected && "font-medium",
                 )}
               >
-                <span
-                  className="size-3 shrink-0 rounded-full"
-                  style={{ backgroundColor: colors[type] }}
-                  aria-hidden="true"
-                />
+                <span className="size-3 shrink-0 rounded-full" style={{ backgroundColor: colors[type] }} aria-hidden="true" />
                 <span className="min-w-0 flex-1 truncate">{t(`types.${type}`)}</span>
                 {selected && <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />}
               </li>

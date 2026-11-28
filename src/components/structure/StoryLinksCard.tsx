@@ -140,9 +140,7 @@ export function StoryLinksCard({ projectId, side, id, firstAppearance, onOpenFea
         </LinkList>
       )}
 
-      {editing && isEntry && (
-        <EntryLinkDialog projectId={projectId} kind={side} entryId={id} initial={editing} onClose={() => setEditing(null)} />
-      )}
+      {editing && isEntry && <EntryLinkDialog projectId={projectId} kind={side} entryId={id} initial={editing} onClose={() => setEditing(null)} />}
     </CollapsibleCard>
   );
 }

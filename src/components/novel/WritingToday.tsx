@@ -31,10 +31,7 @@ export function WritingTodayStatus() {
   const words = Math.max(0, stats.wordsToday);
   const reached = stats.dailyGoal !== null && words >= stats.dailyGoal;
   return (
-    <span
-      className={cn("flex items-center gap-1 tabular-nums", reached && "text-success")}
-      title={t("today.sessionHint", { count: session })}
-    >
+    <span className={cn("flex items-center gap-1 tabular-nums", reached && "text-success")} title={t("today.sessionHint", { count: session })}>
       <PenLine className="h-3 w-3" aria-hidden="true" />
       {stats.dailyGoal
         ? t("today.statusGoal", { words: words.toLocaleString(), goal: stats.dailyGoal.toLocaleString() })
@@ -164,17 +161,17 @@ export function WritingTodayCard({ projectId }: { projectId: string }) {
         <figcaption className="mb-2 text-sm text-muted-foreground">{t("today.recent")}</figcaption>
         <div className="relative flex h-28 items-end gap-[3px]" role="img" aria-label={t("today.recent")}>
           {goal ? (
-            <div className="pointer-events-none absolute inset-x-0 border-t border-dashed border-muted-foreground/40" style={{ bottom: `${(goal / max) * 100}%` }} aria-hidden="true" />
+            <div
+              className="pointer-events-none absolute inset-x-0 border-t border-dashed border-muted-foreground/40"
+              style={{ bottom: `${(goal / max) * 100}%` }}
+              aria-hidden="true"
+            />
           ) : null}
           {stats.days.map((day) => {
             const value = Math.max(0, day.words);
             const met = goal !== null && value >= goal;
             return (
-              <div
-                key={day.day}
-                className="group relative flex h-full flex-1 items-end"
-                title={`${dayLabel(day.day)} · ${t("words", { count: value })}`}
-              >
+              <div key={day.day} className="group relative flex h-full flex-1 items-end" title={`${dayLabel(day.day)} · ${t("words", { count: value })}`}>
                 <div
                   className={cn(
                     "w-full rounded-t-sm",

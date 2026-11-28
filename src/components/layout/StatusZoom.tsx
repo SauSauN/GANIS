@@ -21,11 +21,19 @@ export function StatusZoom() {
   const lo = Math.log(zoom.min);
   const hi = Math.log(zoom.max);
   const position = Math.round(((Math.log(Math.min(zoom.max, Math.max(zoom.min, zoom.value))) - lo) / (hi - lo)) * STEPS);
-  const button = "flex size-5 items-center justify-center rounded hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40";
+  const button =
+    "flex size-5 items-center justify-center rounded hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40";
 
   return (
     <div role="group" aria-label={t("zoom.label")} className="flex items-center gap-1">
-      <button type="button" onClick={zoom.zoomOut} disabled={zoom.value <= zoom.min + 1e-9} aria-label={t("zoom.out")} title={`${t("zoom.out")} (−)`} className={button}>
+      <button
+        type="button"
+        onClick={zoom.zoomOut}
+        disabled={zoom.value <= zoom.min + 1e-9}
+        aria-label={t("zoom.out")}
+        title={`${t("zoom.out")} (−)`}
+        className={button}
+      >
         <Minus className="h-3 w-3" />
       </button>
       <input
@@ -45,7 +53,14 @@ export function StatusZoom() {
           "[&::-moz-range-thumb]:size-2.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-primary",
         )}
       />
-      <button type="button" onClick={zoom.zoomIn} disabled={zoom.value >= zoom.max - 1e-9} aria-label={t("zoom.in")} title={`${t("zoom.in")} (+)`} className={button}>
+      <button
+        type="button"
+        onClick={zoom.zoomIn}
+        disabled={zoom.value >= zoom.max - 1e-9}
+        aria-label={t("zoom.in")}
+        title={`${t("zoom.in")} (+)`}
+        className={button}
+      >
         <Plus className="h-3 w-3" />
       </button>
       <button

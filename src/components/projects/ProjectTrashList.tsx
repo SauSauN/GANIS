@@ -5,13 +5,7 @@ import { SelectionBar, SelectionCheckbox } from "@/components/common/SelectionBa
 import { TypedConfirmation, confirmationMatches } from "@/components/common/TypedConfirmation";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { errorText } from "@/lib/errors";
 import { useSelection } from "@/lib/useSelection";
 import { cn } from "@/lib/utils";
@@ -65,8 +59,7 @@ export function ProjectTrashList({ projects, loading }: ProjectTrashListProps) {
   const targets = projects.filter((project) => confirming?.includes(project.id));
   const publicTargets = targets.filter((project) => project.visibility === "public");
   const needsTyping = publicTargets.length > 0;
-  const expected =
-    targets.length === 1 ? targets[0].name : t("trash.confirm.word");
+  const expected = targets.length === 1 ? targets[0].name : t("trash.confirm.word");
   const typedOk = !needsTyping || confirmationMatches(expected, typed);
 
   function askPurge(ids: string[]) {
@@ -134,12 +127,7 @@ export function ProjectTrashList({ projects, loading }: ProjectTrashListProps) {
         selection={selection}
         disabled={busy}
         idle={
-          <Button
-            size="sm"
-            variant="destructive"
-            disabled={busy}
-            onClick={() => askPurge(projects.map((project) => project.id))}
-          >
+          <Button size="sm" variant="destructive" disabled={busy} onClick={() => askPurge(projects.map((project) => project.id))}>
             <Trash2 className="mr-1.5 size-3.5" />
             {t("trash.empty")}
           </Button>
@@ -161,16 +149,8 @@ export function ProjectTrashList({ projects, loading }: ProjectTrashListProps) {
           const checked = selection.isSelected(project.id);
 
           return (
-            <li
-              key={project.id}
-              className={cn("flex flex-wrap items-center gap-3 px-3 py-2.5", checked && "bg-accent/60")}
-            >
-              <SelectionCheckbox
-                selection={selection}
-                id={project.id}
-                label={t("trash.select", { name: project.name })}
-                disabled={busy}
-              />
+            <li key={project.id} className={cn("flex flex-wrap items-center gap-3 px-3 py-2.5", checked && "bg-accent/60")}>
+              <SelectionCheckbox selection={selection} id={project.id} label={t("trash.select", { name: project.name })} disabled={busy} />
 
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{project.name}</p>
@@ -236,11 +216,7 @@ export function ProjectTrashList({ projects, loading }: ProjectTrashListProps) {
                 {t("trash.confirm.publicWarning", { count: publicTargets.length })}
               </p>
               <TypedConfirmation
-                label={
-                  targets.length === 1
-                    ? t("trash.confirm.typeName", { name: expected })
-                    : t("trash.confirm.typeWord", { word: expected })
-                }
+                label={targets.length === 1 ? t("trash.confirm.typeName", { name: expected }) : t("trash.confirm.typeWord", { word: expected })}
                 value={typed}
                 onChange={setTyped}
                 disabled={busy}

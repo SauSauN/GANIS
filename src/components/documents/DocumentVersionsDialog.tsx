@@ -41,8 +41,7 @@ export function DocumentVersionsDialog({ projectId, document, onClose }: Documen
 
   if (!document) return null;
 
-  const date = (iso: string) =>
-    new Intl.DateTimeFormat(i18n.language, { dateStyle: "long", timeStyle: "short" }).format(new Date(iso));
+  const date = (iso: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: "long", timeStyle: "short" }).format(new Date(iso));
 
   async function run(id: string, action: () => Promise<void>) {
     setBusy(id);
@@ -93,7 +92,10 @@ export function DocumentVersionsDialog({ projectId, document, onClose }: Documen
         <div className="mb-2 flex items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
           <span className="flex-1">
             <span className="font-medium">{t("versions.current")}</span>
-            <span className="text-muted-foreground"> · {date(document.updatedAt)} · {formatSize(document.size)}</span>
+            <span className="text-muted-foreground">
+              {" "}
+              · {date(document.updatedAt)} · {formatSize(document.size)}
+            </span>
           </span>
         </div>
         {versions === null && !error ? (
@@ -119,7 +121,14 @@ export function DocumentVersionsDialog({ projectId, document, onClose }: Documen
                   <RotateCcw />
                   {t("versions.restore")}
                 </Button>
-                <Button size="icon-sm" variant="ghost" disabled={busy !== null} onClick={() => void saveAs(version)} aria-label={t("actions.saveAs")} title={t("actions.saveAs")}>
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  disabled={busy !== null}
+                  onClick={() => void saveAs(version)}
+                  aria-label={t("actions.saveAs")}
+                  title={t("actions.saveAs")}
+                >
                   <Download />
                 </Button>
                 {confirming === version.id ? (

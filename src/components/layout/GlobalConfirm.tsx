@@ -28,12 +28,7 @@ export function GlobalConfirm() {
 
       {pending.dontAskAgainKey && (
         <label className="mt-4 flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            className="size-4 accent-primary"
-            checked={dontAskAgain}
-            onChange={(event) => setDontAskAgain(event.target.checked)}
-          />
+          <input type="checkbox" className="size-4 accent-primary" checked={dontAskAgain} onChange={(event) => setDontAskAgain(event.target.checked)} />
           {t("confirm.dontAskAgain")}
         </label>
       )}
@@ -42,10 +37,7 @@ export function GlobalConfirm() {
         <Button variant="ghost" onClick={() => answer(false)}>
           {t("actions.cancel")}
         </Button>
-        <Button
-          variant={pending.tone === "danger" ? "destructive" : "default"}
-          onClick={() => answer(true, dontAskAgain)}
-        >
+        <Button variant={pending.tone === "danger" ? "destructive" : "default"} onClick={() => answer(true, dontAskAgain)}>
           {pending.confirmLabel}
         </Button>
       </DialogFooter>

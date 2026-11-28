@@ -1,29 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Blocks,
-  Check,
-  ChevronRight,
-  Languages,
-  LogOut,
-  Settings,
-  User as UserIcon,
-} from "lucide-react";
+import { Blocks, Check, ChevronRight, Languages, LogOut, Settings, User as UserIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useGuardedNavigate } from "@/components/layout/UnsavedChangesGuard";
-import {
-  DEFAULT_LANGUAGE,
-  isLanguage,
-  LANGUAGE_NAMES,
-  LANGUAGES,
-  setLanguage,
-} from "@/i18n";
+import { DEFAULT_LANGUAGE, isLanguage, LANGUAGE_NAMES, LANGUAGES, setLanguage } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useUnsavedStore } from "@/lib/unsavedChanges";
 import { useAuthStore } from "@/stores/authStore";
 
-const itemClass =
-  "flex h-8 w-full items-center gap-2 rounded-sm px-2 text-left text-sm hover:bg-accent";
+const itemClass = "flex h-8 w-full items-center gap-2 rounded-sm px-2 text-left text-sm hover:bg-accent";
 
 /**
  * Langue de l'interface, sous forme de ligne du menu : « Langue · Français ».
@@ -35,19 +20,11 @@ function LanguageItem() {
   const { t, i18n } = useTranslation(["usermenu", "common"]);
   const [open, setOpen] = useState(false);
 
-  const current = isLanguage(i18n.resolvedLanguage)
-    ? i18n.resolvedLanguage
-    : DEFAULT_LANGUAGE;
+  const current = isLanguage(i18n.resolvedLanguage) ? i18n.resolvedLanguage : DEFAULT_LANGUAGE;
 
   return (
     <div>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls="user-menu-languages"
-        onClick={() => setOpen((value) => !value)}
-        className={itemClass}
-      >
+      <button type="button" aria-expanded={open} aria-controls="user-menu-languages" onClick={() => setOpen((value) => !value)} className={itemClass}>
         <Languages className="h-4 w-4 shrink-0" />
         <span className="flex-1">{t("language")}</span>
         <span className="truncate text-xs text-muted-foreground" lang={current}>
@@ -157,49 +134,42 @@ export function UserMenu() {
       >
         <UserIcon className="h-4 w-4" />
 
-        <span className="hidden max-w-32 truncate sm:inline">
-          {user ? user.username : t("guest")}
-        </span>
+        <span className="hidden max-w-32 truncate sm:inline">{user ? user.username : t("guest")}</span>
       </button>
 
       {open && (
-      <div
-        role="menu"
-        onClick={(event) => {
-          // Un choix ferme le menu (pas la langue, qui reste visible).
-          if ((event.target as HTMLElement).closest("[data-close]")) setOpen(false);
-        }}
-        className="absolute right-0 top-full z-50 mt-1 flex w-56 flex-col rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
-      >
-        <button type="button" data-close onClick={() => navigate("/settings")} className={itemClass}>
-          <Settings className="h-4 w-4" />
-          {t("settings")}
-        </button>
+        <div
+          role="menu"
+          onClick={(event) => {
+            // Un choix ferme le menu (pas la langue, qui reste visible).
+            if ((event.target as HTMLElement).closest("[data-close]")) setOpen(false);
+          }}
+          className="absolute right-0 top-full z-50 mt-1 flex w-56 flex-col rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+        >
+          <button type="button" data-close onClick={() => navigate("/settings")} className={itemClass}>
+            <Settings className="h-4 w-4" />
+            {t("settings")}
+          </button>
 
-        <button type="button" data-close onClick={() => navigate("/packages")} className={itemClass}>
-          <Blocks className="h-4 w-4" />
-          {t("packages")}
-        </button>
+          <button type="button" data-close onClick={() => navigate("/packages")} className={itemClass}>
+            <Blocks className="h-4 w-4" />
+            {t("packages")}
+          </button>
 
-        {user && (
-          <>
-            {/* Langue de l'interface (une fois connecté ; avant, dans la barre du haut) */}
-            <LanguageItem />
+          {user && (
+            <>
+              {/* Langue de l'interface (une fois connecté ; avant, dans la barre du haut) */}
+              <LanguageItem />
 
-            <div className="my-1 h-px bg-border" />
+              <div className="my-1 h-px bg-border" />
 
-            <button
-              type="button"
-              data-close
-              onClick={handleLogout}
-              className={cn(itemClass, "text-destructive hover:bg-destructive/10")}
-            >
-              <LogOut className="h-4 w-4" />
-              {t("logout")}
-            </button>
-          </>
-        )}
-      </div>
+              <button type="button" data-close onClick={handleLogout} className={cn(itemClass, "text-destructive hover:bg-destructive/10")}>
+                <LogOut className="h-4 w-4" />
+                {t("logout")}
+              </button>
+            </>
+          )}
+        </div>
       )}
     </div>
   );

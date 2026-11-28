@@ -1,36 +1,14 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import {
-  ArrowLeft,
-  FileUp,
-  Library,
-  PackagePlus,
-  Plus,
-  Search,
-  Wrench,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowLeft, FileUp, Library, PackagePlus, Plus, Search, Wrench, type LucideIcon } from "lucide-react";
 import { StatusBar } from "@/components/layout/StatusBar";
 import { ThemeCard } from "@/components/packages/ThemeCard";
-import {
-  useInstalledThemes,
-  type InstalledTheme,
-} from "@/components/packages/useInstalledThemes";
+import { useInstalledThemes, type InstalledTheme } from "@/components/packages/useInstalledThemes";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import {
-  BUILTIN_THEMES,
-  setActiveColorTheme,
-  useActiveColorThemeId,
-} from "@/lib/colorTheme";
+import { BUILTIN_THEMES, setActiveColorTheme, useActiveColorThemeId } from "@/lib/colorTheme";
 import { clampPanelWidth, usePanelWidth } from "@/lib/preferences";
 import { canDevelop } from "@/lib/roles";
 import { cn } from "@/lib/utils";
@@ -47,10 +25,7 @@ const VIEWS: { id: ViewId; icon: LucideIcon; soon?: boolean }[] = [
 ];
 
 const navItemClass = (selected: boolean) =>
-  cn(
-    "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-sidebar-accent",
-    selected && "bg-sidebar-accent font-medium",
-  );
+  cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-sidebar-accent", selected && "bg-sidebar-accent font-medium");
 
 function isViewId(value: string | null): value is ViewId {
   return VIEWS.some((view) => view.id === value);
@@ -109,13 +84,9 @@ export default function Packages() {
                   className={navItemClass(view === id)}
                 >
                   <Icon className="h-4 w-4 shrink-0 text-primary" />
-                  <span className="flex-1 truncate text-left">
-                    {t(`views.${id}.label`)}
-                  </span>
+                  <span className="flex-1 truncate text-left">{t(`views.${id}.label`)}</span>
                   {soon ? (
-                    <span className="rounded-full bg-muted px-1.5 text-[0.65rem] text-muted-foreground">
-                      {t("nav.soon")}
-                    </span>
+                    <span className="rounded-full bg-muted px-1.5 text-[0.65rem] text-muted-foreground">{t("nav.soon")}</span>
                   ) : (
                     <span className="text-xs tabular-nums text-muted-foreground">
                       {/* Thèmes système + créations */}
@@ -135,11 +106,7 @@ export default function Packages() {
                 {t("developer.title")}
               </p>
 
-              <Button
-                size="sm"
-                className="mt-2 w-full"
-                onClick={() => navigate("/packages/themes/new")}
-              >
+              <Button size="sm" className="mt-2 w-full" onClick={() => navigate("/packages/themes/new")}>
                 <Plus />
                 {t("actions.create")}
               </Button>
@@ -154,12 +121,8 @@ export default function Packages() {
           <div className="mx-auto w-full max-w-5xl 2xl:max-w-7xl min-[137.5rem]:max-w-[100rem] px-6 py-8 pb-24 lg:px-10">
             <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0">
-                <h1 className="text-3xl font-semibold tracking-tight">
-                  {t(`views.${view}.label`)}
-                </h1>
-                <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-                  {t(`views.${view}.description`)}
-                </p>
+                <h1 className="text-3xl font-semibold tracking-tight">{t(`views.${view}.label`)}</h1>
+                <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{t(`views.${view}.description`)}</p>
               </div>
 
               <div className="flex items-center gap-2">
@@ -208,10 +171,7 @@ function InstalledView() {
   const matches = useMemo(() => {
     const q = query.trim().toLocaleLowerCase();
 
-    return (theme: InstalledTheme) =>
-      !q ||
-      theme.name.toLocaleLowerCase().includes(q) ||
-      theme.description.toLocaleLowerCase().includes(q);
+    return (theme: InstalledTheme) => !q || theme.name.toLocaleLowerCase().includes(q) || theme.description.toLocaleLowerCase().includes(q);
   }, [query]);
 
   const systemShown = system.filter(matches);
@@ -254,14 +214,10 @@ function InstalledView() {
       version={theme.version}
       active={activeId === theme.id}
       onUse={() => use(theme)}
-      onEdit={
-        theme.origin === "mine" ? () => navigate(`/packages/themes/${theme.id}`) : undefined
-      }
+      onEdit={theme.origin === "mine" ? () => navigate(`/packages/themes/${theme.id}`) : undefined}
       onCustomize={
         // L'éditeur de thème demande un compte : pas de bouton sans compte.
-        theme.origin === "system" && user
-          ? () => navigate(`/packages/themes/new?from=${encodeURIComponent(theme.id)}`)
-          : undefined
+        theme.origin === "system" && user ? () => navigate(`/packages/themes/new?from=${encodeURIComponent(theme.id)}`) : undefined
       }
       onDelete={theme.origin === "mine" ? () => setToDelete(theme) : undefined}
     />
@@ -288,9 +244,7 @@ function InstalledView() {
             role={notice.kind === "error" ? "alert" : "status"}
             className={cn(
               "rounded-lg border px-3 py-2 text-sm",
-              notice.kind === "error"
-                ? "border-destructive/40 bg-destructive/10 text-destructive"
-                : "border-success/40 bg-success/10",
+              notice.kind === "error" ? "border-destructive/40 bg-destructive/10 text-destructive" : "border-success/40 bg-success/10",
             )}
           >
             {notice.text}
@@ -298,34 +252,20 @@ function InstalledView() {
         )}
       </div>
 
-      {nothingFound && (
-        <p className="text-sm text-muted-foreground">
-          {t("search.empty", { query: query.trim() })}
-        </p>
-      )}
+      {nothingFound && <p className="text-sm text-muted-foreground">{t("search.empty", { query: query.trim() })}</p>}
 
       {/* Thèmes système */}
       {systemShown.length > 0 && (
         <section aria-labelledby="packages-system">
-          <GroupHeader
-            id="packages-system"
-            title={t("groups.system.title")}
-            description={t("groups.system.description")}
-          />
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
-            {systemShown.map(card)}
-          </div>
+          <GroupHeader id="packages-system" title={t("groups.system.title")} description={t("groups.system.description")} />
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">{systemShown.map(card)}</div>
         </section>
       )}
 
       {/* Mes créations */}
       {developer && (query.trim() === "" || mineShown.length > 0) && (
         <section aria-labelledby="packages-mine">
-          <GroupHeader
-            id="packages-mine"
-            title={t("groups.mine.title")}
-            description={t("groups.mine.description")}
-          />
+          <GroupHeader id="packages-mine" title={t("groups.mine.title")} description={t("groups.mine.description")} />
 
           {loadError ? (
             <div className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4">
@@ -337,9 +277,7 @@ function InstalledView() {
               </Button>
             </div>
           ) : mineShown.length > 0 ? (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
-              {mineShown.map(card)}
-            </div>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">{mineShown.map(card)}</div>
           ) : (
             (loaded || !loading) && (
               <div className="flex flex-col items-center rounded-xl border border-dashed p-8 text-center">
@@ -347,9 +285,7 @@ function InstalledView() {
                   <PackagePlus className="h-5 w-5 text-primary" />
                 </span>
                 <p className="mt-3 text-sm font-medium">{t("mine.emptyTitle")}</p>
-                <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-                  {t("mine.emptyDeveloper")}
-                </p>
+                <p className="mt-1 max-w-sm text-sm text-muted-foreground">{t("mine.emptyDeveloper")}</p>
                 <Button className="mt-4" onClick={() => navigate("/packages/themes/new")}>
                   <Plus />
                   {t("mine.create")}
@@ -363,9 +299,7 @@ function InstalledView() {
       <Dialog role="alertdialog" open={toDelete !== null} onOpenChange={(open) => !open && setToDelete(null)}>
         <DialogHeader>
           <DialogTitle>{t("delete.title")}</DialogTitle>
-          <DialogDescription>
-            {t("delete.description", { name: toDelete?.name ?? "" })}
-          </DialogDescription>
+          <DialogDescription>{t("delete.description", { name: toDelete?.name ?? "" })}</DialogDescription>
         </DialogHeader>
         <DialogFooter className="mt-6 gap-2">
           <Button variant="outline" onClick={() => setToDelete(null)} disabled={deleting}>
@@ -380,15 +314,7 @@ function InstalledView() {
   );
 }
 
-function GroupHeader({
-  id,
-  title,
-  description,
-}: {
-  id: string;
-  title: string;
-  description: string;
-}) {
+function GroupHeader({ id, title, description }: { id: string; title: string; description: string }) {
   return (
     <div className="mb-4">
       <h2 id={id} className="text-base font-semibold">
@@ -403,17 +329,7 @@ function GroupHeader({
 // Vues d'attente (partage et import : plus tard)
 // ----------------------------------------------------------------------------
 
-function ComingSoon({
-  icon: Icon,
-  title,
-  text,
-  action,
-}: {
-  icon: LucideIcon;
-  title: string;
-  text: string;
-  action?: ReactNode;
-}) {
+function ComingSoon({ icon: Icon, title, text, action }: { icon: LucideIcon; title: string; text: string; action?: ReactNode }) {
   return (
     <section className="flex flex-col items-center rounded-xl border bg-card px-6 py-12 text-center shadow-sm">
       <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">

@@ -44,7 +44,8 @@ export function screenplayElements(input: SeriesExportInput, options: Pick<Scree
       }
       if ((entry.episode?.id ?? null) !== episode) {
         episode = entry.episode?.id ?? null;
-        if (entry.episode) out.push({ type: "section", text: input.labelOf(entry.episode), pageBreakBefore: out.length > 0 && out[out.length - 1].type !== "section" });
+        if (entry.episode)
+          out.push({ type: "section", text: input.labelOf(entry.episode), pageBreakBefore: out.length > 0 && out[out.length - 1].type !== "section" });
       }
     }
     const blocks = (input.blocks.get(entry.scene.id) ?? []).filter((b) => b.kind !== "note" && b.content.trim());
@@ -62,7 +63,14 @@ export function screenplayElements(input: SeriesExportInput, options: Pick<Scree
       const isRevised = revised.has(block.id);
       if (block.kind === "dialogue") {
         const contd = lastSpeaker !== null && lastSpeaker === block.characterId && interrupted;
-        out.push({ type: "dialogue", character: speaker(input, block.characterId), parenthetical: block.parenthetical, text: content, contd, revised: isRevised });
+        out.push({
+          type: "dialogue",
+          character: speaker(input, block.characterId),
+          parenthetical: block.parenthetical,
+          text: content,
+          contd,
+          revised: isRevised,
+        });
         lastSpeaker = block.characterId;
         interrupted = false;
       } else if (block.kind === "transition") {

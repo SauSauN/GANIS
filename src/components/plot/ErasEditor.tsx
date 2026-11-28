@@ -146,7 +146,9 @@ function EraCard({
             {/* Le nom, et sa durée alignée à droite sur la même ligne ; les dates dessous. */}
             <span className="flex items-center gap-3">
               <span className={cn("min-w-0 flex-1 truncate text-sm font-medium", !era.name && "text-muted-foreground italic")}>{name}</span>
-              <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground tabular-nums">{t("timeline.years", { count: era.to - era.from })}</span>
+              <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground tabular-nums">
+                {t("timeline.years", { count: era.to - era.from })}
+              </span>
             </span>
             <span className="mt-1 block text-xs text-muted-foreground tabular-nums">
               {yearText(era.from)} → {yearText(era.to)}
@@ -199,7 +201,12 @@ function EraCard({
 
           <div className="flex items-center gap-3">
             <span className="text-sm font-medium">{t("timeline.eraColor")}</span>
-            <ColorSwatches label={t("timeline.eraColor")} value={era.color} fallback={era.color} onChange={(color) => color && edit((target) => void (target.color = color), `era:${era.id}:color`)} />
+            <ColorSwatches
+              label={t("timeline.eraColor")}
+              value={era.color}
+              fallback={era.color}
+              onChange={(color) => color && edit((target) => void (target.color = color), `era:${era.id}:color`)}
+            />
           </div>
 
           {/* Actions : voir sur la frise ; supprimer, à part et en dernier. */}

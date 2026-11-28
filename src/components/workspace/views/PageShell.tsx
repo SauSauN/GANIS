@@ -74,9 +74,7 @@ export function PageShell({ title, description, info, actions, toolbar, children
         {title && <h1 className="sr-only">{title}</h1>}
         <div className="flex flex-wrap items-center gap-3 border-b bg-card/60 px-3 py-2">{toolbar}</div>
         <div className="relative flex min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
-          <div className="@container mx-auto w-full max-w-5xl 2xl:max-w-7xl min-[137.5rem]:max-w-[100rem] px-6 pt-12 pb-24 lg:px-10">
-            {children}
-          </div>
+          <div className="@container mx-auto w-full max-w-5xl 2xl:max-w-7xl min-[137.5rem]:max-w-[100rem] px-6 pt-12 pb-24 lg:px-10">{children}</div>
         </div>
       </main>
     );
@@ -95,9 +93,7 @@ export function PageShell({ title, description, info, actions, toolbar, children
           <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-2">
               {info && <InfoTip className="size-7">{info}</InfoTip>}
-              {description && (
-                <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{description}</p>
-              )}
+              {description && <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{description}</p>}
             </div>
 
             {actions}

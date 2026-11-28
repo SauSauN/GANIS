@@ -36,11 +36,7 @@ export default function ThemeEditor() {
           icon={Lock}
           title={t("editor.forbiddenTitle")}
           text={t("editor.forbiddenText")}
-          action={
-            <Button onClick={() => navigate("/settings?section=developer")}>
-              {t("editor.toDeveloper")}
-            </Button>
-          }
+          action={<Button onClick={() => navigate("/settings?section=developer")}>{t("editor.toDeveloper")}</Button>}
         />
       </EditorFrame>
     );

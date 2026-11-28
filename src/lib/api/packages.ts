@@ -1,9 +1,5 @@
 import { call } from "./client";
-import type {
-  ThemeData,
-  User,
-  UserPackage,
-} from "@/types";
+import type { ThemeData, User, UserPackage } from "@/types";
 
 /** Packages et mode développeur. */
 export const packagesApi = {
@@ -31,11 +27,7 @@ export const packagesApi = {
   /**
    * Crée un thème (développeur, vérifié par Rust).
    */
-  createThemePackage: (input: {
-    name: string;
-    description: string;
-    theme: ThemeData;
-  }) => call<UserPackage>("create_theme_package", { input }),
+  createThemePackage: (input: { name: string; description: string; theme: ThemeData }) => call<UserPackage>("create_theme_package", { input }),
 
   /**
    * Modifie un thème du compte connecté.
@@ -52,6 +44,5 @@ export const packagesApi = {
   /**
    * Supprime un package du compte connecté.
    */
-  deletePackage: (packageId: string) =>
-    call<void>("delete_package", { packageId }),
+  deletePackage: (packageId: string) => call<void>("delete_package", { packageId }),
 };

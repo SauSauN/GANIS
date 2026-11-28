@@ -8,13 +8,7 @@
  * celui de ses documents texte (Word, Markdown, texte brut).
  */
 
-import type {
-  NarrativePerson,
-  NarrativeTense,
-  Project,
-  StructureNode,
-  WritingStatus,
-} from "@/types";
+import type { NarrativePerson, NarrativeTense, Project, StructureNode, WritingStatus } from "@/types";
 import { buildStructureTree, type StructureTreeNode } from "@/lib/structure";
 
 /** Vrai pour un projet de roman : seuls ceux-là voient les outils du romancier. */
@@ -84,8 +78,7 @@ export function countWords(html: string): number {
   return countWordsPlain(plainText(html));
 }
 
-const escapeHtml = (text: string) =>
-  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** Texte brut → paragraphes HTML (un paragraphe par ligne vide, sauts de ligne gardés). */
 export function textToHtml(text: string): string {
