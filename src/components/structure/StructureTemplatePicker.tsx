@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { InfoTip } from "@/components/common/InfoTip";
 import { Label } from "@/components/ui/label";
 import { STRUCTURE_TEMPLATES, templateForProjectType } from "@/lib/structure";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,8 @@ interface StructureTemplatePickerProps {
   onChange: (template: StructureTemplateId | null) => void;
   /** Explication sous le sélecteur (inutile si la carte l'affiche déjà). */
   showHint?: boolean;
+  /** Texte d'aide dans un « i » à côté du titre (avec `showHint={false}`). */
+  hintAsTip?: boolean;
   className?: string;
 }
 
@@ -25,7 +28,15 @@ interface StructureTemplatePickerProps {
  * Choix du modèle de découpage. Si les niveaux ont été personnalisés,
  * une confirmation est demandée : le modèle les remplace.
  */
-export function StructureTemplatePicker({ structure, projectType, disabled, onChange, showHint = true, className }: StructureTemplatePickerProps) {
+export function StructureTemplatePicker({
+  structure,
+  projectType,
+  disabled,
+  onChange,
+  showHint = true,
+  hintAsTip = false,
+  className,
+}: StructureTemplatePickerProps) {
   const { t } = useTranslation(["structure", "common"]);
   const [pending, setPending] = useState<string | null>(null);
 
@@ -49,7 +60,11 @@ export function StructureTemplatePicker({ structure, projectType, disabled, onCh
 
   return (
     <div className={cn("space-y-2", className)}>
-      <Label htmlFor="structure-template">{t("template.label")}</Label>
+      {/* Sans le texte d'aide sous la liste : il passe dans le « i » à côté du titre. */}
+      <div className="flex items-center gap-1.5">
+        <Label htmlFor="structure-template">{t("template.label")}</Label>
+        {hintAsTip && <InfoTip>{t("template.hint")}</InfoTip>}
+      </div>
 
       <select
         id="structure-template"

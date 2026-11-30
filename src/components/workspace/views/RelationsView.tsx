@@ -408,7 +408,7 @@ export function RelationsView({ projectId, feature, onOpenFeature }: RelationsVi
         </div>
       ) : characters.length < 2 ? (
         // Même écran vide que la liste des personnages (cadre en tirets, bouton pour en créer).
-        <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
+        <div className="screen-scroll min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
           <div className="mx-auto w-full max-w-5xl px-6 py-8 lg:px-10">
             <CharactersEmptyState message={t("view.noCharacters")} onCreate={() => onOpenFeature("characters.create")} />
           </div>
@@ -824,15 +824,12 @@ function RelationMatrix({
   onEdit: (id: string) => void;
   onCreate: (sourceId: string, targetId: string) => void;
 }) {
-  const { t } = useTranslation("relations");
   const relationColors = useRelationColors();
 
   const between = (a: string, b: string) => relations.filter((r) => (r.sourceId === a && r.targetId === b) || (r.sourceId === b && r.targetId === a));
 
   return (
-    <div className="absolute inset-0 overflow-auto px-6 pt-2 pb-8 lg:px-10 [scrollbar-gutter:stable]">
-      <p className="mb-3 text-xs text-muted-foreground">{t("matrix.hint")}</p>
-
+    <div className="screen-scroll [--screen-scroll-pad:2rem] absolute inset-0 overflow-auto px-6 pt-2 pb-8 lg:px-10 [scrollbar-gutter:stable]">
       <table className="border-separate border-spacing-0 text-sm">
         <thead>
           <tr>
@@ -940,7 +937,7 @@ function RelationList({
   };
 
   return (
-    <div className="absolute inset-0 overflow-auto px-6 pt-2 pb-8 lg:px-10 [scrollbar-gutter:stable]">
+    <div className="screen-scroll [--screen-scroll-pad:2rem] absolute inset-0 overflow-auto px-6 pt-2 pb-8 lg:px-10 [scrollbar-gutter:stable]">
       <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
         <table className="w-full text-sm">
           <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">

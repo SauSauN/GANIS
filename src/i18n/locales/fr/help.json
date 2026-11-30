@@ -111,7 +111,7 @@
           "Ajoutez des trames parallèles à la trame principale.",
           "Reliez deux événements : impact, influence ou croisement.",
           "Suivez l'état de chaque événement : idée, brouillon, écrit, relu.",
-          "Trame › Lecture de l'histoire : le récit dans l'ordre du lecteur."
+          "Trame › Lecture de la trame : le récit dans l'ordre du lecteur."
         ]
       },
       "notes": {
@@ -507,7 +507,7 @@
           "Double-cliquez dans une colonne pour poser un événement ; glissez les cartes pour les changer de moment ou de trame.",
           "Tirez la poignée ronde d'une carte vers une autre pour créer un lien : impact, influence ou croisement.",
           "Reliez chaque événement au projet : point de vue, personnages présents, lieu, chapitre du découpage et notes.",
-          "« Lecture de l'histoire » affiche les événements dans l'ordre du lecteur (par défaut celui du découpage) avec tout ce qui s'y rattache, documents du chapitre compris.",
+          "« Lecture de la trame » affiche les événements dans l'ordre du lecteur (par défaut celui du découpage) avec tout ce qui s'y rattache, documents du chapitre compris.",
           "Les fiches des personnages, des lieux, des éléments du découpage et du monde (objets, factions…) montrent leurs événements dans leur section « Trame ». Dans le panneau d'un événement, « Objets, faune et flore, factions… » y ajoute des fiches du monde.",
           "Ctrl+Z annule chaque geste sur le plateau. Le zoom du plateau, des relations et de l'arbre généalogique est en bas, dans la barre d'état (− / +, glissière ; un clic sur le pourcentage montre tout). Le bouton « Tension » affiche la courbe de tension ; les couleurs des trames se règlent dans Paramètres du projet › Trame.",
           "Frise chronologique : les événements de la trame placés selon leur date dans l’histoire, une ligne par trame, les époques en fond. Elle s’ouvre an par an sur le début du récit ; le bouton « Début du récit » y ramène.",
@@ -609,7 +609,7 @@
         },
         {
           "q": "Comment lire mon histoire dans l'ordre où le lecteur la découvre ?",
-          "a": "Reliez les événements de la trame aux chapitres (champ « Raconté dans »), puis ouvrez Trame › Lecture de l'histoire : l'ordre suit le découpage. Vous pouvez aussi choisir un ordre manuel en haut de la lecture."
+          "a": "Reliez les événements de la trame aux chapitres (champ « Raconté dans »), puis ouvrez Trame › Lecture de la trame : l'ordre suit le découpage. Vous pouvez aussi choisir un ordre manuel en haut de la lecture."
         },
         {
           "q": "Mes modifications sont-elles enregistrées ?",

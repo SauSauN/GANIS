@@ -9,6 +9,7 @@ import { activeGuide } from "@/lib/treeGuides";
 import { cn } from "@/lib/utils";
 import { useProjectLocations } from "@/stores/locationStore";
 import { useSheetDisplay } from "@/stores/sheetDisplayStore";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface SideBarLocationsProps {
   projectId: string;
@@ -97,7 +98,7 @@ export function SideBarLocations({ projectId, activeTab, onOpenFeature }: SideBa
                           children.length === 0 && "invisible",
                         )}
                       >
-                        {open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+                        <IconSwap state={open}>{open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}</IconSwap>
                       </button>
                     )}
 

@@ -1,5 +1,5 @@
 import { NumberStepper } from "@/components/common/NumberStepper";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useReturnFocus } from "@/lib/useReturnFocus";
@@ -23,6 +23,7 @@ import { useRelationStore } from "@/stores/relationStore";
 import type { RelationInput } from "@/types";
 import { errorText } from "@/lib/errors";
 import { InfoTip } from "@/components/common/InfoTip";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface RelationDialogProps {
   projectId: string;
@@ -40,7 +41,6 @@ interface RelationDialogProps {
 }
 
 /** Zone de l'espace de travail où s'ouvrent les panneaux (voir Workspace.tsx). */
-const DRAWER_HOST_ID = "workspace-drawer-host";
 
 /** Vrai si des options secondaires ont une valeur autre que celle par défaut. */
 function hasDetails(input: RelationInput): boolean {
@@ -123,6 +123,17 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
   const updateRelation = useRelationStore((state) => state.updateRelation);
   const deleteRelation = useRelationStore((state) => state.deleteRelation);
   const panelRef = useRef<HTMLDivElement>(null);
+  /** Repère dans la page : sert à trouver l'onglet qui ouvre le panneau. */
+  const anchorRef = useRef<HTMLSpanElement>(null);
+  /** Contenu de l'onglet (`undefined` : pas encore cherché ; `null` : hors onglet). */
+  const [tabPanel, setTabPanel] = useState<HTMLElement | null | undefined>(undefined);
+
+  // Hors plein écran, le panneau s'ouvre dans le contenu de son onglet (sous
+  // la barre d'onglets) : il se cache avec lui quand on passe à un autre onglet.
+  useLayoutEffect(() => {
+    if (!open || fullscreen) return;
+    setTabPanel(anchorRef.current?.closest<HTMLElement>('[role="tabpanel"]') ?? null);
+  }, [open, fullscreen]);
   const relationColors = useRelationColors();
 
   const { characters: cast } = useProjectCharacters(projectId);
@@ -228,10 +239,9 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
 
   const color = relationColors[draft.type];
 
-  // Hors plein écran, le panneau s'ouvre dans la zone des onglets : il
-  // garde la hauteur de la barre de gauche (barre de titre et barre d'état
-  // restent visibles). Sans cette zone (cas improbable), toute la fenêtre.
-  const host = fullscreen ? null : document.getElementById(DRAWER_HOST_ID);
+  // Dans le contenu de l'onglet (voir plus haut) ; en plein écran ou hors
+  // d'un onglet, toute la fenêtre.
+  const host = fullscreen ? null : (tabPanel ?? null);
 
   const drawer = (
     <div className={cn("z-50 flex justify-end", host ? "absolute inset-0" : "fixed inset-0")}>
@@ -278,7 +288,7 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
                     className="flex size-9 items-center justify-center rounded-full border-2 bg-background transition-colors hover:bg-muted"
                     style={{ borderColor: color, color }}
                   >
-                    {draft.directed ? <ArrowRight className="size-4" /> : <ArrowLeftRight className="size-4" />}
+                    <IconSwap state={draft.directed}>{draft.directed ? <ArrowRight className="size-4" /> : <ArrowLeftRight className="size-4" />}</IconSwap>
                   </button>
                   <span className="text-[0.7rem] font-medium text-muted-foreground">{draft.directed ? t("form.oneWay") : t("form.mutual")}</span>
                   <Button
@@ -519,5 +529,10 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
     </div>
   );
 
-  return host ? createPortal(drawer, host) : drawer;
+  return (
+    <>
+      <span ref={anchorRef} hidden />
+      {host ? createPortal(drawer, host) : fullscreen || tabPanel === null ? drawer : null}
+    </>
+  );
 }

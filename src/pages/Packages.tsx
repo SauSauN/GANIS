@@ -83,7 +83,7 @@ export default function Packages() {
                   onClick={() => setParams({ view: id }, { replace: true })}
                   className={navItemClass(view === id)}
                 >
-                  <Icon className="h-4 w-4 shrink-0 text-primary" />
+                  <Icon className={cn("h-4 w-4 shrink-0", view === id ? "text-primary" : "text-muted-foreground")} />
                   <span className="flex-1 truncate text-left">{t(`views.${id}.label`)}</span>
                   {soon ? (
                     <span className="rounded-full bg-muted px-1.5 text-[0.65rem] text-muted-foreground">{t("nav.soon")}</span>
@@ -102,7 +102,7 @@ export default function Packages() {
           {developer && (
             <div className="mt-auto border-t border-sidebar-border p-3">
               <p className="flex items-center gap-1.5 text-xs font-semibold">
-                <Wrench className="h-3.5 w-3.5 text-primary" />
+                <Wrench className="h-3.5 w-3.5 text-muted-foreground" />
                 {t("developer.title")}
               </p>
 
@@ -117,7 +117,7 @@ export default function Packages() {
         {/* =========================================================
             ZONE CENTRALE
             ========================================================= */}
-        <main className="flex min-h-0 min-w-0 flex-1 overflow-y-auto">
+        <main className="screen-scroll flex min-h-0 min-w-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-5xl 2xl:max-w-7xl min-[137.5rem]:max-w-[100rem] px-6 py-8 pb-24 lg:px-10">
             <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0">

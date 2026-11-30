@@ -446,7 +446,7 @@ function HelpCenterDialog({ open, onClose }: { open: boolean; onClose: () => voi
       <div className="flex items-start justify-between gap-4 border-b px-6 py-4">
         <div>
           <DialogTitle className="flex items-center gap-2">
-            <BookOpen className="size-5 text-primary" />
+            <BookOpen className="size-5 text-muted-foreground" />
             {t("center.title")}
           </DialogTitle>
           <DialogDescription className="mt-1.5">{t("center.description")}</DialogDescription>
@@ -552,7 +552,7 @@ function WhatsNewDialog({ open, onClose }: { open: boolean; onClose: () => void 
     <Dialog open={open} onOpenChange={(value) => !value && onClose()} className="max-w-5xl" guardInput={false}>
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2">
-          <Megaphone className="size-5 text-primary" aria-hidden="true" />
+          <Megaphone className="size-5 text-muted-foreground" aria-hidden="true" />
           {t("whatsNew.title")}
         </DialogTitle>
         <DialogDescription>{t("whatsNew.description")}</DialogDescription>
@@ -664,7 +664,7 @@ function ReportDialog({ open, onClose }: { open: boolean; onClose: () => void })
     <Dialog open={open} onOpenChange={(value) => !value && onClose()} className="max-w-5xl">
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2">
-          <Bug className="size-5 text-primary" aria-hidden="true" />
+          <Bug className="size-5 text-muted-foreground" aria-hidden="true" />
           {t("report.title")}
         </DialogTitle>
         <DialogDescription>{t("report.description")}</DialogDescription>

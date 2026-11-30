@@ -221,7 +221,7 @@ export function VersionsDialog({ open, onClose, projectId, kind, itemId, name }:
       <div className="flex items-start justify-between gap-4 border-b px-6 py-4">
         <div className="min-w-0">
           <DialogTitle className="flex items-center gap-2">
-            <History className="size-5 text-primary" />
+            <History className="size-5 text-muted-foreground" />
             {t("title", { name })}
           </DialogTitle>
           <DialogDescription className="mt-1.5">{t("description")}</DialogDescription>

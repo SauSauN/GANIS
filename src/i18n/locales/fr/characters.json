@@ -231,7 +231,7 @@
     "count_other": "{{count}} personnages",
     "noMatch": "Aucun personnage ne correspond à votre recherche.",
     "emptyTitle": "Aucun personnage",
-    "emptyDescription": "Créez votre premier personnage : son identité d'abord, vous l'enrichirez ensuite.",
+    "emptyDescription": "Créez votre premier personnage.",
     "create": "Nouveau personnage",
     "loading": "Chargement des personnages…",
     "retry": "Réessayer",

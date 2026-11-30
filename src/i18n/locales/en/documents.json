@@ -4,7 +4,7 @@
   "loading": "Loading documents…",
   "empty": {
     "title": "Add files",
-    "hint": "Or drop them here: your whole chapter (one image per page), the PDF, the script in Word… They are encrypted with the project."
+    "hint": "Or drop your files here."
   },
   "dropHere": "Drop to file in “{{name}}”",
   "dropHint": "Drop files on this card to add them. Enter: open · F2: rename · Alt+↑/↓: reorder.",

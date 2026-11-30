@@ -4,7 +4,7 @@
   "loadFailed": "Une partie du projet n'a pas pu être lue : l'analyse est incomplète.",
   "count_one": "{{count}} point à vérifier",
   "count_other": "{{count}} points à vérifier",
-  "none": "Rien à signaler : vos fiches, vos liens et votre trame ne se contredisent pas.",
+  "none": "Rien à signaler.",
   "noneFiltered": "Aucun signalement avec ces filtres.",
   "filters": {
     "severity": "Gravité",
@@ -221,7 +221,7 @@
         "message": "« {{name}} » est à « {{place}} » dans « {{where}} », avant « {{scene}} »."
       }
     },
-    "emptyText": "Aucune règle pour l'instant. Posez les lois de votre monde : une magie réservée à un groupe, impossible dans un lieu ou pendant une époque, son coût, un lieu interdit avant une scène.",
+    "emptyText": "Aucune règle pour l'instant.",
     "count_zero": "Aucune règle",
     "count_one": "{{count}} règle",
     "count_other": "{{count}} règles",
@@ -244,7 +244,7 @@
     "momentHint": "L'événement donne la date et la scène ; à défaut, la scène ou l'année suffit.",
     "issues_one": "{{count}} point à vérifier sur cette fiche",
     "issues_other": "{{count}} points à vérifier sur cette fiche",
-    "noIssues": "Rien à signaler sur cette fiche.",
+    "noIssues": "Rien à signaler.",
     "openAll": "Tout voir dans Cohérence",
     "yearPlaceholder": "Ex. : 312"
   },
@@ -261,7 +261,6 @@
   },
   "trash": {
     "title": "Signalements de cohérence ignorés",
-    "hint": "Mis de côté depuis l'écran Cohérence. Restaurés, ils sont de nouveau signalés ; vider la corbeille ne les supprime pas.",
     "kind": "Signalement ignoré",
     "restore": "Restaurer",
     "restoreAll": "Tout restaurer",

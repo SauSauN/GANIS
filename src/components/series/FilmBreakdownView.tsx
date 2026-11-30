@@ -15,6 +15,7 @@ import { useSceneBreakdowns } from "@/stores/seriesStore";
 import { useWorldEntries } from "@/stores/worldStore";
 import { BREAKDOWN_FIELDS, type BreakdownField, type Project, type SceneBreakdown, type ScenePlace } from "@/types";
 import { useFilmScript } from "./useFilmScript";
+import { IconSwap } from "@/components/common/IconSwap";
 
 const EMPTY: SceneBreakdown = { extras: "", props: "", costumes: "", makeup: "", vehicles: "", effects: "", sound: "", notes: "" };
 
@@ -163,7 +164,9 @@ export function FilmBreakdownView({ project, feature, onOpenFeature }: FilmBreak
                       onClick={() => setOpen(expanded ? null : s.sceneId)}
                       className="flex w-full items-start gap-3 px-4 py-3 text-left text-sm hover:bg-muted/40"
                     >
-                      {expanded ? <ChevronDown className="mt-0.5 size-4 shrink-0" /> : <ChevronRight className="mt-0.5 size-4 shrink-0" />}
+                      <IconSwap state={expanded}>
+                        {expanded ? <ChevronDown className="mt-0.5 size-4 shrink-0" /> : <ChevronRight className="mt-0.5 size-4 shrink-0" />}
+                      </IconSwap>
                       <span className="w-10 shrink-0 font-mono font-semibold tabular-nums">{s.number}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-mono font-semibold">{s.heading}</span>

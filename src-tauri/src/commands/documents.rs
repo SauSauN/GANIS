@@ -316,7 +316,7 @@ pub async fn delete_structure_document(
 }
 
 /// Enregistre une copie du document (ou d'une de ses versions) où
-/// l'utilisateur le choisit. Renvoie le nom du fichier écrit, `None` si
+/// l'utilisateur le choisit. Renvoie le chemin du fichier écrit, `None` si
 /// l'utilisateur a annulé.
 #[tauri::command(rename_all = "camelCase")]
 pub async fn save_structure_document_as(
@@ -356,7 +356,7 @@ pub async fn save_structure_document_as(
     let target = path.into_path().map_err(|e| AppError::io(e).with_detail("Emplacement choisi invalide"))?;
 
     std::fs::write(&target, data).map_err(file_error)?;
-    Ok(target.file_name().map(|n| n.to_string_lossy().into_owned()))
+    Ok(Some(super::exports::remember(&target)))
 }
 
 // ----------------------------------------------------------------------------

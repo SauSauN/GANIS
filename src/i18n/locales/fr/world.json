@@ -197,7 +197,7 @@
   },
   "characterAnimal": {
     "title": "Animal",
-    "none": "Si ce personnage est un animal, associez-le à sa fiche (un animal précis de la faune et flore).",
+    "none": "Aucun animal associé.",
     "pickLabel": "Animal ou plante précis",
     "noFree": "Aucun animal précis disponible"
   },
@@ -379,7 +379,7 @@
       "location": "Qui y vit, y règne ou en est originaire ; les objets qui s'y trouvent, la faune et la flore qui y vivent, les factions et les peuples qui y sont."
     },
     "add": "Ajouter un lien",
-    "empty": "Aucun lien pour l'instant.",
+    "empty": "Aucun lien.",
     "animalLabel": "est l'animal",
     "animalAdd": "Ce personnage est un animal…",
     "animalEdit": "Modifier le lien avec la faune et flore",
@@ -658,7 +658,7 @@
     "list": {
       "create": "Nouvel objet",
       "emptyTitle": "Aucun objet pour l'instant",
-      "emptyDescription": "Armes, véhicules, téléphones, objets magiques… Créez ceux qui comptent dans votre histoire.",
+      "emptyDescription": "Créez votre premier objet.",
       "count_one": "{{count}} objet",
       "count_other": "{{count}} objets",
       "addInside": "Ranger un objet dans « {{name}} »"
@@ -871,7 +871,7 @@
     "list": {
       "create": "Nouvelle fiche",
       "emptyTitle": "Aucun animal ni aucune plante pour l'instant",
-      "emptyDescription": "Créez d'abord les espèces (les loups gris, la rose de lune), puis les animaux et les plantes précis de votre histoire.",
+      "emptyDescription": "Créez votre première espèce.",
       "count_one": "{{count}} fiche",
       "count_other": "{{count}} fiches",
       "addInside": "Ajouter un individu à « {{name}} »"
@@ -1107,7 +1107,7 @@
     "list": {
       "create": "Nouvelle faction",
       "emptyTitle": "Aucune faction pour l'instant",
-      "emptyDescription": "Guildes, ordres, clans, armées, cultes, sociétés secrètes… Créez les groupes qui font bouger votre histoire.",
+      "emptyDescription": "Créez votre première faction.",
       "count_one": "{{count}} faction",
       "count_other": "{{count}} factions",
       "addInside": "Créer une branche de « {{name}} »"
@@ -1310,7 +1310,7 @@
     "list": {
       "create": "Nouvelle fiche",
       "emptyTitle": "Aucun peuple, aucune culture ni religion pour l'instant",
-      "emptyDescription": "Peuples et races, cultures, langues, religions et divinités… Créez ce qui fait l'âme de votre univers.",
+      "emptyDescription": "Créez votre premier peuple.",
       "count_one": "{{count}} fiche",
       "count_other": "{{count}} fiches",
       "addInside": "Rattacher une fiche à « {{name}} »"
@@ -1506,7 +1506,7 @@
     "list": {
       "create": "Nouvelle fiche",
       "emptyTitle": "Aucune magie ni aucun pouvoir pour l'instant",
-      "emptyDescription": "Systèmes de magie, énergies, super-pouvoirs, écoles, sorts et techniques… Posez les règles de votre univers.",
+      "emptyDescription": "Créez votre premier système.",
       "count_one": "{{count}} fiche",
       "count_other": "{{count}} fiches",
       "addInside": "Rattacher une fiche à « {{name}} »"

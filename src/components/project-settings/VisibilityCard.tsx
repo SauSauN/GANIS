@@ -15,6 +15,7 @@ import { useSetupStore } from "@/stores/setupStore";
 import { toast } from "@/stores/toastStore";
 import type { Project } from "@/types";
 import { errorText } from "@/lib/errors";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface VisibilityCardProps {
   project: Project;
@@ -110,7 +111,7 @@ export function VisibilityCard({ project, cardClass, cardHeaderClass }: Visibili
         </span>
 
         <Button type="button" variant="outline" disabled={busy} onClick={handleClick}>
-          {isPublic ? <Lock className="mr-2 h-4 w-4" /> : <Globe className="mr-2 h-4 w-4" />}
+          <IconSwap state={isPublic}>{isPublic ? <Lock className="mr-2 h-4 w-4" /> : <Globe className="mr-2 h-4 w-4" />}</IconSwap>
           {isPublic ? t("visibility.makePrivate") : t("visibility.makePublic")}
         </Button>
 

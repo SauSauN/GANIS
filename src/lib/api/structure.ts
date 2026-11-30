@@ -180,8 +180,8 @@ export const structureApi = {
 
   /**
    * Enregistre un fichier exporté (.docx, .pdf, .txt, .md) à l'emplacement
-   * choisi dans la fenêtre du système. Renvoie le nom du fichier, ou
-   * `null` si l'utilisateur a annulé.
+   * choisi dans la fenêtre du système. Renvoie le chemin du fichier (voir
+   * `fileNameOf` pour son nom), ou `null` si l'utilisateur a annulé.
    */
   saveExportFile: (fileName: string, dialogTitle: string, data: ArrayBuffer | Uint8Array) =>
     call<string | null>("save_export_file", toBytes(data), {
@@ -190,6 +190,9 @@ export const structureApi = {
         "x-dialog-title": encodeURIComponent(dialogTitle),
       },
     }),
+
+  /** Ouvre le dossier d'un fichier exporté pendant la séance, le fichier sélectionné. */
+  revealExportedFile: (path: string) => call<void>("reveal_exported_file", { path }),
 
   getStructure: (projectId: string) => call<Structure>("get_structure", { projectId }),
 

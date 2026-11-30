@@ -1,3 +1,4 @@
+import { fileNameOf } from "@/lib/notify";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useParams } from "react-router-dom";
@@ -695,12 +696,13 @@ export default function Workspace() {
     if (!project) return;
     if (!(await confirmGanixExport(project))) return;
     try {
-      const file = await api.exportProject(project.id, t("projects:ganix.export.dialogTitle"));
-      if (file) {
+      const path = await api.exportProject(project.id, t("projects:ganix.export.dialogTitle"));
+      if (path) {
         toast({
-          message: `${t("projects:ganix.export.done", { file })} ${t("projects:ganix.export.notEncrypted")}`,
+          message: `${t("projects:ganix.export.done", { file: fileNameOf(path) })} ${t("projects:ganix.export.notEncrypted")}`,
           tone: "success",
           duration: 10000,
+          reveal: path,
         });
       }
     } catch (e) {
@@ -836,10 +838,10 @@ export default function Workspace() {
         {/* =========================================================
             ZONE CENTRALE
             ========================================================= */}
-        {/* `workspace-drawer-host` : les panneaux latéraux (relation…)
-            s'ouvrent dans cette zone, à la hauteur de la barre de gauche,
-            sans recouvrir la barre de titre ni la barre d'état. */}
-        <main id="workspace-drawer-host" className="relative flex min-w-0 flex-1 flex-col">
+        {/* Zone centrale : onglets et leur contenu. Les panneaux latéraux (relation…)
+            s'ouvrent dans le contenu de leur onglet (`role="tabpanel"`, en position
+            relative) : ils se cachent avec lui quand on change d'onglet. */}
+        <main className="relative flex min-w-0 flex-1 flex-col">
           {/* =======================================================
               ONGLETS (épinglables et déplaçables)
 
@@ -876,7 +878,7 @@ export default function Workspace() {
                 key={tabId}
                 role="tabpanel"
                 aria-label={tabMeta(tabId)?.label ?? tabId}
-                className={cn("flex min-h-0 flex-1 flex-col", activeTab !== tabId && "hidden")}
+                className={cn("relative flex min-h-0 flex-1 flex-col", activeTab !== tabId && "hidden")}
               >
                 {/* L'onglet est connu des écrans qui signalent leurs
                     modifications non enregistrées. */}

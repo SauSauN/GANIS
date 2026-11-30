@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  newNodeName,
   ancestorsOf,
   defaultLevelColor,
   nodeColor,
@@ -301,5 +302,19 @@ describe("découpage : couleurs", () => {
     // Plus profond que le dernier niveau : la couleur du dernier.
     expect(nodeColor({ level: 5 }, levels)).toBe("#00ff00");
     expect(defaultLevelColor(5)).toBe(defaultLevelColor(0));
+  });
+});
+
+describe("newNodeName", () => {
+  it("accorde « nouveau » avec le nom du niveau", () => {
+    expect(newNodeName("Chapitre", "fr")).toBe("Nouveau chapitre");
+    expect(newNodeName("Tome", "fr")).toBe("Nouveau tome");
+    expect(newNodeName("Arc", "fr")).toBe("Nouvel arc");
+    expect(newNodeName("Épisode", "fr")).toBe("Nouvel épisode");
+    expect(newNodeName("Saison", "fr")).toBe("Nouvelle saison");
+    expect(newNodeName("Saga", "fr")).toBe("Nouvelle saga");
+    expect(newNodeName("Scène", "fr")).toBe("Nouvelle scène");
+    expect(newNodeName("Chapter", "en")).toBe("New chapter");
+    expect(newNodeName("", "fr")).toBe("");
   });
 });

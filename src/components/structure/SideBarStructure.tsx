@@ -7,6 +7,7 @@ import { useProjectStructure } from "@/components/structure/useProjectStructure"
 import { buildStructureTree, flattenVisible, structureNodeTabId } from "@/lib/structure";
 import { activeGuide } from "@/lib/treeGuides";
 import { cn } from "@/lib/utils";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface SideBarStructureProps {
   projectId: string;
@@ -92,7 +93,7 @@ export function SideBarStructure({ projectId, activeTab, onOpenFeature }: SideBa
                         node.children.length === 0 && "invisible",
                       )}
                     >
-                      {expanded ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+                      <IconSwap state={expanded}>{expanded ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}</IconSwap>
                     </button>
 
                     <button

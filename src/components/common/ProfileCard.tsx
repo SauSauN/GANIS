@@ -34,7 +34,7 @@ export function ProfileCard({
   children: ReactNode;
 }) {
   return (
-    <li>
+    <li className="h-full">
       <button
         type="button"
         onClick={onOpen}

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, isTauri } from "@/lib/api";
 import { normalizeRecoveryGroup, RECOVERY_KEY_GROUPS, splitRecoveryKey } from "@/lib/recoveryKey";
+import { IconSwap } from "@/components/common/IconSwap";
 
 /**
  * Raison de l'affichage de la clé :
@@ -109,13 +110,13 @@ export function RecoveryKeyPanel({ recoveryKey, username, context, onConfirmed }
 
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" size="sm" onClick={() => void copy()}>
-          {status === "copied" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+          <IconSwap state={status === "copied"}>{status === "copied" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}</IconSwap>
           {status === "copied" ? t("panel.copied") : t("panel.copy")}
         </Button>
 
         {isTauri() && (
           <Button type="button" variant="outline" size="sm" disabled={saving} onClick={() => void saveToFile()}>
-            {status === "saved" ? <Check className="h-4 w-4" /> : <Download className="h-4 w-4" />}
+            <IconSwap state={status === "saved"}>{status === "saved" ? <Check className="h-4 w-4" /> : <Download className="h-4 w-4" />}</IconSwap>
             {status === "saved" ? t("panel.saved") : t("panel.save")}
           </Button>
         )}

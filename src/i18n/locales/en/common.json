@@ -3,6 +3,7 @@
     "label": "Interface language"
   },
   "actions": {
+    "showInFolder": "Show in folder",
     "cancel": "Cancel",
     "save": "Save",
     "saving": "Saving…",

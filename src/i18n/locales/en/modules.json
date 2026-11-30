@@ -151,7 +151,7 @@
         "description": "Plots in columns, time going down, and their cause-and-effect links."
       },
       "reading": {
-        "label": "Story reading",
+        "label": "Plot reading",
         "description": "The story in reading order, with its characters, locations, chapters and notes."
       },
       "timeline": {

@@ -7,6 +7,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { PanelLeft, PanelRight, Circle, Maximize2, Minimize2, Pin, PinOff, X, type LucideIcon } from "lucide-react";
 import { tabsToClose, type CloseScope } from "@/lib/tabLayout";
 import { cn } from "@/lib/utils";
+import { IconSwap } from "@/components/common/IconSwap";
 
 /** Un onglet tel qu'affiché dans la barre. */
 export interface TabInfo {
@@ -210,7 +211,7 @@ function SortableTab({
         {...listeners}
         className="flex min-w-0 items-center gap-2 whitespace-nowrap"
       >
-        <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
+        <Icon className={cn("h-3.5 w-3.5 shrink-0", active ? "text-primary" : "text-muted-foreground")} />
 
         {!tab.pinned && <span className={cn("truncate", tab.preview && "italic")}>{tab.label}</span>}
 
@@ -655,7 +656,7 @@ export function WorkspaceTabs({
           // l'état se lit à l'icône : panneau à droite ou à gauche.
           className="flex w-9 shrink-0 items-center justify-center border-l border-border bg-background text-primary hover:bg-secondary"
         >
-          {previewActive ? <PanelLeft className="h-4 w-4" /> : <PanelRight className="h-4 w-4" />}
+          <IconSwap state={previewActive}>{previewActive ? <PanelLeft className="h-4 w-4" /> : <PanelRight className="h-4 w-4" />}</IconSwap>
         </button>
       )}
 

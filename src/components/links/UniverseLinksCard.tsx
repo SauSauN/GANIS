@@ -14,7 +14,8 @@ import { useRelationColors } from "@/components/relations/useRelationColors";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
+import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
+import { CollapsibleCard, useBareCards, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
 import { cardContentClass, fieldClass } from "@/components/workspace/views/PageShell";
 import { WorldThumb } from "@/components/world/WorldVisuals";
 import { useDirectory, useLinkPeriod, WorldLinkDialog, WorldLinkRow } from "@/components/world/WorldLinksCard";
@@ -40,6 +41,7 @@ import { useProjectRelations } from "@/stores/relationStore";
 import { useProjectWorldLinks } from "@/stores/worldLinkStore";
 import { useEnabledWorldModules, useWorldStore } from "@/stores/worldStore";
 import type { Character, CharacterLocationInput, RelationInput, WorldEntry, WorldLink, WorldLinkKind, WorldModule } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 /** Groupes de la carte, dans l'ordre : une sorte d'élément chacun. */
 const GROUPS: WorldLinkKind[] = ["character", "location", "species", "item", "faction", "people", "magic"];
@@ -81,6 +83,7 @@ export function UniverseLinksCard({ projectId, self, onOpenFeature }: { projectI
   const worldLabels = useWorldLinkLabels();
   const period = useLinkPeriod(projectId);
   const [open, setOpen] = useCollapsible(`ganis.universeLinks.${self.kind}.collapsed`);
+  const bare = useBareCards();
   const [dialog, setDialog] = useState<Dialogs | null>(null);
 
   const isCharacter = self.kind === "character";
@@ -385,7 +388,12 @@ export function UniverseLinksCard({ projectId, self, onOpenFeature }: { projectI
         </>
       }
     >
-      {count === 0 && <p className="text-sm text-muted-foreground">{t("world:universe.empty")}</p>}
+      {count === 0 &&
+        (bare ? (
+          <SheetTabEmpty icon={Network} text={t("world:universe.empty")} />
+        ) : (
+          <p className="text-sm text-muted-foreground">{t("world:universe.empty")}</p>
+        ))}
 
       {GROUPS.map((kind) => {
         const list = rows.get(kind) ?? [];
@@ -593,7 +601,7 @@ function AnimalCharacterDialog({
               })
             }
           >
-            {busy ? <LoadingDots /> : <UserPlus />}
+            <IconSwap state={busy}>{busy ? <LoadingDots /> : <UserPlus />}</IconSwap>
             {t("animalCharacter.create")}
           </Button>
           <div className="space-y-1.5">

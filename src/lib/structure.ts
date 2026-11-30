@@ -424,3 +424,58 @@ export function nodeLinks(nodes: StructureNode[], links: { characters: NodeChara
     locations: gather(links.locations, (link) => link.locationId),
   };
 }
+
+// ----------------------------------------------------------------------------
+// Nom affiché d'un élément encore sans titre
+// ----------------------------------------------------------------------------
+
+/** Noms de niveau féminins (français), pour « Nouvelle saison » et non « Nouveau saison ». */
+const FEMININE_LEVELS = new Set([
+  "aventure",
+  "bande",
+  "bobine",
+  "case",
+  "chronique",
+  "édition",
+  "époque",
+  "ère",
+  "étape",
+  "histoire",
+  "intrigue",
+  "journée",
+  "lettre",
+  "mission",
+  "nouvelle",
+  "page",
+  "partie",
+  "période",
+  "planche",
+  "quête",
+  "rencontre",
+  "saga",
+  "saison",
+  "scène",
+  "séance",
+  "section",
+  "séquence",
+  "série",
+  "session",
+  "strophe",
+  "trilogie",
+  "vignette",
+]);
+
+/**
+ * Nom provisoire d'un élément sans titre, d'après son niveau : « Nouveau
+ * chapitre », « Nouvel arc », « Nouvelle saison » (« New chapter » en
+ * anglais). Seulement affiché (en italique) : le titre reste vide.
+ */
+export function newNodeName(levelName: string, language: string): string {
+  const name = levelName.trim();
+  if (!name) return "";
+  const lower = name.toLocaleLowerCase(language);
+  if (!language.startsWith("fr")) return `New ${lower}`;
+  if (FEMININE_LEVELS.has(lower)) return `Nouvelle ${lower}`;
+  if (/^[aeiouyhàâéèêëîïôùûü]/i.test(lower)) return `Nouvel ${lower}`;
+  return `Nouveau ${lower}`;
+}

@@ -290,6 +290,7 @@ pub fn run() {
             commands::manga::get_manga_extra_art,
             commands::novel::update_editorial,
             commands::novel::save_export_file,
+            commands::exports::reveal_exported_file,
             commands::characters::get_character_settings,
             commands::characters::set_character_detail_level,
             commands::characters::set_character_list,

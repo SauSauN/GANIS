@@ -74,7 +74,7 @@
     "writtenHint": "Events written or revised",
     "empty": {
       "title": "Your plot is empty",
-      "hint": "Double-click a column to place a first event, or create events from the structure (“…” menu)."
+      "hint": "Double-click a column to start."
     },
     "tensionHelp": "Click or drag to draw the tension; double-click to clear a moment",
     "tensionAria": "Tension curve, moment by moment",
@@ -106,7 +106,7 @@
     "continuous": "Continuous",
     "showOnBoard": "Show on the board",
     "emptyTitle": "Nothing to read yet",
-    "emptyHint": "Place events on the plot board: they will read here, with their characters, locations, chapters and notes.",
+    "emptyHint": "Add events on the board.",
     "openBoard": "Open the board",
     "position": "{{index}} of {{count}}",
     "noNote": "Nothing is written yet about what happens.",
@@ -139,7 +139,7 @@
   "issues": {
     "title": "Automatic checks",
     "hint": "Invitations to look at the structure, not errors: nothing is fixed automatically.",
-    "none": "Nothing to report: every plot is connected and time flows the right way.",
+    "none": "Nothing to report.",
     "untitled": "An event in “{{lane}}” has no title (moment {{moment}}).",
     "mainGap": "The main plot stays empty for {{count}} moments before “{{title}}”.",
     "laneIsolated": "The plot “{{lane}}” is not linked to any other.",
@@ -406,7 +406,7 @@
     "steps_one": "{{count}} step",
     "steps_other": "{{count}} steps",
     "mine": "My templates",
-    "mineEmpty": "No personal template yet. Create your own: one step per line.",
+    "mineEmpty": "No personal templates.",
     "create": "Create a template",
     "fromActs": "Start from the current acts",
     "name": "Template name",
@@ -465,14 +465,14 @@
       "magic": "Events where “{{name}}” is at play."
     },
     "empty": {
-      "character": "This character does not appear in any plot event yet.",
-      "location": "No plot event takes place here yet.",
-      "node": "No plot event is told here yet.",
-      "item": "This item doesn't appear in any plot event yet.",
-      "species": "This entry doesn't appear in any plot event yet.",
-      "faction": "This faction isn't involved in any plot event yet.",
-      "people": "This entry doesn't appear in any plot event yet.",
-      "magic": "This magic isn't at play in any plot event yet."
+      "character": "In no event.",
+      "location": "In no event.",
+      "node": "No events.",
+      "item": "In no event.",
+      "species": "In no event.",
+      "faction": "In no event.",
+      "people": "In no event.",
+      "magic": "In no event."
     },
     "openBoard": "Open the plot board",
     "read": "Read",
@@ -530,7 +530,7 @@
   },
   "timeline": {
     "title": "Timeline",
-    "empty": "The plot has no events yet. Add some on the board: each one lands here in the year 2000, to be changed later.",
+    "empty": "No events yet.",
     "storyStart": "Story starts",
     "yearValue": "{{label}} {{year}}",
     "yearLabel": "Name of the years",

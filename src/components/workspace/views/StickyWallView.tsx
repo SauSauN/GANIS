@@ -276,7 +276,7 @@ export function StickyWallView({ projectId, feature }: StickyWallViewProps) {
 
       <div
         ref={wallRef}
-        className="relative isolate min-h-0 flex-1 overflow-auto overscroll-contain [scrollbar-gutter:stable]"
+        className="screen-scroll relative isolate min-h-0 flex-1 overflow-auto overscroll-contain [scrollbar-gutter:stable]"
         style={{
           // Même fond que la zone de « Lecture de l'histoire » : la barre ressort pareil.
           backgroundColor: "var(--background)",

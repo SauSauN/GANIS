@@ -167,7 +167,7 @@ export function SheetDock({ visual, name, nameMuted, subtitle, badges, sections,
       {/* ================================================================
           LECTURE : en-tête, sous-onglets, section choisie
           ================================================================ */}
-      <main className="relative flex min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
+      <main className="screen-scroll relative flex min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
         <div className="@container mx-auto w-full max-w-5xl px-6 py-8 pb-24 lg:px-10">
           <div className="flex items-center gap-5">
             <div className="w-24 shrink-0">{visual}</div>

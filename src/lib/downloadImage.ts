@@ -25,7 +25,8 @@ export function decodeDataUrl(url: string): { bytes: Uint8Array; extension: stri
 /**
  * Télécharge une image affichée dans GANIS (galerie, logo, fiches) : la
  * fenêtre « Enregistrer sous » du système s'ouvre, avec `name` comme nom
- * de fichier proposé. Renvoie le nom du fichier écrit, ou `null` si
+ * de fichier proposé. Renvoie le chemin du fichier écrit (le nom seul dans
+ * un navigateur), ou `null` si
  * l'utilisateur a annulé.
  */
 export async function downloadImage(url: string, name: string, dialogTitle: string): Promise<string | null> {

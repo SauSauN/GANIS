@@ -19,12 +19,12 @@
     "negative": "Negative"
   },
   "intensity": {
-    "label": "Intensity",
     "1": "Weak",
     "2": "Moderate",
     "3": "Medium",
     "4": "Strong",
-    "5": "Very strong"
+    "5": "Very strong",
+    "label": "Intensity"
   },
   "family": {
     "label": "Family link",
@@ -47,7 +47,7 @@
     "add": "Add a family link",
     "loading": "Loading…",
     "empty": "No family links yet.",
-    "emptyHint": "Create a “Family” relation and choose its link: parent, partners or siblings.",
+    "emptyHint": "Create a “Family” relationship.",
     "emptyFor": "No family links for {{name}}.",
     "showTree": "Show their tree",
     "ghost": {
@@ -194,9 +194,6 @@
     "period": "Period",
     "intensity": "Intensity",
     "edit": "Edit"
-  },
-  "matrix": {
-    "hint": "Each cell shows the relationships between the row's character and the column's. Click an empty cell to create one."
   },
   "sheet": {
     "title": "Relationships",

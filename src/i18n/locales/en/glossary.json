@@ -17,7 +17,7 @@
   "delete": "Delete “{{name}}”",
   "empty": {
     "title": "The glossary is empty",
-    "text": "Write down the words of your world here: a place with an invented name, a title, a festival, a saying… You and your readers will find your way around."
+    "text": "Note the words of your world here."
   },
   "kinds": {
     "character": "Character",

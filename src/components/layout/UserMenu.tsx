@@ -128,7 +128,7 @@ export function UserMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className={cn("flex h-7 items-center gap-2 rounded px-2 text-sm hover:bg-secondary", open && "bg-secondary")}
+        className={cn("flex h-7 items-center gap-2 rounded px-2 text-sm hover:bg-sidebar-accent", open && "bg-sidebar-accent")}
         aria-label={t("label")}
         title={t("label")}
       >

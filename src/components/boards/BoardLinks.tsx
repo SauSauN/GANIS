@@ -145,7 +145,7 @@ function LinkPicker({
                           <span className="flex size-4 shrink-0 items-center justify-center rounded border border-primary bg-primary text-primary-foreground">
                             <Check className="size-3" aria-hidden="true" />
                           </span>
-                          <Icon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                          <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                           <span className="min-w-0 flex-1 truncate">{target.name}</span>
                           <span className="shrink-0 text-xs text-muted-foreground">{t(`boards.links.kinds.${target.kind}`)}</span>
                         </button>

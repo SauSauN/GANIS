@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { useNoteStore, useProjectNotes } from "@/stores/noteStore";
 import type { NoteFolder, NoteSummary } from "@/types";
 import { errorText } from "@/lib/errors";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface SideBarNotesProps {
   projectId: string;
@@ -311,7 +312,7 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
                 >
                   {guides}
                   <span className="size-6 shrink-0" />
-                  <Folder className="size-4 shrink-0 text-primary" />
+                  <Folder className="size-4 shrink-0 text-muted-foreground" />
                   <FolderNameInput
                     initial={isRename ? row.folder.name : ""}
                     label={t("sidebar.folderName")}
@@ -364,7 +365,7 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
                       !hasContent && "invisible",
                     )}
                   >
-                    {open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+                    <IconSwap state={open}>{open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}</IconSwap>
                   </button>
 
                   <button
@@ -376,9 +377,9 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
                     {folder.system ? (
                       <FolderLock className="size-4 shrink-0 text-muted-foreground" aria-label={t("system.folder")} />
                     ) : open && hasContent ? (
-                      <FolderOpen className="size-4 shrink-0 text-primary" />
+                      <FolderOpen className="size-4 shrink-0 text-muted-foreground" />
                     ) : (
-                      <Folder className="size-4 shrink-0 text-primary" />
+                      <Folder className="size-4 shrink-0 text-muted-foreground" />
                     )}
                     <span className="flex-1 truncate text-left">{folder.name}</span>
                   </button>

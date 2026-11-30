@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { useWorldEntries } from "@/stores/worldStore";
 import { useSheetDisplay } from "@/stores/sheetDisplayStore";
 import type { WorldModule } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 /** Clé d'un groupe replié (catégorie, ou `null` pour les types inconnus). */
 const groupKey = (category: string | null) => category ?? "_other";
@@ -155,7 +156,7 @@ export function SideBarWorld({
                   className="flex w-full items-center gap-1 rounded-md py-1 pr-2 text-xs font-semibold text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
                 >
                   <span className="flex size-6 shrink-0 items-center justify-center">
-                    {open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+                    <IconSwap state={open}>{open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}</IconSwap>
                   </span>
                   <span className="flex-1 truncate text-left">{label}</span>
                   <span className="tabular-nums font-normal">{group.count}</span>
@@ -197,7 +198,7 @@ export function SideBarWorld({
                                   children.length === 0 && "invisible",
                                 )}
                               >
-                                {expanded ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+                                <IconSwap state={expanded}>{expanded ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}</IconSwap>
                               </button>
 
                               <button

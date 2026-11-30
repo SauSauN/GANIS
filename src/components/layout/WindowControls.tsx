@@ -86,7 +86,7 @@ export function WindowControls() {
         title={t("window.minimize")}
         onMouseDown={stopDrag}
         onClick={run((w) => w.minimize())}
-        className={cn(base, "hover:bg-secondary")}
+        className={cn(base, "hover:bg-sidebar-accent")}
       >
         <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" aria-hidden="true" className="size-[0.625rem]">
           <path d="M0 5.5h10" />
@@ -105,7 +105,7 @@ export function WindowControls() {
           stopDrag(e);
         }}
         onClick={run((w) => w.toggleMaximize())}
-        className={cn(base, "hover:bg-secondary")}
+        className={cn(base, "hover:bg-sidebar-accent")}
       >
         {maximized ? (
           <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" aria-hidden="true" className="size-[0.625rem]">

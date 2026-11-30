@@ -82,7 +82,7 @@ export default function Settings() {
                   onClick={() => setParams({ section: id }, { replace: true })}
                   className={navItemClass(section === id)}
                 >
-                  <Icon className="h-4 w-4 shrink-0 text-primary" />
+                  <Icon className={cn("h-4 w-4 shrink-0", section === id ? "text-primary" : "text-muted-foreground")} />
                   <span className="flex-1 truncate text-left">{t(`sections.${id}.label`)}</span>
                 </button>
               </li>
@@ -93,7 +93,7 @@ export default function Settings() {
         {/* =========================================================
             ZONE CENTRALE
             ========================================================= */}
-        <main className="flex min-h-0 min-w-0 flex-1 overflow-y-auto">
+        <main className="screen-scroll flex min-h-0 min-w-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-5xl 2xl:max-w-7xl min-[137.5rem]:max-w-[100rem] px-6 py-8 pb-24 lg:px-10">
             <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0">

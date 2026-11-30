@@ -1,3 +1,4 @@
+import { fileNameOf } from "@/lib/notify";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Download, FileText, FileType } from "lucide-react";
@@ -7,6 +8,7 @@ import { api } from "@/lib/api";
 import { exportFileName } from "@/lib/novel";
 import { renderDocument, type ExportDocument, type ExportFormat } from "@/lib/novelExport";
 import { toast } from "@/stores/toastStore";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface ExportMenuProps {
   /** Libellé du bouton (« Exporter »). */
@@ -37,8 +39,8 @@ export function ExportMenu({ label, dialogTitle, fileBase, build, fountain, rend
     try {
       const bytes =
         format === "fountain" ? new TextEncoder().encode(fountain?.build() ?? "") : render ? await render(format) : await renderDocument(build(), format);
-      const file = await api.saveExportFile(exportFileName(fileBase, format), dialogTitle, bytes);
-      if (file) toast({ tone: "success", message: t("manuscript.exported", { file }) });
+      const path = await api.saveExportFile(exportFileName(fileBase, format), dialogTitle, bytes);
+      if (path) toast({ tone: "success", message: t("manuscript.exported", { file: fileNameOf(path) }), reveal: path });
     } catch (e) {
       toast({ tone: "error", message: e instanceof Error && e.message ? e.message : t("manuscript.exportFailed") });
     } finally {
@@ -49,7 +51,7 @@ export function ExportMenu({ label, dialogTitle, fileBase, build, fountain, rend
   if (disabled || busy) {
     return (
       <span className="inline-flex h-8 items-center gap-2 rounded-md border px-3 text-sm text-muted-foreground opacity-70">
-        {busy ? <LoadingDots className="size-4" /> : <Download className="size-4" />}
+        <IconSwap state={busy}>{busy ? <LoadingDots className="size-4" /> : <Download className="size-4" />}</IconSwap>
         {busy ? t("manuscript.exporting") : label}
       </span>
     );

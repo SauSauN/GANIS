@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { useProjectCharacters } from "@/stores/characterStore";
 import { useProjectStructureLinks, useStructureStore } from "@/stores/structureStore";
 import { WRITING_STATUSES, type NovelFields, type Project, type StructureNode, type WritingStatus } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface ProgressViewProps {
   project: Project;
@@ -264,7 +265,9 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
                               className="rounded p-0.5 text-muted-foreground hover:bg-muted"
                               aria-expanded={!collapsed.has(node.id)}
                             >
-                              {collapsed.has(node.id) ? <ChevronRight className="size-4" /> : <ChevronDown className="size-4" />}
+                              <IconSwap state={collapsed.has(node.id)}>
+                                {collapsed.has(node.id) ? <ChevronRight className="size-4" /> : <ChevronDown className="size-4" />}
+                              </IconSwap>
                             </button>
                           ) : (
                             <span className="w-5" />

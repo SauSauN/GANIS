@@ -510,7 +510,7 @@ function BoardsOverview({
           {boards.length === 0 ? t("boards.empty") : t("boards.noMatch")}
         </div>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
+        <ul className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
           {visible.map((board) => (
             <li key={board.id} className="flex">
               <button

@@ -88,6 +88,7 @@ import { InlineTitle } from "@/components/plot/InlineTitle";
 import { doubleClickHint } from "@/lib/doubleClick";
 import { PANEL_KEY, readView, writeView } from "@/components/plot/plotViewPrefs";
 import { TensionCurve } from "@/components/plot/TensionCurve";
+import { IconSwap } from "@/components/common/IconSwap";
 
 type Drag =
   | { type: "move"; id: string; left: number; top: number; column: number; row: number; moved: boolean }
@@ -791,7 +792,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
               aria-expanded={panelOpen}
               title={`${t("toolbar.panel")} (Ctrl+B)`}
             >
-              {panelOpen ? <PanelRightClose /> : <PanelRightOpen />}
+              <IconSwap state={panelOpen}>{panelOpen ? <PanelRightClose /> : <PanelRightOpen />}</IconSwap>
             </Button>
           </div>
         </div>
@@ -815,7 +816,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
               </div>
             </div>
           )}
-          <div ref={scrollerRef} className="absolute inset-0 overflow-auto overscroll-contain bg-muted/30 [scrollbar-gutter:stable]">
+          <div ref={scrollerRef} className="screen-scroll absolute inset-0 overflow-auto overscroll-contain bg-muted/30 [scrollbar-gutter:stable]">
             {/* En-têtes des trames */}
             <div className="sticky top-0 z-20 flex w-max min-w-full border-b bg-background" style={{ height: HEAD }}>
               <div

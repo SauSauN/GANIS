@@ -454,7 +454,7 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
                   onClick={() => onOpenFeature(noteTabId(id))}
                   className="flex min-w-0 flex-1 items-center gap-1.5 truncate text-left text-sm hover:underline"
                 >
-                  <NotebookPen className="size-3.5 shrink-0 text-primary" />
+                  <NotebookPen className="size-3.5 shrink-0 text-muted-foreground" />
                   {note.title || t("untitled")}
                 </button>
                 <Button

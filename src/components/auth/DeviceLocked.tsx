@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
 import type { DeviceLockIssue } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 /**
  * Données verrouillées au démarrage.
@@ -52,7 +53,7 @@ export function DeviceLocked({ issue }: { issue: DeviceLockIssue }) {
         )}
 
         <Button onClick={() => void restore()} disabled={busy} className="self-start">
-          {busy ? <LoadingDots className="" /> : <KeyRound />}
+          <IconSwap state={busy}>{busy ? <LoadingDots className="" /> : <KeyRound />}</IconSwap>
           {t("device.locked.restore")}
         </Button>
 

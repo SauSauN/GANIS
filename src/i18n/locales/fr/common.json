@@ -3,6 +3,7 @@
     "label": "Langue de l'interface"
   },
   "actions": {
+    "showInFolder": "Ouvrir le dossier",
     "cancel": "Annuler",
     "save": "Enregistrer",
     "saving": "Enregistrement…",

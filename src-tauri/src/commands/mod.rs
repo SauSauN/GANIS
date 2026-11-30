@@ -10,6 +10,7 @@ pub mod demo;
 pub mod device;
 pub mod diagnostics;
 pub mod documents;
+pub mod exports;
 pub mod ganix;
 pub mod glossary;
 pub mod arcs_boards;

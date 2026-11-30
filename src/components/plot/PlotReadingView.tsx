@@ -1,3 +1,4 @@
+import { fileNameOf } from "@/lib/notify";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { SEGMENTED_GROUP, SEGMENTED_ITEM, SEGMENTED_ON } from "@/components/common/segmented";
 import { useTranslation } from "react-i18next";
@@ -51,10 +52,10 @@ import { useStructureStore } from "@/stores/structureStore";
 import type { StructureNode } from "@/types";
 import { toast } from "@/stores/toastStore";
 import { ActionMenu } from "@/components/documents/ActionMenu";
+import { IconSwap } from "@/components/common/IconSwap";
 
 const TOC_KEY = "ganis.plot.reading.toc";
 const MODE_KEY = "ganis.plot.reading.mode";
-const EDIT_KEY = "ganis.plot.reading.edit";
 
 interface PlotReadingViewProps {
   projectId: string;
@@ -93,14 +94,9 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
   const requestFocus = usePlotStore((s) => s.requestFocus);
   const select = usePlotStore((s) => s.select);
   const selection = usePlotStore((s) => s.selection);
-  // Panneau de modification à droite : le même que sur le plateau.
-  const [editing, setEditing] = useState(() => {
-    try {
-      return localStorage.getItem(EDIT_KEY) === "1";
-    } catch {
-      return false;
-    }
-  });
+  // Panneau de modification à droite (le même que sur le plateau) : fermé
+  // à chaque ouverture de la lecture ; il ne s'affiche que sur « Modifier ».
+  const [editing, setEditing] = useState(false);
 
   // Deux lectures : par plan (ordre du plateau, moment par moment) ou
   // par trame (une seule trame du début à la fin).
@@ -265,7 +261,7 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
           aria-expanded={toc}
           title={t("reading.toc")}
         >
-          {toc ? <PanelLeftClose /> : <PanelLeftOpen />}
+          <IconSwap state={toc}>{toc ? <PanelLeftClose /> : <PanelLeftOpen />}</IconSwap>
         </Button>
         {/* Même sélecteur que le Chemin de fer : cadre, choix actif en bleu. */}
         <div className={SEGMENTED_GROUP} role="tablist" aria-label={t("tour.order")}>
@@ -363,7 +359,6 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
               aria-pressed={editing}
               onClick={() => {
                 setEditing(!editing);
-                setPref(EDIT_KEY, editing ? "0" : "1");
               }}
               title={t("reading.editHint")}
             >
@@ -386,7 +381,6 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
                   if (!id) return;
                   setCurrentId(id);
                   setEditing(true);
-                  setPref(EDIT_KEY, "1");
                 },
               },
               {
@@ -441,7 +435,7 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
           </nav>
         )}
 
-        <div ref={scrollRef} className="min-w-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
+        <div ref={scrollRef} className="screen-scroll min-w-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
           {!list.length ? (
             <div className="mx-auto max-w-md px-6 py-16 text-center text-sm text-muted-foreground">
               <BookOpen className="mx-auto mb-3 size-8" />
@@ -464,6 +458,7 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
                     total={list.length}
                     onGo={go}
                     onOpenFeature={onOpenFeature}
+                    editing={editing}
                     compact
                   />
                 </div>
@@ -481,6 +476,7 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
                   total={list.length}
                   onGo={go}
                   onOpenFeature={onOpenFeature}
+                  editing={editing}
                 />
               </div>
             )
@@ -520,6 +516,8 @@ interface EventReadingProps {
   total: number;
   onGo: (id: string) => void;
   onOpenFeature: (featureId: string) => void;
+  /** Mode « Modifier » : les actions qui ajoutent quelque chose (écrire la scène) s'affichent. */
+  editing?: boolean;
   compact?: boolean;
 }
 
@@ -579,7 +577,7 @@ function Block({ id, icon: Icon, title, summary, children }: { id: string; icon:
   );
 }
 
-function EventReading({ projectId, data, links, event, position, total, onGo, onOpenFeature, compact }: EventReadingProps) {
+function EventReading({ projectId, data, links, event, position, total, onGo, onOpenFeature, editing = false, compact }: EventReadingProps) {
   const { t } = useTranslation(["plot", "relations"]);
   const tt = t as unknown as (key: string, options?: Record<string, unknown>) => string;
   const { relations } = useProjectRelations(projectId);
@@ -789,28 +787,33 @@ function EventReading({ projectId, data, links, event, position, total, onGo, on
           </Block>
         )}
 
-        <Block id="notes" icon={NotebookPen} title={t("reading.notes")} summary={notes.length ? t("reading.notesCount", { count: notes.length }) : undefined}>
-          {notes.length > 0 && (
-            <ul className="mb-3 space-y-1.5">
-              {notes.map((n) => (
-                <li key={n.id}>
-                  <button
-                    type="button"
-                    onClick={() => onOpenFeature(noteTabId(n.id))}
-                    className="block w-full min-w-0 rounded-lg border bg-card px-3 py-2 text-left hover:border-foreground/30"
-                  >
-                    <span className="block truncate text-sm font-medium">{n.title || t("untitled")}</span>
-                    {n.excerpt && <span className="mt-0.5 line-clamp-2 block text-xs leading-5 text-muted-foreground">{n.excerpt}</span>}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <Button variant="outline" size="sm" onClick={() => void writeScene()}>
-            <PenLine />
-            {t("event.writeScene")}
-          </Button>
-        </Block>
+        {/* Notes : en lecture, seulement s'il y en a ; « Écrire la scène » en mode « Modifier ». */}
+        {(notes.length > 0 || editing) && (
+          <Block id="notes" icon={NotebookPen} title={t("reading.notes")} summary={notes.length ? t("reading.notesCount", { count: notes.length }) : undefined}>
+            {notes.length > 0 && (
+              <ul className="mb-3 space-y-1.5">
+                {notes.map((n) => (
+                  <li key={n.id}>
+                    <button
+                      type="button"
+                      onClick={() => onOpenFeature(noteTabId(n.id))}
+                      className="block w-full min-w-0 rounded-lg border bg-card px-3 py-2 text-left hover:border-foreground/30"
+                    >
+                      <span className="block truncate text-sm font-medium">{n.title || t("untitled")}</span>
+                      {n.excerpt && <span className="mt-0.5 line-clamp-2 block text-xs leading-5 text-muted-foreground">{n.excerpt}</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {editing && (
+              <Button variant="outline" size="sm" onClick={() => void writeScene()}>
+                <PenLine />
+                {t("event.writeScene")}
+              </Button>
+            )}
+          </Block>
+        )}
 
         {(ins.length > 0 || outs.length > 0) && (
           <Block id="chain" icon={ArrowRight} title={t("reading.chain")} summary={`${ins.length} ← · ${outs.length} →`}>
@@ -986,7 +989,7 @@ function NodeBlock({
         onSaveAs={(doc) =>
           void api
             .saveStructureDocumentAs(projectId, doc.id, null, t("documents:dialogs.saveAs"))
-            .then((name) => name && toast({ message: t("documents:saved", { name }), tone: "success" }))
+            .then((path) => path && toast({ message: t("documents:saved", { name: fileNameOf(path) }), tone: "success", reveal: path }))
             .catch((error) => toast({ message: errorText(error), tone: "error" }))
         }
       />

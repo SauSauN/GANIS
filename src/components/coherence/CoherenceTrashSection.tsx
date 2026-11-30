@@ -27,7 +27,6 @@ export function CoherenceTrashSection({ projectId }: { projectId: string }) {
           <h2 id="coherence-trash-title" className="text-sm font-semibold">
             {t("trash.title")} <span className="font-normal text-muted-foreground tabular-nums">({dismissed.length})</span>
           </h2>
-          <p className="text-xs text-muted-foreground">{t("trash.hint")}</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => analysis.change((s) => ({ ...s, dismissed: [] }))}>
           <RotateCcw className="mr-1.5 size-3.5" />

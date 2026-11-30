@@ -156,7 +156,8 @@ export function NotesListView({ projectId, feature, onOpenFeature }: NotesListVi
           {notes.length === 0 ? t("list.empty") : t("list.noMatch")}
         </div>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
+        // Toutes les notes ont la même taille : titre sur une ligne, extrait sur trois, coupés par « … ».
+        <ul className="grid auto-rows-fr gap-3 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
           {visible.map((note) => {
             const path = folderPath(folders, note.folderId);
             return (
@@ -174,11 +175,15 @@ export function NotesListView({ projectId, feature, onOpenFeature }: NotesListVi
                     selection.isSelected(note.id) && "border-primary/60 bg-accent/60",
                   )}
                 >
-                  <div className="flex items-start gap-2">
-                    <span className={cn("flex-1 font-medium", !note.title && "text-muted-foreground italic")}>{note.title || t("untitled")}</span>
-                    {note.pinned && <Pin aria-label={t("list.pinned")} className="mt-0.5 size-3.5 shrink-0 text-primary" />}
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className={cn("min-w-0 flex-1 truncate font-medium", !note.title && "text-muted-foreground italic")} title={note.title || undefined}>
+                      {note.title || t("untitled")}
+                    </span>
+                    {note.pinned && <Pin aria-label={t("list.pinned")} className="size-3.5 shrink-0 text-primary" />}
                   </div>
-                  <p className="line-clamp-3 flex-1 text-sm text-muted-foreground">{note.excerpt || <span className="italic">{t("list.noExcerpt")}</span>}</p>
+                  <p className="line-clamp-3 h-[3lh] text-sm text-muted-foreground [overflow-wrap:anywhere]">
+                    {note.excerpt || <span className="italic">{t("list.noExcerpt")}</span>}
+                  </p>
                   <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                     <span className="flex min-w-0 items-center gap-1">
                       {path.length > 0 && (

@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { useStructureStore } from "@/stores/structureStore";
 import { refreshWriting } from "@/stores/writingStore";
 import type { FindOptions, FindResult, Project, ReplaceResult } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface ReplaceViewProps {
   project: Project;
@@ -211,7 +212,7 @@ export function ReplaceView({ project, feature, onOpenFeature }: ReplaceViewProp
               {t("replace.wholeWord")}
             </label>
             <Button type="submit" className="ml-auto" disabled={busy !== null}>
-              {busy === "search" ? <LoadingDots /> : <Search />}
+              <IconSwap state={busy === "search"}>{busy === "search" ? <LoadingDots /> : <Search />}</IconSwap>
               {busy === "search" ? t("replace.searching") : t("replace.search")}
             </Button>
           </div>
@@ -231,7 +232,7 @@ export function ReplaceView({ project, feature, onOpenFeature }: ReplaceViewProp
                     {count === allKeys.length ? t("replace.selectNone") : t("replace.selectAll")}
                   </Button>
                   <Button className="ml-auto" disabled={count === 0 || busy !== null} onClick={() => void replace()}>
-                    {busy === "replace" ? <LoadingDots /> : <Replace />}
+                    <IconSwap state={busy === "replace"}>{busy === "replace" ? <LoadingDots /> : <Replace />}</IconSwap>
                     {busy === "replace" ? t("replace.applying") : t("replace.apply", { count })}
                   </Button>
                 </>

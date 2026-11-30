@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { useProjectCharacters } from "@/stores/characterStore";
 import { useProjectLocations } from "@/stores/locationStore";
 import { useScriptPanels } from "@/stores/mangaStore";
-import type { Project } from "@/types";
+import type { Project, Rhythm } from "@/types";
 
 interface ContinuityViewProps {
   project: Project;
@@ -24,7 +24,7 @@ interface ContinuityViewProps {
 
 /**
  * Continuité : toutes les cases où apparaît un personnage, dans l'ordre de
- * lecture, avec le lieu, le moment et son état. Un état qui change d'une
+ * lecture, avec le lieu, le moment et la fonction de la page. Un état qui change d'une
  * case à l'autre est signalé : c'est là que naissent les incohérences.
  */
 export function ContinuityView({ project, feature, onOpenFeature }: ContinuityViewProps) {
@@ -63,6 +63,7 @@ export function ContinuityView({ project, feature, onOpenFeature }: ContinuityVi
       number: number;
       state: string;
       changed: boolean;
+      rhythm: Rhythm | null;
       lines: number;
       action: string;
     }> = [];
@@ -84,6 +85,7 @@ export function ContinuityView({ project, feature, onOpenFeature }: ContinuityVi
           number: index + 1,
           state,
           changed,
+          rhythm: entry.page.rhythm,
           lines,
           action: panel.action.trim(),
         });
@@ -170,42 +172,66 @@ export function ContinuityView({ project, feature, onOpenFeature }: ContinuityVi
             ) : rows.length === 0 ? (
               <p className="rounded-xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">{t("continuity.none")}</p>
             ) : (
-              <ol className="relative space-y-2 border-l pl-5">
+              <ol className="relative space-y-3 border-l border-border/70 pl-6">
                 {rows.map((row) => (
                   <li key={row.key} className="relative">
+                    {/* Repère sur la ligne du temps, à la hauteur du titre. */}
                     <span
                       className={cn(
-                        "absolute top-3 -left-[25px] size-2.5 rounded-full border-2 border-background",
-                        row.changed ? "bg-warning" : "bg-primary/60",
+                        "absolute top-[1.05rem] -left-[1.86rem] size-3 rounded-full border-2 border-background ring-1",
+                        row.changed ? "bg-warning ring-warning/40" : "bg-primary/70 ring-primary/30",
                       )}
                       aria-hidden="true"
                     />
                     <button
                       type="button"
                       onClick={() => onOpenFeature(structureNodeTabId(row.pageId))}
-                      className="w-full rounded-lg border bg-card px-4 py-2.5 text-left shadow-sm transition-colors hover:bg-muted/40"
+                      className={cn(
+                        "w-full rounded-xl border bg-card px-5 py-3.5 text-left shadow-sm transition-colors hover:border-primary/40 hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                        row.changed && "border-l-[3px] border-l-warning",
+                      )}
                     >
-                      <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
-                        <span className="font-medium">{row.where}</span>
-                        <span className="text-muted-foreground">· {t("panel.title", { number: row.number })}</span>
-                        {row.place && <span className="text-muted-foreground">· {row.place}</span>}
-                        {row.lines > 0 && (
-                          <span className="ml-auto text-xs text-muted-foreground tabular-nums">{t("continuity.speaks", { count: row.lines })}</span>
+                      {/* En-tête : où (titre), puis case, lieu et moment ; à droite, l'état modifié et les répliques. */}
+                      <div className="flex items-start gap-3">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold" title={row.where}>
+                            {row.where}
+                          </p>
+                          <p className="mt-0.5 flex flex-wrap gap-x-1.5 text-xs text-muted-foreground">
+                            <span className="font-medium text-foreground/80">{t("panel.title", { number: row.number })}</span>
+                            {row.place && <span>· {row.place}</span>}
+                          </p>
+                        </div>
+                        {(row.changed || row.lines > 0) && (
+                          <div className="flex shrink-0 items-center gap-2 pt-0.5">
+                            {row.changed && (
+                              <span
+                                className="flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-xs text-warning"
+                                title={`${t("continuity.state")} : ${row.state}`}
+                              >
+                                <History className="size-3" aria-hidden="true" />
+                                {t("continuity.changed")}
+                              </span>
+                            )}
+                            {row.lines > 0 && (
+                              <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground tabular-nums">
+                                {t("continuity.speaks", { count: row.lines })}
+                              </span>
+                            )}
+                          </div>
                         )}
-                      </p>
-                      <p className="mt-1 flex items-center gap-2 text-sm">
-                        <span className="text-xs font-medium text-muted-foreground">{t("continuity.state")}</span>
-                        <span className={cn(!row.state && "text-muted-foreground", row.changed && "font-medium text-warning")}>
-                          {row.state || t("continuity.noState")}
+                      </div>
+
+                      {/* Fonction de la page (action, révélation…). Un changement d'état du
+                          personnage reste signalé par le bord, le point et la pastille. */}
+                      <p className="mt-2 flex items-baseline gap-2 text-sm">
+                        <span className="shrink-0 text-xs font-medium text-muted-foreground">{t("page.rhythm")}</span>
+                        <span className={cn("min-w-0", !row.rhythm && "text-muted-foreground")}>
+                          {row.rhythm ? t(`rhythm.${row.rhythm}`) : t("continuity.noState")}
                         </span>
-                        {row.changed && (
-                          <span className="flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-xs text-warning">
-                            <History className="size-3" aria-hidden="true" />
-                            {t("continuity.changed")}
-                          </span>
-                        )}
                       </p>
-                      {row.action && <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{row.action}</p>}
+
+                      {row.action && <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{row.action}</p>}
                     </button>
                   </li>
                 ))}

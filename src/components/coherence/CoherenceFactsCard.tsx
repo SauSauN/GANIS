@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
+import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
+import { CollapsibleCard, useBareCards, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
 import { setFacts } from "@/lib/coherence/settings";
 import { ITEM_GONE, PLACE_GONE } from "@/lib/coherence/rulesWorld";
 import { factKey, type CoherenceTarget, type EntityFacts, type MomentRef } from "@/lib/coherence/types";
@@ -37,6 +38,7 @@ export function CoherenceFactsCard({ projectId, target, onOpenFeature }: Coheren
   const loose = tLoose as unknown as LooseT;
   const [open, setOpen] = useCollapsible(`ganis.sheet.coherence.${target.kind}.collapsed`);
   const analysis = useCoherenceAnalysis(projectId);
+  const bare = useBareCards();
   const { settings, change, result, loading } = analysis;
   const key = factKey(target.kind, target.id);
   const facts: EntityFacts = settings.facts[key] ?? {};
@@ -58,6 +60,11 @@ export function CoherenceFactsCard({ projectId, target, onOpenFeature }: Coheren
   const self: CoherenceTarget = { kind: target.kind, id: target.id };
   const mine = (result?.active ?? []).filter((issue) => issue.targets.some((x) => x.kind === target.kind && x.id === target.id));
   const parsedBirth = character ? yearInText(character.fields.birthDate) : null;
+  /** Rien à remplir pour cette fiche (ni dates, ni état, ni « unique ») et rien à signaler. */
+  const empty = !loading && mine.length === 0 && target.kind !== "character" && target.kind !== "item" && !gone;
+
+  // Sous-onglet du second affichage : le même cadre vide que les autres, sans bouton.
+  if (bare && empty) return <SheetTabEmpty icon={ShieldCheck} text={t("facts.noIssues")} />;
 
   return (
     <CollapsibleCard open={open} onOpenChange={setOpen} icon={ShieldCheck} title={t("facts.title")} description={t("facts.description")} count={mine.length}>

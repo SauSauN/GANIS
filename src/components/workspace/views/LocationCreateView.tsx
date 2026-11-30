@@ -29,6 +29,7 @@ import type { CharacterDetailLevel } from "@/types";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface LocationCreateViewProps {
   projectId: string;
@@ -299,7 +300,7 @@ export function LocationCreateView({ projectId, feature, onOpenFeature }: Locati
           footer={
             <div className="flex min-h-10 flex-wrap items-center gap-4">
               <Button type="submit" disabled={saving || bannerBusy}>
-                {saving ? <LoadingDots /> : <Plus />}
+                <IconSwap state={saving}>{saving ? <LoadingDots /> : <Plus />}</IconSwap>
                 {saving ? t("create.saving") : t("create.save")}
               </Button>
 

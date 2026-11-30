@@ -1,3 +1,4 @@
+import { isTauri } from "@/lib/api";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Download } from "lucide-react";
@@ -5,7 +6,8 @@ import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { downloadImage } from "@/lib/downloadImage";
 import { errorText } from "@/lib/errors";
-import { notifyError, notifyInfo } from "@/lib/notify";
+import { fileNameOf, notifyError, notifyInfo } from "@/lib/notify";
+import { IconSwap } from "@/components/common/IconSwap";
 
 /**
  * « Télécharger » : enregistre l'image affichée sur l'ordinateur (fenêtre
@@ -19,8 +21,9 @@ export function ImageDownloadButton({ url, name, className }: { url: string; nam
   async function run() {
     setBusy(true);
     try {
-      const file = await downloadImage(url, name, t("image.downloadTitle"));
-      if (file) notifyInfo(t("image.downloaded", { file }), "image:download");
+      const path = await downloadImage(url, name, t("image.downloadTitle"));
+      // Application : chemin complet (bouton dossier) ; navigateur : nom seul.
+      if (path) notifyInfo(t("image.downloaded", { file: fileNameOf(path) }), "image:download", isTauri() ? path : undefined);
     } catch (e) {
       notifyError(`${t("image.downloadFailed")} ${errorText(e)}`, "image:download");
     } finally {
@@ -30,7 +33,7 @@ export function ImageDownloadButton({ url, name, className }: { url: string; nam
 
   return (
     <Button type="button" variant="outline" size="sm" onClick={() => void run()} disabled={busy} className={className}>
-      {busy ? <LoadingDots /> : <Download />}
+      <IconSwap state={busy}>{busy ? <LoadingDots /> : <Download />}</IconSwap>
       {t("image.download")}
     </Button>
   );

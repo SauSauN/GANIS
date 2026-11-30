@@ -83,7 +83,7 @@ async fn wait_for_path(
 }
 
 /// Exporte un projet accessible (public, ou privé du compte connecté) dans un fichier `.ganix` choisi par
-/// lui (nom proposé : `<nom du projet>.ganix`). Retourne le nom du fichier
+/// lui (nom proposé : `<nom du projet>.ganix`). Retourne le chemin du fichier
 /// écrit, ou `None` si l'utilisateur a annulé.
 ///
 /// Le fichier n'est pas chiffré : il doit pouvoir être ouvert depuis un
@@ -143,9 +143,8 @@ pub async fn export_project(
 
     tracing::info!("Projet exporté au format .ganix");
 
-    Ok(target
-        .file_name()
-        .map(|name| name.to_string_lossy().into_owned()))
+    // Chemin complet : la notification peut ouvrir son dossier.
+    Ok(Some(super::exports::remember(&target)))
 }
 
 /// Fait choisir un fichier `.ganix`, le contrôle et le place dans une zone

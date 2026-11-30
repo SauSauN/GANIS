@@ -74,7 +74,7 @@
     "writtenHint": "Événements écrits ou relus",
     "empty": {
       "title": "Votre trame est vide",
-      "hint": "Double-cliquez dans une colonne pour poser un premier événement, ou créez les événements depuis le découpage (menu « … »)."
+      "hint": "Double-cliquez dans une colonne pour commencer."
     },
     "tensionHelp": "Cliquez ou glissez pour dessiner la tension ; double-clic pour effacer un moment",
     "tensionAria": "Courbe de tension, moment par moment",
@@ -106,7 +106,7 @@
     "continuous": "En continu",
     "showOnBoard": "Voir sur le plateau",
     "emptyTitle": "Rien à lire pour l'instant",
-    "emptyHint": "Posez des événements sur le plateau de la trame : ils se liront ici, avec leurs personnages, lieux, chapitres et notes.",
+    "emptyHint": "Posez des événements sur le plateau.",
     "openBoard": "Ouvrir le plateau",
     "position": "{{index}} sur {{count}}",
     "noNote": "Rien n'est encore écrit sur ce qui se passe.",
@@ -139,7 +139,7 @@
   "issues": {
     "title": "Repères automatiques",
     "hint": "Des invitations à regarder la structure, pas des erreurs : rien n'est corrigé tout seul.",
-    "none": "Rien à signaler : chaque trame est reliée et le temps s'écoule dans le bon sens.",
+    "none": "Rien à signaler.",
     "untitled": "Un événement de « {{lane}} » n'a pas de titre (moment {{moment}}).",
     "mainGap": "La trame principale reste vide pendant {{count}} moments avant « {{title}} ».",
     "laneIsolated": "La trame « {{lane}} » n'est reliée à aucune autre.",
@@ -414,7 +414,7 @@
     "steps_one": "{{count}} étape",
     "steps_other": "{{count}} étapes",
     "mine": "Mes modèles",
-    "mineEmpty": "Aucun modèle personnel pour l’instant. Créez le vôtre : une étape par ligne.",
+    "mineEmpty": "Aucun modèle personnel.",
     "create": "Créer un modèle",
     "fromActs": "Partir des actes actuels",
     "name": "Nom du modèle",
@@ -473,14 +473,14 @@
       "magic": "Les événements où « {{name}} » est en jeu."
     },
     "empty": {
-      "character": "Ce personnage n'apparaît encore dans aucun événement de la trame.",
-      "location": "Aucun événement de la trame ne se passe encore ici.",
-      "node": "Aucun événement de la trame n'est encore raconté ici.",
-      "item": "Cet objet n'apparaît encore dans aucun événement de la trame.",
-      "species": "Cette fiche n'apparaît encore dans aucun événement de la trame.",
-      "faction": "Cette faction n'intervient encore dans aucun événement de la trame.",
-      "people": "Cette fiche n'apparaît encore dans aucun événement de la trame.",
-      "magic": "Cette magie n'est encore en jeu dans aucun événement de la trame."
+      "character": "Dans aucun événement.",
+      "location": "Dans aucun événement.",
+      "node": "Aucun événement.",
+      "item": "Dans aucun événement.",
+      "species": "Dans aucun événement.",
+      "faction": "Dans aucun événement.",
+      "people": "Dans aucun événement.",
+      "magic": "Dans aucun événement."
     },
     "openBoard": "Ouvrir le plateau de la trame",
     "read": "Lire",
@@ -538,7 +538,7 @@
   },
   "timeline": {
     "title": "Frise chronologique",
-    "empty": "La trame n'a encore aucun événement. Ajoutez-en sur le plateau : chacun arrive ici en l'an 2000, à changer ensuite.",
+    "empty": "Aucun événement pour l'instant.",
     "storyStart": "Début du récit",
     "yearValue": "{{label}} {{year}}",
     "yearLabel": "Nom des années",

@@ -111,7 +111,7 @@
           "Add parallel storylines next to the main one.",
           "Link two events: impact, influence or crossing.",
           "Track each event's state: idea, draft, written, revised.",
-          "Plot › Read the story: the narrative in reading order."
+          "Plot › Plot reading: the narrative in reading order."
         ]
       },
       "notes": {
@@ -507,7 +507,7 @@
           "Double-click a column to place an event; drag cards to change their moment or plot.",
           "Drag a card's round handle onto another to create a link: impact, influence or crossing.",
           "Link each event to the project: point of view, characters present, location, structure chapter and notes.",
-          "“Story reading” shows the events in reading order (by default the structure's) with everything attached, chapter documents included.",
+          "“Plot reading” shows the events in reading order (by default the structure's) with everything attached, chapter documents included.",
           "Character, location, structure item and world sheets (items, factions…) show their events in their “Plot” section. In an event’s panel, “Items, fauna and flora, factions…” adds world entries to it.",
           "Ctrl+Z undoes each action on the board. The zoom of the board, the relationships and the family tree is at the bottom, in the status bar (− / +, slider; clicking the percentage shows everything). The “Tension” button shows the tension curve; plot colours are set in Project settings › Plot.",
           "Timeline: the plot events placed by their date in the story, one row per plot line, with the eras in the background. It opens year by year at the start of the story; the “Story starts” button takes you back there.",
@@ -609,7 +609,7 @@
         },
         {
           "q": "How do I read my story in the order the reader discovers it?",
-          "a": "Link the plot events to chapters (“Told in” field), then open Plot › Story reading: the order follows the structure. You can also choose a manual order at the top of the reading view."
+          "a": "Link the plot events to chapters (“Told in” field), then open Plot › Plot reading: the order follows the structure. You can also choose a manual order at the top of the reading view."
         },
         {
           "q": "Are my changes saved?",

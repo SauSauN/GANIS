@@ -4,7 +4,7 @@
   "loading": "Chargement des documents…",
   "empty": {
     "title": "Ajouter des fichiers",
-    "hint": "Ou déposez-les ici : tout votre chapitre (une image par page), le PDF, le scénario en Word… Ils sont chiffrés avec le projet."
+    "hint": "Ou déposez vos fichiers ici."
   },
   "dropHere": "Déposez pour ranger dans « {{name}} »",
   "dropHint": "Déposez des fichiers sur cette carte pour les ajouter. Entrée : ouvrir · F2 : renommer · Alt+↑/↓ : changer l'ordre.",

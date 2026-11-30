@@ -17,7 +17,7 @@
   "delete": "Supprimer « {{name}} »",
   "empty": {
     "title": "Le glossaire est vide",
-    "text": "Notez ici les mots de votre univers : un lieu au nom inventé, un titre, une fête, une expression… Le lecteur comme vous s'y retrouveront."
+    "text": "Notez ici les mots de votre univers."
   },
   "kinds": {
     "character": "Personnage",

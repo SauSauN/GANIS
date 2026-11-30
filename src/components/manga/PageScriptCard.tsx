@@ -38,6 +38,7 @@ import { cn } from "@/lib/utils";
 import { FRAMINGS, PANEL_TEXT_KINDS, RHYTHMS, type Character, type Location, type MangaSettings, type PanelTextKind } from "@/types";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
+import { IconSwap } from "@/components/common/IconSwap";
 
 const field = "w-full rounded-md border border-input bg-background px-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
 const select = cn(field, "h-8 pr-7");
@@ -145,7 +146,7 @@ export function PageScriptCard({ draft, failed, onChange, characters, locations,
                 className="ml-auto h-7 px-2 text-xs"
                 onClick={() => setClosed(allClosed ? new Set() : new Set(draft.panels.map((p) => p.key)))}
               >
-                {allClosed ? <ChevronsUpDown className="size-3.5" /> : <ChevronsDownUp className="size-3.5" />}
+                <IconSwap state={allClosed}>{allClosed ? <ChevronsUpDown className="size-3.5" /> : <ChevronsDownUp className="size-3.5" />}</IconSwap>
                 {allClosed ? t("page.expandAll") : t("page.collapseAll")}
               </Button>
             )}
@@ -269,11 +270,13 @@ function PanelEditor(props: PanelEditorProps) {
           onClick={props.onToggle}
           className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1 text-left hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          {open ? (
-            <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          ) : (
-            <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          )}
+          <IconSwap state={open}>
+            {open ? (
+              <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            ) : (
+              <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            )}
+          </IconSwap>
           <span className="shrink-0 text-sm font-semibold tabular-nums">{t("panel.title", { number })}</span>
           {!open && <span className="min-w-0 truncate text-sm text-muted-foreground">{panel.action.trim() || t("panel.noAction")}</span>}
         </button>
@@ -470,7 +473,7 @@ function PanelEditor(props: PanelEditorProps) {
               onClick={() => setShowDetails(!showDetails)}
               className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
             >
-              {showDetails ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+              <IconSwap state={showDetails}>{showDetails ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}</IconSwap>
               {t("panel.more")}
               {!showDetails && hasDetails && <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />}
             </button>
@@ -670,7 +673,7 @@ function MovePanelDialog({
               }
             }}
           >
-            {busy ? <LoadingDots /> : <ArrowRightLeft />}
+            <IconSwap state={busy}>{busy ? <LoadingDots /> : <ArrowRightLeft />}</IconSwap>
             {t("panel.moveToConfirm")}
           </Button>
         </DialogFooter>

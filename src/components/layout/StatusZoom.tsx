@@ -22,7 +22,7 @@ export function StatusZoom() {
   const hi = Math.log(zoom.max);
   const position = Math.round(((Math.log(Math.min(zoom.max, Math.max(zoom.min, zoom.value))) - lo) / (hi - lo)) * STEPS);
   const button =
-    "flex size-5 items-center justify-center rounded hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40";
+    "flex size-5 items-center justify-center rounded hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40";
 
   return (
     <div role="group" aria-label={t("zoom.label")} className="flex items-center gap-1">
@@ -67,7 +67,7 @@ export function StatusZoom() {
         type="button"
         onClick={zoom.reset}
         title={zoom.resetTitle}
-        className="flex h-5 min-w-12 items-center justify-center rounded px-1.5 tabular-nums text-foreground hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="flex h-5 min-w-12 items-center justify-center rounded px-1.5 tabular-nums text-foreground hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         {zoom.label}
       </button>

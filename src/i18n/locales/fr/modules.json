@@ -151,7 +151,7 @@
         "description": "Les intrigues en colonnes, le temps vers le bas, et leurs liens de cause à effet."
       },
       "reading": {
-        "label": "Lecture de l'histoire",
+        "label": "Lecture de la trame",
         "description": "L'histoire dans l'ordre du lecteur, avec ses personnages, lieux, chapitres et notes."
       },
       "timeline": {

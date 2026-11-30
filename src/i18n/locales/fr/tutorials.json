@@ -536,7 +536,7 @@
       },
       "reading": {
         "title": "Lisez dans l'ordre du lecteur",
-        "text": "Lecture de l'histoire affiche les événements dans l'ordre de lecture, par défaut celui du découpage.",
+        "text": "Lecture de la trame affiche les événements dans l'ordre de lecture, par défaut celui du découpage.",
         "points": ["« Parcourir » suit l'histoire événement par événement, directement sur le plateau."]
       }
     }

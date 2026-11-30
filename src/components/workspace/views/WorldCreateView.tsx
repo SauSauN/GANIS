@@ -30,6 +30,7 @@ import {
 import { useWorldEntries, useWorldStore } from "@/stores/worldStore";
 import type { CharacterDetailLevel, WorldModule } from "@/types";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface PendingBanner {
   data: string;
@@ -272,7 +273,7 @@ export function WorldCreateView({
           footer={
             <div className="flex min-h-10 flex-wrap items-center gap-4">
               <Button type="submit" disabled={saving || bannerBusy}>
-                {saving ? <LoadingDots /> : <Plus />}
+                <IconSwap state={saving}>{saving ? <LoadingDots /> : <Plus />}</IconSwap>
                 {saving ? t("create.saving") : labels.text("create.save")}
               </Button>
               {dirty && (

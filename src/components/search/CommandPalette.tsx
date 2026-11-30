@@ -12,6 +12,7 @@ import { formatCombo, shortcutOf, useHelpStore, type AppAction } from "@/lib/sho
 import { useKeyLabels } from "@/lib/keyLabels";
 import { cn } from "@/lib/utils";
 import type { SearchHit } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface CommandPaletteProps {
   open: boolean;
@@ -165,7 +166,9 @@ export function CommandPalette({ open, onClose, projectId, onOpenFeature, module
     <Dialog open={open} onOpenChange={(value) => !value && onClose()} className="max-w-2xl p-0" guardInput={false}>
       <DialogTitle className="sr-only">{t("palette.title")}</DialogTitle>
       <div className="flex items-center gap-2 border-b px-4">
-        {loading ? <LoadingDots className="size-4 text-muted-foreground" /> : <Search className="size-4 text-muted-foreground" />}
+        <IconSwap state={loading}>
+          {loading ? <LoadingDots className="size-4 text-muted-foreground" /> : <Search className="size-4 text-muted-foreground" />}
+        </IconSwap>
         <input
           autoFocus
           value={query}
@@ -199,7 +202,7 @@ export function CommandPalette({ open, onClose, projectId, onOpenFeature, module
                       onClick={() => run(index)}
                       className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent", index === active && "bg-accent")}
                     >
-                      <Icon className="size-4 shrink-0 text-primary" />
+                      <Icon className={cn("size-4 shrink-0", index === active ? "text-primary" : "text-muted-foreground")} />
                       <span className="min-w-0 flex-1 truncate">{action.label}</span>
                       <span className="shrink-0 text-xs text-muted-foreground">{action.group}</span>
                       {action.shortcut && <kbd className="shrink-0 rounded border bg-muted px-1 text-[0.65rem] text-muted-foreground">{action.shortcut}</kbd>}

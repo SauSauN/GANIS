@@ -197,7 +197,7 @@
   },
   "characterAnimal": {
     "title": "Animal",
-    "none": "If this character is an animal, link it to its entry (a specific animal from the fauna and flora).",
+    "none": "No animal linked.",
     "pickLabel": "Specific animal or plant",
     "noFree": "No specific animal available"
   },
@@ -379,7 +379,7 @@
       "location": "Who lives, rules or comes from here; the items found here, the fauna and flora living here, the factions and peoples present."
     },
     "add": "Add a link",
-    "empty": "No links yet.",
+    "empty": "No links.",
     "animalLabel": "is the animal",
     "animalAdd": "This character is an animal…",
     "animalEdit": "Edit the fauna and flora link",
@@ -658,7 +658,7 @@
     "list": {
       "create": "New object",
       "emptyTitle": "No objects yet",
-      "emptyDescription": "Weapons, vehicles, phones, magic items… Create the ones that matter in your story.",
+      "emptyDescription": "Create your first item.",
       "count_one": "{{count}} object",
       "count_other": "{{count}} objects",
       "addInside": "Store an object in “{{name}}”"
@@ -871,7 +871,7 @@
     "list": {
       "create": "New entry",
       "emptyTitle": "No animals or plants yet",
-      "emptyDescription": "Create the species first (grey wolves, moon roses), then the specific animals and plants of your story.",
+      "emptyDescription": "Create your first species.",
       "count_one": "{{count}} entry",
       "count_other": "{{count}} entries",
       "addInside": "Add an individual to “{{name}}”"
@@ -1107,7 +1107,7 @@
     "list": {
       "create": "New faction",
       "emptyTitle": "No factions yet",
-      "emptyDescription": "Guilds, orders, clans, armies, cults, secret societies… Create the groups that drive your story.",
+      "emptyDescription": "Create your first faction.",
       "count_one": "{{count}} faction",
       "count_other": "{{count}} factions",
       "addInside": "Create a branch of “{{name}}”"
@@ -1310,7 +1310,7 @@
     "list": {
       "create": "New sheet",
       "emptyTitle": "No peoples, cultures or religions yet",
-      "emptyDescription": "Peoples and races, cultures, languages, religions and deities… Create the soul of your world.",
+      "emptyDescription": "Create your first people.",
       "count_one": "{{count}} sheet",
       "count_other": "{{count}} sheets",
       "addInside": "Attach a sheet to “{{name}}”"
@@ -1506,7 +1506,7 @@
     "list": {
       "create": "New sheet",
       "emptyTitle": "No magic or powers yet",
-      "emptyDescription": "Magic systems, energies, superpowers, schools, spells and techniques… Set the rules of your world.",
+      "emptyDescription": "Create your first system.",
       "count_one": "{{count}} sheet",
       "count_other": "{{count}} sheets",
       "addInside": "Attach a sheet to “{{name}}”"

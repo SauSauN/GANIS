@@ -77,7 +77,7 @@
   },
   "mine": {
     "emptyTitle": "No themes created yet",
-    "emptyDeveloper": "Create your first theme: you can use it right away.",
+    "emptyDeveloper": "Create your first theme.",
     "create": "Create a theme",
     "loadFailed": "Couldn't load your themes.",
     "retry": "Try again"

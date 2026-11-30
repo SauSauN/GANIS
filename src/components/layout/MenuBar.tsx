@@ -447,8 +447,8 @@ export function MenuBar() {
             onMouseEnter={() => open && open !== id && openMenu(id, false)}
             onKeyDown={(event) => onButtonKeyDown(event, id)}
             className={cn(
-              "flex h-7 items-center rounded px-2.5 text-foreground/80 outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-              open === id && "bg-secondary text-foreground",
+              "flex h-7 items-center rounded px-2.5 text-foreground/80 outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+              open === id && "bg-sidebar-accent text-foreground",
             )}
           >
             {id === "all" ? <Menu className="h-4 w-4" aria-hidden="true" /> : t(`menus.${id}`)}

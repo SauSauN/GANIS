@@ -422,7 +422,7 @@ export function ThemeForm({ initial, starters }: { initial: FormInitial; starter
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-0 lg:self-start">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <Palette className="h-4 w-4 text-primary" />
+              <Palette className="h-4 w-4 text-muted-foreground" />
               {t("editor.preview.title")}
             </h2>
             <span className="text-xs text-muted-foreground">{modeLabel(mode)}</span>

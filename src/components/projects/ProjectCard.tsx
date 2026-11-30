@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 /** Format des dates de date-fns pour chaque langue de l'interface. */
 const DATE_LOCALES = { fr, en: enUS } as const;
@@ -94,7 +95,7 @@ export function ProjectCard({ project, busy = false, onOpen, onToggleFavorite, o
             )}
 
             <Button type="button" variant="ghost" size="icon-sm" title={archiveLabel} aria-label={archiveLabel} onClick={action(onToggleArchive)}>
-              {project.isArchived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
+              <IconSwap state={project.isArchived}>{project.isArchived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}</IconSwap>
             </Button>
 
             <Button type="button" variant="ghost" size="icon-sm" title={t("card.delete")} aria-label={t("card.delete")} onClick={action(onDelete)}>

@@ -148,7 +148,7 @@ const EXPORT_EXTENSIONS: [&str; 10] = ["docx", "pdf", "txt", "md", "fountain", "
 
 /// Enregistre un fichier exporté (Word, PDF, texte, image) à l'emplacement choisi
 /// dans la fenêtre du système. Corps binaire ; en-têtes : `x-file-name`,
-/// `x-dialog-title`. Renvoie le nom du fichier écrit, ou `None` si
+/// `x-dialog-title`. Renvoie le chemin du fichier écrit, ou `None` si
 /// l'utilisateur a annulé.
 #[tauri::command]
 pub async fn save_export_file(app: tauri::AppHandle, request: Request<'_>) -> AppResult<Option<String>> {
@@ -185,5 +185,5 @@ pub async fn save_export_file(app: tauri::AppHandle, request: Request<'_>) -> Ap
     let target = path.into_path().map_err(|e| AppError::io(e).with_detail("Emplacement choisi invalide"))?;
     std::fs::write(&target, data)
         .map_err(|e| AppError::io(e.to_string()).with_key("documents.fileError").with_detail(e))?;
-    Ok(target.file_name().map(|n| n.to_string_lossy().into_owned()))
+    Ok(Some(super::exports::remember(&target)))
 }

@@ -21,6 +21,7 @@ import { TreeGuides } from "@/components/common/TreeGuides";
 import { buildWorldTree, catalogOf, createFeatureOf, defaultStatus, findType, flattenWorldTree, hasNature, worldSettingsTab, worldTabId } from "@/lib/world";
 import { useWorldEntries, useWorldImageUrl, useWorldStore } from "@/stores/worldStore";
 import type { CustomLocationType, SpeciesNature, WorldEntry, WorldModule } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 type Layout = "tree" | "grid";
 
@@ -278,7 +279,7 @@ export function WorldListView({
           {entries.length === 0 ? labels.text("list.emptyTitle") : t("list.noResult")}
         </div>
       ) : layout === "grid" ? (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
+        <ul className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
           {cards.map((entry) => (
             <WorldCard
               key={entry.id}
@@ -319,7 +320,7 @@ export function WorldListView({
                     (children.length === 0 || filtering) && "invisible",
                   )}
                 >
-                  {open ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+                  <IconSwap state={open}>{open ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}</IconSwap>
                 </button>
 
                 <button
@@ -331,7 +332,7 @@ export function WorldListView({
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5 truncate text-sm font-medium group-hover:text-primary">
                       {entry.name}
-                      {entry.characterId && <UserRound className="size-3.5 shrink-0 text-primary" aria-label={t("animalCharacter.badge")} />}
+                      {entry.characterId && <UserRound className="size-3.5 shrink-0 text-muted-foreground" aria-label={t("animalCharacter.badge")} />}
                     </span>
                     {entry.fields.aliases && <span className="block truncate text-xs text-muted-foreground">{entry.fields.aliases}</span>}
                   </span>
@@ -404,7 +405,7 @@ function WorldCard({
       <span className="min-w-0">
         <span className="flex items-center gap-1.5 text-lg font-semibold group-hover:text-primary">
           <span className="truncate">{entry.name}</span>
-          {entry.characterId && <UserRound className="size-4 shrink-0 text-primary" aria-label={t("animalCharacter.badge")} />}
+          {entry.characterId && <UserRound className="size-4 shrink-0 text-muted-foreground" aria-label={t("animalCharacter.badge")} />}
         </span>
         {entry.fields.aliases && <span className="block truncate text-sm text-muted-foreground">{entry.fields.aliases}</span>}
       </span>

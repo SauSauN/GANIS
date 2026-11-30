@@ -16,6 +16,7 @@ import type { ExportDocument } from "@/lib/novelExport";
 import { useUnsavedChanges } from "@/lib/unsavedChanges";
 import { cn } from "@/lib/utils";
 import type { Editorial, Project } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface EditorialViewProps {
   project: Project;
@@ -194,7 +195,7 @@ export function EditorialView({ project, feature }: EditorialViewProps) {
         <div className="flex flex-wrap items-center gap-3">
           <VersionsButton projectId={project.id} kind="editorial" itemId="default" name={feature.label} />
           <Button disabled={!dirty || saving} onClick={() => void save()}>
-            {saving ? <LoadingDots /> : <Save />}
+            <IconSwap state={saving}>{saving ? <LoadingDots /> : <Save />}</IconSwap>
             {t("editorial.save")}
           </Button>
         </div>

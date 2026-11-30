@@ -24,6 +24,7 @@ import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { useSheetPreview } from "@/stores/sheetPreviewStore";
 import { DockShell } from "@/components/common/SheetDock";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface CharacterEditViewProps {
   projectId: string;
@@ -209,7 +210,7 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
   const saveButtons = (
     <>
       <Button type="submit" disabled={!dirty || saving}>
-        {saving ? <LoadingDots /> : <Save />}
+        <IconSwap state={saving}>{saving ? <LoadingDots /> : <Save />}</IconSwap>
         {t("common:actions.save")}
       </Button>
 

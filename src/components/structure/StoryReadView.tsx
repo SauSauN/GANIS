@@ -22,6 +22,7 @@ import { useProjectLocations } from "@/stores/locationStore";
 import { useProjectPlot } from "@/stores/plotStore";
 import type { Project, StructureNode } from "@/types";
 import "@/components/novel/manuscript.css";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface StoryReadViewProps {
   project: Project;
@@ -137,7 +138,7 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
       {/* Barre de lecture */}
       <div className="flex flex-wrap items-center gap-3 border-b bg-card/60 px-3 py-2">
         <Button variant="ghost" size="icon-sm" onClick={toggleToc} aria-label={t("reading.toc")} aria-expanded={toc} title={t("reading.toc")}>
-          {toc ? <PanelLeftClose /> : <PanelLeftOpen />}
+          <IconSwap state={toc}>{toc ? <PanelLeftClose /> : <PanelLeftOpen />}</IconSwap>
         </Button>
         <div className="ml-auto flex items-center gap-2">
           {manuscript.loading && (
@@ -175,7 +176,7 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
           </nav>
         )}
 
-        <div ref={scrollRef} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">
+        <div ref={scrollRef} className="screen-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">
           {empty ? (
             <div className="mx-auto flex max-w-md flex-col items-center px-6 py-20 text-center">
               <BookOpenText className="size-8 text-muted-foreground/60" aria-hidden="true" />

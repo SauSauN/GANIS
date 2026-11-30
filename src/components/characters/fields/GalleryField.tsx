@@ -18,6 +18,7 @@ import { useCharacterStore } from "@/stores/characterStore";
 import type { GalleryImage } from "@/types";
 import { errorText } from "@/lib/errors";
 import { sessionMap } from "@/lib/sessionCache";
+import { IconSwap } from "@/components/common/IconSwap";
 
 /** Nombre maximal d'images (identique à Rust). */
 export const MAX_GALLERY_IMAGES = 30;
@@ -127,7 +128,7 @@ export function GalleryGrid({ label, items, busy, error, disabled, onAdd, onRemo
             onClick={() => inputRef.current?.click()}
             className="flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-xs text-muted-foreground transition-colors hover:border-primary hover:text-primary disabled:pointer-events-none disabled:opacity-50"
           >
-            {busy ? <LoadingDots className="size-5" /> : <ImagePlus className="size-5" />}
+            <IconSwap state={busy}>{busy ? <LoadingDots className="size-5" /> : <ImagePlus className="size-5" />}</IconSwap>
             {t("gallery.add")}
           </button>
         )}

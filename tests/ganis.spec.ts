@@ -877,8 +877,8 @@ test.describe("Découpage et trame", () => {
   });
 
   test("lecture de l'histoire", async () => {
-    await openFeature("Trame", "Lecture de l'histoire");
-    await expect(tabs().getByRole("tab", { name: /Lecture de l'histoire/ })).toBeVisible();
+    await openFeature("Trame", "Lecture de la trame");
+    await expect(tabs().getByRole("tab", { name: /Lecture de la trame/ })).toBeVisible();
     // « Par trame » : la liste des trames apparaît (après l'interrupteur pas à pas / continu).
     await view().getByRole("tab", { name: "Par trame" }).click();
     await expect(view().getByRole("combobox", { name: "Trame à parcourir" })).toBeVisible();

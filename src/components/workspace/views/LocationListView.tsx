@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
 import { TreeGuides } from "@/components/common/TreeGuides";
 import { useLocationImageUrl, useLocationStore, useProjectLocations } from "@/stores/locationStore";
 import type { CustomLocationType, Location } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface LocationListViewProps {
   projectId: string;
@@ -217,7 +218,7 @@ export function LocationListView({ projectId, feature, onOpenFeature }: Location
 
         {layout === "tree" && !filtering && parents.length > 0 && (
           <Button variant="ghost" size="sm" onClick={() => setCollapsed(collapsed.size > 0 ? new Set() : new Set(parents.map((item) => item.id)))}>
-            {collapsed.size > 0 ? <ChevronsUpDown /> : <ChevronsDownUp />}
+            <IconSwap state={collapsed.size > 0}>{collapsed.size > 0 ? <ChevronsUpDown /> : <ChevronsDownUp />}</IconSwap>
             {collapsed.size > 0 ? t("list.expandAll") : t("list.collapseAll")}
           </Button>
         )}
@@ -277,7 +278,7 @@ export function LocationListView({ projectId, feature, onOpenFeature }: Location
           ))}
         </ul>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
+        <ul className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
           {matching.map((location) => (
             <GridCard
               key={location.id}
@@ -342,7 +343,7 @@ function TreeRow({
         aria-label={expanded ? t("list.collapse") : t("list.expand")}
         className={cn("flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-secondary", !hasChildren && "invisible")}
       >
-        {expanded ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+        <IconSwap state={expanded}>{expanded ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}</IconSwap>
       </button>
 
       <button

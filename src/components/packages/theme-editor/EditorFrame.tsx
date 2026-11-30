@@ -14,7 +14,7 @@ export function EditorFrame({ title, subtitle, children }: { title: string; subt
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background">
-      <main className="flex min-h-0 min-w-0 flex-1 overflow-y-auto">
+      <main className="screen-scroll flex min-h-0 min-w-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-6xl px-6 py-8 pb-24 lg:px-10">
           <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">

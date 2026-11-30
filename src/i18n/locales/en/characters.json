@@ -231,7 +231,7 @@
     "count_other": "{{count}} characters",
     "noMatch": "No character matches your search.",
     "emptyTitle": "No characters",
-    "emptyDescription": "Create your first character: start with their identity, you can expand it later.",
+    "emptyDescription": "Create your first character.",
     "create": "New character",
     "loading": "Loading characters…",
     "retry": "Retry",

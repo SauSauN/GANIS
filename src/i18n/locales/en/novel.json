@@ -61,7 +61,7 @@
   },
   "manuscript": {
     "empty": "The manuscript is empty for now.",
-    "emptyHint": "Write a scene's text in its sheet (“Text” card), or file a Word or text document in it.",
+    "emptyHint": "Write a scene's text in its sheet.",
     "openPlan": "Open the outline",
     "refresh": "Refresh",
     "export": "Export",
@@ -102,7 +102,7 @@
     "personChange": "Person differs from the rest of the novel ({{usual}})",
     "tenseChange": "Tense differs from the rest of the novel ({{usual}})",
     "narrationSummary": "Most frequent narration: {{person}}, {{tense}}.",
-    "narrationNone": "Set the person and tense in the scenes' “Writing” card to spot changes.",
+    "narrationNone": "Person and tense not set.",
     "changes_one": "{{count}} scene departs from it.",
     "changes_other": "{{count}} scenes depart from it.",
     "noChapters": "No chapters in the outline yet.",

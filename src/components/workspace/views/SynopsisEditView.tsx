@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useProjectSynopsis, useSynopsisStore } from "@/stores/synopsisStore";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
+import { IconSwap } from "@/components/common/IconSwap";
 
 /** Limites appliquées aussi côté Rust (voir `synopsis_service.rs`). */
 const MAX_TAGS = 20;
@@ -312,7 +313,7 @@ export function SynopsisEditView({ projectId, feature }: SynopsisEditViewProps) 
   const loadFailed = !synopsis && !loading && error !== null;
 
   return (
-    <main className="flex min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
+    <main className="screen-scroll flex min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
       <div className="mx-auto w-full max-w-5xl px-6 py-8 pb-24 lg:px-10">
         {/* ================================================================
             EN-TÊTE
@@ -426,7 +427,9 @@ export function SynopsisEditView({ projectId, feature }: SynopsisEditViewProps) 
 
         <div className="flex min-h-10 items-center gap-4">
           <Button onClick={() => void handleSave()} disabled={saving || loading || !synopsis}>
-            {saving ? <LoadingDots className="mr-2 h-4 w-4" aria-hidden="true" /> : <Save className="mr-2 h-4 w-4" aria-hidden="true" />}
+            <IconSwap state={saving}>
+              {saving ? <LoadingDots className="mr-2 h-4 w-4" aria-hidden="true" /> : <Save className="mr-2 h-4 w-4" aria-hidden="true" />}
+            </IconSwap>
 
             {t("common:actions.save")}
           </Button>

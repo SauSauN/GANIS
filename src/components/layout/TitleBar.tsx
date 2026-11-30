@@ -17,8 +17,9 @@ import { applyTheme, useResolvedTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import { useProjectStore } from "@/stores/projectStore";
+import { IconSwap } from "@/components/common/IconSwap";
 
-const iconButton = "flex h-7 w-7 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground";
+const iconButton = "flex h-7 w-7 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground";
 
 /**
  * Barre de titre unique de l'application.
@@ -101,7 +102,7 @@ export function TitleBar() {
   };
 
   return (
-    <header className="flex h-9 shrink-0 select-none items-center border-b border-border bg-card pl-2 text-sm">
+    <header className="flex h-9 shrink-0 select-none items-center border-b border-sidebar-border bg-sidebar pl-2 text-sm">
       {/* ------------------------------------------------------------------ */}
       {/* Logo + navigation                                                   */}
       {/* ------------------------------------------------------------------ */}
@@ -113,7 +114,7 @@ export function TitleBar() {
           // Le nom accessible commence par le texte visible (WCAG 2.5.3).
           aria-label={`GANIS – ${t("home")}`}
           onClick={() => navigate(inApp ? "/dashboard" : "/")}
-          className="flex h-7 items-center gap-2 rounded px-2 font-semibold hover:bg-secondary"
+          className="flex h-7 items-center gap-2 rounded px-2 font-semibold hover:bg-sidebar-accent"
         >
           <img src={ganisLogo} alt="" aria-hidden="true" className="h-6 w-6 shrink-0 object-contain" />
 
@@ -151,7 +152,7 @@ export function TitleBar() {
             aria-label={searchLabel}
             aria-pressed={Boolean(search.active)}
             title={searchTitle}
-            className={cn(iconButton, search.active && "bg-secondary text-foreground")}
+            className={cn(iconButton, search.active && "bg-sidebar-accent text-foreground")}
           >
             <Search className="h-4 w-4" />
           </button>
@@ -167,9 +168,9 @@ export function TitleBar() {
             aria-label={readLabel}
             aria-pressed={reading}
             title={readTitle}
-            className={cn(iconButton, "disabled:pointer-events-none disabled:opacity-50", reading && "bg-secondary text-foreground")}
+            className={cn(iconButton, "disabled:pointer-events-none disabled:opacity-50", reading && "bg-sidebar-accent text-foreground")}
           >
-            {reading ? <Square className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+            <IconSwap state={reading}>{reading ? <Square className="h-4 w-4" /> : <Play className="h-4 w-4" />}</IconSwap>
           </button>
         )}
 
@@ -186,7 +187,7 @@ export function TitleBar() {
         )}
 
         <button type="button" onClick={toggleTheme} aria-label={t("toggleTheme")} title={t("toggleTheme")} className={iconButton}>
-          {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          <IconSwap state={theme}>{theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</IconSwap>
         </button>
 
         {/* Rythme de travail : seulement sur le tableau de bord */}
@@ -198,7 +199,7 @@ export function TitleBar() {
 
         {/* Sans compte : connexion */}
         {!user && guest && (
-          <button type="button" onClick={() => navigate("/login")} className="flex h-7 items-center gap-1.5 rounded px-2 text-sm hover:bg-secondary">
+          <button type="button" onClick={() => navigate("/login")} className="flex h-7 items-center gap-1.5 rounded px-2 text-sm hover:bg-sidebar-accent">
             <LogIn className="h-4 w-4" />
             <span className="hidden sm:inline">{t("guest.signIn")}</span>
           </button>

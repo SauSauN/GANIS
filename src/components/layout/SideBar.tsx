@@ -227,7 +227,7 @@ export function SideBar({ module: moduleId, projectId, projectName, activeTab, o
                       activeTab === id && "bg-sidebar-accent font-medium",
                     )}
                   >
-                    <Icon className="h-4 w-4 shrink-0 text-primary" />
+                    <Icon className={cn("h-4 w-4 shrink-0", activeTab === id ? "text-primary" : "text-muted-foreground")} />
                     <span className="flex-1 truncate text-left">{label}</span>
                   </button>
                 </li>

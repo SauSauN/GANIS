@@ -216,13 +216,13 @@ export function NoteEditView({ projectId, noteId, onClose, onOpenFeature }: Note
   }
 
   return (
-    <main className="relative flex min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
+    <main className="screen-scroll relative flex min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
       <div className="mx-auto w-full max-w-5xl px-6 py-6 pb-24 lg:px-10">
         {/* En-tête dans une carte de la même couleur que la zone d'écriture (voir NoteEditor). */}
         <header className="mb-4 space-y-3 rounded-xl border bg-card px-6 py-4 shadow-sm sm:px-10">
           {note.system && (
             <p className="flex items-start gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
-              <FolderLock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+              <FolderLock className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span>{t("system.banner")}</span>
             </p>
           )}

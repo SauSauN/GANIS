@@ -236,8 +236,8 @@ export function CharacterListView({ projectId, feature, onOpenFeature }: Charact
         <div role="radiogroup" aria-label={t("list.layoutLabel")} className={cn(SEGMENTED_GROUP, "h-9")}>
           {(
             [
-              ["grid", LayoutGrid],
               ["table", Rows3],
+              ["grid", LayoutGrid],
             ] as const
           ).map(([value, Icon]) => (
             <button
@@ -273,9 +273,9 @@ export function CharacterListView({ projectId, feature, onOpenFeature }: Charact
           {characters.length === 0 ? t("list.emptyTitle") : t("list.noMatch")}
         </div>
       ) : prefs.layout === "grid" ? (
-        <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
+        <ul className="grid auto-rows-fr gap-5 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
           {visible.map((character) => (
-            <li key={character.id}>
+            <li key={character.id} className="h-full">
               <CharacterCard
                 projectId={projectId}
                 character={character}

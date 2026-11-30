@@ -115,7 +115,7 @@ export function WorkCalendarCard({ projects, expanded = false }: WorkCalendarCar
       <div className="flex flex-wrap items-center gap-3 px-6 pt-5">
         <div className="min-w-0 flex-1">
           <h2 id="work-calendar-title" className={cn("flex items-center gap-2 text-base font-semibold", expanded && "sr-only")}>
-            <Activity className="size-4 text-primary" />
+            <Activity className="size-4 text-muted-foreground" />
             {t("title")}
           </h2>
           {/* Résumé en une ligne (le détail est replié plus bas). */}

@@ -20,11 +20,12 @@ import { api } from "@/lib/api";
 import { confirmGanixExport } from "@/lib/ganixExport";
 import { cn } from "@/lib/utils";
 import { useUnsavedChanges } from "@/lib/unsavedChanges";
-import { notifyError, notifySaved } from "@/lib/notify";
+import { fileNameOf, notifyError, notifyExported, notifySaved } from "@/lib/notify";
 import { useProjectStore } from "@/stores/projectStore";
 import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS, type Project, type ProjectStatus, type ProjectType } from "@/types";
 import { errorText } from "@/lib/errors";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
+import { IconSwap } from "@/components/common/IconSwap";
 
 // Les libellés français de `@/types` ne servent plus qu'à lister les valeurs ;
 // le texte affiché vient de `projects.json` (types.* et statuses.*).
@@ -94,10 +95,12 @@ function FeedbackMessage({ feedback }: { feedback: Feedback | null }) {
           : "copied" in feedback
             ? t("danger.duplicated", { name: feedback.copied })
             : "exported" in feedback
-              ? t("projects:ganix.export.done", { file: feedback.exported })
+              ? t("projects:ganix.export.done", { file: fileNameOf(feedback.exported) })
               : feedback.text;
 
-    if (feedback.kind === "error") {
+    if ("exported" in feedback) {
+      notifyExported(text, feedback.exported, "project-settings");
+    } else if (feedback.kind === "error") {
       notifyError(text, "project-settings");
     } else {
       notifySaved(text, "project-settings");
@@ -128,7 +131,7 @@ export function ProjectSettingsPanel({ project, section }: ProjectSettingsPanelP
   const meta = PROJECT_SETTINGS_SECTIONS.find((item) => item.id === section) ?? PROJECT_SETTINGS_SECTIONS[0];
 
   return (
-    <main className="flex min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
+    <main className="screen-scroll flex min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
       <div className="mx-auto w-full max-w-5xl 2xl:max-w-7xl min-[137.5rem]:max-w-[100rem] px-6 py-8 pb-24 lg:px-10">
         {/* ================================================================
             EN-TÊTE
@@ -255,9 +258,7 @@ function InfoSection({ project }: { project: Project }) {
     <Card className={cardClass}>
       <form onSubmit={handleSubmit}>
         <CardHeader className={cardHeaderClass}>
-          <CardTitle>{t("info.title")}</CardTitle>
-
-          <CardDescription>{t("info.description")}</CardDescription>
+          <TitleWithInfo info={t("info.description")}>{t("info.title")}</TitleWithInfo>
         </CardHeader>
 
         <CardContent className="space-y-6 px-6 py-6">
@@ -346,9 +347,7 @@ function StatusSection({ project }: { project: Project }) {
       {/* Statut */}
       <Card className={cardClass}>
         <CardHeader className={cardHeaderClass}>
-          <CardTitle>{t("status.title")}</CardTitle>
-
-          <CardDescription>{t("status.description")}</CardDescription>
+          <TitleWithInfo info={t("status.description")}>{t("status.title")}</TitleWithInfo>
         </CardHeader>
 
         <CardContent className="px-6 py-6">
@@ -409,7 +408,9 @@ function StatusSection({ project }: { project: Project }) {
               })
             }
           >
-            {project.isArchived ? <ArchiveRestore className="mr-2 h-4 w-4" /> : <Archive className="mr-2 h-4 w-4" />}
+            <IconSwap state={project.isArchived}>
+              {project.isArchived ? <ArchiveRestore className="mr-2 h-4 w-4" /> : <Archive className="mr-2 h-4 w-4" />}
+            </IconSwap>
 
             {project.isArchived ? t("organization.unarchive") : t("projects:card.archive")}
           </Button>

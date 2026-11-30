@@ -527,7 +527,7 @@
       },
       "reading": {
         "title": "Read in the reader's order",
-        "text": "Story reading shows the events in reading order, by default that of the outline.",
+        "text": "Plot reading shows the events in reading order, by default that of the outline.",
         "points": ["“Walk through” follows the story event by event, right on the board."]
       }
     }

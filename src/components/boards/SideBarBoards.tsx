@@ -77,7 +77,7 @@ export function SideBarBoards({ projectId, activeTab, onOpenFeature }: SideBarBo
                         board.id === current && "bg-sidebar-accent font-medium",
                       )}
                     >
-                      <Lightbulb className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                      <Lightbulb className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                       <BoardTitle name={board.name} className="min-w-0 flex-1 truncate text-left" />
                       <span className="text-xs text-muted-foreground tabular-nums">{board.data.items.length || ""}</span>
                     </button>

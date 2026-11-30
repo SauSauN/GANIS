@@ -138,7 +138,9 @@ export function paletteToVars(palette: ThemePalette): Record<string, string> {
     "--sidebar-foreground": p.foreground,
     "--sidebar-primary": p.primary,
     "--sidebar-primary-foreground": p.primaryForeground,
-    "--sidebar-accent": p.secondary,
+    // Survol et sélection dans les barres (30 %) : une touche de l'accent
+    // sur leur propre fond, pour rester visibles même quand la barre est teintée.
+    "--sidebar-accent": `color-mix(in oklab, ${p.primary} 14%, ${p.sidebar})`,
     "--sidebar-accent-foreground": p.foreground,
     "--sidebar-border": p.border,
     "--sidebar-ring": p.primary,
@@ -180,7 +182,7 @@ export const BUILTIN_THEMES: BuiltinTheme[] = [
         background: "#FAFAFD",
         foreground: "#122056",
         card: "#FFFFFF",
-        sidebar: "#FFFFFF",
+        sidebar: "#F3F4FC",
         primary: "#5B65DC",
         primaryForeground: "#FFFFFF",
         secondary: "#EEEFFD",
@@ -194,7 +196,7 @@ export const BUILTIN_THEMES: BuiltinTheme[] = [
         background: "#0D1020",
         foreground: "#EEF0FF",
         card: "#151A30",
-        sidebar: "#151A30",
+        sidebar: "#171D38",
         primary: "#7C85F2",
         primaryForeground: "#0D1020",
         secondary: "#242A4A",

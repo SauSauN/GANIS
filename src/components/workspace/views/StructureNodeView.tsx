@@ -59,6 +59,7 @@ import { ENTRY_ROLES, splitEntryKey, useNodeEntryItems } from "@/components/stru
 import { MODULE_ICONS } from "@/components/world/worldStyle";
 import { WORKSPACE_MODULE, WORLD_MODULES } from "@/lib/world";
 import { errorText } from "@/lib/errors";
+import { IconSwap } from "@/components/common/IconSwap";
 
 const CHARACTER_ROLES: NodeCharacterRole[] = ["present", "pov", "mentioned"];
 const LOCATION_ROLES: NodeLocationRole[] = ["setting", "mentioned"];
@@ -655,7 +656,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
 
               <div className="flex min-h-10 flex-wrap items-center gap-4 border-t pt-4">
                 <Button type="submit" disabled={!infoDirty || saving}>
-                  {saving ? <LoadingDots /> : <Save />}
+                  <IconSwap state={saving}>{saving ? <LoadingDots /> : <Save />}</IconSwap>
                   {t("common:actions.save")}
                 </Button>
                 {infoDirty && (

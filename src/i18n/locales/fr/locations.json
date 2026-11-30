@@ -427,7 +427,7 @@
     "inside": "dans {{name}}",
     "empty": {
       "title": "Aucun lieu pour l'instant",
-      "description": "Commencez par le plus vaste (un continent, un royaume), puis placez les autres lieux à l'intérieur.",
+      "description": "Commencez par le lieu le plus vaste.",
       "create": "Nouveau lieu"
     },
     "allCategoriesOption": "Toutes les catégories",

@@ -35,8 +35,38 @@ const buttonVariants = cva(
   },
 );
 
-function Button({ className, variant = "default", size = "default", ...props }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
-  return <ButtonPrimitive data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />;
+/**
+ * Pulsation de confirmation (`index.css`) : rejouée à chaque clic, retirée
+ * à la fin de l'animation. Fonctionne sur n'importe quel élément.
+ */
+export function pulse(element: HTMLElement | null, color?: string) {
+  if (!element) return;
+  element.removeAttribute("data-pulse");
+  if (color) element.style.setProperty("--pulse-color", color);
+  void element.offsetWidth; // relance l'animation si elle tournait déjà
+  element.setAttribute("data-pulse", "");
+  element.addEventListener("animationend", () => element.removeAttribute("data-pulse"), { once: true });
+}
+
+/** Boutons qui confirment une action : ils pulsent au clic. */
+const PULSE_COLORS: Partial<Record<NonNullable<VariantProps<typeof buttonVariants>["variant"]>, string>> = {
+  default: "var(--primary)",
+  destructive: "var(--destructive)",
+};
+
+function Button({ className, variant = "default", size = "default", onClick, ...props }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+  const pulseColor = PULSE_COLORS[variant ?? "default"];
+  return (
+    <ButtonPrimitive
+      data-slot="button"
+      className={cn(buttonVariants({ variant, size, className }))}
+      onClick={(event) => {
+        if (pulseColor) pulse(event.currentTarget as HTMLElement, pulseColor);
+        onClick?.(event);
+      }}
+      {...props}
+    />
+  );
 }
 
 export { Button, buttonVariants };

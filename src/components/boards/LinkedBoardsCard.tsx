@@ -1,9 +1,13 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Lightbulb } from "lucide-react";
+import { Lightbulb, Plus } from "lucide-react";
+import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
 import { LinkList, LinkRow } from "@/components/links/LinkRow";
-import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
+import { CollapsibleCard, useBareCards, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
 import { boardLinksTo, boardTabId, type BoardLinkKind } from "@/lib/boards";
-import { useProjectBoards } from "@/stores/boardStore";
+import { errorText } from "@/lib/errors";
+import { notifyError } from "@/lib/notify";
+import { useBoardStore, useProjectBoards } from "@/stores/boardStore";
 
 interface LinkedBoardsCardProps {
   projectId: string;
@@ -17,17 +21,45 @@ interface LinkedBoardsCardProps {
 /**
  * « Planches d'inspiration » sur la fiche d'un élément (personnage, lieu,
  * fiche du monde, élément du découpage) : les planches qui lui sont liées ;
- * un clic ouvre la planche dans son onglet. Rien n'est affiché quand aucune
- * planche n'est liée.
+ * un clic ouvre la planche dans son onglet. Aucune planche liée : rien dans
+ * le formulaire ; dans le sous-onglet du second affichage, un bouton crée
+ * une planche au nom de la fiche, déjà liée à elle, et l'ouvre.
  */
 export function LinkedBoardsCard({ projectId, target, name, onOpenFeature }: LinkedBoardsCardProps) {
   const { t } = useTranslation("workspaceHome");
   const [open, setOpen] = useCollapsible(`ganis.sheet.boards.${target.kind}.collapsed`);
-  const { boards } = useProjectBoards(projectId);
+  const { boards, loaded } = useProjectBoards(projectId);
+  const bare = useBareCards();
+  const [creating, setCreating] = useState(false);
   const linked = boards.filter((board) => boardLinksTo(board.data, target.kind, target.id));
 
-  if (linked.length === 0) return null;
+  /** Nouvelle planche au nom de la fiche, liée à elle, ouverte dans son onglet. */
+  async function createLinked() {
+    setCreating(true);
+    try {
+      const store = useBoardStore.getState();
+      const board = await store.create(projectId, name.trim() || t("boards.untitled"));
+      store.update(projectId, board.id, (data) => {
+        if (!boardLinksTo(data, target.kind, target.id)) data.links.push({ kind: target.kind, id: target.id });
+      });
+      onOpenFeature(boardTabId(board.id));
+    } catch (e) {
+      notifyError(errorText(e), "boards");
+    } finally {
+      setCreating(false);
+    }
+  }
 
+  if (linked.length === 0) {
+    if (!bare || !loaded) return null;
+    return (
+      <SheetTabEmpty
+        icon={Lightbulb}
+        text={t("boards.links.sheetEmpty", { name })}
+        action={{ label: t("boards.links.createLinked"), icon: Plus, busy: creating, run: () => void createLinked() }}
+      />
+    );
+  }
   return (
     <CollapsibleCard
       open={open}

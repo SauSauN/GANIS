@@ -11,6 +11,7 @@ import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { cn } from "@/lib/utils";
 import { toast } from "@/stores/toastStore";
 import type { StructureDocument } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface DocumentViewerProps {
   projectId: string;
@@ -342,7 +343,7 @@ function WordView({ blob, document, projectId }: { blob: Blob; document: Structu
           </Button>
         )}
       </p>
-      <div className="min-h-0 flex-1 overflow-auto px-4 py-8">
+      <div className="screen-scroll [--screen-scroll-pad:2rem] min-h-0 flex-1 overflow-auto px-4 py-8">
         {error ? (
           <p role="alert" className="text-center text-sm text-destructive">
             {error}
@@ -434,7 +435,7 @@ function TextEditor({ projectId, document, blob, onDirtyChange, saveRef }: TextE
           {dirty ? ` · ${t("viewer.modified")}` : ""}
         </span>
         <Button size="xs" disabled={!dirty || saving} onClick={() => void save()} title={`${t("viewer.save")} (Ctrl+S)`}>
-          {saving ? <LoadingDots /> : <Save />}
+          <IconSwap state={saving}>{saving ? <LoadingDots /> : <Save />}</IconSwap>
           {t("viewer.save")}
         </Button>
       </div>

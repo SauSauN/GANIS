@@ -334,7 +334,7 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
         </section>
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
+      <div className="screen-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
         {error ? (
           <p role="alert" className="px-6 py-20 text-center text-sm text-destructive">
             {error}

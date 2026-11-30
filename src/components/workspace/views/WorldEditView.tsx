@@ -42,6 +42,7 @@ import {
 } from "@/lib/world";
 import { useWorldEntries, useWorldEntry, useWorldImageUrl, useWorldStore } from "@/stores/worldStore";
 import type { WorldModule } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 /**
  * Fiche d'un objet ou d'une espèce, dans son propre onglet. Les
@@ -257,7 +258,7 @@ export function WorldEditView({
   const saveButtons = (
     <>
       <Button type="submit" disabled={!dirty || saving}>
-        {saving ? <LoadingDots /> : <Save />}
+        <IconSwap state={saving}>{saving ? <LoadingDots /> : <Save />}</IconSwap>
         {t("common:actions.save")}
       </Button>
 

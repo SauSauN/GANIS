@@ -4,7 +4,7 @@
   "loadFailed": "Part of the project could not be read: the analysis is incomplete.",
   "count_one": "{{count}} point to check",
   "count_other": "{{count}} points to check",
-  "none": "Nothing to report: your sheets, links and plot don't contradict each other.",
+  "none": "Nothing to report.",
   "noneFiltered": "No findings with these filters.",
   "filters": {
     "severity": "Severity",
@@ -221,7 +221,7 @@
         "message": "“{{name}}” is at “{{place}}” in “{{where}}”, before “{{scene}}”."
       }
     },
-    "emptyText": "No rules yet. Set the laws of your world: a magic restricted to a group, impossible in a place or during an era, its cost, a place off-limits before a scene.",
+    "emptyText": "No rules yet.",
     "count_zero": "No rules",
     "count_one": "{{count}} rule",
     "count_other": "{{count}} rules",
@@ -244,7 +244,7 @@
     "momentHint": "The event gives both date and scene; otherwise the scene or the year is enough.",
     "issues_one": "{{count}} point to check on this sheet",
     "issues_other": "{{count}} points to check on this sheet",
-    "noIssues": "Nothing to report on this sheet.",
+    "noIssues": "Nothing to report.",
     "openAll": "See all in Consistency",
     "yearPlaceholder": "E.g. 312"
   },
@@ -261,7 +261,6 @@
   },
   "trash": {
     "title": "Ignored consistency findings",
-    "hint": "Set aside from the Consistency screen. Restored, they are flagged again; emptying the trash doesn't delete them.",
     "kind": "Ignored finding",
     "restore": "Restore",
     "restoreAll": "Restore all",

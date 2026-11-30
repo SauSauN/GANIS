@@ -27,6 +27,7 @@ import { isStickyColor, STICKY_COLORS, STICKY_STYLES } from "@/lib/notes";
 import { ColorMenu } from "@/components/common/ColorMenu";
 import { cn } from "@/lib/utils";
 import type { StickyColor } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -418,7 +419,7 @@ function DiagramCanvas({ node, updateAttributes, deleteNode, editor }: ReactNode
               aria-label={large ? t("editor.diagram.smaller") : t("editor.diagram.larger")}
               className="note-diagram-btn"
             >
-              {large ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
+              <IconSwap state={large}>{large ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}</IconSwap>
             </button>
             <button
               type="button"

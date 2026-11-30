@@ -158,7 +158,7 @@
     "saved": "Sheet display saved.",
     "failed": "Couldn’t save the sheet display.",
     "panelTree": "Middle panel as a tree",
-    "panelTreeOn": "Entries placed inside another show below it, linked by lines. Turn off for a simple alphabetical list, like characters.",
-    "panelTreeOff": "Simple alphabetical list, like characters. The “List” view always keeps the tree."
+    "panelTreeOn": "Entries shown under their parent.",
+    "panelTreeOff": "Alphabetical list."
   }
 }

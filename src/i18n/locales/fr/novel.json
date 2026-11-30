@@ -61,7 +61,7 @@
   },
   "manuscript": {
     "empty": "Le manuscrit est vide pour l'instant.",
-    "emptyHint": "Écrivez le texte d'une scène dans sa fiche (carte « Texte »), ou rangez-y un document Word ou texte.",
+    "emptyHint": "Écrivez le texte d'une scène dans sa fiche.",
     "openPlan": "Ouvrir le plan",
     "refresh": "Actualiser",
     "export": "Exporter",
@@ -102,7 +102,7 @@
     "personChange": "Personne différente du reste du roman ({{usual}})",
     "tenseChange": "Temps différent du reste du roman ({{usual}})",
     "narrationSummary": "Narration la plus fréquente : {{person}}, {{tense}}.",
-    "narrationNone": "Renseignez la personne et le temps dans la carte « Écriture » des scènes pour repérer les changements.",
+    "narrationNone": "Personne et temps non renseignés.",
     "changes_one": "{{count}} scène s'en écarte.",
     "changes_other": "{{count}} scènes s'en écartent.",
     "noChapters": "Aucun chapitre dans le plan pour l'instant.",

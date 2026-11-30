@@ -19,12 +19,12 @@
     "negative": "Négative"
   },
   "intensity": {
-    "label": "Intensité",
     "1": "Faible",
     "2": "Modérée",
     "3": "Moyenne",
     "4": "Forte",
-    "5": "Très forte"
+    "5": "Très forte",
+    "label": "Intensité"
   },
   "family": {
     "label": "Lien dans la famille",
@@ -47,7 +47,7 @@
     "add": "Ajouter un lien familial",
     "loading": "Chargement…",
     "empty": "Aucun lien familial pour l'instant.",
-    "emptyHint": "Créez une relation de type « Famille » et choisissez son lien : parent, couple ou frères et sœurs.",
+    "emptyHint": "Créez une relation de type « Famille ».",
     "emptyFor": "Aucun lien familial pour {{name}}.",
     "showTree": "Afficher son arbre",
     "ghost": {
@@ -194,9 +194,6 @@
     "period": "Période",
     "intensity": "Intensité",
     "edit": "Modifier"
-  },
-  "matrix": {
-    "hint": "Chaque case montre les relations entre le personnage de la ligne et celui de la colonne. Cliquez sur une case vide pour en créer une."
   },
   "sheet": {
     "title": "Relations",

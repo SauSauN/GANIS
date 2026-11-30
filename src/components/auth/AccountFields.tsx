@@ -4,6 +4,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { checkEmail, checkPassword, checkUsername, type ValidationIssue } from "@/lib/validators";
+import { IconSwap } from "@/components/common/IconSwap";
 
 /**
  * Pièces communes aux formulaires de création de compte (inscription,
@@ -117,7 +118,7 @@ export function PasswordInput({ className, placeholder, ...props }: Omit<Compone
         title={label}
         className="absolute inset-y-0 right-0 flex w-9 items-center justify-center rounded-r-lg text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       >
-        {visible ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+        <IconSwap state={visible}>{visible ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}</IconSwap>
       </button>
     </div>
   );

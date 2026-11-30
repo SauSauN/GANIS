@@ -25,6 +25,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useStructureStore } from "@/stores/structureStore";
 import type { ImportResult, Project } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface ImportViewProps {
   project: Project;
@@ -158,7 +159,9 @@ export function ImportView({ project, feature, onOpenFeature }: ImportViewProps)
             onClick={() => input.current?.click()}
             className="flex w-full flex-col items-center gap-3 rounded-xl border border-dashed bg-card px-6 py-12 text-center transition-colors hover:bg-muted/40 disabled:opacity-60"
           >
-            {busy === "read" ? <LoadingDots className="size-8 text-muted-foreground" /> : <FileUp className="size-8 text-muted-foreground" />}
+            <IconSwap state={busy === "read"}>
+              {busy === "read" ? <LoadingDots className="size-8 text-muted-foreground" /> : <FileUp className="size-8 text-muted-foreground" />}
+            </IconSwap>
             <span className="font-medium">{busy === "read" ? t("import.reading") : t("import.choose")}</span>
             {fileName && busy === "read" && <span className="text-sm text-muted-foreground">{fileName}</span>}
           </button>
@@ -183,7 +186,7 @@ export function ImportView({ project, feature, onOpenFeature }: ImportViewProps)
                     {t("import.other")}
                   </Button>
                   <Button disabled={busy !== null || plan.length === 0} onClick={() => void runImport()}>
-                    {busy === "import" ? <LoadingDots /> : <Upload />}
+                    <IconSwap state={busy === "import"}>{busy === "import" ? <LoadingDots /> : <Upload />}</IconSwap>
                     {busy === "import" ? t("import.applying") : t("import.apply")}
                   </Button>
                 </div>

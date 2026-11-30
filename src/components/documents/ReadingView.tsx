@@ -150,7 +150,7 @@ export function ReadingView({ projectId, title, pages, onClose }: ReadingViewPro
         </Button>
       </header>
 
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto" tabIndex={-1}>
+      <div ref={scrollRef} className="screen-scroll min-h-0 flex-1 overflow-y-auto" tabIndex={-1}>
         <div
           className={cn(
             "mx-auto flex flex-col items-center py-6",

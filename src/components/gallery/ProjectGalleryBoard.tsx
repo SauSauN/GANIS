@@ -36,6 +36,7 @@ import { cn } from "@/lib/utils";
 import { useProjectLogo, useProjectLogoStore } from "@/stores/projectLogoStore";
 import type { GalleryFolder, ProjectImage } from "@/types";
 import { sessionMap } from "@/lib/sessionCache";
+import { IconSwap } from "@/components/common/IconSwap";
 
 /** Nombre maximal d'images par dossier, « Sans dossier » compris (le même que côté Rust, `MAX_GALLERY_IMAGES`). */
 export const MAX_PER_FOLDER = 30;
@@ -470,13 +471,13 @@ export function ProjectGalleryBoard({ projectId }: { projectId: string }) {
         {/* Dossier « Logo » : une seule image, qu'on ajoute ou qu'on remplace. */}
         {inLogo && (
           <Button onClick={() => logoInputRef.current?.click()} disabled={busy}>
-            {busy ? <LoadingDots /> : <ImagePlus />}
+            <IconSwap state={busy}>{busy ? <LoadingDots /> : <ImagePlus />}</IconSwap>
             {logo ? t("gallery.replaceLogo") : t("gallery.addLogo")}
           </Button>
         )}
         {(tab === "photos" || (insideFolder && !inLogo)) && (
           <Button onClick={() => inputRef.current?.click()} disabled={busy || full} title={full ? t("gallery.full", { max: MAX_PER_FOLDER }) : undefined}>
-            {busy ? <LoadingDots /> : <ImagePlus />}
+            <IconSwap state={busy}>{busy ? <LoadingDots /> : <ImagePlus />}</IconSwap>
             {t("gallery.add")}
           </Button>
         )}
@@ -558,9 +559,11 @@ export function ProjectGalleryBoard({ projectId }: { projectId: string }) {
                     type="button"
                     onClick={() => setViewingLogo(true)}
                     aria-label={t("gallery.viewLogo")}
-                    className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-muted/40 p-3 shadow-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    title={t("gallery.logo")}
+                    className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-muted/50 p-3 shadow-sm transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
                   >
                     <img src={logo} alt="" draggable={false} className="max-h-full max-w-full object-contain" data-testid="gallery-logo" />
+                    <PhotoCaption name={t("gallery.logo")} />
                   </button>
                 </li>
               </ul>
@@ -873,18 +876,7 @@ function PhotoTile({ image, url, position, onOpen }: { image: ProjectImage; url:
       {url ? (
         <>
           <img src={url} alt="" draggable={false} className="size-full object-cover transition-opacity group-hover:opacity-90" />
-          {/* Icône et nom en bas, comme sur les cartes des dossiers. Le nom
-              tient sur une ligne, coupé par « … » : il ne sort jamais de l'image
-              (le nom complet est dans l'info-bulle). */}
-          <span
-            className="pointer-events-none absolute inset-x-0 bottom-0 flex min-w-0 items-center gap-1.5 bg-gradient-to-t from-black/60 to-transparent px-3 pt-8 pb-2.5 text-white"
-            aria-hidden="true"
-          >
-            <ImageIcon className="size-4 shrink-0 drop-shadow-sm" data-testid="gallery-photo-icon" />
-            <span className="min-w-0 flex-1 truncate text-left text-sm font-semibold drop-shadow-sm" data-testid="gallery-photo-name">
-              {name}
-            </span>
-          </span>
+          <PhotoCaption name={name} />
         </>
       ) : (
         <span className="flex size-full items-center justify-center">
@@ -892,6 +884,26 @@ function PhotoTile({ image, url, position, onOpen }: { image: ProjectImage; url:
         </span>
       )}
     </button>
+  );
+}
+
+/**
+ * Icône et nom en bas d'une photo, comme sur les cartes des dossiers (même
+ * rendu dans « Photos » et dans chaque dossier, « Logo » compris). Le nom
+ * tient sur une ligne, coupé par « … » : il ne sort jamais de l'image (le
+ * nom complet est dans l'info-bulle).
+ */
+function PhotoCaption({ name }: { name: string }) {
+  return (
+    <span
+      className="pointer-events-none absolute inset-x-0 bottom-0 flex min-w-0 items-center gap-1.5 bg-gradient-to-t from-black/60 to-transparent px-3 pt-8 pb-2.5 text-white"
+      aria-hidden="true"
+    >
+      <ImageIcon className="size-4 shrink-0 drop-shadow-sm" data-testid="gallery-photo-icon" />
+      <span className="min-w-0 flex-1 truncate text-left text-sm font-semibold drop-shadow-sm" data-testid="gallery-photo-name">
+        {name}
+      </span>
+    </span>
   );
 }
 

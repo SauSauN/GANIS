@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MIN_TEXT_CONTRAST, isHexColor } from "@/lib/colorTheme";
 import { cn } from "@/lib/utils";
+import { IconSwap } from "@/components/common/IconSwap";
 
 /** Éléments du formulaire de l'éditeur de thème. */
 /** Parties de l'éditeur qu'on peut fermer (« Informations » reste ouverte). */
@@ -149,7 +150,7 @@ export function ContrastRow({ label, ratio }: { label: string; ratio: number | n
         className={cn("flex shrink-0 items-center gap-1 tabular-nums", good ? "" : "text-destructive")}
         title={t(good ? "editor.contrast.good" : "editor.contrast.low")}
       >
-        {good ? <Check className="h-3.5 w-3.5 text-success" /> : <AlertTriangle className="h-3.5 w-3.5" />}
+        <IconSwap state={good}>{good ? <Check className="h-3.5 w-3.5 text-success" /> : <AlertTriangle className="h-3.5 w-3.5" />}</IconSwap>
         {t("editor.contrast.ratio", { ratio: value })}
         <span className="sr-only"> — {t(good ? "editor.contrast.good" : "editor.contrast.low")}</span>
       </span>

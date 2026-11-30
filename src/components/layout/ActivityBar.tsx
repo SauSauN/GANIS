@@ -3,6 +3,7 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { SETTINGS_MODULE, WORKSPACE_MODULES, type ModuleId, type WorkspaceModule } from "@/components/workspace/modules";
 import { useTextSize } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface ActivityBarProps {
   /** Module actuellement sélectionné. */
@@ -101,7 +102,7 @@ export function ActivityBar({ active, linked = null, panelOpen, expanded, onTogg
               expanded ? "px-3.5" : "justify-center",
             )}
           >
-            {expanded ? <PanelLeftClose className="h-5 w-5 shrink-0" /> : <PanelLeftOpen className="h-5 w-5 shrink-0" />}
+            <IconSwap state={expanded}>{expanded ? <PanelLeftClose className="h-5 w-5 shrink-0" /> : <PanelLeftOpen className="h-5 w-5 shrink-0" />}</IconSwap>
 
             {expanded && <span className="truncate">{t("collapse.short")}</span>}
           </button>

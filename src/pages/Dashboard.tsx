@@ -25,8 +25,9 @@ import { useAuthStore } from "@/stores/authStore";
 import { usePendingVisibility } from "@/stores/pendingVisibilityStore";
 import { useProjectStore } from "@/stores/projectStore";
 import { toast } from "@/stores/toastStore";
-import { notifyError, notifyInfo } from "@/lib/notify";
+import { fileNameOf, notifyError, notifyExported, notifyInfo } from "@/lib/notify";
 import type { GanixImportMode, GanixPreview, Project } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 type Filter = "all" | "favorites" | "archived" | "trash";
 
@@ -232,10 +233,10 @@ export default function Dashboard() {
     void run(project, async () => {
       if (!(await confirmGanixExport(project))) return;
 
-      const file = await api.exportProject(project.id, t("projects:ganix.export.dialogTitle"));
+      const path = await api.exportProject(project.id, t("projects:ganix.export.dialogTitle"));
 
-      if (file) {
-        setNotice(`${t("projects:ganix.export.done", { file })}\n${t("projects:ganix.export.notEncrypted")}`);
+      if (path) {
+        notifyExported(`${t("projects:ganix.export.done", { file: fileNameOf(path) })}\n${t("projects:ganix.export.notEncrypted")}`, path, "dashboard");
       }
     });
   }
@@ -475,7 +476,7 @@ export default function Dashboard() {
         pleine (Projets actifs) à une liste vide (Archivés) ne décale plus
         rien.
       */}
-      <main className={cn("min-h-0 flex-1", scoped.length > 0 || scopedTrash.length > 0 ? "overflow-y-scroll" : "overflow-y-auto")}>
+      <main className={cn("screen-scroll min-h-0 flex-1", scoped.length > 0 || scopedTrash.length > 0 ? "overflow-y-scroll" : "overflow-y-auto")}>
         <div className="mx-auto w-full max-w-6xl 2xl:max-w-[96rem] min-[137.5rem]:max-w-[120rem] px-6 py-8">
           {/* En-tête */}
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -598,7 +599,9 @@ export default function Dashboard() {
                   onClick={() => setListOpen((open) => !open)}
                   className="flex items-center gap-2 rounded-md text-left transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  {listOpen ? <ChevronDown className="h-5 w-5 shrink-0" /> : <ChevronRight className="h-5 w-5 shrink-0" />}
+                  <IconSwap state={listOpen}>
+                    {listOpen ? <ChevronDown className="h-5 w-5 shrink-0" /> : <ChevronRight className="h-5 w-5 shrink-0" />}
+                  </IconSwap>
 
                   {listTitle}
 

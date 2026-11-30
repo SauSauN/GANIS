@@ -581,7 +581,7 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
         {/* Frise et événements sans année */}
         {/* Bord à bord, comme le plateau des trames. */}
         <div className="flex min-w-0 flex-col lg:min-h-0">
-          <div className="flex min-h-0 flex-1 flex-col bg-muted/30 lg:overflow-y-auto lg:[scrollbar-gutter:stable]">
+          <div className="screen-scroll flex min-h-0 flex-1 flex-col bg-muted/30 lg:overflow-y-auto lg:[scrollbar-gutter:stable]">
             <section className="flex shrink-0 grow flex-col overflow-clip" aria-label={t("timeline.title")}>
               {/* Comment lire la frise : à la demande (bouton « Légende »). */}
               {range && legendOpen && (
@@ -721,7 +721,7 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
                         {ticks.map((tick) => (
                           <span
                             key={tick.at}
-                            className={cn("absolute top-0 bottom-0 w-px", tick.major && scaleTicks?.unit !== "year" ? "bg-border" : "bg-border/60")}
+                            className={cn("absolute top-0 bottom-0 w-px", tick.major && scaleTicks?.unit !== "year" ? "bg-border/50" : "bg-border/30")}
                             style={{ left: x(tick.at) }}
                           />
                         ))}
@@ -736,7 +736,7 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
                           // Survol : toute la ligne de la trame, nom compris, s'éclaircit pour la suivre d'un bout à l'autre.
                           <div
                             key={lane.id}
-                            className="group flex flex-1 border-b border-border/40 last:border-b-0"
+                            className="group flex flex-1 border-b border-border/20 last:border-b-0"
                             style={{ minHeight: (tracks * TRACK + 2 * LANE_PAD) * rem }}
                           >
                             <div
@@ -844,7 +844,7 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
                       className={cn("size-4 shrink-0 text-muted-foreground transition-transform", !undatedOpen && "-rotate-90")}
                       aria-hidden="true"
                     />
-                    <CalendarClock className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                    <CalendarClock className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                     <h2 id="timeline-undated" className="truncate text-sm font-semibold">
                       {t("timeline.undated")}
                     </h2>
@@ -1128,7 +1128,7 @@ function EventPanel({
                 <>
                   <dt className="text-muted-foreground">{t("timeline.place")}</dt>
                   <dd className="flex min-w-0 items-center gap-1.5">
-                    <MapPin className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                    <MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                     <span className="truncate">{place}</span>
                   </dd>
                 </>
@@ -1148,7 +1148,7 @@ function EventPanel({
       )}
 
       {/* Quand */}
-      <Section title={t("timeline.when")} info={t("timeline.whenHint")} icon={<CalendarRange className="size-4 text-primary" aria-hidden="true" />}>
+      <Section title={t("timeline.when")} info={t("timeline.whenHint")} icon={<CalendarRange className="size-4 text-muted-foreground" aria-hidden="true" />}>
         <EventWhenFields
           event={event}
           precision={data.timePrecision}
@@ -1164,7 +1164,7 @@ function EventPanel({
 
       {/* Âges */}
       {event.year !== null && (
-        <Section title={t("timeline.ages")} icon={<Users className="size-4 text-primary" aria-hidden="true" />}>
+        <Section title={t("timeline.ages")} icon={<Users className="size-4 text-muted-foreground" aria-hidden="true" />}>
           {people.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("timeline.noCharactersInEvent")}</p>
           ) : (

@@ -92,7 +92,7 @@ function BecomeDeveloper() {
     <Card className={cardClass}>
       <CardHeader className={cardHeaderClass}>
         <CardTitle className="flex items-center gap-2">
-          <Code2 className="h-4 w-4 text-primary" />
+          <Code2 className="h-4 w-4 text-muted-foreground" />
           {t("developer.become.title")}
         </CardTitle>
         <CardDescription>{t("developer.become.description")}</CardDescription>
@@ -103,7 +103,7 @@ function BecomeDeveloper() {
           {perks.map(({ id, icon: Icon }) => (
             <li key={id} className="flex items-start gap-3">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border bg-background">
-                <Icon className="h-4 w-4 text-primary" />
+                <Icon className="h-4 w-4 text-muted-foreground" />
               </span>
               <p className="pt-1.5 text-sm leading-5">{t(`developer.become.perks.${id}`)}</p>
             </li>

@@ -228,7 +228,7 @@ export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
           </div>
         )
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
+        <ul className="grid auto-rows-fr gap-3 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
           {rules.map((rule) => (
             <li key={rule.id} className="relative">
               <span className="absolute top-2 right-2 z-10 flex">

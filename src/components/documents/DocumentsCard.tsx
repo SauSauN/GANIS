@@ -1,3 +1,4 @@
+import { fileNameOf } from "@/lib/notify";
 import { useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -272,7 +273,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
   const saveAs = (document: StructureDocument) =>
     run(async () => {
       const written = await api.saveStructureDocumentAs(projectId, document.id, null, t("dialogs.saveAs"));
-      if (written) toast({ message: t("saved", { name: written }), tone: "success" });
+      if (written) toast({ message: t("saved", { name: fileNameOf(written) }), tone: "success", reveal: written });
     });
 
   const replace = (document: StructureDocument) =>

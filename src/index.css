@@ -51,7 +51,12 @@
 }
 
 /*
- * Palette GANIS.
+ * Palette GANIS, règle 60-30-10 :
+ * - 60 % dominante  = background / card : la zone de travail, neutre ;
+ * - 30 % secondaire = sidebar : barres d'interface (titre, activités,
+ *   panneau latéral, état), légèrement teintées de l'accent ;
+ * - 10 % accent     = primary : actions, sélection, focus. À réserver aux
+ *   éléments qui doivent attirer l'œil (pas de grands aplats).
  * - foreground  = "Primary / navigation / texte fort"
  * - primary     = "Accent / actions / sélection" (boutons, liens actifs)
  * - secondary / muted / accent = "Surface secondaire / hover"
@@ -87,11 +92,11 @@
   --chart-4: #fbbf24;
   --chart-5: #f87171;
   --radius: 0.625rem;
-  --sidebar: #ffffff;
+  --sidebar: #f3f4fc;
   --sidebar-foreground: #122056;
   --sidebar-primary: #5b65dc;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eeeffd;
+  --sidebar-accent: color-mix(in oklab, var(--primary) 14%, var(--sidebar));
   --sidebar-accent-foreground: #122056;
   --sidebar-border: #e0e2f4;
   --sidebar-ring: #5b65dc;
@@ -126,11 +131,11 @@
   --chart-3: #059669;
   --chart-4: #d97706;
   --chart-5: #dc2626;
-  --sidebar: #151a30;
+  --sidebar: #171d38;
   --sidebar-foreground: #eef0ff;
   --sidebar-primary: #7c85f2;
   --sidebar-primary-foreground: #0d1020;
-  --sidebar-accent: #242a4a;
+  --sidebar-accent: color-mix(in oklab, var(--primary) 14%, var(--sidebar));
   --sidebar-accent-foreground: #eef0ff;
   --sidebar-border: #2a3157;
   --sidebar-ring: #7c85f2;
@@ -601,4 +606,69 @@
     animation: none !important;
     stroke-dasharray: none;
   }
+}
+
+/* ============================================================
+   GANIS — RETOURS VISUELS
+   ============================================================ */
+
+/* Pulsation de confirmation : un anneau de la couleur de l'action
+   s'élargit autour de l'élément et s'efface, l'élément « bat » une fois.
+   Posée par le bouton principal au clic (`data-pulse`, voir button.tsx),
+   par les messages de réussite et par la classe `confirm-pulse`. */
+@keyframes confirm-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--pulse-color, var(--primary)) 55%, transparent);
+    scale: 1;
+  }
+  35% {
+    scale: 1.04;
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+    scale: 1;
+  }
+}
+[data-pulse],
+.confirm-pulse {
+  animation: confirm-pulse 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Changement d'icône : la nouvelle icône apparaît depuis un flou
+   (voir `IconSwap`). */
+@keyframes icon-swap {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    scale: 0.6;
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    scale: 1;
+  }
+}
+.icon-swap {
+  display: inline-flex;
+  animation: icon-swap 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-pulse],
+  .confirm-pulse,
+  .icon-swap {
+    animation: none !important;
+  }
+}
+
+/* ============================================================
+   GANIS — ESPACE EN BAS DES ÉCRANS
+   ============================================================ */
+
+/* Zone principale qui défile dans chaque écran : 80 px vides après le
+   contenu, pour que la fin ne colle jamais au bas de la fenêtre. Ajoutés à
+   la marge du bas déjà prévue sur la zone (`--screen-scroll-pad`), sans la
+   remplacer. Hors couche Tailwind : l'emporte sur `p-8`, `pb-8`… */
+.screen-scroll {
+  padding-bottom: calc(var(--screen-scroll-pad, 0px) + 80px);
 }

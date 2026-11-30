@@ -18,6 +18,7 @@ import { notifySeriesScriptChanged } from "@/stores/seriesStore";
 import { useStructureStore } from "@/stores/structureStore";
 import type { Project } from "@/types";
 import { useFilmScript } from "./useFilmScript";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface FilmImportViewProps {
   project: Project;
@@ -161,7 +162,9 @@ export function FilmImportView({ project, feature, onOpenFeature }: FilmImportVi
             onClick={() => input.current?.click()}
             className="flex w-full flex-col items-center gap-3 rounded-xl border border-dashed bg-card px-6 py-12 text-center transition-colors hover:bg-muted/40 disabled:opacity-60"
           >
-            {busy === "read" ? <LoadingDots className="size-8 text-muted-foreground" /> : <FileUp className="size-8 text-muted-foreground" />}
+            <IconSwap state={busy === "read"}>
+              {busy === "read" ? <LoadingDots className="size-8 text-muted-foreground" /> : <FileUp className="size-8 text-muted-foreground" />}
+            </IconSwap>
             <span className="font-medium">{busy === "read" ? t("import.reading") : t("import.choose")}</span>
             <span className="text-sm text-muted-foreground">{t("import.formats")}</span>
           </button>
@@ -214,7 +217,7 @@ export function FilmImportView({ project, feature, onOpenFeature }: FilmImportVi
             )}
             <div className="flex items-center gap-2">
               <Button onClick={() => void runImport()} disabled={busy !== null || !parent}>
-                {busy === "import" ? <LoadingDots className="size-4" /> : <FileUp className="size-4" />}
+                <IconSwap state={busy === "import"}>{busy === "import" ? <LoadingDots className="size-4" /> : <FileUp className="size-4" />}</IconSwap>
                 {busy === "import" ? t("import.importing", { done: progress, count: parsed.scenes.length }) : t("import.run")}
               </Button>
               <Button variant="ghost" disabled={busy !== null} onClick={() => setParsed(null)}>

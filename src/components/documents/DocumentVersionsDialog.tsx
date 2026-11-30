@@ -1,3 +1,4 @@
+import { fileNameOf } from "@/lib/notify";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Download, RotateCcw, Trash2 } from "lucide-react";
@@ -72,8 +73,8 @@ export function DocumentVersionsDialog({ projectId, document, onClose }: Documen
 
   const saveAs = (version: DocumentVersion) =>
     run(version.id, async () => {
-      const name = await api.saveStructureDocumentAs(projectId, document.id, version.id, t("dialogs.saveAs"));
-      if (name) toast({ message: t("saved", { name }), tone: "success" });
+      const path = await api.saveStructureDocumentAs(projectId, document.id, version.id, t("dialogs.saveAs"));
+      if (path) toast({ message: t("saved", { name: fileNameOf(path) }), tone: "success", reveal: path });
     });
 
   return (
