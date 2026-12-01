@@ -461,5 +461,12 @@
     "invalidBackup": "This file is not a GANIS backup key.",
     "wrongBackup": "This backup key does not match the GANIS data on this computer.",
     "backupInDataDir": "Save the backup key outside the GANIS data folder (USB stick, another folder)."
+  },
+  "ganixpkg": {
+    "notPackage": "This file is not a GANIS package.",
+    "damaged": "This package is damaged or holds invalid values.",
+    "tooNew": "This package was made with a newer version of GANIS: update the application.",
+    "empty": "Choose at least one item to put in the package.",
+    "nameRequired": "Give the package a name."
   }
 }

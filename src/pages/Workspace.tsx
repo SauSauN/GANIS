@@ -28,6 +28,16 @@ import { WorkspaceView } from "@/components/workspace/WorkspaceView";
 import { CreateChooser } from "@/components/workspace/CreateChooser";
 import { TutorialDialog } from "@/components/workspace/TutorialDialog";
 import { CommandPalette } from "@/components/search/CommandPalette";
+import { GanixPackageExportDialog } from "@/components/projects/GanixPackageExportDialog";
+import { GanixPackageImportDialog } from "@/components/projects/GanixPackageImportDialog";
+import { PACKAGE_OPENED_HERE } from "@/components/projects/GanixPackageOpenListener";
+import type { PackageFile } from "@/lib/ganixpkg";
+import { WORLD_MODULES } from "@/lib/world";
+import { useLocationStore } from "@/stores/locationStore";
+import { useSheetDisplayStore } from "@/stores/sheetDisplayStore";
+import { useGlossaryStore } from "@/stores/glossaryStore";
+import { useCoherenceStore } from "@/stores/coherenceStore";
+import { useMangaStore } from "@/stores/mangaStore";
 
 import i18n from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -50,7 +60,7 @@ import {
   type TabLayout,
 } from "@/lib/tabLayout";
 import { UnsavedTabContext, discardEntries, saveEntries, useUnsavedStore } from "@/lib/unsavedChanges";
-import { api } from "@/lib/api";
+import { api, isTauri } from "@/lib/api";
 import { confirmGanixExport } from "@/lib/ganixExport";
 import { useRegisterCommands } from "@/lib/commands";
 import { showTutorialOnce, tutorialForModule, tutorialForProject, tutorialText, useTutorialStore } from "@/lib/tutorials";
@@ -279,6 +289,9 @@ export default function Workspace() {
 
   /** Palette de commandes (Ctrl+K) et « Que voulez-vous créer ? ». */
   const [paletteOpen, setPaletteOpen] = useState(false);
+  /** Paquet de modèles `.ganixpkg` : fenêtre d'export, paquet à appliquer. */
+  const [packageExportOpen, setPackageExportOpen] = useState(false);
+  const [packageToApply, setPackageToApply] = useState<PackageFile | null>(null);
   const [chooserOpen, setChooserOpen] = useState(false);
 
   /** Écrans à recréer (restauration d'une version). */
@@ -441,6 +454,8 @@ export default function Workspace() {
     openProjectSettings: { run: () => openFeature(`${SETTINGS_PREFIX}info`) },
     openTrash: { run: () => openFeature("trash") },
     exportProject: { disabled: !project, run: () => void exportCurrentProject() },
+    exportPackage: { disabled: !project, run: () => setPackageExportOpen(true) },
+    importPackage: { disabled: !project, run: () => void openPackageFile() },
     // Bouton ▶ (barre de titre) et F5 : « lance » le projet. L'histoire est
     // compilée dans l'ordre du découpage (manuscrit pour un roman, scénario
     // pour un manga, lecture complète sinon) et s'affiche seule, en plein
@@ -466,6 +481,26 @@ export default function Workspace() {
    * projet change (paramètres), leurs onglets se ferment et le module
    * disparaît de la barre de gauche.
    */
+  /**
+   * Paquet `.ganixpkg` ouvert par double-clic : montré ici, pour le projet
+   * ouvert (au chargement du projet, ou tout de suite s'il est déjà ouvert).
+   */
+  const hasProject = Boolean(project);
+  useEffect(() => {
+    if (!hasProject || !isTauri()) return;
+    const take = () => {
+      api
+        .takeOpenedPackage()
+        .then((pkg) => {
+          if (pkg) setPackageToApply(pkg);
+        })
+        .catch((e) => toast({ message: errorText(e, "projects:ganixpkg.import.failed"), tone: "error" }));
+    };
+    take();
+    window.addEventListener(PACKAGE_OPENED_HERE, take);
+    return () => window.removeEventListener(PACKAGE_OPENED_HERE, take);
+  }, [hasProject]);
+
   const projectType = project?.type;
   useEffect(() => {
     if (!projectType) return;
@@ -692,6 +727,34 @@ export default function Workspace() {
   }
 
   /** Exporte le projet ouvert en `.ganix` (menu Fichier ou Projet). */
+  /** Fait choisir un `.ganixpkg` ; son aperçu s'affiche avant d'appliquer quoi que ce soit. */
+  async function openPackageFile() {
+    try {
+      const pkg = await api.openPackage(t("projects:ganixpkg.import.dialogTitle"));
+      if (pkg) setPackageToApply(pkg);
+    } catch (e) {
+      toast({ message: errorText(e, "projects:ganixpkg.import.failed"), tone: "error" });
+    }
+  }
+
+  /** Après un paquet appliqué : réglages relus, onglets ouverts recréés. */
+  async function refreshAfterPackage() {
+    if (!project) return;
+    const id = project.id;
+    await Promise.allSettled([
+      useStructureStore.getState().fetchStructure(id),
+      useCharacterStore.getState().fetchCharacters(id),
+      useLocationStore.getState().fetchLocations(id),
+      ...WORLD_MODULES.map((module) => useWorldStore.getState().fetchEntries(id, module)),
+      useSheetDisplayStore.getState().fetch(id),
+      useGlossaryStore.getState().fetchTerms(id),
+      useCoherenceStore.getState().load(id),
+      ...(project.type === "manga" ? [useMangaStore.getState().fetchSettings(id)] : []),
+    ]);
+    const bump = useReloadStore.getState().bump;
+    for (const tab of layoutRef.current.tabs) bump(tab);
+  }
+
   async function exportCurrentProject() {
     if (!project) return;
     if (!(await confirmGanixExport(project))) return;
@@ -935,6 +998,10 @@ export default function Workspace() {
         onOpenFeature={openFeature}
       />
       <CreateChooser world={worldModules} open={chooserOpen} onClose={() => setChooserOpen(false)} onOpenFeature={openFeature} />
+
+      {/* Paquets de modèles (.ganixpkg) */}
+      <GanixPackageExportDialog project={packageExportOpen ? project : null} onClose={() => setPackageExportOpen(false)} />
+      <GanixPackageImportDialog project={project} pkg={packageToApply} onClose={() => setPackageToApply(null)} onApplied={refreshAfterPackage} />
 
       {/* Mode de démarrage du type de projet et tutoriels des modules */}
       <TutorialDialog

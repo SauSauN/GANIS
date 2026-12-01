@@ -89,6 +89,8 @@ export function CommandPalette({ open, onClose, projectId, onOpenFeature, module
         ["saveAll", t("menus:file.saveAll")],
         ["closeTab", t("menus:file.closeTab")],
         ["exportProject", t("menus:file.export")],
+        ["exportPackage", t("menus:project.exportPackage")],
+        ["importPackage", t("menus:project.importPackage")],
         ["readStory", t("menus:project.read")],
         ["openTutorial", t("menus:help.tutorial")],
       ] as Array<[CommandId, string]>

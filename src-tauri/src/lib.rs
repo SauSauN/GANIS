@@ -89,7 +89,12 @@ pub fn run() {
         // que GANIS tourne déjà est confié à la fenêtre existante (doit
         // être le premier plugin enregistré).
         .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
-            if let Some(path) = commands::ganix::ganix_in_args(argv, Some(std::path::Path::new(&cwd))) {
+            let cwd = std::path::Path::new(&cwd);
+            if let Some(path) = commands::ganixpkg::package_in_args(argv.clone(), Some(cwd)) {
+                app.state::<commands::ganixpkg::OpenedPackage>().set(path);
+                let _ = tauri::Emitter::emit(app, commands::ganixpkg::OPENED_EVENT, ());
+            }
+            if let Some(path) = commands::ganix::ganix_in_args(argv, Some(cwd)) {
                 app.state::<commands::ganix::OpenedGanix>().set(path);
                 let _ = tauri::Emitter::emit(app, commands::ganix::OPENED_EVENT, ());
             }
@@ -109,6 +114,10 @@ pub fn run() {
             std::env::args(),
             None,
         ))))
+        // `.ganixpkg` ouvert par double-clic au lancement de GANIS.
+        .manage(commands::ganixpkg::OpenedPackage(std::sync::Mutex::new(
+            commands::ganixpkg::package_in_args(std::env::args(), None),
+        )))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
@@ -196,6 +205,8 @@ pub fn run() {
             commands::device::save_device_key_backup,
             commands::window::show_snap_layouts,
             commands::ganix::take_opened_ganix,
+            commands::ganixpkg::take_opened_package,
+            commands::ganixpkg::has_opened_package,
             commands::auth::setup_first_account,
             commands::auth::has_any_user,
             commands::auth::register,
@@ -231,6 +242,8 @@ pub fn run() {
             commands::ganix::inspect_ganix,
             commands::ganix::confirm_ganix_import,
             commands::ganix::cancel_ganix_import,
+            commands::ganixpkg::export_package,
+            commands::ganixpkg::open_package,
             commands::synopsis::get_synopsis,
             commands::synopsis::update_synopsis,
             commands::project_images::get_project_logo,

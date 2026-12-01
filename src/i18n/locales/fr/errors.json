@@ -461,5 +461,12 @@
     "invalidBackup": "Ce fichier n'est pas une clé de secours GANIS.",
     "wrongBackup": "Cette clé de secours ne correspond pas aux données de GANIS sur cet ordinateur.",
     "backupInDataDir": "Enregistrez la clé de secours hors du dossier de données de GANIS (clé USB, autre dossier)."
+  },
+  "ganixpkg": {
+    "notPackage": "Ce fichier n'est pas un paquet GANIS.",
+    "damaged": "Ce paquet est endommagé ou contient des valeurs non valides.",
+    "tooNew": "Ce paquet a été créé avec une version plus récente de GANIS : mettez l'application à jour.",
+    "empty": "Choisissez au moins un élément à mettre dans le paquet.",
+    "nameRequired": "Donnez un nom au paquet."
   }
 }

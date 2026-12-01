@@ -377,6 +377,8 @@ Mêmes outils que le film, adaptés aux épisodes :
 |---|---|
 | **Exporter (.ganix)** | Copie complète du projet (documents compris) pour sauvegarde ou transfert vers un autre ordinateur. ⚠️ Fichier non chiffré. |
 | **Importer (.ganix)** | Ajouter le projet à son espace privé, ou remplacer un projet existant (l'ancien va d'abord dans la corbeille des projets, chiffré, 30 jours). Progression affichée par étape. |
+| **Exporter un paquet de modèles (.ganixpkg)** | Projet › Exporter un paquet de modèles. Ne contient **aucun contenu** (ni personnage, ni lieu, ni texte, ni image) : seulement ce qui se réutilise d'un projet à l'autre. On coche les parties voulues : découpage du récit, modèles de fiches de chaque module (niveau de détail, listes personnalisées, types et catégories ajoutés, carte « Pouvoirs », affichage des fiches, module activé), mots du glossaire (un par un, sans leurs liens vers les fiches), contrôles de cohérence désactivés, limites de mots du manga. Nom, description et auteur facultatifs. ⚠️ Fichier non chiffré, fait pour être partagé. |
+| **Appliquer un paquet de modèles** | Projet › Appliquer un paquet de modèles, ou double-clic sur un `.ganixpkg` (il s'affiche dans le projet ouvert). Aperçu du paquet, puis choix des parties : les listes, types, catégories, mots et contrôles **s'ajoutent** à l'existant ; le découpage, les niveaux de détail et l'affichage **remplacent** ceux du projet. Rien n'est jamais supprimé ; une partie refusée (niveau du découpage encore utilisé…) n'empêche pas les autres. |
 
 ## 21. Paramètres du projet
 

@@ -73,6 +73,8 @@ export function MenuBar() {
     closeTab: useCommand("closeTab"),
     exportProject: useCommand("exportProject"),
     importGanix: useCommand("importGanix"),
+    exportPackage: useCommand("exportPackage"),
+    importPackage: useCommand("importPackage"),
     togglePanel: useCommand("togglePanel"),
     toggleRail: useCommand("toggleRail"),
     nextTab: useCommand("nextTab"),
@@ -219,6 +221,9 @@ export function MenuBar() {
       command("openHistory", t("project.history")),
       command("openTrash", t("project.trash")),
       command("exportProject", t("project.export")),
+      SEPARATOR,
+      command("exportPackage", t("project.exportPackage")),
+      command("importPackage", t("project.importPackage")),
     ],
     help: [
       { kind: "item", id: "center", label: t("help.center"), shortcut: keys("center"), onSelect: () => showHelp("center") },

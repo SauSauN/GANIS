@@ -13,6 +13,7 @@ import { projectImagesApi } from "./projectImages";
 import { imageFramesApi } from "./imageFrames";
 import { arcsBoardsApi } from "./arcsBoards";
 import { coherenceApi } from "./coherence";
+import { ganixpkgApi } from "./ganixpkg";
 
 export { ApiError, isTauri, translateApiError } from "./client";
 
@@ -35,4 +36,5 @@ export const api = {
   ...imageFramesApi,
   ...arcsBoardsApi,
   ...coherenceApi,
+  ...ganixpkgApi,
 };

@@ -10,6 +10,7 @@ import { IdleLock } from "@/components/layout/IdleLock";
 import { GanixProgress } from "@/components/projects/GanixProgress";
 import { PendingExternalDocuments } from "@/components/documents/PendingExternalDocuments";
 import { GanixOpenListener } from "@/components/projects/GanixOpenListener";
+import { GanixPackageOpenListener } from "@/components/projects/GanixPackageOpenListener";
 import { ShortcutHandler } from "@/components/layout/ShortcutHandler";
 import { Toaster } from "@/components/layout/Toaster";
 import { GlobalConfirm } from "@/components/layout/GlobalConfirm";
@@ -49,6 +50,7 @@ export default function App() {
       <GanixProgress />
       {/* .ganix ouvert par double-clic pendant que GANIS tourne */}
       <GanixOpenListener />
+      <GanixPackageOpenListener />
 
       {/* Verrouillage après inactivité (option des paramètres du compte) */}
       <IdleLock />

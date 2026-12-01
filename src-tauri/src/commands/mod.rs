@@ -12,6 +12,7 @@ pub mod diagnostics;
 pub mod documents;
 pub mod exports;
 pub mod ganix;
+pub mod ganixpkg;
 pub mod glossary;
 pub mod arcs_boards;
 pub mod coherence;

@@ -74,6 +74,13 @@
         "description": "Projet GANIS",
         "mimeType": "application/x-ganix",
         "role": "Editor"
+      },
+      {
+        "ext": ["ganixpkg"],
+        "name": "Paquet GANIS",
+        "description": "Paquet de modèles GANIS",
+        "mimeType": "application/x-ganixpkg",
+        "role": "Editor"
       }
     ],
 

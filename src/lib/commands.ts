@@ -20,6 +20,9 @@ export type CommandId =
   | "closeTab"
   | "exportProject"
   | "importGanix"
+  /** Paquet de modèles `.ganixpkg` : export et application au projet ouvert. */
+  | "exportPackage"
+  | "importPackage"
   // Affichage
   | "togglePanel"
   | "toggleRail"

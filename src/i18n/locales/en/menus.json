@@ -67,7 +67,9 @@
     "trash": "Trash",
     "export": "Export as .ganix…",
     "history": "History",
-    "read": "Read the story"
+    "read": "Read the story",
+    "exportPackage": "Export a template package (.ganixpkg)…",
+    "importPackage": "Apply a template package…"
   },
   "help": {
     "guide": "Getting started",
