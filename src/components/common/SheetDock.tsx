@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { PanelRightOpen, X, type LucideIcon } from "lucide-react";
-import { InfoTip } from "@/components/common/InfoTip";
+import { ChevronLeft, ChevronRight, PanelRightOpen, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BareCards } from "@/components/workspace/views/CollapsibleCard";
+import { InspectorSlotContext } from "@/components/ui/inspectorSlot";
 import { cn } from "@/lib/utils";
 
 /*
@@ -102,6 +102,10 @@ export function SheetDock({ visual, name, nameMuted, subtitle, badges, sections,
   const [inspectorOpen, setInspectorOpenState] = useState(loadInspectorOpen);
   const [selected, setSelected] = useState<string>(sections[0]?.id ?? "");
   const tabsRef = useRef<HTMLDivElement>(null);
+  /** Emplacement des actions (relier…) en haut de l'inspecteur : voir `inspectorSlot`. */
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  /** Sous-onglets cachés à gauche / à droite (barre trop étroite) : une flèche pour y aller. */
+  const [overflow, setOverflow] = useState({ left: false, right: false });
 
   function setInspectorOpen(open: boolean) {
     setInspectorOpenState(open);
@@ -123,8 +127,33 @@ export function SheetDock({ visual, name, nameMuted, subtitle, badges, sections,
       scroller.scrollLeft += event.deltaY;
     };
     scroller.addEventListener("wheel", onWheel, { passive: false });
-    return () => scroller.removeEventListener("wheel", onWheel);
+    const update = () =>
+      setOverflow({
+        left: scroller.scrollLeft > 1,
+        right: scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 1,
+      });
+    update();
+    scroller.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(scroller);
+    return () => {
+      scroller.removeEventListener("wheel", onWheel);
+      scroller.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
   }, []);
+
+  /** Fait défiler les sous-onglets d'environ une largeur de barre. */
+  function scrollTabs(direction: 1 | -1) {
+    const scroller = tabsRef.current;
+    if (scroller) scroller.scrollBy({ left: direction * scroller.clientWidth * 0.7, behavior: "smooth" });
+  }
+
+  /** Choisit un sous-onglet et l'amène en entier dans la barre. */
+  function choose(id: string) {
+    setSelected(id);
+    requestAnimationFrame(() => document.getElementById(tabId(id))?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" }));
+  }
 
   const tab = tabs.find((item) => item.id === selected);
   const current = sections.find((section) => section.id === selected) ?? sections[0];
@@ -163,7 +192,7 @@ export function SheetDock({ visual, name, nameMuted, subtitle, badges, sections,
   }
 
   return (
-    <>
+    <InspectorSlotContext.Provider value={{ element: inspectorOpen ? slot : null, open: () => setInspectorOpen(true) }}>
       {/* ================================================================
           LECTURE : en-tête, sous-onglets, section choisie
           ================================================================ */}
@@ -185,34 +214,59 @@ export function SheetDock({ visual, name, nameMuted, subtitle, badges, sections,
             )}
           </div>
 
-          <div
-            ref={tabsRef}
-            role="tablist"
-            aria-label={t("reading.tabs")}
-            onKeyDown={onTabsKeyDown}
-            className="no-scrollbar mt-8 flex gap-6 overflow-x-auto overflow-y-hidden overscroll-x-contain border-b"
-          >
-            {all.map((item) => {
-              const isSelected = item.id === selectedId;
-              return (
-                <button
-                  key={item.id}
-                  id={tabId(item.id)}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  aria-controls={panelId}
-                  tabIndex={isSelected ? 0 : -1}
-                  onClick={() => setSelected(item.id)}
-                  className={cn(
-                    "-mb-px shrink-0 border-b-2 px-0.5 pb-2.5 text-[0.95rem] whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                    isSelected ? "border-primary font-medium text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {item.title}
-                </button>
-              );
-            })}
+          {/* Sous-onglets : une flèche de chaque côté quand certains sont cachés. */}
+          <div className="relative mt-8 border-b">
+            {overflow.left && (
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-hidden="true"
+                onClick={() => scrollTabs(-1)}
+                className="absolute inset-y-0 left-0 z-10 flex w-10 items-center justify-start bg-gradient-to-r from-background via-background to-transparent pb-1 text-muted-foreground hover:text-foreground"
+              >
+                <ChevronLeft className="size-4" />
+              </button>
+            )}
+            {overflow.right && (
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-hidden="true"
+                onClick={() => scrollTabs(1)}
+                className="absolute inset-y-0 right-0 z-10 flex w-10 items-center justify-end bg-gradient-to-l from-background via-background to-transparent pb-1 text-muted-foreground hover:text-foreground"
+              >
+                <ChevronRight className="size-4" />
+              </button>
+            )}
+            <div
+              ref={tabsRef}
+              role="tablist"
+              aria-label={t("reading.tabs")}
+              onKeyDown={onTabsKeyDown}
+              className="no-scrollbar flex gap-6 overflow-x-auto overflow-y-hidden overscroll-x-contain"
+            >
+              {all.map((item) => {
+                const isSelected = item.id === selectedId;
+                return (
+                  <button
+                    key={item.id}
+                    id={tabId(item.id)}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    aria-controls={panelId}
+                    tabIndex={isSelected ? 0 : -1}
+                    onClick={() => choose(item.id)}
+                    className={cn(
+                      "-mb-px shrink-0 border-b-2 px-0.5 pb-2.5 text-[0.95rem] whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                      isSelected ? "border-primary font-medium text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {item.title}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div id={panelId} role="tabpanel" aria-labelledby={selectedId ? tabId(selectedId) : undefined} data-testid="sheet-summary" className="pt-8">
@@ -246,26 +300,16 @@ export function SheetDock({ visual, name, nameMuted, subtitle, badges, sections,
           </div>
 
           <div className="@container min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
-            <p className="border-b px-4 py-2.5 text-sm text-muted-foreground [overflow-wrap:anywhere]">{t("inspector.subtitle", { name })}</p>
+            {/* Action en cours (relier un personnage, une planche…) : en tête de l'inspecteur. */}
+            <div ref={setSlot} className="peer empty:hidden" />
             {/* Seulement la section du sous-onglet affiché ; les liens se modifient dans leur sous-onglet. */}
             {tab || !current ? (
-              <p className="px-4 py-6 text-sm text-muted-foreground">{t("inspector.linksHint")}</p>
+              <p className="px-4 py-6 text-sm text-muted-foreground peer-[:not(:empty)]:hidden">{t("inspector.linksHint")}</p>
             ) : (
-              <section id={inspectorId} aria-labelledby={`${inspectorId}-title`}>
-                <div className="flex items-center gap-2 px-4 pt-4 pb-2">
-                  <current.icon
-                    className={cn("size-4 shrink-0", !current.tint && "text-primary")}
-                    style={current.tint ? { color: current.tint.color } : undefined}
-                    aria-hidden="true"
-                  />
-                  <h3 id={`${inspectorId}-title`} className="min-w-0 flex-1 truncate text-sm font-semibold">
-                    {current.title}
-                  </h3>
-                  {current.info && <InfoTip>{current.info}</InfoTip>}
-                  {current.count && <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{current.count}</span>}
-                </div>
+              // Le formulaire directement : le sous-onglet affiché dit déjà de quelle section il s'agit.
+              <section id={inspectorId} aria-label={current.title}>
                 <CompactFieldsContext.Provider value>
-                  <div className="space-y-3 px-4 pt-1 pb-4">{current.form}</div>
+                  <div className="space-y-3 px-4 py-4">{current.form}</div>
                 </CompactFieldsContext.Provider>
               </section>
             )}
@@ -274,7 +318,7 @@ export function SheetDock({ visual, name, nameMuted, subtitle, badges, sections,
           {actions && <div className="flex shrink-0 flex-wrap items-center gap-2 border-t px-4 py-2.5">{actions}</div>}
         </aside>
       )}
-    </>
+    </InspectorSlotContext.Provider>
   );
 }
 

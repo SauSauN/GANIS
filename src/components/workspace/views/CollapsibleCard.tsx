@@ -97,13 +97,8 @@ export function CollapsibleCard({
   if (bare) {
     return (
       <div id={id} className={cn("space-y-6", className)}>
-        {(description || actions || count !== undefined) && (
-          <div className="flex flex-wrap items-center gap-2">
-            {description && <InfoTip>{description}</InfoTip>}
-            {count !== undefined && <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground tabular-nums">{count}</span>}
-            {actions && <div className="ml-auto flex shrink-0 items-center gap-2">{actions}</div>}
-          </div>
-        )}
+        {/* Le sous-onglet porte le titre (et dit à quoi sert la section) : ici, seulement les boutons. */}
+        {actions && <div className="flex flex-wrap items-center justify-end gap-2">{actions}</div>}
         <div
           className={cn(
             contentClassName

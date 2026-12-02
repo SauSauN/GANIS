@@ -82,6 +82,7 @@ const MAX_NUMBER: i64 = 999_999;
 pub enum StructureTemplate {
     Novel,
     Manga,
+    Webtoon,
     Film,
     Series,
     Game,
@@ -90,9 +91,10 @@ pub enum StructureTemplate {
 }
 
 impl StructureTemplate {
-    pub const ALL: [StructureTemplate; 7] = [
+    pub const ALL: [StructureTemplate; 8] = [
         StructureTemplate::Novel,
         StructureTemplate::Manga,
+        StructureTemplate::Webtoon,
         StructureTemplate::Film,
         StructureTemplate::Series,
         StructureTemplate::Game,
@@ -104,6 +106,7 @@ impl StructureTemplate {
         match self {
             StructureTemplate::Novel => "novel",
             StructureTemplate::Manga => "manga",
+            StructureTemplate::Webtoon => "webtoon",
             StructureTemplate::Film => "film",
             StructureTemplate::Series => "series",
             StructureTemplate::Game => "game",
@@ -121,6 +124,7 @@ impl StructureTemplate {
         match project_type {
             ProjectType::Novel => StructureTemplate::Novel,
             ProjectType::Manga => StructureTemplate::Manga,
+            ProjectType::Webtoon => StructureTemplate::Webtoon,
             ProjectType::Film => StructureTemplate::Film,
             ProjectType::Series => StructureTemplate::Series,
             ProjectType::Game => StructureTemplate::Game,
@@ -138,6 +142,8 @@ impl StructureTemplate {
             StructureTemplate::Novel => [Continuous, Continuous, PerParent],
             // Chapitres continus d'un tome à l'autre, pages par chapitre.
             StructureTemplate::Manga => [Continuous, Continuous, PerParent],
+            // Épisodes continus d'une saison à l'autre, séquences par épisode.
+            StructureTemplate::Webtoon => [Continuous, Continuous, PerParent],
             // Scènes numérotées sur tout le scénario, comme au tournage.
             StructureTemplate::Film => [Continuous, Continuous, Continuous],
             // Épisodes par saison, scènes par épisode.

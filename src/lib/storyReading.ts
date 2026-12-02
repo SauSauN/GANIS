@@ -24,7 +24,7 @@ import type { ProjectType, StructureNode } from "@/types";
 /** Onglet de lecture complète propre à chaque type de projet. */
 export function readingFeatureFor(type: ProjectType | string | null | undefined): string {
   if (type === "novel") return "manuscript.read";
-  if (type === "manga") return "script.read";
+  if (type === "manga" || type === "webtoon") return "script.read";
   if (type === "film") return "film.read";
   return "structure.read";
 }

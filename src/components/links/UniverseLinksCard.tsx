@@ -489,7 +489,7 @@ function AnimalDialog({
   const free = entries.filter((item) => item.nature === "individual" && !item.characterId);
 
   return createPortal(
-    <Dialog open onOpenChange={(value) => !value && !busy && onClose()} className="max-w-lg">
+    <Dialog inspector open onOpenChange={(value) => !value && !busy && onClose()} className="max-w-lg">
       <DialogHeader>
         <DialogTitle>{t("characterAnimal.title")}</DialogTitle>
         <DialogDescription>{animal ? t("animalCharacter.unlinkHint") : t("characterAnimal.none")}</DialogDescription>
@@ -579,7 +579,7 @@ function AnimalCharacterDialog({
   const free = characters.filter((item) => !taken.has(item.id));
 
   return createPortal(
-    <Dialog open onOpenChange={(value) => !value && !busy && onClose()} className="max-w-lg">
+    <Dialog inspector open onOpenChange={(value) => !value && !busy && onClose()} className="max-w-lg">
       <DialogHeader>
         <DialogTitle>{t("animalCharacter.title")}</DialogTitle>
         <DialogDescription>{entry.characterId ? t("animalCharacter.linked") : t("animalCharacter.notLinked")}</DialogDescription>

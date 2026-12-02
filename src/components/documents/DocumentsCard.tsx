@@ -34,10 +34,8 @@ import { api } from "@/lib/api";
 import {
   canOpenExternally,
   errorText,
-  extensionOf,
   finishExternal,
   externalKey,
-  formatSize,
   MAX_DOCUMENT_BYTES,
   moveInList,
   openExternally,
@@ -445,21 +443,21 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
           ) : list.length === 0 ? (
             <>
               {readingButton}
-              <button
-                type="button"
-                onClick={() => void pick()}
-                className="flex w-full flex-col items-center gap-1.5 rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-muted/40"
-              >
-                <Upload className="size-5" />
+              {/* Zone de dépôt : un cadre sans bouton (« Ajouter des fichiers » est au-dessus, à droite). */}
+              <div className="flex w-full flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">
+                <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Upload className="size-6" aria-hidden="true" />
+                </span>
                 <span className="font-medium text-foreground">{t("empty.title")}</span>
                 <span className="max-w-md text-xs">{t("empty.hint")}</span>
-              </button>
+              </div>
             </>
           ) : (
             <>
               {readingButton}
 
-              {list.length > 1 && (
+              {/* Barre de sélection : seulement une fois un document coché (case de chaque ligne). */}
+              {list.length > 1 && selection.count > 0 && (
                 <SelectionBar selection={selection} disabled={busy !== null}>
                   {nodeOptions.length > 1 && (
                     <select
@@ -487,7 +485,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
                 </SelectionBar>
               )}
 
-              <ul ref={listRef} className="divide-y rounded-lg border" aria-label={t("title")}>
+              <ul ref={listRef} className="space-y-2" aria-label={t("title")}>
                 {list.map((document, index) => (
                   <li
                     key={document.id}
@@ -497,7 +495,8 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
                     onDoubleClick={() => setViewing(document.id)}
                     aria-label={document.name}
                     className={cn(
-                      "group flex items-center gap-3 px-3 py-2 outline-none focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                      // Un cadre par document.
+                      "group flex items-center gap-3 rounded-lg border bg-card px-3 py-2.5 outline-none hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring",
                       selection.isSelected(document.id) && "bg-accent/60",
                     )}
                   >
@@ -538,30 +537,13 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
                           type="button"
                           onClick={() => setViewing(document.id)}
                           className="block max-w-full truncate text-left text-sm font-medium hover:text-primary hover:underline"
-                          title={t("actions.openNamed", { name: document.name })}
+                          // Liste épurée : le nom seul ; la note reste lisible au survol (et dans « … »).
+                          title={[t("actions.openNamed", { name: document.name }), document.note].filter(Boolean).join("\n")}
                         >
                           {document.name}
                         </button>
                       )}
-                      <p className="truncate text-xs text-muted-foreground">
-                        {[
-                          extensionOf(document.name) || t("kinds.other"),
-                          formatSize(document.size),
-                          t("updatedOn", { date: date(document.updatedAt) }),
-                          document.versions ? t("versionsShort", { count: document.versions }) : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                      {document.note && (
-                        <button
-                          type="button"
-                          onClick={() => setNoteOf({ document, value: document.note })}
-                          className="mt-0.5 line-clamp-2 text-left text-xs text-foreground/80 italic hover:text-primary"
-                        >
-                          {document.note}
-                        </button>
-                      )}
+                      <p className="truncate text-xs text-muted-foreground">{t("updatedOn", { date: date(document.updatedAt) })}</p>
                     </div>
                     {external[externalKey(projectId, document.id)] && (
                       <span className="hidden rounded-full bg-primary/10 px-2 py-0.5 text-[0.7rem] text-primary sm:inline">{t("external.badge")}</span>
@@ -611,7 +593,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
 
       <DocumentVersionsDialog projectId={projectId} document={versionsOf} onClose={() => setVersionsOf(null)} />
 
-      <Dialog open={noteOf !== null} onOpenChange={(value) => !value && setNoteOf(null)}>
+      <Dialog inspector open={noteOf !== null} onOpenChange={(value) => !value && setNoteOf(null)}>
         <DialogHeader>
           <DialogTitle>{t("note.title", { name: noteOf?.document.name ?? "" })}</DialogTitle>
           <DialogDescription>{t("note.description")}</DialogDescription>
@@ -632,7 +614,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
         </DialogFooter>
       </Dialog>
 
-      <Dialog open={moving !== null} onOpenChange={(value) => !value && setMoving(null)}>
+      <Dialog inspector open={moving !== null} onOpenChange={(value) => !value && setMoving(null)}>
         <DialogHeader>
           <DialogTitle>{t("move.title", { name: moving?.document.name ?? "" })}</DialogTitle>
           <DialogDescription>{t("move.description")}</DialogDescription>

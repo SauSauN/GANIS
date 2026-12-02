@@ -37,7 +37,7 @@ import { noteIdOfTab } from "@/lib/notes";
 import { boardIdOfTab } from "@/lib/boards";
 import { createFeatureOf, listFeatureOf, WORLD_MODULES, worldEntryOfTab } from "@/lib/world";
 import { structureNodeIdOfTab } from "@/lib/structure";
-import type { Project } from "@/types";
+import { usesMangaTools, type Project } from "@/types";
 
 /*
  * Interfaces lourdes (éditeur de notes, graphe des relations, mur de post-it,
@@ -215,7 +215,7 @@ function WorkspaceContent({ tabId, project, onOpenFeature, onCloseTab }: Workspa
   // ---------------------------------------------------------------------------
   // Manga / BD (réservé aux projets de manga ; l'onglet se ferme sinon)
   // ---------------------------------------------------------------------------
-  if (MANGA_FEATURES.has(tabId) && project.type !== "manga") {
+  if (MANGA_FEATURES.has(tabId) && !usesMangaTools(project.type)) {
     return null;
   }
 

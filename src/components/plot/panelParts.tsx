@@ -21,15 +21,18 @@ export interface PlotPanelProps {
   onStartTour: (mode?: TourState["mode"], laneId?: string | null) => void;
   filter: PlotFilter;
   onFilter: (filter: PlotFilter) => void;
-  /** Ouvrir d’emblée « Placement et détails » (trame, moment, date). */
-  placementOpen?: boolean;
+  /**
+   * Panneau ouvert depuis « Modifier » de la lecture de la trame : ce que la
+   * lecture montre déjà (« Lire à partir d'ici ») n'y est pas répété.
+   */
+  inReading?: boolean;
 }
 
-/** Section repliable : le titre montre un résumé quand elle est fermée. */
-export function Fold({ title, summary, defaultOpen = false, children }: { title: string; summary?: ReactNode; defaultOpen?: boolean; children: ReactNode }) {
+/** Section repliable (le titre seul quand elle est fermée). */
+export function Fold({ title, defaultOpen = false, children }: { title: string; defaultOpen?: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <section className="mt-3 border-t pt-2">
+    <section className="mt-5 border-t pt-3">
       <button
         type="button"
         aria-expanded={open}
@@ -38,9 +41,8 @@ export function Fold({ title, summary, defaultOpen = false, children }: { title:
       >
         <ChevronRight className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")} />
         <span className="shrink-0">{title}</span>
-        {!open && summary ? <span className="min-w-0 flex-1 truncate text-right text-xs font-normal text-muted-foreground">{summary}</span> : null}
       </button>
-      {open && <div className="pt-2 pb-1">{children}</div>}
+      {open && <div className="pt-4 pb-1">{children}</div>}
     </section>
   );
 }
@@ -67,8 +69,8 @@ export function Head({ kind, color, title }: { kind: string; color: string; titl
 
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
-    <label className="mb-3 block">
-      <span className="mb-1 block text-xs font-semibold text-muted-foreground">{label}</span>
+    <label className="mb-5 block">
+      <span className="mb-1.5 block text-xs font-semibold text-muted-foreground">{label}</span>
       {children}
       {hint && <span className="mt-1 block text-xs text-muted-foreground">{hint}</span>}
     </label>

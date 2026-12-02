@@ -132,15 +132,7 @@ export function StoryLinksCard({ projectId, side, id, firstAppearance, onOpenFea
       }
     >
       {!first && rows.length === 0 && bare ? (
-        <SheetTabEmpty
-          icon={BookOpen}
-          text={isEntry ? t("story.entryEmpty") : t("story.empty")}
-          action={
-            isEntry
-              ? { label: t("story.link"), icon: Link2, disabled: !structure?.nodes.length, run: () => setEditing({ nodeId: "", role: "present" }) }
-              : undefined
-          }
-        />
+        <SheetTabEmpty icon={BookOpen} text={isEntry ? t("story.entryEmpty") : t("story.empty")} />
       ) : !first && rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">{isEntry ? t("story.entryEmpty") : t("story.empty")}</p>
       ) : (
@@ -198,7 +190,7 @@ function EntryLinkDialog({
 
   // Rendue hors de la fiche (portail) : la fiche est elle-même un formulaire.
   return createPortal(
-    <Dialog open onOpenChange={(value) => !value && !busy && onClose()} className="max-w-lg">
+    <Dialog inspector open onOpenChange={(value) => !value && !busy && onClose()} className="max-w-lg">
       <DialogHeader>
         <DialogTitle>{editingExisting ? t("story.dialog.editTitle") : t("story.dialog.newTitle")}</DialogTitle>
         <DialogDescription>{t("story.dialog.description")}</DialogDescription>

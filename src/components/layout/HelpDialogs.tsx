@@ -202,7 +202,7 @@ function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void
       id: "general",
       rows: [
         ...commands
-          .filter((c) => !["closeTab", "nextTab", "previousTab"].includes(c.action))
+          .filter((c) => !["closeTab", "reopenTab", "nextTab", "previousTab"].includes(c.action))
           .map((c) => ({ label: tt(`shortcuts.actions.${c.action}`), keys: c.keys })),
         ...REFERENCE.filter((r) => r.group === "general").map((r) => ({ label: tt(`shortcuts.reference.${r.id}`), keys: format(r.keys) })),
       ],
@@ -211,7 +211,7 @@ function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void
       id: "tabs",
       rows: [
         ...commands
-          .filter((c) => ["closeTab", "nextTab", "previousTab"].includes(c.action))
+          .filter((c) => ["closeTab", "reopenTab", "nextTab", "previousTab"].includes(c.action))
           .map((c) => ({ label: tt(`shortcuts.actions.${c.action}`), keys: c.keys })),
         ...REFERENCE.filter((r) => r.group === "tabs").map((r) => ({ label: tt(`shortcuts.reference.${r.id}`), keys: format(r.keys) })),
       ],
@@ -382,7 +382,7 @@ function AboutDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
 }
 
 /** Types de projets présentés dans « À propos ». */
-const ABOUT_TYPES = ["novel", "manga", "film", "series", "game", "rpg", "custom"] as const;
+const ABOUT_TYPES = ["novel", "manga", "webtoon", "film", "series", "game", "rpg", "custom"] as const;
 
 // ----------------------------------------------------------------------------
 // Aide intégrée (une rubrique par module + questions fréquentes)

@@ -238,7 +238,11 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
       }
     >
       {children.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("sections.children.empty")}</p>
+        // Rien de rattaché : un encadré clair plutôt qu'une ligne perdue.
+        <div className="rounded-xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">
+          <Network className="mx-auto mb-2 size-6 opacity-40" aria-hidden="true" />
+          {t("sections.children.empty")}
+        </div>
       ) : (
         // Même présentation que « Liens avec l'univers » : une ligne par
         // lieu contenu, cliquable sur toute sa largeur.
@@ -299,6 +303,32 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
         {t("edit.delete")}
       </Button>
     </>
+  );
+
+  /**
+   * Inspecteur : Versions et Supprimer en icônes, côte à côte (séparées par
+   * un trait), à droite d'« Enregistrer », sur la même ligne.
+   */
+  const inspectorTools = (
+    <div className="ml-auto flex items-center gap-1">
+      <VersionsButton iconOnly projectId={projectId} kind="location" itemId={locationId} name={location?.name ?? ""} />
+      <span className="h-5 w-px bg-border" aria-hidden="true" />
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        className="text-destructive hover:text-destructive"
+        title={t("edit.delete")}
+        aria-label={t("edit.delete")}
+        disabled={saving || deleting}
+        onClick={() => {
+          setDeleteError(null);
+          setConfirmDelete(true);
+        }}
+      >
+        <Trash2 />
+      </Button>
+    </div>
   );
 
   /**
@@ -401,7 +431,7 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
           inspectorActions={
             <>
               {saveButtons}
-              {sheetActions}
+              {inspectorTools}
             </>
           }
           onOpenLocation={(id) => onOpenFeature(locationTabId(id))}

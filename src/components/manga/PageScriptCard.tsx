@@ -39,6 +39,7 @@ import { FRAMINGS, PANEL_TEXT_KINDS, RHYTHMS, type Character, type Location, typ
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { IconSwap } from "@/components/common/IconSwap";
+import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
 
 const field = "w-full rounded-md border border-input bg-background px-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
 const select = cn(field, "h-8 pr-7");
@@ -55,6 +56,8 @@ interface PageScriptCardProps {
   otherPages: Array<{ id: string; label: string }>;
   /** Déplace la case `index` vers une autre page (la page est d'abord enregistrée). */
   onMovePanel: (index: number, pageId: string) => Promise<void>;
+  /** Case « révélation au tourné de page » (absente pour un webtoon, lu en défilement). */
+  showPageTurn?: boolean;
 }
 
 /**
@@ -62,17 +65,27 @@ interface PageScriptCardProps {
  * avec la fiche (Ctrl+S, enregistrement automatique, question avant de
  * fermer) ; une case retirée va à la corbeille à l'enregistrement.
  */
-export function PageScriptCard({ draft, failed, onChange, characters, locations, settings, otherPages, onMovePanel }: PageScriptCardProps) {
+export function PageScriptCard({
+  draft,
+  failed,
+  onChange,
+  characters,
+  locations,
+  settings,
+  otherPages,
+  onMovePanel,
+  showPageTurn = true,
+}: PageScriptCardProps) {
   const { t } = useTranslation("manga");
   const [open, setOpen] = useCollapsible("ganis.nodeSheet.mangaPanels.collapsed");
   const [moving, setMoving] = useState<number | null>(null);
-  // Cases repliées. À l'ouverture d'une page chargée, seule la première est dépliée.
+  // Cases repliées. À l'ouverture d'une page, toutes sont repliées (une case ajoutée s'ouvre).
   const [closed, setClosed] = useState(new Set<string>());
   const prepared = useRef(false);
   useEffect(() => {
     if (!draft || prepared.current) return;
     prepared.current = true;
-    if (draft.panels.length > 2) setClosed(new Set(draft.panels.slice(1).map((p) => p.key)));
+    setClosed(new Set(draft.panels.map((p) => p.key)));
   }, [draft]);
   const allClosed = Boolean(draft?.panels.length) && draft!.panels.every((p) => closed.has(p.key));
 
@@ -127,18 +140,20 @@ export function PageScriptCard({ draft, failed, onChange, characters, locations,
                 ))}
               </select>
             </label>
-            <span className="flex items-center gap-1.5 text-sm">
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={draft.pageTurn}
-                  onChange={(e) => onChange((d) => ({ ...d, pageTurn: e.target.checked }))}
-                  className="size-4 accent-primary"
-                />
-                {t("page.pageTurn")}
-              </label>
-              <InfoTip>{t("page.pageTurnHint")}</InfoTip>
-            </span>
+            {showPageTurn && (
+              <span className="flex items-center gap-1.5 text-sm">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={draft.pageTurn}
+                    onChange={(e) => onChange((d) => ({ ...d, pageTurn: e.target.checked }))}
+                    className="size-4 accent-primary"
+                  />
+                  {t("page.pageTurn")}
+                </label>
+                <InfoTip>{t("page.pageTurnHint")}</InfoTip>
+              </span>
+            )}
             {draft.panels.length > 1 && (
               <Button
                 variant="ghost"
@@ -158,9 +173,7 @@ export function PageScriptCard({ draft, failed, onChange, characters, locations,
             </p>
           )}
 
-          {draft.panels.length === 0 && (
-            <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">{t("page.empty")}</p>
-          )}
+          {draft.panels.length === 0 && <SheetTabEmpty icon={LayoutPanelTop} text={t("page.empty")} />}
 
           <ol className="space-y-3">
             {draft.panels.map((panel, index) => (
@@ -240,7 +253,8 @@ function PanelEditor(props: PanelEditorProps) {
   const { panel, number, open, characters, locations, settings, onChange } = props;
   const { t } = useTranslation("manga");
   const hasDetails = Boolean(panel.setting || panel.locationId || panel.moment || panel.artistNotes || panel.continuity);
-  const [showDetails, setShowDetails] = useState(hasDetails);
+  // Fermés par défaut ; le point bleu signale qu'ils sont remplis.
+  const [showDetails, setShowDetails] = useState(false);
   const stats = textStats(panel.texts);
   const volume = panelVolume(stats, settings);
   const nameOf = (id: string | null) => {
@@ -278,7 +292,6 @@ function PanelEditor(props: PanelEditorProps) {
             )}
           </IconSwap>
           <span className="shrink-0 text-sm font-semibold tabular-nums">{t("panel.title", { number })}</span>
-          {!open && <span className="min-w-0 truncate text-sm text-muted-foreground">{panel.action.trim() || t("panel.noAction")}</span>}
         </button>
         <span
           className={cn("flex shrink-0 items-center gap-1 text-xs tabular-nums text-muted-foreground", volume === "high" && "font-medium text-warning")}

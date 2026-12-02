@@ -70,9 +70,9 @@ interface HistoryViewProps {
   onOpenFeature: (featureId: string) => void;
 }
 
-/** Jour (« lundi 12 octobre ») et heure (« 14:32 ») dans la langue de l'interface. */
+/** Jour (« 12 octobre 2026 ») et heure (« 14:32 ») dans la langue de l'interface. */
 function dayOf(iso: string, language: string) {
-  return new Intl.DateTimeFormat(language, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
+  return new Intl.DateTimeFormat(language, { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
 }
 function timeOf(iso: string, language: string) {
   return new Intl.DateTimeFormat(language, { hour: "2-digit", minute: "2-digit" }).format(new Date(iso));

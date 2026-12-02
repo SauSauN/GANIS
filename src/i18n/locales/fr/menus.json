@@ -24,6 +24,7 @@
     "save": "Enregistrer",
     "saveAll": "Tout enregistrer",
     "closeTab": "Fermer l'onglet",
+    "reopenTab": "Rouvrir l'onglet fermé",
     "export": "Exporter le projet (.ganix)…",
     "import": "Importer un fichier .ganix…",
     "dashboard": "Tableau de bord",

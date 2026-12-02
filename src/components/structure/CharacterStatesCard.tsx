@@ -8,6 +8,7 @@ import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { useStructureStore } from "@/stores/structureStore";
 import type { Character, NodeCharacterLink, StructureLinks, StructureNode } from "@/types";
+import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
 
 interface CharacterStatesCardProps {
   projectId: string;
@@ -57,7 +58,7 @@ export function CharacterStatesCard({ projectId, node, nodes, links, characters 
       count={mine.length}
     >
       {mine.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("continuity.sheet.empty")}</p>
+        <SheetTabEmpty icon={Route} text={t("continuity.sheet.empty")} />
       ) : (
         <ul className="space-y-3">
           {mine.map((link) => (

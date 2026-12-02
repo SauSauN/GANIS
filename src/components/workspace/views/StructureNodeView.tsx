@@ -1,6 +1,6 @@
 import { LinkedBoardsCard } from "@/components/boards/LinkedBoardsCard";
 import { NumberStepper } from "@/components/common/NumberStepper";
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { VersionsButton } from "@/components/history/VersionsDialog";
 import { InfoTip } from "@/components/common/InfoTip";
@@ -20,7 +20,7 @@ import { useSceneScript } from "@/components/series/useSceneScript";
 import { episodeProgress, isFilmProject, isScreenplayProject, seriesLevels } from "@/lib/series";
 import { useSeriesBlocks } from "@/stores/seriesStore";
 import { usePageScript } from "@/components/manga/usePageScript";
-import { assignArt, isMangaProject, mangaLevels, pagesInOrder, readingOrder } from "@/lib/manga";
+import { assignArt, isMangaProject, isWebtoonProject, mangaLevels, pagesInOrder, readingOrder } from "@/lib/manga";
 import { notifyMangaScriptChanged } from "@/lib/mangaEvents";
 import { useMangaSettings, useScriptPanelsIf } from "@/stores/mangaStore";
 import { onNovelTextChanged } from "@/lib/novelEvents";
@@ -60,6 +60,10 @@ import { MODULE_ICONS } from "@/components/world/worldStyle";
 import { WORKSPACE_MODULE, WORLD_MODULES } from "@/lib/world";
 import { errorText } from "@/lib/errors";
 import { IconSwap } from "@/components/common/IconSwap";
+import { DockShell, SheetDock, type DockTab } from "@/components/common/SheetDock";
+import { SheetReading } from "@/components/common/SheetReading";
+import { useSheetPreview } from "@/stores/sheetPreviewStore";
+import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
 
 const CHARACTER_ROLES: NodeCharacterRole[] = ["present", "pov", "mentioned"];
 const LOCATION_ROLES: NodeLocationRole[] = ["setting", "mentioned"];
@@ -111,6 +115,8 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
   // Fiches du monde (objets, faune et flore, factions, peuples, magie).
   const worldEntries = useNodeEntryItems(projectId, nodeId, links ? (links.entries ?? []) : null);
   const focusNode = useStructureStore((state) => state.focusNode);
+  /** Second affichage (bouton de la barre d'onglets) : sous-onglets en lecture et inspecteur à droite. */
+  const preview = useSheetPreview(structureNodeTabId(nodeId));
 
   const node = structure?.nodes.find((item) => item.id === nodeId) ?? null;
   const autoNumbering = structure?.autoNumbering ?? false;
@@ -125,6 +131,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
   const holdsText = novel && node !== null && structure !== null && canHoldText(node, structure.nodes, levelCount);
   // Manga / BD : une page a ses cases ; un chapitre, son objectif et ses pages.
   const manga = useProjectStore((state) => isMangaProject(state.projects.find((p) => p.id === projectId)));
+  const webtoon = useProjectStore((state) => isWebtoonProject(state.projects.find((p) => p.id === projectId)));
   const mangaLevel = mangaLevels(levelCount);
   const isMangaPage = manga && node !== null && structure !== null && node.level >= mangaLevel.page;
   const isMangaChapter = manga && node !== null && structure !== null && node.level === mangaLevel.chapter && mangaLevel.chapter < mangaLevel.page;
@@ -488,6 +495,473 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
     }
   }
 
+  // ---------------------------------------------------------------------------
+  // Morceaux communs aux deux affichages
+  // ---------------------------------------------------------------------------
+
+  /** Titre, numéro, résumé : dans la carte « Informations » ou dans l'inspecteur. */
+  const infoFields = (
+    <>
+      <div className="space-y-1.5">
+        <Label htmlFor={`node-profile-title-${node.id}`}>{t("plan.edit.title")}</Label>
+        <Input
+          id={`node-profile-title-${node.id}`}
+          value={draft.title}
+          maxLength={200}
+          placeholder={t("plan.edit.titlePlaceholder", { label: headingOf({ ...node, title: "" }).label })}
+          onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+        />
+      </div>
+
+      <div className="flex flex-wrap items-end gap-6">
+        {!autoNumbering && draft.numbered && level?.numbering !== "none" && (
+          <div className="w-36 space-y-1.5">
+            <Label htmlFor={`node-profile-number-${node.id}`}>{t("plan.edit.number")}</Label>
+            <NumberStepper
+              id={`node-profile-number-${node.id}`}
+              placeholder={t("common:placeholders.number")}
+              value={draft.number.trim() === "" || !Number.isFinite(Number(draft.number)) ? null : Number(draft.number)}
+              min={0}
+              max={MAX_NUMBER}
+              allowEmpty
+              onChange={(value) => setDraft({ ...draft, number: value === null ? "" : String(Math.trunc(value)) })}
+            />
+          </div>
+        )}
+
+        <span className="flex items-center gap-1.5 pb-1 text-sm">
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              className="size-4 accent-primary"
+              checked={draft.numbered}
+              onChange={(e) => setDraft({ ...draft, numbered: e.target.checked })}
+            />
+            {t("plan.edit.numbered")}
+          </label>
+          <InfoTip>{t("plan.edit.numberedHint")}</InfoTip>
+        </span>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor={`node-profile-summary-${node.id}`}>{t("plan.edit.summary")}</Label>
+        <textarea
+          id={`node-profile-summary-${node.id}`}
+          rows={5}
+          value={draft.summary}
+          placeholder={t("plan.edit.summaryPlaceholder")}
+          onChange={(e) => setDraft({ ...draft, summary: e.target.value })}
+          className={cn(fieldClass, "resize-y py-2 leading-6")}
+        />
+      </div>
+    </>
+  );
+
+  /** Enregistrer / Annuler. Second affichage : hors du formulaire, d'où l'appel direct. */
+  const saveButtons = (asForm: boolean) => (
+    <>
+      <Button type={asForm ? "submit" : "button"} disabled={!infoDirty || saving} onClick={asForm ? undefined : () => void saveInfo()}>
+        <IconSwap state={saving}>{saving ? <LoadingDots /> : <Save />}</IconSwap>
+        {t("common:actions.save")}
+      </Button>
+      {infoDirty && (
+        <Button type="button" variant="ghost" disabled={saving} onClick={() => setDraft(base)}>
+          {t("common:actions.cancel")}
+        </Button>
+      )}
+    </>
+  );
+
+  /** Versions et suppression. */
+  const sheetActions = (
+    <>
+      <VersionsButton className="ml-auto" projectId={projectId} kind="structureNode" itemId={nodeId} name={name} />
+      <Button
+        type="button"
+        variant="ghost"
+        className="text-destructive hover:text-destructive"
+        disabled={saving || deleting}
+        onClick={() => setConfirmDelete(true)}
+      >
+        <Trash2 />
+        {t("node.delete")}
+      </Button>
+    </>
+  );
+
+  /**
+   * Inspecteur : Versions et Supprimer en icônes, côte à côte (séparées par
+   * un trait), à droite d'« Enregistrer », sur la même ligne.
+   */
+  const inspectorTools = (
+    <div className="ml-auto flex items-center gap-1">
+      <VersionsButton iconOnly projectId={projectId} kind="structureNode" itemId={nodeId} name={name} />
+      <span className="h-5 w-px bg-border" aria-hidden="true" />
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        className="text-destructive hover:text-destructive"
+        title={t("node.delete")}
+        aria-label={t("node.delete")}
+        disabled={saving || deleting}
+        onClick={() => setConfirmDelete(true)}
+      >
+        <Trash2 />
+      </Button>
+    </div>
+  );
+
+  const tr = t as unknown as (key: string) => string;
+
+  /**
+   * Les cartes de la fiche. Formulaire : l'une sous l'autre, l'écriture
+   * (cases, scénario, texte) avant les informations ; second affichage :
+   * un sous-onglet chacune.
+   */
+  const writingTabs: DockTab[] = [
+    ...(isMangaPage && structure
+      ? [
+          {
+            id: "panels",
+            title: tr("manga:page.title"),
+            content: (
+              <PageScriptCard
+                draft={script.draft}
+                failed={script.failed}
+                onChange={(update) => script.setDraft((current) => (current ? update(current) : current))}
+                characters={characters}
+                locations={locations}
+                settings={mangaSettings}
+                showPageTurn={!webtoon}
+                otherPages={pagesInOrder(structure.nodes, levelCount)
+                  .filter((entry) => entry.page.id !== nodeId)
+                  .map((entry) => ({
+                    id: entry.page.id,
+                    label: [entry.chapter ? labelOfNode(entry.chapter.id) : "", labelOfNode(entry.page.id)].filter(Boolean).join(" › "),
+                  }))}
+                onMovePanel={movePanel}
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(isSeriesScene
+      ? [
+          {
+            id: "script",
+            title: tr("series:scene.title"),
+            content: (
+              <SceneScriptCard
+                draft={sceneScript.draft}
+                failed={sceneScript.failed}
+                onChange={(update) => sceneScript.setDraft((current) => (current ? update(current) : current))}
+                characters={characters}
+                locations={locations}
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(holdsText
+      ? [
+          {
+            id: "text",
+            title: tr("novel:text.title"),
+            content: (
+              <NovelTextCard
+                key={textKey}
+                projectId={projectId}
+                label={heading.label}
+                initialHtml={textHtml}
+                failed={textFailed}
+                words={textWords}
+                hasDocuments={hasTextDocuments}
+                onChange={onTextChange}
+                onOpenFeature={onOpenFeature}
+              />
+            ),
+          },
+        ]
+      : []),
+  ];
+
+  const otherTabs: DockTab[] = [
+    ...(isMangaChapter
+      ? [
+          {
+            id: "chapter",
+            title: tr("manga:chapter.title"),
+            content: (
+              <MangaChapterCard
+                projectId={projectId}
+                node={node}
+                pages={structure.nodes.filter((n) => n.parentId === node.id && n.level >= mangaLevel.page).length}
+                writtenPages={
+                  new Set((allPanels ?? []).map((p) => p.pageId).filter((pageId) => structure.nodes.find((n) => n.id === pageId)?.parentId === node.id)).size
+                }
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(isSeriesEpisode
+      ? [
+          {
+            id: "episode",
+            title: film ? tr("series:sequence.title") : tr("series:episode.title"),
+            content: (
+              <EpisodeCard
+                projectId={projectId}
+                node={node}
+                film={film}
+                scenes={episodeStats?.scenes ?? 0}
+                writtenScenes={episodeStats?.writtenScenes ?? 0}
+                minutes={episodeStats?.minutes ?? 0}
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(novel
+      ? [
+          {
+            id: "writing",
+            title: tr("novel:writing.title"),
+            content: (
+              <NovelWritingCard
+                projectId={projectId}
+                node={node}
+                totalWords={
+                  (wordTotals(structure.nodes, (n) => n.contentWords).get(node.id) ?? 0) - node.contentWords + (holdsText ? textWords : node.contentWords)
+                }
+                isChapter={node.level === chapterLevel(levelCount)}
+                isScene={holdsText || node.level >= sceneLevel(levelCount)}
+                characters={characters}
+                links={links ? links.characters : null}
+              />
+            ),
+          },
+        ]
+      : []),
+    {
+      id: "documents",
+      title: tr("documents:title"),
+      content: (
+        <DocumentsCard
+          projectId={projectId}
+          nodeId={nodeId}
+          name={name}
+          nodeOptions={nodeOptions}
+          readingOrder={chapterReading.length ? chapterReading : undefined}
+        />
+      ),
+    },
+    {
+      id: "plot",
+      title: tr("plot:inStory.title"),
+      content: <SceneEventsCard projectId={projectId} nodeId={nodeId} name={name} onOpenFeature={onOpenFeature} />,
+    },
+    {
+      id: "boards",
+      title: tr("workspaceHome:boards.links.cardTitle"),
+      content: <LinkedBoardsCard projectId={projectId} target={{ kind: "node", id: nodeId }} name={name} onOpenFeature={onOpenFeature} />,
+    },
+    {
+      id: "universe",
+      title: tr("structure:node.sections.universe.title"),
+      // Personnages, lieux et fiches du monde des modules activés, rangés par sorte.
+      content: (
+        <UniverseLinksSection
+          name={name}
+          loading={!related}
+          labelOfNode={labelOfNode}
+          onOpenFeature={onOpenFeature}
+          groups={[
+            {
+              key: "character",
+              icon: Users,
+              title: t("node.sections.characters.title"),
+              items: characters.map((c) => ({
+                id: c.id,
+                name: fullName(c),
+                visual: <CharacterAvatar projectId={projectId} character={c} size="sm" />,
+                chip: <CharacterAvatar projectId={projectId} character={c} size="xs" />,
+                tab: characterTabId(c.id),
+              })),
+              direct: (related?.characters.direct ?? []).map((l) => ({ id: l.characterId, role: l.role })),
+              indirect: related?.characters.indirect ?? [],
+              firstHere: firstCharacters.map((c) => c.id),
+              roles: CHARACTER_ROLES,
+              roleLabel: (role) => t(`node.roles.character.${role as NodeCharacterRole}`),
+              onLink: (id, role) => runLink(() => linkCharacter(projectId, nodeId, id, role as NodeCharacterRole)),
+              onUnlink: (id) => runLink(() => unlinkCharacter(projectId, nodeId, id)),
+            },
+            {
+              key: "location",
+              icon: MapPinned,
+              title: t("node.sections.locations.title"),
+              items: locations.map((l) => ({
+                id: l.id,
+                name: l.name,
+                visual: <LocationThumb projectId={projectId} location={l} customTypes={settings.customTypes} size="sm" />,
+                chip: <LocationThumb projectId={projectId} location={l} customTypes={settings.customTypes} size="xs" className="rounded-full" />,
+                badge: <TypeBadge type={l.type} customTypes={settings.customTypes} labels={locationLabels} className="hidden sm:inline-flex" />,
+                tab: locationTabId(l.id),
+              })),
+              direct: (related?.locations.direct ?? []).map((l) => ({ id: l.locationId, role: l.role })),
+              indirect: related?.locations.indirect ?? [],
+              firstHere: firstLocations.map((l) => l.id),
+              roles: LOCATION_ROLES,
+              roleLabel: (role) => t(`node.roles.location.${role as NodeLocationRole}`),
+              onLink: (id, role) => runLink(() => linkLocation(projectId, nodeId, id, role as NodeLocationRole)),
+              onUnlink: (id) => runLink(() => unlinkLocation(projectId, nodeId, id)),
+            },
+            ...WORLD_MODULES.flatMap((module): LinkGroupSpec[] => {
+              const mine = (key: string) => splitEntryKey(key).kind === module;
+              const items = worldEntries.items.filter((item) => mine(item.id));
+              const direct = worldEntries.direct.filter((link) => mine(link.id));
+              if (items.length === 0 && direct.length === 0) return [];
+              return [
+                {
+                  key: module,
+                  icon: MODULE_ICONS[module],
+                  title: t(`modules:modules.${WORKSPACE_MODULE[module]}.label`),
+                  items,
+                  direct,
+                  indirect: [],
+                  firstHere: worldEntries.firstHere.filter(mine),
+                  roles: ENTRY_ROLES,
+                  roleLabel: (role) => t(`node.roles.entry.${role as NodeEntryRole}`),
+                  onLink: (key, role) => {
+                    const { kind, id } = splitEntryKey(key);
+                    return runLink(() => linkEntry(projectId, nodeId, kind, id, role as NodeEntryRole));
+                  },
+                  onUnlink: (key) => {
+                    const { kind, id } = splitEntryKey(key);
+                    return runLink(() => unlinkEntry(projectId, nodeId, kind, id));
+                  },
+                },
+              ];
+            }),
+          ]}
+        />
+      ),
+    },
+    ...(!manga
+      ? [
+          {
+            id: "continuity",
+            title: tr("structure:continuity.sheet.title"),
+            // Continuité : l'état des personnages liés (le manga note le sien case par case).
+            content: <CharacterStatesCard projectId={projectId} node={node} nodes={structure.nodes} links={links} characters={characters} />,
+          },
+        ]
+      : []),
+    {
+      id: "children",
+      title: tr("structure:node.sections.children.title"),
+      content: (
+        <ChildrenCard
+          name={name}
+          items={children}
+          headingLabel={(child) => headingOf(child).label}
+          colorOf={colorOf}
+          canAdd={childLevel < levels.length}
+          addLabel={t("node.sections.children.add", { name: levelOf(levels, childLevel)?.one ?? "" })}
+          onAdd={() => void addChild()}
+          onOpen={openNode}
+        />
+      ),
+    },
+  ];
+
+  const deleteDialog = (
+    <Dialog role="alertdialog" open={confirmDelete} onOpenChange={(open) => !open && !deleting && setConfirmDelete(false)}>
+      <DialogHeader>
+        <DialogTitle>{t("plan.delete.title", { title: name })}</DialogTitle>
+        <DialogDescription>
+          {contained > 0 ? t("plan.delete.withChildren", { count: contained }) : null} {t("plan.delete.description")}
+        </DialogDescription>
+      </DialogHeader>
+      <DialogFooter className="mt-6 gap-2">
+        <Button variant="ghost" disabled={deleting} onClick={() => setConfirmDelete(false)}>
+          {t("common:actions.cancel")}
+        </Button>
+        <Button variant="destructive" disabled={deleting} onClick={() => void onDelete()}>
+          {deleting && <LoadingDots />}
+          {t("plan.delete.confirm")}
+        </Button>
+      </DialogFooter>
+    </Dialog>
+  );
+
+  // ---------------------------------------------------------------------------
+  // Second affichage : sous-onglets en lecture, inspecteur à droite
+  // ---------------------------------------------------------------------------
+
+  if (preview) {
+    return (
+      <DockShell>
+        <SheetDock
+          visual={
+            <div className="flex justify-center">
+              {/* Page de manga dessinée : le dessin reste visible à côté des cases */}
+              {pageArt ? (
+                <PageArtPreview projectId={projectId} document={pageArt} title={heading.label} />
+              ) : isMangaPage && script.draft && script.draft.panels.length > 0 ? (
+                // Pas encore de dessin : le modèle de page selon le nombre de cases.
+                <PageLayoutPreview projectId={projectId} pageId={nodeId} framings={script.draft.panels.map((panel) => panel.framing)} />
+              ) : (
+                <span className="flex size-24 items-center justify-center rounded-2xl" style={{ backgroundColor: `${color}1f`, color }} aria-hidden="true">
+                  {heading.number !== null ? <span className="text-3xl font-semibold tabular-nums">{heading.number}</span> : <ListTree className="size-10" />}
+                </span>
+              )}
+            </div>
+          }
+          name={heading.prefix}
+          subtitle={heading.number !== null && heading.title ? heading.title : undefined}
+          badges={
+            <>
+              <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs">
+                <span className="size-2 rounded-full" style={{ backgroundColor: level?.color }} />
+                {level?.one}
+              </span>
+              {heading.number === null && <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{t("node.profile.unnumbered")}</span>}
+            </>
+          }
+          sections={[
+            {
+              id: "info",
+              icon: Info,
+              title: t("node.sections.info.title"),
+              info: t("node.sections.info.description"),
+              reading: (onEdit) => (
+                <SheetReading
+                  rows={[
+                    ...(draft.title.trim() ? [{ key: "title", label: t("plan.edit.title"), value: draft.title }] : []),
+                    ...(draft.numbered && draft.number.trim() ? [{ key: "number", label: t("plan.edit.number"), value: draft.number }] : []),
+                    ...(draft.summary.trim() ? [{ key: "summary", label: t("plan.edit.summary"), value: draft.summary, kind: "long" as const }] : []),
+                  ]}
+                  onEdit={onEdit}
+                />
+              ),
+              form: <div className="space-y-4">{infoFields}</div>,
+            },
+          ]}
+          tabs={[...writingTabs, ...otherTabs]}
+          actions={
+            <>
+              {saveButtons(false)}
+              {inspectorTools}
+            </>
+          }
+        />
+        {deleteDialog}
+      </DockShell>
+    );
+  }
+
   return (
     <PageShell>
       <div className="grid items-start gap-8 @xl:grid-cols-[17rem_minmax(0,1fr)]">
@@ -554,290 +1028,28 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
             SECTIONS
             ================================================================ */}
         <div className="min-w-0 space-y-6">
-          {/* Manga : les cases de la page d'abord (c'est là qu'on écrit) */}
-          {isMangaPage && structure && (
-            <PageScriptCard
-              draft={script.draft}
-              failed={script.failed}
-              onChange={(update) => script.setDraft((current) => (current ? update(current) : current))}
-              characters={characters}
-              locations={locations}
-              settings={mangaSettings}
-              otherPages={pagesInOrder(structure.nodes, levelCount)
-                .filter((entry) => entry.page.id !== nodeId)
-                .map((entry) => ({
-                  id: entry.page.id,
-                  label: [entry.chapter ? labelOfNode(entry.chapter.id) : "", labelOfNode(entry.page.id)].filter(Boolean).join(" › "),
-                }))}
-              onMovePanel={movePanel}
-            />
-          )}
-
-          {/* Série : le scénario de la scène d'abord (c'est là qu'on écrit) */}
-          {isSeriesScene && (
-            <SceneScriptCard
-              draft={sceneScript.draft}
-              failed={sceneScript.failed}
-              onChange={(update) => sceneScript.setDraft((current) => (current ? update(current) : current))}
-              characters={characters}
-              locations={locations}
-            />
-          )}
-
-          {/* Roman : le texte de la scène d'abord (c'est là qu'on écrit) */}
-          {holdsText && (
-            <NovelTextCard
-              key={textKey}
-              projectId={projectId}
-              label={heading.label}
-              initialHtml={textHtml}
-              failed={textFailed}
-              words={textWords}
-              hasDocuments={hasTextDocuments}
-              onChange={onTextChange}
-              onOpenFeature={onOpenFeature}
-            />
-          )}
+          {/* L'écriture d'abord (cases, scénario, texte) : c'est là qu'on écrit. */}
+          {writingTabs.map((tab) => (
+            <Fragment key={tab.id}>{tab.content}</Fragment>
+          ))}
 
           <InfoCard>
             <form onSubmit={onSubmit} noValidate className="space-y-4">
-              <div className="space-y-1.5">
-                <Label htmlFor={`node-profile-title-${node.id}`}>{t("plan.edit.title")}</Label>
-                <Input
-                  id={`node-profile-title-${node.id}`}
-                  value={draft.title}
-                  maxLength={200}
-                  placeholder={t("plan.edit.titlePlaceholder", { label: headingOf({ ...node, title: "" }).label })}
-                  onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-                />
-              </div>
-
-              <div className="flex flex-wrap items-end gap-6">
-                {!autoNumbering && draft.numbered && level?.numbering !== "none" && (
-                  <div className="w-36 space-y-1.5">
-                    <Label htmlFor={`node-profile-number-${node.id}`}>{t("plan.edit.number")}</Label>
-                    <NumberStepper
-                      id={`node-profile-number-${node.id}`}
-                      placeholder={t("common:placeholders.number")}
-                      value={draft.number.trim() === "" || !Number.isFinite(Number(draft.number)) ? null : Number(draft.number)}
-                      min={0}
-                      max={MAX_NUMBER}
-                      allowEmpty
-                      onChange={(value) => setDraft({ ...draft, number: value === null ? "" : String(Math.trunc(value)) })}
-                    />
-                  </div>
-                )}
-
-                <span className="flex items-center gap-1.5 pb-1 text-sm">
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      className="size-4 accent-primary"
-                      checked={draft.numbered}
-                      onChange={(e) => setDraft({ ...draft, numbered: e.target.checked })}
-                    />
-                    {t("plan.edit.numbered")}
-                  </label>
-                  <InfoTip>{t("plan.edit.numberedHint")}</InfoTip>
-                </span>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor={`node-profile-summary-${node.id}`}>{t("plan.edit.summary")}</Label>
-                <textarea
-                  id={`node-profile-summary-${node.id}`}
-                  rows={5}
-                  value={draft.summary}
-                  placeholder={t("plan.edit.summaryPlaceholder")}
-                  onChange={(e) => setDraft({ ...draft, summary: e.target.value })}
-                  className={cn(fieldClass, "resize-y py-2 leading-6")}
-                />
-              </div>
-
+              {infoFields}
               <div className="flex min-h-10 flex-wrap items-center gap-4 border-t pt-4">
-                <Button type="submit" disabled={!infoDirty || saving}>
-                  <IconSwap state={saving}>{saving ? <LoadingDots /> : <Save />}</IconSwap>
-                  {t("common:actions.save")}
-                </Button>
-                {infoDirty && (
-                  <Button type="button" variant="ghost" disabled={saving} onClick={() => setDraft(base)}>
-                    {t("common:actions.cancel")}
-                  </Button>
-                )}
-                <VersionsButton className="ml-auto" projectId={projectId} kind="structureNode" itemId={nodeId} name={name} />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="text-destructive hover:text-destructive"
-                  disabled={saving || deleting}
-                  onClick={() => setConfirmDelete(true)}
-                >
-                  <Trash2 />
-                  {t("node.delete")}
-                </Button>
+                {saveButtons(true)}
+                {sheetActions}
               </div>
             </form>
           </InfoCard>
 
-          {isMangaChapter && structure && (
-            <MangaChapterCard
-              projectId={projectId}
-              node={node}
-              pages={structure.nodes.filter((n) => n.parentId === node.id && n.level >= mangaLevel.page).length}
-              writtenPages={
-                new Set((allPanels ?? []).map((p) => p.pageId).filter((pageId) => structure.nodes.find((n) => n.id === pageId)?.parentId === node.id)).size
-              }
-            />
-          )}
-
-          {isSeriesEpisode && (
-            <EpisodeCard
-              projectId={projectId}
-              node={node}
-              film={film}
-              scenes={episodeStats?.scenes ?? 0}
-              writtenScenes={episodeStats?.writtenScenes ?? 0}
-              minutes={episodeStats?.minutes ?? 0}
-            />
-          )}
-
-          {novel && (
-            <NovelWritingCard
-              projectId={projectId}
-              node={node}
-              totalWords={
-                (wordTotals(structure.nodes, (n) => n.contentWords).get(node.id) ?? 0) - node.contentWords + (holdsText ? textWords : node.contentWords)
-              }
-              isChapter={node.level === chapterLevel(levelCount)}
-              isScene={holdsText || node.level >= sceneLevel(levelCount)}
-              characters={characters}
-              links={links ? links.characters : null}
-            />
-          )}
-
-          <DocumentsCard
-            projectId={projectId}
-            nodeId={nodeId}
-            name={name}
-            nodeOptions={nodeOptions}
-            readingOrder={chapterReading.length ? chapterReading : undefined}
-          />
-
-          <SceneEventsCard projectId={projectId} nodeId={nodeId} name={name} onOpenFeature={onOpenFeature} />
-
-          <LinkedBoardsCard projectId={projectId} target={{ kind: "node", id: nodeId }} name={name} onOpenFeature={onOpenFeature} />
-
-          {/* Liens avec l'univers : personnages, lieux et fiches du monde
-              (objets, faune et flore, factions, peuples, magie des modules
-              activés), réunis dans une seule carte, rangés par sorte. */}
-          <UniverseLinksSection
-            name={name}
-            loading={!related}
-            labelOfNode={labelOfNode}
-            onOpenFeature={onOpenFeature}
-            groups={[
-              {
-                key: "character",
-                icon: Users,
-                title: t("node.sections.characters.title"),
-                items: characters.map((c) => ({
-                  id: c.id,
-                  name: fullName(c),
-                  visual: <CharacterAvatar projectId={projectId} character={c} size="sm" />,
-                  chip: <CharacterAvatar projectId={projectId} character={c} size="xs" />,
-                  tab: characterTabId(c.id),
-                })),
-                direct: (related?.characters.direct ?? []).map((l) => ({ id: l.characterId, role: l.role })),
-                indirect: related?.characters.indirect ?? [],
-                firstHere: firstCharacters.map((c) => c.id),
-                roles: CHARACTER_ROLES,
-                roleLabel: (role) => t(`node.roles.character.${role as NodeCharacterRole}`),
-                onLink: (id, role) => runLink(() => linkCharacter(projectId, nodeId, id, role as NodeCharacterRole)),
-                onUnlink: (id) => runLink(() => unlinkCharacter(projectId, nodeId, id)),
-              },
-              {
-                key: "location",
-                icon: MapPinned,
-                title: t("node.sections.locations.title"),
-                items: locations.map((l) => ({
-                  id: l.id,
-                  name: l.name,
-                  visual: <LocationThumb projectId={projectId} location={l} customTypes={settings.customTypes} size="sm" />,
-                  chip: <LocationThumb projectId={projectId} location={l} customTypes={settings.customTypes} size="xs" className="rounded-full" />,
-                  badge: <TypeBadge type={l.type} customTypes={settings.customTypes} labels={locationLabels} className="hidden sm:inline-flex" />,
-                  tab: locationTabId(l.id),
-                })),
-                direct: (related?.locations.direct ?? []).map((l) => ({ id: l.locationId, role: l.role })),
-                indirect: related?.locations.indirect ?? [],
-                firstHere: firstLocations.map((l) => l.id),
-                roles: LOCATION_ROLES,
-                roleLabel: (role) => t(`node.roles.location.${role as NodeLocationRole}`),
-                onLink: (id, role) => runLink(() => linkLocation(projectId, nodeId, id, role as NodeLocationRole)),
-                onUnlink: (id) => runLink(() => unlinkLocation(projectId, nodeId, id)),
-              },
-              ...WORLD_MODULES.flatMap((module): LinkGroupSpec[] => {
-                const mine = (key: string) => splitEntryKey(key).kind === module;
-                const items = worldEntries.items.filter((item) => mine(item.id));
-                const direct = worldEntries.direct.filter((link) => mine(link.id));
-                if (items.length === 0 && direct.length === 0) return [];
-                return [
-                  {
-                    key: module,
-                    icon: MODULE_ICONS[module],
-                    title: t(`modules:modules.${WORKSPACE_MODULE[module]}.label`),
-                    items,
-                    direct,
-                    indirect: [],
-                    firstHere: worldEntries.firstHere.filter(mine),
-                    roles: ENTRY_ROLES,
-                    roleLabel: (role) => t(`node.roles.entry.${role as NodeEntryRole}`),
-                    onLink: (key, role) => {
-                      const { kind, id } = splitEntryKey(key);
-                      return runLink(() => linkEntry(projectId, nodeId, kind, id, role as NodeEntryRole));
-                    },
-                    onUnlink: (key) => {
-                      const { kind, id } = splitEntryKey(key);
-                      return runLink(() => unlinkEntry(projectId, nodeId, kind, id));
-                    },
-                  },
-                ];
-              }),
-            ]}
-          />
-
-          {/* Continuité : l'état des personnages liés (le manga note le sien case par case) */}
-          {!manga && structure && <CharacterStatesCard projectId={projectId} node={node} nodes={structure.nodes} links={links} characters={characters} />}
-
-          <ChildrenCard
-            name={name}
-            items={children}
-            headingLabel={(child) => headingOf(child).label}
-            colorOf={colorOf}
-            canAdd={childLevel < levels.length}
-            addLabel={t("node.sections.children.add", { name: levelOf(levels, childLevel)?.one ?? "" })}
-            onAdd={() => void addChild()}
-            onOpen={openNode}
-          />
+          {otherTabs.map((tab) => (
+            <Fragment key={tab.id}>{tab.content}</Fragment>
+          ))}
         </div>
       </div>
 
-      <Dialog role="alertdialog" open={confirmDelete} onOpenChange={(open) => !open && !deleting && setConfirmDelete(false)}>
-        <DialogHeader>
-          <DialogTitle>{t("plan.delete.title", { title: name })}</DialogTitle>
-          <DialogDescription>
-            {contained > 0 ? t("plan.delete.withChildren", { count: contained }) : null} {t("plan.delete.description")}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter className="mt-6 gap-2">
-          <Button variant="ghost" disabled={deleting} onClick={() => setConfirmDelete(false)}>
-            {t("common:actions.cancel")}
-          </Button>
-          <Button variant="destructive" disabled={deleting} onClick={() => void onDelete()}>
-            {deleting && <LoadingDots />}
-            {t("plan.delete.confirm")}
-          </Button>
-        </DialogFooter>
-      </Dialog>
+      {deleteDialog}
     </PageShell>
   );
 }
@@ -904,25 +1116,17 @@ interface EditingLink {
  * l'élément, dans une seule carte rangée par sorte, présentée comme sur les
  * fiches : « Ajouter un lien » dans le titre (une sorte, puis une fenêtre),
  * une ligne par lien avec son rôle, un crayon pour le modifier ou le
- * retirer. Les fiches dont c'est la première apparition ont leur ligne ;
- * celles des éléments contenus suivent en pastilles.
+ * retirer. Les fiches dont c'est la première apparition ont leur ligne.
+ * Ce qui est lié à un élément contenu (une page d'un chapitre…) est lié à
+ * celui-ci aussi : même liste, sans distinction (on indique seulement où).
  */
 function UniverseLinksSection({ name, loading, groups, labelOfNode, onOpenFeature }: UniverseLinksSectionProps) {
   const { t } = useTranslation("structure");
   const [open, setOpen] = useCollapsible("ganis.nodeSheet.universe.collapsed");
   const [editing, setEditing] = useState<EditingLink | null>(null);
-  const [busy, setBusy] = useState(false);
 
   const itemsOf = new Map(groups.map((group) => [group.key, new Map(group.items.map((item) => [item.id, item]))]));
-  const total = groups.reduce((sum, group) => sum + group.direct.length, 0);
-
-  /** Éléments des éléments contenus, toutes sortes confondues. */
-  const indirect = groups.flatMap((group) =>
-    group.indirect.flatMap((mention) => {
-      const item = itemsOf.get(group.key)?.get(mention.id);
-      return item ? [{ group, item, nodeIds: mention.nodeIds }] : [];
-    }),
-  );
+  const total = groups.reduce((sum, group) => sum + group.direct.length + group.indirect.length, 0);
 
   const addItems: MenuItem[] = groups.map((group) => {
     const linked = new Set(group.direct.map((link) => link.id));
@@ -938,18 +1142,9 @@ function UniverseLinksSection({ name, loading, groups, labelOfNode, onOpenFeatur
     };
   });
 
-  async function act(action: () => Promise<void>) {
-    setBusy(true);
-    try {
-      await action();
-    } finally {
-      setBusy(false);
-    }
-  }
-
   const visible = groups.filter((group) => {
     const linked = new Set(group.direct.map((link) => link.id));
-    return group.direct.length > 0 || group.firstHere.some((id) => !linked.has(id));
+    return group.direct.length > 0 || group.indirect.length > 0 || group.firstHere.some((id) => !linked.has(id));
   });
 
   const editingGroup = editing ? groups.find((group) => group.key === editing.group) : undefined;
@@ -987,9 +1182,10 @@ function UniverseLinksSection({ name, loading, groups, labelOfNode, onOpenFeatur
       ) : (
         <>
           {visible.length === 0 && (
-            <p className="text-sm text-muted-foreground">
-              {groups.some((group) => group.items.length > 0) ? t("node.sections.universe.empty") : t("node.sections.universe.noItems")}
-            </p>
+            <SheetTabEmpty
+              icon={Globe}
+              text={groups.some((group) => group.items.length > 0) ? t("node.sections.universe.empty") : t("node.sections.universe.noItems")}
+            />
           )}
 
           {visible.map((group) => {
@@ -998,7 +1194,7 @@ function UniverseLinksSection({ name, loading, groups, labelOfNode, onOpenFeatur
             const first = new Set(group.firstHere);
 
             return (
-              <LinkGroup key={group.key} title={group.title} count={group.direct.length}>
+              <LinkGroup key={group.key} title={group.title} count={group.direct.length + group.indirect.length}>
                 <LinkList>
                   {/* Première apparition (sans lien) : en tête, comme sur les fiches. */}
                   {group.firstHere
@@ -1038,37 +1234,27 @@ function UniverseLinksSection({ name, loading, groups, labelOfNode, onOpenFeatur
                       />
                     );
                   })}
+
+                  {/* Liés à un élément contenu : liés à celui-ci aussi (on indique où). */}
+                  {group.indirect.map((mention) => {
+                    const item = byId.get(mention.id);
+                    if (!item) return null;
+                    const where = mention.nodeIds.map(labelOfNode);
+                    return (
+                      <LinkRow
+                        key={`inside-${mention.id}`}
+                        thumb={item.visual}
+                        name={item.name}
+                        onOpen={() => onOpenFeature(item.tab)}
+                        detail={where.slice(0, 2).join(", ") + (where.length > 2 ? ` +${where.length - 2}` : "")}
+                        hint={where.join(", ")}
+                      />
+                    );
+                  })}
                 </LinkList>
               </LinkGroup>
             );
           })}
-
-          {/* Dans les éléments contenus */}
-          {indirect.length > 0 && (
-            <div className="space-y-2">
-              <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                <Network className="size-3.5" aria-hidden="true" />
-                {t("node.inside")}
-              </p>
-              <LinkList>
-                {indirect.map(({ group, item, nodeIds }) => (
-                  <LinkRow
-                    key={`${group.key}|${item.id}`}
-                    thumb={item.visual}
-                    label={group.title}
-                    name={item.name}
-                    onOpen={() => onOpenFeature(item.tab)}
-                    detail={nodeIds.map(labelOfNode).slice(0, 2).join(", ") + (nodeIds.length > 2 ? ` +${nodeIds.length - 2}` : "")}
-                    hint={nodeIds.map(labelOfNode).join(", ")}
-                    onEdit={busy ? undefined : () => void act(() => group.onLink(item.id, group.roles[0]))}
-                    editLabel={`${t("node.sections.universe.add")} : ${item.name}`}
-                    editIcon={<Plus />}
-                  />
-                ))}
-              </LinkList>
-              <InfoTip>{t("node.insideHint")}</InfoTip>
-            </div>
-          )}
         </>
       )}
 
@@ -1106,7 +1292,7 @@ function NodeLinkDialog({ group, initial, onClose }: { group: LinkGroupSpec; ini
 
   // Rendue hors de la fiche (portail) : la fiche contient un formulaire.
   return createPortal(
-    <Dialog open onOpenChange={(value) => !value && !busy && onClose()} className="max-w-lg">
+    <Dialog inspector open onOpenChange={(value) => !value && !busy && onClose()} className="max-w-lg">
       <DialogHeader>
         <DialogTitle>{editingExisting ? t("story.editLink") : `${t("node.sections.universe.add")} · ${group.title}`}</DialogTitle>
       </DialogHeader>
@@ -1201,7 +1387,7 @@ function ChildrenCard({ name, items, headingLabel, colorOf, canAdd, addLabel, on
       }
     >
       {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("node.sections.children.empty")}</p>
+        <SheetTabEmpty icon={ListTree} text={t("node.sections.children.empty")} />
       ) : (
         // Même présentation que « Liens avec l'univers » : la couleur du
         // niveau en vignette, le titre, le début du résumé dessous.

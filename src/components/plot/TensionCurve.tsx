@@ -30,7 +30,7 @@ export function TensionCurve({
     <svg className="pointer-events-none absolute inset-0" width={width} height={height} aria-hidden="true">
       {rowLines &&
         Array.from({ length: rows + 1 }, (_, r) => (
-          <line key={r} x1={0} x2={width} y1={r * rowHeight} y2={r * rowHeight} className="stroke-border" strokeWidth={1} />
+          <line key={r} x1={0} x2={width} y1={r * rowHeight} y2={r * rowHeight} className="stroke-border dark:opacity-50" strokeWidth={1} />
         ))}
       {[0, 0.5, 1].map((f) => (
         <line key={f} x1={x0 + f * xw} x2={x0 + f * xw} y1={0} y2={height} className="stroke-foreground" opacity={0.12} strokeDasharray="3 5" />

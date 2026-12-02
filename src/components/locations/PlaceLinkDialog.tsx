@@ -79,7 +79,7 @@ export function PlaceLinkDialog({ projectId, linkId, initial, fixed, onClose }: 
   // Rendue hors de la fiche (portail) : la fiche est elle-même un
   // formulaire, et un formulaire ne doit pas en contenir un autre.
   return createPortal(
-    <Dialog open onOpenChange={(open) => !open && !busy && onClose()} className="max-w-2xl">
+    <Dialog inspector open onOpenChange={(open) => !open && !busy && onClose()} className="max-w-2xl">
       <DialogHeader>
         <DialogTitle>{linkId ? t("links.dialog.editTitle") : t("links.dialog.newTitle")}</DialogTitle>
         <DialogDescription>{t("links.dialog.description")}</DialogDescription>

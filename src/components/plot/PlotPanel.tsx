@@ -32,10 +32,8 @@ import {
 } from "@/lib/plot";
 import { structureNodeTabId } from "@/lib/structure";
 import { cn } from "@/lib/utils";
-import { useNoteStore } from "@/stores/noteStore";
 import { usePlotStore } from "@/stores/plotStore";
 import { toast } from "@/stores/toastStore";
-import { errorText } from "@/lib/errors";
 
 /** Panneau de droite du plateau : ce qui est choisi, sinon le projet. */
 export function PlotPanel(props: PlotPanelProps) {
@@ -121,7 +119,7 @@ function EventLinks({ projectId, data, event }: Pick<PlotPanelProps, "projectId"
   if (groups.length === 0 && outgoing.length === 0 && incoming.length === 0) return null;
 
   return (
-    <div className="mb-3">
+    <div className="mb-5">
       <span className="mb-1 block text-xs font-semibold text-muted-foreground">{t("event.links.title")}</span>
       {(outgoing.length > 0 || incoming.length > 0) && (
         <ul className="mb-1.5 space-y-0.5">
@@ -158,11 +156,10 @@ function EventLinks({ projectId, data, event }: Pick<PlotPanelProps, "projectId"
 // Événement
 // ----------------------------------------------------------------------------
 
-function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpen }: PlotPanelProps & { event: PlotEvent }) {
+function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = false }: PlotPanelProps & { event: PlotEvent }) {
   const { t } = useTranslation(["plot", "common"]);
   const mutate = useMutate(projectId);
   const requestFocus = usePlotStore((s) => s.requestFocus);
-  const createNote = useNoteStore((s) => s.createNote);
   const lane = laneOf(data, event.laneId);
   const set = <K extends keyof PlotEvent>(field: K, value: PlotEvent[K], key?: string) =>
     mutate((d) => {
@@ -172,26 +169,6 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
 
   const present = event.characterIds.map((id) => links.character(id)).filter(Boolean);
   const absent = links.characters.filter((c) => !event.characterIds.includes(c.id));
-  const projectSummary = [event.povId && links.characterName(event.povId), event.locationId && links.location(event.locationId)?.name]
-    .filter(Boolean)
-    .join(" · ");
-  const detailsSummary = [lane?.name, t("board.moment", { number: momentNumber(event.row) }).toLowerCase(), event.date].filter(Boolean).join(" · ");
-  async function writeScene() {
-    try {
-      const note = await createNote(projectId, null, event.title || t("untitled"));
-      mutate((d) => {
-        const e = eventOf(d, event.id);
-        if (e && !e.noteIds.includes(note.id)) e.noteIds.push(note.id);
-      });
-      onOpenFeature(noteTabId(note.id));
-    } catch (error) {
-      toast({
-        message: errorText(error),
-        tone: "error",
-      });
-    }
-  }
-
   return (
     <div className="p-4">
       <Head kind={t("panel.event")} color={lane?.color ?? "#888"} />
@@ -205,7 +182,7 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
           className={cn(input, "h-9 text-base font-medium")}
         />
       </Field>
-      <div className="mb-3">
+      <div className="mb-5">
         <span className="mb-1 block text-xs font-semibold text-muted-foreground" id={`status-${event.id}`}>
           {t("event.status")}
         </span>
@@ -227,7 +204,7 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
             </button>
           ))}
         </div>
-        <label className="mt-2 flex items-center gap-2 text-sm">
+        <label className="mt-3 flex items-center gap-2 text-sm">
           <input type="checkbox" className="size-4 accent-primary" checked={event.pivot} onChange={(e) => set("pivot", e.target.checked)} />
           {t("event.pivot")}
         </label>
@@ -247,7 +224,7 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
       <EventLinks projectId={projectId} data={data} event={event} />
 
       {/* Liens avec le reste du projet */}
-      <Fold title={t("event.project")} summary={projectSummary} defaultOpen>
+      <Fold title={t("event.project")}>
         <Field label={t("event.pov")}>
           <div className="flex gap-1.5">
             <select value={event.povId ?? ""} onChange={(e) => set("povId", e.target.value || null)} className={cn(input, "min-w-0 flex-1")}>
@@ -272,7 +249,7 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
           </div>
         </Field>
 
-        <div className="mb-3">
+        <div className="mb-5">
           <span className="mb-1 block text-xs font-semibold text-muted-foreground">{t("event.characters")}</span>
           <div className="flex flex-wrap gap-1.5">
             {present.map((c) => (
@@ -393,7 +370,7 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
           )}
         </Field>
 
-        <div className="mb-3">
+        <div className="mb-5">
           <span className="mb-1 block text-xs font-semibold text-muted-foreground" title={t("event.alsoNodesHint")}>
             {t("event.alsoNodes")}
           </span>
@@ -442,64 +419,63 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
           </select>
         </div>
 
-        <div className="mb-3">
-          <span className="mb-1 block text-xs font-semibold text-muted-foreground">{t("event.notes")}</span>
-          {event.noteIds.map((id) => {
-            const note = links.note(id);
-            if (!note) return null;
-            return (
-              <div key={id} className="mb-1 flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => onOpenFeature(noteTabId(id))}
-                  className="flex min-w-0 flex-1 items-center gap-1.5 truncate text-left text-sm hover:underline"
-                >
-                  <NotebookPen className="size-3.5 shrink-0 text-muted-foreground" />
-                  {note.title || t("untitled")}
-                </button>
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  aria-label={t("event.removeNote")}
-                  title={t("event.removeNote")}
-                  onClick={() =>
-                    set(
-                      "noteIds",
-                      event.noteIds.filter((x) => x !== id),
-                    )
-                  }
-                >
-                  <X />
-                </Button>
-              </div>
-            );
-          })}
-          <div className="mt-1 flex gap-1.5">
-            <select
-              aria-label={t("event.addNote")}
-              value=""
-              onChange={(e) => e.target.value && set("noteIds", [...event.noteIds, e.target.value])}
-              className={cn(input, "min-w-0 flex-1")}
-            >
-              <option value="">{t("event.addNote")}</option>
-              {links.notes
-                .filter((n) => !event.noteIds.includes(n.id))
-                .map((n) => (
-                  <option key={n.id} value={n.id}>
-                    {n.title || t("untitled")}
-                  </option>
-                ))}
-            </select>
-            <Button variant="outline" size="sm" onClick={() => void writeScene()} title={t("event.writeSceneHint")}>
-              <NotebookPen />
-              {t("event.writeScene")}
-            </Button>
+        {/* Notes : on relie une note existante ; elle se crée dans le module Notes. */}
+        {
+          <div className="mb-5">
+            <span className="mb-1 block text-xs font-semibold text-muted-foreground">{t("event.notes")}</span>
+            {event.noteIds.map((id) => {
+              const note = links.note(id);
+              if (!note) return null;
+              return (
+                <div key={id} className="mb-1 flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => onOpenFeature(noteTabId(id))}
+                    className="flex min-w-0 flex-1 items-center gap-1.5 truncate text-left text-sm hover:underline"
+                  >
+                    <NotebookPen className="size-3.5 shrink-0 text-muted-foreground" />
+                    {note.title || t("untitled")}
+                  </button>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={t("event.removeNote")}
+                    title={t("event.removeNote")}
+                    onClick={() =>
+                      set(
+                        "noteIds",
+                        event.noteIds.filter((x) => x !== id),
+                      )
+                    }
+                  >
+                    <X />
+                  </Button>
+                </div>
+              );
+            })}
+            <div className="mt-1">
+              <select
+                aria-label={t("event.addNote")}
+                value=""
+                onChange={(e) => e.target.value && set("noteIds", [...event.noteIds, e.target.value])}
+                className={input}
+              >
+                <option value="">{t("event.addNote")}</option>
+                {links.notes
+                  .filter((n) => !event.noteIds.includes(n.id))
+                  .map((n) => (
+                    <option key={n.id} value={n.id}>
+                      {n.title || t("untitled")}
+                    </option>
+                  ))}
+              </select>
+            </div>
           </div>
-        </div>
+        }
       </Fold>
 
-      <Fold title={t("event.details")} summary={detailsSummary} defaultOpen={placementOpen}>
-        <div className="grid grid-cols-[1fr_5rem] gap-2">
+      <Fold title={t("event.details")}>
+        <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] gap-x-2">
           <Field label={t("event.lane")}>
             <select value={event.laneId} onChange={(e) => moveEvent(projectId, event.id, e.target.value, event.row)} className={input}>
               {visibleLanes(data).map((l) => (
@@ -524,9 +500,10 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
                 const row = rowFromMoment(String(moment));
                 if (row !== null && row !== event.row) moveEvent(projectId, event.id, event.laneId, row);
               }}
-              size="sm"
+              size="md"
               valueClassName="w-full min-w-[2.5rem]"
-              className="flex w-full"
+              // Même hauteur que la liste « Trame » à côté (32 px).
+              className="flex h-8 w-full"
             />
           </Field>
         </div>
@@ -553,18 +530,20 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
         />
       </Fold>
 
-      <div className="mt-4 flex flex-wrap gap-1.5 border-t pt-3">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            requestFocus(event.id);
-            onOpenFeature("plot.reading");
-          }}
-        >
-          <BookOpen />
-          {t("event.readFromHere")}
-        </Button>
+      <div className="mt-6 flex flex-wrap gap-2 border-t pt-4">
+        {!inReading && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              requestFocus(event.id);
+              onOpenFeature("plot.reading");
+            }}
+          >
+            <BookOpen />
+            {t("event.readFromHere")}
+          </Button>
+        )}
         <Button variant="outline" size="sm" onClick={() => duplicateEvent(projectId, event.id)}>
           <Copy />
           {t("event.duplicate")}
@@ -857,7 +836,7 @@ function RowPanel({ projectId, data, row }: PlotPanelProps & { row: number }) {
           className={input}
         />
       </Field>
-      <div className="mb-3">
+      <div className="mb-5">
         <div className="flex items-center gap-2">
           <span className="min-w-0 flex-1 text-xs font-semibold text-muted-foreground">
             {tension !== undefined ? t("row.tension", { value: tension }) : t("row.tensionNone")}

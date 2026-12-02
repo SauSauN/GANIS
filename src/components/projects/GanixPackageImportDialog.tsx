@@ -9,7 +9,7 @@ import { errorText } from "@/lib/errors";
 import { applyPackage, packageSections, type ApplyReport, type PackageFile, type PackageSectionId } from "@/lib/ganixpkg";
 import { cn } from "@/lib/utils";
 import { toast } from "@/stores/toastStore";
-import type { Project } from "@/types";
+import { usesMangaTools, type Project } from "@/types";
 import { sectionReplaces, sectionSummary } from "./ganixPackageSummary";
 
 const DATE_LOCALES = { fr, en: enUS } as const;
@@ -38,12 +38,12 @@ export function GanixPackageImportDialog({ project, pkg, onClose, onApplied }: G
   const [busy, setBusy] = useState(false);
   const [failures, setFailures] = useState<Array<{ section: PackageSectionId; message: string }>>([]);
 
-  const isManga = project?.type === "manga";
+  const isManga = usesMangaTools(project?.type);
   const usable = (section: PackageSectionId) => section !== "manga" || isManga;
 
   // Nouveau paquet : tout ce qui s'applique à ce projet est coché.
   useEffect(() => {
-    setSelected(new Set(pkg ? packageSections(pkg.content).filter((s) => s !== "manga" || project?.type === "manga") : []));
+    setSelected(new Set(pkg ? packageSections(pkg.content).filter((s) => s !== "manga" || usesMangaTools(project?.type)) : []));
     setBusy(false);
     setFailures([]);
   }, [pkg, project?.type]);

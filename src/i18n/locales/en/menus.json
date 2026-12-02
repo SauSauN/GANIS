@@ -24,6 +24,7 @@
     "save": "Save",
     "saveAll": "Save all",
     "closeTab": "Close tab",
+    "reopenTab": "Reopen closed tab",
     "export": "Export project (.ganix)…",
     "import": "Import a .ganix file…",
     "dashboard": "Dashboard",

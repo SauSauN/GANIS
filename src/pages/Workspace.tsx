@@ -77,6 +77,7 @@ import { errorText } from "@/lib/errors";
 import { useHelpStore } from "@/lib/shortcuts";
 import { useZoomStore } from "@/stores/zoomStore";
 import { READING_FEATURES, readingFeatureFor } from "@/lib/storyReading";
+import { usesMangaTools } from "@/types";
 
 /**
  * Libellé et icône d'un onglet.
@@ -309,6 +310,10 @@ export default function Workspace() {
    */
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
+
+  /** Onglets fermés, du plus ancien au plus récent : Ctrl+Maj+T rouvre le dernier. */
+  const [closedTabs, setClosedTabs] = useState<string[]>([]);
+  useEffect(() => setClosedTabs([]), [projectId]);
   const activeTabRef = useRef(activeTab);
   activeTabRef.current = activeTab;
 
@@ -431,6 +436,17 @@ export default function Workspace() {
       run: () => {
         const tab = activeTabRef.current;
         if (tab) closeTab(tab);
+      },
+    },
+    reopenTab: {
+      disabled: !closedTabs.some((id) => !layout.tabs.includes(id)),
+      run: () => {
+        const open = layoutRef.current.tabs;
+        const index = closedTabs.map((id) => !open.includes(id)).lastIndexOf(true);
+        if (index < 0) return;
+        const id = closedTabs[index];
+        setClosedTabs(closedTabs.slice(0, index));
+        openFeature(id);
       },
     },
     nextTab: { disabled: layout.tabs.length < 2, run: () => cycleTab(1) },
@@ -683,6 +699,9 @@ export default function Workspace() {
 
     layoutRef.current = next;
     setLayout(next);
+    // Mémorisés pour Ctrl+Maj+T (les 20 derniers).
+    const closed = closing.filter((id) => layout.tabs.includes(id) && !next.tabs.includes(id));
+    if (closed.length) setClosedTabs((list) => [...list.filter((id) => !closed.includes(id)), ...closed].slice(-20));
 
     if (!activeTab || !closing.includes(activeTab)) {
       return;
@@ -709,6 +728,8 @@ export default function Workspace() {
   function forceCloseTab(tabId: string) {
     discardEntries([tabId]);
     closeTabIds([tabId], tabId);
+    // Élément supprimé : rien à rouvrir.
+    setClosedTabs((list) => list.filter((id) => id !== tabId));
   }
 
   /**
@@ -749,7 +770,7 @@ export default function Workspace() {
       useSheetDisplayStore.getState().fetch(id),
       useGlossaryStore.getState().fetchTerms(id),
       useCoherenceStore.getState().load(id),
-      ...(project.type === "manga" ? [useMangaStore.getState().fetchSettings(id)] : []),
+      ...(usesMangaTools(project.type) ? [useMangaStore.getState().fetchSettings(id)] : []),
     ]);
     const bump = useReloadStore.getState().bump;
     for (const tab of layoutRef.current.tabs) bump(tab);

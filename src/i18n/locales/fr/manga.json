@@ -143,6 +143,12 @@
     "openPlan": "Ouvrir le découpage"
   },
   "flatplan": {
+    "webtoon": {
+      "volume": "Saison",
+      "noVolume": "Sans saison",
+      "strip": "Épisodes de la saison, en défilement vertical",
+      "hint": "Webtoon : lecture verticale, épisode par épisode. Pas de vis-à-vis ni de tourné de page."
+    },
     "volume": "Tome",
     "noVolume": "Sans tome",
     "direction": "Sens de lecture",

@@ -4,6 +4,7 @@ import { statusValues as locationStatusValues } from "@/lib/locations";
 import { enabledCategories, statusValues as worldStatusValues, WORLD_MODULES } from "@/lib/world";
 import { normalizeCoherenceSettings } from "@/lib/coherence/settings";
 import type { CoherenceSettings } from "@/lib/coherence/types";
+import { usesMangaTools } from "@/types";
 import type {
   CharacterListKey,
   CharacterSettings,
@@ -131,7 +132,7 @@ export async function loadPackageSources(projectId: string, projectType: Project
     api.getSheetDisplay(projectId),
     api.listGlossaryTerms(projectId),
     api.getCoherenceSettings(projectId).then((s) => normalizeCoherenceSettings(s.data)),
-    projectType === "manga" ? api.getMangaSettings(projectId) : Promise.resolve(null),
+    usesMangaTools(projectType) ? api.getMangaSettings(projectId) : Promise.resolve(null),
     ...WORLD_MODULES.map((module) => api.getWorldSettings(projectId, module)),
   ]);
 
@@ -439,7 +440,7 @@ export async function applyPackage(
     const rules = content.coherence.disabledRules;
     await step("coherence", () => applyCoherence(projectId, rules));
   }
-  if (content.manga && projectType === "manga") {
+  if (content.manga && usesMangaTools(projectType)) {
     const manga = content.manga;
     await step("manga", () => api.setMangaSettings(projectId, { panelWordsMax: manga.panelWordsMax, pageWordsMax: manga.pageWordsMax }).then(() => undefined));
   }

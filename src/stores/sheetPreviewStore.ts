@@ -3,6 +3,7 @@ import { getSheetPreviewEach, useSheetPreviewEach } from "@/lib/preferences";
 import { characterIdOfTab } from "@/lib/characters";
 import { locationIdOfTab } from "@/lib/locations";
 import { worldEntryOfTab } from "@/lib/world";
+import { structureNodeIdOfTab } from "@/lib/structure";
 
 /*
  * Aperçu des fiches (bouton livre / crayon de la barre d'onglets) :
@@ -46,7 +47,10 @@ export function useSheetPreview(sheetId: string | null): boolean {
   return useSheetPreviewStore((state) => (sheetId ? (each ? !!state.each[sheetId] : state.all) : false));
 }
 
-/** Vrai si cet onglet est une fiche qui a un aperçu (personnage, lieu, monde). */
+/** Vrai si cet onglet est une fiche qui a un aperçu (personnage, lieu, monde, élément du découpage). */
 export function hasSheetPreview(tabId: string | null): boolean {
-  return tabId !== null && (characterIdOfTab(tabId) !== null || locationIdOfTab(tabId) !== null || worldEntryOfTab(tabId) !== null);
+  return (
+    tabId !== null &&
+    (characterIdOfTab(tabId) !== null || locationIdOfTab(tabId) !== null || worldEntryOfTab(tabId) !== null || structureNodeIdOfTab(tabId) !== null)
+  );
 }

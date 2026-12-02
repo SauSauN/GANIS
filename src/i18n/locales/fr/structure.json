@@ -34,6 +34,23 @@
         }
       }
     },
+    "webtoon": {
+      "name": "Webtoon",
+      "levels": {
+        "0": {
+          "one": "Saison",
+          "other": "Saisons"
+        },
+        "1": {
+          "one": "Épisode",
+          "other": "Épisodes"
+        },
+        "2": {
+          "one": "Séquence",
+          "other": "Séquences"
+        }
+      }
+    },
     "film": {
       "name": "Film",
       "levels": {

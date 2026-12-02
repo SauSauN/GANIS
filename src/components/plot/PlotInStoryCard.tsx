@@ -52,20 +52,22 @@ export function PlotInStoryCard({ projectId, target, name, onOpenFeature }: Plot
       title={t("inStory.title")}
       description={t(`inStory.description.${target.type}`, { name })}
       count={events.length}
+      // Au-dessus, à droite : lire la trame, ou l'ouvrir pour y relier la fiche.
       actions={
         events.length > 0 ? (
           <Button type="button" size="sm" variant="outline" onClick={() => show(events[0].id, "plot.reading")}>
             {t("inStory.read")}
           </Button>
+        ) : bare ? (
+          <Button type="button" size="sm" variant="outline" onClick={() => onOpenFeature("plot.board")}>
+            <Waypoints />
+            {t("inStory.openBoard")}
+          </Button>
         ) : undefined
       }
     >
       {events.length === 0 && bare ? (
-        <SheetTabEmpty
-          icon={Waypoints}
-          text={t(`inStory.empty.${target.type}`)}
-          action={{ label: t("inStory.openBoard"), icon: Waypoints, run: () => onOpenFeature("plot.board") }}
-        />
+        <SheetTabEmpty icon={Waypoints} text={t(`inStory.empty.${target.type}`)} />
       ) : events.length === 0 ? (
         <div className="text-sm text-muted-foreground">
           <p>{t(`inStory.empty.${target.type}`)}</p>

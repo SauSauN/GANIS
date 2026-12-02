@@ -252,6 +252,32 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
   );
 
   /**
+   * Inspecteur : Versions et Supprimer en icônes, côte à côte (séparées par
+   * un trait), à droite d'« Enregistrer », sur la même ligne.
+   */
+  const inspectorTools = (
+    <div className="ml-auto flex items-center gap-1">
+      <VersionsButton iconOnly projectId={projectId} kind="character" itemId={characterId} name={character ? fullName(character) : ""} />
+      <span className="h-5 w-px bg-border" aria-hidden="true" />
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        className="text-destructive hover:text-destructive"
+        title={t("edit.delete")}
+        aria-label={t("edit.delete")}
+        disabled={saving || deleting}
+        onClick={() => {
+          setDeleteError(null);
+          setConfirmDelete(true);
+        }}
+      >
+        <Trash2 />
+      </Button>
+    </div>
+  );
+
+  /**
    * Blocs de liens, chacun à part : l'univers (personnages, lieux, faune et
    * flore, objets, factions, peuples, magie), les planches, la trame, le
    * récit. « Trame » et « Récit » : masquables dans Paramètres du projet ›
@@ -318,7 +344,7 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
           inspectorActions={
             <>
               {saveButtons}
-              {sheetActions}
+              {inspectorTools}
             </>
           }
           linkTabs={linkTabs}

@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowDown, ArrowUp, Link2, Plus, Repeat2, Unlink, Waypoints } from "lucide-react";
-import { addEvent } from "@/components/plot/actions";
+import { ArrowDown, ArrowUp, Link2, Repeat2, Unlink, Waypoints } from "lucide-react";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
-import { fieldClass } from "@/components/workspace/views/PageShell";
 import {
   attachToNode,
   eventOf,
@@ -21,6 +20,7 @@ import {
 } from "@/lib/plot";
 import { cn } from "@/lib/utils";
 import { usePlotStore, useProjectPlot } from "@/stores/plotStore";
+import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
 
 interface SceneEventsCardProps {
   projectId: string;
@@ -33,8 +33,9 @@ interface SceneEventsCardProps {
 /**
  * « Dans la trame » sur la fiche d'un élément du découpage : la scène
  * contient ses événements. On les voit dans l'ordre de la scène (celui de
- * la lecture), on les réordonne, on en ajoute un nouveau ou on relie un
- * événement existant, et l'on voit ceux qui y sont racontés à nouveau.
+ * la lecture), on les réordonne, on relie un événement existant, et l'on
+ * voit ceux qui y sont racontés à nouveau. Un événement se crée dans la
+ * trame (plateau), pas ici : une seule façon de créer, à un seul endroit.
  */
 export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: SceneEventsCardProps) {
   const { t } = useTranslation("plot");
@@ -43,10 +44,9 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
   const { structure } = useProjectStructure(projectId);
   const mutate = usePlotStore((s) => s.mutate);
   const requestFocus = usePlotStore((s) => s.requestFocus);
-  const [mode, setMode] = useState<"new" | "link" | null>(null);
-  const [title, setTitle] = useState("");
-  const [laneId, setLaneId] = useState("");
-  const [linkId, setLinkId] = useState("");
+  const [mode, setMode] = useState<"link" | null>(null);
+  /** Événements cochés à relier. */
+  const [checked, setChecked] = useState<Set<string>>(new Set());
   const [retold, setRetold] = useState(false);
 
   if (!data) return null;
@@ -55,7 +55,6 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
   const again = eventsRetoldIn(data, nodeId);
   const hasChildren = (structure?.nodes ?? []).some((n) => n.parentId === nodeId);
   const lanes = visibleLanes(data);
-  const chosenLane = laneId && lanes.some((l) => l.id === laneId) ? laneId : ((lanes.find((l) => l.main) ?? lanes[0])?.id ?? "");
   const others = planOrder(data).filter((e) => e.nodeId !== nodeId && !e.alsoNodeIds.includes(nodeId));
 
   const show = (id: string, feature: "plot.board" | "plot.reading") => {
@@ -63,29 +62,26 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
     onOpenFeature(feature);
   };
 
-  function createHere() {
-    if (!chosenLane) return;
-    // Après le dernier événement de la scène dans cette trame, sinon à la fin de la trame.
-    const inLane = events.filter((e) => e.laneId === chosenLane);
-    const row = inLane.length ? Math.max(...inLane.map((e) => e.row)) + 1 : undefined;
-    const id = addEvent(projectId, chosenLane, row, { title: title.trim() || t("defaults.newEvent") });
-    if (id) mutate(projectId, (d) => attachToNode(d, id, nodeId));
-    setTitle("");
+  function linkHere() {
+    if (checked.size === 0) return;
+    mutate(projectId, (d) => {
+      for (const id of checked) {
+        if (retold) {
+          const e = eventOf(d, id);
+          if (e && e.nodeId !== nodeId && !e.alsoNodeIds.includes(nodeId)) e.alsoNodeIds = [...e.alsoNodeIds, nodeId];
+        } else {
+          attachToNode(d, id, nodeId);
+        }
+      }
+    });
+    setChecked(new Set());
     setMode(null);
   }
 
-  function linkHere() {
-    if (!linkId) return;
-    mutate(projectId, (d) => {
-      if (retold) {
-        const e = eventOf(d, linkId);
-        if (e && e.nodeId !== nodeId && !e.alsoNodeIds.includes(nodeId)) e.alsoNodeIds = [...e.alsoNodeIds, nodeId];
-      } else {
-        attachToNode(d, linkId, nodeId);
-      }
-    });
-    setLinkId("");
-    setMode(null);
+  function toggle(id: string) {
+    const next = new Set(checked);
+    if (!next.delete(id)) next.add(id);
+    setChecked(next);
   }
 
   const row = (event: PlotEvent, index: number, kind: "main" | "again") => {
@@ -158,6 +154,16 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
     );
   };
 
+  const empty = events.length === 0 && again.length === 0;
+  const addButtons = (className?: string) => (
+    <div className={cn("flex flex-wrap gap-2", className)}>
+      <Button size="sm" variant="outline" onClick={() => setMode("link")} disabled={!others.length}>
+        <Link2 />
+        {t("scene.linkExisting")}
+      </Button>
+    </div>
+  );
+
   return (
     <CollapsibleCard
       open={open}
@@ -166,18 +172,23 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
       title={t("inStory.title")}
       description={t("inStory.description.node", { name })}
       count={events.length}
+      // Boutons au-dessus, à droite : lire, et relier un événement existant.
       actions={
-        events.length > 0 ? (
-          <Button type="button" size="sm" variant="outline" onClick={() => show(events[0].id, "plot.reading")}>
-            {t("inStory.read")}
-          </Button>
-        ) : undefined
+        <>
+          {events.length > 0 && (
+            <Button type="button" size="sm" variant="ghost" onClick={() => show(events[0].id, "plot.reading")}>
+              {t("inStory.read")}
+            </Button>
+          )}
+          {addButtons()}
+        </>
       }
     >
-      {hasChildren && <p className="mb-3 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs leading-5">{t("scene.preferScenes")}</p>}
+      {hasChildren && <p className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs leading-5">{t("scene.preferScenes")}</p>}
 
-      {events.length === 0 && again.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("inStory.empty.node")}</p>
+      {empty ? (
+        // Rien de relié : le même cadre vide que partout sur les fiches.
+        <SheetTabEmpty icon={Waypoints} text={t("inStory.empty.node")} />
       ) : (
         <ol className="space-y-1.5">{events.map((e, i) => row(e, i, "main"))}</ol>
       )}
@@ -189,70 +200,44 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
         </>
       )}
 
-      {/* Ajouter */}
-      {mode === null && (
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Button size="sm" variant="outline" onClick={() => setMode("new")} disabled={!lanes.length} title={lanes.length ? undefined : t("scene.noLane")}>
-            <Plus />
-            {t("scene.addNew")}
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => setMode("link")} disabled={!others.length}>
-            <Link2 />
-            {t("scene.linkExisting")}
-          </Button>
-        </div>
-      )}
-
-      {mode === "new" && (
-        <div className="mt-3 grid gap-2 rounded-lg border bg-muted/30 p-3 sm:grid-cols-[1fr_12rem_auto]">
-          <input
-            autoFocus
-            value={title}
-            maxLength={200}
-            onChange={(e) => setTitle(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") createHere();
-              if (e.key === "Escape") setMode(null);
-            }}
-            placeholder={t("scene.newPlaceholder")}
-            aria-label={t("scene.newTitle")}
-            className={cn(fieldClass, "h-8")}
-          />
-          <select value={chosenLane} onChange={(e) => setLaneId(e.target.value)} aria-label={t("scene.lane")} className={cn(fieldClass, "h-8")}>
-            {lanes.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-              </option>
-            ))}
-          </select>
-          <span className="flex gap-1.5">
-            <Button size="sm" onClick={createHere}>
-              {t("scene.create")}
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => setMode(null)}>
-              {t("dialogs.cancel")}
-            </Button>
-          </span>
-        </div>
-      )}
-
-      {mode === "link" && (
-        <div className="mt-3 space-y-2 rounded-lg border bg-muted/30 p-3">
-          <select autoFocus value={linkId} onChange={(e) => setLinkId(e.target.value)} aria-label={t("scene.pick")} className={cn(fieldClass, "h-8")}>
-            <option value="">{t("scene.pick")}</option>
-            {lanes.map((l) => (
-              <optgroup key={l.id} label={l.name}>
-                {others
-                  .filter((e) => e.laneId === l.id)
-                  .map((e) => (
-                    <option key={e.id} value={e.id}>
-                      {momentNumber(e.row)}. {e.title || t("untitled")}
-                      {e.nodeId ? ` (${t("scene.alreadyPlaced")})` : ""}
-                    </option>
+      {/* Relier : dans l'inspecteur (second affichage), sinon en fenêtre. */}
+      <Dialog
+        inspector
+        open={mode === "link"}
+        onOpenChange={(value) => {
+          if (!value) {
+            setMode(null);
+            setChecked(new Set());
+          }
+        }}
+      >
+        <DialogHeader>
+          <DialogTitle>{t("scene.linkExisting")}</DialogTitle>
+        </DialogHeader>
+        <div className="mt-4 space-y-3">
+          {/* Liste à cocher, par trame : on peut en relier plusieurs d'un coup. */}
+          <div className="max-h-80 space-y-3 overflow-y-auto pr-1">
+            {lanes.map((l) => {
+              const inLane = others.filter((e) => e.laneId === l.id);
+              if (inLane.length === 0) return null;
+              return (
+                <fieldset key={l.id} className="space-y-1">
+                  <legend className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                    <span className="size-2 rounded-full" style={{ backgroundColor: l.color }} />
+                    {l.name}
+                  </legend>
+                  {inLane.map((e) => (
+                    <label key={e.id} className="flex cursor-pointer items-start gap-2 rounded-md px-1.5 py-1 text-sm hover:bg-muted/60">
+                      <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-primary" checked={checked.has(e.id)} onChange={() => toggle(e.id)} />
+                      <span className="min-w-0">
+                        <span className="tabular-nums text-muted-foreground">{momentNumber(e.row)}.</span> {e.title || t("untitled")}
+                      </span>
+                    </label>
                   ))}
-              </optgroup>
-            ))}
-          </select>
+                </fieldset>
+              );
+            })}
+          </div>
           <label className="flex items-start gap-2 text-xs">
             <input type="checkbox" className="mt-0.5 size-4 accent-primary" checked={retold} onChange={(e) => setRetold(e.target.checked)} />
             <span>
@@ -260,16 +245,16 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
               <span className="block text-muted-foreground">{t("scene.asRetoldHint")}</span>
             </span>
           </label>
-          <div className="flex gap-1.5">
-            <Button size="sm" onClick={linkHere} disabled={!linkId}>
-              {t("scene.link")}
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => setMode(null)}>
-              {t("dialogs.cancel")}
-            </Button>
-          </div>
         </div>
-      )}
+        <DialogFooter className="mt-5 gap-2">
+          <Button size="sm" variant="ghost" onClick={() => setMode(null)}>
+            {t("dialogs.cancel")}
+          </Button>
+          <Button size="sm" onClick={linkHere} disabled={checked.size === 0}>
+            {t("scene.link")}
+          </Button>
+        </DialogFooter>
+      </Dialog>
     </CollapsibleCard>
   );
 }

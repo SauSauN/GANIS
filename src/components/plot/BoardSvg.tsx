@@ -9,7 +9,6 @@ interface BoardSvgProps {
   m: ReturnType<typeof metrics>;
   lanes: PlotData["lanes"];
   rows: number;
-  width: number;
   height: number;
   view: PlotView;
   selection: ReturnType<typeof usePlotStore.getState>["selection"];
@@ -18,7 +17,7 @@ interface BoardSvgProps {
   dimmed: (event: PlotEvent) => boolean;
 }
 
-export function BoardSvg({ data, m, lanes, rows, width, height, view, selection, focus, geometryOf, dimmed }: BoardSvgProps) {
+export function BoardSvg({ data, m, lanes, rows, height, view, selection, focus, geometryOf, dimmed }: BoardSvgProps) {
   const select = usePlotStore((s) => s.select);
   const acts = Object.keys(data.acts)
     .map(Number)
@@ -46,9 +45,10 @@ export function BoardSvg({ data, m, lanes, rows, width, height, view, selection,
   return (
     <svg
       className="pointer-events-none absolute top-0 left-0 z-[1] overflow-visible"
-      width={width}
+      // Largeur de la scène (au moins celle des trames) : les bandes et lignes
+      // horizontales vont jusqu'au bord droit, même à droite de la dernière trame.
+      width="100%"
       height={height}
-      viewBox={`0 0 ${width} ${height}`}
       aria-hidden="true"
     >
       <defs>
@@ -82,15 +82,15 @@ export function BoardSvg({ data, m, lanes, rows, width, height, view, selection,
       </defs>
 
       {/* Passé narratif : zone teintée au-dessus du début de l'histoire */}
-      {m.past > 0 && <rect x={0} y={0} width={width} height={m.past * m.row} className="fill-muted" opacity={0.55} />}
-      {selection?.type === "row" && <rect x={0} y={rowTop(m, selection.id)} width={width} height={m.row} className="fill-foreground" opacity={0.06} />}
+      {m.past > 0 && <rect x={0} y={0} width="100%" height={m.past * m.row} className="fill-muted" opacity={0.55} />}
+      {selection?.type === "row" && <rect x={0} y={rowTop(m, selection.id)} width="100%" height={m.row} className="fill-foreground" opacity={0.06} />}
       {acts.map((row, i) =>
         i % 2 === 1 ? (
           <rect
             key={`band-${row}`}
             x={0}
             y={rowTop(m, row)}
-            width={width}
+            width="100%"
             height={((acts[i + 1] ?? rows - m.past) - row) * m.row}
             className="fill-foreground"
             opacity={0.045}
@@ -99,14 +99,14 @@ export function BoardSvg({ data, m, lanes, rows, width, height, view, selection,
       )}
       {view.rowLines &&
         Array.from({ length: rows + 1 }, (_, r) => (
-          <line key={`grid-${r}`} x1={0} x2={width} y1={r * m.row} y2={r * m.row} className="stroke-border" strokeWidth={1} />
+          <line key={`grid-${r}`} x1={0} x2="100%" y1={r * m.row} y2={r * m.row} className="stroke-border dark:opacity-50" strokeWidth={1} />
         ))}
       {acts.map((row) => (
-        <line key={`act-${row}`} x1={0} x2={width} y1={rowTop(m, row)} y2={rowTop(m, row)} className="stroke-foreground" strokeWidth={1.6} opacity={0.5} />
+        <line key={`act-${row}`} x1={0} x2="100%" y1={rowTop(m, row)} y2={rowTop(m, row)} className="stroke-foreground" strokeWidth={1.6} opacity={0.5} />
       ))}
       {/* Début de l'histoire principale */}
       {m.past > 0 && (
-        <line x1={0} x2={width} y1={m.past * m.row} y2={m.past * m.row} className="stroke-primary" strokeWidth={2} strokeDasharray="6 5" opacity={0.7} />
+        <line x1={0} x2="100%" y1={m.past * m.row} y2={m.past * m.row} className="stroke-primary" strokeWidth={2} strokeDasharray="6 5" />
       )}
 
       {lanes.map((lane, i) => {

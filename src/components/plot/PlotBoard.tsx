@@ -20,6 +20,7 @@ import {
   Eye,
   EyeOff,
   Footprints,
+  Info,
   PanelRightClose,
   PanelRightOpen,
   Plus,
@@ -86,7 +87,7 @@ import { useStatusZoom } from "@/stores/zoomStore";
 import { BoardSvg } from "@/components/plot/BoardSvg";
 import { InlineTitle } from "@/components/plot/InlineTitle";
 import { doubleClickHint } from "@/lib/doubleClick";
-import { PANEL_KEY, readView, writeView } from "@/components/plot/plotViewPrefs";
+import { INFO_KEY, PANEL_KEY, readView, writeView } from "@/components/plot/plotViewPrefs";
 import { TensionCurve } from "@/components/plot/TensionCurve";
 import { IconSwap } from "@/components/common/IconSwap";
 
@@ -132,6 +133,13 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
       return true;
     }
   });
+  const [infoOpen, setInfoOpen] = useState(() => {
+    try {
+      return localStorage.getItem(INFO_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
   const [menuOpen, setMenuOpen] = useState(false);
   const [tour, setTour] = useState<TourState | null>(null);
   const [drag, setDrag] = useState<Drag>(null);
@@ -139,6 +147,8 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
 
   const rootRef = useRef<HTMLElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
+  /** Hauteur visible du plateau : les moments la remplissent jusqu'en bas. */
+  const [viewportHeight, setViewportHeight] = useState(0);
   const stageRef = useRef<HTMLDivElement>(null);
   const viewButtonRef = useRef<HTMLButtonElement>(null);
   const tensionPainting = useRef(false);
@@ -161,7 +171,8 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
 
   const lanes = data ? visibleLanes(data) : [];
   /** Moments de l'histoire principale (à partir du début). */
-  const rows = data ? rowsCount(data) : 10;
+  // Au moins assez de moments pour remplir l'écran (lignes jusqu'en bas, même vides).
+  const rows = data ? Math.max(rowsCount(data), Math.ceil((viewportHeight - HEAD) / m.row)) : 10;
   /** Lignes affichées : passé narratif + histoire principale. */
   const total = past + rows;
   const width = lanes.length * m.lane;
@@ -529,6 +540,8 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
     if (target !== event.currentTarget && !target.closest("svg")) return;
     if (target.closest("[data-link]")) return;
     const rect = stageRef.current!.getBoundingClientRect();
+    // À droite des trames (zone vide) : rien à créer.
+    if (event.clientX - rect.left > width) return;
     const slot = slotAt(m, event.clientX - rect.left, event.clientY - rect.top, lanes.length, total);
     const lane = lanes[slot.column];
     if (lane) openOrCreateAt(projectId, lane.id, slot.row);
@@ -639,6 +652,27 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
     });
   }
 
+  function toggleInfo() {
+    setInfoOpen((open) => {
+      try {
+        localStorage.setItem(INFO_KEY, open ? "0" : "1");
+      } catch {
+        // Préférence gardée pour cette séance.
+      }
+      return !open;
+    });
+  }
+
+  // Hauteur visible du plateau, suivie quand la fenêtre change de taille.
+  const hasData = Boolean(data);
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const observer = new ResizeObserver(() => setViewportHeight(scroller.clientHeight));
+    observer.observe(scroller);
+    return () => observer.disconnect();
+  }, [hasData]);
+
   // Choix fait ailleurs (panneau, parcours) : la carte reste visible.
   useLayoutEffect(() => {
     if (selection?.type === "event" && !drag) scrollToEvent(selection.id);
@@ -692,7 +726,6 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
         m={m}
         lanes={lanes}
         rows={total}
-        width={width}
         height={height}
         view={view}
         selection={selection}
@@ -701,7 +734,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
         dimmed={dimmed}
       />
     );
-  }, [data, m, lanes, total, width, height, view, selection, focus, geometryOf, dimmed]);
+  }, [data, m, lanes, total, height, view, selection, focus, geometryOf, dimmed]);
 
   if (loading || !data) {
     return (
@@ -749,6 +782,18 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
             className={cn(view.tension && "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary")}
           >
             <Activity />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-pressed={infoOpen}
+            aria-controls="plot-board-info"
+            onClick={toggleInfo}
+            aria-label={t("toolbar.info")}
+            title={infoOpen ? t("toolbar.infoHide") : t("toolbar.infoShow")}
+            className={cn(infoOpen && "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary")}
+          >
+            <Info />
           </Button>
 
           <div className="ml-auto flex items-center gap-1.5">
@@ -816,7 +861,9 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
               </div>
             </div>
           )}
-          <div ref={scrollerRef} className="screen-scroll absolute inset-0 overflow-auto overscroll-contain bg-muted/30 [scrollbar-gutter:stable]">
+          {/* Sans l'espace vide du bas des écrans : le quadrillage va jusqu'en bas
+              (les deux derniers moments, vides, servent de marge). */}
+          <div ref={scrollerRef} className="absolute inset-0 overflow-auto overscroll-contain bg-muted/30 [scrollbar-gutter:stable]">
             {/* En-têtes des trames */}
             <div className="sticky top-0 z-20 flex w-max min-w-full border-b bg-background" style={{ height: HEAD }}>
               <div
@@ -938,8 +985,9 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
               {/* Scène */}
               <div
                 ref={stageRef}
-                className="relative isolate shrink-0"
-                style={{ width, height }}
+                // Toute la largeur restante : les lignes des moments vont jusqu'au bord droit.
+                className="relative isolate flex-1"
+                style={{ minWidth: width, height }}
                 onDoubleClick={onStageDoubleClick}
                 onClick={(e) => {
                   if (tensionPainting.current || justDragged.current) return;
@@ -1185,11 +1233,11 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
                   <span
                     role="img"
                     aria-label={t("board.storyStart")}
-                    className="pointer-events-auto absolute left-1 z-[3] flex size-5 -translate-y-1/2 items-center justify-center rounded-full border border-primary/40 bg-background text-primary shadow-sm select-none"
+                    className="pointer-events-auto absolute left-0 z-[3] flex size-5 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm select-none"
                     style={{ top: past * m.row }}
                     title={`${t("board.storyStart")} — ${t("board.storyStartHint")}`}
                   >
-                    <ArrowRight className="size-3" aria-hidden="true" />
+                    <ArrowRight className="size-3" strokeWidth={3} aria-hidden="true" />
                   </span>
                   {Object.entries(data.acts).map(([row, act]) => (
                     <button
@@ -1213,7 +1261,6 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
                 )}
               </div>
             </div>
-            <div className="h-10" />
           </div>
 
           {tour && <PlotTour data={data} links={links} state={tour} onChange={setTour} onClose={() => setTour(null)} onOpenFeature={onOpenFeature} />}
@@ -1236,8 +1283,8 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
       </div>
 
       {/* Pied : types de liens et avancement */}
-      {!clean && (
-        <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t bg-card/60 px-3 py-1.5 text-xs text-muted-foreground">
+      {!clean && infoOpen && (
+        <footer id="plot-board-info" className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t bg-card/60 px-3 py-1.5 text-xs text-muted-foreground">
           {(["impact", "influence", "meeting"] as const).map((kind) => (
             <span key={kind} className="inline-flex items-center gap-1.5">
               <KindIcon kind={kind} className="text-foreground" />

@@ -68,6 +68,7 @@ impl ProjectStatus {
 #[sqlx(rename_all = "lowercase")]
 pub enum ProjectType {
     Manga,
+    Webtoon,
     Novel,
     Film,
     Series,
@@ -87,6 +88,7 @@ impl ProjectType {
     pub fn as_str(&self) -> &'static str {
         match self {
             ProjectType::Manga => "manga",
+            ProjectType::Webtoon => "webtoon",
             ProjectType::Novel => "novel",
             ProjectType::Film => "film",
             ProjectType::Series => "series",
@@ -101,6 +103,7 @@ impl ProjectType {
     pub fn from_str(s: &str) -> Self {
         match s {
             "manga" => ProjectType::Manga,
+            "webtoon" => ProjectType::Webtoon,
             "novel" => ProjectType::Novel,
             "film" => ProjectType::Film,
             "series" => ProjectType::Series,

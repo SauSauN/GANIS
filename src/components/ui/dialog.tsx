@@ -1,4 +1,6 @@
 import * as React from "react";
+import { createPortal } from "react-dom";
+import { useInspectorSlot } from "@/components/ui/inspectorSlot";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { useReturnFocus } from "@/lib/useReturnFocus";
@@ -20,6 +22,12 @@ interface DialogProps {
    * les lecteurs d'écran l'annoncent comme une alerte qui attend une réponse.
    */
   role?: "dialog" | "alertdialog";
+  /**
+   * Action d'une fiche (relier un personnage, une planche…) : dans le second
+   * affichage, elle s'ouvre dans l'inspecteur, à droite, au lieu de
+   * par-dessus la page. Ailleurs, c'est une fenêtre comme les autres.
+   */
+  inspector?: boolean;
 }
 
 /** Identifiants du titre et de la description, pour `aria-labelledby`. */
@@ -47,7 +55,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
  * - Échap ou un clic sur le fond ferment la fenêtre ; si une saisie a été
  *   faite, une confirmation est demandée d'abord (`guardInput`).
  */
-function Dialog({ open, onOpenChange, children, className, guardInput = true, role = "dialog" }: DialogProps) {
+function Dialog({ open, onOpenChange, children, className, guardInput = true, role = "dialog", inspector = false }: DialogProps) {
   const { t } = useTranslation("common");
   const panelRef = React.useRef<HTMLDivElement>(null);
   /** Une saisie a eu lieu depuis l'ouverture. */
@@ -57,8 +65,16 @@ function Dialog({ open, onOpenChange, children, className, guardInput = true, ro
   const keepRef = React.useRef<HTMLButtonElement>(null);
   const titleId = React.useId();
   const descriptionId = React.useId();
+  const slot = useInspectorSlot();
+  /** Dans l'inspecteur (second affichage) plutôt qu'en fenêtre. */
+  const inPanel = inspector && slot !== null;
 
   useReturnFocus(open);
+
+  // Inspecteur fermé : on l'ouvre, l'action s'y affiche au rendu suivant.
+  React.useEffect(() => {
+    if (open && inPanel && !slot?.element) slot?.open();
+  }, [open, inPanel, slot]);
 
   // Nouvelle ouverture : rien n'a encore été saisi.
   React.useEffect(() => {
@@ -110,7 +126,8 @@ function Dialog({ open, onOpenChange, children, className, guardInput = true, ro
         return;
       }
 
-      if (e.key !== "Tab" || !panel) return;
+      // Dans l'inspecteur, le reste de la page reste utilisable : pas de piège à focus.
+      if (e.key !== "Tab" || !panel || inPanel) return;
 
       const items = focusables();
 
@@ -138,9 +155,26 @@ function Dialog({ open, onOpenChange, children, className, guardInput = true, ro
     return () => {
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open]);
+  }, [open, inPanel, slot?.element]);
 
   if (!open) return null;
+
+  if (inPanel) {
+    if (!slot?.element) return null;
+    return createPortal(
+      <section
+        ref={panelRef}
+        role={role}
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
+        tabIndex={-1}
+        className="border-b bg-muted/30 px-4 py-4 outline-none"
+      >
+        <DialogIdsContext.Provider value={{ titleId, descriptionId }}>{children}</DialogIdsContext.Provider>
+      </section>,
+      slot.element,
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm" onClick={() => requestCloseRef.current()}>

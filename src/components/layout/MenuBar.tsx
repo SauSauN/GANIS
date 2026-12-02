@@ -71,6 +71,7 @@ export function MenuBar() {
     save: useCommand("save"),
     saveAll: useCommand("saveAll"),
     closeTab: useCommand("closeTab"),
+    reopenTab: useCommand("reopenTab"),
     exportProject: useCommand("exportProject"),
     importGanix: useCommand("importGanix"),
     exportPackage: useCommand("exportPackage"),
@@ -123,6 +124,7 @@ export function MenuBar() {
       command("saveAll", t("file.saveAll"), "saveAll"),
       SEPARATOR,
       command("closeTab", t("file.closeTab"), "closeTab"),
+      command("reopenTab", t("file.reopenTab"), "reopenTab"),
       SEPARATOR,
       command("exportProject", t("file.export")),
       {

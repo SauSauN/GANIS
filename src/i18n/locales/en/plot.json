@@ -51,6 +51,9 @@
     "more": "More",
     "tensionShow": "Show the tension curve",
     "tensionHide": "Hide the tension curve",
+    "info": "Info",
+    "infoShow": "Show info (link types, progress)",
+    "infoHide": "Hide info",
     "newLaneShort": "Plot",
     "newLaneHint": "Add a subplot"
   },
@@ -509,7 +512,7 @@
     "unlink": "Remove “{{title}}” from this scene",
     "unlinkHint": "Remove from this scene (the event stays in the plot)",
     "preferScenes": "This item contains scenes: link events to the scenes instead for a more precise reading order.",
-    "addNew": "Add an event to this scene",
+    "addNew": "Add an event",
     "linkExisting": "Link an existing event",
     "noLane": "Create a plot on the board first.",
     "newPlaceholder": "E.g. The king discovers the betrayal",
@@ -613,6 +616,7 @@
     "legendButton": "Key",
     "showLegend": "Show the key",
     "hideLegend": "Hide the key",
+    "closePanel": "Close the panel",
     "editEras": "click to edit the eras",
     "panel": "Right panel",
     "show": {

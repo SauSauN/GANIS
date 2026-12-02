@@ -237,7 +237,11 @@ export function WorldEditView({
       }
     >
       {children.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{labels.text("children.empty")}</p>
+        // Rien de rattaché : un encadré clair plutôt qu'une ligne perdue.
+        <div className="rounded-xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">
+          <FolderTree className="mx-auto mb-2 size-6 opacity-40" aria-hidden="true" />
+          {labels.text("children.empty")}
+        </div>
       ) : (
         // Même présentation que « Liens avec l'univers ».
         <LinkList>
@@ -297,6 +301,32 @@ export function WorldEditView({
         {t("edit.delete")}
       </Button>
     </>
+  );
+
+  /**
+   * Inspecteur : Versions et Supprimer en icônes, côte à côte (séparées par
+   * un trait), à droite d'« Enregistrer », sur la même ligne.
+   */
+  const inspectorTools = (
+    <div className="ml-auto flex items-center gap-1">
+      <VersionsButton iconOnly projectId={projectId} kind={module} itemId={entryId} name={entry.name} />
+      <span className="h-5 w-px bg-border" aria-hidden="true" />
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        className="text-destructive hover:text-destructive"
+        title={t("edit.delete")}
+        aria-label={t("edit.delete")}
+        disabled={saving || deleting}
+        onClick={() => {
+          setDeleteError(null);
+          setConfirmDelete(true);
+        }}
+      >
+        <Trash2 />
+      </Button>
+    </div>
   );
 
   /**
@@ -384,7 +414,7 @@ export function WorldEditView({
           inspectorActions={
             <>
               {saveButtons}
-              {sheetActions}
+              {inspectorTools}
             </>
           }
           onOpenEntry={(id) => onOpenFeature(worldTabId(module, id))}

@@ -66,7 +66,7 @@ const MAX_RULES: usize = 200;
 const MAX_WORDS: i64 = 100_000;
 
 const SHEET_MODULES: &[&str] = &["character", "location", "item", "species", "faction", "people", "magic"];
-const TEMPLATES: &[&str] = &["novel", "manga", "film", "series", "game", "rpg", "generic"];
+const TEMPLATES: &[&str] = &["novel", "manga", "webtoon", "film", "series", "game", "rpg", "generic"];
 const NUMBERINGS: &[&str] = &["continuous", "perParent", "none"];
 const DETAIL_LEVELS: &[&str] = &["basic", "intermediate", "advanced"];
 

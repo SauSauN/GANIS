@@ -1,6 +1,7 @@
 {
   "types": {
     "manga": "Manga",
+    "webtoon": "Webtoon",
     "novel": "Novel",
     "film": "Film",
     "series": "Series",

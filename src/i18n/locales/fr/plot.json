@@ -51,6 +51,9 @@
     "more": "Plus",
     "tensionShow": "Afficher la courbe de tension",
     "tensionHide": "Masquer la courbe de tension",
+    "info": "Infos",
+    "infoShow": "Afficher les infos (types de liens, avancement)",
+    "infoHide": "Masquer les infos",
     "newLaneShort": "Trame",
     "newLaneHint": "Ajouter une trame parallèle"
   },
@@ -517,7 +520,7 @@
     "unlink": "Retirer « {{title}} » de cette scène",
     "unlinkHint": "Retirer de cette scène (l'événement reste dans la trame)",
     "preferScenes": "Cet élément contient des scènes : reliez plutôt les événements aux scènes, l'ordre de lecture sera plus précis.",
-    "addNew": "Ajouter un événement à cette scène",
+    "addNew": "Ajouter un événement",
     "linkExisting": "Relier un événement existant",
     "noLane": "Créez d'abord une trame sur le plateau.",
     "newPlaceholder": "Ex. Le roi découvre la trahison",
@@ -621,6 +624,7 @@
     "legendButton": "Légende",
     "showLegend": "Afficher la légende",
     "hideLegend": "Masquer la légende",
+    "closePanel": "Fermer le panneau",
     "editEras": "cliquez pour modifier les époques",
     "panel": "Panneau de droite",
     "show": {

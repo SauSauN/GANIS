@@ -14,6 +14,7 @@ import {
   Shapes,
   TriangleAlert,
   Users,
+  X,
 } from "lucide-react";
 import { InfoTip } from "@/components/common/InfoTip";
 import { StepperGroup } from "@/components/common/NumberStepper";
@@ -581,29 +582,9 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
         {/* Frise et événements sans année */}
         {/* Bord à bord, comme le plateau des trames. */}
         <div className="flex min-w-0 flex-col lg:min-h-0">
-          <div className="screen-scroll flex min-h-0 flex-1 flex-col bg-muted/30 lg:overflow-y-auto lg:[scrollbar-gutter:stable]">
+          {/* Sans l'espace vide du bas des écrans : la frise va jusqu'à la vue d'ensemble, figée en bas. */}
+          <div className="flex min-h-0 flex-1 flex-col bg-muted/30 lg:overflow-y-auto lg:[scrollbar-gutter:stable]">
             <section className="flex shrink-0 grow flex-col overflow-clip" aria-label={t("timeline.title")}>
-              {/* Comment lire la frise : à la demande (bouton « Légende »). */}
-              {range && legendOpen && (
-                <div
-                  id="timeline-legend"
-                  className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b px-4 py-2 text-xs text-muted-foreground select-none"
-                >
-                  <span className="font-medium text-foreground">{t("timeline.legend")}</span>
-                  <LegendItem mark={<span className="size-2.5 rounded-full bg-primary" />}>{t("timeline.legendPoint")}</LegendItem>
-                  <LegendItem mark={<span className="h-2.5 w-6 rounded-full bg-primary/25" />}>{t("timeline.legendSpan")}</LegendItem>
-                  <LegendItem mark={<span className="h-3 w-6 rounded-full border border-dashed border-muted-foreground" />}>
-                    {t("timeline.legendPast")}
-                  </LegendItem>
-                  <LegendItem mark={<span className="h-3 w-6 rounded-full border bg-card opacity-60" />}>
-                    <span className="italic">{t("timeline.legendDefault", { year: yearText(DEFAULT_YEAR) })}</span>
-                  </LegendItem>
-                  {view.storyStart !== null && (
-                    <LegendItem mark={<span className="h-3 border-l-2 border-dashed border-primary" />}>{t("timeline.storyStart")}</LegendItem>
-                  )}
-                </div>
-              )}
-
               {/* overflow-clip (et non hidden) : rogne sans empêcher l'en-tête des dates de rester collé en haut. */}
               <div ref={attachViewport} className="flex flex-1 flex-col overflow-clip">
                 {
@@ -900,9 +881,38 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
             )}
           </div>
 
+          {/* Comment lire la frise : à la demande (bouton « Légende »), en bas comme le pied du plateau, au-dessus de la vue d'ensemble. */}
+          {range && legendOpen && (
+            <footer
+              id="timeline-legend"
+              className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t bg-card/60 px-3 py-1.5 text-xs text-muted-foreground select-none"
+            >
+              <span className="font-medium text-foreground">{t("timeline.legend")}</span>
+              <LegendItem mark={<span className="size-2.5 rounded-full bg-primary" />}>{t("timeline.legendPoint")}</LegendItem>
+              <LegendItem mark={<span className="h-2.5 w-6 rounded-full bg-primary/25" />}>{t("timeline.legendSpan")}</LegendItem>
+              <LegendItem mark={<span className="h-3 w-6 rounded-full border border-dashed border-muted-foreground" />}>{t("timeline.legendPast")}</LegendItem>
+              <LegendItem mark={<span className="h-3 w-6 rounded-full border bg-card opacity-60" />}>
+                <span className="italic">{t("timeline.legendDefault", { year: yearText(DEFAULT_YEAR) })}</span>
+              </LegendItem>
+              {view.storyStart !== null && (
+                <LegendItem mark={<span className="h-3 border-l-2 border-dashed border-primary" />}>{t("timeline.storyStart")}</LegendItem>
+              )}
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={toggleLegend}
+                aria-label={t("timeline.hideLegend")}
+                title={t("timeline.hideLegend")}
+                className="ml-auto"
+              >
+                <X />
+              </Button>
+            </footer>
+          )}
+
           {/* Vue d'ensemble : où l'on est dans toute la frise ; toujours là, hors de la zone qui défile, donc figée en bas comme le pied de la trame. */}
           {
-            <div className="sticky bottom-0 z-30 flex shrink-0 items-center border-t bg-background py-2 select-none">
+            <div className="sticky bottom-0 z-30 flex shrink-0 items-center border-t bg-card/60 py-2 select-none">
               {/* Sans titre : on comprend d'un coup d'œil (le nom reste pour les lecteurs d'écran). */}
               <span className="shrink-0" style={{ width: laneHead }} aria-hidden="true" />
               <div
@@ -975,6 +985,13 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
             aria-label={t(`timeline.tabs.${panel}`)}
             className="flex min-h-0 min-w-0 flex-col border-t bg-card/40 lg:border-t-0 lg:border-l"
           >
+            {/* En-tête : le nom du panneau et la croix pour le fermer. */}
+            <div className="flex shrink-0 items-center gap-2 border-b py-1.5 pr-2 pl-4">
+              <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{t(`timeline.tabs.${panel}`)}</h2>
+              <Button variant="ghost" size="icon-sm" onClick={() => setPanel(null)} aria-label={t("timeline.closePanel")} title={t("timeline.closePanel")}>
+                <X />
+              </Button>
+            </div>
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 [scrollbar-gutter:stable]">
               {panel === "eras" ? (
                 <ErasEditor data={data} mutate={mutate} yearText={yearText} openId={openEraId} onOpenChange={setOpenEraId} onShow={showEra} />

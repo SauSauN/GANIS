@@ -45,6 +45,7 @@ import {
   extrasOfVolume,
   isExtraItem,
   isTurnMisplaced,
+  isWebtoonProject,
   itemId,
   MAX_FIRST_FOLIO,
   pagesByVolume,
@@ -107,6 +108,8 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
   const { panels, error } = useScriptPanels(project.id);
   const settings = useMangaSettings(project.id);
   const [volumeId, setVolumeId] = useState("");
+  // Webtoon : bande verticale, sans vis-à-vis, tourné de page ni sens de lecture.
+  const webtoon = isWebtoonProject(project);
   const direction = useReadingDirection(project.id);
   const setDirection = useLayoutPrefs((state) => state.setDirection);
   const [folioEdits, setFolioEdits] = useState<Record<string, number>>({});
@@ -136,10 +139,13 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
   const volumeExtras = useMemo(() => extrasOfVolume(extras ?? [], group?.volume?.id ?? null), [extras, group]);
   const items = useMemo(() => volumeSequence(entries ?? [], volumeExtras, firstFolio), [entries, volumeExtras, firstFolio]);
   const pages = useMemo(() => items.filter((item): item is FolioPage => !isExtraItem(item)), [items]);
-  const spreads = useMemo(() => spreadsOf(items), [items]);
+  const spreads = useMemo(
+    () => (webtoon ? items.map((item) => ({ first: item, second: null })) : spreadsOf(items)),
+    [items, webtoon],
+  );
   const byPage = useMemo(() => panelsByPage(panels ?? []), [panels]);
 
-  const alerts = pages.flatMap((page) => alertsOf(page, byPage.get(page.page.id) ?? [], settings).map((kind) => ({ page, kind })));
+  const alerts = pages.flatMap((page) => alertsOf(page, byPage.get(page.page.id) ?? [], settings, webtoon).map((kind) => ({ page, kind })));
   const scripted = pages.filter((p) => byPage.has(p.page.id)).length;
   // Dessins : pages du récit et pages hors récit qui en ont un.
   const drawn = pages.filter((p) => art.has(p.page.id)).length + items.filter((item) => isExtraItem(item) && item.extra.hasArt).length;
@@ -201,15 +207,15 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
       <div className="flex flex-wrap items-center gap-3 border-b bg-card/60 px-3 py-2">
         {groups.length > 1 && (
           <select
-            aria-label={t("flatplan.volume")}
-            title={t("flatplan.volume")}
+            aria-label={webtoon ? t("flatplan.webtoon.volume") : t("flatplan.volume")}
+            title={webtoon ? t("flatplan.webtoon.volume") : t("flatplan.volume")}
             value={group?.volume?.id ?? ""}
             onChange={(e) => setVolumeId(e.target.value)}
             className={cn(control, "max-w-56")}
           >
             {groups.map((g) => (
               <option key={g.volume?.id ?? ""} value={g.volume?.id ?? ""}>
-                {g.volume ? labelOf(g.volume) : t("flatplan.noVolume")}
+                {g.volume ? labelOf(g.volume) : webtoon ? t("flatplan.webtoon.noVolume") : t("flatplan.noVolume")}
               </option>
             ))}
           </select>
@@ -236,7 +242,7 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
             },
           ]}
         />
-        <InfoTip>{mode === "production" ? <StageLegend /> : <ScriptLegend />}</InfoTip>
+        <InfoTip>{mode === "production" ? <StageLegend /> : <ScriptLegend webtoon={webtoon} />}</InfoTip>
 
         <div className="ml-auto flex items-center gap-1">
           {/* Ce qui sert de temps en temps : rangé dans « … ». */}
@@ -262,15 +268,20 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
                 run: () => setPanel(panel === "extras" ? null : "extras"),
               },
               // Un seul interrupteur : activé = manga (droite à gauche), sinon BD.
-              {
-                id: "direction",
-                label: t("flatplan.rtl"),
-                icon: direction === "rtl" ? ArrowLeft : ArrowRight,
-                separated: true,
-                toggle: direction === "rtl",
-                run: () => setDirection(project.id, direction === "rtl" ? "ltr" : "rtl"),
-              },
-              { id: "folio", label: t("flatplan.firstFolioMenu", { folio: firstFolio }), icon: Hash, separated: true, run: () => setEditingFolio(true) },
+              // Le webtoon se lit de haut en bas : ni sens, ni folio de départ.
+              ...(webtoon
+                ? []
+                : [
+                    {
+                      id: "direction",
+                      label: t("flatplan.rtl"),
+                      icon: direction === "rtl" ? ArrowLeft : ArrowRight,
+                      separated: true,
+                      toggle: direction === "rtl",
+                      run: () => setDirection(project.id, direction === "rtl" ? "ltr" : "rtl"),
+                    },
+                    { id: "folio", label: t("flatplan.firstFolioMenu", { folio: firstFolio }), icon: Hash, separated: true, run: () => setEditingFolio(true) },
+                  ]),
             ]}
           />
           <ScriptExportMenu
@@ -357,10 +368,17 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
           <div className="space-y-6 px-6 py-6 pb-24">
             <Covers projectId={project.id} extras={volumeExtras} mode={mode} onOpen={setEditingExtra} />
 
-            <ol className={cn("flex flex-wrap gap-x-6 gap-y-5", direction === "rtl" && "flex-row-reverse")} aria-label={t("flatplan.spreads")}>
+            {webtoon && <p className="text-sm text-muted-foreground">{t("flatplan.webtoon.hint")}</p>}
+            <ol
+              className={cn("flex flex-wrap gap-x-6 gap-y-5", !webtoon && direction === "rtl" && "flex-row-reverse")}
+              aria-label={webtoon ? t("flatplan.webtoon.strip") : t("flatplan.spreads")}
+            >
               {spreads.map((spread) => (
-                <li key={itemId((spread.first ?? spread.second) as FlatplanItem)} className={cn("flex gap-0.5", direction === "rtl" && "flex-row-reverse")}>
-                  {[spread.first, spread.second].map((page, side) =>
+                <li
+                  key={itemId((spread.first ?? spread.second) as FlatplanItem)}
+                  className={cn("flex gap-0.5", !webtoon && direction === "rtl" && "flex-row-reverse")}
+                >
+                  {(webtoon ? [spread.first] : [spread.first, spread.second]).map((page, side) =>
                     page && isExtraItem(page) ? (
                       <ExtraCard key={page.extra.id} projectId={project.id} item={page} mode={mode} onOpen={() => setEditingExtra(page.extra)} />
                     ) : page ? (
@@ -374,7 +392,7 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
                         label={labelOf(page.page)}
                         panels={byPage.get(page.page.id) ?? []}
                         art={art.get(page.page.id)}
-                        alerts={alertsOf(page, byPage.get(page.page.id) ?? [], settings).map((kind) => alertText(kind, page))}
+                        alerts={alertsOf(page, byPage.get(page.page.id) ?? [], settings, webtoon).map((kind) => alertText(kind, page))}
                         loadThumbnail={loadThumbnail}
                         onOpen={() => onOpenFeature(structureNodeTabId(page.page.id))}
                       />
@@ -499,7 +517,7 @@ function FirstFolioDialog({ value, onSave, onClose }: { value: number; onSave: (
 }
 
 /** Légende du mode « Scénario et dessin ». */
-function ScriptLegend() {
+function ScriptLegend({ webtoon }: { webtoon: boolean }) {
   const { t } = useTranslation("manga");
   return (
     <ul className="space-y-1.5">
@@ -515,19 +533,22 @@ function ScriptLegend() {
         <span className="h-3.5 w-2.5 shrink-0 rounded-[2px] border-2 border-success bg-card" aria-hidden="true" />
         {t("flatplan.legend.drawn")}
       </li>
-      <li className="flex items-center gap-2">
-        <RotateCw className="size-3.5 shrink-0" aria-hidden="true" />
-        {t("flatplan.legend.turn")}
-      </li>
+      {!webtoon && (
+        <li className="flex items-center gap-2">
+          <RotateCw className="size-3.5 shrink-0" aria-hidden="true" />
+          {t("flatplan.legend.turn")}
+        </li>
+      )}
     </ul>
   );
 }
 
 type PageAlert = "turn" | "volume";
 
-function alertsOf(page: FolioPage, panels: Panel[], settings: MangaSettings | null): PageAlert[] {
+/** `webtoon` : pas de tourné de page, donc pas d'alerte de vis-à-vis. */
+function alertsOf(page: FolioPage, panels: Panel[], settings: MangaSettings | null, webtoon = false): PageAlert[] {
   const alerts: PageAlert[] = [];
-  if (isTurnMisplaced(page)) alerts.push("turn");
+  if (!webtoon && isTurnMisplaced(page)) alerts.push("turn");
   if (pageVolume(pageStats(panels), settings) === "high") alerts.push("volume");
   return alerts;
 }
