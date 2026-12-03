@@ -1,9 +1,10 @@
 import { CoherenceFactsCard } from "@/components/coherence/CoherenceFactsCard";
+import { SheetSaveButton } from "@/components/common/SheetSaveButton";
 import { LinkedBoardsCard } from "@/components/boards/LinkedBoardsCard";
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { portraitFrameKey } from "@/lib/imageFrame";
-import { FolderTree, PackageX, Plus, Save, Trash2 } from "lucide-react";
+import { FolderTree, PackageX, Plus, Trash2 } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { VersionsButton } from "@/components/history/VersionsDialog";
 import { Button } from "@/components/ui/button";
@@ -42,7 +43,6 @@ import {
 } from "@/lib/world";
 import { useWorldEntries, useWorldEntry, useWorldImageUrl, useWorldStore } from "@/stores/worldStore";
 import type { WorldModule } from "@/types";
-import { IconSwap } from "@/components/common/IconSwap";
 
 /**
  * Fiche d'un objet ou d'une espèce, dans son propre onglet. Les
@@ -229,7 +229,7 @@ export function WorldEditView({
       count={children.length}
       actions={
         canContain ? (
-          <Button type="button" size="sm" variant="outline" onClick={addInside} disabled={deleting}>
+          <Button type="button" onClick={addInside} disabled={deleting}>
             <Plus />
             <span className="hidden sm:inline">{labels.text("children.add")}</span>
           </Button>
@@ -261,10 +261,7 @@ export function WorldEditView({
 
   const saveButtons = (
     <>
-      <Button type="submit" disabled={!dirty || saving}>
-        <IconSwap state={saving}>{saving ? <LoadingDots /> : <Save />}</IconSwap>
-        {t("common:actions.save")}
-      </Button>
+      <SheetSaveButton dirty={dirty} saving={saving} />
 
       {dirty && (
         <Button

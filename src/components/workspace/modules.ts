@@ -522,7 +522,8 @@ export function featureAvailable(featureId: string, projectType: string | null |
   if (SERIES_FEATURES.has(featureId)) return projectType === "series";
   if (FILM_FEATURES.has(featureId)) return projectType === "film";
   if (featureId === STORY_READ_FEATURE) return projectType !== "novel" && !usesMangaTools(projectType) && projectType !== "film";
-  if (featureId === STORY_CONTINUITY_FEATURE) return !usesMangaTools(projectType) && projectType !== "novel" && projectType !== "series" && projectType !== "film";
+  if (featureId === STORY_CONTINUITY_FEATURE)
+    return !usesMangaTools(projectType) && projectType !== "novel" && projectType !== "series" && projectType !== "film";
   return true;
 }
 

@@ -1,4 +1,5 @@
 import { fileNameOf } from "@/lib/notify";
+import { useInspectorSave } from "@/components/ui/inspectorSlot";
 import { useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -376,6 +377,16 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
     }
   }
 
+  // Dans l'inspecteur : « Enregistrer » de la fiche valide la note ou le déplacement (pas de boutons ici).
+  const noteInPanel = useInspectorSave(noteOf !== null, () => void commitNote(), false);
+  const moveInPanel = useInspectorSave(
+    moving !== null,
+    () => {
+      if (moving && moving.target !== moving.document.nodeId) void commitMove();
+    },
+    false,
+  );
+
   return (
     <>
       <CollapsibleCard
@@ -386,10 +397,12 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
         description={t("description", { name })}
         count={documents ? list.length : undefined}
         actions={
-          <div className="flex items-center gap-1">
+          <div className="flex flex-1 items-center justify-end gap-1">
+            {/* Mode d'emploi de la liste (déposer, raccourcis) : en haut à gauche, s'il y a des documents. */}
+            {list.length > 0 && <InfoTip className="mr-auto">{t("dropHint")}</InfoTip>}
             <Button
               type="button"
-              size="icon-sm"
+              size="icon"
               variant="ghost"
               onClick={() => void newText()}
               aria-label={t("actions.newText")}
@@ -397,7 +410,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
             >
               <FilePlus2 />
             </Button>
-            <Button type="button" size="sm" variant="outline" disabled={busy !== null} onClick={() => void pick()}>
+            <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void pick()}>
               <Upload />
               <span className="hidden sm:inline">{t("actions.add")}</span>
             </Button>
@@ -449,7 +462,6 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
                   <Upload className="size-6" aria-hidden="true" />
                 </span>
                 <span className="font-medium text-foreground">{t("empty.title")}</span>
-                <span className="max-w-md text-xs">{t("empty.hint")}</span>
               </div>
             </>
           ) : (
@@ -485,7 +497,9 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
                 </SelectionBar>
               )}
 
-              <ul ref={listRef} className="space-y-2" aria-label={t("title")}>
+              {/* Même présentation que « Liens avec l'univers » et « Contenu » : pas de cadre
+                  par document, de fins traits entre les lignes, la ligne entière au survol. */}
+              <ul ref={listRef} className="divide-y divide-border/60 border-b border-border/60" aria-label={t("title")}>
                 {list.map((document, index) => (
                   <li
                     key={document.id}
@@ -495,8 +509,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
                     onDoubleClick={() => setViewing(document.id)}
                     aria-label={document.name}
                     className={cn(
-                      // Un cadre par document.
-                      "group flex items-center gap-3 rounded-lg border bg-card px-3 py-2.5 outline-none hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring",
+                      "group flex items-center gap-3 py-3 outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring",
                       selection.isSelected(document.id) && "bg-accent/60",
                     )}
                   >
@@ -543,8 +556,14 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
                           {document.name}
                         </button>
                       )}
-                      <p className="truncate text-xs text-muted-foreground">{t("updatedOn", { date: date(document.updatedAt) })}</p>
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">{t("updatedOn", { date: date(document.updatedAt) })}</p>
                     </div>
+                    {/* Pastille à droite, comme « 12 pages » ou « 6 endroits » : le nombre de versions. */}
+                    {document.versions > 1 && (
+                      <span className="hidden max-w-40 shrink-0 truncate rounded-full border px-2 py-0.5 text-xs text-muted-foreground sm:inline">
+                        {t("versionsShort", { count: document.versions })}
+                      </span>
+                    )}
                     {external[externalKey(projectId, document.id)] && (
                       <span className="hidden rounded-full bg-primary/10 px-2 py-0.5 text-[0.7rem] text-primary sm:inline">{t("external.badge")}</span>
                     )}
@@ -574,7 +593,6 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
                   </li>
                 ))}
               </ul>
-              <InfoTip>{t("dropHint")}</InfoTip>
             </>
           )}
         </div>
@@ -606,12 +624,14 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
           placeholder={t("note.placeholder")}
           className={cn(fieldClass, "mt-4 resize-y py-2 leading-6")}
         />
-        <DialogFooter className="mt-4 gap-2">
-          <Button variant="ghost" onClick={() => setNoteOf(null)}>
-            {t("common:actions.cancel")}
-          </Button>
-          <Button onClick={() => void commitNote()}>{t("common:actions.save")}</Button>
-        </DialogFooter>
+        {!noteInPanel && (
+          <DialogFooter className="mt-4 gap-2">
+            <Button variant="ghost" onClick={() => setNoteOf(null)}>
+              {t("common:actions.cancel")}
+            </Button>
+            <Button onClick={() => void commitNote()}>{t("common:actions.save")}</Button>
+          </DialogFooter>
+        )}
       </Dialog>
 
       <Dialog inspector open={moving !== null} onOpenChange={(value) => !value && setMoving(null)}>
@@ -633,14 +653,16 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
             </option>
           ))}
         </select>
-        <DialogFooter className="mt-4 gap-2">
-          <Button variant="ghost" onClick={() => setMoving(null)}>
-            {t("common:actions.cancel")}
-          </Button>
-          <Button disabled={!moving || moving.target === moving.document.nodeId} onClick={() => void commitMove()}>
-            {t("move.confirm")}
-          </Button>
-        </DialogFooter>
+        {!moveInPanel && (
+          <DialogFooter className="mt-4 gap-2">
+            <Button variant="ghost" onClick={() => setMoving(null)}>
+              {t("common:actions.cancel")}
+            </Button>
+            <Button disabled={!moving || moving.target === moving.document.nodeId} onClick={() => void commitMove()}>
+              {t("move.confirm")}
+            </Button>
+          </DialogFooter>
+        )}
       </Dialog>
     </>
   );

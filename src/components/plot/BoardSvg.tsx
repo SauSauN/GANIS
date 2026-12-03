@@ -105,9 +105,7 @@ export function BoardSvg({ data, m, lanes, rows, height, view, selection, focus,
         <line key={`act-${row}`} x1={0} x2="100%" y1={rowTop(m, row)} y2={rowTop(m, row)} className="stroke-foreground" strokeWidth={1.6} opacity={0.5} />
       ))}
       {/* Début de l'histoire principale */}
-      {m.past > 0 && (
-        <line x1={0} x2="100%" y1={m.past * m.row} y2={m.past * m.row} className="stroke-primary" strokeWidth={2} strokeDasharray="6 5" />
-      )}
+      {m.past > 0 && <line x1={0} x2="100%" y1={m.past * m.row} y2={m.past * m.row} className="stroke-primary" strokeWidth={2} strokeDasharray="6 5" />}
 
       {lanes.map((lane, i) => {
         const x = i * m.lane + m.lane / 2;

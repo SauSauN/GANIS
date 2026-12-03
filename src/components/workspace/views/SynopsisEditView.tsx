@@ -122,7 +122,7 @@ function TagList({ id, label, placeholder, values, disabled, onChange }: TagList
           onKeyDown={handleKeyDown}
         />
 
-        <Button type="button" variant="outline" onClick={addTag} disabled={disabled || full || !draft.trim()}>
+        <Button type="button" onClick={addTag} disabled={disabled || full || !draft.trim()}>
           <Plus />
           {t("tags.add")}
         </Button>

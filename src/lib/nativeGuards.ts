@@ -123,3 +123,26 @@ export function initNativeGuards(): void {
   window.addEventListener("mouseup", blockHistoryButton, true);
   window.addEventListener("auxclick", blockHistoryButton, true);
 }
+
+/**
+ * Pas de saisie semi-automatique du navigateur : WebView2 propose sinon,
+ * sous chaque champ, des textes déjà tapés ailleurs (« Ramener Yuzu avant
+ * la Conjonction » sous « Yeux »). Chaque champ qui ne demande rien de
+ * particulier (`autocomplete` absent) reçoit `autocomplete="off"` dès qu'il
+ * prend le focus, avant que la proposition n'apparaisse. Les champs qui en
+ * déclarent un (mot de passe, nom, code à usage unique…) gardent le leur.
+ */
+export function initNoAutofill(): void {
+  if (autofillInstalled) return;
+  autofillInstalled = true;
+  const disable = (element: Element | null) => {
+    if ((element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) && !element.hasAttribute("autocomplete")) {
+      element.setAttribute("autocomplete", "off");
+    }
+  };
+  document.addEventListener("focusin", (event) => disable(event.target as Element | null), true);
+  // Au clic, avant même le focus : la proposition s'ouvre parfois dès le clic.
+  document.addEventListener("pointerdown", (event) => disable(event.target as Element | null), true);
+}
+
+let autofillInstalled = false;

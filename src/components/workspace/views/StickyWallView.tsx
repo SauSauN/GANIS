@@ -10,6 +10,7 @@ import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { InfoTip } from "@/components/common/InfoTip";
 import { ColorMenu } from "@/components/common/ColorMenu";
+import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
 
 interface StickyWallViewProps {
   projectId: string;
@@ -209,6 +210,8 @@ export function StickyWallView({ projectId, feature }: StickyWallViewProps) {
   const updateSticky = useNoteStore((state) => state.updateSticky);
   const raiseSticky = useNoteStore((state) => state.raiseSticky);
   const deleteSticky = useNoteStore((state) => state.deleteSticky);
+  /** Post-it dont on demande la suppression (fenêtre de confirmation). */
+  const [deleting, setDeleting] = useState<StickyNote | null>(null);
 
   // Erreurs d'action en notification : le mur ne bouge pas.
   const setMessage = (text: string | null) => {
@@ -299,12 +302,25 @@ export function StickyWallView({ projectId, feature }: StickyWallViewProps) {
               sticky={sticky}
               onChange={(input) => updateSticky(projectId, sticky.id, input)}
               onRaise={() => void raiseSticky(projectId, sticky.id).catch(report)}
-              onDelete={() => void deleteSticky(projectId, sticky.id).catch(report)}
+              onDelete={() => setDeleting(sticky)}
               onError={setMessage}
             />
           ))}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title={t("wall.deleteTitle")}
+        description={deleting?.text.trim() ? t("wall.deleteDescription", { text: deleting.text.trim().slice(0, 80) }) : t("wall.deleteDescriptionEmpty")}
+        confirmLabel={t("wall.deleteConfirm")}
+        onCancel={() => setDeleting(null)}
+        onConfirm={async () => {
+          if (!deleting) return;
+          await deleteSticky(projectId, deleting.id);
+          setDeleting(null);
+        }}
+      />
     </main>
   );
 }

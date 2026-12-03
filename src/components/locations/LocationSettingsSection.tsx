@@ -163,7 +163,7 @@ export function LocationSettingsSection({ projectId }: { projectId: string }) {
                 </option>
               ))}
             </select>
-            <Button type="button" variant="outline" disabled={locked || !name.trim()} onClick={() => void add()}>
+            <Button type="button" disabled={locked || !name.trim()} onClick={() => void add()}>
               <Plus />
               {t("settings.types.add")}
             </Button>
@@ -268,7 +268,7 @@ function StatusListCard({ projectId }: { projectId: string }) {
               }
             }}
           />
-          <Button type="button" variant="outline" disabled={locked || !draft.trim()} onClick={() => void add()}>
+          <Button type="button" disabled={locked || !draft.trim()} onClick={() => void add()}>
             <Plus />
             {t("settings.statuses.add")}
           </Button>

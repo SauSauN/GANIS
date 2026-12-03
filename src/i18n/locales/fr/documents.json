@@ -3,8 +3,7 @@
   "description": "Les fichiers de « {{name}} » : pages, PDF, Word, images, sons…",
   "loading": "Chargement des documents…",
   "empty": {
-    "title": "Ajouter des fichiers",
-    "hint": "Ou déposez vos fichiers ici."
+    "title": "Ajouter des fichiers"
   },
   "dropHere": "Déposez pour ranger dans « {{name}} »",
   "dropHint": "Déposez des fichiers sur cette carte pour les ajouter. Entrée : ouvrir · F2 : renommer · Alt+↑/↓ : changer l'ordre.",

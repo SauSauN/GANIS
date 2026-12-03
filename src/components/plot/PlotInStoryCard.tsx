@@ -55,11 +55,11 @@ export function PlotInStoryCard({ projectId, target, name, onOpenFeature }: Plot
       // Au-dessus, à droite : lire la trame, ou l'ouvrir pour y relier la fiche.
       actions={
         events.length > 0 ? (
-          <Button type="button" size="sm" variant="outline" onClick={() => show(events[0].id, "plot.reading")}>
+          <Button type="button" variant="outline" onClick={() => show(events[0].id, "plot.reading")}>
             {t("inStory.read")}
           </Button>
         ) : bare ? (
-          <Button type="button" size="sm" variant="outline" onClick={() => onOpenFeature("plot.board")}>
+          <Button type="button" variant="outline" onClick={() => onOpenFeature("plot.board")}>
             <Waypoints />
             {t("inStory.openBoard")}
           </Button>

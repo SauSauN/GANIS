@@ -558,7 +558,8 @@ test.describe("Personnages", () => {
     await inspecteur.getByRole("button", { name: "Enregistrer" }).click();
     await inspecteur.getByRole("button", { name: "Fermer l'inspecteur" }).click();
     await expect(inspecteur).toHaveCount(0);
-    await fiche.getByRole("button", { name: "Inspecteur" }).click();
+    // Plus de bouton « Inspecteur » : « Modifier » d'une section le rouvre.
+    await apercu.getByRole("button", { name: "Modifier" }).first().click();
     await expect(inspecteur).toBeVisible();
 
     // Sous-onglet « Apparence » : vide, il invite à remplir dans l'inspecteur.
@@ -907,7 +908,13 @@ test.describe("Découpage et trame", () => {
     await page.getByRole("menuitem", { name: "Personnages" }).click();
     const dialog = page.getByRole("dialog").last();
     await dialog.getByLabel("Personnages").selectOption({ label: "Aldric VENN" });
-    await dialog.getByRole("button", { name: "Enregistrer" }).click();
+    // Dans l'inspecteur, c'est « Enregistrer » de la fiche qui valide ; sinon celui de la fenêtre.
+    await page
+      .getByTestId("sheet-inspector")
+      .getByRole("button", { name: "Enregistrer" })
+      .or(dialog.getByRole("button", { name: "Enregistrer" }))
+      .first()
+      .click();
     await expect(dialog).toBeHidden();
 
     const etat = view().getByLabel("État de Aldric VENN");

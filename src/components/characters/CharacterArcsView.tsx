@@ -558,7 +558,7 @@ export function CharacterArcsView({ projectId, feature, onOpenFeature }: Charact
                     })}
                   </ol>
                   <div className="pl-12">
-                    <Button variant="outline" className="w-full" onClick={addBeat}>
+                    <Button className="w-full" onClick={addBeat}>
                       <Plus />
                       {t("arcs.addBeat")}
                     </Button>

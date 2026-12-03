@@ -3,8 +3,7 @@
   "description": "The files of “{{name}}”: pages, PDFs, Word files, images, sounds…",
   "loading": "Loading documents…",
   "empty": {
-    "title": "Add files",
-    "hint": "Or drop your files here."
+    "title": "Add files"
   },
   "dropHere": "Drop to file in “{{name}}”",
   "dropHint": "Drop files on this card to add them. Enter: open · F2: rename · Alt+↑/↓: reorder.",

@@ -1,10 +1,11 @@
 import { CoherenceFactsCard } from "@/components/coherence/CoherenceFactsCard";
+import { SheetSaveButton } from "@/components/common/SheetSaveButton";
 import { LinkedBoardsCard } from "@/components/boards/LinkedBoardsCard";
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { VersionsButton } from "@/components/history/VersionsDialog";
 import { portraitFrameKey } from "@/lib/imageFrame";
 import { useTranslation } from "react-i18next";
-import { MapPinOff, Network, Plus, Save, Trash2 } from "lucide-react";
+import { MapPinOff, Network, Plus, Trash2 } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,7 +39,6 @@ import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { useSheetPreview } from "@/stores/sheetPreviewStore";
 import { DockShell } from "@/components/common/SheetDock";
-import { IconSwap } from "@/components/common/IconSwap";
 
 interface LocationEditViewProps {
   projectId: string;
@@ -231,7 +231,7 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
       description={t("sections.children.description", { name: location.name })}
       count={children.length}
       actions={
-        <Button type="button" size="sm" variant="outline" onClick={addInside} disabled={deleting}>
+        <Button type="button" onClick={addInside} disabled={deleting}>
           <Plus />
           <span className="hidden sm:inline">{t("sections.children.add")}</span>
         </Button>
@@ -263,10 +263,7 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
 
   const saveButtons = (
     <>
-      <Button type="submit" disabled={!dirty || saving}>
-        <IconSwap state={saving}>{saving ? <LoadingDots /> : <Save />}</IconSwap>
-        {t("common:actions.save")}
-      </Button>
+      <SheetSaveButton dirty={dirty} saving={saving} />
 
       {dirty && (
         <Button

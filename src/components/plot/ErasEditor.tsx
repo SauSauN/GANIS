@@ -83,7 +83,7 @@ export function ErasEditor({ data, mutate, yearText, openId, onOpenChange, onSho
               </li>
             ))}
           </ul>
-          <Button variant="outline" className="w-full" onClick={add}>
+          <Button className="w-full" onClick={add}>
             <Plus />
             {t("timeline.addEra")}
           </Button>

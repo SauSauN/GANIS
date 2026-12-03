@@ -400,7 +400,7 @@ function FamilyTreeCanvas({ projectId, characters, relations, rootId, fitKey, on
             <p className="mt-2 text-sm text-muted-foreground">{t("tree.emptyHint")}</p>
             <div className="mt-5 grid grid-cols-2 gap-1.5">
               {(["parent", "child", "partner", "sibling"] as const).map((what) => (
-                <Button key={what} variant="outline" size="sm" onClick={() => addKin(what, rootId)}>
+                <Button key={what} size="sm" onClick={() => addKin(what, rootId)}>
                   <Plus />
                   {t(`tree.addKin.${what}`)}
                 </Button>
@@ -609,7 +609,7 @@ function KinPanel({
       <div className="space-y-2 border-t px-4 py-3">
         <div className="grid grid-cols-2 gap-1.5">
           {(["parent", "child", "partner", "sibling"] as const).map((what) => (
-            <Button key={what} variant="outline" size="sm" onClick={() => onAdd(what)}>
+            <Button key={what} size="sm" onClick={() => onAdd(what)}>
               <Plus />
               {t(`tree.addKin.${what}`)}
             </Button>

@@ -125,6 +125,8 @@
     "description": "Objectif, pages visées et statut.",
     "goal": "Objectif narratif",
     "goalPlaceholder": "Ex. Kaito découvre que son maître l'a trahi.",
+    "goalEmpty": "Aucun objectif pour l'instant.",
+    "keyInfo": "Informations clés",
     "pageGoal": "Pages visées",
     "pageGoalPlaceholder": "Aucun",
     "pages": "{{written}} / {{goal}} pages",

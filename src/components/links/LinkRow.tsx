@@ -1,5 +1,5 @@
-import type { CSSProperties, ReactNode } from "react";
-import { Pencil } from "lucide-react";
+import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { ChevronRight, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBareCards } from "@/components/workspace/views/CollapsibleCard";
 import { cn } from "@/lib/utils";
@@ -23,15 +23,29 @@ export function LinkList({ children, ordered }: { children: ReactNode; ordered?:
 /** Groupe de lignes sous un petit titre (« Personnages (3) »). */
 export function LinkGroup({ title, count, children }: { title: string; count?: number; children: ReactNode }) {
   const bare = useBareCards();
+  /** Sous-onglet de la fiche : chaque groupe se replie (« › »), ouvert par défaut. */
+  const [open, setOpen] = useState(true);
+  const contentId = useId();
   if (bare) {
     // Même titre que les blocs de lecture (« Informations clés ») : grand, avec un trait dessous.
     return (
       <section>
-        <h3 className="flex items-baseline gap-2 border-b pb-3 text-lg font-semibold">
-          {title}
-          {count !== undefined && <span className="text-sm font-normal text-muted-foreground tabular-nums">{count}</span>}
+        <h3 className={cn("border-b pb-3 text-lg font-semibold", !open && "border-b-0")}>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={contentId}
+            onClick={() => setOpen((value) => !value)}
+            className="-ml-1 flex items-baseline gap-2 rounded-md px-1 text-left hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <ChevronRight className={cn("size-4 shrink-0 self-center transition-transform", open && "rotate-90")} aria-hidden="true" />
+            {title}
+            {count !== undefined && <span className="text-sm font-normal text-muted-foreground tabular-nums">{count}</span>}
+          </button>
         </h3>
-        {children}
+        <div id={contentId} hidden={!open}>
+          {children}
+        </div>
       </section>
     );
   }

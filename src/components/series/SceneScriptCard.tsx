@@ -291,12 +291,7 @@ export function SceneScriptCard({ draft, failed, onChange, characters, locations
 
           <div className="flex flex-wrap items-center gap-1.5">
             {SCREENPLAY_KINDS.map((kind) => (
-              <Button
-                key={kind}
-                variant="outline"
-                size="sm"
-                onClick={() => insert(draft.blocks.length, newBlock(kind, kind === "dialogue" ? lastSpeaker : null))}
-              >
+              <Button key={kind} size="sm" onClick={() => insert(draft.blocks.length, newBlock(kind, kind === "dialogue" ? lastSpeaker : null))}>
                 <Plus />
                 {t(`kind.${kind}`)}
               </Button>

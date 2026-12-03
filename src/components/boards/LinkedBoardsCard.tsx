@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Lightbulb, Link2 } from "lucide-react";
+import { Lightbulb, GitMerge } from "lucide-react";
 import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useInspectorSave } from "@/components/ui/inspectorSlot";
 import { LinkList, LinkRow } from "@/components/links/LinkRow";
 import { CollapsibleCard, useBareCards, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
 import { boardLinksTo, boardTabId, type BoardLinkKind } from "@/lib/boards";
@@ -40,6 +41,7 @@ export function LinkedBoardsCard({ projectId, target, name, onOpenFeature }: Lin
 
   /** Relie les planches cochées à la fiche. */
   function linkChecked() {
+    if (checked.size === 0) return;
     const store = useBoardStore.getState();
     for (const boardId of checked) {
       store.update(projectId, boardId, (data) => {
@@ -55,6 +57,9 @@ export function LinkedBoardsCard({ projectId, target, name, onOpenFeature }: Lin
     if (!next.delete(id)) next.add(id);
     setChecked(next);
   }
+
+  // Dans l'inspecteur : « Enregistrer » de la fiche relie les planches cochées (pas de boutons ici).
+  const inPanel = useInspectorSave(picking, linkChecked, false);
 
   /** Choix de la planche à relier : dans l'inspecteur (second affichage), sinon en fenêtre. */
   const picker = (
@@ -80,14 +85,16 @@ export function LinkedBoardsCard({ projectId, target, name, onOpenFeature }: Lin
           </label>
         ))}
       </div>
-      <DialogFooter className="mt-5 gap-2">
-        <Button type="button" size="sm" variant="ghost" onClick={() => setPicking(false)}>
-          {t("common:actions.cancel")}
-        </Button>
-        <Button type="button" size="sm" disabled={checked.size === 0} onClick={linkChecked}>
-          {t("boards.links.link")}
-        </Button>
-      </DialogFooter>
+      {!inPanel && (
+        <DialogFooter className="mt-5 gap-2">
+          <Button type="button" size="sm" variant="ghost" onClick={() => setPicking(false)}>
+            {t("common:actions.cancel")}
+          </Button>
+          <Button type="button" size="sm" disabled={checked.size === 0} onClick={linkChecked}>
+            {t("boards.links.link")}
+          </Button>
+        </DialogFooter>
+      )}
     </Dialog>
   );
 
@@ -104,8 +111,8 @@ export function LinkedBoardsCard({ projectId, target, name, onOpenFeature }: Lin
       // « Relier une planche » : toujours au-dessus, à droite (jamais dans le cadre vide).
       actions={
         others.length > 0 ? (
-          <Button type="button" size="sm" variant="outline" onClick={() => setPicking(true)}>
-            <Link2 />
+          <Button type="button" variant="outline" onClick={() => setPicking(true)}>
+            <GitMerge />
             {t("boards.links.link")}
           </Button>
         ) : undefined

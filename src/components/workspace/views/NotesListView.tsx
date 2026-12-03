@@ -78,10 +78,44 @@ export function NotesListView({ projectId, feature, onOpenFeature }: NotesListVi
       title={feature.label}
       description={loaded ? t("list.count", { count: notes.length }) : undefined}
       actions={
-        <Button onClick={newNote}>
-          <Plus className="size-4" />
-          {t("list.newNote")}
-        </Button>
+        <div className="relative flex items-center">
+          {/* Sélection : seulement quand une note est cochée, à côté de « Nouvelle note ».
+              Hors du flux (à gauche du bouton) : l'en-tête et la liste ne bougent pas. */}
+          {selection.count > 0 && (
+            <SelectionBar
+              selection={selection}
+              disabled={busy}
+              className="absolute top-1/2 right-full mr-3 min-h-9 -translate-y-1/2 flex-nowrap rounded-none border-0 bg-background p-0 whitespace-nowrap [&>div]:flex-nowrap"
+            >
+              <select
+                aria-label={t("list.moveTo")}
+                value=""
+                disabled={busy}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  if (value) void moveSelected(value === ROOT ? null : value);
+                }}
+                className={cn(fieldClass, "h-8 w-52")}
+              >
+                <option value="">{t("list.moveTo")}</option>
+                <option value={ROOT}>{t("list.rootOnly")}</option>
+                {folderOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <Button variant="destructive" size="sm" disabled={busy} onClick={() => setConfirmDelete(true)}>
+                <Trash2 className="mr-1.5 size-3.5" />
+                {t("list.deleteSelected")}
+              </Button>
+            </SelectionBar>
+          )}
+          <Button onClick={newNote}>
+            <Plus className="size-4" />
+            {t("list.newNote")}
+          </Button>
+        </div>
       }
     >
       <div className="mb-5 flex flex-wrap items-center gap-3">
@@ -121,33 +155,6 @@ export function NotesListView({ projectId, feature, onOpenFeature }: NotesListVi
         <p role="alert" className="mb-4 text-sm text-destructive">
           {error}
         </p>
-      )}
-
-      {loaded && visible.some((note) => !note.system) && (
-        <SelectionBar selection={selection} disabled={busy} className="mb-3">
-          <select
-            aria-label={t("list.moveTo")}
-            value=""
-            disabled={busy}
-            onChange={(event) => {
-              const value = event.target.value;
-              if (value) void moveSelected(value === ROOT ? null : value);
-            }}
-            className={cn(fieldClass, "h-8 w-52")}
-          >
-            <option value="">{t("list.moveTo")}</option>
-            <option value={ROOT}>{t("list.rootOnly")}</option>
-            {folderOptions.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <Button variant="destructive" size="sm" disabled={busy} onClick={() => setConfirmDelete(true)}>
-            <Trash2 className="mr-1.5 size-3.5" />
-            {t("list.deleteSelected")}
-          </Button>
-        </SelectionBar>
       )}
 
       {loaded && visible.length === 0 ? (

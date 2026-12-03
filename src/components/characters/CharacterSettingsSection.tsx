@@ -167,7 +167,7 @@ function ListEditor({ projectId, list, disabled }: { projectId: string; list: Ch
             }
           }}
         />
-        <Button type="button" variant="outline" disabled={locked || !draft.trim()} onClick={() => void add()}>
+        <Button type="button" disabled={locked || !draft.trim()} onClick={() => void add()}>
           <Plus />
           {t("characters.lists.add")}
         </Button>

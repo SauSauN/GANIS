@@ -726,7 +726,7 @@ function LanePanel({ projectId, data, links, onOpenFeature, onStartTour, lane }:
         </Button>
       </div>
       <div className="grid gap-1.5">
-        <Button variant="outline" size="sm" onClick={() => addEvent(projectId, lane.id)}>
+        <Button size="sm" onClick={() => addEvent(projectId, lane.id)}>
           <Plus />
           {t("lane.addEvent")}
         </Button>

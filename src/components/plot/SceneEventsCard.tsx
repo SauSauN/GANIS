@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowDown, ArrowUp, Link2, Repeat2, Unlink, Waypoints } from "lucide-react";
+import { ArrowDown, ArrowUp, GitMerge, Repeat2, Unlink, Waypoints, X } from "lucide-react";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useInspectorSave } from "@/components/ui/inspectorSlot";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
 import {
   attachToNode,
@@ -37,8 +38,11 @@ interface SceneEventsCardProps {
  * voit ceux qui y sont racontés à nouveau. Un événement se crée dans la
  * trame (plateau), pas ici : une seule façon de créer, à un seul endroit.
  */
+/** Conseil « reliez plutôt aux scènes » fermé une fois pour toutes. */
+const PREFER_SCENES_KEY = "ganis.sheet.plot.preferScenesClosed";
+
 export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: SceneEventsCardProps) {
-  const { t } = useTranslation("plot");
+  const { t } = useTranslation(["plot", "common"]);
   const [open, setOpen] = useCollapsible("ganis.sheet.plot.node.collapsed");
   const { data } = useProjectPlot(projectId);
   const { structure } = useProjectStructure(projectId);
@@ -48,6 +52,24 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
   /** Événements cochés à relier. */
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [retold, setRetold] = useState(false);
+  /** Conseil « reliez plutôt aux scènes » fermé par sa croix : il ne revient plus. */
+  const [tipClosed, setTipClosed] = useState(() => {
+    try {
+      return localStorage.getItem(PREFER_SCENES_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  function closeTip() {
+    setTipClosed(true);
+    try {
+      localStorage.setItem(PREFER_SCENES_KEY, "1");
+    } catch {
+      // Stockage indisponible : fermé pour cette fois seulement.
+    }
+  }
+  // Dans l'inspecteur : « Enregistrer » de la fiche relie les événements cochés (pas de boutons ici).
+  const inPanel = useInspectorSave(mode === "link", () => linkHere(), false);
 
   if (!data) return null;
 
@@ -157,8 +179,8 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
   const empty = events.length === 0 && again.length === 0;
   const addButtons = (className?: string) => (
     <div className={cn("flex flex-wrap gap-2", className)}>
-      <Button size="sm" variant="outline" onClick={() => setMode("link")} disabled={!others.length}>
-        <Link2 />
+      <Button variant="outline" onClick={() => setMode("link")} disabled={!others.length}>
+        <GitMerge />
         {t("scene.linkExisting")}
       </Button>
     </div>
@@ -184,7 +206,22 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
         </>
       }
     >
-      {hasChildren && <p className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs leading-5">{t("scene.preferScenes")}</p>}
+      {hasChildren && !tipClosed && (
+        <div className="mb-4 flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 py-2 pr-1.5 pl-3 text-xs leading-5">
+          <p className="flex-1">{t("scene.preferScenes")}</p>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            className="-my-0.5 shrink-0"
+            onClick={closeTip}
+            aria-label={t("common:actions.close")}
+            title={t("common:actions.close")}
+          >
+            <X />
+          </Button>
+        </div>
+      )}
 
       {empty ? (
         // Rien de relié : le même cadre vide que partout sur les fiches.
@@ -238,7 +275,8 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
               );
             })}
           </div>
-          <label className="flex items-start gap-2 text-xs">
+          {/* Trait entre la liste et l'option, de la couleur du trait au-dessus des boutons du bas. */}
+          <label className="flex items-start gap-2 border-t pt-3 text-xs">
             <input type="checkbox" className="mt-0.5 size-4 accent-primary" checked={retold} onChange={(e) => setRetold(e.target.checked)} />
             <span>
               {t("scene.asRetold")}
@@ -246,14 +284,16 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
             </span>
           </label>
         </div>
-        <DialogFooter className="mt-5 gap-2">
-          <Button size="sm" variant="ghost" onClick={() => setMode(null)}>
-            {t("dialogs.cancel")}
-          </Button>
-          <Button size="sm" onClick={linkHere} disabled={checked.size === 0}>
-            {t("scene.link")}
-          </Button>
-        </DialogFooter>
+        {!inPanel && (
+          <DialogFooter className="mt-5 gap-2">
+            <Button size="sm" variant="ghost" onClick={() => setMode(null)}>
+              {t("dialogs.cancel")}
+            </Button>
+            <Button size="sm" onClick={linkHere} disabled={checked.size === 0}>
+              {t("scene.link")}
+            </Button>
+          </DialogFooter>
+        )}
       </Dialog>
     </CollapsibleCard>
   );

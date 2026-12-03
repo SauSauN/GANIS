@@ -177,7 +177,7 @@
     "add": "Add",
     "remove": "Remove image",
     "open": "View image full size",
-    "hint": "{{count}} / {{max}} images · you can also drop them here.",
+    "hint": "{{count}} / {{max}} images",
     "close": "Close",
     "previous": "Previous image",
     "next": "Next image",
@@ -354,6 +354,7 @@
     "subtitle": "Properties of {{name}}",
     "open": "Inspector",
     "close": "Close the inspector",
+    "resize": "Resize the inspector (double-click: default size)",
     "edit": "Edit",
     "linksHint": "Links are edited directly in this tab."
   },
@@ -362,6 +363,6 @@
     "description": "Description",
     "keyInfo": "Key information",
     "empty": "Nothing in this section yet.",
-    "fill": "Fill it in the inspector"
+    "fill": "Fill in"
   }
 }

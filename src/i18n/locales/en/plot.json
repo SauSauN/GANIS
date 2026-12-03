@@ -513,7 +513,7 @@
     "unlinkHint": "Remove from this scene (the event stays in the plot)",
     "preferScenes": "This item contains scenes: link events to the scenes instead for a more precise reading order.",
     "addNew": "Add an event",
-    "linkExisting": "Link an existing event",
+    "linkExisting": "Link an event",
     "noLane": "Create a plot on the board first.",
     "newPlaceholder": "E.g. The king discovers the betrayal",
     "newTitle": "New event title",

@@ -12,14 +12,12 @@ import { useTranslation } from "react-i18next";
 import {
   ArrowRight,
   Activity,
-  BookOpen,
   Columns3,
   LayoutTemplate,
   ListTree,
   MoreHorizontal,
   Eye,
   EyeOff,
-  Footprints,
   Info,
   PanelRightClose,
   PanelRightOpen,
@@ -822,9 +820,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
               label={t("toolbar.more")}
               trigger={<MoreHorizontal className="size-4" />}
               items={[
-                { id: "reading", label: t("toolbar.reading"), icon: BookOpen, run: () => onOpenFeature("plot.reading") },
-                { id: "tour", label: t("toolbar.tour"), icon: Footprints, disabled: !data.events.length, run: () => startTour() },
-                { id: "import", label: t("project.fromStructure"), icon: ListTree, separated: true, run: () => setDialog("import") },
+                { id: "import", label: t("project.fromStructure"), icon: ListTree, run: () => setDialog("import") },
                 { id: "templates", label: t("project.templates"), icon: LayoutTemplate, run: () => setDialog("templates") },
                 { id: "clean", label: t("toolbar.clean"), icon: EyeOff, separated: true, run: () => setClean(true) },
               ]}

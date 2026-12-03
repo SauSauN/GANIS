@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, ChevronRight, PanelRightOpen, X, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BareCards } from "@/components/workspace/views/CollapsibleCard";
-import { InspectorSlotContext } from "@/components/ui/inspectorSlot";
+import { InspectorSlotContext, type InspectorPending } from "@/components/ui/inspectorSlot";
 import { cn } from "@/lib/utils";
 
 /*
@@ -104,12 +104,67 @@ export function SheetDock({ visual, name, nameMuted, subtitle, badges, sections,
   const tabsRef = useRef<HTMLDivElement>(null);
   /** Emplacement des actions (relier…) en haut de l'inspecteur : voir `inspectorSlot`. */
   const [slot, setSlot] = useState<HTMLElement | null>(null);
+  /** Action de l'inspecteur enregistrée par « Enregistrer » (voir `inspectorSlot`). */
+  const [pending, setPending] = useState<InspectorPending | null>(null);
   /** Sous-onglets cachés à gauche / à droite (barre trop étroite) : une flèche pour y aller. */
   const [overflow, setOverflow] = useState({ left: false, right: false });
+
+  /**
+   * Largeur tirée à la main (px) ; `null` : largeur par défaut. Jamais
+   * enregistrée : chaque affichage repart de la largeur par défaut.
+   */
+  const [inspectorWidth, setInspectorWidth] = useState<number | null>(null);
+  const [resizing, setResizing] = useState(false);
 
   function setInspectorOpen(open: boolean) {
     setInspectorOpenState(open);
     saveInspectorOpen(open);
+    setInspectorWidth(null);
+  }
+
+  /** Tire le bord gauche de l'inspecteur : de sa largeur par défaut jusqu'au milieu de la fiche. */
+  function startResize(event: React.PointerEvent<HTMLDivElement>) {
+    if (event.button !== 0) return;
+    const aside = event.currentTarget.parentElement;
+    if (!aside) return;
+    event.preventDefault();
+    const handle = event.currentTarget;
+    handle.setPointerCapture(event.pointerId);
+    const startX = event.clientX;
+    const startWidth = aside.getBoundingClientRect().width;
+    const { min, max } = inspectorBounds(aside);
+    // Comme le panneau de gauche : le curseur reste « redimensionner » et rien n'est sélectionné.
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+    setResizing(true);
+    const move = (e: PointerEvent) => setInspectorWidth(Math.round(Math.min(max, Math.max(min, startWidth + startX - e.clientX))));
+    const stop = () => {
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+      setResizing(false);
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", stop);
+      handle.removeEventListener("pointercancel", stop);
+    };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", stop);
+    handle.addEventListener("pointercancel", stop);
+  }
+
+  /** Clavier : flèches gauche / droite (16 px), Origine : largeur par défaut. */
+  function resizeWithKeys(event: React.KeyboardEvent<HTMLDivElement>) {
+    const aside = event.currentTarget.parentElement;
+    if (!aside) return;
+    const { min, max } = inspectorBounds(aside);
+    const width = aside.getBoundingClientRect().width;
+    const step = event.key === "ArrowLeft" ? 16 : event.key === "ArrowRight" ? -16 : 0;
+    if (event.key === "Home") {
+      event.preventDefault();
+      setInspectorWidth(null);
+    } else if (step) {
+      event.preventDefault();
+      setInspectorWidth(Math.round(Math.min(max, Math.max(min, width + step))));
+    }
   }
 
   useEffect(() => {
@@ -192,7 +247,7 @@ export function SheetDock({ visual, name, nameMuted, subtitle, badges, sections,
   }
 
   return (
-    <InspectorSlotContext.Provider value={{ element: inspectorOpen ? slot : null, open: () => setInspectorOpen(true) }}>
+    <InspectorSlotContext.Provider value={{ element: inspectorOpen ? slot : null, open: () => setInspectorOpen(true), pending, setPending }}>
       {/* ================================================================
           LECTURE : en-tête, sous-onglets, section choisie
           ================================================================ */}
@@ -206,12 +261,6 @@ export function SheetDock({ visual, name, nameMuted, subtitle, badges, sections,
               {subtitle && <div className="text-sm text-muted-foreground">{subtitle}</div>}
               {badges && <div className="flex flex-wrap gap-1.5 pt-1">{badges}</div>}
             </div>
-            {!inspectorOpen && (
-              <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={() => setInspectorOpen(true)}>
-                <PanelRightOpen />
-                {t("inspector.open")}
-              </Button>
-            )}
           </div>
 
           {/* Sous-onglets : une flèche de chaque côté quand certains sont cachés. */}
@@ -284,7 +333,29 @@ export function SheetDock({ visual, name, nameMuted, subtitle, badges, sections,
           INSPECTEUR : ancré à droite, la section du sous-onglet affiché
           ================================================================ */}
       {inspectorOpen && (
-        <aside aria-label={t("inspector.title")} data-testid="sheet-inspector" className="flex w-[clamp(18rem,30%,24rem)] shrink-0 flex-col border-l bg-card">
+        <aside
+          aria-label={t("inspector.title")}
+          data-testid="sheet-inspector"
+          className={cn("relative flex shrink-0 flex-col border-l bg-card", inspectorWidth === null && INSPECTOR_DEFAULT_WIDTH)}
+          style={inspectorWidth === null ? undefined : { width: inspectorWidth, maxWidth: "50%" }}
+        >
+          {/* Poignée du bord gauche : tirer pour élargir (jusqu'au milieu), double-clic pour revenir. */}
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label={t("inspector.resize")}
+            title={t("inspector.resize")}
+            tabIndex={0}
+            onPointerDown={startResize}
+            onKeyDown={resizeWithKeys}
+            onDoubleClick={() => setInspectorWidth(null)}
+            className={cn(
+              "absolute inset-y-0 -left-1 z-20 w-2 cursor-col-resize touch-none outline-none",
+              "after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 after:-translate-x-1/2 after:bg-primary after:opacity-0 after:transition-opacity",
+              "hover:after:opacity-100 focus-visible:after:opacity-100",
+              resizing && "after:opacity-100",
+            )}
+          />
           <div className="flex shrink-0 items-center gap-2 border-b px-4 py-3">
             <h2 className="flex-1 text-sm font-semibold">{t("inspector.title")}</h2>
             <Button
@@ -299,7 +370,8 @@ export function SheetDock({ visual, name, nameMuted, subtitle, badges, sections,
             </Button>
           </div>
 
-          <div className="@container min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+          {/* Place de la barre de défilement toujours réservée : rien ne bouge quand un bloc se replie. */}
+          <div className="@container min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">
             {/* Action en cours (relier un personnage, une planche…) : en tête de l'inspecteur. */}
             <div ref={setSlot} className="peer empty:hidden" />
             {/* Seulement la section du sous-onglet affiché ; les liens se modifient dans leur sous-onglet. */}
@@ -320,6 +392,24 @@ export function SheetDock({ visual, name, nameMuted, subtitle, badges, sections,
       )}
     </InspectorSlotContext.Provider>
   );
+}
+
+/** Largeur par défaut de l'inspecteur (rétablie à chaque affichage). */
+const INSPECTOR_DEFAULT_WIDTH = "w-[clamp(18rem,30%,24rem)]";
+
+/**
+ * Largeurs permises : de la largeur par défaut au milieu de la fiche. La
+ * place totale est celle de la lecture et de l'inspecteur réunis : le
+ * parent direct peut être un formulaire en `display: contents`, sans
+ * largeur propre.
+ */
+function inspectorBounds(aside: HTMLElement): { min: number; max: number } {
+  const reading = aside.previousElementSibling;
+  const total = aside.getBoundingClientRect().width + (reading?.getBoundingClientRect().width ?? 0);
+  const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  // Même règle que `INSPECTOR_DEFAULT_WIDTH` : clamp(18rem, 30 %, 24rem).
+  const min = Math.min(24 * rem, Math.max(18 * rem, total * 0.3));
+  return { min, max: Math.max(min, total / 2) };
 }
 
 /** Cadre du second affichage : la fiche et l'inspecteur côte à côte, sur toute la hauteur de l'onglet. */

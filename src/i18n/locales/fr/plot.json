@@ -521,7 +521,7 @@
     "unlinkHint": "Retirer de cette scène (l'événement reste dans la trame)",
     "preferScenes": "Cet élément contient des scènes : reliez plutôt les événements aux scènes, l'ordre de lecture sera plus précis.",
     "addNew": "Ajouter un événement",
-    "linkExisting": "Relier un événement existant",
+    "linkExisting": "Relier un événement",
     "noLane": "Créez d'abord une trame sur le plateau.",
     "newPlaceholder": "Ex. Le roi découvre la trahison",
     "newTitle": "Titre du nouvel événement",

@@ -17,7 +17,7 @@ import {
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { InfoTip } from "@/components/common/InfoTip";
 import { ActionMenu, type MenuItem } from "@/components/documents/ActionMenu";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
 import { fullName } from "@/lib/characters";
@@ -204,7 +204,7 @@ export function PageScriptCard({
             ))}
           </ol>
 
-          <Button variant="outline" onClick={() => insertPanel(draft.panels.length)}>
+          <Button onClick={() => insertPanel(draft.panels.length)}>
             <Plus />
             {t("page.add")}
           </Button>
@@ -463,7 +463,7 @@ function PanelEditor(props: PanelEditorProps) {
             ))}
             <ActionMenu
               label={t("panel.addText")}
-              className="h-8 w-auto gap-1.5 border border-input px-2.5 text-sm text-foreground"
+              className={cn(buttonVariants(), "w-auto hover:text-primary-foreground")}
               trigger={
                 <>
                   <Plus className="size-3.5" />

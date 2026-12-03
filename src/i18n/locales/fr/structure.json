@@ -341,6 +341,11 @@
     "firstAppearance": "Première apparition",
     "link": "Lier à un élément du plan",
     "editLink": "Modifier le lien",
+    "inside": "Dans {{where}}",
+    "insideMore_one": "Dans {{where}} et {{count}} autre",
+    "insideMore_other": "Dans {{where}} et {{count}} autres",
+    "insideCount_one": "{{count}} endroit",
+    "insideCount_other": "{{count}} endroits",
     "entryDescription": "Les éléments du plan (chapitres, scènes…) où cette fiche est au cœur de l'action, présente ou citée.",
     "entryEmpty": "Pas encore liée au plan.",
     "dialog": {

@@ -72,9 +72,17 @@ function Dialog({ open, onOpenChange, children, className, guardInput = true, ro
   useReturnFocus(open);
 
   // Inspecteur fermé : on l'ouvre, l'action s'y affiche au rendu suivant.
+  // Fermé par sa croix une fois l'action affichée : l'action est abandonnée.
+  const shown = React.useRef(false);
   React.useEffect(() => {
-    if (open && inPanel && !slot?.element) slot?.open();
-  }, [open, inPanel, slot]);
+    if (!open || !inPanel) {
+      shown.current = false;
+      return;
+    }
+    if (slot?.element) shown.current = true;
+    else if (shown.current) onOpenChange(false);
+    else slot?.open();
+  }, [open, inPanel, slot, onOpenChange]);
 
   // Nouvelle ouverture : rien n'a encore été saisi.
   React.useEffect(() => {
@@ -162,14 +170,7 @@ function Dialog({ open, onOpenChange, children, className, guardInput = true, ro
   if (inPanel) {
     if (!slot?.element) return null;
     return createPortal(
-      <section
-        ref={panelRef}
-        role={role}
-        aria-labelledby={titleId}
-        aria-describedby={descriptionId}
-        tabIndex={-1}
-        className="border-b bg-muted/30 px-4 py-4 outline-none"
-      >
+      <section ref={panelRef} role={role} aria-labelledby={titleId} aria-describedby={descriptionId} tabIndex={-1} className="px-4 py-4 outline-none">
         <DialogIdsContext.Provider value={{ titleId, descriptionId }}>{children}</DialogIdsContext.Provider>
       </section>,
       slot.element,

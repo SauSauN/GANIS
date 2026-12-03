@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pencil, ScrollText } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
 import { parseList } from "@/lib/characters";
 import { cn } from "@/lib/utils";
 
@@ -33,16 +34,17 @@ export function SheetReading({ description, rows, onEdit }: { description?: stri
   const long = rows.filter((row) => row.kind === "long");
 
   if (!description && rows.length === 0) {
+    // Cadre vide : icône et texte seulement ; le bouton est au-dessus, à droite,
+    // à la place et au format de « Ajouter un lien » (boutons d'une carte).
     return (
-      <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center">
-        <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-          <ScrollText className="size-6" aria-hidden="true" />
-        </span>
-        <p className="text-sm text-muted-foreground">{t("reading.empty")}</p>
-        <Button type="button" variant="outline" size="sm" onClick={onEdit}>
-          <Pencil />
-          {t("reading.fill")}
-        </Button>
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Button type="button" variant="outline" onClick={onEdit}>
+            <Pencil />
+            {t("reading.fill")}
+          </Button>
+        </div>
+        <SheetTabEmpty icon={ScrollText} text={t("reading.empty")} />
       </div>
     );
   }

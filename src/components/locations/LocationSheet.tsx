@@ -85,10 +85,10 @@ function Field({ label, wide, hint, children }: { label: string; wide?: boolean;
   const id = useId();
   const compact = useCompactFields();
 
-  // Inspecteur : l'intitulé à gauche, le champ à droite (les champs larges dessous).
+  // Inspecteur : l'intitulé au-dessus du champ (panneau étroit).
   if (compact) {
     return (
-      <div className={cn(wide ? "space-y-1.5" : "grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] items-center gap-3")}>
+      <div className="space-y-1.5">
         <div className="flex min-w-0 items-center gap-1">
           <Label htmlFor={id} className="min-w-0 text-[0.8rem] font-normal text-muted-foreground [overflow-wrap:anywhere]">
             {label}

@@ -1,10 +1,11 @@
 import { CoherenceFactsCard } from "@/components/coherence/CoherenceFactsCard";
+import { SheetSaveButton } from "@/components/common/SheetSaveButton";
 import { LinkedBoardsCard } from "@/components/boards/LinkedBoardsCard";
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { VersionsButton } from "@/components/history/VersionsDialog";
 import { portraitFrameKey } from "@/lib/imageFrame";
 import { useTranslation } from "react-i18next";
-import { Save, Trash2, UserX } from "lucide-react";
+import { Trash2, UserX } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,7 +25,6 @@ import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { useSheetPreview } from "@/stores/sheetPreviewStore";
 import { DockShell } from "@/components/common/SheetDock";
-import { IconSwap } from "@/components/common/IconSwap";
 
 interface CharacterEditViewProps {
   projectId: string;
@@ -209,10 +209,7 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
 
   const saveButtons = (
     <>
-      <Button type="submit" disabled={!dirty || saving}>
-        <IconSwap state={saving}>{saving ? <LoadingDots /> : <Save />}</IconSwap>
-        {t("common:actions.save")}
-      </Button>
+      <SheetSaveButton dirty={dirty} saving={saving} />
 
       {dirty && (
         <Button

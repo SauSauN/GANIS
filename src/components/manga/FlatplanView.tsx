@@ -139,10 +139,7 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
   const volumeExtras = useMemo(() => extrasOfVolume(extras ?? [], group?.volume?.id ?? null), [extras, group]);
   const items = useMemo(() => volumeSequence(entries ?? [], volumeExtras, firstFolio), [entries, volumeExtras, firstFolio]);
   const pages = useMemo(() => items.filter((item): item is FolioPage => !isExtraItem(item)), [items]);
-  const spreads = useMemo(
-    () => (webtoon ? items.map((item) => ({ first: item, second: null })) : spreadsOf(items)),
-    [items, webtoon],
-  );
+  const spreads = useMemo(() => (webtoon ? items.map((item) => ({ first: item, second: null })) : spreadsOf(items)), [items, webtoon]);
   const byPage = useMemo(() => panelsByPage(panels ?? []), [panels]);
 
   const alerts = pages.flatMap((page) => alertsOf(page, byPage.get(page.page.id) ?? [], settings, webtoon).map((kind) => ({ page, kind })));

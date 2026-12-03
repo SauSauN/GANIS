@@ -1,4 +1,6 @@
 import { LinkedBoardsCard } from "@/components/boards/LinkedBoardsCard";
+import { useInspectorSave } from "@/components/ui/inspectorSlot";
+import { SheetSaveButton } from "@/components/common/SheetSaveButton";
 import { NumberStepper } from "@/components/common/NumberStepper";
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -27,9 +29,9 @@ import { onNovelTextChanged } from "@/lib/novelEvents";
 import { refreshWriting } from "@/stores/writingStore";
 import type { Editor } from "@tiptap/react";
 import { useTranslation } from "react-i18next";
-import { FileQuestion, Flag, Globe, Info, ListTree, MapPinned, Network, Plus, Save, Trash2, Users, type LucideIcon } from "lucide-react";
+import { FileQuestion, Flag, Globe, Info, ListTree, MapPinned, Network, Plus, Trash2, Users, type LucideIcon } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -59,7 +61,6 @@ import { ENTRY_ROLES, splitEntryKey, useNodeEntryItems } from "@/components/stru
 import { MODULE_ICONS } from "@/components/world/worldStyle";
 import { WORKSPACE_MODULE, WORLD_MODULES } from "@/lib/world";
 import { errorText } from "@/lib/errors";
-import { IconSwap } from "@/components/common/IconSwap";
 import { DockShell, SheetDock, type DockTab } from "@/components/common/SheetDock";
 import { SheetReading } from "@/components/common/SheetReading";
 import { useSheetPreview } from "@/stores/sheetPreviewStore";
@@ -560,10 +561,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
   /** Enregistrer / Annuler. Second affichage : hors du formulaire, d'où l'appel direct. */
   const saveButtons = (asForm: boolean) => (
     <>
-      <Button type={asForm ? "submit" : "button"} disabled={!infoDirty || saving} onClick={asForm ? undefined : () => void saveInfo()}>
-        <IconSwap state={saving}>{saving ? <LoadingDots /> : <Save />}</IconSwap>
-        {t("common:actions.save")}
-      </Button>
+      <SheetSaveButton dirty={infoDirty} saving={saving} asForm={asForm} onSave={() => void saveInfo()} />
       {infoDirty && (
         <Button type="button" variant="ghost" disabled={saving} onClick={() => setDraft(base)}>
           {t("common:actions.cancel")}
@@ -867,6 +865,13 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
           items={children}
           headingLabel={(child) => headingOf(child).label}
           colorOf={colorOf}
+          countOf={(child) => {
+            // Nombre d'éléments contenus par l'enfant (« 12 pages »), à droite comme dans « Liens avec l'univers ».
+            const count = children.find((item) => item.id === child.id)?.children.length ?? 0;
+            const sub = levelOf(levels, childLevel + 1);
+            if (!count || !sub || childLevel + 1 >= levels.length) return undefined;
+            return `${count} ${(count > 1 ? sub.other : sub.one).toLocaleLowerCase()}`;
+          }}
           canAdd={childLevel < levels.length}
           addLabel={t("node.sections.children.add", { name: levelOf(levels, childLevel)?.one ?? "" })}
           onAdd={() => void addChild()}
@@ -1162,7 +1167,8 @@ function UniverseLinksSection({ name, loading, groups, labelOfNode, onOpenFeatur
         !loading && addItems.some((item) => !item.disabled) ? (
           <ActionMenu
             label={t("node.sections.universe.add")}
-            className="h-8 w-auto gap-1.5 border px-2.5 text-sm text-foreground"
+            // Bouton « + » : plein, de la couleur principale (comme « Ajouter un post-it »).
+            className={cn(buttonVariants(), "w-auto hover:text-primary-foreground")}
             trigger={
               <>
                 <Plus className="size-4" />
@@ -1188,73 +1194,80 @@ function UniverseLinksSection({ name, loading, groups, labelOfNode, onOpenFeatur
             />
           )}
 
-          {visible.map((group) => {
-            const byId = itemsOf.get(group.key)!;
-            const linked = new Set(group.direct.map((link) => link.id));
-            const first = new Set(group.firstHere);
+          <div className="space-y-5">
+            {visible.map((group) => {
+              const byId = itemsOf.get(group.key)!;
+              const linked = new Set(group.direct.map((link) => link.id));
+              const first = new Set(group.firstHere);
 
-            return (
-              <LinkGroup key={group.key} title={group.title} count={group.direct.length + group.indirect.length}>
-                <LinkList>
-                  {/* Première apparition (sans lien) : en tête, comme sur les fiches. */}
-                  {group.firstHere
-                    .filter((id) => !linked.has(id))
-                    .map((id) => {
-                      const item = byId.get(id);
+              return (
+                <LinkGroup key={group.key} title={group.title} count={group.direct.length + group.indirect.length}>
+                  <LinkList>
+                    {/* Première apparition (sans lien) : en tête, comme sur les fiches. */}
+                    {group.firstHere
+                      .filter((id) => !linked.has(id))
+                      .map((id) => {
+                        const item = byId.get(id);
+                        if (!item) return null;
+                        return (
+                          <LinkRow
+                            key={`first-${id}`}
+                            thumb={item.visual}
+                            label={
+                              <span className="inline-flex items-center gap-1">
+                                <Flag className="size-3.5" aria-hidden="true" />
+                                {t("story.firstAppearance")}
+                              </span>
+                            }
+                            name={item.name}
+                            onOpen={() => onOpenFeature(item.tab)}
+                          />
+                        );
+                      })}
+
+                    {group.direct.map((link) => {
+                      const item = byId.get(link.id);
                       if (!item) return null;
                       return (
                         <LinkRow
-                          key={`first-${id}`}
+                          key={link.id}
                           thumb={item.visual}
-                          label={
-                            <span className="inline-flex items-center gap-1">
-                              <Flag className="size-3.5" aria-hidden="true" />
-                              {t("story.firstAppearance")}
-                            </span>
-                          }
+                          label={group.roleLabel(link.role)}
                           name={item.name}
                           onOpen={() => onOpenFeature(item.tab)}
+                          detail={first.has(link.id) ? t("story.firstAppearance") : undefined}
+                          onEdit={() => setEditing({ group: group.key, id: link.id, role: link.role })}
+                          editLabel={t("story.editLink")}
                         />
                       );
                     })}
 
-                  {group.direct.map((link) => {
-                    const item = byId.get(link.id);
-                    if (!item) return null;
-                    return (
-                      <LinkRow
-                        key={link.id}
-                        thumb={item.visual}
-                        label={group.roleLabel(link.role)}
-                        name={item.name}
-                        onOpen={() => onOpenFeature(item.tab)}
-                        detail={first.has(link.id) ? t("story.firstAppearance") : undefined}
-                        onEdit={() => setEditing({ group: group.key, id: link.id, role: link.role })}
-                        editLabel={t("story.editLink")}
-                      />
-                    );
-                  })}
-
-                  {/* Liés à un élément contenu : liés à celui-ci aussi (on indique où). */}
-                  {group.indirect.map((mention) => {
-                    const item = byId.get(mention.id);
-                    if (!item) return null;
-                    const where = mention.nodeIds.map(labelOfNode);
-                    return (
-                      <LinkRow
-                        key={`inside-${mention.id}`}
-                        thumb={item.visual}
-                        name={item.name}
-                        onOpen={() => onOpenFeature(item.tab)}
-                        detail={where.slice(0, 2).join(", ") + (where.length > 2 ? ` +${where.length - 2}` : "")}
-                        hint={where.join(", ")}
-                      />
-                    );
-                  })}
-                </LinkList>
-              </LinkGroup>
-            );
-          })}
+                    {/* Liés à un élément contenu : liés à celui-ci aussi (on indique où). */}
+                    {group.indirect.map((mention) => {
+                      const item = byId.get(mention.id);
+                      if (!item) return null;
+                      const where = mention.nodeIds.map(labelOfNode);
+                      return (
+                        <LinkRow
+                          key={`inside-${mention.id}`}
+                          thumb={item.visual}
+                          name={item.name}
+                          onOpen={() => onOpenFeature(item.tab)}
+                          // Nom seul en tête ; en dessous, le premier endroit (le reste au survol) ;
+                          // à droite, le nombre d'endroits, plutôt qu'un « +5 » collé au texte.
+                          secondary={
+                            where.length > 1 ? t("story.insideMore", { where: where[0], count: where.length - 1 }) : t("story.inside", { where: where[0] })
+                          }
+                          badge={where.length > 1 ? t("story.insideCount", { count: where.length }) : undefined}
+                          hint={where.join("\n")}
+                        />
+                      );
+                    })}
+                  </LinkList>
+                </LinkGroup>
+              );
+            })}
+          </div>
         </>
       )}
 
@@ -1289,6 +1302,15 @@ function NodeLinkDialog({ group, initial, onClose }: { group: LinkGroupSpec; ini
       setBusy(false);
     }
   }
+
+  // Dans l'inspecteur : « Enregistrer » de la fiche valide (pas de boutons ici).
+  const inPanel = useInspectorSave(
+    true,
+    () => {
+      if (itemId) void run(() => group.onLink(itemId, role));
+    },
+    busy,
+  );
 
   // Rendue hors de la fiche (portail) : la fiche contient un formulaire.
   return createPortal(
@@ -1327,7 +1349,7 @@ function NodeLinkDialog({ group, initial, onClose }: { group: LinkGroupSpec; ini
         </div>
       </div>
 
-      <DialogFooter className="mt-6 gap-2">
+      <DialogFooter className={cn("mt-6 gap-2", inPanel && !editingExisting && "hidden")}>
         {editingExisting && (
           <Button
             type="button"
@@ -1340,13 +1362,17 @@ function NodeLinkDialog({ group, initial, onClose }: { group: LinkGroupSpec; ini
             {t("node.remove")}
           </Button>
         )}
-        <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
-          {t("common:actions.cancel")}
-        </Button>
-        <Button type="button" disabled={busy || !itemId} onClick={() => void run(() => group.onLink(itemId, role))}>
-          {busy && <LoadingDots />}
-          {t("common:actions.save")}
-        </Button>
+        {!inPanel && (
+          <>
+            <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
+              {t("common:actions.cancel")}
+            </Button>
+            <Button type="button" disabled={busy || !itemId} onClick={() => void run(() => group.onLink(itemId, role))}>
+              {busy && <LoadingDots />}
+              {t("common:actions.save")}
+            </Button>
+          </>
+        )}
       </DialogFooter>
     </Dialog>,
     document.body,
@@ -1358,6 +1384,8 @@ interface ChildrenCardProps {
   items: StructureNode[];
   headingLabel: (node: StructureNode) => string;
   colorOf: (node: StructureNode) => string;
+  /** Pastille à droite : ce que contient l'élément (« 12 pages »). */
+  countOf: (node: StructureNode) => string | undefined;
   canAdd: boolean;
   addLabel: string;
   onAdd: () => void;
@@ -1365,7 +1393,7 @@ interface ChildrenCardProps {
 }
 
 /** Éléments contenus (cliquer ouvre leur fiche). */
-function ChildrenCard({ name, items, headingLabel, colorOf, canAdd, addLabel, onAdd, onOpen }: ChildrenCardProps) {
+function ChildrenCard({ name, items, headingLabel, colorOf, countOf, canAdd, addLabel, onAdd, onOpen }: ChildrenCardProps) {
   const { t } = useTranslation("structure");
   const [open, setOpen] = useCollapsible("ganis.nodeSheet.children.collapsed");
 
@@ -1379,7 +1407,7 @@ function ChildrenCard({ name, items, headingLabel, colorOf, canAdd, addLabel, on
       count={items.length}
       actions={
         canAdd ? (
-          <Button type="button" size="sm" variant="outline" onClick={onAdd}>
+          <Button type="button" onClick={onAdd}>
             <Plus />
             <span className="hidden sm:inline">{addLabel}</span>
           </Button>
@@ -1390,7 +1418,8 @@ function ChildrenCard({ name, items, headingLabel, colorOf, canAdd, addLabel, on
         <SheetTabEmpty icon={ListTree} text={t("node.sections.children.empty")} />
       ) : (
         // Même présentation que « Liens avec l'univers » : la couleur du
-        // niveau en vignette, le titre, le début du résumé dessous.
+        // niveau en vignette, le titre seul en tête, le début du résumé
+        // dessous, et ce qu'il contient dans une pastille à droite.
         <LinkList>
           {items.map((child) => (
             <LinkRow
@@ -1403,6 +1432,8 @@ function ChildrenCard({ name, items, headingLabel, colorOf, canAdd, addLabel, on
               name={headingLabel(child)}
               onOpen={() => onOpen(child.id)}
               secondary={child.summary.trim() || undefined}
+              badge={countOf(child)}
+              hint={child.summary.trim() || undefined}
             />
           ))}
         </LinkList>

@@ -1,7 +1,8 @@
 import { useId, useMemo, useState, type ReactNode } from "react";
+import { useInspectorSave } from "@/components/ui/inspectorSlot";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { Link2, MapPin, Network, PawPrint, Plus, Unlink, UserPlus, UserRound } from "lucide-react";
+import { GitMerge, Link2, MapPin, Network, PawPrint, Plus, Unlink, UserPlus, UserRound } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { CharacterAvatar } from "@/components/characters/CharacterAvatar";
 import { ActionMenu, type MenuItem } from "@/components/documents/ActionMenu";
@@ -11,7 +12,7 @@ import { PlaceLinkDialog } from "@/components/locations/PlaceLinkDialog";
 import { useLocationLabels } from "@/components/locations/useLocationLabels";
 import { RelationDialog } from "@/components/relations/RelationDialog";
 import { useRelationColors } from "@/components/relations/useRelationColors";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
@@ -369,7 +370,8 @@ export function UniverseLinksCard({ projectId, self, onOpenFeature }: { projectI
           {addItems.length > 0 && (
             <ActionMenu
               label={t("world:universe.add")}
-              className="h-8 w-auto gap-1.5 border px-2.5 text-sm text-foreground"
+              // Bouton « + » : plein, de la couleur principale (comme « Ajouter un post-it »).
+              className={cn(buttonVariants(), "w-auto hover:text-primary-foreground")}
               trigger={
                 <>
                   <Plus className="size-4" />
@@ -395,15 +397,20 @@ export function UniverseLinksCard({ projectId, self, onOpenFeature }: { projectI
           <p className="text-sm text-muted-foreground">{t("world:universe.empty")}</p>
         ))}
 
-      {GROUPS.map((kind) => {
-        const list = rows.get(kind) ?? [];
-        if (!list.length) return null;
-        return (
-          <LinkGroup key={kind} title={t(`world:universe.groups.${kind}` as "world:universe.groups.character")} count={list.length}>
-            <LinkList>{list}</LinkList>
-          </LinkGroup>
-        );
-      })}
+      {/* Groupes resserrés entre eux (l'onglet espace davantage ses autres blocs). */}
+      {count > 0 && (
+        <div className="space-y-5">
+          {GROUPS.map((kind) => {
+            const list = rows.get(kind) ?? [];
+            if (!list.length) return null;
+            return (
+              <LinkGroup key={kind} title={t(`world:universe.groups.${kind}` as "world:universe.groups.character")} count={list.length}>
+                <LinkList>{list}</LinkList>
+              </LinkGroup>
+            );
+          })}
+        </div>
+      )}
 
       <RelationDialog
         projectId={projectId}
@@ -487,6 +494,14 @@ function AnimalDialog({
   const [picked, setPicked] = useState("");
   const { busy, run } = useRun(onClose);
   const free = entries.filter((item) => item.nature === "individual" && !item.characterId);
+  // Dans l'inspecteur : « Enregistrer » de la fiche valide (pas de boutons ici).
+  const inPanel = useInspectorSave(
+    true,
+    () => {
+      if (!animal && picked) void run(() => setCharacter(projectId, picked, characterId));
+    },
+    busy,
+  );
 
   return createPortal(
     <Dialog inspector open onOpenChange={(value) => !value && !busy && onClose()} className="max-w-lg">
@@ -519,7 +534,7 @@ function AnimalDialog({
         </div>
       )}
 
-      <DialogFooter className="mt-6 gap-2">
+      <DialogFooter className={cn("mt-6 gap-2", inPanel && !animal && "hidden")}>
         {animal && (
           <Button
             type="button"
@@ -532,10 +547,12 @@ function AnimalDialog({
             {t("animalCharacter.unlink")}
           </Button>
         )}
-        <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
-          {t("links.dialog.cancel")}
-        </Button>
-        {!animal && (
+        {!inPanel && (
+          <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
+            {t("links.dialog.cancel")}
+          </Button>
+        )}
+        {!animal && !inPanel && (
           <Button type="button" disabled={busy || !picked} onClick={() => void run(() => setCharacter(projectId, picked, characterId))}>
             {busy && <LoadingDots />}
             {t("animalCharacter.link")}
@@ -577,6 +594,14 @@ function AnimalCharacterDialog({
   // Personnages qui ne sont pas déjà un autre animal.
   const taken = new Set(entries.filter((item) => item.id !== entry.id && item.characterId).map((item) => item.characterId));
   const free = characters.filter((item) => !taken.has(item.id));
+  // Dans l'inspecteur : « Enregistrer » de la fiche valide (pas de boutons ici).
+  const inPanel = useInspectorSave(
+    true,
+    () => {
+      if (!entry.characterId && picked) void run(() => setCharacter(projectId, entry.id, picked));
+    },
+    busy,
+  );
 
   return createPortal(
     <Dialog inspector open onOpenChange={(value) => !value && !busy && onClose()} className="max-w-lg">
@@ -624,7 +649,7 @@ function AnimalCharacterDialog({
         </div>
       )}
 
-      <DialogFooter className="mt-6 gap-2">
+      <DialogFooter className={cn("mt-6 gap-2", inPanel && !entry.characterId && "hidden")}>
         {entry.characterId && (
           <Button
             type="button"
@@ -638,12 +663,14 @@ function AnimalCharacterDialog({
             {t("animalCharacter.unlink")}
           </Button>
         )}
-        <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
-          {t("links.dialog.cancel")}
-        </Button>
-        {!entry.characterId && (
+        {!inPanel && (
+          <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
+            {t("links.dialog.cancel")}
+          </Button>
+        )}
+        {!entry.characterId && !inPanel && (
           <Button type="button" variant="outline" disabled={busy || !picked} onClick={() => void run(() => setCharacter(projectId, entry.id, picked))}>
-            <Link2 />
+            <GitMerge />
             {t("animalCharacter.link")}
           </Button>
         )}

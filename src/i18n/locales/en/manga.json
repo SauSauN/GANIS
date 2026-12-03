@@ -125,6 +125,8 @@
     "description": "Goal, target pages and status.",
     "goal": "Narrative goal",
     "goalPlaceholder": "E.g. Kaito discovers that his master betrayed him.",
+    "goalEmpty": "No goal yet.",
+    "keyInfo": "Key information",
     "pageGoal": "Target pages",
     "pageGoalPlaceholder": "None",
     "pages": "{{written}} / {{goal}} pages",

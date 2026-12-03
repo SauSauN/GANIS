@@ -438,7 +438,7 @@ export function ExtrasManager({ projectId, volumeId, extras }: { projectId: stri
           ))}
         </div>
       )}
-      <Button type="button" variant="outline" size="sm" onClick={() => setEditing(null)}>
+      <Button type="button" size="sm" onClick={() => setEditing(null)}>
         <Plus />
         {t("extras.add")}
       </Button>
