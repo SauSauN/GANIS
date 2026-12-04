@@ -134,6 +134,28 @@ export function ProductionView({ project, feature, onOpenFeature }: ProductionVi
           </option>
         ))}
       </select>
+    ) : null;
+
+  // En haut à droite : le choix du tome, et « Passer à… » dès qu'une page est cochée.
+  const headerActions =
+    volumeSelect || selection.count > 0 ? (
+      <div className="flex flex-wrap items-center gap-2">
+        {selection.count > 0 && (
+          <StageSelect
+            value={null}
+            label={t("production.setSelected")}
+            disabled={busy}
+            className="w-48"
+            onChange={(stage) =>
+              void apply(
+                rows.filter((row) => selection.isSelected(row.id)),
+                stage,
+              )
+            }
+          />
+        )}
+        {volumeSelect}
+      </div>
     ) : undefined;
 
   if (!structure || (extras === null && !extrasError)) {
@@ -145,7 +167,7 @@ export function ProductionView({ project, feature, onOpenFeature }: ProductionVi
   }
 
   return (
-    <PageShell title={feature.label} info={t("production.info")} actions={volumeSelect}>
+    <PageShell title={feature.label} info={t("production.info")} actions={headerActions}>
       {(error || extrasError) && (
         <p role="alert" className="mb-4 text-sm text-destructive">
           {error ?? extrasError}
@@ -179,20 +201,8 @@ export function ProductionView({ project, feature, onOpenFeature }: ProductionVi
             <StageLegend counts={counts} />
           </section>
 
-          <SelectionBar selection={selection} disabled={busy} className="sticky top-0 z-10 mb-4">
-            <StageSelect
-              value={null}
-              label={t("production.setSelected")}
-              disabled={busy}
-              className="w-48"
-              onChange={(stage) =>
-                void apply(
-                  rows.filter((row) => selection.isSelected(row.id)),
-                  stage,
-                )
-              }
-            />
-          </SelectionBar>
+          {/* « Tout sélectionner » n'apparaît qu'une fois une page cochée. */}
+          {selection.count > 0 && <SelectionBar selection={selection} disabled={busy} className="sticky top-0 z-10 mb-4" />}
 
           <div className="space-y-6">
             {sections.map((section) => {

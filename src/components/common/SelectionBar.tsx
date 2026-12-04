@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 
 interface SelectionBarProps {
   selection: Selection;
-  /** Actions groupées, montrées quand au moins un élément est choisi. */
-  children: ReactNode;
+  /** Actions groupées, montrées quand au moins un élément est choisi (facultatif). */
+  children?: ReactNode;
   /** Actions montrées quand rien n'est choisi (facultatif). */
   idle?: ReactNode;
   disabled?: boolean;
