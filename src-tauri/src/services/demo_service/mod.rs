@@ -1,4 +1,4 @@
-//! Projets d'exemple : un roman, un manga, un film et une série complets,
+//! Projets d'exemple : un roman, un manga, un film, une série et un webtoon complets,
 //! créés à la demande.
 //!
 //! # Données et code séparés
@@ -76,7 +76,7 @@ struct Source {
     texts: &'static [(&'static str, &'static str)],
 }
 
-const SOURCES: [Source; 4] = [
+const SOURCES: [Source; 5] = [
     Source {
         id: "roman",
         data: include_str!("../../../demo/roman/projet.json"),
@@ -111,6 +111,15 @@ const SOURCES: [Source; 4] = [
             ("scenes.md", include_str!("../../../demo/serie/scenes.md")),
             ("notes.md", include_str!("../../../demo/serie/notes.md")),
             ("documents.md", include_str!("../../../demo/serie/documents.md")),
+        ],
+    },
+    Source {
+        id: "webtoon",
+        data: include_str!("../../../demo/webtoon/projet.json"),
+        texts: &[
+            ("scenario.md", include_str!("../../../demo/webtoon/scenario.md")),
+            ("notes.md", include_str!("../../../demo/webtoon/notes.md")),
+            ("documents.md", include_str!("../../../demo/webtoon/documents.md")),
         ],
     },
 ];

@@ -59,7 +59,7 @@ fn every_example_parses() {
         assert!(!parsed.data.project.name.is_empty());
         assert!(!parsed.data.card.highlights.is_empty());
     }
-    assert_eq!(ids(), vec!["roman", "manga", "film", "serie"]);
+    assert_eq!(ids(), vec!["roman", "manga", "film", "serie", "webtoon"]);
     assert!(source("inconnu").is_err());
 }
 
@@ -415,6 +415,30 @@ async fn every_example_fills_every_module() {
         let pool = project_storage::pool_for_viewer(&env.state, &project.id, &Viewer::Guest).await.unwrap();
         assert_every_module_has_ten(&pool, demo).await;
     }
+}
+
+#[tokio::test]
+async fn the_webtoon_is_complete_with_its_script() {
+    let env = env().await;
+    let outcome = create(&env.state, &Viewer::Guest, "webtoon").await.unwrap();
+    assert_eq!(outcome.project.project_type, ProjectType::Webtoon);
+    let pool = project_storage::pool_for_viewer(&env.state, &outcome.project.id, &Viewer::Guest).await.unwrap();
+    let parsed = parse(source("webtoon").unwrap()).unwrap();
+
+    // Saison › Épisode › Séquence ; la séquence coupée est à la corbeille.
+    let tree = structure::get_structure(&pool, ProjectType::Webtoon).await.unwrap();
+    assert_eq!(tree.levels.len(), 3);
+    assert_eq!(tree.nodes.iter().filter(|n| n.level == 2).count(), parsed.pages.len() - 1);
+    assert!(tree.nodes.iter().filter(|n| n.level == 1).all(|e| !e.narrative_goal.is_empty()), "chaque épisode a un objectif narratif");
+
+    // Chaque case du scénario est enregistrée, avec ses textes.
+    let panels = manga::script_panels(&pool).await.unwrap();
+    let expected: usize = parsed.pages.iter().map(|p| p.panels.len()).sum();
+    assert_eq!(panels.len(), expected);
+    assert!(expected >= 60, "{expected} cases");
+    let texts: usize = panels.iter().map(|p| p.texts.len()).sum();
+    assert_eq!(texts, parsed.pages.iter().flat_map(|p| &p.panels).map(|p| p.texts.len()).sum::<usize>());
+    assert_eq!(count(&pool, "SELECT COUNT(*) FROM project_logo").await, 1);
 }
 
 #[tokio::test]

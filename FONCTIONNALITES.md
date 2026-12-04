@@ -462,7 +462,7 @@ Mêmes outils que le film, adaptés aux épisodes :
 | **Bilingue** | Interface FR / EN, pluriels gérés correctement. |
 | **Correction orthographique** | Dictionnaires Hunspell français et anglais. |
 | **Double-clic partout** | Sur une ligne du plan, de l'avancement, de l'historique ou du sommaire de lecture : ouvre la fiche. |
-| **Projets de démo** | Scripts `seed:roman`, `seed:manga`, `seed:film`, `seed:serie`, `seed:all` pour générer des projets d'exemple. |
+| **Projets de démo** | Scripts `seed:roman`, `seed:manga`, `seed:film`, `seed:serie`, `seed:webtoon`, `seed:all` pour générer des projets d'exemple. |
 | **Diagnostics et journalisation** | Collecte des erreurs récentes pour le rapport de problème. |
 
 ---

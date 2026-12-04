@@ -259,7 +259,7 @@ Installers are written to `src-tauri/target/release/bundle/`: `.msi` and `.exe` 
 | `npm run preview` | Preview of the interface build |
 | `npm test` | Interface unit tests (Vitest, `src/` folder) |
 | `npm run test:e2e` | End-to-end tests (see [Tests](#tests)) |
-| `npm run seed:roman` / `npm run seed:manga` | Create a demo novel or manga project (Rust test marked `ignored`) |
+| `npm run seed:roman` / `seed:manga` / `seed:film` / `seed:serie` / `seed:webtoon` | Create a demo novel, manga, film, series or webtoon project (Rust test marked `ignored`) |
 | `cd src-tauri && cargo test --lib` | Rust tests (services, encryption, migrations) |
 
 ---

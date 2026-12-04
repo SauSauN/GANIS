@@ -14,6 +14,7 @@
     "seed:manga": "cd src-tauri && cargo test --lib seed_demo_manga -- --ignored --nocapture",
     "seed:film": "cd src-tauri && cargo test --lib seed_demo_film -- --ignored --nocapture",
     "seed:serie": "cd src-tauri && cargo test --lib seed_demo_serie -- --ignored --nocapture",
+    "seed:webtoon": "cd src-tauri && cargo test --lib seed_demo_webtoon -- --ignored --nocapture",
     "seed:all": "cd src-tauri && cargo test --lib seed_demo_ -- --ignored --nocapture --test-threads=1",
     "lint": "eslint .",
     "format": "prettier --write src tests",
