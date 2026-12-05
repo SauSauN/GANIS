@@ -245,7 +245,9 @@
     "issues_one": "{{count}} point à vérifier sur cette fiche",
     "issues_other": "{{count}} points à vérifier sur cette fiche",
     "noIssues": "Rien à signaler.",
-    "yearPlaceholder": "Ex. : 312"
+    "yearPlaceholder": "Ex. : 312",
+    "yearValue": "An {{year}}",
+    "yes": "Oui"
   },
   "tabs": {
     "issues": "Signalements",

@@ -23,6 +23,9 @@ import {
   usePanelMenuEnabled,
   usePreviewTabsEnabled,
   useSheetPreviewEach,
+  SHEET_DEFAULT_VIEWS,
+  setSheetDefaultView,
+  useSheetDefaultView,
   setSheetPreviewEach,
   setPreviewTabsEnabled,
   DEFAULT_PROFILE_FRAME,
@@ -36,6 +39,7 @@ import { setThemeMode, useResolvedTheme, useThemeMode, type ThemeMode } from "@/
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
 import { ColorMenu } from "@/components/common/ColorMenu";
 import { Switch } from "@/components/ui/switch";
+import { resetSheetPreviews } from "@/stores/sheetPreviewStore";
 
 /** Thèmes proposés (libellés dans `settings.json`). */
 const THEME_OPTIONS: { id: ThemeMode; icon: LucideIcon }[] = [
@@ -445,6 +449,7 @@ function PreviewTabsCard() {
 function SheetPreviewCard() {
   const { t } = useTranslation("settings");
   const each = useSheetPreviewEach();
+  const view = useSheetDefaultView();
 
   return (
     <Card className={cardClass}>
@@ -452,7 +457,38 @@ function SheetPreviewCard() {
         <TitleWithInfo info={t("appearance.sheetPreview.description")}>{t("appearance.sheetPreview.title")}</TitleWithInfo>
       </CardHeader>
 
-      <CardContent className="px-6 py-6">
+      <CardContent className="space-y-6 px-6 py-6">
+        {/* Affichage à l'ouverture d'une fiche */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p id="sheet-default-view-label" className="text-sm font-medium">
+              {t("appearance.sheetPreview.defaultView")}
+            </p>
+            <p className="text-sm text-muted-foreground">{t(`appearance.sheetPreview.views.${view}Hint`)}</p>
+          </div>
+          <div role="radiogroup" aria-labelledby="sheet-default-view-label" className="inline-flex rounded-md border p-0.5">
+            {SHEET_DEFAULT_VIEWS.map((option) => (
+              <button
+                key={option}
+                type="button"
+                role="radio"
+                aria-checked={view === option}
+                onClick={() => {
+                  if (option === view) return;
+                  setSheetDefaultView(option);
+                  resetSheetPreviews();
+                }}
+                className={cn(
+                  "h-8 rounded px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  view === option ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+                )}
+              >
+                {t(`appearance.sheetPreview.views.${option}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="flex items-center justify-between gap-4">
           <div>
             <p id="sheet-preview-label" className="text-sm font-medium">

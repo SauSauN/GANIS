@@ -235,7 +235,14 @@
       "description": "Le bouton à droite de la barre d'onglets (un livre ouvert, puis un crayon) passe une fiche (personnage, lieu, objet, faune et flore, faction, peuple, magie) en aperçu : l'essentiel, en lecture. Un second clic la ramène au formulaire. Par défaut, ce choix vaut pour toutes les fiches.",
       "toggle": "Aperçu fiche par fiche",
       "on": "Activé : seule la fiche affichée passe en aperçu (ou revient au formulaire).",
-      "off": "Désactivé : passer en aperçu, ou revenir au formulaire, s'applique à toutes les fiches."
+      "off": "Désactivé : passer en aperçu, ou revenir au formulaire, s'applique à toutes les fiches.",
+      "defaultView": "Affichage à l'ouverture",
+      "views": {
+        "form": "Formulaire",
+        "reading": "Lecture et inspecteur",
+        "formHint": "Les fiches s'ouvrent sur leur formulaire, champs à gauche.",
+        "readingHint": "Les fiches s'ouvrent en lecture, les modifications se font dans l'inspecteur à droite."
+      }
     }
   },
   "developer": {

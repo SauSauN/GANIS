@@ -235,7 +235,14 @@
       "description": "The button on the right of the tab bar (an open book, then a pencil) switches a profile (character, location, object, fauna and flora, faction, people, magic) to its preview: the essentials, read-only. A second click brings back the form. By default, this choice applies to every profile.",
       "toggle": "Preview profile by profile",
       "on": "On: only the profile shown switches to its preview (or back to the form).",
-      "off": "Off: switching to the preview, or back to the form, applies to every profile."
+      "off": "Off: switching to the preview, or back to the form, applies to every profile.",
+      "defaultView": "Display when opening",
+      "views": {
+        "form": "Form",
+        "reading": "Reading and inspector",
+        "formHint": "Profiles open on their form, fields on the left.",
+        "readingHint": "Profiles open in reading mode; changes are made in the inspector on the right."
+      }
     }
   },
   "developer": {

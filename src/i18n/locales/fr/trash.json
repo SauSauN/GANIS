@@ -101,7 +101,7 @@
     "purgeBody": "Il ne pourra plus être restauré.",
     "deletedOn": "supprimé le {{date}}",
     "select": "Sélectionner « {{name}} »",
-    "restoreSelected": "Restaurer la sélection",
+    "restoreSelected": "Restaurer",
     "purgeSelected": "Supprimer définitivement",
     "purgeSelectedTitle_one": "Supprimer définitivement {{count}} élément ?",
     "purgeSelectedTitle_other": "Supprimer définitivement {{count}} éléments ?"

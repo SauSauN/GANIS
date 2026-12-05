@@ -245,7 +245,9 @@
     "issues_one": "{{count}} point to check on this sheet",
     "issues_other": "{{count}} points to check on this sheet",
     "noIssues": "Nothing to report.",
-    "yearPlaceholder": "E.g. 312"
+    "yearPlaceholder": "E.g. 312",
+    "yearValue": "Year {{year}}",
+    "yes": "Yes"
   },
   "tabs": {
     "issues": "Findings",

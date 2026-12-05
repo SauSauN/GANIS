@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RotateCcw, Trash2 } from "lucide-react";
+import { InfoTip } from "@/components/common/InfoTip";
 import { SelectionBar, SelectionCheckbox } from "@/components/common/SelectionBar";
 import { TypedConfirmation, confirmationMatches } from "@/components/common/TypedConfirmation";
 import { Button } from "@/components/ui/button";
@@ -134,28 +135,31 @@ export function ProjectTrashList({ projects, loading }: ProjectTrashListProps) {
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">{t("trash.intro")}</p>
-
-      {/* Barre de sélection : actions groupées */}
-      <SelectionBar
-        selection={selection}
-        disabled={busy}
-        idle={
-          <Button size="sm" variant="destructive" disabled={busy} onClick={() => askPurge(projects.map((project) => project.id))}>
-            <Trash2 className="mr-1.5 size-3.5" />
-            {t("trash.empty")}
-          </Button>
-        }
-      >
-        <Button size="sm" variant="outline" disabled={busy} onClick={() => void restore(selection.selected)}>
-          <RotateCcw className="mr-1.5 size-3.5" />
-          {t("trash.restoreSelected")}
-        </Button>
-        <Button size="sm" variant="destructive" disabled={busy} onClick={() => askPurge(selection.selected)}>
-          <Trash2 className="mr-1.5 size-3.5" />
-          {t("trash.purgeSelected")}
-        </Button>
-      </SelectionBar>
+      {/* Même hauteur dans les deux états : la liste ne bouge pas quand on coche. */}
+      <div className="flex min-h-9 items-center gap-3">
+        {selection.count > 0 ? (
+          // Barre de sélection : seulement une fois la sélection commencée, sans cadre,
+          // la case alignée sur celles des projets.
+          <SelectionBar selection={selection} disabled={busy} className="min-h-9 flex-1 rounded-none border-0 bg-transparent px-[13px] py-0">
+            <Button size="sm" variant="outline" disabled={busy} onClick={() => void restore(selection.selected)}>
+              <RotateCcw className="mr-1.5 size-3.5" />
+              {t("trash.restoreSelected")}
+            </Button>
+            <Button size="sm" variant="destructive" disabled={busy} onClick={() => askPurge(selection.selected)}>
+              <Trash2 className="mr-1.5 size-3.5" />
+              {t("trash.purgeSelected")}
+            </Button>
+          </SelectionBar>
+        ) : (
+          <>
+            <InfoTip>{t("trash.intro")}</InfoTip>
+            <Button className="ml-auto" size="sm" variant="destructive" disabled={busy} onClick={() => askPurge(projects.map((project) => project.id))}>
+              <Trash2 className="mr-1.5 size-3.5" />
+              {t("trash.empty")}
+            </Button>
+          </>
+        )}
+      </div>
 
       <div className="space-y-6" aria-label={t("list.title.trash")}>
         {days.map((group) => (

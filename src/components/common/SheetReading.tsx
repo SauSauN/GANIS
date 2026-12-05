@@ -27,7 +27,21 @@ export interface ReadingRow {
  * grille, les listes, puis chaque texte long sous son titre. Chaque bloc a
  * un « Modifier » qui ouvre la section dans l'inspecteur.
  */
-export function SheetReading({ description, rows, onEdit }: { description?: string | null; rows: ReadingRow[]; onEdit: () => void }) {
+export function SheetReading({
+  description,
+  rows,
+  onEdit,
+  fillInActions = false,
+}: {
+  description?: string | null;
+  rows: ReadingRow[];
+  onEdit: () => void;
+  /**
+   * Fiche vide : « Remplir » est déjà dans la ligne des boutons de la carte
+   * (`actions`, voir `SheetFillButton`) ; ici, seulement le cadre vide.
+   */
+  fillInActions?: boolean;
+}) {
   const { t } = useTranslation("characters");
   const short = rows.filter((row) => !row.kind || row.kind === "short");
   const lists = rows.filter((row) => row.kind === "tags" || row.kind === "colors");
@@ -36,13 +50,11 @@ export function SheetReading({ description, rows, onEdit }: { description?: stri
   if (!description && rows.length === 0) {
     // Cadre vide : icône et texte seulement ; le bouton est au-dessus, à droite,
     // à la place et au format de « Ajouter un lien » (boutons d'une carte).
+    if (fillInActions) return <SheetTabEmpty icon={ScrollText} text={t("reading.empty")} />;
     return (
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onEdit}>
-            <Pencil />
-            {t("reading.fill")}
-          </Button>
+          <SheetFillButton onEdit={onEdit} />
         </div>
         <SheetTabEmpty icon={ScrollText} text={t("reading.empty")} />
       </div>
@@ -112,5 +124,16 @@ function ReadingBlock({ title, onEdit, ruled, children }: { title: string; onEdi
       </div>
       {children}
     </section>
+  );
+}
+
+/** « Remplir » d'une section vide, à la place des boutons d'une carte (comme « Relier une planche »). */
+export function SheetFillButton({ onEdit }: { onEdit: () => void }) {
+  const { t } = useTranslation("characters");
+  return (
+    <Button type="button" variant="outline" onClick={onEdit}>
+      <Pencil />
+      {t("reading.fill")}
+    </Button>
   );
 }

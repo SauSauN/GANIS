@@ -465,6 +465,46 @@ export function useSheetPreviewEach(): boolean {
 }
 
 // ----------------------------------------------------------------------------
+// Affichage des fiches à l'ouverture (formulaire ou lecture + inspecteur)
+// ----------------------------------------------------------------------------
+
+export type SheetDefaultView = "form" | "reading";
+
+export const SHEET_DEFAULT_VIEWS: SheetDefaultView[] = ["form", "reading"];
+
+const SHEET_DEFAULT_VIEW_KEY = "ganis-sheet-default-view";
+const SHEET_DEFAULT_VIEW_EVENT = "ganis:sheet-default-view-change";
+
+/**
+ * Affichage des fiches quand on les ouvre : le formulaire (par défaut) ou
+ * la lecture avec l'inspecteur. Le bouton de la barre d'onglets bascule
+ * toujours de l'un à l'autre.
+ */
+export function getSheetDefaultView(): SheetDefaultView {
+  try {
+    return localStorage.getItem(SHEET_DEFAULT_VIEW_KEY) === "reading" ? "reading" : "form";
+  } catch {
+    return "form";
+  }
+}
+
+/** Choisit l'affichage des fiches à l'ouverture. */
+export function setSheetDefaultView(view: SheetDefaultView) {
+  try {
+    localStorage.setItem(SHEET_DEFAULT_VIEW_KEY, view);
+  } catch {
+    /* ignoré */
+  }
+
+  window.dispatchEvent(new Event(SHEET_DEFAULT_VIEW_EVENT));
+}
+
+/** Affichage des fiches à l'ouverture, mis à jour dès qu'il change. */
+export function useSheetDefaultView(): SheetDefaultView {
+  return useSyncExternalStore(subscribeTo(SHEET_DEFAULT_VIEW_EVENT), getSheetDefaultView);
+}
+
+// ----------------------------------------------------------------------------
 // Cadre des photos de profil (personnages, lieux, fiches du monde)
 // ----------------------------------------------------------------------------
 

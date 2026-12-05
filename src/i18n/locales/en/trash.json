@@ -101,7 +101,7 @@
     "purgeBody": "It can no longer be restored.",
     "deletedOn": "deleted {{date}}",
     "select": "Select “{{name}}”",
-    "restoreSelected": "Restore selection",
+    "restoreSelected": "Restore",
     "purgeSelected": "Delete permanently",
     "purgeSelectedTitle_one": "Permanently delete {{count}} item?",
     "purgeSelectedTitle_other": "Permanently delete {{count}} items?"
