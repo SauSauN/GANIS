@@ -82,11 +82,7 @@ export function NotesListView({ projectId, feature, onOpenFeature }: NotesListVi
           {/* Sélection : seulement quand une note est cochée, à côté de « Nouvelle note ».
               Hors du flux (à gauche du bouton) : l'en-tête et la liste ne bougent pas. */}
           {selection.count > 0 && (
-            <SelectionBar
-              selection={selection}
-              disabled={busy}
-              className="absolute top-1/2 right-full mr-3 min-h-9 -translate-y-1/2 flex-nowrap rounded-none border-0 bg-background p-0 whitespace-nowrap [&>div]:flex-nowrap"
-            >
+            <SelectionBar selection={selection} disabled={busy} inHeader>
               <select
                 aria-label={t("list.moveTo")}
                 value=""

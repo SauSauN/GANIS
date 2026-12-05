@@ -58,8 +58,8 @@ export function RelationTypeSelect({ id, value, onChange, disabled = false }: Re
 
   useEffect(() => {
     if (!open) return;
-    listRef.current?.querySelector<HTMLElement>(`[id="${CSS.escape(optionId(active))}"]`)?.scrollIntoView({ block: "nearest" });
-  }, [open, active]);
+    listRef.current?.querySelector<HTMLElement>(`[id="${CSS.escape(`${baseId}-${active}`)}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [open, active, baseId]);
 
   // Un clic en dehors ferme la liste.
   useEffect(() => {

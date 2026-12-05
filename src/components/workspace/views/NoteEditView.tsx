@@ -106,7 +106,7 @@ export function NoteEditView({ projectId, noteId, onClose, onOpenFeature }: Note
     const onChange = (language: string) => languageReload.current(language);
     i18n.on("languageChanged", onChange);
     return () => i18n.off("languageChanged", onChange);
-  }, []);
+  }, [i18n]);
 
   // --- Enregistrement ----------------------------------------------------------
 

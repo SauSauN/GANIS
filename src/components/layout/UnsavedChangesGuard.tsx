@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { UnsavedChangesDialog } from "@/components/layout/UnsavedChangesDialog";
@@ -35,6 +35,9 @@ export function UnsavedChangesGuard() {
   const clearPending = useUnsavedStore((s) => s.clearPending);
 
   const queue = useUnsavedQueue();
+  // Dernière version de `queue.start` : l'effet ci-dessous ne dépend que de la demande de sortie.
+  const startQueue = useRef(queue.start);
+  startQueue.current = queue.start;
 
   // --- Fermeture de la fenêtre --------------------------------------------
   useEffect(() => {
@@ -94,7 +97,7 @@ export function UnsavedChangesGuard() {
 
     const { proceed } = pending;
 
-    queue.start(Object.keys(useUnsavedStore.getState().entries), {
+    startQueue.current(Object.keys(useUnsavedStore.getState().entries), {
       onFinished: () => {
         clearPending();
         proceed();
@@ -102,7 +105,7 @@ export function UnsavedChangesGuard() {
       onCancelled: clearPending,
     });
     // Une seule file par demande de sortie.
-  }, [pending]);
+  }, [pending, clearPending]);
 
   if (!pending) {
     return null;

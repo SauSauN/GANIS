@@ -143,11 +143,7 @@ export function TrashView({ projectId, feature }: TrashViewProps) {
             {/* Sélection : seulement quand un élément est coché, à côté de « Vider la corbeille »
                 (comme la liste des notes). Hors du flux : l'en-tête et la liste ne bougent pas. */}
             {selection.count > 0 && (
-              <SelectionBar
-                selection={selection}
-                disabled={busy !== null}
-                className="absolute top-1/2 right-full mr-3 min-h-9 -translate-y-1/2 flex-nowrap rounded-none border-0 bg-background p-0 whitespace-nowrap [&>div]:flex-nowrap"
-              >
+              <SelectionBar selection={selection} disabled={busy !== null} inHeader>
                 <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void restoreSelected()}>
                   <RotateCcw className="mr-1.5 size-3.5" />
                   {busy === "selection" ? t("view.restoring") : t("view.restoreSelected")}

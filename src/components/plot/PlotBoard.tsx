@@ -9,24 +9,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ArrowRight,
-  Activity,
-  Columns3,
-  LayoutTemplate,
-  ListTree,
-  MoreHorizontal,
-  Eye,
-  EyeOff,
-  Info,
-  ListX,
-  PanelRightClose,
-  PanelRightOpen,
-  Plus,
-  Redo2,
-  SlidersHorizontal,
-  Undo2,
-} from "lucide-react";
+import { ArrowRight, Columns3, Eye, ListX, Plus } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import {
   addEvent,
@@ -55,10 +38,10 @@ import {
   slotAt,
   TENSION_W,
 } from "@/components/plot/geometry";
-import { KindIcon } from "@/components/plot/KindIcon";
+import { PlotBoardToolbar } from "@/components/plot/PlotBoardToolbar";
+import { PlotBoardFooter } from "@/components/plot/PlotBoardFooter";
 import { PlotPanel } from "@/components/plot/PlotPanel";
 import { PlotStructureImportDialog, PlotTemplatesDialog } from "@/components/plot/PlotDialogs";
-import { ActionMenu } from "@/components/documents/ActionMenu";
 import { PlotTour, type TourState } from "@/components/plot/PlotTour";
 import { PlotViewMenu, type PlotView } from "@/components/plot/PlotViewMenu";
 import { usePlotLinks } from "@/components/plot/usePlotLinks";
@@ -89,7 +72,6 @@ import { InlineTitle } from "@/components/plot/InlineTitle";
 import { doubleClickHint } from "@/lib/doubleClick";
 import { INFO_KEY, PANEL_KEY, readView, writeView } from "@/components/plot/plotViewPrefs";
 import { TensionCurve } from "@/components/plot/TensionCurve";
-import { IconSwap } from "@/components/common/IconSwap";
 
 type Drag =
   | { type: "move"; id: string; left: number; top: number; column: number; row: number; moved: boolean }
@@ -169,7 +151,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
     writeView(next);
   }, []);
 
-  const lanes = data ? visibleLanes(data) : [];
+  const lanes = useMemo(() => (data ? visibleLanes(data) : []), [data]);
   /** Moments de l'histoire principale (à partir du début). */
   // Au moins assez de moments pour remplir l'écran (lignes jusqu'en bas, même vides).
   const rows = data ? Math.max(rowsCount(data), Math.ceil((viewportHeight - HEAD) / m.row)) : 10;
@@ -708,7 +690,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
   const lastPast = useRef(past);
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
-    if (!scroller || !data) return;
+    if (!scroller || !hasData) return;
     if (!positioned.current) {
       positioned.current = true;
       lastPast.current = past;
@@ -723,7 +705,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
       scroller.scrollTop += (past - lastPast.current) * m.row;
       lastPast.current = past;
     }
-  }, [Boolean(data), past, m.row]);
+  }, [hasData, past, m.row]);
 
   // --- Rendu ---------------------------------------------------------------
 
@@ -784,82 +766,25 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
 
       {/* Barre d'outils : l'essentiel visible, le reste dans « Plus » */}
       {!clean && (
-        <div className="flex items-center gap-2 border-b bg-card/60 px-3 py-2">
-          <Button variant="ghost" size="icon" disabled={!canUndo} onClick={undo} aria-label={t("toolbar.undo")} title={`${t("toolbar.undo")} (Ctrl+Z)`}>
-            <Undo2 />
-          </Button>
-          <Button variant="ghost" size="icon" disabled={!canRedo} onClick={redo} aria-label={t("toolbar.redo")} title={`${t("toolbar.redo")} (Ctrl+Y)`}>
-            <Redo2 />
-          </Button>
-
-          <span className="h-5 w-px bg-border" aria-hidden="true" />
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-pressed={view.tension}
-            onClick={() => setView({ ...view, tension: !view.tension })}
-            aria-label={t("board.tension")}
-            title={view.tension ? t("toolbar.tensionHide") : t("toolbar.tensionShow")}
-            className={cn(view.tension && "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary")}
-          >
-            <Activity />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-pressed={infoOpen}
-            aria-controls="plot-board-info"
-            onClick={toggleInfo}
-            aria-label={t("toolbar.info")}
-            title={infoOpen ? t("toolbar.infoHide") : t("toolbar.infoShow")}
-            className={cn(infoOpen && "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary")}
-          >
-            <Info />
-          </Button>
-
-          <div className="ml-auto flex items-center gap-1.5">
-            <Button onClick={() => addEventSmart(projectId)} title={`${t("toolbar.newEvent")} (Ctrl+N)`}>
-              <Plus />
-              {t("toolbar.newEvent")}
-            </Button>
-            <Button onClick={() => void addLane(projectId)} title={t("toolbar.newLaneHint")}>
-              <Plus />
-              {t("toolbar.newLaneShort")}
-            </Button>
-            <Button
-              ref={viewButtonRef}
-              variant="ghost"
-              size="icon"
-              aria-expanded={menuOpen}
-              aria-haspopup="dialog"
-              onClick={() => setMenuOpen((o) => !o)}
-              aria-label={t("toolbar.view")}
-              title={t("toolbar.view")}
-              className={cn(active && "text-primary")}
-            >
-              <SlidersHorizontal />
-            </Button>
-            <ActionMenu
-              label={t("toolbar.more")}
-              trigger={<MoreHorizontal className="size-4" />}
-              items={[
-                { id: "import", label: t("project.fromStructure"), icon: ListTree, run: () => setDialog("import") },
-                { id: "templates", label: t("project.templates"), icon: LayoutTemplate, run: () => setDialog("templates") },
-                { id: "clean", label: t("toolbar.clean"), icon: EyeOff, separated: true, run: () => setClean(true) },
-              ]}
-            />
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onPanelButton}
-              aria-label={t("toolbar.panel")}
-              aria-expanded={panelShown}
-              title={`${t("toolbar.panel")} (Ctrl+B)`}
-            >
-              <IconSwap state={panelShown}>{panelShown ? <PanelRightClose /> : <PanelRightOpen />}</IconSwap>
-            </Button>
-          </div>
-        </div>
+        <PlotBoardToolbar
+          projectId={projectId}
+          canUndo={canUndo}
+          canRedo={canRedo}
+          onUndo={undo}
+          onRedo={redo}
+          view={view}
+          onView={setView}
+          infoOpen={infoOpen}
+          onToggleInfo={toggleInfo}
+          viewButtonRef={viewButtonRef}
+          menuOpen={menuOpen}
+          onToggleMenu={() => setMenuOpen((o) => !o)}
+          filterActive={active}
+          onDialog={setDialog}
+          onClean={() => setClean(true)}
+          panelShown={panelShown}
+          onPanelButton={onPanelButton}
+        />
       )}
 
       <div className="relative flex min-h-0 flex-1">
@@ -1310,44 +1235,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
       </div>
 
       {/* Pied : types de liens et avancement */}
-      {!clean && infoOpen && (
-        <footer id="plot-board-info" className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t bg-card/60 px-3 py-1.5 text-xs text-muted-foreground">
-          {(["impact", "influence", "meeting"] as const).map((kind) => (
-            <span key={kind} className="inline-flex items-center gap-1.5">
-              <KindIcon kind={kind} className="text-foreground" />
-              {t(`kinds.${kind}.name`)}
-            </span>
-          ))}
-          <span className="flex-1" />
-          {unplaced > 0 && (
-            <button
-              type="button"
-              aria-pressed={!!filter.unplaced}
-              onClick={() => setFilter({ ...filter, unplaced: !filter.unplaced })}
-              title={t("board.unplacedHint")}
-              className={cn(
-                "inline-flex h-6 items-center gap-1.5 rounded-full border px-2 hover:border-foreground/40",
-                filter.unplaced ? "border-amber-500 bg-amber-500/15 text-foreground" : "border-amber-500/40",
-              )}
-            >
-              <span className="size-1.5 rounded-full bg-amber-500" aria-hidden="true" />
-              {t("board.unplaced", { count: unplaced })}
-            </button>
-          )}
-          <span className="inline-flex items-center gap-2" title={t("board.writtenHint")}>
-            {t("board.written")}
-            <span className="h-2 w-20 overflow-hidden rounded-full bg-muted">
-              <span
-                className="block h-full rounded-full bg-success"
-                style={{ width: `${data.events.length ? Math.round((written / data.events.length) * 100) : 0}%` }}
-              />
-            </span>
-            <span className="tabular-nums">
-              {written} / {data.events.length}
-            </span>
-          </span>
-        </footer>
-      )}
+      {!clean && infoOpen && <PlotBoardFooter unplaced={unplaced} filter={filter} onFilter={setFilter} written={written} total={data.events.length} />}
 
       <PlotTemplatesDialog open={dialog === "templates"} projectId={projectId} data={data} onClose={() => setDialog(null)} />
       <PlotStructureImportDialog open={dialog === "import"} projectId={projectId} data={data} links={links} onClose={() => setDialog(null)} />

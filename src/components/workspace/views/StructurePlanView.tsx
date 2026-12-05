@@ -206,12 +206,13 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
     });
   }
 
+  // Seulement à l'ouverture d'un nouvel élément.
+  const draftId = draft?.id;
   useEffect(() => {
-    if (draft) {
+    if (draftId) {
       titleInputRef.current?.focus();
     }
-    // Seulement à l'ouverture d'un nouvel élément.
-  }, [draft?.id]);
+  }, [draftId]);
 
   function onDraftSubmit(event: FormEvent) {
     event.preventDefault();

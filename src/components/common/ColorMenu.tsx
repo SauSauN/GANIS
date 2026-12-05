@@ -63,13 +63,15 @@ export function ColorMenu({ id, label, options, value, onSelect, current, none, 
   const selectRef = useRef(onSelect);
   selectRef.current = onSelect;
 
+  // Le champ n'existe qu'avec la couleur personnalisée.
+  const hasCustom = custom !== undefined;
   useEffect(() => {
     const input = inputRef.current;
     if (!input) return;
     const onNativeChange = () => selectRef.current(input.value.toLowerCase());
     input.addEventListener("change", onNativeChange);
     return () => input.removeEventListener("change", onNativeChange);
-  }, [custom !== undefined]);
+  }, [hasCustom]);
 
   useLayoutEffect(() => {
     if (!open || !buttonRef.current || !panelRef.current) return;

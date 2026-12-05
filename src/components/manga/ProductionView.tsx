@@ -147,10 +147,9 @@ export function ProductionView({ project, feature, onOpenFeature }: ProductionVi
           <SelectionBar
             selection={selection}
             disabled={busy}
-            className={cn(
-              "absolute top-1/2 min-h-9 -translate-y-1/2 flex-nowrap rounded-none border-0 bg-background p-0 whitespace-nowrap [&>div]:flex-nowrap",
-              volumeSelect ? "right-full mr-3" : "right-0",
-            )}
+            inHeader
+            // Sans choix du tome, rien à sa droite : la barre s'aligne sur le bord droit.
+            className={volumeSelect ? undefined : "right-0 mr-0"}
           >
             <StageSelect
               value={null}

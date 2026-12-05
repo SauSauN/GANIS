@@ -9,7 +9,7 @@ import { useNoteStore } from "@/stores/noteStore";
 import { errorText } from "@/lib/errors";
 import { notifyError, notifyInfo } from "@/lib/notify";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
-import { cn } from "@/lib/utils";
+import { Switch } from "@/components/ui/switch";
 
 /** Les quatre règles des notes système, chacune avec son icône. */
 const HOW: Array<{ key: "sync" | "structure" | "managed" | "plain"; icon: LucideIcon }> = [
@@ -74,21 +74,7 @@ export function NoteSettingsSection({ projectId }: { projectId: string }) {
               <p className="mt-0.5 text-xs leading-5 text-muted-foreground">{t("notes.toggleHint")}</p>
             </div>
             {busy && <LoadingDots className="mt-1 size-4 text-muted-foreground" aria-hidden="true" />}
-            <button
-              type="button"
-              role="switch"
-              aria-checked={enabled === true}
-              aria-labelledby={labelId}
-              disabled={enabled === null || busy}
-              onClick={() => void toggle(enabled !== true)}
-              className={cn(
-                "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-transparent transition-colors",
-                "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50",
-                enabled ? "bg-primary" : "bg-input",
-              )}
-            >
-              <span className={cn("inline-block size-5 rounded-full bg-background shadow transition-transform", enabled ? "translate-x-5" : "translate-x-0")} />
-            </button>
+            <Switch checked={enabled === true} labelledBy={labelId} disabled={enabled === null || busy} onClick={() => void toggle(enabled !== true)} />
           </div>
 
           {/* Fonctionnement : une ligne par règle (icône, titre, explication). */}

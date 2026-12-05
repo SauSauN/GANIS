@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import path from "node:path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
@@ -26,5 +27,10 @@ export default defineConfig({
     hmr: host ? { protocol: "ws", host, port: 1421 } : undefined,
     // Évite de recharger le frontend quand Rust recompile
     watch: { ignored: ["**/src-tauri/**"] },
+  },
+  // Tests unitaires : seulement `src`. Les fichiers de `tests/` sont pour
+  // Playwright (vraie application), pas pour Vitest.
+  test: {
+    include: ["src/**/*.test.{ts,tsx}"],
   },
 });

@@ -6,10 +6,10 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { cardClass, cardContentClass, cardHeaderClass } from "@/components/workspace/views/PageShell";
 import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
-import { cn } from "@/lib/utils";
 import { useSheetDisplay, useSheetDisplayStore } from "@/stores/sheetDisplayStore";
 import type { SheetModule } from "@/types";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
+import { Switch } from "@/components/ui/switch";
 
 /**
  * Paramètres du projet › Personnages / Lieux : afficher ou non les sections
@@ -127,21 +127,7 @@ function SwitchRow({
         <p className="text-xs leading-5 text-muted-foreground">{hint}</p>
       </div>
       {busy && <LoadingDots className="mt-1 size-4 text-muted-foreground" aria-hidden="true" />}
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-labelledby={labelId}
-        disabled={disabled}
-        onClick={onToggle}
-        className={cn(
-          "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-transparent transition-colors",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50",
-          checked ? "bg-primary" : "bg-input",
-        )}
-      >
-        <span className={cn("inline-block h-5 w-5 rounded-full bg-background shadow transition-transform", checked ? "translate-x-5" : "translate-x-0")} />
-      </button>
+      <Switch checked={checked} labelledBy={labelId} disabled={disabled} onClick={onToggle} />
     </div>
   );
 }
