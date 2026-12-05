@@ -53,6 +53,7 @@ import { structureNodeTabId } from "@/lib/structure";
 import { cn } from "@/lib/utils";
 import { usePlotStore } from "@/stores/plotStore";
 import { toast } from "@/stores/toastStore";
+import { CheckListSelect } from "@/components/common/CheckListSelect";
 
 /** Panneau de droite du plateau : ce qui est choisi, sinon le projet. */
 export function PlotPanel(props: PlotPanelProps) {
@@ -110,18 +111,17 @@ function EventLinks({ projectId, data, event }: Pick<PlotPanelProps, "projectId"
     }))
     .filter((group) => group.events.length > 0);
 
-  function options(exclude: Set<string>) {
-    return groups.map(({ lane, events }) => (
-      <optgroup key={lane.id} label={lane.name}>
-        {events
-          .filter((e) => !exclude.has(e.id))
-          .map((e) => (
-            <option key={e.id} value={e.id}>
-              {t("board.moment", { number: momentNumber(e.row) })} · {e.title || t("untitled")}
-            </option>
-          ))}
-      </optgroup>
-    ));
+  // Tous les autres événements, cochés quand le lien existe déjà.
+  const options = groups.flatMap(({ lane, events }) =>
+    events.map((e) => ({ value: e.id, label: `${t("board.moment", { number: momentNumber(e.row) })} · ${e.title || t("untitled")}`, group: lane.name })),
+  );
+  /** Cocher crée le lien (sans quitter l'événement) ; décocher le retire. */
+  function toggleLink(from: string, to: string, checked: boolean) {
+    if (checked) createLink(projectId, from, to, false);
+    else {
+      const link = data.links.find((l) => l.from === from && l.to === to);
+      if (link) deleteLink(projectId, link.id);
+    }
   }
 
   const linkRow = (link: PlotLink, other: string, direction: "to" | "from") => (
@@ -156,24 +156,20 @@ function EventLinks({ projectId, data, event }: Pick<PlotPanelProps, "projectId"
       )}
       {groups.length > 0 && (
         <div className="grid gap-1.5">
-          <select
-            aria-label={t("event.links.linkTo")}
-            value=""
-            onChange={(e) => e.target.value && createLink(projectId, event.id, e.target.value)}
+          <CheckListSelect
+            label={t("event.links.linkTo")}
+            options={options}
+            selected={outgoing.map((l) => l.to)}
+            onToggle={(id, checked) => toggleLink(event.id, id, checked)}
             className={input}
-          >
-            <option value="">{t("event.links.linkTo")}</option>
-            {options(new Set(outgoing.map((l) => l.to)))}
-          </select>
-          <select
-            aria-label={t("event.links.linkFrom")}
-            value=""
-            onChange={(e) => e.target.value && createLink(projectId, e.target.value, event.id)}
+          />
+          <CheckListSelect
+            label={t("event.links.linkFrom")}
+            options={options}
+            selected={incoming.map((l) => l.from)}
+            onToggle={(id, checked) => toggleLink(id, event.id, checked)}
             className={input}
-          >
-            <option value="">{t("event.links.linkFrom")}</option>
-            {options(new Set(incoming.map((l) => l.from)))}
-          </select>
+          />
         </div>
       )}
     </div>
@@ -195,7 +191,6 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = 
     }, key);
 
   const present = event.characterIds.map((id) => links.character(id)).filter(Boolean);
-  const absent = links.characters.filter((c) => !event.characterIds.includes(c.id));
   return (
     <Inspector
       kind={t("panel.event")}
@@ -328,20 +323,14 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = 
               </span>
             ))}
           </div>
-          {absent.length > 0 ? (
-            <select
-              aria-label={t("event.addCharacter")}
-              value=""
-              onChange={(e) => e.target.value && set("characterIds", [...event.characterIds, e.target.value])}
+          {links.characters.length > 0 ? (
+            <CheckListSelect
+              label={t("event.addCharacter")}
+              options={links.characters.map((c) => ({ value: c.id, label: links.characterName(c.id) ?? "—" }))}
+              selected={event.characterIds}
+              onToggle={(id, checked) => set("characterIds", checked ? [...event.characterIds, id] : event.characterIds.filter((other) => other !== id))}
               className={cn(input, "mt-1.5")}
-            >
-              <option value="">{t("event.addCharacter")}</option>
-              {absent.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {links.characterName(c.id)}
-                </option>
-              ))}
-            </select>
+            />
           ) : (
             !links.characters.length && (
               <button type="button" className="mt-1 text-xs text-primary hover:underline" onClick={() => onOpenFeature("characters.create")}>
@@ -443,24 +432,15 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = 
               ))}
             </div>
           )}
-          <select
-            aria-label={t("event.addAlsoNode")}
-            value=""
+          <CheckListSelect
+            label={event.nodeId ? t("event.addAlsoNode") : t("event.alsoNodesNeedMain")}
             disabled={!event.nodeId}
             title={event.nodeId ? undefined : t("event.alsoNodesNeedMain")}
-            onChange={(e) => e.target.value && set("alsoNodeIds", [...event.alsoNodeIds, e.target.value])}
+            options={links.nodes.filter((n) => n.id !== event.nodeId).map((n) => ({ value: n.id, label: links.nodeLabel(n.id) ?? "—", depth: n.depth }))}
+            selected={event.alsoNodeIds}
+            onToggle={(id, checked) => set("alsoNodeIds", checked ? [...event.alsoNodeIds, id] : event.alsoNodeIds.filter((other) => other !== id))}
             className={input}
-          >
-            <option value="">{event.nodeId ? t("event.addAlsoNode") : t("event.alsoNodesNeedMain")}</option>
-            {links.nodes
-              .filter((n) => n.id !== event.nodeId && !event.alsoNodeIds.includes(n.id))
-              .map((n) => (
-                <option key={n.id} value={n.id}>
-                  {"  ".repeat(n.depth)}
-                  {links.nodeLabel(n.id)}
-                </option>
-              ))}
-          </select>
+          />
         </div>
 
         {/* Notes : on relie une note existante ; elle se crée dans le module Notes. */}
@@ -498,21 +478,13 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = 
               );
             })}
             <div className="mt-1">
-              <select
-                aria-label={t("event.addNote")}
-                value=""
-                onChange={(e) => e.target.value && set("noteIds", [...event.noteIds, e.target.value])}
+              <CheckListSelect
+                label={t("event.addNote")}
+                options={links.notes.map((n) => ({ value: n.id, label: n.title || t("untitled") }))}
+                selected={event.noteIds}
+                onToggle={(id, checked) => set("noteIds", checked ? [...event.noteIds, id] : event.noteIds.filter((other) => other !== id))}
                 className={input}
-              >
-                <option value="">{t("event.addNote")}</option>
-                {links.notes
-                  .filter((n) => !event.noteIds.includes(n.id))
-                  .map((n) => (
-                    <option key={n.id} value={n.id}>
-                      {n.title || t("untitled")}
-                    </option>
-                  ))}
-              </select>
+              />
             </div>
           </div>
         }

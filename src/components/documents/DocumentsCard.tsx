@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import {
   ArrowDown,
   ArrowUp,
-  BookOpen,
   Download,
   ExternalLink,
   Eye,
@@ -25,7 +24,7 @@ import { DocumentIcon } from "@/components/documents/DocumentIcon";
 import { DocumentVersionsDialog } from "@/components/documents/DocumentVersionsDialog";
 import { DocumentViewer } from "@/components/documents/DocumentViewer";
 import { InfoTip } from "@/components/common/InfoTip";
-import { ReadingView } from "@/components/documents/ReadingView";
+import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
@@ -39,7 +38,6 @@ import {
   MAX_DOCUMENT_BYTES,
   moveInList,
   openExternally,
-  readingPages,
   stemOf,
   useDocumentStore,
   useNodeDocuments,
@@ -65,8 +63,6 @@ interface DocumentsCardProps {
   name: string;
   /** Éléments du découpage, dans l'ordre du plan (« Ranger dans… »). */
   nodeOptions: NodeOption[];
-  /** Pages du lecteur, si elles dépassent cet élément (chapitre de manga). */
-  readingOrder?: StructureDocument[];
 }
 
 /**
@@ -75,7 +71,7 @@ interface DocumentsCardProps {
  * Word, des repères sonores… On les ajoute (bouton ou glisser-déposer), on
  * les lit dans GANIS, on les modifie dans l'application de son choix.
  */
-export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrder }: DocumentsCardProps) {
+export function DocumentsCard({ projectId, nodeId, name, nodeOptions }: DocumentsCardProps) {
   const { t, i18n } = useTranslation(["documents", "common"]);
   const [open, setOpen] = useCollapsible("ganis.nodeSheet.documents.collapsed");
   const { documents } = useNodeDocuments(projectId, nodeId);
@@ -88,7 +84,6 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
   const [dragging, setDragging] = useState(false);
   const dragDepth = useRef(0);
   const [viewing, setViewing] = useState<string | null>(null);
-  const [reading, setReading] = useState(false);
   const [versionsOf, setVersionsOf] = useState<StructureDocument | null>(null);
   const [renaming, setRenaming] = useState<{ id: string; value: string } | null>(null);
   const [noteOf, setNoteOf] = useState<{ document: StructureDocument; value: string } | null>(null);
@@ -98,16 +93,6 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
   // Déplacement d'un document : on le suit des yeux (voir useMoveAnimation).
   const { ref: listRef, capture } = useMoveAnimation<HTMLUListElement>(list.map((document) => document.id).join("|"));
   const selection = useSelection(list.map((document) => document.id));
-  const pages = readingOrder ?? readingPages(list);
-  const readingButton = pages.length > 1 && (
-    <div className="flex flex-wrap items-center gap-2">
-      <Button size="sm" variant="secondary" onClick={() => setReading(true)}>
-        <BookOpen />
-        {t("reading.open", { count: pages.length })}
-      </Button>
-      <InfoTip>{t("reading.hint")}</InfoTip>
-    </div>
-  );
   const openHere = list.filter((document) => external[externalKey(projectId, document.id)]);
 
   const date = (iso: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" }).format(new Date(iso));
@@ -229,6 +214,9 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
       removeDocument(projectId, document.id);
       announceDeletion(projectId, trashId, "document", document.name);
     });
+
+  // Suppression : on demande toujours d'abord (un document ou la sélection), puis corbeille.
+  const [confirming, setConfirming] = useState<StructureDocument | "selection" | null>(null);
 
   /** Sélection multiple : documents mis à la corbeille ensemble (un seul « Annuler »). */
   async function removeSelected() {
@@ -355,7 +343,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
       },
       { id: "up", label: t("actions.up"), icon: ArrowUp, hint: "Alt+↑", disabled: index === 0, run: () => void reorder(index, -1) },
       { id: "down", label: t("actions.down"), icon: ArrowDown, hint: "Alt+↓", disabled: index === list.length - 1, run: () => void reorder(index, 1) },
-      { id: "delete", label: t("actions.delete"), icon: Trash2, hint: t("keys.delete"), danger: true, separated: true, run: () => void remove(document) },
+      { id: "delete", label: t("actions.delete"), icon: Trash2, hint: t("keys.delete"), danger: true, separated: true, run: () => setConfirming(document) },
     ];
   }
 
@@ -369,7 +357,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
       setRenaming({ id: document.id, value: document.name });
     } else if (event.key === "Delete") {
       event.preventDefault();
-      void remove(document);
+      setConfirming(document);
     } else if (event.altKey && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
       event.preventDefault();
       void reorder(index, event.key === "ArrowUp" ? -1 : 1);
@@ -401,8 +389,41 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
         count={documents ? list.length : undefined}
         actions={
           <div className="flex flex-1 items-center justify-end gap-1">
-            {/* Mode d'emploi de la liste (déposer, raccourcis) : en haut à gauche, s'il y a des documents. */}
-            {list.length > 0 && <InfoTip className="mr-auto">{t("dropHint")}</InfoTip>}
+            {/* Documents cochés : la sélection et ses actions sur la même ligne que « Ajouter des fichiers ».
+                Sinon, le mode d'emploi de la liste (déposer, raccourcis) en haut à gauche. */}
+            {list.length > 1 && selection.count > 0 ? (
+              <SelectionBar
+                selection={selection}
+                disabled={busy !== null}
+                className="mr-auto min-h-8 flex-nowrap rounded-none border-0 bg-transparent p-0 whitespace-nowrap"
+              >
+                {nodeOptions.length > 1 && (
+                  <select
+                    aria-label={t("selection.moveTo")}
+                    value=""
+                    disabled={busy !== null}
+                    onChange={(event) => event.target.value && void moveSelected(event.target.value)}
+                    className={cn(fieldClass, "h-8 w-52")}
+                  >
+                    <option value="">{t("selection.moveTo")}</option>
+                    {nodeOptions
+                      .filter((option) => option.id !== nodeId)
+                      .map((option) => (
+                        <option key={option.id} value={option.id}>
+                          {"  ".repeat(option.depth)}
+                          {option.label}
+                        </option>
+                      ))}
+                  </select>
+                )}
+                <Button size="sm" variant="destructive" disabled={busy !== null} onClick={() => setConfirming("selection")}>
+                  <Trash2 />
+                  {t("selection.delete")}
+                </Button>
+              </SelectionBar>
+            ) : (
+              list.length > 0 && <InfoTip className="mr-auto">{t("dropHint")}</InfoTip>
+            )}
             <Button
               type="button"
               size="icon"
@@ -451,7 +472,6 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
             <TabLoading label={t("loading")} />
           ) : list.length === 0 ? (
             <>
-              {readingButton}
               {/* Zone de dépôt : un cadre sans bouton (« Ajouter des fichiers » est au-dessus, à droite). */}
               <div className="flex w-full flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">
                 <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -462,36 +482,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
             </>
           ) : (
             <>
-              {readingButton}
-
               {/* Barre de sélection : seulement une fois un document coché (case de chaque ligne). */}
-              {list.length > 1 && selection.count > 0 && (
-                <SelectionBar selection={selection} disabled={busy !== null}>
-                  {nodeOptions.length > 1 && (
-                    <select
-                      aria-label={t("selection.moveTo")}
-                      value=""
-                      disabled={busy !== null}
-                      onChange={(event) => event.target.value && void moveSelected(event.target.value)}
-                      className={cn(fieldClass, "h-8 w-52")}
-                    >
-                      <option value="">{t("selection.moveTo")}</option>
-                      {nodeOptions
-                        .filter((option) => option.id !== nodeId)
-                        .map((option) => (
-                          <option key={option.id} value={option.id}>
-                            {"  ".repeat(option.depth)}
-                            {option.label}
-                          </option>
-                        ))}
-                    </select>
-                  )}
-                  <Button size="sm" variant="destructive" disabled={busy !== null} onClick={() => void removeSelected()}>
-                    <Trash2 />
-                    {t("selection.delete")}
-                  </Button>
-                </SelectionBar>
-              )}
 
               {/* Même présentation que « Liens avec l'univers » et « Contenu » : pas de cadre
                   par document, de fins traits entre les lignes, la ligne entière au survol. */}
@@ -595,6 +586,22 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
         </div>
       </CollapsibleCard>
 
+      <ConfirmDialog
+        open={confirming !== null}
+        title={
+          confirming === "selection" ? t("confirmDelete.titleMany", { count: selection.count }) : t("confirmDelete.title", { name: confirming?.name ?? "" })
+        }
+        description={t("confirmDelete.body")}
+        confirmLabel={t("confirmDelete.confirm")}
+        onCancel={() => setConfirming(null)}
+        onConfirm={async () => {
+          const what = confirming;
+          setConfirming(null);
+          if (what === "selection") await removeSelected();
+          else if (what) await remove(what);
+        }}
+      />
+
       <DocumentViewer
         projectId={projectId}
         documents={list}
@@ -603,8 +610,6 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
         onShowVersions={setVersionsOf}
         onSaveAs={(document) => void saveAs(document)}
       />
-
-      {reading && <ReadingView projectId={projectId} title={name} pages={pages} onClose={() => setReading(false)} />}
 
       <DocumentVersionsDialog projectId={projectId} document={versionsOf} onClose={() => setVersionsOf(null)} />
 

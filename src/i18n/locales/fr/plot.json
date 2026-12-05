@@ -530,7 +530,7 @@
     "pick": "Choisir un événement…",
     "alreadyPlaced": "déjà dans une autre scène",
     "asRetold": "Raconté à nouveau ici",
-    "asRetoldHint": "L'événement garde sa scène principale (qui fixe sa place dans la lecture) et apparaît aussi ici.",
+    "asRetoldHint": "Il garde sa scène principale et apparaît aussi ici.",
     "link": "Relier"
   },
   "plan": {

@@ -172,7 +172,7 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
           <label className="flex flex-col gap-1.5 text-sm font-medium md:items-end">
             {t("progress.goal")}
             <NumberStepper
-              value={goal ?? null}
+              value={goal ?? 0}
               min={0}
               step={1000}
               allowEmpty

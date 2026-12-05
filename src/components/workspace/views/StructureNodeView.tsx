@@ -18,7 +18,7 @@ import { useSceneScript } from "@/components/series/useSceneScript";
 import { episodeProgress, isFilmProject, isScreenplayProject, seriesLevels } from "@/lib/series";
 import { useSeriesBlocks } from "@/stores/seriesStore";
 import { usePageScript } from "@/components/manga/usePageScript";
-import { assignArt, draftFromScript, isMangaProject, isWebtoonProject, mangaLevels, pagesInOrder, readingOrder, type PageDraft } from "@/lib/manga";
+import { assignArt, draftFromScript, isMangaProject, isWebtoonProject, mangaLevels, pagesInOrder, type PageDraft } from "@/lib/manga";
 import { notifyMangaScriptChanged } from "@/lib/mangaEvents";
 import { useMangaSettings, useScriptPanelsIf } from "@/stores/mangaStore";
 import { onNovelTextChanged } from "@/lib/novelEvents";
@@ -162,7 +162,6 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
   const artDocuments = useDocumentsOf(projectId, artNodeIds);
   const assignedArt = useMemo(() => assignArt(artEntries, artDocuments), [artEntries, artDocuments]);
   const pageArt = isMangaPage ? assignedArt.art.get(nodeId) : undefined;
-  const chapterReading = useMemo(() => (isMangaChapter ? readingOrder(artEntries, assignedArt) : []), [isMangaChapter, artEntries, assignedArt]);
 
   const { documents } = useNodeDocuments(projectId, nodeId);
   const hasTextDocuments = (documents ?? []).some((d) => /\.(docx|md|markdown|txt)$/i.test(d.name));
@@ -600,32 +599,39 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
   );
 
   /** Enregistrer / Annuler. Second affichage : hors du formulaire, d'où l'appel direct. */
-  const saveButtons = (asForm: boolean) => (
-    <>
-      <SheetSaveButton
-        dirty={infoDirty || pageDirty}
-        saving={saving}
-        asForm={asForm}
-        onSave={() => {
-          if (infoDirty) void saveInfo();
-          if (pageDirty) void saveScript();
-        }}
-      />
-      {(infoDirty || pageDirty) && (
-        <Button
-          type="button"
-          variant="ghost"
-          disabled={saving}
-          onClick={() => {
-            setDraft(base);
-            if (savedPage) script.setDraft((current) => (current ? { ...current, rhythm: savedPage.rhythm, pageTurn: savedPage.pageTurn } : current));
+  // Second affichage : les cases se modifient dans l'inspecteur, « Enregistrer » les enregistre aussi.
+  const saveButtons = (asForm: boolean) => {
+    const pageChanged = asForm ? pageDirty : isMangaPage && script.dirty;
+    return (
+      <>
+        <SheetSaveButton
+          dirty={infoDirty || pageChanged}
+          saving={saving}
+          asForm={asForm}
+          onSave={() => {
+            if (infoDirty) void saveInfo();
+            if (pageChanged) void saveScript();
           }}
-        >
-          {t("common:actions.cancel")}
-        </Button>
-      )}
-    </>
-  );
+        />
+        {(infoDirty || pageChanged) && (
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={saving}
+            onClick={() => {
+              setDraft(base);
+              if (savedPage)
+                script.setDraft((current) =>
+                  current ? (asForm ? { ...current, rhythm: savedPage.rhythm, pageTurn: savedPage.pageTurn } : savedPage) : current,
+                );
+            }}
+          >
+            {t("common:actions.cancel")}
+          </Button>
+        )}
+      </>
+    );
+  };
 
   /** Versions et suppression. */
   const sheetActions = (
@@ -712,6 +718,8 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
                 onChange={(update) => sceneScript.setDraft((current) => (current ? update(current) : current))}
                 characters={characters}
                 locations={locations}
+                dirty={sceneScript.dirty}
+                onSave={saveSceneScript}
               />
             ),
           },
@@ -801,15 +809,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
     {
       id: "documents",
       title: tr("documents:title"),
-      content: (
-        <DocumentsCard
-          projectId={projectId}
-          nodeId={nodeId}
-          name={name}
-          nodeOptions={nodeOptions}
-          readingOrder={chapterReading.length ? chapterReading : undefined}
-        />
-      ),
+      content: <DocumentsCard projectId={projectId} nodeId={nodeId} name={name} nodeOptions={nodeOptions} />,
     },
     {
       id: "plot",
@@ -1021,12 +1021,15 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
             },
           ]}
           tabs={[...writingTabs, ...otherTabs]}
-          actions={
+          actions={({ onSection }) => (
+            // Versions et suppression de la fiche : seulement sur ses sections (Informations).
+            // Sur un sous-onglet (une case…), on ne voit que Enregistrer : supprimer une case
+            // passe par son menu « … », sans confusion avec la suppression de la page.
             <>
               {saveButtons(false)}
-              {inspectorTools}
+              {onSection && inspectorTools}
             </>
-          }
+          )}
         />
         {deleteDialog}
       </DockShell>

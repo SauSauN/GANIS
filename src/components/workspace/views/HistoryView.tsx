@@ -26,6 +26,7 @@ import {
   Waypoints,
   Zap,
   type LucideIcon,
+  MessageSquare,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
@@ -56,6 +57,7 @@ const ICONS: Record<HistoryKind, LucideIcon> = {
   magic: Zap,
   worldLink: Link2,
   mangaPanel: LayoutPanelTop,
+  mangaPanelText: MessageSquare,
   synopsis: FileText,
   plot: Waypoints,
   editorial: Megaphone,

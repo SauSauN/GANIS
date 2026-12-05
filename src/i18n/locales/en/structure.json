@@ -412,7 +412,8 @@
       "placeholder": "E.g. arm in a sling, carries the key",
       "empty": "No linked characters.",
       "previous": "Before: {{state}}",
-      "stateOf": "State of {{name}}"
+      "stateOf": "State of {{name}}",
+      "notSet": "Not noted"
     },
     "noRows": "No character appears in these elements.",
     "presenceHintManga": "Each cell counts the pages where the character appears (present in a panel or speaking). Click a name to see their panel-by-panel continuity.",

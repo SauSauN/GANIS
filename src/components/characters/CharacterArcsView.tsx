@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
 import { arcCharacterOf, useArcStore, useProjectArcs } from "@/stores/arcStore";
 import { askConfirm } from "@/stores/confirmStore";
 import { TabLoading } from "@/components/common/TabLoading";
+import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 
 interface CharacterArcsViewProps {
   projectId: string;
@@ -240,6 +241,8 @@ export function CharacterArcsView({ projectId, feature, onOpenFeature }: Charact
 
   const arc: CharacterArcData | undefined = current ? arcs[current.id] : undefined;
   const beats = useMemo(() => (arc ? orderedBeats(arc, links.structureOrder) : []), [arc, links.structureOrder]);
+  // Étape ajoutée : l'écran défile jusqu'à elle (voir useMoveAnimation).
+  const { ref: beatsRef } = useMoveAnimation<HTMLOListElement>(beats.map((beat) => beat.id).join("|"));
   const deltas = arcDeltas(beats);
   const summary = arcSummary(beats);
   const color = "var(--primary)";
@@ -452,13 +455,13 @@ export function CharacterArcsView({ projectId, feature, onOpenFeature }: Charact
                 </div>
               ) : (
                 <>
-                  <ol className="space-y-4">
+                  <ol ref={beatsRef} className="space-y-4">
                     {beats.map((beat, index) => {
                       const delta = deltas[index];
                       const on = beat.id === selectedBeat;
                       const last = index === beats.length - 1;
                       return (
-                        <li key={beat.id} id={beatDomId(beat.id)} className="relative flex scroll-mt-20 gap-4">
+                        <li key={beat.id} {...moveKey(beat.id)} id={beatDomId(beat.id)} className="relative flex scroll-mt-20 gap-4 rounded-xl">
                           {/* Numéro de l'étape, à hauteur de l'en-tête de sa carte, et fil continu jusqu'à la suivante. */}
                           <div className="flex shrink-0 flex-col items-center" aria-hidden="true">
                             <span className="h-3.5 w-px" />

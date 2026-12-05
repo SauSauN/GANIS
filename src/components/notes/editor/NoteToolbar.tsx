@@ -412,7 +412,7 @@ export function NoteToolbar({ editor, system = false, history = true }: { editor
       // Elle recouvre exactement le bord du cadre de la note (-mx-px -mt-px) et dessine
       // elle-même son trait, avec le même arrondi (rounded-t-xl) : le trait suit la
       // courbe des coins, et reste entier quand la barre est collée en haut au défilement.
-      className="sticky top-0 z-30 -mx-px -mt-px flex flex-wrap items-center gap-0.5 rounded-t-xl border bg-card/95 px-2 py-1.5 backdrop-blur"
+      className="sticky top-0 z-30 -mx-px -mt-px flex flex-wrap items-center gap-0.5 rounded-t-xl border bg-card/95 px-2 py-3 backdrop-blur"
     >
       {/* Sans `history`, Annuler / Rétablir sont posés ailleurs (en-tête de la note). */}
       {history && (

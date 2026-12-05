@@ -45,7 +45,7 @@
     "title": "Writing",
     "description": "Goal, writing state and narration.",
     "goal": "Word goal",
-    "goalPlaceholder": "None",
+    "goalPlaceholder": "0",
     "goalHint": "A guide, not a limit: going over is fine.",
     "words": "Words written",
     "wordsHint": "Including contained elements.",
@@ -84,7 +84,7 @@
   "progress": {
     "manuscript": "Manuscript",
     "goal": "Novel goal",
-    "goalPlaceholder": "None",
+    "goalPlaceholder": "0",
     "remaining": "{{value}} words to go",
     "reached": "Goal reached",
     "noGoal": "Set a goal to track your progress.",
@@ -140,7 +140,7 @@
   "today": {
     "title": "Today",
     "goal": "Daily goal",
-    "goalPlaceholder": "None",
+    "goalPlaceholder": "0",
     "reached": "Today's goal reached",
     "remaining": "{{value}} words to go",
     "session_one": "Session: {{words}} word",

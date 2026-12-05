@@ -522,7 +522,7 @@
     "pick": "Choose an event…",
     "alreadyPlaced": "already in another scene",
     "asRetold": "Told again here",
-    "asRetoldHint": "The event keeps its main scene (which sets its place in the reading) and also appears here.",
+    "asRetoldHint": "It keeps its main scene and also appears here.",
     "link": "Link"
   },
   "plan": {

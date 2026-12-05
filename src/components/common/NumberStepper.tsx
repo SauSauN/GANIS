@@ -41,7 +41,7 @@ export function stepperButtonClass(size: "sm" | "md" = "md") {
 
 /** Cadre du choix « − valeur + ». */
 export function stepperFrameClass(size: "sm" | "md" = "md") {
-  return cn("inline-flex shrink-0 items-stretch overflow-hidden rounded-lg border border-input bg-background", size === "sm" ? "h-7" : "h-9");
+  return cn("inline-flex shrink-0 items-stretch overflow-hidden rounded-lg border border-input bg-background select-none", size === "sm" ? "h-7" : "h-9");
 }
 
 /**

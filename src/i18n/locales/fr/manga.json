@@ -73,6 +73,13 @@
     "next": "Autre disposition ({{current}}/{{total}})"
   },
   "panel": {
+    "deleteTitle": "Supprimer la case {{number}} ?",
+    "textDeleteTitle": "Supprimer ce texte ?",
+    "deleteBody": "Il ira dans la corbeille à l'enregistrement de la fiche ; vous pourrez l'y restaurer pendant 30 jours.",
+    "deleteConfirm": "Mettre à la corbeille",
+    "textKind": "Sorte de texte",
+    "noAction": "Action non décrite.",
+    "editInInspector": "Modifier cette case dans l'inspecteur",
     "title": "Case {{number}}",
     "action": "Action",
     "actionPlaceholder": "Ex. Kaito saute du toit et atterrit devant le garde.",

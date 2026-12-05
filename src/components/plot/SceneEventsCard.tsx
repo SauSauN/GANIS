@@ -301,7 +301,7 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
             <input type="checkbox" className="mt-0.5 size-4 accent-primary" checked={retold} onChange={(e) => setRetold(e.target.checked)} />
             <span>
               {t("scene.asRetold")}
-              <span className="block text-muted-foreground">{t("scene.asRetoldHint")}</span>
+              <span className="mt-0.5 block text-[0.7rem] leading-4 text-muted-foreground">{t("scene.asRetoldHint")}</span>
             </span>
           </label>
         </div>

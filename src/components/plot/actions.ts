@@ -120,19 +120,20 @@ export function addLane(projectId: string, options: { name?: string; characterId
   return id;
 }
 
-export function createLink(projectId: string, from: string, to: string) {
+/** Crée un lien ; `selectIt` : le sélectionne ensuite (faux dans une liste à cocher). */
+export function createLink(projectId: string, from: string, to: string, selectIt = true) {
   const data = store().data;
   if (!data || from === to) return;
   const existing = data.links.find((l) => l.from === from && l.to === to);
   if (existing) {
-    store().select({ type: "link", id: existing.id });
+    if (selectIt) store().select({ type: "link", id: existing.id });
     return;
   }
   const id = newId();
   mutate(projectId, (d) => {
     d.links.push({ id, from, to, kind: "impact", label: "", note: "" });
   });
-  store().select({ type: "link", id });
+  if (selectIt) store().select({ type: "link", id });
 }
 
 /** Lien tiré dans le vide : crée l'événement d'arrivée, relié au premier. */

@@ -17,6 +17,13 @@
   "kinds": {
     "other": "File"
   },
+  "confirmDelete": {
+    "title": "Delete “{{name}}”?",
+    "titleMany_one": "Delete {{count}} document?",
+    "titleMany_other": "Delete {{count}} documents?",
+    "body": "It will go to the trash; you can restore it from there for 30 days.",
+    "confirm": "Move to trash"
+  },
   "actions": {
     "open": "Open",
     "openNamed": "Open “{{name}}”",

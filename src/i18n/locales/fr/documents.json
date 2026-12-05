@@ -17,6 +17,13 @@
   "kinds": {
     "other": "Fichier"
   },
+  "confirmDelete": {
+    "title": "Supprimer « {{name}} » ?",
+    "titleMany_one": "Supprimer {{count}} document ?",
+    "titleMany_other": "Supprimer {{count}} documents ?",
+    "body": "Il ira dans la corbeille ; vous pourrez l'y restaurer pendant 30 jours.",
+    "confirm": "Mettre à la corbeille"
+  },
   "actions": {
     "open": "Ouvrir",
     "openNamed": "Ouvrir « {{name}} »",

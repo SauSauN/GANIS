@@ -90,8 +90,13 @@ interface SheetDockProps {
   badges?: ReactNode;
   sections: DockSection[];
   tabs?: DockTab[];
-  /** Boutons du bas de l'inspecteur (enregistrer, annuler, versions, supprimer). */
-  actions?: ReactNode;
+  /**
+   * Bas de l'inspecteur (Enregistrer, Versions, Supprimer…). Une fonction
+   * reçoit `onSection` : vrai quand l'inspecteur montre une section de la
+   * fiche, faux sur un sous-onglet (une case, un lien…), où les actions de
+   * la fiche entière prêteraient à confusion.
+   */
+  actions?: ReactNode | ((context: { onSection: boolean }) => ReactNode);
   /** Sous-onglet à afficher de force (erreur à montrer…). */
   focusSection?: string | null;
 }
@@ -387,7 +392,11 @@ export function SheetDock({ visual, name, nameMuted, subtitle, badges, sections,
             )}
           </div>
 
-          {actions && <div className="flex shrink-0 flex-wrap items-center gap-2 border-t px-4 py-2.5">{actions}</div>}
+          {actions && (
+            <div className="flex shrink-0 flex-wrap items-center gap-2 border-t px-4 py-2.5">
+              {typeof actions === "function" ? actions({ onSection: !tab }) : actions}
+            </div>
+          )}
         </aside>
       )}
     </InspectorSlotContext.Provider>

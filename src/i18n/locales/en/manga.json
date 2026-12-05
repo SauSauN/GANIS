@@ -73,6 +73,13 @@
     "next": "Other layout ({{current}}/{{total}})"
   },
   "panel": {
+    "deleteTitle": "Delete panel {{number}}?",
+    "textDeleteTitle": "Delete this text?",
+    "deleteBody": "It will go to the trash when the sheet is saved; you can restore it from there for 30 days.",
+    "deleteConfirm": "Move to trash",
+    "textKind": "Text kind",
+    "noAction": "No action described.",
+    "editInInspector": "Edit this panel in the inspector",
     "title": "Panel {{number}}",
     "action": "Action",
     "actionPlaceholder": "E.g. Kaito jumps off the roof and lands in front of the guard.",

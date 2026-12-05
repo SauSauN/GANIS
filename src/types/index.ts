@@ -1172,6 +1172,7 @@ export type TrashKind =
   | "relation"
   | "placeLink"
   | "mangaPanel"
+  | "mangaPanelText"
   | "item"
   | "species"
   | "faction"

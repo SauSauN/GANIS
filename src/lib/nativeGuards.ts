@@ -14,8 +14,9 @@ import { isTauri } from "@/lib/api";
  *   orthographique…) ne sont pas touchés : ils traitent le clic avant ce
  *   garde-fou (écouteur sur `window`, en phase de remontée) et appellent
  *   eux-mêmes `preventDefault`.
- * - Dans un champ de saisie, le menu natif reste disponible : il ne
- *   propose alors que couper, copier, coller.
+ * - Dans un champ de saisie, ce garde-fou laisse passer le clic : le
+ *   menu d'édition de GANIS (`TextEditMenu` : annuler, couper, copier,
+ *   coller…) s'ouvre à la place du menu natif.
  * - Le défilement et le zoom du pavé tactile ne passent pas par ces
  *   événements et restent intacts. Le balayage à deux doigts pour
  *   revenir en arrière est déjà désactivé côté natif (wry, Windows :

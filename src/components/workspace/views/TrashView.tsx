@@ -23,6 +23,7 @@ import {
   UserRound,
   Zap,
   type LucideIcon,
+  MessageSquare,
 } from "lucide-react";
 import { CoherenceTrashSection } from "@/components/coherence/CoherenceTrashSection";
 import { useCoherenceAnalysis } from "@/components/coherence/useCoherenceAnalysis";
@@ -57,6 +58,7 @@ const KIND_ICONS: Record<TrashKind, LucideIcon> = {
   magic: Zap,
   worldLink: Link2,
   mangaPanel: LayoutPanelTop,
+  mangaPanelText: MessageSquare,
   glossaryTerm: BookA,
   mangaExtraPage: BookImage,
 };

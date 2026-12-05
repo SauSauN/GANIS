@@ -412,7 +412,8 @@
       "placeholder": "Ex. bras en écharpe, porte la clé",
       "empty": "Aucun personnage lié.",
       "previous": "Avant : {{state}}",
-      "stateOf": "État de {{name}}"
+      "stateOf": "État de {{name}}",
+      "notSet": "Non noté"
     },
     "noRows": "Aucun personnage n'apparaît dans ces éléments.",
     "presenceHintManga": "Chaque case compte les pages où le personnage apparaît (présent dans une case ou qui parle). Cliquez sur un nom pour voir sa continuité case par case.",

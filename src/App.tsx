@@ -12,6 +12,7 @@ import { PendingExternalDocuments } from "@/components/documents/PendingExternal
 import { GanixOpenListener } from "@/components/projects/GanixOpenListener";
 import { GanixPackageOpenListener } from "@/components/projects/GanixPackageOpenListener";
 import { ShortcutHandler } from "@/components/layout/ShortcutHandler";
+import { TextEditMenu } from "@/components/layout/TextEditMenu";
 import { Toaster } from "@/components/layout/Toaster";
 import { GlobalConfirm } from "@/components/layout/GlobalConfirm";
 
@@ -42,6 +43,7 @@ export default function App() {
 
       {/* Raccourcis clavier, fenêtres d'aide et messages temporaires */}
       <ShortcutHandler />
+      <TextEditMenu />
       <HelpDialogs />
       <Toaster />
       <GlobalConfirm />

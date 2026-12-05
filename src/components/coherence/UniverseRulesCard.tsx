@@ -10,6 +10,7 @@ import { storyOrder } from "@/lib/relations";
 import { cn } from "@/lib/utils";
 import { Field } from "./Field";
 import type { useCoherenceAnalysis } from "./useCoherenceAnalysis";
+import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 
 type Analysis = ReturnType<typeof useCoherenceAnalysis>;
 
@@ -207,6 +208,8 @@ export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
   );
 
   const rules = settings.universeRules;
+  // Règle ajoutée : l'écran défile jusqu'à elle (voir useMoveAnimation).
+  const { ref: listRef } = useMoveAnimation<HTMLUListElement>(rules.map((rule) => rule.id).join("|"));
 
   // Même présentation que la liste des notes : le nombre et le bouton de
   // création en haut, puis une grille de cartes (ou le cadre en tirets).
@@ -230,9 +233,9 @@ export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
           </div>
         )
       ) : (
-        <ul className="grid auto-rows-fr gap-3 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
+        <ul ref={listRef} className="grid auto-rows-fr gap-3 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
           {rules.map((rule) => (
-            <li key={rule.id} className="relative">
+            <li key={rule.id} {...moveKey(rule.id)} className="relative rounded-xl">
               <span className="absolute top-2 right-2 z-10 flex">
                 <Button
                   type="button"
