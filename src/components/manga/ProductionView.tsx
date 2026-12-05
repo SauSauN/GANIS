@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ListTree, ScrollText } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { SelectionBar, SelectionCheckbox } from "@/components/common/SelectionBar";
 import { StageLegend, StageSelect, useExtraName } from "@/components/manga/ProductionParts";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
@@ -26,6 +25,7 @@ import { useSelection } from "@/lib/useSelection";
 import { cn } from "@/lib/utils";
 import { useExtraPages, useMangaStore } from "@/stores/mangaStore";
 import type { MangaExtraPage, ProductionStage, Project, StructureNode } from "@/types";
+import { TabLoading } from "@/components/common/TabLoading";
 
 interface ProductionViewProps {
   project: Project;
@@ -171,8 +171,8 @@ export function ProductionView({ project, feature, onOpenFeature }: ProductionVi
 
   if (!structure || (extras === null && !extrasError)) {
     return (
-      <main className="flex min-h-0 flex-1 items-center justify-center text-muted-foreground" role="status">
-        <LoadingDots className="size-4" aria-hidden="true" />
+      <main className="flex min-h-0 flex-1 items-center justify-center text-muted-foreground">
+        <TabLoading />
       </main>
     );
   }

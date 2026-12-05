@@ -97,8 +97,10 @@ export function CollapsibleCard({
   if (bare) {
     return (
       <div id={id} className={cn("space-y-6", className)}>
-        {/* Le sous-onglet porte le titre (et dit à quoi sert la section) : ici, seulement les boutons. */}
-        {actions && <div className="flex flex-wrap items-center justify-end gap-2">{actions}</div>}
+        {/* Le sous-onglet porte le titre (et dit à quoi sert la section) : ici, seulement les boutons.
+            La ligne est toujours là, même sans bouton : le contenu (et le cadre vide) commence au
+            même endroit dans tous les sous-onglets. */}
+        <div className="flex min-h-8 flex-wrap items-center justify-end gap-2">{actions}</div>
         <div
           className={cn(
             contentClassName

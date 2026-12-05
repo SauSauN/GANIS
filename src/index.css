@@ -691,6 +691,24 @@
   animation: confirm-pulse 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Élément qu'on vient de déplacer dans une liste : un contour bleu qui
+   s'efface (voir `useMoveAnimation`). */
+@keyframes moved-flash {
+  0%,
+  45% {
+    outline-color: color-mix(in oklab, var(--primary) 75%, transparent);
+    background-color: color-mix(in oklab, var(--primary) 8%, transparent);
+  }
+  100% {
+    outline-color: transparent;
+  }
+}
+[data-moved] {
+  outline: 2px solid transparent;
+  outline-offset: -1px;
+  animation: moved-flash 1200ms ease-out;
+}
+
 /* Changement d'icône : la nouvelle icône apparaît depuis un flou
    (voir `IconSwap`). */
 @keyframes icon-swap {

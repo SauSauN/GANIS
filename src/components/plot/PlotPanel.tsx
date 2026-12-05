@@ -1,11 +1,29 @@
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ArrowLeftRight, ArrowRight, BookOpen, Copy, ExternalLink, ListTree, MapPin, NotebookPen, Palette, Plus, Trash2, X } from "lucide-react";
+import {
+  ArrowLeft,
+  EyeOff,
+  Route,
+  ScanEye,
+  Star,
+  ArrowLeftRight,
+  ArrowRight,
+  BookOpen,
+  Copy,
+  ExternalLink,
+  ListTree,
+  MapPin,
+  NotebookPen,
+  Plus,
+  Trash2,
+  X,
+} from "lucide-react";
 import { addEvent, createLink, deleteEvent, deleteLane, deleteLink, duplicateEvent, duplicateLane, moveEvent } from "@/components/plot/actions";
 import { EventEntries } from "@/components/plot/EventEntries";
 import { KindIcon } from "@/components/plot/KindIcon";
 import { EventWhenFields } from "@/components/plot/EventWhenFields";
 import { NumberStepper } from "@/components/common/NumberStepper";
 import { area, Field, Fold, input, Inspector, labelClass, PanelCloseContext, useMutate, type PlotPanelProps } from "@/components/plot/panelParts";
+import { ColorSwatches } from "@/components/structure/ColorSwatches";
 import { Button } from "@/components/ui/button";
 import { characterTabId } from "@/lib/characters";
 import { locationTabId } from "@/lib/locations";
@@ -29,6 +47,7 @@ import {
   type PlotLane,
   type PlotLink,
   type PlotStatus,
+  PLOT_PALETTE,
 } from "@/lib/plot";
 import { structureNodeTabId } from "@/lib/structure";
 import { cn } from "@/lib/utils";
@@ -353,13 +372,7 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = 
                 <MapPin />
               </Button>
             ) : (
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={() => onOpenFeature("locations.create")}
-                aria-label={t("event.createLocation")}
-                title={t("event.createLocation")}
-              >
+              <Button size="icon-sm" onClick={() => onOpenFeature("locations.create")} aria-label={t("event.createLocation")} title={t("event.createLocation")}>
                 <Plus />
               </Button>
             )}
@@ -673,6 +686,9 @@ function LinkPanel({ projectId, data, link }: PlotPanelProps & { link: PlotLink 
 // Trame
 // ----------------------------------------------------------------------------
 
+/** Bouton d'action du panneau : pleine largeur, icône et texte alignés à gauche. */
+const ACTION = "w-full justify-start gap-2.5 font-normal";
+
 function LanePanel({ projectId, data, links, onOpenFeature, onStartTour, lane }: PlotPanelProps & { lane: PlotLane }) {
   const { t } = useTranslation(["plot", "common"]);
   const mutate = useMutate(projectId);
@@ -708,13 +724,18 @@ function LanePanel({ projectId, data, links, onOpenFeature, onStartTour, lane }:
           className={input}
         />
       </Field>
-      <div className="flex items-center gap-2 text-sm">
-        <span className="size-5 rounded-full border shadow-sm" style={{ backgroundColor: lane.color }} />
-        <button type="button" className="inline-flex items-center gap-1 text-xs text-primary hover:underline" onClick={() => onOpenFeature("settings:plot")}>
-          <Palette className="size-3.5" />
-          {t("lane.colorInSettings")}
-        </button>
-      </div>
+      {/* Couleur : la même palette que les personnages (et que les paramètres de la trame). */}
+      <Field label={t("lane.color")}>
+        <div className="flex items-center gap-3">
+          <ColorSwatches
+            label={t("settings.colorOf", { name: lane.name })}
+            value={lane.color}
+            fallback={PLOT_PALETTE[Math.max(0, index) % PLOT_PALETTE.length]}
+            onChange={(color) => set("color", color ?? PLOT_PALETTE[Math.max(0, index) % PLOT_PALETTE.length])}
+          />
+          <span className="font-mono text-xs text-muted-foreground uppercase tabular-nums">{lane.color}</span>
+        </div>
+      </Field>
       <Field label={t("lane.character")}>
         <select value={lane.characterId ?? ""} onChange={(e) => set("characterId", e.target.value || null)} className={input}>
           <option value="">{t("event.none")}</option>
@@ -736,30 +757,42 @@ function LanePanel({ projectId, data, links, onOpenFeature, onStartTour, lane }:
           <ArrowRight />
         </Button>
       </div>
+      <Button size="sm" className="w-full" onClick={() => addEvent(projectId, lane.id)}>
+        <Plus />
+        {t("lane.addEvent")}
+      </Button>
+      {/* Actions en liste, icône à gauche, regroupées : trame / affichage / fiche liée. */}
       <div className="grid gap-1.5">
-        <Button size="sm" onClick={() => addEvent(projectId, lane.id)}>
-          <Plus />
-          {t("lane.addEvent")}
-        </Button>
-        <Button variant="outline" size="sm" disabled={!events.length} onClick={() => onStartTour("lane", lane.id)}>
+        <Button variant="outline" size="sm" className={ACTION} disabled={!events.length} onClick={() => onStartTour("lane", lane.id)}>
+          <Route />
           {t("lane.tour")}
         </Button>
         {!lane.main && (
           <Button
             variant="outline"
             size="sm"
+            className={ACTION}
             onClick={() =>
               mutate((d) => {
                 for (const l of d.lanes) l.main = l.id === lane.id;
               })
             }
           >
+            <Star />
             {t("lane.makeMain")}
           </Button>
         )}
+        <Button variant="outline" size="sm" className={ACTION} onClick={() => duplicateLane(projectId, lane.id)}>
+          <Copy />
+          {t("lane.duplicate")}
+        </Button>
+      </div>
+      <div className="border-t" aria-hidden="true" />
+      <div className="grid gap-1.5">
         <Button
           variant="outline"
           size="sm"
+          className={ACTION}
           disabled={visibleLanes(data).length <= 1}
           onClick={() => {
             mutate((d) => {
@@ -770,11 +803,13 @@ function LanePanel({ projectId, data, links, onOpenFeature, onStartTour, lane }:
             toast({ message: t("toasts.laneHidden") });
           }}
         >
+          <EyeOff />
           {t("lane.hide")}
         </Button>
         <Button
           variant="outline"
           size="sm"
+          className={ACTION}
           disabled={data.lanes.length <= 1}
           onClick={() =>
             mutate((d) => {
@@ -782,19 +817,19 @@ function LanePanel({ projectId, data, links, onOpenFeature, onStartTour, lane }:
             })
           }
         >
+          <ScanEye />
           {t("lane.solo")}
         </Button>
-        <Button variant="outline" size="sm" onClick={() => duplicateLane(projectId, lane.id)}>
-          <Copy />
-          {t("lane.duplicate")}
-        </Button>
-        {lane.characterId && links.character(lane.characterId) && (
-          <Button variant="outline" size="sm" onClick={() => onOpenFeature(characterTabId(lane.characterId!))}>
+      </div>
+      {lane.characterId && links.character(lane.characterId) && (
+        <>
+          <div className="border-t" aria-hidden="true" />
+          <Button variant="outline" size="sm" className={ACTION} onClick={() => onOpenFeature(characterTabId(lane.characterId!))}>
             <ExternalLink />
             {t("lane.openCharacter")}
           </Button>
-        )}
-      </div>
+        </>
+      )}
     </Inspector>
   );
 }
@@ -855,11 +890,10 @@ function RowPanel({ projectId, data, row }: PlotPanelProps & { row: number }) {
           className={input}
         />
       </Field>
+      {/* Comme les autres champs : le titre au-dessus, la valeur et « Effacer » en dessous. */}
       <div>
+        <p className={labelClass}>{tension !== undefined ? t("row.tension", { value: tension }) : t("row.tensionNone")}</p>
         <div className="flex items-center gap-2">
-          <span className="min-w-0 flex-1 text-xs font-semibold text-muted-foreground">
-            {tension !== undefined ? t("row.tension", { value: tension }) : t("row.tensionNone")}
-          </span>
           <NumberStepper
             value={tension ?? null}
             min={0}
@@ -875,21 +909,21 @@ function RowPanel({ projectId, data, row }: PlotPanelProps & { row: number }) {
             size="sm"
             valueClassName="w-10"
           />
+          {tension !== undefined && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground"
+              onClick={() =>
+                mutate((d) => {
+                  delete d.tension[row];
+                })
+              }
+            >
+              {t("row.tensionClear")}
+            </Button>
+          )}
         </div>
-        {tension !== undefined && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="mt-1"
-            onClick={() =>
-              mutate((d) => {
-                delete d.tension[row];
-              })
-            }
-          >
-            {t("row.tensionClear")}
-          </Button>
-        )}
       </div>
       {count > 0 && <p className="text-xs text-muted-foreground">{t("row.count", { count })}</p>}
       <div className="grid gap-1.5">

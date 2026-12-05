@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { doubleClickHint, onRowDoubleClick } from "@/lib/doubleClick";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, ChevronDown, ChevronRight } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { ProgressBar } from "@/components/novel/NovelSheetCards";
 import { useManuscript } from "@/components/novel/useManuscript";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
@@ -21,6 +20,7 @@ import { useProjectCharacters } from "@/stores/characterStore";
 import { useProjectStructureLinks, useStructureStore } from "@/stores/structureStore";
 import { WRITING_STATUSES, type NovelFields, type Project, type StructureNode, type WritingStatus } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
+import { TabLoading } from "@/components/common/TabLoading";
 
 interface ProgressViewProps {
   project: Project;
@@ -119,10 +119,7 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
   if (!structure || !manuscript.ready) {
     return (
       <PageShell title={feature.label}>
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <LoadingDots className="size-4" aria-hidden="true" />
-          {t("text.loading")}
-        </p>
+        <TabLoading label={t("text.loading")} />
       </PageShell>
     );
   }

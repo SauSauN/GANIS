@@ -23,6 +23,7 @@ import { useProjectPlot } from "@/stores/plotStore";
 import { usesMangaTools, type Project, type StructureNode } from "@/types";
 import "@/components/novel/manuscript.css";
 import { IconSwap } from "@/components/common/IconSwap";
+import { TabLoading } from "@/components/common/TabLoading";
 
 interface StoryReadViewProps {
   project: Project;
@@ -122,9 +123,8 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
 
   if (!structure || !manuscript.ready) {
     return (
-      <main className="flex min-h-0 flex-1 items-center justify-center text-sm text-muted-foreground" role="status">
-        <LoadingDots className="mr-2 size-4" aria-hidden="true" />
-        {t("reading.loading")}
+      <main className="flex min-h-0 flex-1 items-center justify-center text-sm text-muted-foreground">
+        <TabLoading label={t("reading.loading")} />
       </main>
     );
   }

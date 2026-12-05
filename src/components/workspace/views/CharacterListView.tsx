@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import { portraitFrameKey } from "@/lib/imageFrame";
 import { useImageFrame } from "@/stores/imageFrameStore";
 import { ArrowDownAZ, LayoutGrid, Plus, Rows3, Search, Users, Waypoints } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AvatarFace, CharacterAvatar } from "@/components/characters/CharacterAvatar";
@@ -17,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { usePortraitUrl, useProjectCharacters } from "@/stores/characterStore";
 import { useProjectRelations } from "@/stores/relationStore";
 import type { Character, CharacterDetailLevel } from "@/types";
+import { TabLoading } from "@/components/common/TabLoading";
 
 interface CharacterListViewProps {
   projectId: string;
@@ -180,10 +180,7 @@ export function CharacterListView({ projectId, feature, onOpenFeature }: Charact
             </Button>
           </div>
         ) : (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <LoadingDots className="size-4" aria-hidden="true" />
-            {t("list.loading")}
-          </p>
+          <TabLoading label={t("list.loading")} />
         )}
       </PageShell>
     );

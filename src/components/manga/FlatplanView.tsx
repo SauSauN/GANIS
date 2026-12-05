@@ -17,7 +17,6 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { InfoTip } from "@/components/common/InfoTip";
 import { SCRIPT_STATUS_COLORS, scriptStatusOf } from "@/components/manga/MangaChapterCard";
 import { PageLayoutCells } from "@/components/manga/PageLayoutPreview";
@@ -69,6 +68,7 @@ import { useProjectCharacters } from "@/stores/characterStore";
 import { useProjectLocations } from "@/stores/locationStore";
 import { useExtraPages, useMangaSettings, useScriptPanels } from "@/stores/mangaStore";
 import type { MangaExtraPage, MangaSettings, Panel, ProductionStage, Project, StructureDocument, StructureNode } from "@/types";
+import { TabLoading } from "@/components/common/TabLoading";
 
 interface FlatplanViewProps {
   project: Project;
@@ -348,9 +348,7 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
             {error}
           </p>
         ) : loading ? (
-          <p className="flex items-center justify-center py-20 text-muted-foreground" role="status">
-            <LoadingDots className="size-4" aria-hidden="true" />
-          </p>
+          <TabLoading />
         ) : items.length === 0 ? (
           <div className="mx-auto flex max-w-md flex-col items-center px-6 py-20 text-center">
             <ScrollText className="size-8 text-muted-foreground/60" aria-hidden="true" />

@@ -84,6 +84,8 @@
     "moment": "Moment",
     "momentPlaceholder": "Aube, le lendemain…",
     "characters": "Personnages",
+    "noCharacters": "Aucun personnage dans cette case.",
+    "noTexts": "Aucun texte dans cette case.",
     "addCharacter": "Ajouter…",
     "statePlaceholder": "Ex. Blessé au bras",
     "notes": "Pour le dessinateur",

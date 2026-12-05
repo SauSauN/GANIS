@@ -22,6 +22,7 @@ import {
 import { cn } from "@/lib/utils";
 import { usePlotStore, useProjectPlot } from "@/stores/plotStore";
 import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
+import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 
 interface SceneEventsCardProps {
   projectId: string;
@@ -71,6 +72,15 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
   // Dans l'inspecteur : « Enregistrer » de la fiche relie les événements cochés (pas de boutons ici).
   const inPanel = useInspectorSave(mode === "link", () => linkHere(), false);
 
+  // Déplacement d'un événement : on le suit des yeux (voir useMoveAnimation).
+  const { ref: listRef, capture } = useMoveAnimation<HTMLOListElement>(
+    data
+      ? eventsOfNode(data, nodeId)
+          .map((e) => e.id)
+          .join("|")
+      : "",
+  );
+
   if (!data) return null;
 
   const events = eventsOfNode(data, nodeId);
@@ -109,23 +119,26 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
   const row = (event: PlotEvent, index: number, kind: "main" | "again") => {
     const lane = laneOf(data, event.laneId);
     return (
-      <li key={event.id} className="group/ev flex items-stretch gap-1.5">
+      <li key={event.id} {...(kind === "main" ? moveKey(event.id) : {})} className="group/ev flex items-stretch gap-1.5 rounded-lg">
         <button
           type="button"
           onClick={() => show(event.id, "plot.board")}
-          className="flex min-w-0 flex-1 items-start gap-3 rounded-lg border border-l-4 bg-card px-3 py-2 text-left transition-colors hover:bg-muted/50"
-          style={{ borderLeftColor: lane?.color }}
+          className="flex min-w-0 flex-1 items-start gap-3 rounded-lg border bg-card px-3 py-2.5 text-left transition-colors hover:bg-muted/50"
           title={t("scene.showOnBoard")}
         >
-          <span className="w-6 shrink-0 pt-0.5 text-xs font-semibold text-muted-foreground tabular-nums">
-            {kind === "main" ? index + 1 : <Repeat2 className="size-3.5" aria-label={t("scene.retold")} />}
+          <span className="w-6 shrink-0 pt-0.5 text-xs text-muted-foreground tabular-nums">
+            {kind === "main" ? String(index + 1).padStart(2, "0") : <Repeat2 className="size-3.5" aria-label={t("scene.retold")} />}
           </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-medium">{event.title || t("untitled")}</span>
-            <span className="block truncate text-xs text-muted-foreground">
-              {lane?.name}
-              {event.note ? ` · ${event.note}` : ""}
-            </span>
+          {/* Titre, puis la trame (pastille et nom), puis la note sur sa propre ligne. */}
+          <span className="min-w-0 flex-1 space-y-0.5">
+            <span className="block truncate text-sm font-semibold">{event.title || t("untitled")}</span>
+            {lane && (
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: lane.color }} aria-hidden="true" />
+                <span className="truncate">{lane.name}</span>
+              </span>
+            )}
+            {event.note && <span className="block pt-0.5 text-sm text-foreground/85">{event.note}</span>}
           </span>
           <span className="mt-1.5 size-2 shrink-0 rounded-full" style={{ backgroundColor: STATUS_COLORS[event.status] }} title={t(`status.${event.status}`)} />
         </button>
@@ -136,7 +149,10 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
                 variant="ghost"
                 size="icon-sm"
                 disabled={index === 0}
-                onClick={() => mutate(projectId, (d) => moveInScene(d, nodeId, event.id, -1))}
+                onClick={() => {
+                  capture(event.id);
+                  mutate(projectId, (d) => moveInScene(d, nodeId, event.id, -1));
+                }}
                 aria-label={t("scene.up", { title: event.title })}
                 title={t("scene.upHint")}
               >
@@ -146,7 +162,10 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
                 variant="ghost"
                 size="icon-sm"
                 disabled={index === events.length - 1}
-                onClick={() => mutate(projectId, (d) => moveInScene(d, nodeId, event.id, 1))}
+                onClick={() => {
+                  capture(event.id);
+                  mutate(projectId, (d) => moveInScene(d, nodeId, event.id, 1));
+                }}
                 aria-label={t("scene.down", { title: event.title })}
                 title={t("scene.downHint")}
               >
@@ -227,7 +246,9 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
         // Rien de relié : le même cadre vide que partout sur les fiches.
         <SheetTabEmpty icon={Waypoints} text={t("inStory.empty.node")} />
       ) : (
-        <ol className="space-y-1.5">{events.map((e, i) => row(e, i, "main"))}</ol>
+        <ol ref={listRef} className="space-y-1.5">
+          {events.map((e, i) => row(e, i, "main"))}
+        </ol>
       )}
 
       {again.length > 0 && (

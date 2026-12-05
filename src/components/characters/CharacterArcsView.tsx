@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from
 import { useTranslation } from "react-i18next";
 import { ChevronRight, Minus, Plus, Trash2, TrendingDown, TrendingUp, UserRound } from "lucide-react";
 import { InfoTip } from "@/components/common/InfoTip";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { NumberStepper } from "@/components/common/NumberStepper";
 import { CharacterAvatar } from "@/components/characters/CharacterAvatar";
 import { CharactersEmptyState } from "@/components/characters/CharactersEmptyState";
@@ -29,6 +28,7 @@ import { characterTabId, fullName } from "@/lib/characters";
 import { cn } from "@/lib/utils";
 import { arcCharacterOf, useArcStore, useProjectArcs } from "@/stores/arcStore";
 import { askConfirm } from "@/stores/confirmStore";
+import { TabLoading } from "@/components/common/TabLoading";
 
 interface CharacterArcsViewProps {
   projectId: string;
@@ -289,10 +289,7 @@ export function CharacterArcsView({ projectId, feature, onOpenFeature }: Charact
             {error}
           </p>
         ) : (
-          <span className="inline-flex items-center gap-2" role="status">
-            <LoadingDots className="size-4" />
-            {t("arcs.loading")}
-          </span>
+          <TabLoading label={t("arcs.loading")} />
         )}
       </main>
     );

@@ -961,6 +961,7 @@ export default function Workspace() {
               <div
                 key={tabId}
                 role="tabpanel"
+                data-workspace-tab=""
                 aria-label={tabMeta(tabId)?.label ?? tabId}
                 className={cn("relative flex min-h-0 flex-1 flex-col", activeTab !== tabId && "hidden")}
               >

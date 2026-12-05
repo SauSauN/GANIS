@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { ArrowDown, CalendarClock, CalendarRange, ChevronDown, ChevronRight, Columns3, Flag, LocateFixed, Shapes, TriangleAlert, X } from "lucide-react";
 import { InfoTip } from "@/components/common/InfoTip";
 import { StepperGroup } from "@/components/common/NumberStepper";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { CharacterAvatar } from "@/components/characters/CharacterAvatar";
 import { usePlotLinks } from "@/components/plot/usePlotLinks";
 import { ErasEditor } from "@/components/plot/ErasEditor";
@@ -28,10 +27,12 @@ import {
   type YearDetail,
   type PlotData,
   type TimelineItem,
+  type TimePrecision,
 } from "@/lib/plot";
 import { cn } from "@/lib/utils";
 import { usePlotStore, useProjectPlot } from "@/stores/plotStore";
 import { EventPanel, LegendItem } from "./PlotTimelineParts";
+import { TabLoading } from "@/components/common/TabLoading";
 const PANEL_KEY = "ganis.plot.timeline.panel";
 const LEGEND_KEY = "ganis.plot.timeline.legend";
 
@@ -318,16 +319,15 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
             {error}
           </p>
         ) : (
-          <span className="inline-flex items-center gap-2" role="status">
-            <LoadingDots className="size-4" />
-            {t("loading")}
-          </span>
+          <TabLoading label={t("loading")} />
         )}
       </main>
     );
   }
 
   const yearText = (year: number) => t("timeline.yearValue", { label: data.yearLabel, year }).trim();
+  /** Date des événements sans année : le 1er janvier de l'an 2000. */
+  const defaultDate = t("timeline.defaultDate", { year: yearText(DEFAULT_YEAR) });
   const lanes = data.lanes.filter((lane) => !lane.hidden);
   const selected = selectedId ? eventOf(data, selectedId) : undefined;
   const openBoard = () => onOpenFeature("plot.board");
@@ -340,6 +340,9 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
   const showEra = (era: PlotEra) => setStart(era.from - visibleYears * 0.05);
 
   const precision = data.timePrecision;
+  // Le zoom descend toujours jusqu'aux mois et aux jours (jusqu'aux heures si
+  // la trame les utilise), même quand les dates ne sont données qu'à l'année.
+  const zoomPrecision: TimePrecision = precision === "hour" ? "hour" : "day";
 
   /** Date affichée d'un événement, à la précision du projet (« 12 mars 1850, 14 h »). */
   const whenText = (year: number, detail: YearDetail | null) => {
@@ -362,7 +365,7 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
   const laneHead = LANE_HEAD * rem;
   const trackW = Math.max(20 * rem, viewport - laneHead);
   const span = range ? range.to - range.from : 1;
-  const maxZoom = Math.max(1, ((TICK_GAP * rem) / UNIT_YEARS[precision]) * (span / trackW));
+  const maxZoom = Math.max(1, ((TICK_GAP * rem) / UNIT_YEARS[zoomPrecision]) * (span / trackW));
   // Vue par défaut : an par an (chaque année a sa colonne et sa graduation).
   const yearZoom = Math.min(maxZoom, Math.max(1, ((TICK_GAP * rem) / UNIT_YEARS.year) * (span / trackW)));
   const scale = Math.min(maxZoom, Math.max(1, zoom ?? yearZoom));
@@ -384,7 +387,7 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
   if (range) scaleRef.current = { from: range.from, to: range.to, start: startNow, perYear, laneHead, trackW, zoom: scale, maxZoom };
 
   // Graduations de la partie visible seulement.
-  const scaleTicks = range ? timelineTicks(startNow - visibleYears * 0.05, startNow + visibleYears * 1.05, perYear, TICK_GAP * rem, precision) : null;
+  const scaleTicks = range ? timelineTicks(startNow - visibleYears * 0.05, startNow + visibleYears * 1.05, perYear, TICK_GAP * rem, zoomPrecision) : null;
   const ticks = scaleTicks?.ticks ?? [];
   const stepKey = ({ year: "timeline.stepYear", month: "timeline.stepMonth", day: "timeline.stepDay", hour: "timeline.stepHour" } as const)[
     scaleTicks?.unit ?? "year"
@@ -441,7 +444,7 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
   // 7 jours, 1 jour…), pour que chaque clic sur − / + change l'écart affiché.
   const zoomLevel = (direction: 1 | -1) => {
     const levels = [1, maxZoom];
-    for (const gap of timelineGaps(precision, span)) {
+    for (const gap of timelineGaps(zoomPrecision, span)) {
       // Juste assez de zoom pour que cet écart soit celui choisi.
       const level = ((TICK_GAP * rem) / gap) * (span / trackW) * 1.0001;
       if (level > 1 && level < maxZoom) levels.push(level);
@@ -510,7 +513,8 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
           </Button>
         )}
         <span className="flex-1" />
-        {range && canZoom && (
+        {/* Toujours là : grisés quand ils ne peuvent rien faire (récit déjà visible, plus de niveau de zoom). */}
+        {range && (
           <>
             <Button
               variant="outline"
@@ -528,8 +532,8 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
               label={t("timeline.zoom")}
               minusLabel={t("timeline.zoomOut")}
               plusLabel={t("timeline.zoomIn")}
-              minusDisabled={scale <= 1.001}
-              plusDisabled={atFinest}
+              minusDisabled={!canZoom || scale <= 1.001}
+              plusDisabled={!canZoom || atFinest}
               onMinus={() => zoomTo(zoomLevel(-1))}
               onPlus={() => zoomTo(zoomLevel(1))}
             >
@@ -750,7 +754,7 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
                                 const drawRight = period ? Math.min(right, trackW + rem) : 0;
                                 const when =
                                   event.year === null
-                                    ? `${yearText(DEFAULT_YEAR)} (${t("timeline.defaultYear")})`
+                                    ? `${defaultDate} (${t("timeline.defaultYear")})`
                                     : `${whenText(event.year, event.yearDetail)}${event.yearEnd !== null && period ? ` – ${whenText(event.yearEnd, event.yearEndDetail)}` : ""}`;
                                 return (
                                   <button
@@ -822,7 +826,7 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
                       {t("timeline.undated")}
                     </h2>
                   </button>
-                  <InfoTip>{t("timeline.undatedInfo", { year: yearText(DEFAULT_YEAR) })}</InfoTip>
+                  <InfoTip>{t("timeline.undatedInfo", { year: defaultDate })}</InfoTip>
                   <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2.5 py-0.5 text-xs font-medium text-warning tabular-nums">
                     <TriangleAlert className="size-3 shrink-0" aria-hidden="true" />
                     {view.undated.length}
@@ -830,7 +834,7 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
                 </div>
                 {undatedOpen && (
                   <div id="timeline-undated-list" className="border-t px-4 pt-3 pb-3">
-                    <p className="text-xs text-muted-foreground">{t("timeline.undatedHint", { year: yearText(DEFAULT_YEAR) })}</p>
+                    <p className="text-xs text-muted-foreground">{t("timeline.undatedHint", { year: defaultDate })}</p>
                     <ul className="mt-2 divide-y">
                       {view.undated.map((event) => {
                         const lane = laneOf(data, event.laneId);
@@ -884,7 +888,7 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
               <LegendItem mark={<span className="h-2.5 w-6 rounded-full bg-primary/25" />}>{t("timeline.legendSpan")}</LegendItem>
               <LegendItem mark={<span className="h-3 w-6 rounded-full border border-dashed border-muted-foreground" />}>{t("timeline.legendPast")}</LegendItem>
               <LegendItem mark={<span className="h-3 w-6 rounded-full border bg-card opacity-60" />}>
-                <span className="italic">{t("timeline.legendDefault", { year: yearText(DEFAULT_YEAR) })}</span>
+                <span className="italic">{t("timeline.legendDefault", { year: defaultDate })}</span>
               </LegendItem>
               {view.storyStart !== null && (
                 <LegendItem mark={<span className="h-3 border-l-2 border-dashed border-primary" />}>{t("timeline.storyStart")}</LegendItem>

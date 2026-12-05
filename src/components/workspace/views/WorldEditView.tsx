@@ -43,6 +43,7 @@ import {
 } from "@/lib/world";
 import { useWorldEntries, useWorldEntry, useWorldImageUrl, useWorldStore } from "@/stores/worldStore";
 import type { WorldModule } from "@/types";
+import { TabLoading } from "@/components/common/TabLoading";
 
 /**
  * Fiche d'un objet ou d'une espèce, dans son propre onglet. Les
@@ -196,10 +197,7 @@ export function WorldEditView({
             </Button>
           </div>
         ) : (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <LoadingDots className="size-4" aria-hidden="true" />
-            {t("edit.loading")}
-          </p>
+          <TabLoading label={t("edit.loading")} />
         )}
       </PageShell>
     );

@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { ChevronLeft, BadgeCheck, Folder, FolderPlus, ImagePlus, Images, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { InfoTip } from "@/components/common/InfoTip";
 import { LoadingDots } from "@/components/common/LoadingDots";
-import { ImageDialog } from "@/components/common/ImageDialog";
 import { SEGMENTED_GROUP, SEGMENTED_ITEM, SEGMENTED_ON } from "@/components/common/segmented";
 import { ActionMenu } from "@/components/documents/ActionMenu";
 import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
@@ -17,8 +16,10 @@ import { cn } from "@/lib/utils";
 import { useProjectLogo, useProjectLogoStore } from "@/stores/projectLogoStore";
 import type { GalleryFolder, ProjectImage } from "@/types";
 import { sessionMap } from "@/lib/sessionCache";
-import { FolderCard, FolderNameDialog, GALLERY_MAX, GalleryImageDialog, PhotoCaption, PhotoTile } from "@/components/gallery/GalleryParts";
+import { FolderCard, FolderNameDialog, GALLERY_MAX, GalleryImageDialog, GalleryLogoDialog, PhotoCaption, PhotoTile } from "@/components/gallery/GalleryParts";
 import { IconSwap } from "@/components/common/IconSwap";
+import { TabLoading } from "@/components/common/TabLoading";
+import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 /** Nombre maximal d'images par dossier, « Sans dossier » compris (le même que côté Rust, `MAX_GALLERY_IMAGES`). */
 export const MAX_PER_FOLDER = 30;
 
@@ -98,6 +99,8 @@ export function ProjectGalleryBoard({ projectId, info }: { projectId: string; /*
 
   const [images, setImages] = useState<ProjectImage[]>([]);
   const [folders, setFolders] = useState<GalleryFolder[]>([]);
+  // Image déplacée : les autres glissent et elle s'éclaire (voir useMoveAnimation).
+  const { ref: gridRef, capture } = useMoveAnimation<HTMLUListElement>(images.map((image) => image.id).join("|"));
   const [loaded, setLoaded] = useState(false);
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -484,10 +487,7 @@ export function ProjectGalleryBoard({ projectId, info }: { projectId: string; /*
       <div className="screen-scroll relative flex min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
         <div className="@container mx-auto w-full max-w-5xl 2xl:max-w-7xl min-[137.5rem]:max-w-[100rem] px-6 pt-8 pb-24 lg:px-10">
           {!loaded ? (
-            <p className="flex items-center gap-2 py-10 text-sm text-muted-foreground" role="status">
-              <LoadingDots className="size-4" />
-              {t("gallery.loading")}
-            </p>
+            <TabLoading label={t("gallery.loading")} />
           ) : images.length === 0 && folders.length === 0 && tab === "photos" ? (
             <button
               type="button"
@@ -550,7 +550,7 @@ export function ProjectGalleryBoard({ projectId, info }: { projectId: string; /*
                 <p className="rounded-xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">{t("gallery.emptyFolders")}</p>
               )}
 
-              {/* Dossier « Logo » : le logo seul (entier, jamais rogné), ou une invitation à l'ajouter. */}
+              {/* Dossier « Logo » : le logo seul, en tuile comme les autres photos, ou une invitation à l'ajouter. */}
               {inLogo &&
                 (logo ? (
                   <ul className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-4 gap-y-5" aria-label={t("gallery.logo")}>
@@ -560,9 +560,9 @@ export function ProjectGalleryBoard({ projectId, info }: { projectId: string; /*
                         onClick={() => setViewingLogo(true)}
                         aria-label={t("gallery.viewLogo")}
                         title={t("gallery.logo")}
-                        className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-muted/50 p-3 shadow-sm transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+                        className="relative block aspect-square w-full overflow-hidden rounded-xl bg-muted/50 shadow-sm transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
                       >
-                        <img src={logo} alt="" draggable={false} className="max-h-full max-w-full object-contain" data-testid="gallery-logo" />
+                        <img src={logo} alt="" draggable={false} className="size-full object-cover" data-testid="gallery-logo" />
                         <PhotoCaption name={t("gallery.logo")} />
                       </button>
                     </li>
@@ -574,12 +574,13 @@ export function ProjectGalleryBoard({ projectId, info }: { projectId: string; /*
               {/* Photos seules, dans la même grille que les dossiers (même taille). */}
               {(tab === "photos" || (openFolder !== null && openFolder !== LOGO)) &&
                 (visible.length > 0 ? (
-                  <ul className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-4 gap-y-5" aria-label={t("gallery.label")}>
+                  <ul ref={gridRef} className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-4 gap-y-5" aria-label={t("gallery.label")}>
                     {visible.map((image) => {
                       const marked = overId === image.id && dragged?.kind === "image" && dragged.id !== image.id;
                       return (
                         <li
                           key={image.id}
+                          {...moveKey(image.id)}
                           draggable
                           onDragStart={(event) => {
                             setDragged({ kind: "image", id: image.id });
@@ -600,7 +601,8 @@ export function ProjectGalleryBoard({ projectId, info }: { projectId: string; /*
                             if (dragged?.kind !== "image" || isFiles(event)) return;
                             event.preventDefault();
                             event.stopPropagation();
-                            if (dragged.id !== image.id)
+                            if (dragged.id !== image.id) {
+                              capture(dragged.id);
                               void reorder(
                                 moveBefore(
                                   images.map((item) => item.id),
@@ -608,6 +610,7 @@ export function ProjectGalleryBoard({ projectId, info }: { projectId: string; /*
                                   image.id,
                                 ),
                               );
+                            }
                             setDragged(null);
                             setOverId(null);
                           }}
@@ -665,10 +668,8 @@ export function ProjectGalleryBoard({ projectId, info }: { projectId: string; /*
       />
 
       {viewingLogo && logo && (
-        <ImageDialog
-          open
+        <GalleryLogoDialog
           onClose={() => setViewingLogo(false)}
-          projectId={projectId}
           url={logo}
           name={t("gallery.logo")}
           onReplace={(file) => void setLogoFile(file)}

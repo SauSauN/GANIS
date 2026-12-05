@@ -102,7 +102,7 @@ export function EventPanel({
           </p>
           <h2 className="text-base leading-snug font-semibold">{event.title || t("untitled")}</h2>
           <p className={cn("text-lg font-semibold tabular-nums", event.year === null && "text-muted-foreground italic")}>
-            {event.year === null ? yearText(DEFAULT_YEAR) : whenText(event.year, event.yearDetail)}
+            {event.year === null ? t("timeline.defaultDate", { year: yearText(DEFAULT_YEAR) }) : whenText(event.year, event.yearDetail)}
             {event.yearEnd !== null && <span className="font-normal text-muted-foreground"> → {whenText(event.yearEnd, event.yearEndDetail)}</span>}
           </p>
           {(event.date || duration !== null || place) && (
@@ -138,7 +138,7 @@ export function EventPanel({
       {event.year === null && (
         <p className="flex gap-2 rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs leading-5 text-warning">
           <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-          {t("timeline.noYearNotice", { year: yearText(DEFAULT_YEAR) })}
+          {t("timeline.noYearNotice", { year: t("timeline.defaultDate", { year: yearText(DEFAULT_YEAR) }) })}
         </p>
       )}
 

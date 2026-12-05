@@ -15,6 +15,7 @@ import { cardContentClass, fieldClass } from "@/components/workspace/views/PageS
 import { cn } from "@/lib/utils";
 import type { StructureNode } from "@/types";
 import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
+import { TabLoading } from "@/components/common/TabLoading";
 
 // ----------------------------------------------------------------------------
 // Sections
@@ -138,10 +139,7 @@ export function UniverseLinksSection({ name, loading, groups, labelOfNode, onOpe
       }
     >
       {loading ? (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <LoadingDots className="size-4" aria-hidden="true" />
-          {t("node.loading")}
-        </p>
+        <TabLoading label={t("node.loading")} />
       ) : (
         <>
           {visible.length === 0 && (

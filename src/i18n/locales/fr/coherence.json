@@ -242,11 +242,9 @@
     "year": "Année",
     "none": "—",
     "birthFromText": "Sans repère, l'année est lue dans « Date de naissance » : {{year}}.",
-    "momentHint": "L'événement donne la date et la scène ; à défaut, la scène ou l'année suffit.",
     "issues_one": "{{count}} point à vérifier sur cette fiche",
     "issues_other": "{{count}} points à vérifier sur cette fiche",
     "noIssues": "Rien à signaler.",
-    "openAll": "Tout voir dans Cohérence",
     "yearPlaceholder": "Ex. : 312"
   },
   "tabs": {

@@ -1,6 +1,5 @@
 import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { ErrorBoundary } from "@/components/layout/ErrorBoundary";
 import { ProjectSettingsPanel } from "@/components/project-settings/ProjectSettingsPanel";
 import type { ProjectSettingsId } from "@/components/project-settings/sections";
@@ -38,6 +37,7 @@ import { boardIdOfTab } from "@/lib/boards";
 import { createFeatureOf, listFeatureOf, WORLD_MODULES, worldEntryOfTab } from "@/lib/world";
 import { structureNodeIdOfTab } from "@/lib/structure";
 import { usesMangaTools, type Project } from "@/types";
+import { TabLoading } from "@/components/common/TabLoading";
 
 /*
  * Interfaces lourdes (éditeur de notes, graphe des relations, mur de post-it,
@@ -95,9 +95,8 @@ export function WorkspaceView(props: WorkspaceViewProps) {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-0 flex-1 items-center justify-center text-sm text-muted-foreground" role="status">
-          <LoadingDots className="mr-2 size-4" aria-hidden="true" />
-          {t("loading")}
+        <main className="flex min-h-0 flex-1 items-center justify-center text-sm text-muted-foreground">
+          <TabLoading label={t("loading")} />
         </main>
       }
     >

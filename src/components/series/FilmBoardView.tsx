@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { PageShell } from "@/components/workspace/views/PageShell";
 import { api } from "@/lib/api";
@@ -12,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { useStructureStore } from "@/stores/structureStore";
 import type { Project, StructureNode } from "@/types";
 import { useFilmScript } from "./useFilmScript";
+import { TabLoading } from "@/components/common/TabLoading";
 
 /** Couleurs des actes quand le découpage n'en donne pas. */
 const ACT_COLORS = ["#b5523b", "#3d6fb6", "#c9a227", "#4f8a5b", "#6b4f8a", "#8c2f39"];
@@ -101,10 +101,7 @@ export function FilmBoardView({ project, feature, onOpenFeature }: FilmBoardView
   return (
     <PageShell title={feature.label} description={t("board.description")}>
       {loading ? (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <LoadingDots className="size-4" aria-hidden="true" />
-          {t("read.loading")}
-        </p>
+        <TabLoading label={t("read.loading")} />
       ) : columns.length === 0 ? (
         <p className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("film.progressEmpty")}</p>
       ) : (

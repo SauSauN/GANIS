@@ -2,7 +2,6 @@ import { NumberStepper } from "@/components/common/NumberStepper";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Clapperboard, Pencil, Plus } from "lucide-react";
-import { ProgressBar } from "@/components/novel/NovelSheetCards";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useInspectorSave } from "@/components/ui/inspectorSlot";
@@ -11,7 +10,6 @@ import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/Co
 import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
-import { goalPercent } from "@/lib/novel";
 import { cn } from "@/lib/utils";
 import { useStructureStore } from "@/stores/structureStore";
 import { SCRIPT_STATUSES, type MangaChapterFields, type ScriptStatus, type StructureNode } from "@/types";
@@ -104,7 +102,6 @@ export function MangaChapterCard({ projectId, node, pages, writtenPages }: Manga
     }
   }
 
-  const percent = goalPercent(writtenPages, node.pageGoal);
   const status = scriptStatusOf(node);
 
   return (
@@ -155,7 +152,6 @@ export function MangaChapterCard({ projectId, node, pages, writtenPages }: Manga
               <dd className="mt-0.5 font-medium tabular-nums">
                 {node.pageGoal ? t("chapter.pages", { written: writtenPages, goal: node.pageGoal }) : t("chapter.pagesNoGoal", { count: pages })}
               </dd>
-              {percent !== null && <ProgressBar percent={percent} className="mt-2" />}
             </div>
             <div className="min-w-0">
               <dt className="text-xs text-muted-foreground">{t("chapter.pageGoal")}</dt>

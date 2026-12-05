@@ -242,11 +242,9 @@
     "year": "Year",
     "none": "—",
     "birthFromText": "Without a marker, the year is read from “Date of birth”: {{year}}.",
-    "momentHint": "The event gives both date and scene; otherwise the scene or the year is enough.",
     "issues_one": "{{count}} point to check on this sheet",
     "issues_other": "{{count}} points to check on this sheet",
     "noIssues": "Nothing to report.",
-    "openAll": "See all in Consistency",
     "yearPlaceholder": "E.g. 312"
   },
   "tabs": {

@@ -2,7 +2,6 @@ import { NumberStepper } from "@/components/common/NumberStepper";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { BookOpenText, Maximize2, Minimize2, PenLine, Target } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import type { Editor } from "@tiptap/react";
 import { NoteEditor } from "@/components/notes/editor/NoteEditor";
 import { WritingTodayInline } from "@/components/novel/WritingToday";
@@ -18,6 +17,7 @@ import { useStructureStore } from "@/stores/structureStore";
 import "@/components/novel/manuscript.css";
 import { NARRATIVE_PERSONS, NARRATIVE_TENSES, WRITING_STATUSES, type Character, type NodeCharacterLink, type NovelFields, type StructureNode } from "@/types";
 import { InfoTip } from "@/components/common/InfoTip";
+import { TabLoading } from "@/components/common/TabLoading";
 
 const fieldClass = "h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:opacity-50";
 
@@ -93,10 +93,7 @@ export function NovelTextCard({ projectId, label, initialHtml, failed, words, ha
           {t("text.failed")}
         </p>
       ) : initialHtml === null ? (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <LoadingDots className="size-4" aria-hidden="true" />
-          {t("text.loading")}
-        </p>
+        <TabLoading label={t("text.loading")} />
       ) : (
         <div
           className={cn(expanded ? "fixed inset-0 z-40 flex flex-col bg-background" : "space-y-3")}

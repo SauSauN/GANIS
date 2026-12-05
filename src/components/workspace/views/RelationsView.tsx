@@ -17,7 +17,6 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CharacterAvatar } from "@/components/characters/CharacterAvatar";
@@ -50,6 +49,7 @@ import { cn } from "@/lib/utils";
 import { useProjectCharacters } from "@/stores/characterStore";
 import { useProjectRelations } from "@/stores/relationStore";
 import type { Character, Relation, RelationInput, RelationType } from "@/types";
+import { TabLoading } from "@/components/common/TabLoading";
 
 type ViewMode = "graph" | "matrix" | "list";
 
@@ -400,10 +400,7 @@ export function RelationsView({ projectId, feature, onOpenFeature }: RelationsVi
               </Button>
             </div>
           ) : (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <LoadingDots className="size-4" />
-              {t("view.loading")}
-            </p>
+            <TabLoading label={t("view.loading")} />
           )}
         </div>
       ) : characters.length < 2 ? (
@@ -865,7 +862,7 @@ function RelationMatrix({
                       className="group flex size-12 flex-wrap items-center justify-center gap-0.5 p-1 hover:bg-muted"
                     >
                       {items.length === 0 ? (
-                        <Plus className="size-3.5 text-muted-foreground opacity-0 group-hover:opacity-100" />
+                        <Plus className="size-3.5 text-primary opacity-0 group-hover:opacity-100" />
                       ) : (
                         items.slice(0, 4).map((r) => (
                           <span

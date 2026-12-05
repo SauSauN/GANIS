@@ -359,7 +359,7 @@ function DiagramCanvas({ node, updateAttributes, deleteNode, editor }: ReactNode
     <div className="group/diagram overflow-hidden rounded-lg border bg-background">
       {editable && (
         <div className="flex flex-wrap items-center gap-2 border-b bg-muted/40 px-2 py-1.5 text-xs">
-          <button type="button" onClick={addBox} className="note-diagram-btn">
+          <button type="button" onClick={addBox} className="note-diagram-btn note-diagram-btn-add">
             <Plus className="size-3.5" />
             {t("editor.diagram.addBox")}
           </button>

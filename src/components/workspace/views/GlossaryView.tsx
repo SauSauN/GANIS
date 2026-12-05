@@ -19,6 +19,7 @@ import { useProjectGlossary, useGlossaryStore } from "@/stores/glossaryStore";
 import { useProjectLocations } from "@/stores/locationStore";
 import { useWorldEntries } from "@/stores/worldStore";
 import type { GlossaryInput, GlossaryLink, GlossaryLinkKind, GlossaryTerm } from "@/types";
+import { TabLoading } from "@/components/common/TabLoading";
 
 /** Limites appliquées aussi côté Rust (voir `glossary_service.rs`). */
 const MAX_TERM = 200;
@@ -142,10 +143,7 @@ export function GlossaryView({ projectId, feature, onOpenFeature }: GlossaryView
       )}
 
       {!loaded && error ? null : !loaded ? (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <LoadingDots className="size-4" aria-hidden="true" />
-          {t("loading")}
-        </p>
+        <TabLoading label={t("loading")} />
       ) : loaded && terms.length === 0 ? (
         <div className="flex flex-col items-center rounded-xl border border-dashed px-6 py-16 text-center">
           <span className="mb-4 flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground">

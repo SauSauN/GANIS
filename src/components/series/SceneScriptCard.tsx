@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowUp, Clapperboard, Plus, Trash2 } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { InfoTip } from "@/components/common/InfoTip";
 import { Button } from "@/components/ui/button";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
@@ -21,6 +20,8 @@ import {
 import { completions, PARENTHETICALS } from "@/lib/screenplayTyping";
 import { cn } from "@/lib/utils";
 import { SCENE_PLACES, SCENE_TIMES, SCREENPLAY_KINDS, type Character, type Location, type ScreenplayKind } from "@/types";
+import { TabLoading } from "@/components/common/TabLoading";
+import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 
 const field = "rounded-md border border-input bg-background px-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
 const select = cn(field, "h-8 pr-7");
@@ -94,9 +95,11 @@ export function SceneScriptCard({ draft, failed, onChange, characters, locations
       focusKey.current = previous?.key ?? null;
       return { ...d, blocks: d.blocks.filter((_, i) => i !== index) };
     });
+  const { ref: listRef, capture } = useMoveAnimation<HTMLOListElement>(draft?.blocks.map((b) => b.key).join("|") ?? "");
   const move = (index: number, to: number) => {
-    if (!draft) return;
+    if (!draft || to < 0 || to >= draft.blocks.length) return;
     focusKey.current = draft.blocks[index]?.key ?? null;
+    capture(draft.blocks[index].key);
     onChange((d) => ({ ...d, blocks: moveItem(d.blocks, index, to) }));
   };
 
@@ -136,10 +139,7 @@ export function SceneScriptCard({ draft, failed, onChange, characters, locations
           {t("scene.failed")}
         </p>
       ) : !draft ? (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <LoadingDots className="size-4" aria-hidden="true" />
-          {t("scene.loading")}
-        </p>
+        <TabLoading label={t("scene.loading")} />
       ) : (
         <div className="space-y-4">
           {/* En-tête de la scène */}
@@ -203,9 +203,9 @@ export function SceneScriptCard({ draft, failed, onChange, characters, locations
             {draft.blocks.length === 0 && <p className="py-4 text-center text-sm text-muted-foreground">{t("scene.empty")}</p>}
 
             <ParentheticalList />
-            <ol className="space-y-3">
+            <ol ref={listRef} className="space-y-3">
               {draft.blocks.map((block, index) => (
-                <li key={block.key} className="group relative" data-kind={block.kind}>
+                <li key={block.key} {...moveKey(block.key)} className="group relative rounded-lg" data-kind={block.kind}>
                   <BlockTools
                     kind={block.kind}
                     first={index === 0}

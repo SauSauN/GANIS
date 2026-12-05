@@ -1,8 +1,9 @@
 /** Galerie du projet : cartes de dossier, tuiles de photo et boîtes de dialogue (voir `ProjectGalleryBoard.tsx`). */
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, ChevronRight, Folder, Image as ImageIcon, Pencil, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Folder, Image as ImageIcon, ImagePlus, Pencil, Trash2, X } from "lucide-react";
+import { PORTRAIT_ACCEPT } from "@/lib/portraitImage";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { ImageDownloadButton } from "@/components/common/ImageDownloadButton";
 import { useConfirmImageRemoval } from "@/components/common/useConfirmImageRemoval";
@@ -345,47 +346,31 @@ export function GalleryImageDialog({ image, url, folders, isFull, index, total, 
 
   return createPortal(
     <>
-      <Dialog open onOpenChange={(next) => !next && !saving && onClose()} className="relative w-[min(96vw,84rem)] max-w-[min(96vw,84rem)] overflow-hidden">
-        <DialogHeader>
-          <div className="flex min-h-6 items-center gap-3 pr-10">
-            <DialogTitle className="truncate">{name}</DialogTitle>
-            <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{t("gallery.position", { index: index + 1, total })}</span>
-            {/* Télécharger l'image (fenêtre « Enregistrer sous », avec son nom). */}
-            {url && <ImageDownloadButton url={url} name={name} className="ml-auto shrink-0" />}
-            {/* Afficher le formulaire pour modifier (nom, dossier, description). */}
-            <Button
-              type="button"
-              variant={editing ? "secondary" : "outline"}
-              size="sm"
-              aria-pressed={editing}
-              onClick={() => setEditing((value) => !value)}
-              className={cn("shrink-0", !url && "ml-auto")}
-            >
-              <Pencil />
-              {editing ? t("gallery.hideDetails") : t("gallery.edit")}
-            </Button>
-          </div>
-        </DialogHeader>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={tc("actions.close")}
-          title={tc("actions.close")}
-          className="absolute top-4 right-4 flex size-8 items-center justify-center rounded-full hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >
-          <X className="size-4" />
-        </button>
-
+      <GalleryDialogFrame
+        name={name}
+        url={url}
+        position={t("gallery.position", { index: index + 1, total })}
+        busy={saving}
+        onClose={onClose}
+        actions={
+          /* Afficher le formulaire pour modifier (nom, dossier, description). */
+          <Button
+            type="button"
+            variant={editing ? "secondary" : "outline"}
+            size="sm"
+            aria-pressed={editing}
+            onClick={() => setEditing((value) => !value)}
+            className={cn("shrink-0", !url && "ml-auto")}
+          >
+            <Pencil />
+            {editing ? t("gallery.hideDetails") : t("gallery.edit")}
+          </Button>
+        }
+      >
         <div className={cn("mt-4 grid gap-6", editing && "md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]")}>
           {/* Image et navigation */}
           <div className="flex flex-col gap-3">
-            {/* Pas de fond derrière l'image : seule l'image se détache sur la fenêtre. */}
-            <div className="relative flex h-[min(calc(100vh-9.5rem),56rem)] items-center justify-center">
-              {url ? (
-                <img src={url} alt={name} className="block size-full rounded-md object-contain" data-testid="gallery-dialog-image" />
-              ) : (
-                <LoadingDots className="size-6 text-muted-foreground" />
-              )}
+            <GalleryDialogImage url={url} name={name}>
               <button
                 type="button"
                 onClick={() => void go(-1)}
@@ -406,7 +391,7 @@ export function GalleryImageDialog({ image, url, folders, isFull, index, total, 
               >
                 <ChevronRight className="size-5" />
               </button>
-            </div>
+            </GalleryDialogImage>
           </div>
 
           {/* Informations (affichées par « Modifier ») */}
@@ -479,7 +464,136 @@ export function GalleryImageDialog({ image, url, folders, isFull, index, total, 
             </form>
           )}
         </div>
-      </Dialog>
+      </GalleryDialogFrame>
+      {removal.dialog}
+    </>,
+    document.body,
+  );
+}
+
+/**
+ * Cadre commun des fenêtres d'image de la galerie (photos et logo) : titre,
+ * position, téléchargement, actions propres à la fenêtre, et bouton Fermer.
+ */
+function GalleryDialogFrame({
+  name,
+  url,
+  position,
+  busy,
+  onClose,
+  actions,
+  children,
+}: {
+  name: string;
+  url: string | null;
+  position: string;
+  busy: boolean;
+  onClose: () => void;
+  actions: ReactNode;
+  children: ReactNode;
+}) {
+  const { t: tc } = useTranslation("common");
+  return (
+    <Dialog open onOpenChange={(next) => !next && !busy && onClose()} className="relative w-[min(96vw,84rem)] max-w-[min(96vw,84rem)] overflow-hidden">
+      <DialogHeader>
+        <div className="flex min-h-6 items-center gap-3 pr-10">
+          <DialogTitle className="truncate">{name}</DialogTitle>
+          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{position}</span>
+          {/* Télécharger l'image (fenêtre « Enregistrer sous », avec son nom). */}
+          {url && <ImageDownloadButton url={url} name={name} className="ml-auto shrink-0" />}
+          {actions}
+        </div>
+      </DialogHeader>
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label={tc("actions.close")}
+        title={tc("actions.close")}
+        className="absolute top-4 right-4 flex size-8 items-center justify-center rounded-full hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        <X className="size-4" />
+      </button>
+      {children}
+    </Dialog>
+  );
+}
+
+/** L'image en grand, entière, sans fond derrière (seule l'image se détache sur la fenêtre). */
+function GalleryDialogImage({ url, name, children }: { url: string | null; name: string; children?: ReactNode }) {
+  return (
+    <div className="relative flex h-[min(calc(100vh-9.5rem),56rem)] items-center justify-center">
+      {url ? (
+        <img src={url} alt={name} className="block size-full rounded-md object-contain" data-testid="gallery-dialog-image" />
+      ) : (
+        <LoadingDots className="size-6 text-muted-foreground" />
+      )}
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Le logo du projet en grand, dans la même fenêtre que les autres photos de
+ * la galerie, avec en plus : le remplacer et le retirer.
+ */
+export function GalleryLogoDialog({
+  url,
+  name,
+  onClose,
+  onReplace,
+  onRemove,
+}: {
+  url: string;
+  name: string;
+  onClose: () => void;
+  onReplace: (file: File) => void;
+  onRemove: () => Promise<void>;
+}) {
+  const { t } = useTranslation("workspaceHome");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const removal = useConfirmImageRemoval(async () => {
+    await onRemove();
+    onClose();
+  });
+
+  return createPortal(
+    <>
+      <GalleryDialogFrame
+        name={name}
+        url={url}
+        position={t("gallery.position", { index: 1, total: 1 })}
+        busy={false}
+        onClose={onClose}
+        actions={
+          <>
+            <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={() => inputRef.current?.click()}>
+              <ImagePlus />
+              {t("gallery.replaceLogo")}
+            </Button>
+            <Button type="button" variant="ghost" size="sm" className="shrink-0 text-destructive hover:text-destructive" onClick={() => removal.ask()}>
+              <Trash2 />
+              {t("logo.remove")}
+            </Button>
+          </>
+        }
+      >
+        <div className="mt-4">
+          <GalleryDialogImage url={url} name={name} />
+        </div>
+        <input
+          ref={inputRef}
+          type="file"
+          accept={PORTRAIT_ACCEPT}
+          className="hidden"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (file) onReplace(file);
+          }}
+        />
+      </GalleryDialogFrame>
       {removal.dialog}
     </>,
     document.body,

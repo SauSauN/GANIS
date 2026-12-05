@@ -10,7 +10,6 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Columns3, Eye, ListX, Plus } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import {
   addEvent,
   addEventSmart,
@@ -72,6 +71,7 @@ import { InlineTitle } from "@/components/plot/InlineTitle";
 import { doubleClickHint } from "@/lib/doubleClick";
 import { INFO_KEY, PANEL_KEY, readView, writeView } from "@/components/plot/plotViewPrefs";
 import { TensionCurve } from "@/components/plot/TensionCurve";
+import { TabLoading } from "@/components/common/TabLoading";
 
 type Drag =
   | { type: "move"; id: string; left: number; top: number; column: number; row: number; moved: boolean }
@@ -747,10 +747,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
             {error}
           </p>
         ) : (
-          <span className="inline-flex items-center gap-2" role="status">
-            <LoadingDots className="size-4" />
-            {t("loading")}
-          </span>
+          <TabLoading label={t("loading")} />
         )}
       </main>
     );
@@ -874,7 +871,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
                       style={{ zIndex: 1 }}
                       aria-label={t("board.addTo", { name: lane.name })}
                       title={t("board.addTo", { name: lane.name })}
-                      className="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full border bg-card text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 hover:border-[var(--lane)] hover:text-[var(--lane)] focus-visible:opacity-100"
+                      className="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground hover:bg-primary/80 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
                     >
                       <Plus className="size-3.5" />
                     </button>

@@ -19,6 +19,7 @@ import type { Note } from "@/types";
 import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { SaveButton } from "@/components/common/SaveButton";
+import { TabLoading } from "@/components/common/TabLoading";
 
 interface NoteEditViewProps {
   projectId: string;
@@ -209,7 +210,7 @@ export function NoteEditView({ projectId, noteId, onClose, onOpenFeature }: Note
             </Button>
           </>
         ) : (
-          <p className="loading-delayed">{t("edit.loading")}</p>
+          <TabLoading label={t("edit.loading")} />
         )}
       </main>
     );

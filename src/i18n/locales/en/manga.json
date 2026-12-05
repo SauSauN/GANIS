@@ -84,6 +84,8 @@
     "moment": "Time",
     "momentPlaceholder": "Dawn, the next day…",
     "characters": "Characters",
+    "noCharacters": "No character in this panel.",
+    "noTexts": "No text in this panel.",
     "addCharacter": "Add…",
     "statePlaceholder": "E.g. Injured arm",
     "notes": "For the artist",

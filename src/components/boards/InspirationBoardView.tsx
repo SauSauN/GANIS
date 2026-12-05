@@ -36,6 +36,7 @@ import { sessionMap } from "@/lib/sessionCache";
 import { cn } from "@/lib/utils";
 import { useBoardStore, useProjectBoards, type BoardEntry } from "@/stores/boardStore";
 import type { ProjectImage } from "@/types";
+import { TabLoading } from "@/components/common/TabLoading";
 
 /** Images de la galerie déjà chargées (copies en clair : vidées en fin de session). */
 const urlCache = sessionMap<string, string>();
@@ -186,10 +187,7 @@ export function InspirationBoardView({ projectId, boardId, feature, onOpenFeatur
             {error}
           </p>
         ) : (
-          <span className="inline-flex items-center gap-2" role="status">
-            <LoadingDots className="size-4" />
-            {t("boards.loading")}
-          </span>
+          <TabLoading label={t("boards.loading")} />
         )}
       </main>
     );
@@ -749,7 +747,7 @@ function ItemEditor({
                 onSelect={(color) => color && !item.colors.includes(color) && onChange((it) => void it.colors.push(color))}
                 custom={{ label: tst("colors.custom") }}
                 trigger={
-                  <span className="flex size-9 items-center justify-center rounded-full border border-dashed text-muted-foreground transition-colors hover:border-primary hover:text-primary">
+                  <span className="flex size-9 items-center justify-center rounded-full border border-dashed border-primary text-primary transition-colors hover:bg-primary/10">
                     <Plus className="size-4" />
                   </span>
                 }

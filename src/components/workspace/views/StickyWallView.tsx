@@ -11,6 +11,7 @@ import { notifyError } from "@/lib/notify";
 import { InfoTip } from "@/components/common/InfoTip";
 import { ColorMenu } from "@/components/common/ColorMenu";
 import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
+import { TabLoading } from "@/components/common/TabLoading";
 
 interface StickyWallViewProps {
   projectId: string;
@@ -287,7 +288,7 @@ export function StickyWallView({ projectId, feature }: StickyWallViewProps) {
           backgroundSize: "22px 22px",
         }}
       >
-        {!loaded && !error && <p className="loading-delayed p-6 text-sm text-muted-foreground">{t("wall.loading")}</p>}
+        {!loaded && !error && <TabLoading label={t("wall.loading")} />}
 
         {loaded && stickies.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center p-6">

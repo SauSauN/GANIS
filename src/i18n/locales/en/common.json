@@ -67,17 +67,20 @@
     "downloaded": "Image saved: {{file}}",
     "downloadFailed": "Couldn't save the image."
   },
+  "yes": "Yes",
   "loading": "Loading…",
   "crash": {
     "title": {
-      "app": "A display problem occurred",
-      "tab": "This tab could not be displayed"
+      "app": "Unable to display GANIS",
+      "tab": "Unable to display this tab"
     },
-    "description": "Your saved data is untouched. Try again; if the problem comes back, reload GANIS (pending changes are saved first).",
+    "description": "An error occurred while loading. Try again, or reload GANIS if the problem persists.",
+    "safe": "Your saved data is preserved.",
     "retry": "Try again",
-    "reload": "Save and reload GANIS",
+    "reload": "Save and reload",
+    "reloadHint": "Reloading saves pending changes first.",
     "reloading": "Reloading…",
-    "details": "Technical details (to report the problem)"
+    "details": "Technical details"
   },
   "dialog": {
     "discardQuestion": "Discard what you typed?",

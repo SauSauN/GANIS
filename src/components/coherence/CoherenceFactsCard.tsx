@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ShieldCheck } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
 import { CollapsibleCard, useBareCards, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
 import { setFacts } from "@/lib/coherence/settings";
@@ -74,7 +73,6 @@ export function CoherenceFactsCard({ projectId, target, onOpenFeature }: Coheren
             <MomentPicker label={t("facts.birth")} value={facts.birth} analysis={analysis} onChange={(birth) => update({ birth })} />
             {!facts.birth && parsedBirth !== null && <p className="-mt-2 text-xs text-muted-foreground">{t("facts.birthFromText", { year: parsedBirth })}</p>}
             <MomentPicker label={t("facts.death")} value={facts.death} analysis={analysis} onChange={(death) => update({ death })} />
-            <p className="text-xs text-muted-foreground">{t("facts.momentHint")}</p>
           </div>
         )}
 
@@ -118,9 +116,6 @@ export function CoherenceFactsCard({ projectId, target, onOpenFeature }: Coheren
                 ))}
               </ul>
             )}
-            <Button type="button" size="sm" variant="ghost" onClick={() => onOpenFeature("plot.coherence")}>
-              {t("facts.openAll")}
-            </Button>
           </div>
         )}
       </div>

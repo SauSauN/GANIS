@@ -25,6 +25,7 @@ import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { useSheetPreview } from "@/stores/sheetPreviewStore";
 import { DockShell } from "@/components/common/SheetDock";
+import { TabLoading } from "@/components/common/TabLoading";
 
 interface CharacterEditViewProps {
   projectId: string;
@@ -196,10 +197,7 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
             </Button>
           </div>
         ) : (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <LoadingDots className="size-4" aria-hidden="true" />
-            {t("edit.loading")}
-          </p>
+          <TabLoading label={t("edit.loading")} />
         )}
       </PageShell>
     );

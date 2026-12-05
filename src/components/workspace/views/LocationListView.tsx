@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import { portraitFrameKey } from "@/lib/imageFrame";
 import { useImageFrame } from "@/stores/imageFrameStore";
 import { ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, LayoutGrid, ListTree, MapPinned, Plus, Search } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { ProfileCard } from "@/components/common/ProfileCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +29,7 @@ import { TreeGuides } from "@/components/common/TreeGuides";
 import { useLocationImageUrl, useLocationStore, useProjectLocations } from "@/stores/locationStore";
 import type { CustomLocationType, Location } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
+import { TabLoading } from "@/components/common/TabLoading";
 
 interface LocationListViewProps {
   projectId: string;
@@ -172,10 +172,7 @@ export function LocationListView({ projectId, feature, onOpenFeature }: Location
             </Button>
           </div>
         ) : (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <LoadingDots className="size-4" aria-hidden="true" />
-            {t("list.loading")}
-          </p>
+          <TabLoading label={t("list.loading")} />
         )}
       </PageShell>
     );
@@ -366,7 +363,7 @@ function TreeRow({
         onClick={onAddInside}
         title={t("list.addInside", { name: location.name })}
         aria-label={t("list.addInside", { name: location.name })}
-        className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-secondary hover:text-foreground focus-visible:opacity-100 disabled:invisible"
+        className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/80 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 disabled:invisible"
       >
         <Plus className="size-4" />
       </button>

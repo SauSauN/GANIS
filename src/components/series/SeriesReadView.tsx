@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ExternalLink, Lock, LockOpen, PenLine } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { ActionMenu } from "@/components/documents/ActionMenu";
 import { ExportMenu } from "@/components/novel/ExportMenu";
 import { continuitySelect } from "@/components/structure/ContinuityControls";
@@ -16,6 +15,7 @@ import { structureNodeTabId } from "@/lib/structure";
 import { cn } from "@/lib/utils";
 import { REVISION_COLORS, type FilmDetails, type Project, type RevisionColor, type SceneBlock } from "@/types";
 import { useFilmScript } from "./useFilmScript";
+import { TabLoading } from "@/components/common/TabLoading";
 
 /** Couleur d'écran de chaque révision de tournage. */
 export const REVISION_SWATCH: Record<RevisionColor, string> = {
@@ -240,10 +240,7 @@ export function SeriesReadView({ project, feature, onOpenFeature }: SeriesReadVi
             {t("read.failed")}
           </p>
         ) : !structure || script.loading ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <LoadingDots className="size-4" aria-hidden="true" />
-            {t("read.loading")}
-          </p>
+          <TabLoading label={t("read.loading")} />
         ) : entries.length === 0 ? (
           <p className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
             {actor ? t("sides.none") : film ? t("film.empty") : t("read.empty")}

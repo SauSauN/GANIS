@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { ProgressBar } from "@/components/novel/NovelSheetCards";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
@@ -30,6 +29,7 @@ import { FilmProgressExtras } from "./FilmProgressExtras";
 import { SeriesBibleExport } from "./SeriesBibleExport";
 import { useStructureStore } from "@/stores/structureStore";
 import { EPISODE_STATUSES, type EpisodeStatus, type Project, type StructureNode } from "@/types";
+import { TabLoading } from "@/components/common/TabLoading";
 
 interface SeriesProgressViewProps {
   project: Project;
@@ -113,10 +113,7 @@ export function SeriesProgressView({ project, feature, onOpenFeature }: SeriesPr
           {t("progress.failed")}
         </p>
       ) : !structure || !blocks ? (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <LoadingDots className="size-4" aria-hidden="true" />
-          {t("progress.loading")}
-        </p>
+        <TabLoading label={t("progress.loading")} />
       ) : progress.length === 0 && !film ? (
         <p className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("progress.empty")}</p>
       ) : (

@@ -37,6 +37,7 @@ import { cn } from "@/lib/utils";
 import { useTrashStore } from "@/stores/trashStore";
 import type { Activity, HistoryKind } from "@/types";
 import { errorText } from "@/lib/errors";
+import { TabLoading } from "@/components/common/TabLoading";
 
 const ICONS: Record<HistoryKind, LucideIcon> = {
   character: UserRound,
@@ -170,7 +171,7 @@ export function HistoryView({ projectId, feature, onOpenFeature }: HistoryViewPr
       )}
 
       {items === null && !error ? (
-        <p className="loading-delayed text-sm text-muted-foreground">{t("loading")}</p>
+        <TabLoading label={t("loading")} />
       ) : days.length === 0 ? (
         <div className="rounded-xl border border-dashed px-6 py-14 text-center text-sm text-muted-foreground">{t("empty")}</div>
       ) : (

@@ -19,7 +19,6 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { SelectionBar, SelectionCheckbox } from "@/components/common/SelectionBar";
 import { ActionMenu, type MenuItem } from "@/components/documents/ActionMenu";
 import { DocumentIcon } from "@/components/documents/DocumentIcon";
@@ -50,6 +49,8 @@ import { useSelection } from "@/lib/useSelection";
 import { cn } from "@/lib/utils";
 import { toast } from "@/stores/toastStore";
 import type { StructureDocument } from "@/types";
+import { TabLoading } from "@/components/common/TabLoading";
+import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 
 export interface NodeOption {
   id: string;
@@ -92,9 +93,10 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
   const [renaming, setRenaming] = useState<{ id: string; value: string } | null>(null);
   const [noteOf, setNoteOf] = useState<{ document: StructureDocument; value: string } | null>(null);
   const [moving, setMoving] = useState<{ document: StructureDocument; target: string } | null>(null);
-  const listRef = useRef<HTMLUListElement>(null);
 
   const list = documents ?? [];
+  // Déplacement d'un document : on le suit des yeux (voir useMoveAnimation).
+  const { ref: listRef, capture } = useMoveAnimation<HTMLUListElement>(list.map((document) => document.id).join("|"));
   const selection = useSelection(list.map((document) => document.id));
   const pages = readingOrder ?? readingPages(list);
   const readingButton = pages.length > 1 && (
@@ -201,6 +203,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
     run(async () => {
       const next = moveInList(list, index, delta);
       if (next === list) return;
+      capture(list[index].id);
       setNode(
         projectId,
         nodeId,
@@ -424,12 +427,8 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
             </div>
           )}
 
-          {busy && (
-            <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-              <LoadingDots className="size-4" />
-              <span className="truncate">{busy}</span>
-            </p>
-          )}
+          {/* Ajout ou ouverture en cours : en bas à droite de l'onglet, comme tout chargement. */}
+          {busy && <TabLoading label={busy} />}
 
           {openHere.map((document) => (
             <div
@@ -449,10 +448,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
           ))}
 
           {documents === null ? (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-              <LoadingDots className="size-4" />
-              {t("loading")}
-            </p>
+            <TabLoading label={t("loading")} />
           ) : list.length === 0 ? (
             <>
               {readingButton}
@@ -503,6 +499,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
                 {list.map((document, index) => (
                   <li
                     key={document.id}
+                    {...moveKey(document.id)}
                     data-row
                     tabIndex={0}
                     onKeyDown={(event) => onRowKeyDown(event, document, index)}

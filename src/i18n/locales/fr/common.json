@@ -67,17 +67,20 @@
     "downloaded": "Image enregistrée : {{file}}",
     "downloadFailed": "Impossible d'enregistrer l'image."
   },
+  "yes": "Oui",
   "loading": "Chargement…",
   "crash": {
     "title": {
-      "app": "Un problème d'affichage est survenu",
-      "tab": "Cet onglet n'a pas pu s'afficher"
+      "app": "Impossible d'afficher GANIS",
+      "tab": "Impossible d'afficher cet onglet"
     },
-    "description": "Vos données enregistrées ne sont pas touchées. Réessayez ; si le problème revient, rechargez GANIS (les modifications en attente sont enregistrées d'abord).",
+    "description": "Une erreur est survenue lors du chargement. Réessayez ou rechargez GANIS si le problème persiste.",
+    "safe": "Vos données enregistrées sont préservées.",
     "retry": "Réessayer",
-    "reload": "Enregistrer et recharger GANIS",
+    "reload": "Enregistrer et recharger",
+    "reloadHint": "Le rechargement enregistre d'abord les modifications en attente.",
     "reloading": "Rechargement…",
-    "details": "Détail technique (pour signaler le problème)"
+    "details": "Détails techniques"
   },
   "dialog": {
     "discardQuestion": "Abandonner ce que vous avez saisi ?",

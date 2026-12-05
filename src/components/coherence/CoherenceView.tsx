@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ListChecks, Scale, ShieldCheck, type LucideIcon } from "lucide-react";
 import { InfoTip } from "@/components/common/InfoTip";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { SEGMENTED_GROUP, SEGMENTED_ITEM, SEGMENTED_ON } from "@/components/common/segmented";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { PageShell } from "@/components/workspace/views/PageShell";
@@ -15,6 +14,7 @@ import { IssueItem } from "./IssueItem";
 import { RuleSettings, RulesToggle } from "./RuleSettings";
 import { UniverseRulesCard } from "./UniverseRulesCard";
 import { useCoherenceAnalysis } from "./useCoherenceAnalysis";
+import { TabLoading } from "@/components/common/TabLoading";
 
 interface CoherenceViewProps {
   project: Project;
@@ -127,10 +127,7 @@ export function CoherenceView({ project, feature, onOpenFeature }: CoherenceView
         {failed && <p className="rounded-lg border border-warning/40 px-4 py-3 text-sm text-warning">{t("loadFailed")}</p>}
 
         {loading ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <LoadingDots className="size-4" aria-hidden="true" />
-            {t("analysing")}
-          </p>
+          <TabLoading label={t("analysing")} />
         ) : tab === "universe" ? (
           <UniverseRulesCard analysis={analysis} />
         ) : tab === "settings" ? (

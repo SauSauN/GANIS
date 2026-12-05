@@ -9,7 +9,7 @@ import { SceneEventsCard } from "@/components/plot/SceneEventsCard";
 import { NovelTextCard, NovelWritingCard } from "@/components/novel/NovelSheetCards";
 import { MangaChapterCard } from "@/components/manga/MangaChapterCard";
 import { PageArtPreview } from "@/components/manga/PageArtPreview";
-import { PageLayoutPreview } from "@/components/manga/PageLayoutPreview";
+import { PageLayoutPreview, PageLayoutSwitch } from "@/components/manga/PageLayoutPreview";
 import { PageScriptCard } from "@/components/manga/PageScriptCard";
 import { EpisodeCard } from "@/components/series/EpisodeCard";
 import { CharacterStatesCard } from "@/components/structure/CharacterStatesCard";
@@ -18,7 +18,7 @@ import { useSceneScript } from "@/components/series/useSceneScript";
 import { episodeProgress, isFilmProject, isScreenplayProject, seriesLevels } from "@/lib/series";
 import { useSeriesBlocks } from "@/stores/seriesStore";
 import { usePageScript } from "@/components/manga/usePageScript";
-import { assignArt, isMangaProject, isWebtoonProject, mangaLevels, pagesInOrder, readingOrder } from "@/lib/manga";
+import { assignArt, draftFromScript, isMangaProject, isWebtoonProject, mangaLevels, pagesInOrder, readingOrder, type PageDraft } from "@/lib/manga";
 import { notifyMangaScriptChanged } from "@/lib/mangaEvents";
 import { useMangaSettings, useScriptPanelsIf } from "@/stores/mangaStore";
 import { onNovelTextChanged } from "@/lib/novelEvents";
@@ -51,7 +51,7 @@ import { cn } from "@/lib/utils";
 import { useProjectCharacters } from "@/stores/characterStore";
 import { useProjectLocations } from "@/stores/locationStore";
 import { useProjectStructureLinks, useStructureStore } from "@/stores/structureStore";
-import type { NodeCharacterRole, NodeEntryRole, NodeLocationRole } from "@/types";
+import { RHYTHMS, type NodeCharacterRole, type NodeEntryRole, type NodeLocationRole } from "@/types";
 import { ENTRY_ROLES, splitEntryKey, useNodeEntryItems } from "@/components/structure/nodeEntries";
 import { MODULE_ICONS } from "@/components/world/worldStyle";
 import { WORKSPACE_MODULE, WORLD_MODULES } from "@/lib/world";
@@ -60,6 +60,7 @@ import { DockShell, SheetDock, type DockTab } from "@/components/common/SheetDoc
 import { SheetReading } from "@/components/common/SheetReading";
 import { useSheetPreview } from "@/stores/sheetPreviewStore";
 import { ChildrenCard, InfoCard, LinkGroupSpec, UniverseLinksSection } from "@/components/workspace/views/StructureNodeSections";
+import { TabLoading } from "@/components/common/TabLoading";
 const CHARACTER_ROLES: NodeCharacterRole[] = ["present", "pov", "mentioned"];
 const LOCATION_ROLES: NodeLocationRole[] = ["setting", "mentioned"];
 
@@ -288,6 +289,13 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
   }, [draft, base]);
 
   const infoDirty = draft !== null && base !== null && !sameDraft(draft, base);
+  // Page de manga : fonction de la page et tourné de page, réglés dans « Informations »
+  // mais enregistrés avec le scénario de la page.
+  const savedPage = script.saved ? draftFromScript(script.saved) : null;
+  const pageDirty =
+    isMangaPage && script.draft !== null && savedPage !== null && (script.draft.rhythm !== savedPage.rhythm || script.draft.pageTurn !== savedPage.pageTurn);
+  /** Clés du module manga (composées : hors du typage des clés). */
+  const tm = t as unknown as (key: string) => string;
   const dirty = infoDirty || textDirty || script.dirty || sceneScript.dirty;
 
   /** Enregistre ce qui a changé : informations, texte (roman), cases (manga). */
@@ -440,10 +448,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
             </Button>
           </div>
         ) : (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <LoadingDots className="size-4" aria-hidden="true" />
-            {t("node.loading")}
-          </p>
+          <TabLoading label={t("node.loading")} />
         )}
       </PageShell>
     );
@@ -549,15 +554,73 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
           className={cn(fieldClass, "resize-y py-2 leading-6")}
         />
       </div>
+
+      {/* Page de manga : sa fonction dans le récit, et le tourné de page (pas en webtoon). */}
+      {isMangaPage && script.draft && (
+        <div className="space-y-4">
+          <div className="w-full space-y-1.5">
+            <Label htmlFor={`node-profile-rhythm-${node.id}`}>{tm("manga:page.rhythm")}</Label>
+            <select
+              id={`node-profile-rhythm-${node.id}`}
+              value={script.draft.rhythm ?? ""}
+              onChange={(e) => {
+                const rhythm = (e.target.value || null) as PageDraft["rhythm"];
+                script.setDraft((current) => (current ? { ...current, rhythm } : current));
+              }}
+              className={cn(fieldClass, "h-9")}
+            >
+              <option value="">—</option>
+              {RHYTHMS.map((r) => (
+                <option key={r} value={r}>
+                  {tm(`manga:rhythm.${r}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+          {!webtoon && (
+            <span className="flex items-center gap-1.5 pb-1 text-sm">
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-primary"
+                  checked={script.draft.pageTurn}
+                  onChange={(e) => {
+                    const pageTurn = e.target.checked;
+                    script.setDraft((current) => (current ? { ...current, pageTurn } : current));
+                  }}
+                />
+                {tm("manga:page.pageTurn")}
+              </label>
+              <InfoTip>{tm("manga:page.pageTurnHint")}</InfoTip>
+            </span>
+          )}
+        </div>
+      )}
     </>
   );
 
   /** Enregistrer / Annuler. Second affichage : hors du formulaire, d'où l'appel direct. */
   const saveButtons = (asForm: boolean) => (
     <>
-      <SheetSaveButton dirty={infoDirty} saving={saving} asForm={asForm} onSave={() => void saveInfo()} />
-      {infoDirty && (
-        <Button type="button" variant="ghost" disabled={saving} onClick={() => setDraft(base)}>
+      <SheetSaveButton
+        dirty={infoDirty || pageDirty}
+        saving={saving}
+        asForm={asForm}
+        onSave={() => {
+          if (infoDirty) void saveInfo();
+          if (pageDirty) void saveScript();
+        }}
+      />
+      {(infoDirty || pageDirty) && (
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={saving}
+          onClick={() => {
+            setDraft(base);
+            if (savedPage) script.setDraft((current) => (current ? { ...current, rhythm: savedPage.rhythm, pageTurn: savedPage.pageTurn } : current));
+          }}
+        >
           {t("common:actions.cancel")}
         </Button>
       )}
@@ -625,7 +688,6 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
                 characters={characters}
                 locations={locations}
                 settings={mangaSettings}
-                showPageTurn={!webtoon}
                 otherPages={pagesInOrder(structure.nodes, levelCount)
                   .filter((entry) => entry.page.id !== nodeId)
                   .map((entry) => ({
@@ -909,8 +971,9 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
               {pageArt ? (
                 <PageArtPreview projectId={projectId} document={pageArt} title={heading.label} />
               ) : isMangaPage && script.draft && script.draft.panels.length > 0 ? (
-                // Pas encore de dessin : le modèle de page selon le nombre de cases.
-                <PageLayoutPreview projectId={projectId} pageId={nodeId} framings={script.draft.panels.map((panel) => panel.framing)} />
+                // Pas encore de dessin : le modèle de page selon le nombre de cases
+                // (le bouton « Autre disposition » est avec les étiquettes, à côté).
+                <PageLayoutPreview projectId={projectId} pageId={nodeId} framings={script.draft.panels.map((panel) => panel.framing)} switcher={false} />
               ) : (
                 <span className="flex size-24 items-center justify-center rounded-2xl" style={{ backgroundColor: `${color}1f`, color }} aria-hidden="true">
                   {heading.number !== null ? <span className="text-3xl font-semibold tabular-nums">{heading.number}</span> : <ListTree className="size-10" />}
@@ -927,6 +990,9 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
                 {level?.one}
               </span>
               {heading.number === null && <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{t("node.profile.unnumbered")}</span>}
+              {!pageArt && isMangaPage && script.draft && script.draft.panels.length > 0 && (
+                <PageLayoutSwitch pageId={nodeId} panels={script.draft.panels.length} className="h-6 rounded-full px-2.5 text-xs" />
+              )}
             </>
           }
           sections={[
@@ -941,6 +1007,12 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
                     ...(draft.title.trim() ? [{ key: "title", label: t("plan.edit.title"), value: draft.title }] : []),
                     ...(draft.numbered && draft.number.trim() ? [{ key: "number", label: t("plan.edit.number"), value: draft.number }] : []),
                     ...(draft.summary.trim() ? [{ key: "summary", label: t("plan.edit.summary"), value: draft.summary, kind: "long" as const }] : []),
+                    ...(isMangaPage && script.draft?.rhythm
+                      ? [{ key: "rhythm", label: tm("manga:page.rhythm"), value: tm(`manga:rhythm.${script.draft.rhythm}`) }]
+                      : []),
+                    ...(isMangaPage && !webtoon && script.draft?.pageTurn
+                      ? [{ key: "pageTurn", label: tm("manga:page.pageTurn"), value: tm("common:yes") }]
+                      : []),
                   ]}
                   onEdit={onEdit}
                 />

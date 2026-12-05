@@ -302,10 +302,10 @@
   justify-content: center;
   width: 1.5rem;
   height: 1.5rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--primary);
   border-radius: 999px;
-  background: var(--card);
-  color: var(--muted-foreground);
+  background: var(--primary);
+  color: var(--primary-foreground);
   opacity: 0;
   transform: translate(-50%, -50%);
   transition:
@@ -330,8 +330,7 @@
   opacity: 1;
 }
 .note-content .note-chain-add:hover {
-  color: var(--primary);
-  border-color: var(--primary);
+  background: color-mix(in oklch, var(--primary), transparent 20%);
 }
 
 /* --- Schéma ---------------------------------------------------------------------- */
@@ -355,6 +354,13 @@
 }
 .note-content .note-diagram-btn:hover {
   background: var(--accent);
+}
+.note-content .note-diagram-btn-add {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.note-content .note-diagram-btn-add:hover {
+  background: color-mix(in oklch, var(--primary), transparent 20%);
 }
 .note-content .note-diagram .react-flow__edge-text {
   font-size: 11px;
