@@ -365,7 +365,6 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
           <div className="space-y-6 px-6 py-6 pb-24">
             <Covers projectId={project.id} extras={volumeExtras} mode={mode} onOpen={setEditingExtra} />
 
-            {webtoon && <p className="text-sm text-muted-foreground">{t("flatplan.webtoon.hint")}</p>}
             <ol
               className={cn("flex flex-wrap gap-x-6 gap-y-5", !webtoon && direction === "rtl" && "flex-row-reverse")}
               aria-label={webtoon ? t("flatplan.webtoon.strip") : t("flatplan.spreads")}

@@ -7,12 +7,12 @@
   "empty": "Rien dans l'historique pour l'instant.",
   "restore": "Restaurer",
   "actions": {
-    "created": "Créé :",
-    "updated": "Modifié :",
-    "deleted": "Supprimé :",
-    "restored": "Restauré :",
-    "versionRestored": "Version restaurée :",
-    "moved": "Déplacé :"
+    "created": "Créé",
+    "updated": "Modifié",
+    "deleted": "Supprimé",
+    "restored": "Restauré",
+    "versionRestored": "Version restaurée",
+    "moved": "Déplacé"
   },
   "kinds": {
     "character": "Personnage",

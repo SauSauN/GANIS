@@ -36,14 +36,14 @@ export function EventWhenFields({ event, precision, onChange, idPrefix }: EventW
 
   if (precision === "year") {
     return (
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 items-end gap-2">
         <FieldBlock id={`${idPrefix}-year`} label={t("event.year")}>
           <YearInput
             id={`${idPrefix}-year`}
             value={event.year}
             placeholder={t("event.yearPlaceholder")}
             onChange={(year) => onChange("start", { year }, `ev:${event.id}:year`)}
-            className="flex w-full"
+            className="flex h-8 w-full"
           />
         </FieldBlock>
         <FieldBlock id={`${idPrefix}-year-end`} label={t("event.yearEnd")}>
@@ -51,7 +51,7 @@ export function EventWhenFields({ event, precision, onChange, idPrefix }: EventW
             id={`${idPrefix}-year-end`}
             value={event.yearEnd}
             onChange={(year) => onChange("end", { year }, `ev:${event.id}:yearEnd`)}
-            className="flex w-full"
+            className="flex h-8 w-full"
           />
         </FieldBlock>
       </div>
@@ -118,14 +118,14 @@ function DateFields({
   return (
     <fieldset className="space-y-3" disabled={disabled}>
       <legend className="text-xs font-medium text-muted-foreground">{legend}</legend>
-      <div className="grid grid-cols-2 gap-x-2 gap-y-4">
+      <div className="grid grid-cols-2 items-end gap-x-2 gap-y-4">
         <FieldBlock id={`${idPrefix}-year`} label={t("when.year")}>
           <YearInput
             id={`${idPrefix}-year`}
             value={year}
             placeholder={yearPlaceholder}
             onChange={(value) => onChange({ year: value }, "year")}
-            className="flex w-full"
+            className="flex h-8 w-full"
           />
         </FieldBlock>
         <FieldBlock id={`${idPrefix}-month`} label={t("when.month")}>
@@ -134,7 +134,7 @@ function DateFields({
             value={month ?? ""}
             disabled={monthDisabled}
             onChange={(e) => onChange({ month: e.target.value === "" ? null : Number(e.target.value) }, "month")}
-            className={cn(fieldClass, "h-7 px-2")}
+            className={cn(fieldClass, "h-8 px-2")}
           >
             <option value="">—</option>
             {months.map((name, index) => (
@@ -156,7 +156,7 @@ function DateFields({
               onChange={(value) => onChange({ day: value === null ? null : Math.round(value) }, "day")}
               size="sm"
               valueClassName="w-full min-w-[2.5rem]"
-              className="flex w-full"
+              className="flex h-8 w-full"
             />
           </FieldBlock>
         )}
@@ -173,7 +173,7 @@ function DateFields({
               onChange={(value) => onChange({ hour: value === null ? null : Math.round(value) }, "hour")}
               size="sm"
               valueClassName="w-full min-w-[2.5rem]"
-              className="flex w-full"
+              className="flex h-8 w-full"
             />
           </FieldBlock>
         )}
@@ -186,7 +186,7 @@ function DateFields({
 function FieldBlock({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
     <div className="min-w-0 space-y-1.5">
-      <Label htmlFor={id} className="text-xs font-normal text-muted-foreground">
+      <Label htmlFor={id} className="text-[0.8rem] font-normal text-muted-foreground [overflow-wrap:anywhere]">
         {label}
       </Label>
       {children}

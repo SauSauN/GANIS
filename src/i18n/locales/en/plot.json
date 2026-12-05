@@ -94,6 +94,7 @@
   },
   "panel": {
     "label": "Plot details",
+    "noEvent": "No events",
     "close": "Close",
     "event": "Event",
     "link": "Link"
@@ -585,6 +586,7 @@
     "noCharactersInEvent": "No characters in this event.",
     "defaultYear": "default year",
     "showUndated": "Show events without a year",
+    "hideUndated": "Hide events without a year",
     "undatedCount_one": "{{count}} without a year",
     "undatedCount_other": "{{count}} without a year",
     "zoom": "Zoom",

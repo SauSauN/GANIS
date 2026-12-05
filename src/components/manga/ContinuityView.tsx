@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { History } from "lucide-react";
+import { Activity, ChevronRight, Clock, History, MapPin, MessageSquare } from "lucide-react";
 import { ContinuityLevelSelect, ContinuityModeSwitch, type ContinuityMode } from "@/components/structure/ContinuityControls";
 import { PresenceTable } from "@/components/structure/PresenceTable";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
@@ -58,8 +58,10 @@ export function ContinuityView({ project, feature, onOpenFeature }: ContinuityVi
     const out: Array<{
       key: string;
       pageId: string;
-      where: string;
-      place: string;
+      chapter: string;
+      page: string;
+      location: string;
+      moment: string;
       number: number;
       state: string;
       changed: boolean;
@@ -80,8 +82,10 @@ export function ContinuityView({ project, feature, onOpenFeature }: ContinuityVi
         out.push({
           key: panel.id,
           pageId: entry.page.id,
-          where: [entry.chapter ? labelOf(entry.chapter) : "", labelOf(entry.page)].filter(Boolean).join(" › "),
-          place: [locations.find((l) => l.id === panel.locationId)?.name ?? "", panel.moment.trim()].filter(Boolean).join(" — "),
+          chapter: entry.chapter ? labelOf(entry.chapter) : "",
+          page: labelOf(entry.page),
+          location: locations.find((l) => l.id === panel.locationId)?.name ?? "",
+          moment: panel.moment.trim(),
           number: index + 1,
           state,
           changed,
@@ -175,10 +179,10 @@ export function ContinuityView({ project, feature, onOpenFeature }: ContinuityVi
               <ol className="relative space-y-3 border-l border-border/70 pl-6">
                 {rows.map((row) => (
                   <li key={row.key} className="relative">
-                    {/* Repère sur la ligne du temps, à la hauteur du titre. */}
+                    {/* Repère sur la ligne du temps, à la hauteur de l'en-tête. */}
                     <span
                       className={cn(
-                        "absolute top-[1.05rem] -left-[1.86rem] size-3 rounded-full border-2 border-background ring-1",
+                        "absolute top-[1.125rem] -left-[1.86rem] size-3 rounded-full border-2 border-background ring-1",
                         row.changed ? "bg-warning ring-warning/40" : "bg-primary/70 ring-primary/30",
                       )}
                       aria-hidden="true"
@@ -186,52 +190,55 @@ export function ContinuityView({ project, feature, onOpenFeature }: ContinuityVi
                     <button
                       type="button"
                       onClick={() => onOpenFeature(structureNodeTabId(row.pageId))}
-                      className={cn(
-                        "w-full rounded-xl border bg-card px-5 py-3.5 text-left shadow-sm transition-colors hover:border-primary/40 hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                        row.changed && "border-l-[3px] border-l-warning",
-                      )}
+                      className="w-full rounded-2xl border bg-card px-5 py-4 text-left shadow-sm transition-colors hover:border-primary/40 hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
-                      {/* En-tête : où (titre), puis case, lieu et moment ; à droite, l'état modifié et les répliques. */}
-                      <div className="flex items-start gap-3">
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold" title={row.where}>
-                            {row.where}
-                          </p>
-                          <p className="mt-0.5 flex flex-wrap gap-x-1.5 text-xs text-muted-foreground">
-                            <span className="font-medium text-foreground/80">{t("panel.title", { number: row.number })}</span>
-                            {row.place && <span>· {row.place}</span>}
-                          </p>
-                        </div>
-                        {(row.changed || row.lines > 0) && (
-                          <div className="flex shrink-0 items-center gap-2 pt-0.5">
-                            {row.changed && (
-                              <span
-                                className="flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-xs text-warning"
-                                title={`${t("continuity.state")} : ${row.state}`}
-                              >
-                                <History className="size-3" aria-hidden="true" />
-                                {t("continuity.changed")}
-                              </span>
-                            )}
-                            {row.lines > 0 && (
-                              <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground tabular-nums">
-                                {t("continuity.speaks", { count: row.lines })}
-                              </span>
-                            )}
-                          </div>
+                      {/* En-tête : où se trouve la case ; à droite, l'état modifié et les répliques. */}
+                      <div className="flex items-center gap-3">
+                        <p className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-muted-foreground">
+                          {row.chapter && (
+                            <>
+                              <span className="truncate">{row.chapter}</span>
+                              <ChevronRight className="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
+                            </>
+                          )}
+                          <span className="truncate">{row.page}</span>
+                        </p>
+                        {row.lines > 0 && (
+                          <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums">
+                            <MessageSquare className="size-3.5" aria-hidden="true" />
+                            {t("continuity.speaks", { count: row.lines })}
+                          </span>
+                        )}
+                        {row.changed && (
+                          <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-warning" title={`${t("continuity.state")} : ${row.state}`}>
+                            <History className="size-3.5" aria-hidden="true" />
+                            {t("continuity.changed")}
+                          </span>
                         )}
                       </div>
 
-                      {/* Fonction de la page (action, révélation…). Un changement d'état du
-                          personnage reste signalé par le bord, le point et la pastille. */}
-                      <p className="mt-2 flex items-baseline gap-2 text-sm">
-                        <span className="shrink-0 text-xs font-medium text-muted-foreground">{t("page.rhythm")}</span>
-                        <span className={cn("min-w-0", !row.rhythm && "text-muted-foreground")}>
+                      <p className="mt-3 text-base font-semibold">{t("panel.title", { number: row.number })}</p>
+                      {row.action && <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-foreground/90">{row.action}</p>}
+
+                      {/* Pied : lieu et moment à gauche, fonction de la page à droite. */}
+                      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t pt-3 text-xs text-muted-foreground">
+                        {row.location && (
+                          <span className="flex items-center gap-1.5">
+                            <MapPin className="size-3.5" aria-hidden="true" />
+                            {row.location}
+                          </span>
+                        )}
+                        {row.moment && (
+                          <span className="flex items-center gap-1.5">
+                            <Clock className="size-3.5" aria-hidden="true" />
+                            {row.moment}
+                          </span>
+                        )}
+                        <span className={cn("ml-auto flex items-center gap-1.5", !row.rhythm && "opacity-70")} title={t("page.rhythm")}>
+                          <Activity className="size-3.5" aria-hidden="true" />
                           {row.rhythm ? t(`rhythm.${row.rhythm}`) : t("continuity.noState")}
                         </span>
-                      </p>
-
-                      {row.action && <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{row.action}</p>}
+                      </div>
                     </button>
                   </li>
                 ))}

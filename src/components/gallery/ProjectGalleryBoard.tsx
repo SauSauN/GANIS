@@ -15,6 +15,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { InfoTip } from "@/components/common/InfoTip";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { ImageDialog } from "@/components/common/ImageDialog";
 import { ImageDownloadButton } from "@/components/common/ImageDownloadButton";
@@ -109,7 +110,12 @@ const byName = (a: GalleryFolder, b: GalleryFolder) => a.name.localeCompare(b.na
  * son dossier. On range en glissant une photo sur un dossier, ou sur une
  * autre photo pour la placer avant elle. Tout est enregistré tout de suite.
  */
-export function ProjectGalleryBoard({ projectId }: { projectId: string }) {
+/**
+ * Galerie du projet, sur toute la page : une barre d'outils collée en haut
+ * (comme le mur de post-it ou la lecture de l'histoire), puis les photos ou
+ * les dossiers, seuls à défiler.
+ */
+export function ProjectGalleryBoard({ projectId, info }: { projectId: string; /** Explication de la page, derrière un « i ». */ info?: ReactNode }) {
   const { t } = useTranslation("workspaceHome");
   const { t: tc } = useTranslation("characters");
 
@@ -403,7 +409,7 @@ export function ProjectGalleryBoard({ projectId }: { projectId: string }) {
 
   return (
     <div
-      className="space-y-4"
+      className="flex min-h-0 flex-1 flex-col"
       data-testid="project-gallery"
       onDragOver={onZoneDragOver}
       onDragLeave={(event) => {
@@ -411,8 +417,9 @@ export function ProjectGalleryBoard({ projectId }: { projectId: string }) {
       }}
       onDrop={onZoneDrop}
     >
-      {/* Une seule ligne : Photos / Dossiers, puis le titre (et le retour dans un dossier) avec le nombre d'images, puis les actions. */}
-      <div className="flex flex-wrap items-center gap-3">
+      {/* Barre d'outils collée en haut, sur une seule ligne : Photos / Dossiers, puis « i » et le titre
+          (et le retour dans un dossier) avec le nombre d'images, puis les actions. */}
+      <div className="flex shrink-0 flex-wrap items-center gap-3 border-b bg-card/60 px-3 py-2">
         <div className={SEGMENTED_GROUP} role="tablist" aria-label={t("gallery.view")}>
           {(
             [
@@ -449,11 +456,19 @@ export function ProjectGalleryBoard({ projectId }: { projectId: string }) {
               {backLabel}
             </Button>
           )}
-          <h3 className="min-w-0 truncate text-base font-semibold" data-testid="gallery-place">
+          {/* Explication de la page, juste devant le titre (« Photos », « Dossiers »…). */}
+          {info && <InfoTip>{info}</InfoTip>}
+          <h2 className="min-w-0 truncate text-sm font-semibold" data-testid="gallery-place">
             {title}
-          </h3>
+          </h2>
           {/* Photos : le total ; dossier ouvert : son compte « 12 / 30 » (il n'est pas sur la carte). */}
           {tab === "photos" && <span className="shrink-0 text-sm text-muted-foreground tabular-nums">{t("gallery.total", { count: images.length })}</span>}
+          {/* Liste des dossiers : leur nombre (sans le dossier système « Logo »). */}
+          {tab === "folders" && openFolder === null && (
+            <span className="shrink-0 text-sm text-muted-foreground tabular-nums" data-testid="gallery-folder-total">
+              {t("gallery.folderTotal", { count: folders.length })}
+            </span>
+          )}
           {insideFolder && (
             <span className="shrink-0 text-sm text-muted-foreground tabular-nums" data-testid="gallery-folder-count">
               {inLogo ? t("gallery.logoCount", { count: logo ? 1 : 0 }) : t("gallery.folderCount", { count: visible.length, max: MAX_PER_FOLDER })}
@@ -462,7 +477,7 @@ export function ProjectGalleryBoard({ projectId }: { projectId: string }) {
         </div>
 
         {tab === "folders" && openFolder === null && (
-          <Button variant="outline" onClick={() => setNaming({ kind: "new" })}>
+          <Button variant="outline" size="sm" onClick={() => setNaming({ kind: "new" })}>
             <FolderPlus />
             {t("gallery.newFolder")}
           </Button>
@@ -470,166 +485,176 @@ export function ProjectGalleryBoard({ projectId }: { projectId: string }) {
         {/* « Photos » ou un dossier ouvert : ajouter des images (dans ce dossier) ; liste des dossiers : seulement créer des dossiers. */}
         {/* Dossier « Logo » : une seule image, qu'on ajoute ou qu'on remplace. */}
         {inLogo && (
-          <Button onClick={() => logoInputRef.current?.click()} disabled={busy}>
+          <Button size="sm" onClick={() => logoInputRef.current?.click()} disabled={busy}>
             <IconSwap state={busy}>{busy ? <LoadingDots /> : <ImagePlus />}</IconSwap>
             {logo ? t("gallery.replaceLogo") : t("gallery.addLogo")}
           </Button>
         )}
         {(tab === "photos" || (insideFolder && !inLogo)) && (
-          <Button onClick={() => inputRef.current?.click()} disabled={busy || full} title={full ? t("gallery.full", { max: MAX_PER_FOLDER }) : undefined}>
+          <Button
+            size="sm"
+            onClick={() => inputRef.current?.click()}
+            disabled={busy || full}
+            title={full ? t("gallery.full", { max: MAX_PER_FOLDER }) : undefined}
+          >
             <IconSwap state={busy}>{busy ? <LoadingDots /> : <ImagePlus />}</IconSwap>
             {t("gallery.add")}
           </Button>
         )}
       </div>
 
-      {!loaded ? (
-        <p className="flex items-center gap-2 py-10 text-sm text-muted-foreground" role="status">
-          <LoadingDots className="size-4" />
-          {t("gallery.loading")}
-        </p>
-      ) : images.length === 0 && folders.length === 0 && tab === "photos" ? (
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className={cn(
-            "flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-16 text-center transition-colors hover:border-primary hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-            fileOver && "border-primary bg-primary/5",
-          )}
-        >
-          <ImagePlus className="size-8 text-muted-foreground" aria-hidden="true" />
-          <span className="font-medium">{t("gallery.emptyTitle")}</span>
-          <span className="max-w-md text-sm text-muted-foreground">{t("gallery.emptyHint")}</span>
-        </button>
-      ) : (
-        <div className={cn("space-y-6 rounded-xl transition-shadow", fileOver && "ring-2 ring-primary ring-offset-4 ring-offset-background")}>
-          {/* Dossiers en cartes (onglet « Dossiers ») */}
-          {tab === "folders" && openFolder === null && (
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-4 gap-y-5" aria-label={t("gallery.folders")}>
-              {/* « Logo » : dossier système, toujours là, en premier. */}
-              <li>
-                <FolderCard name={t("gallery.logo")} icon={BadgeCheck} onOpen={() => setOpenFolder(LOGO)} />
-              </li>
-              {/* « Sans dossier » : les photos pas encore rangées (liste des dossiers seulement), en premier. */}
-              {withoutFolder.length > 0 && (
-                <li>
-                  <FolderCard name={t("gallery.root")} muted onOpen={() => setOpenFolder(NO_FOLDER)} />
-                </li>
+      {/* Seul le contenu défile, avec la même largeur et les mêmes marges que les autres pages. */}
+      <div className="screen-scroll relative flex min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
+        <div className="@container mx-auto w-full max-w-5xl 2xl:max-w-7xl min-[137.5rem]:max-w-[100rem] px-6 pt-8 pb-24 lg:px-10">
+          {!loaded ? (
+            <p className="flex items-center gap-2 py-10 text-sm text-muted-foreground" role="status">
+              <LoadingDots className="size-4" />
+              {t("gallery.loading")}
+            </p>
+          ) : images.length === 0 && folders.length === 0 && tab === "photos" ? (
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              className={cn(
+                "flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-16 text-center transition-colors hover:border-primary hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                fileOver && "border-primary bg-primary/5",
               )}
-              {folderCards.map((folder) => {
-                return (
-                  <li key={folder.id}>
-                    <FolderCard
-                      name={folder.name}
-                      onOpen={() => setOpenFolder(folder.id)}
-                      menu={
-                        <ActionMenu
-                          label={t("gallery.folderActions", { name: folder.name })}
-                          trigger={<MoreHorizontal className="size-4" />}
-                          items={[
-                            { id: "rename", label: t("gallery.rename"), icon: Pencil, run: () => setNaming({ kind: "rename", folder }) },
-                            {
-                              id: "delete",
-                              label: t("gallery.deleteFolder"),
-                              icon: Trash2,
-                              danger: true,
-                              separated: true,
-                              run: () => setConfirmDelete(folder),
-                            },
-                          ]}
-                        />
-                      }
-                    />
+            >
+              <ImagePlus className="size-8 text-muted-foreground" aria-hidden="true" />
+              <span className="font-medium">{t("gallery.emptyTitle")}</span>
+              <span className="max-w-md text-sm text-muted-foreground">{t("gallery.emptyHint")}</span>
+            </button>
+          ) : (
+            <div className={cn("space-y-6 rounded-xl transition-shadow", fileOver && "ring-2 ring-primary ring-offset-4 ring-offset-background")}>
+              {/* Dossiers en cartes (onglet « Dossiers ») */}
+              {tab === "folders" && openFolder === null && (
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-4 gap-y-5" aria-label={t("gallery.folders")}>
+                  {/* « Logo » : dossier système, toujours là, en premier. */}
+                  <li>
+                    <FolderCard name={t("gallery.logo")} icon={BadgeCheck} onOpen={() => setOpenFolder(LOGO)} />
                   </li>
-                );
-              })}
-            </ul>
-          )}
-
-          {tab === "folders" && openFolder === null && folders.length === 0 && (
-            <p className="rounded-xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">{t("gallery.emptyFolders")}</p>
-          )}
-
-          {/* Dossier « Logo » : le logo seul (entier, jamais rogné), ou une invitation à l'ajouter. */}
-          {inLogo &&
-            (logo ? (
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-4 gap-y-5" aria-label={t("gallery.logo")}>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => setViewingLogo(true)}
-                    aria-label={t("gallery.viewLogo")}
-                    title={t("gallery.logo")}
-                    className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-muted/50 p-3 shadow-sm transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
-                  >
-                    <img src={logo} alt="" draggable={false} className="max-h-full max-w-full object-contain" data-testid="gallery-logo" />
-                    <PhotoCaption name={t("gallery.logo")} />
-                  </button>
-                </li>
-              </ul>
-            ) : (
-              <p className="rounded-xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">{t("gallery.emptyLogo")}</p>
-            ))}
-
-          {/* Photos seules, dans la même grille que les dossiers (même taille). */}
-          {(tab === "photos" || (openFolder !== null && openFolder !== LOGO)) &&
-            (visible.length > 0 ? (
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-4 gap-y-5" aria-label={t("gallery.label")}>
-                {visible.map((image) => {
-                  const marked = overId === image.id && dragged?.kind === "image" && dragged.id !== image.id;
-                  return (
-                    <li
-                      key={image.id}
-                      draggable
-                      onDragStart={(event) => {
-                        setDragged({ kind: "image", id: image.id });
-                        event.dataTransfer.effectAllowed = "move";
-                        event.dataTransfer.setData("text/plain", image.id);
-                      }}
-                      onDragEnd={() => {
-                        setDragged(null);
-                        setOverId(null);
-                      }}
-                      onDragOver={(event) => {
-                        if (dragged?.kind !== "image" || isFiles(event)) return;
-                        event.preventDefault();
-                        event.dataTransfer.dropEffect = "move";
-                        if (overId !== image.id) setOverId(image.id);
-                      }}
-                      onDrop={(event) => {
-                        if (dragged?.kind !== "image" || isFiles(event)) return;
-                        event.preventDefault();
-                        event.stopPropagation();
-                        if (dragged.id !== image.id)
-                          void reorder(
-                            moveBefore(
-                              images.map((item) => item.id),
-                              dragged.id,
-                              image.id,
-                            ),
-                          );
-                        setDragged(null);
-                        setOverId(null);
-                      }}
-                      className={cn(
-                        "group relative transition-opacity",
-                        dragged?.kind === "image" && dragged.id === image.id && "opacity-40",
-                        // Repère : la photo glissée se placera avant celle-ci.
-                        marked && "before:absolute before:inset-y-0 before:-left-2.5 before:z-10 before:w-1 before:rounded-full before:bg-primary",
-                      )}
-                    >
-                      <PhotoTile image={image} url={urls[image.id] ?? null} position={images.indexOf(image) + 1} onOpen={() => setOpenId(image.id)} />
+                  {/* « Sans dossier » : les photos pas encore rangées (liste des dossiers seulement), en premier. */}
+                  {withoutFolder.length > 0 && (
+                    <li>
+                      <FolderCard name={t("gallery.root")} muted onOpen={() => setOpenFolder(NO_FOLDER)} />
                     </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p className="rounded-xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">
-                {current ? t("gallery.emptyFolder") : t("gallery.emptyRoot")}
-              </p>
-            ))}
+                  )}
+                  {folderCards.map((folder) => {
+                    return (
+                      <li key={folder.id}>
+                        <FolderCard
+                          name={folder.name}
+                          onOpen={() => setOpenFolder(folder.id)}
+                          menu={
+                            <ActionMenu
+                              label={t("gallery.folderActions", { name: folder.name })}
+                              trigger={<MoreHorizontal className="size-4" />}
+                              items={[
+                                { id: "rename", label: t("gallery.rename"), icon: Pencil, run: () => setNaming({ kind: "rename", folder }) },
+                                {
+                                  id: "delete",
+                                  label: t("gallery.deleteFolder"),
+                                  icon: Trash2,
+                                  danger: true,
+                                  separated: true,
+                                  run: () => setConfirmDelete(folder),
+                                },
+                              ]}
+                            />
+                          }
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+
+              {tab === "folders" && openFolder === null && folders.length === 0 && (
+                <p className="rounded-xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">{t("gallery.emptyFolders")}</p>
+              )}
+
+              {/* Dossier « Logo » : le logo seul (entier, jamais rogné), ou une invitation à l'ajouter. */}
+              {inLogo &&
+                (logo ? (
+                  <ul className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-4 gap-y-5" aria-label={t("gallery.logo")}>
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => setViewingLogo(true)}
+                        aria-label={t("gallery.viewLogo")}
+                        title={t("gallery.logo")}
+                        className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-muted/50 p-3 shadow-sm transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+                      >
+                        <img src={logo} alt="" draggable={false} className="max-h-full max-w-full object-contain" data-testid="gallery-logo" />
+                        <PhotoCaption name={t("gallery.logo")} />
+                      </button>
+                    </li>
+                  </ul>
+                ) : (
+                  <p className="rounded-xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">{t("gallery.emptyLogo")}</p>
+                ))}
+
+              {/* Photos seules, dans la même grille que les dossiers (même taille). */}
+              {(tab === "photos" || (openFolder !== null && openFolder !== LOGO)) &&
+                (visible.length > 0 ? (
+                  <ul className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-4 gap-y-5" aria-label={t("gallery.label")}>
+                    {visible.map((image) => {
+                      const marked = overId === image.id && dragged?.kind === "image" && dragged.id !== image.id;
+                      return (
+                        <li
+                          key={image.id}
+                          draggable
+                          onDragStart={(event) => {
+                            setDragged({ kind: "image", id: image.id });
+                            event.dataTransfer.effectAllowed = "move";
+                            event.dataTransfer.setData("text/plain", image.id);
+                          }}
+                          onDragEnd={() => {
+                            setDragged(null);
+                            setOverId(null);
+                          }}
+                          onDragOver={(event) => {
+                            if (dragged?.kind !== "image" || isFiles(event)) return;
+                            event.preventDefault();
+                            event.dataTransfer.dropEffect = "move";
+                            if (overId !== image.id) setOverId(image.id);
+                          }}
+                          onDrop={(event) => {
+                            if (dragged?.kind !== "image" || isFiles(event)) return;
+                            event.preventDefault();
+                            event.stopPropagation();
+                            if (dragged.id !== image.id)
+                              void reorder(
+                                moveBefore(
+                                  images.map((item) => item.id),
+                                  dragged.id,
+                                  image.id,
+                                ),
+                              );
+                            setDragged(null);
+                            setOverId(null);
+                          }}
+                          className={cn(
+                            "group relative transition-opacity",
+                            dragged?.kind === "image" && dragged.id === image.id && "opacity-40",
+                            // Repère : la photo glissée se placera avant celle-ci.
+                            marked && "before:absolute before:inset-y-0 before:-left-2.5 before:z-10 before:w-1 before:rounded-full before:bg-primary",
+                          )}
+                        >
+                          <PhotoTile image={image} url={urls[image.id] ?? null} position={images.indexOf(image) + 1} onOpen={() => setOpenId(image.id)} />
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="rounded-xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">
+                    {current ? t("gallery.emptyFolder") : t("gallery.emptyRoot")}
+                  </p>
+                ))}
+            </div>
+          )}
         </div>
-      )}
+      </div>
 
       <input
         ref={inputRef}
@@ -1079,7 +1104,8 @@ function GalleryImageDialog({ image, url, folders, isFull, index, total, onClose
         <div className={cn("mt-4 grid gap-6", editing && "md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]")}>
           {/* Image et navigation */}
           <div className="flex flex-col gap-3">
-            <div className="relative flex h-[min(calc(100vh-9.5rem),56rem)] items-center justify-center rounded-lg bg-muted/40">
+            {/* Pas de fond derrière l'image : seule l'image se détache sur la fenêtre. */}
+            <div className="relative flex h-[min(calc(100vh-9.5rem),56rem)] items-center justify-center">
               {url ? (
                 <img src={url} alt={name} className="block size-full rounded-md object-contain" data-testid="gallery-dialog-image" />
               ) : (

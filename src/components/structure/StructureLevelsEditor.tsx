@@ -297,8 +297,8 @@ export function StructureLevelsEditor({ projectId, structure, levels, onSaved, o
                 </div>
               )}
 
-              {/* Couleur du niveau (paramètres du projet). */}
-              {showColors && (
+              {/* Couleur du niveau (paramètres du projet) : derrière « Voir plus », sous la numérotation. */}
+              {showColors && expanded.has(level.key) && (
                 <div className="mt-3 space-y-1.5">
                   <p className="text-sm leading-none font-medium">{t("colors.level")}</p>
                   <ColorSwatches

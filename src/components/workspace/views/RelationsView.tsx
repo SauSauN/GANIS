@@ -633,25 +633,14 @@ function FiltersPanel({
       {usedTypes.length > 0 && (
         <div className="space-y-2">
           <p className="text-sm font-medium">{t("view.types")}</p>
-          <div className="flex flex-wrap gap-1.5">
-            {usedTypes.map((type) => {
-              const hidden = hiddenTypes.has(type);
-              return (
-                <button
-                  key={type}
-                  type="button"
-                  aria-pressed={!hidden}
-                  onClick={() => onToggleType(type)}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-opacity",
-                    hidden ? "opacity-40 line-through" : "bg-background",
-                  )}
-                >
-                  <span className="size-2.5 rounded-full" style={{ backgroundColor: relationColors[type] }} />
-                  {t(`types.${type}`)}
-                </button>
-              );
-            })}
+          {/* Liste à cocher, sur deux colonnes : une case par type, avec sa couleur. */}
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+            {usedTypes.map((type) => (
+              <Toggle key={type} checked={!hiddenTypes.has(type)} onChange={() => onToggleType(type)}>
+                <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: relationColors[type] }} aria-hidden="true" />
+                <span className="min-w-0 truncate">{t(`types.${type}`)}</span>
+              </Toggle>
+            ))}
           </div>
         </div>
       )}
@@ -665,10 +654,13 @@ function FiltersPanel({
         </Toggle>
       </div>
 
-      <Button variant="ghost" size="sm" onClick={onReset}>
-        <RotateCcw />
-        {t("view.resetFilters")}
-      </Button>
+      {/* Réinitialiser, à part : sous un trait, sur toute la largeur du panneau. */}
+      <div className="-mx-5 border-t px-5 pt-4">
+        <Button variant="ghost" size="sm" onClick={onReset}>
+          <RotateCcw />
+          {t("view.resetFilters")}
+        </Button>
+      </div>
     </div>
   );
 }

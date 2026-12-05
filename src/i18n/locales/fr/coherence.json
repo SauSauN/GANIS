@@ -32,6 +32,7 @@
     "characters": "Personnages",
     "universe": "Règles de l'univers"
   },
+  "targets": "Éléments concernés",
   "actions": {
     "open": "Ouvrir",
     "openRelations": "Voir les relations",

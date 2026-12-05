@@ -46,12 +46,16 @@ export function PlotSettingsSection({ projectId }: { projectId: string }) {
           ) : (
             <ul className="divide-y">
               {data.lanes.map((lane, index) => (
-                <li key={lane.id} className="flex flex-wrap items-center gap-4 py-3 first:pt-0 last:pb-0">
-                  <span className="flex w-48 min-w-0 items-center gap-2">
-                    <span className="size-3 shrink-0 rounded-full" style={{ backgroundColor: lane.color }} />
-                    <span className="truncate font-medium">{lane.name}</span>
-                    {lane.main && <span className="rounded-full border px-1.5 text-[0.65rem] text-muted-foreground">{t("board.mainLane")}</span>}
-                  </span>
+                // Le nom (et « Trame principale » dessous) à gauche ; à droite, le code de la couleur
+                // puis le bouton qui la change.
+                <li key={lane.id} className="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold" title={lane.name}>
+                      {lane.name}
+                    </p>
+                    {lane.main && <p className="mt-0.5 text-xs text-muted-foreground">{t("board.mainLane")}</p>}
+                  </div>
+                  <span className="shrink-0 font-mono text-xs text-muted-foreground uppercase tabular-nums">{lane.color}</span>
                   <ColorSwatches
                     label={t("settings.colorOf", { name: lane.name })}
                     value={lane.color}

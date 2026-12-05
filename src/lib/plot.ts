@@ -901,6 +901,26 @@ export const visibleLanes = (data: PlotData) => data.lanes.filter((lane) => !lan
 export const laneOf = (data: PlotData, id: string) => data.lanes.find((lane) => lane.id === id);
 export const eventOf = (data: PlotData, id: string) => data.events.find((event) => event.id === id);
 export const linkOf = (data: PlotData, id: string) => data.links.find((link) => link.id === id);
+
+/**
+ * Événement à montrer quand on ouvre le panneau sans rien de choisi : le
+ * premier de la trame principale (le plus haut sur le plateau), sinon le
+ * premier des autres pistes affichées, dans leur ordre ; aucun s'il n'y en a pas.
+ */
+export function firstPlotEvent(data: PlotData): PlotEvent | null {
+  const lanes = visibleLanes(data);
+  const firstIn = (laneIds: string[]) => {
+    let best: PlotEvent | null = null;
+    for (const event of data.events) {
+      const column = laneIds.indexOf(event.laneId);
+      if (column < 0) continue;
+      const bestColumn = best ? laneIds.indexOf(best.laneId) : 0;
+      if (!best || event.row < best.row || (event.row === best.row && column < bestColumn)) best = event;
+    }
+    return best;
+  };
+  return firstIn(lanes.filter((lane) => lane.main).map((lane) => lane.id)) ?? firstIn(lanes.map((lane) => lane.id));
+}
 export const laneIndex = (data: PlotData, id: string) => data.lanes.findIndex((lane) => lane.id === id);
 
 /** Nombre de lignes affichées : au moins 8, et deux de marge sous le dernier moment utilisé. */

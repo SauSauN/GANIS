@@ -32,6 +32,7 @@
     "characters": "Characters",
     "universe": "World rules"
   },
+  "targets": "Related items",
   "actions": {
     "open": "Open",
     "openRelations": "View relationships",

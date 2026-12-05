@@ -161,7 +161,7 @@ export function ProjectTrashList({ projects, loading }: ProjectTrashListProps) {
         {days.map((group) => (
           <section key={group.day}>
             {group.day && <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase first-letter:uppercase">{group.day}</h2>}
-            <ul className="divide-y rounded-lg border bg-card">
+            <ul className="divide-y overflow-hidden rounded-lg border bg-card">
               {group.projects.map((project) => {
                 const left = project.deletedAt ? daysLeft(project.deletedAt) : PROJECT_TRASH_DAYS;
                 const checked = selection.isSelected(project.id);

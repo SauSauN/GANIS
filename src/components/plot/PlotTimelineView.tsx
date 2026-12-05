@@ -302,7 +302,12 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
     [ordered, selectedIndex, select],
   );
 
-  const showUndated = () => {
+  /** Bouton « N sans année » : ouvre la section (et la montre), ou la referme si elle est ouverte. */
+  const toggleUndated = () => {
+    if (undatedOpen) {
+      setUndatedOpen(false);
+      return;
+    }
     setUndatedOpen(true);
     requestAnimationFrame(() => undatedRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
   };
@@ -512,7 +517,13 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
           </Button>
         )}
         {view.undated.length > 0 && (
-          <Button variant="outline" onClick={showUndated} title={t("timeline.showUndated")}>
+          <Button
+            variant={undatedOpen ? "secondary" : "outline"}
+            onClick={toggleUndated}
+            aria-pressed={undatedOpen}
+            aria-controls="timeline-undated-list"
+            title={undatedOpen ? t("timeline.hideUndated") : t("timeline.showUndated")}
+          >
             <TriangleAlert className="text-warning" aria-hidden="true" />
             {t("timeline.undatedCount", { count: view.undated.length })}
           </Button>

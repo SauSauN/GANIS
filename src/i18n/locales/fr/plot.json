@@ -94,6 +94,7 @@
   },
   "panel": {
     "label": "Détails de la trame",
+    "noEvent": "Aucun événement",
     "close": "Fermer",
     "event": "Événement",
     "link": "Lien"
@@ -593,6 +594,7 @@
     "noCharactersInEvent": "Aucun personnage dans cet événement.",
     "defaultYear": "année par défaut",
     "showUndated": "Voir les événements sans année",
+    "hideUndated": "Masquer les événements sans année",
     "undatedCount_one": "{{count}} sans année",
     "undatedCount_other": "{{count}} sans année",
     "zoom": "Zoom",

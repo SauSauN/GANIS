@@ -61,6 +61,8 @@
     "hideDetails": "Hide",
     "total_one": "{{count}} image",
     "total_other": "{{count}} images",
+    "folderTotal_one": "{{count}} folder",
+    "folderTotal_other": "{{count}} folders",
     "folderCount": "{{count}} / {{max}} images",
     "folderFull": "full",
     "folderPlaceholder": "E.g. Maps, Moods, Characters…",

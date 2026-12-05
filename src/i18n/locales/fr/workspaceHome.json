@@ -61,6 +61,8 @@
     "hideDetails": "Masquer",
     "total_one": "{{count}} image",
     "total_other": "{{count}} images",
+    "folderTotal_one": "{{count}} dossier",
+    "folderTotal_other": "{{count}} dossiers",
     "folderCount": "{{count}} / {{max}} images",
     "folderFull": "plein",
     "folderPlaceholder": "Ex. Cartes, Ambiances, Personnages…",

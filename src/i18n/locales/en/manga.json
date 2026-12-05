@@ -148,8 +148,7 @@
     "webtoon": {
       "volume": "Season",
       "noVolume": "No season",
-      "strip": "Episodes of the season, scrolling vertically",
-      "hint": "Webtoon: vertical reading, episode by episode. No facing pages, no page turns."
+      "strip": "Episodes of the season, scrolling vertically"
     },
     "volume": "Volume",
     "noVolume": "No volume",

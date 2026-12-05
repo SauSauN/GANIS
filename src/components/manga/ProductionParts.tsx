@@ -76,11 +76,15 @@ export function StageSelect({
   );
 }
 
-/** Légende des couleurs des étapes. */
+/**
+ * Légende des couleurs des étapes, alignée à gauche : les pastilles
+ * l'une sous l'autre. Dans l'infobulle, une seule colonne (comme la légende
+ * du script) ; sur la page Production, des colonnes de même largeur.
+ */
 export function StageLegend({ counts }: { counts?: Record<ProductionStage | "none", number> }) {
   const { t } = useTranslation("manga");
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+    <ul className={cn("grid gap-x-5 gap-y-1.5 text-xs text-muted-foreground", counts ? "grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]" : "grid-cols-1")}>
       {(["none", ...PRODUCTION_STAGES] as const).map((stage) => (
         <li key={stage} className="flex items-center gap-1.5">
           <StageDot stage={stage === "none" ? null : stage} />

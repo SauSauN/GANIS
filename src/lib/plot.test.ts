@@ -20,6 +20,7 @@ import {
   eventsOfEntry,
   matchesFilter,
   EMPTY_FILTER,
+  firstPlotEvent,
   moveInReadingOrder,
   normalizePlot,
   placeEvent,
@@ -93,6 +94,21 @@ function sample(): PlotData {
 }
 
 describe("plot", () => {
+  it("opens the panel on the first event of the main lane, else of another lane, else none", () => {
+    const data = sample();
+    expect(firstPlotEvent(data)?.id).toBe("e1");
+    // Plus rien sur la trame principale : le plus haut des autres pistes (m1, ligne 1).
+    data.events = data.events.filter((e) => e.laneId !== "a");
+    expect(firstPlotEvent(data)?.id).toBe("m1");
+    // Même ligne : la piste la plus à gauche l'emporte ; une piste cachée ne compte pas.
+    data.events = [ev("x", "c", 0), ev("y", "b", 0)];
+    expect(firstPlotEvent(data)?.id).toBe("y");
+    data.lanes[1].hidden = true;
+    expect(firstPlotEvent(data)?.id).toBe("x");
+    data.events = [];
+    expect(firstPlotEvent(data)).toBeNull();
+  });
+
   it("normalizes any JSON into a coherent plot", () => {
     const empty = normalizePlot(null, "Principale");
     expect(empty.lanes).toHaveLength(1);

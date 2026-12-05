@@ -430,6 +430,9 @@ export function UniverseLinksCard({ projectId, self, onOpenFeature }: { projectI
       )}
       {dialog?.kind === "world" && (
         <WorldLinkDialog
+          // Une autre sorte choisie dans « Ajouter un lien » (objet, peuple…) pendant que le
+          // formulaire est ouvert : il repart de zéro avec elle, au lieu de garder l'ancienne.
+          key={dialog.link ? dialog.link.id : `new:${dialog.initialKind ?? ""}`}
           projectId={projectId}
           self={self}
           link={dialog.link}

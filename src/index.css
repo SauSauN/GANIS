@@ -183,6 +183,63 @@
     color: var(--muted-foreground);
   }
   /*
+   * Liste qui s'ouvre, arrondie et aux couleurs du thème. Le moteur de la
+   * fenêtre (WebView2, Chromium) sait la dessiner lui-même avec
+   * `appearance: base-select` ; ailleurs, la liste native reste en place.
+   */
+  @supports (appearance: base-select) {
+    select:not([multiple]):not([size]),
+    select:not([multiple]):not([size])::picker(select) {
+      appearance: base-select;
+    }
+    select:not([multiple]):not([size]) {
+      align-items: center;
+      gap: 0.5rem;
+      /* Un choix long reste sur une ligne (coupé) au lieu d'agrandir le champ. */
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    select::picker-icon {
+      color: var(--muted-foreground);
+      transition: rotate 0.15s;
+    }
+    select:open::picker-icon {
+      rotate: 180deg;
+    }
+    select::picker(select) {
+      margin-block: 0.25rem;
+      padding: 0.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background-color: var(--popover);
+      color: var(--popover-foreground);
+      box-shadow:
+        0 10px 30px -10px rgb(0 0 0 / 0.35),
+        0 4px 10px -4px rgb(0 0 0 / 0.2);
+    }
+    select option {
+      padding: 0.375rem 0.625rem;
+      border-radius: var(--radius-md);
+      background-color: transparent;
+      cursor: pointer;
+    }
+    select option:hover,
+    select option:focus-visible {
+      background-color: var(--accent);
+      color: var(--accent-foreground);
+      outline: none;
+    }
+    select option:checked {
+      font-weight: 500;
+    }
+    select option::checkmark {
+      color: var(--primary);
+    }
+    select optgroup {
+      background-color: transparent;
+    }
+  }
+  /*
    * Application de bureau : seules les zones prévues défilent (contenu des
    * pages, panneaux). La fenêtre elle-même ne défile jamais, même si un
    * élément dépasse, et le défilement ne « rebondit » pas.

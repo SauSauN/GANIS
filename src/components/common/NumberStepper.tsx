@@ -190,7 +190,7 @@ export function NumberStepper({
           }
         }}
         className={cn(
-          "order-2 min-w-0 border-x border-input bg-transparent text-center font-mono text-sm tabular-nums outline-none placeholder:text-muted-foreground focus:bg-secondary/40",
+          "order-2 min-w-0 border-x border-input bg-transparent text-center font-mono text-sm tabular-nums outline-none placeholder:font-sans placeholder:text-muted-foreground focus:bg-secondary/40",
           valueClassName,
         )}
       />

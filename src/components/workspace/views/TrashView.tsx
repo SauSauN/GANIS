@@ -139,10 +139,30 @@ export function TrashView({ projectId, feature }: TrashViewProps) {
       info={t("view.description")}
       actions={
         items.length > 0 ? (
-          <Button variant="destructive" onClick={() => setConfirmEmpty(true)}>
-            <Trash2 className="mr-1.5 size-4" />
-            {t("view.empty")}
-          </Button>
+          <div className="relative flex items-center">
+            {/* Sélection : seulement quand un élément est coché, à côté de « Vider la corbeille »
+                (comme la liste des notes). Hors du flux : l'en-tête et la liste ne bougent pas. */}
+            {selection.count > 0 && (
+              <SelectionBar
+                selection={selection}
+                disabled={busy !== null}
+                className="absolute top-1/2 right-full mr-3 min-h-9 -translate-y-1/2 flex-nowrap rounded-none border-0 bg-background p-0 whitespace-nowrap [&>div]:flex-nowrap"
+              >
+                <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void restoreSelected()}>
+                  <RotateCcw className="mr-1.5 size-3.5" />
+                  {busy === "selection" ? t("view.restoring") : t("view.restoreSelected")}
+                </Button>
+                <Button variant="destructive" size="sm" disabled={busy !== null} onClick={() => setConfirmPurgeSelected(true)}>
+                  <Trash2 className="mr-1.5 size-3.5" />
+                  {t("view.purgeSelected")}
+                </Button>
+              </SelectionBar>
+            )}
+            <Button variant="destructive" onClick={() => setConfirmEmpty(true)}>
+              <Trash2 className="mr-1.5 size-4" />
+              {t("view.empty")}
+            </Button>
+          </div>
         ) : undefined
       }
     >
@@ -168,21 +188,11 @@ export function TrashView({ projectId, feature }: TrashViewProps) {
         )
       ) : (
         <>
-          <SelectionBar selection={selection} disabled={busy !== null} className="mb-3">
-            <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void restoreSelected()}>
-              <RotateCcw className="mr-1.5 size-3.5" />
-              {busy === "selection" ? t("view.restoring") : t("view.restoreSelected")}
-            </Button>
-            <Button variant="destructive" size="sm" disabled={busy !== null} onClick={() => setConfirmPurgeSelected(true)}>
-              <Trash2 className="mr-1.5 size-3.5" />
-              {t("view.purgeSelected")}
-            </Button>
-          </SelectionBar>
           <div className="space-y-6">
             {days.map((group) => (
               <section key={group.day}>
                 <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase first-letter:uppercase">{group.day}</h2>
-                <ul className="divide-y rounded-xl border bg-card shadow-sm">
+                <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-sm">
                   {group.items.map((item) => {
                     const Icon = KIND_ICONS[item.kind] ?? Trash2;
                     return (

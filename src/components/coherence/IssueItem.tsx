@@ -1,5 +1,26 @@
 import { useTranslation } from "react-i18next";
-import { AlertOctagon, AlertTriangle, Info, Network, Trash2, Undo2, Waypoints, type LucideIcon } from "lucide-react";
+import {
+  AlertOctagon,
+  AlertTriangle,
+  ArrowUpRight,
+  CalendarDays,
+  CircleHelp,
+  Drama,
+  EyeOff,
+  Flag,
+  Info,
+  Link2,
+  ListTree,
+  MapPinned,
+  Network,
+  Package,
+  PawPrint,
+  Undo2,
+  UserRound,
+  Waypoints,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { characterTabId, fullName } from "@/lib/characters";
 import { dismiss, restore } from "@/lib/coherence/settings";
@@ -18,6 +39,22 @@ export const SEVERITY_STYLE: Record<CoherenceSeverity, { icon: LucideIcon; class
   error: { icon: AlertOctagon, className: "text-destructive" },
   warning: { icon: AlertTriangle, className: "text-warning" },
   info: { icon: Info, className: "text-muted-foreground" },
+};
+
+/** Icône de chaque sorte d'élément concerné (lien « Éléments concernés »). */
+const TARGET_ICONS: Partial<Record<CoherenceTarget["kind"], LucideIcon>> = {
+  character: UserRound,
+  location: MapPinned,
+  item: Package,
+  species: PawPrint,
+  faction: Flag,
+  people: Drama,
+  magic: Zap,
+  node: ListTree,
+  event: CalendarDays,
+  lane: Waypoints,
+  plotLink: Link2,
+  mystery: CircleHelp,
 };
 
 /** Ouvre l'élément montré par un signalement (fiche, scène, plateau, relations). */
@@ -129,8 +166,13 @@ interface IssueItemProps {
   compact?: boolean;
 }
 
+/**
+ * Un signalement, en carte : gravité et « Ignorer » en haut, le nom de la
+ * règle en titre, l'explication, puis (sous un trait) les éléments concernés,
+ * chacun un lien qui l'ouvre.
+ */
 export function IssueItem({ issue, dismissed, analysis, onOpenFeature, self, compact }: IssueItemProps) {
-  const { t } = useTranslation("coherence");
+  const { t, i18n } = useTranslation("coherence");
   const { t: tPlot } = useTranslation("plot");
   // Clés composées à l'exécution (règle, repère de la trame) : hors du typage des clés.
   const tAny = t as unknown as (key: string, options?: Record<string, unknown>) => string;
@@ -146,61 +188,88 @@ export function IssueItem({ issue, dismissed, analysis, onOpenFeature, self, com
   const relation = issue.targets.find((target) => target.kind === "relation");
   const plotOnly = !chips.length && !relation && issue.family === "plot";
   const note = typeof issue.params.note === "string" ? issue.params.note : "";
+  // Titre : le nom de la règle (« Magie que personne ne maîtrise »), s'il existe.
+  const title = [issue.message.endsWith(".message") ? issue.message.replace(/\.message$/, ".name") : "", `coherence:rules.${issue.family}.${issue.rule}.name`]
+    .filter((key) => key && i18n.exists(key))
+    .map((key) => tAny(key))[0];
+  const link =
+    "inline-flex max-w-full items-center gap-1.5 rounded-sm text-sm hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
   return (
-    <li className={cn("flex gap-3 rounded-xl border bg-card", compact ? "px-3 py-2" : "px-4 py-3", dismissed && "opacity-70")}>
-      <div className="min-w-0 flex-1 space-y-2">
-        {/* L'icône et la gravité sur leur propre ligne, au-dessus du texte. */}
-        <div className="space-y-0.5">
-          <p className={cn("flex items-center gap-1.5 text-xs font-medium", style.className)} title={t(`severityHint.${issue.severity}`)}>
-            <Icon className="size-4 shrink-0" aria-hidden="true" />
-            {t(`severity.${issue.severity}`)}
-          </p>
-          <p className="text-sm leading-6">{tAny(issue.message, issue.params)}</p>
-        </div>
-        {note && <p className="text-xs italic text-muted-foreground">{note}</p>}
-        {(chips.length > 0 || relation || plotOnly) && (
-          <div className="flex flex-wrap gap-1.5">
-            {chips.map(({ target, label }) => (
-              <Button key={`${target.kind}:${target.id}`} type="button" size="xs" variant="outline" onClick={() => open(target)} title={t("actions.open")}>
-                {label}
-              </Button>
-            ))}
-            {relation && (
-              <Button type="button" size="xs" variant="ghost" onClick={() => open(relation)}>
-                <Network aria-hidden="true" />
-                {t("actions.openRelations")}
-              </Button>
-            )}
-            {plotOnly && (
-              <Button type="button" size="xs" variant="ghost" onClick={() => onOpenFeature("plot.board")}>
-                <Waypoints aria-hidden="true" />
-                {t("actions.openPlot")}
-              </Button>
-            )}
-          </div>
+    <li className={cn("rounded-xl border bg-card", compact ? "px-4 py-3" : "px-5 py-4", dismissed && "opacity-70")}>
+      {/* En haut : la gravité à gauche, « Ignorer » (ou « Signaler à nouveau ») à droite. */}
+      <div className="flex items-center gap-3">
+        <p className={cn("flex min-w-0 flex-1 items-center gap-1.5 text-xs font-medium", style.className)} title={t(`severityHint.${issue.severity}`)}>
+          <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+          {t(`severity.${issue.severity}`)}
+        </p>
+        {dismissed ? (
+          <Button
+            type="button"
+            size="xs"
+            variant="ghost"
+            className="-my-1 shrink-0 text-muted-foreground"
+            onClick={() => analysis.change((s) => restore(s, issue.id))}
+          >
+            <Undo2 aria-hidden="true" />
+            {t("actions.restore")}
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            size="xs"
+            variant="ghost"
+            className="-my-1 shrink-0 text-muted-foreground"
+            title={t("actions.dismissHint")}
+            onClick={() => {
+              analysis.change((s) => dismiss(s, issue.id));
+              noticeTrashOnce(t("trash.firstNotice"), t("trash.open"), () => onOpenFeature("trash"));
+            }}
+          >
+            <EyeOff aria-hidden="true" />
+            {t("actions.dismiss")}
+          </Button>
         )}
       </div>
-      {dismissed ? (
-        <Button type="button" size="sm" variant="ghost" className="shrink-0" onClick={() => analysis.change((s) => restore(s, issue.id))}>
-          <Undo2 aria-hidden="true" />
-          {t("actions.restore")}
-        </Button>
-      ) : (
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          className="shrink-0"
-          title={t("actions.dismissHint")}
-          onClick={() => {
-            analysis.change((s) => dismiss(s, issue.id));
-            noticeTrashOnce(t("trash.firstNotice"), t("trash.open"), () => onOpenFeature("trash"));
-          }}
-        >
-          <Trash2 aria-hidden="true" />
-          {t("actions.dismiss")}
-        </Button>
+
+      {/* Le nom de la règle en titre, puis l'explication. */}
+      <div className={cn("space-y-1", compact ? "mt-2" : "mt-3")}>
+        {title && <p className="font-semibold">{title}</p>}
+        <p className="text-sm leading-6 text-muted-foreground">{tAny(issue.message, issue.params)}</p>
+        {note && <p className="text-xs text-muted-foreground italic">{note}</p>}
+      </div>
+
+      {/* Sous un trait : les éléments concernés, chacun un lien qui l'ouvre. */}
+      {(chips.length > 0 || relation || plotOnly) && (
+        <div className={cn("border-t", compact ? "mt-3 pt-2.5" : "mt-4 pt-3")}>
+          <p className="text-xs text-muted-foreground">{t("targets")}</p>
+          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5">
+            {chips.map(({ target, label }) => {
+              const KindIcon = TARGET_ICONS[target.kind] ?? Info;
+              return (
+                <button key={`${target.kind}:${target.id}`} type="button" onClick={() => open(target)} title={t("actions.open")} className={link}>
+                  <KindIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <span className="truncate">{label}</span>
+                  <ArrowUpRight className="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </button>
+              );
+            })}
+            {relation && (
+              <button type="button" onClick={() => open(relation)} className={link}>
+                <Network className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                {t("actions.openRelations")}
+                <ArrowUpRight className="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+              </button>
+            )}
+            {plotOnly && (
+              <button type="button" onClick={() => onOpenFeature("plot.board")} className={link}>
+                <Waypoints className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                {t("actions.openPlot")}
+                <ArrowUpRight className="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </div>
       )}
     </li>
   );

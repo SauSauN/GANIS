@@ -462,7 +462,7 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
 
         {/* Modifier l'événement lu : trame, moment, date, statut, personnages… */}
         {editing && current && selection?.type === "event" && (
-          <aside className="w-[320px] shrink-0 overflow-y-auto border-l bg-card/40" aria-label={t("reading.editPanel")}>
+          <aside className="flex w-[320px] shrink-0 flex-col border-l bg-card" aria-label={t("reading.editPanel")}>
             <PlotPanel
               projectId={projectId}
               data={data}
@@ -472,6 +472,8 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
               filter={EMPTY_FILTER}
               onFilter={() => {}}
               inReading
+              // La croix ferme l'édition : le bouton « Modifier » se relâche aussi.
+              onClose={() => setEditing(false)}
             />
           </aside>
         )}

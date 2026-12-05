@@ -19,6 +19,7 @@ import {
   Eye,
   EyeOff,
   Info,
+  ListX,
   PanelRightClose,
   PanelRightOpen,
   Plus,
@@ -68,6 +69,7 @@ import {
   computeFocus,
   EMPTY_FILTER,
   eventOf,
+  firstPlotEvent,
   filterActive,
   matchesFilter,
   momentNumber,
@@ -192,6 +194,11 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
   );
 
   const focus = data ? computeFocus(data, selection) : null;
+  /**
+   * Panneau réellement affiché (le bouton du haut suit cet état) : ouvert, et
+   * quelque chose de choisi, ou aucun événement du tout (panneau vide).
+   */
+  const panelShown = panelOpen && !clean && !!data && (selection !== null || data.events.length === 0);
   const active = filterActive(filter);
   const dimmed = useCallback(
     (event: PlotEvent) => Boolean((focus && !focus.nodes.has(event.id)) || (active && !matchesFilter(event, filter, linkedText(event)))),
@@ -578,7 +585,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
     }
     if (mod && key === "b") {
       event.preventDefault();
-      togglePanel();
+      onPanelButton();
       return;
     }
     if (event.key === "Escape") {
@@ -631,7 +638,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
    */
   function renameLane(laneId: string) {
     select({ type: "lane", id: laneId });
-    if (!panelOpen) togglePanel();
+    setPanel(true);
     window.setTimeout(() => {
       const input = document.querySelector<HTMLInputElement>(`[data-lane-name="${CSS.escape(laneId)}"]`);
       input?.focus();
@@ -639,15 +646,31 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
     }, 50);
   }
 
-  function togglePanel() {
-    setPanelOpen((open) => {
-      try {
-        localStorage.setItem(PANEL_KEY, open ? "0" : "1");
-      } catch {
-        // Préférence gardée pour cette séance.
-      }
-      return !open;
-    });
+  /**
+   * Bouton du panneau (et Ctrl+B) : rien n'est choisi au moment de l'ouvrir ?
+   * On montre le premier événement de la trame principale, sinon d'une autre
+   * piste ; sans aucun événement, le panneau s'ouvre quand même, vide.
+   */
+  function onPanelButton() {
+    if (panelShown) {
+      setPanel(false);
+      return;
+    }
+    if (data && !selection) {
+      const first = firstPlotEvent(data);
+      if (first) select({ type: "event", id: first.id });
+    }
+    setPanel(true);
+  }
+
+  /** Ouvre ou ferme le panneau (choix mémorisé sur l'appareil). */
+  function setPanel(open: boolean) {
+    setPanelOpen(open);
+    try {
+      localStorage.setItem(PANEL_KEY, open ? "1" : "0");
+    } catch {
+      // Préférence gardée pour cette séance.
+    }
   }
 
   function toggleInfo() {
@@ -828,12 +851,12 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
             <Button
               variant="ghost"
               size="icon"
-              onClick={togglePanel}
+              onClick={onPanelButton}
               aria-label={t("toolbar.panel")}
-              aria-expanded={panelOpen}
+              aria-expanded={panelShown}
               title={`${t("toolbar.panel")} (Ctrl+B)`}
             >
-              <IconSwap state={panelOpen}>{panelOpen ? <PanelRightClose /> : <PanelRightOpen />}</IconSwap>
+              <IconSwap state={panelShown}>{panelShown ? <PanelRightClose /> : <PanelRightOpen />}</IconSwap>
             </Button>
           </div>
         </div>
@@ -1263,8 +1286,15 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
         </div>
 
         {/* Panneau */}
+        {/* Panneau vide : aucun événement dans la trame (icône et texte, sans bouton). */}
+        {panelOpen && !clean && !selection && data.events.length === 0 && (
+          <aside className="flex w-[320px] shrink-0 flex-col items-center justify-center gap-3 border-l bg-card p-6 text-center" aria-label={t("panel.label")}>
+            <ListX className="size-8 text-muted-foreground opacity-40" aria-hidden="true" />
+            <p className="text-sm text-muted-foreground">{t("panel.noEvent")}</p>
+          </aside>
+        )}
         {panelOpen && !clean && selection && (
-          <aside className="w-[320px] shrink-0 overflow-y-auto border-l bg-card/40" aria-label={t("panel.label")}>
+          <aside className="flex w-[320px] shrink-0 flex-col border-l bg-card" aria-label={t("panel.label")}>
             <PlotPanel
               projectId={projectId}
               data={data}
@@ -1273,6 +1303,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
               onStartTour={startTour}
               filter={filter}
               onFilter={setFilter}
+              onClose={() => setPanel(false)}
             />
           </aside>
         )}

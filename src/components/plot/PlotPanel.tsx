@@ -5,7 +5,7 @@ import { EventEntries } from "@/components/plot/EventEntries";
 import { KindIcon } from "@/components/plot/KindIcon";
 import { EventWhenFields } from "@/components/plot/EventWhenFields";
 import { NumberStepper } from "@/components/common/NumberStepper";
-import { area, Field, Fold, Head, input, useMutate, type PlotPanelProps } from "@/components/plot/panelParts";
+import { area, Field, Fold, input, Inspector, labelClass, PanelCloseContext, useMutate, type PlotPanelProps } from "@/components/plot/panelParts";
 import { Button } from "@/components/ui/button";
 import { characterTabId } from "@/lib/characters";
 import { locationTabId } from "@/lib/locations";
@@ -37,6 +37,14 @@ import { toast } from "@/stores/toastStore";
 
 /** Panneau de droite du plateau : ce qui est choisi, sinon le projet. */
 export function PlotPanel(props: PlotPanelProps) {
+  return (
+    <PanelCloseContext.Provider value={props.onClose}>
+      <PanelContent {...props} />
+    </PanelCloseContext.Provider>
+  );
+}
+
+function PanelContent(props: PlotPanelProps) {
   const { data } = props;
   const selection = usePlotStore((s) => s.selection);
 
@@ -119,8 +127,8 @@ function EventLinks({ projectId, data, event }: Pick<PlotPanelProps, "projectId"
   if (groups.length === 0 && outgoing.length === 0 && incoming.length === 0) return null;
 
   return (
-    <div className="mb-5">
-      <span className="mb-1 block text-xs font-semibold text-muted-foreground">{t("event.links.title")}</span>
+    <div>
+      <span className={labelClass}>{t("event.links.title")}</span>
       {(outgoing.length > 0 || incoming.length > 0) && (
         <ul className="mb-1.5 space-y-0.5">
           {outgoing.map((l) => linkRow(l, l.to, "to"))}
@@ -170,9 +178,32 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = 
   const present = event.characterIds.map((id) => links.character(id)).filter(Boolean);
   const absent = links.characters.filter((c) => !event.characterIds.includes(c.id));
   return (
-    <div className="p-4">
-      <Head kind={t("panel.event")} color={lane?.color ?? "#888"} />
-
+    <Inspector
+      kind={t("panel.event")}
+      color={lane?.color ?? "#888"}
+      actions={
+        <>
+          {!inReading && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                requestFocus(event.id);
+                onOpenFeature("plot.reading");
+              }}
+            >
+              <BookOpen />
+              {t("event.readFromHere")}
+            </Button>
+          )}
+          <Button variant="outline" size="sm" onClick={() => duplicateEvent(projectId, event.id)}>
+            <Copy />
+            {t("event.duplicate")}
+          </Button>
+          <DeleteButton label={t("event.delete")} onClick={() => deleteEvent(projectId, event.id)} />
+        </>
+      }
+    >
       <Field label={t("event.title")}>
         <input
           value={event.title}
@@ -182,8 +213,8 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = 
           className={cn(input, "h-9 text-base font-medium")}
         />
       </Field>
-      <div className="mb-5">
-        <span className="mb-1 block text-xs font-semibold text-muted-foreground" id={`status-${event.id}`}>
+      <div>
+        <span className={labelClass} id={`status-${event.id}`}>
           {t("event.status")}
         </span>
         <div className="flex gap-0.5 rounded-lg bg-muted p-0.5" role="radiogroup" aria-labelledby={`status-${event.id}`}>
@@ -249,8 +280,8 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = 
           </div>
         </Field>
 
-        <div className="mb-5">
-          <span className="mb-1 block text-xs font-semibold text-muted-foreground">{t("event.characters")}</span>
+        <div>
+          <span className={labelClass}>{t("event.characters")}</span>
           <div className="flex flex-wrap gap-1.5">
             {present.map((c) => (
               <span key={c!.id} className="inline-flex min-h-7 items-center gap-1 rounded-full border bg-card pr-1 pl-2.5 text-xs">
@@ -370,8 +401,8 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = 
           )}
         </Field>
 
-        <div className="mb-5">
-          <span className="mb-1 block text-xs font-semibold text-muted-foreground" title={t("event.alsoNodesHint")}>
+        <div>
+          <span className={labelClass} title={t("event.alsoNodesHint")}>
             {t("event.alsoNodes")}
           </span>
           {event.alsoNodeIds.length > 0 && (
@@ -421,8 +452,8 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = 
 
         {/* Notes : on relie une note existante ; elle se crée dans le module Notes. */}
         {
-          <div className="mb-5">
-            <span className="mb-1 block text-xs font-semibold text-muted-foreground">{t("event.notes")}</span>
+          <div>
+            <span className={labelClass}>{t("event.notes")}</span>
             {event.noteIds.map((id) => {
               const note = links.note(id);
               if (!note) return null;
@@ -475,7 +506,7 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = 
       </Fold>
 
       <Fold title={t("event.details")}>
-        <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] gap-x-2">
+        <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] items-end gap-x-2">
           <Field label={t("event.lane")}>
             <select value={event.laneId} onChange={(e) => moveEvent(projectId, event.id, e.target.value, event.row)} className={input}>
               {visibleLanes(data).map((l) => (
@@ -529,31 +560,7 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = 
           }
         />
       </Fold>
-
-      <div className="mt-6 flex flex-wrap gap-2 border-t pt-4">
-        {!inReading && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              requestFocus(event.id);
-              onOpenFeature("plot.reading");
-            }}
-          >
-            <BookOpen />
-            {t("event.readFromHere")}
-          </Button>
-        )}
-        <Button variant="outline" size="sm" onClick={() => duplicateEvent(projectId, event.id)}>
-          <Copy />
-          {t("event.duplicate")}
-        </Button>
-        <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => deleteEvent(projectId, event.id)}>
-          <Trash2 />
-          {t("event.delete")}
-        </Button>
-      </div>
-    </div>
+    </Inspector>
   );
 }
 
@@ -581,7 +588,7 @@ function LinkPanel({ projectId, data, link }: PlotPanelProps & { link: PlotLink 
     <button
       type="button"
       onClick={() => select({ type: "event", id: event.id })}
-      className="mb-1.5 flex w-full items-center gap-2 rounded-md border bg-card px-2 py-1.5 text-left hover:border-foreground/30"
+      className="flex w-full items-center gap-2 rounded-md border bg-card px-2 py-1.5 text-left hover:border-foreground/30"
     >
       <span className="size-3.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
       <span className="min-w-0">
@@ -595,12 +602,32 @@ function LinkPanel({ projectId, data, link }: PlotPanelProps & { link: PlotLink 
   );
 
   return (
-    <div className="p-4">
-      <Head kind={t("panel.link")} color={la?.color ?? "#888"} />
+    <Inspector
+      kind={t("panel.link")}
+      color={la?.color ?? "#888"}
+      actions={
+        <>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              mutate((d) => {
+                const k = linkOf(d, link.id);
+                if (k) [k.from, k.to] = [k.to, k.from];
+              })
+            }
+          >
+            <ArrowLeftRight />
+            {t("link.swap")}
+          </Button>
+          <DeleteButton label={t("link.delete")} onClick={() => deleteLink(projectId, link.id)} />
+        </>
+      }
+    >
       {end(a, t("link.from"), la?.color)}
       {end(b, t("link.to"), lb?.color)}
-      {back && <p className="my-2 rounded-r-md border-l-[3px] border-amber-500 bg-amber-500/10 px-2.5 py-2 text-xs">{t("link.backInTime")}</p>}
-      <div className="my-3 grid grid-cols-3 gap-1.5" role="radiogroup" aria-label={t("link.kind")}>
+      {back && <p className="rounded-r-md border-l-[3px] border-amber-500 bg-amber-500/10 px-2.5 py-2 text-xs">{t("link.backInTime")}</p>}
+      <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label={t("link.kind")}>
         {LINK_KINDS.map((kind) => (
           <button
             key={kind}
@@ -619,7 +646,7 @@ function LinkPanel({ projectId, data, link }: PlotPanelProps & { link: PlotLink 
           </button>
         ))}
       </div>
-      <p className="mb-3 text-xs text-muted-foreground">{t(`kinds.${link.kind}.description`)}</p>
+      <p className="-mt-2 text-xs text-muted-foreground">{t(`kinds.${link.kind}.description`)}</p>
       <Field label={t("link.label")}>
         <input
           value={link.label}
@@ -638,26 +665,7 @@ function LinkPanel({ projectId, data, link }: PlotPanelProps & { link: PlotLink 
           className={area}
         />
       </Field>
-      <div className="mt-4 flex flex-wrap gap-1.5">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() =>
-            mutate((d) => {
-              const k = linkOf(d, link.id);
-              if (k) [k.from, k.to] = [k.to, k.from];
-            })
-          }
-        >
-          <ArrowLeftRight />
-          {t("link.swap")}
-        </Button>
-        <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => deleteLink(projectId, link.id)}>
-          <Trash2 />
-          {t("link.delete")}
-        </Button>
-      </div>
-    </div>
+    </Inspector>
   );
 }
 
@@ -685,8 +693,11 @@ function LanePanel({ projectId, data, links, onOpenFeature, onStartTour, lane }:
     });
 
   return (
-    <div className="p-4">
-      <Head kind={lane.main ? t("board.mainLane") : t("board.parallelLane")} color={lane.color} />
+    <Inspector
+      kind={lane.main ? t("board.mainLane") : t("board.parallelLane")}
+      color={lane.color}
+      actions={<DeleteButton label={t("lane.delete")} onClick={() => deleteLane(projectId, lane.id)} />}
+    >
       <Field label={t("lane.name")}>
         <input
           data-lane-name={lane.id}
@@ -697,7 +708,7 @@ function LanePanel({ projectId, data, links, onOpenFeature, onStartTour, lane }:
           className={input}
         />
       </Field>
-      <div className="mb-3 flex items-center gap-2 text-sm">
+      <div className="flex items-center gap-2 text-sm">
         <span className="size-5 rounded-full border shadow-sm" style={{ backgroundColor: lane.color }} />
         <button type="button" className="inline-flex items-center gap-1 text-xs text-primary hover:underline" onClick={() => onOpenFeature("settings:plot")}>
           <Palette className="size-3.5" />
@@ -714,8 +725,8 @@ function LanePanel({ projectId, data, links, onOpenFeature, onStartTour, lane }:
           ))}
         </select>
       </Field>
-      <p className="mb-3 text-xs text-muted-foreground">{t("lane.count", { count: events.length })}</p>
-      <div className="mb-2 flex gap-1.5">
+      <p className="text-xs text-muted-foreground">{t("lane.count", { count: events.length })}</p>
+      <div className="flex gap-1.5">
         <Button variant="outline" size="sm" className="flex-1" disabled={index === 0} onClick={() => swap(-1)}>
           <ArrowLeft />
           {t("lane.left")}
@@ -783,12 +794,8 @@ function LanePanel({ projectId, data, links, onOpenFeature, onStartTour, lane }:
             {t("lane.openCharacter")}
           </Button>
         )}
-        <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => deleteLane(projectId, lane.id)}>
-          <Trash2 />
-          {t("lane.delete")}
-        </Button>
       </div>
-    </div>
+    </Inspector>
   );
 }
 
@@ -803,11 +810,23 @@ function RowPanel({ projectId, data, row }: PlotPanelProps & { row: number }) {
   const count = data.events.filter((e) => e.row === row).length;
   const tension = data.tension[row];
   return (
-    <div className="p-4">
-      <Head
-        kind={row < 0 ? t("board.pastMoment", { number: momentNumber(row) }) : t("board.moment", { number: momentNumber(row) })}
-        color="var(--muted-foreground)"
-      />
+    <Inspector
+      kind={row < 0 ? t("board.pastMoment", { number: momentNumber(row) }) : t("board.moment", { number: momentNumber(row) })}
+      color="var(--muted-foreground)"
+      actions={
+        <DeleteButton
+          label={t("row.delete")}
+          disabled={count > 0}
+          title={count ? t("row.deleteBlocked") : undefined}
+          onClick={() => {
+            mutate((d) => {
+              removeMoment(d, row);
+            });
+            select(null);
+          }}
+        />
+      }
+    >
       <Field label={t("row.label")}>
         <input
           value={data.rowLabels[row] ?? ""}
@@ -836,7 +855,7 @@ function RowPanel({ projectId, data, row }: PlotPanelProps & { row: number }) {
           className={input}
         />
       </Field>
-      <div className="mb-5">
+      <div>
         <div className="flex items-center gap-2">
           <span className="min-w-0 flex-1 text-xs font-semibold text-muted-foreground">
             {tension !== undefined ? t("row.tension", { value: tension }) : t("row.tensionNone")}
@@ -873,7 +892,7 @@ function RowPanel({ projectId, data, row }: PlotPanelProps & { row: number }) {
         )}
       </div>
       {count > 0 && <p className="text-xs text-muted-foreground">{t("row.count", { count })}</p>}
-      <div className="mt-4 grid gap-1.5">
+      <div className="grid gap-1.5">
         <Button
           variant="outline"
           size="sm"
@@ -900,23 +919,28 @@ function RowPanel({ projectId, data, row }: PlotPanelProps & { row: number }) {
         >
           {t("row.insertAfter")}
         </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="text-destructive hover:text-destructive"
-          disabled={count > 0}
-          title={count ? t("row.deleteBlocked") : undefined}
-          onClick={() => {
-            mutate((d) => {
-              removeMoment(d, row);
-            });
-            select(null);
-          }}
-        >
-          <Trash2 />
-          {t("row.delete")}
-        </Button>
       </div>
-    </div>
+    </Inspector>
+  );
+}
+
+/**
+ * Supprimer, dans le pied du panneau : une icône rouge à droite, comme dans
+ * l'inspecteur des fiches (le libellé est dans l'infobulle et pour les lecteurs d'écran).
+ */
+function DeleteButton({ label, title, disabled, onClick }: { label: string; title?: string; disabled?: boolean; onClick: () => void }) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      className="ml-auto text-destructive hover:text-destructive"
+      title={title ?? label}
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <Trash2 />
+    </Button>
   );
 }
