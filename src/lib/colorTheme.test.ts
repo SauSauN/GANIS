@@ -118,10 +118,7 @@ describe("thème actif", () => {
   });
 
   it("ignore un cache falsifié", () => {
-    localStorage.setItem(
-      "ganis-color-theme",
-      JSON.stringify({ id: "x", theme: { ...sample, light: { ...sample.light, background: "red;}" } } }),
-    );
+    localStorage.setItem("ganis-color-theme", JSON.stringify({ id: "x", theme: { ...sample, light: { ...sample.light, background: "red;}" } } }));
     initColorTheme();
     expect(getActiveColorThemeId()).toBe(DEFAULT_THEME_ID);
     expect(styleTag()).toBeNull();
@@ -161,6 +158,18 @@ describe("couleurs d'état lisibles", () => {
           for (const bg of [p.background, p.card, p.secondary]) {
             expect(contrastRatio(vars[key], bg), `${theme.id} ${mode} ${key} sur ${bg}`).toBeGreaterThanOrEqual(4.5);
           }
+        }
+      }
+    }
+  });
+
+  it("chaque thème intégré donne une bordure de champ à 3:1 au moins sur ses fonds", () => {
+    for (const theme of BUILTIN_THEMES) {
+      for (const mode of ["light", "dark"] as const) {
+        const p = theme.theme[mode];
+        const vars = paletteToVars(p);
+        for (const bg of [p.background, p.card]) {
+          expect(contrastRatio(vars["--input"], bg), `${theme.id} ${mode} --input sur ${bg}`).toBeGreaterThanOrEqual(3);
         }
       }
     }

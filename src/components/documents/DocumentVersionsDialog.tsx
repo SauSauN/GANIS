@@ -1,6 +1,8 @@
+import { fileNameOf } from "@/lib/notify";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Download, Loader2, RotateCcw, Trash2 } from "lucide-react";
+import { Download, RotateCcw, Trash2 } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { api } from "@/lib/api";
@@ -40,8 +42,7 @@ export function DocumentVersionsDialog({ projectId, document, onClose }: Documen
 
   if (!document) return null;
 
-  const date = (iso: string) =>
-    new Intl.DateTimeFormat(i18n.language, { dateStyle: "long", timeStyle: "short" }).format(new Date(iso));
+  const date = (iso: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: "long", timeStyle: "short" }).format(new Date(iso));
 
   async function run(id: string, action: () => Promise<void>) {
     setBusy(id);
@@ -72,8 +73,8 @@ export function DocumentVersionsDialog({ projectId, document, onClose }: Documen
 
   const saveAs = (version: DocumentVersion) =>
     run(version.id, async () => {
-      const name = await api.saveStructureDocumentAs(projectId, document.id, version.id, t("dialogs.saveAs"));
-      if (name) toast({ message: t("saved", { name }), tone: "success" });
+      const path = await api.saveStructureDocumentAs(projectId, document.id, version.id, t("dialogs.saveAs"));
+      if (path) toast({ message: t("saved", { name: fileNameOf(path) }), tone: "success", reveal: path });
     });
 
   return (
@@ -92,12 +93,15 @@ export function DocumentVersionsDialog({ projectId, document, onClose }: Documen
         <div className="mb-2 flex items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
           <span className="flex-1">
             <span className="font-medium">{t("versions.current")}</span>
-            <span className="text-muted-foreground"> · {date(document.updatedAt)} · {formatSize(document.size)}</span>
+            <span className="text-muted-foreground">
+              {" "}
+              · {date(document.updatedAt)} · {formatSize(document.size)}
+            </span>
           </span>
         </div>
         {versions === null && !error ? (
           <p className="flex items-center gap-2 py-4 text-sm text-muted-foreground" role="status">
-            <Loader2 className="size-4 animate-spin" />
+            <LoadingDots className="size-4" />
             {t("viewer.loading")}
           </p>
         ) : versions && versions.length === 0 ? (
@@ -113,12 +117,19 @@ export function DocumentVersionsDialog({ projectId, document, onClose }: Documen
                     {formatSize(version.size)}
                   </span>
                 </span>
-                {busy === version.id && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
+                {busy === version.id && <LoadingDots className="size-4 text-muted-foreground" />}
                 <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void restore(version)}>
                   <RotateCcw />
                   {t("versions.restore")}
                 </Button>
-                <Button size="icon-sm" variant="ghost" disabled={busy !== null} onClick={() => void saveAs(version)} aria-label={t("actions.saveAs")} title={t("actions.saveAs")}>
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  disabled={busy !== null}
+                  onClick={() => void saveAs(version)}
+                  aria-label={t("actions.saveAs")}
+                  title={t("actions.saveAs")}
+                >
                   <Download />
                 </Button>
                 {confirming === version.id ? (

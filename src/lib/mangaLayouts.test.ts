@@ -5,10 +5,12 @@ import { layoutsFor, layoutVariant, PAGE_HEIGHT, PAGE_LAYOUTS, PAGE_WIDTH, panel
 type Points = ReadonlyArray<readonly [number, number]>;
 
 const areaOf = (points: Points) =>
-  Math.abs(points.reduce((sum, [x, y], i) => {
-    const [nx, ny] = points[(i + 1) % points.length];
-    return sum + x * ny - nx * y;
-  }, 0)) / 2;
+  Math.abs(
+    points.reduce((sum, [x, y], i) => {
+      const [nx, ny] = points[(i + 1) % points.length];
+      return sum + x * ny - nx * y;
+    }, 0),
+  ) / 2;
 
 /** Deux polygones convexes sont-ils séparés par l'un de leurs bords ? */
 function separated(a: Points, b: Points): boolean {
@@ -63,7 +65,10 @@ describe("modèles de page", () => {
   it("le centre de chaque case tombe dans sa case", () => {
     for (const count of ALL_COUNTS) {
       for (const layout of layoutsFor(count)) {
-        for (const { points, center: [x, y] } of panelShapes(layout, "rtl")) {
+        for (const {
+          points,
+          center: [x, y],
+        } of panelShapes(layout, "rtl")) {
           expect(x).toBeGreaterThan(Math.min(...points.map((p) => p[0])));
           expect(x).toBeLessThan(Math.max(...points.map((p) => p[0])));
           expect(y).toBeGreaterThan(Math.min(...points.map((p) => p[1])));

@@ -9,13 +9,7 @@ import { usePlaceLinkStore } from "@/stores/placeLinkStore";
 import { useWorldLinkStore } from "@/stores/worldLinkStore";
 import { useWorldStore } from "@/stores/worldStore";
 import { useRelationStore } from "@/stores/relationStore";
-import type {
-  Character,
-  CharacterDetailLevel,
-  CharacterInput,
-  CharacterListKey,
-  CharacterSettings,
-} from "@/types";
+import type { Character, CharacterDetailLevel, CharacterInput, CharacterListKey, CharacterSettings } from "@/types";
 
 /*
  * Personnages du projet ouvert, et niveau de détail de leurs fiches
@@ -80,16 +74,11 @@ let latestFetch = 0;
 /** Photos en cours de chargement (`id@version`) : pas de demande en double. */
 const loadingPortraits = new Set<string>();
 
-const messageOf = (error: unknown, fallback: string): string =>
-  error instanceof ApiError ? error.message : fallback;
+const messageOf = (error: unknown, fallback: string): string => (error instanceof ApiError ? error.message : fallback);
 
 /** Liste triée comme Rust la renvoie : par nom, sans tenir compte de la casse. */
 function sortByName(list: Character[]): Character[] {
-  return [...list].sort(
-    (a, b) =>
-      fullName(a).localeCompare(fullName(b), undefined, { sensitivity: "base" }) ||
-      a.createdAt.localeCompare(b.createdAt),
-  );
+  return [...list].sort((a, b) => fullName(a).localeCompare(fullName(b), undefined, { sensitivity: "base" }) || a.createdAt.localeCompare(b.createdAt));
 }
 
 export const useCharacterStore = create<CharacterState>((set, get) => {
@@ -128,10 +117,7 @@ export const useCharacterStore = create<CharacterState>((set, get) => {
       });
 
       try {
-        const [characters, settings] = await Promise.all([
-          api.listCharacters(projectId),
-          api.getCharacterSettings(projectId),
-        ]);
+        const [characters, settings] = await Promise.all([api.listCharacters(projectId), api.getCharacterSettings(projectId)]);
 
         if (request !== latestFetch) return;
 
@@ -173,11 +159,7 @@ export const useCharacterStore = create<CharacterState>((set, get) => {
       if (get().projectId !== projectId) return;
 
       set({
-        characters: get().characters.map((item) =>
-          item.id === id
-            ? { ...item, galleryCount: Math.max(0, item.galleryCount + delta) }
-            : item,
-        ),
+        characters: get().characters.map((item) => (item.id === id ? { ...item, galleryCount: Math.max(0, item.galleryCount + delta) } : item)),
       });
     },
 
@@ -337,9 +319,7 @@ const EMPTY_LISTS: CharacterSettings["lists"] = {};
 
 /** Personnage d'un projet par son identifiant (`undefined` s'il n'est pas chargé). */
 export function useProjectCharacter(projectId: string, id: string): Character | undefined {
-  return useCharacterStore((state) =>
-    state.projectId === projectId ? state.characters.find((item) => item.id === id) : undefined,
-  );
+  return useCharacterStore((state) => (state.projectId === projectId ? state.characters.find((item) => item.id === id) : undefined));
 }
 
 /**

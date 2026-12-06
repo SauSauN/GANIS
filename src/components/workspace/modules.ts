@@ -4,17 +4,21 @@ import {
   BookOpen,
   BookOpenText,
   BookText,
+  CalendarRange,
   Clapperboard,
+  ClipboardList,
   Columns3,
   Drama,
   FileText,
   FileUp,
+  Film,
   Flag,
   GalleryThumbnails,
   History,
   Images,
   Info,
   LayoutGrid,
+  Lightbulb,
   List,
   ListTree,
   MapPin,
@@ -31,6 +35,8 @@ import {
   Route,
   Search,
   Settings,
+  ShieldCheck,
+  TrendingUp,
   StickyNote,
   Target,
   Trash2,
@@ -49,6 +55,8 @@ import { characterIdOfTab, fullName } from "@/lib/characters";
 import { locationIdOfTab } from "@/lib/locations";
 import { worldEntryOfTab, type WorldWorkspaceModuleId } from "@/lib/world";
 import { noteIdOfTab } from "@/lib/notes";
+import { boardIdOfTab } from "@/lib/boards";
+import { useBoardStore } from "@/stores/boardStore";
 import { nodeHeading, numberNodes, resolveLevels, structureNodeIdOfTab } from "@/lib/structure";
 import { useCharacterStore } from "@/stores/characterStore";
 import { useLocationStore } from "@/stores/locationStore";
@@ -87,6 +95,7 @@ export type ModuleId =
   | "manuscript"
   | "script"
   | "screenplay"
+  | "film"
   | "search"
   | "settings";
 
@@ -123,11 +132,13 @@ type FeatureId =
   | "synopsis.edit"
   | "glossary.list"
   | "gallery"
+  | "boards"
   | "trash"
   | "history"
   | "characters.create"
   | "characters.list"
   | "characters.relations"
+  | "characters.arcs"
   | "locations.create"
   | "locations.list"
   | "items.create"
@@ -145,6 +156,8 @@ type FeatureId =
   | "structure.continuity"
   | "plot.board"
   | "plot.reading"
+  | "plot.timeline"
+  | "plot.coherence"
   | "notes.create"
   | "notes.list"
   | "notes.wall"
@@ -161,7 +174,16 @@ type FeatureId =
   | "script.continuity"
   | "screenplay.read"
   | "screenplay.progress"
-  | "screenplay.continuity";
+  | "screenplay.continuity"
+  | "screenplay.board"
+  | "screenplay.breakdown"
+  | "screenplay.import"
+  | "film.read"
+  | "film.progress"
+  | "film.continuity"
+  | "film.breakdown"
+  | "film.board"
+  | "film.import";
 
 /** Modules qui ont une liste (et donc un message de liste vide). */
 type ListModuleId = "characters" | "locations" | "items" | "species" | "factions" | "peoples" | "magic" | "notes";
@@ -181,11 +203,7 @@ function defineFeature(id: FeatureId, icon: LucideIcon): WorkspaceFeature {
 }
 
 /** Module dont le libellé suit la langue. */
-function defineModule(
-  id: Exclude<ModuleId, "settings">,
-  icon: LucideIcon,
-  features: WorkspaceFeature[],
-): WorkspaceModule {
+function defineModule(id: Exclude<ModuleId, "settings">, icon: LucideIcon, features: WorkspaceFeature[]): WorkspaceModule {
   return {
     id,
     icon,
@@ -197,11 +215,7 @@ function defineModule(
 }
 
 /** Module avec une liste : ajoute le message affiché quand elle est vide. */
-function defineListModule(
-  id: ListModuleId,
-  icon: LucideIcon,
-  features: WorkspaceFeature[],
-): WorkspaceModule {
+function defineListModule(id: ListModuleId, icon: LucideIcon, features: WorkspaceFeature[]): WorkspaceModule {
   return Object.defineProperty(defineModule(id, icon, features), "emptyMessage", {
     enumerable: true,
     get: () => i18n.t(`modules:modules.${id}.empty`),
@@ -230,6 +244,8 @@ export const WORKSPACE_MODULES: WorkspaceModule[] = [
     defineFeature("notes.create", Plus),
     defineFeature("notes.list", List),
     defineFeature("notes.wall", LayoutGrid),
+    // Images de la galerie, couleurs, citations, notes (voir `lib/boards.ts`).
+    defineFeature("boards", Lightbulb),
   ]),
   // Découpage du récit : ses niveaux (parties, chapitres, scènes ; actes,
   // séquences… ) dépendent du type de projet. Voir `lib/structure.ts`.
@@ -246,17 +262,20 @@ export const WORKSPACE_MODULES: WorkspaceModule[] = [
   // l'histoire et analyse. Voir `lib/plot.ts`.
   defineModule("plot", Waypoints, [
     defineFeature("plot.board", Columns3),
+    // Les mêmes événements, placés par date (voir `timeline` dans lib/plot.ts).
+    defineFeature("plot.timeline", CalendarRange),
     defineFeature("plot.reading", BookOpen),
+    // Contradictions entre fiches, liens, découpage et trame (voir `lib/coherence/`).
+    defineFeature("plot.coherence", ShieldCheck),
   ]),
   defineListModule("characters", Users, [
     defineFeature("characters.create", UserPlus),
     defineFeature("characters.list", List),
     defineFeature("characters.relations", Network),
+    // Ce qui change en chaque personnage (voir `lib/arcs.ts`).
+    defineFeature("characters.arcs", TrendingUp),
   ]),
-  defineListModule("locations", MapPin, [
-    defineFeature("locations.create", Plus),
-    defineFeature("locations.list", List),
-  ]),
+  defineListModule("locations", MapPin, [defineFeature("locations.create", Plus), defineFeature("locations.list", List)]),
   defineModule("search", Search, []),
 ];
 
@@ -301,11 +320,32 @@ export const MANGA_FEATURES = new Set(MANGA_MODULE.features.map((feature) => fea
 export const SERIES_MODULE: WorkspaceModule = defineModule("screenplay", Tv, [
   defineFeature("screenplay.read", BookOpenText),
   defineFeature("screenplay.progress", Target),
+  defineFeature("screenplay.board", LayoutGrid),
+  defineFeature("screenplay.breakdown", ClipboardList),
   defineFeature("screenplay.continuity", Route),
+  defineFeature("screenplay.import", FileUp),
 ]);
 
 /** Fonctionnalités réservées aux séries. */
 export const SERIES_FEATURES = new Set(SERIES_MODULE.features.map((feature) => feature.id));
+
+/**
+ * Scénario de film : lecture et export au format du long métrage, suivi du
+ * film (durée par acte, séquences), continuité. Proposé seulement aux
+ * projets de film ; l'écriture se fait dans la fiche de chaque scène, comme
+ * pour une série (même moteur, voir `lib/series.ts`).
+ */
+export const FILM_MODULE: WorkspaceModule = defineModule("film", Film, [
+  defineFeature("film.read", BookOpenText),
+  defineFeature("film.progress", Target),
+  defineFeature("film.board", LayoutGrid),
+  defineFeature("film.breakdown", ClipboardList),
+  defineFeature("film.continuity", Route),
+  defineFeature("film.import", FileUp),
+]);
+
+/** Fonctionnalités réservées aux films. */
+export const FILM_FEATURES = new Set(FILM_MODULE.features.map((feature) => feature.id));
 
 /**
  * Objets, faune et flore, factions : modules facultatifs, masqués tant que l'auteur ne
@@ -313,10 +353,7 @@ export const SERIES_FEATURES = new Set(SERIES_MODULE.features.map((feature) => f
  * onglets restent reconnus partout ; ouverts alors que le module est
  * désactivé, ils le disent (rien n'est supprimé).
  */
-export const ITEMS_MODULE: WorkspaceModule = defineListModule("items", Package, [
-  defineFeature("items.create", Plus),
-  defineFeature("items.list", List),
-]);
+export const ITEMS_MODULE: WorkspaceModule = defineListModule("items", Package, [defineFeature("items.create", Plus), defineFeature("items.list", List)]);
 
 export const SPECIES_MODULE: WorkspaceModule = defineListModule("species", PawPrint, [
   defineFeature("species.create", Plus),
@@ -328,15 +365,9 @@ export const FACTIONS_MODULE: WorkspaceModule = defineListModule("factions", Fla
   defineFeature("factions.list", List),
 ]);
 
-export const PEOPLES_MODULE: WorkspaceModule = defineListModule("peoples", Drama, [
-  defineFeature("peoples.create", Plus),
-  defineFeature("peoples.list", List),
-]);
+export const PEOPLES_MODULE: WorkspaceModule = defineListModule("peoples", Drama, [defineFeature("peoples.create", Plus), defineFeature("peoples.list", List)]);
 
-export const MAGIC_MODULE: WorkspaceModule = defineListModule("magic", Zap, [
-  defineFeature("magic.create", Plus),
-  defineFeature("magic.list", List),
-]);
+export const MAGIC_MODULE: WorkspaceModule = defineListModule("magic", Zap, [defineFeature("magic.create", Plus), defineFeature("magic.list", List)]);
 
 /** Module de la barre de gauche de chaque module du monde. */
 export const WORLD_WORKSPACE_MODULES: Record<WorldModule, WorkspaceModule> = {
@@ -356,11 +387,7 @@ export type EnabledWorldModules = Partial<Record<WorldModule, boolean>>;
  * manga ou une BD, ou pour une série ; les personnages, les lieux et les
  * modules du monde viennent ensuite.
  */
-export function modulesFor(
-  projectType: string | null | undefined,
-  world: EnabledWorldModules = {},
-  order: readonly string[] | null = null,
-): WorkspaceModule[] {
+export function modulesFor(projectType: string | null | undefined, world: EnabledWorldModules = {}, order: readonly string[] | null = null): WorkspaceModule[] {
   return applyModuleOrder(defaultModulesFor(projectType, world), order);
 }
 
@@ -405,7 +432,8 @@ export const PREVIOUS_MODULE_ORDER: readonly ModuleOrderKey[] = [
   "notes",
 ];
 
-const PROJECT_TYPE_MODULES: ReadonlySet<string> = new Set(["manuscript", "script", "screenplay"]);
+/** Modules propres à un type de projet (rangés ensemble dans l'ordre de la barre). */
+export const PROJECT_TYPE_MODULES: ReadonlySet<string> = new Set(["manuscript", "script", "screenplay", "film"]);
 
 /** Clé de rangement d'un module (`null` : il ne se range pas). */
 export function moduleOrderKey(id: string): ModuleOrderKey | null {
@@ -415,14 +443,16 @@ export function moduleOrderKey(id: string): ModuleOrderKey | null {
 
 /** Ordre complet : celui choisi, complété des clés manquantes à leur place par défaut. */
 export function normalizeModuleOrder(order: readonly string[] | null): ModuleOrderKey[] {
-  const known = (order ?? []).filter((key, index, all): key is ModuleOrderKey =>
-    (MODULE_ORDER_KEYS as readonly string[]).includes(key) && all.indexOf(key) === index,
+  const known = (order ?? []).filter(
+    (key, index, all): key is ModuleOrderKey => (MODULE_ORDER_KEYS as readonly string[]).includes(key) && all.indexOf(key) === index,
   );
   const result = [...known];
   // Une clé absente (module ajouté depuis) se place après celle qui la précède par défaut.
   MODULE_ORDER_KEYS.forEach((key, index) => {
     if (result.includes(key)) return;
-    const before = MODULE_ORDER_KEYS.slice(0, index).reverse().find((other) => result.includes(other));
+    const before = MODULE_ORDER_KEYS.slice(0, index)
+      .reverse()
+      .find((other) => result.includes(other));
     result.splice(before ? result.indexOf(before) + 1 : 0, 0, key);
   });
   return result;
@@ -439,10 +469,20 @@ export function applyModuleOrder(modules: WorkspaceModule[], order: readonly str
   return modules.map((module) => (moduleOrderKey(module.id) !== null ? ranked[next++] : module));
 }
 
-function defaultModulesFor(
-  projectType: string | null | undefined,
-  world: EnabledWorldModules,
-): WorkspaceModule[] {
+/** Module propre à un type de projet, placé juste après la Trame. */
+const PROJECT_TYPE_MODULE: Record<string, WorkspaceModule> = {
+  novel: NOVEL_MODULE,
+  manga: MANGA_MODULE,
+  series: SERIES_MODULE,
+  film: FILM_MODULE,
+};
+
+/** Module propre au type de projet (`null` : il n'en a pas). */
+export function projectTypeModuleId(projectType: string | null | undefined): ModuleId | null {
+  return PROJECT_TYPE_MODULE[projectType ?? ""]?.id ?? null;
+}
+
+function defaultModulesFor(projectType: string | null | undefined, world: EnabledWorldModules): WorkspaceModule[] {
   // Objets, Faune et flore, Factions, Peuples puis Magie, juste après les
   // Lieux, s'ils sont activés.
   const worldModules = (["item", "species", "faction", "people", "magic"] as const)
@@ -451,21 +491,22 @@ function defaultModulesFor(
   const after = WORKSPACE_MODULES.findIndex((module) => module.id === "locations");
   const base = [...WORKSPACE_MODULES.slice(0, after + 1), ...worldModules, ...WORKSPACE_MODULES.slice(after + 1)];
 
-  const extra = projectType === "novel" ? NOVEL_MODULE : projectType === "manga" ? MANGA_MODULE : projectType === "series" ? SERIES_MODULE : null;
+  const extra = PROJECT_TYPE_MODULE[projectType ?? ""] ?? null;
   if (!extra) return base;
   const index = base.findIndex((module) => module.id === "plot");
   return [...base.slice(0, index + 1), extra, ...base.slice(index + 1)];
 }
 
-/** Lecture complète des types sans module dédié (film, série, jeu vidéo…). */
+/** Lecture complète des types sans module dédié (jeu vidéo, jeu de rôle, projet libre). */
 export const STORY_READ_FEATURE = "structure.read";
 
 /**
- * Continuité des types sans module dédié (film, jeu vidéo, jeu de rôle,
+ * Continuité des types sans module dédié (jeu vidéo, jeu de rôle,
  * personnalisé), dans le Découpage. Le roman l'a dans son Manuscrit
- * (`manuscript.continuity`), la série dans son Scénario
- * (`screenplay.continuity`) ; le manga a la sienne, case par case
- * (`script.continuity`). Les trois premières ouvrent la même vue.
+ * (`manuscript.continuity`), la série et le film dans leur Scénario
+ * (`screenplay.continuity`, `film.continuity`) ; le manga a la sienne, case
+ * par case (`script.continuity`). Toutes sauf celle du manga ouvrent la
+ * même vue.
  */
 export const STORY_CONTINUITY_FEATURE = "structure.continuity";
 
@@ -478,8 +519,9 @@ export function featureAvailable(featureId: string, projectType: string | null |
   if (NOVEL_FEATURES.has(featureId)) return projectType === "novel";
   if (MANGA_FEATURES.has(featureId)) return projectType === "manga";
   if (SERIES_FEATURES.has(featureId)) return projectType === "series";
-  if (featureId === STORY_READ_FEATURE) return projectType !== "novel" && projectType !== "manga";
-  if (featureId === STORY_CONTINUITY_FEATURE) return projectType !== "manga" && projectType !== "novel" && projectType !== "series";
+  if (FILM_FEATURES.has(featureId)) return projectType === "film";
+  if (featureId === STORY_READ_FEATURE) return projectType !== "novel" && projectType !== "manga" && projectType !== "film";
+  if (featureId === STORY_CONTINUITY_FEATURE) return projectType !== "manga" && projectType !== "novel" && projectType !== "series" && projectType !== "film";
   return true;
 }
 
@@ -538,6 +580,7 @@ const ALL_MODULES: WorkspaceModule[] = [
   NOVEL_MODULE,
   MANGA_MODULE,
   SERIES_MODULE,
+  FILM_MODULE,
   SETTINGS_MODULE,
 ];
 
@@ -555,9 +598,7 @@ function characterFeature(tabId: string, characterId: string): WorkspaceFeature 
     id: tabId,
     icon: UserRound,
     get label() {
-      const character = useCharacterStore
-        .getState()
-        .characters.find((item) => item.id === characterId);
+      const character = useCharacterStore.getState().characters.find((item) => item.id === characterId);
 
       return (character && fullName(character)) || i18n.t("characters:tab.fallback");
     },
@@ -576,9 +617,7 @@ function locationFeature(tabId: string, locationId: string): WorkspaceFeature {
     id: tabId,
     icon: MapPinned,
     get label() {
-      const location = useLocationStore
-        .getState()
-        .locations.find((item) => item.id === locationId);
+      const location = useLocationStore.getState().locations.find((item) => item.id === locationId);
 
       return location?.name || i18n.t("locations:tab.fallback");
     },
@@ -655,10 +694,24 @@ function noteFeature(tabId: string, noteId: string): WorkspaceFeature {
   };
 }
 
+/** Planche d'inspiration (onglet `board:<id>`) : son libellé est le nom de la planche. */
+function boardFeature(tabId: string, boardId: string): WorkspaceFeature {
+  return {
+    id: tabId,
+    icon: Lightbulb,
+    get label() {
+      const board = useBoardStore.getState().boards.find((item) => item.id === boardId);
+
+      return board ? board.name : i18n.t("modules:features.boards.label");
+    },
+    get description() {
+      return i18n.t("modules:features.boards.description");
+    },
+  };
+}
+
 /** Retrouve une fonctionnalité (et son module) par son identifiant. */
-export function findFeature(
-  featureId: string,
-): { module: WorkspaceModule; feature: WorkspaceFeature } | undefined {
+export function findFeature(featureId: string): { module: WorkspaceModule; feature: WorkspaceFeature } | undefined {
   const characterId = characterIdOfTab(featureId);
 
   if (characterId) {
@@ -701,6 +754,15 @@ export function findFeature(
     return {
       module: getModule("notes"),
       feature: noteFeature(featureId, noteId),
+    };
+  }
+
+  const boardId = boardIdOfTab(featureId);
+
+  if (boardId) {
+    return {
+      module: getModule("notes"),
+      feature: boardFeature(featureId, boardId),
     };
   }
 

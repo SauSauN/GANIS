@@ -1,32 +1,11 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Archive,
-  ArchiveRestore,
-  Copy,
-  Download,
-  Loader2,
-  Star,
-  Trash2,
-} from "lucide-react";
+import { Archive, ArchiveRestore, Copy, Download, Star, Trash2 } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CharacterSettingsSection } from "@/components/characters/CharacterSettingsSection";
@@ -35,35 +14,24 @@ import { WorldSettingsSection } from "@/components/world/WorldSettingsSection";
 import { StructureSettingsSection } from "@/components/structure/StructureSettingsSection";
 import { PlotSettingsSection } from "@/components/plot/PlotSettingsSection";
 import { NoteSettingsSection } from "@/components/notes/NoteSettingsSection";
-import {
-  PROJECT_SETTINGS_SECTIONS,
-  type ProjectSettingsId,
-} from "@/components/project-settings/sections";
+import { PROJECT_SETTINGS_SECTIONS, type ProjectSettingsId } from "@/components/project-settings/sections";
 import { VisibilityCard } from "@/components/project-settings/VisibilityCard";
 import { api } from "@/lib/api";
+import { confirmGanixExport } from "@/lib/ganixExport";
 import { cn } from "@/lib/utils";
 import { useUnsavedChanges } from "@/lib/unsavedChanges";
-import { notifyError, notifySaved } from "@/lib/notify";
+import { fileNameOf, notifyError, notifyExported, notifySaved } from "@/lib/notify";
 import { useProjectStore } from "@/stores/projectStore";
-import {
-  PROJECT_STATUS_LABELS,
-  PROJECT_TYPE_LABELS,
-  type Project,
-  type ProjectStatus,
-  type ProjectType,
-} from "@/types";
+import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS, type Project, type ProjectStatus, type ProjectType } from "@/types";
 import { errorText } from "@/lib/errors";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
+import { IconSwap } from "@/components/common/IconSwap";
 
 // Les libellés français de `@/types` ne servent plus qu'à lister les valeurs ;
 // le texte affiché vient de `projects.json` (types.* et statuses.*).
-const PROJECT_TYPES = Object.keys(
-  PROJECT_TYPE_LABELS,
-) as ProjectType[];
+const PROJECT_TYPES = Object.keys(PROJECT_TYPE_LABELS) as ProjectType[];
 
-const PROJECT_STATUSES = Object.keys(
-  PROJECT_STATUS_LABELS,
-) as ProjectStatus[];
+const PROJECT_STATUSES = Object.keys(PROJECT_STATUS_LABELS) as ProjectStatus[];
 
 const MAX_NAME_LENGTH = 200;
 const MAX_DESCRIPTION_LENGTH = 5000;
@@ -82,12 +50,7 @@ const cardHeaderClass = "border-b px-6 py-5";
 const cardFooterClass = "border-t bg-transparent px-6 py-4";
 
 /** Messages de ce panneau (clés de `projectSettings.json`). */
-type PanelMessage =
-  | "info.saved"
-  | "info.saveFailed"
-  | "status.failed"
-  | "danger.duplicateFailed"
-  | "danger.deleteFailed";
+type PanelMessage = "info.saved" | "info.saveFailed" | "status.failed" | "danger.duplicateFailed" | "danger.deleteFailed";
 
 /**
  * Retour affiché sous un formulaire.
@@ -107,19 +70,14 @@ type Feedback =
   | { kind: "error"; text: string };
 
 /** Erreur de Rust si elle a un message, sinon le message de secours traduit. */
-const failure = (e: unknown, key: PanelMessage): Feedback =>
-  e instanceof Error ? { kind: "error", text: e.message } : { kind: "error", key };
+const failure = (e: unknown, key: PanelMessage): Feedback => (e instanceof Error ? { kind: "error", text: e.message } : { kind: "error", key });
 
 /**
  * Retour d'une action (enregistré, copié, exporté, erreur) : affiché en
  * notification, pas dans la page, pour que rien ne bouge. Le composant ne
  * dessine rien ; il annonce chaque nouveau retour.
  */
-function FeedbackMessage({
-  feedback,
-}: {
-  feedback: Feedback | null;
-}) {
+function FeedbackMessage({ feedback }: { feedback: Feedback | null }) {
   const { t } = useTranslation(["projectSettings", "projects", "common"]);
 
   useEffect(() => {
@@ -132,18 +90,17 @@ function FeedbackMessage({
         ? t(feedback.key)
         : "formKey" in feedback
           ? t(`projects:form.errors.${feedback.formKey}`, {
-              max:
-                feedback.formKey === "descriptionTooLong"
-                  ? MAX_DESCRIPTION_LENGTH
-                  : MAX_NAME_LENGTH,
+              max: feedback.formKey === "descriptionTooLong" ? MAX_DESCRIPTION_LENGTH : MAX_NAME_LENGTH,
             })
           : "copied" in feedback
             ? t("danger.duplicated", { name: feedback.copied })
             : "exported" in feedback
-              ? t("projects:ganix.export.done", { file: feedback.exported })
+              ? t("projects:ganix.export.done", { file: fileNameOf(feedback.exported) })
               : feedback.text;
 
-    if (feedback.kind === "error") {
+    if ("exported" in feedback) {
+      notifyExported(text, feedback.exported, "project-settings");
+    } else if (feedback.kind === "error") {
       notifyError(text, "project-settings");
     } else {
       notifySaved(text, "project-settings");
@@ -166,57 +123,37 @@ interface ProjectSettingsPanelProps {
  * Utilise la même structure et les mêmes dimensions que
  * WorkspaceHome et les autres vues principales du workspace.
  */
-export function ProjectSettingsPanel({
-  project,
-  section,
-}: ProjectSettingsPanelProps) {
+export function ProjectSettingsPanel({ project, section }: ProjectSettingsPanelProps) {
   // Abonne le panneau aux changements de langue : le titre et la
   // description de la section (lus via `meta`) sont alors relus.
   useTranslation(["projectSettings", "common"]);
 
-  const meta =
-    PROJECT_SETTINGS_SECTIONS.find(
-      (item) => item.id === section,
-    ) ?? PROJECT_SETTINGS_SECTIONS[0];
+  const meta = PROJECT_SETTINGS_SECTIONS.find((item) => item.id === section) ?? PROJECT_SETTINGS_SECTIONS[0];
 
   return (
-    <main className="flex min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
+    <main className="screen-scroll flex min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
       <div className="mx-auto w-full max-w-5xl 2xl:max-w-7xl min-[137.5rem]:max-w-[100rem] px-6 py-8 pb-24 lg:px-10">
         {/* ================================================================
             EN-TÊTE
             ================================================================ */}
 
         <header className="mb-6">
-
           <h1 className="sr-only">{meta.label}</h1>
 
-          <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-            {meta.description}
-          </p>
+          <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{meta.description}</p>
         </header>
 
         {/* ================================================================
             CONTENU
             ================================================================ */}
 
-        {section === "info" && (
-          <InfoSection
-            key={project.id}
-            project={project}
-          />
-        )}
+        {section === "info" && <InfoSection key={project.id} project={project} />}
 
-        {section === "status" && (
-          <StatusSection project={project} />
-        )}
+        {section === "status" && <StatusSection project={project} />}
 
-        {section === "characters" && (
-          <CharacterSettingsSection projectId={project.id} />
-        )}
+        {section === "characters" && <CharacterSettingsSection projectId={project.id} />}
 
-        {section === "locations" && (
-          <LocationSettingsSection projectId={project.id} />
-        )}
+        {section === "locations" && <LocationSettingsSection projectId={project.id} />}
 
         {section === "items" && <WorldSettingsSection projectId={project.id} module="item" />}
 
@@ -228,19 +165,13 @@ export function ProjectSettingsPanel({
 
         {section === "magic" && <WorldSettingsSection projectId={project.id} module="magic" />}
 
-        {section === "structure" && (
-          <StructureSettingsSection project={project} />
-        )}
+        {section === "structure" && <StructureSettingsSection project={project} />}
 
-        {section === "plot" && (
-          <PlotSettingsSection projectId={project.id} />
-        )}
+        {section === "plot" && <PlotSettingsSection projectId={project.id} />}
 
         {section === "notes" && <NoteSettingsSection projectId={project.id} />}
 
-        {section === "danger" && (
-          <DangerSection project={project} />
-        )}
+        {section === "danger" && <DangerSection project={project} />}
       </div>
     </main>
   );
@@ -252,25 +183,16 @@ export function ProjectSettingsPanel({
 
 function InfoSection({ project }: { project: Project }) {
   const { t } = useTranslation(["projectSettings", "projects", "common"]);
-  const updateProject = useProjectStore(
-    (state) => state.updateProject,
-  );
+  const updateProject = useProjectStore((state) => state.updateProject);
 
   const [name, setName] = useState(project.name);
-  const [description, setDescription] = useState(
-    project.description,
-  );
-  const [projectType, setProjectType] =
-    useState<ProjectType>(project.type);
+  const [description, setDescription] = useState(project.description);
+  const [projectType, setProjectType] = useState<ProjectType>(project.type);
 
   const [saving, setSaving] = useState(false);
-  const [feedback, setFeedback] =
-    useState<Feedback | null>(null);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
 
-  const unchanged =
-    name.trim() === project.name &&
-    description.trim() === project.description &&
-    projectType === project.type;
+  const unchanged = name.trim() === project.name && description.trim() === project.description && projectType === project.type;
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -336,31 +258,20 @@ function InfoSection({ project }: { project: Project }) {
     <Card className={cardClass}>
       <form onSubmit={handleSubmit}>
         <CardHeader className={cardHeaderClass}>
-          <CardTitle>{t("info.title")}</CardTitle>
-
-          <CardDescription>{t("info.description")}</CardDescription>
+          <TitleWithInfo info={t("info.description")}>{t("info.title")}</TitleWithInfo>
         </CardHeader>
 
         <CardContent className="space-y-6 px-6 py-6">
           {/* Nom */}
           <div className="space-y-2">
-            <Label htmlFor="settings-project-name">
-              {t("projects:form.name.label")}
-            </Label>
+            <Label htmlFor="settings-project-name">{t("projects:form.name.label")}</Label>
 
-            <Input
-              id="settings-project-name"
-              placeholder={t("common:placeholders.projectName")}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
+            <Input id="settings-project-name" placeholder={t("common:placeholders.projectName")} value={name} onChange={(e) => setName(e.target.value)} />
           </div>
 
           {/* Description */}
           <div className="space-y-2">
-            <Label htmlFor="settings-project-description">
-              {t("info.descriptionField")}
-            </Label>
+            <Label htmlFor="settings-project-description">{t("info.descriptionField")}</Label>
 
             <textarea
               id="settings-project-description"
@@ -374,18 +285,12 @@ function InfoSection({ project }: { project: Project }) {
 
           {/* Type */}
           <div className="space-y-2">
-            <Label htmlFor="settings-project-type">
-              {t("projects:form.type")}
-            </Label>
+            <Label htmlFor="settings-project-type">{t("projects:form.type")}</Label>
 
             <select
               id="settings-project-type"
               value={projectType}
-              onChange={(e) =>
-                setProjectType(
-                  e.target.value as ProjectType,
-                )
-              }
+              onChange={(e) => setProjectType(e.target.value as ProjectType)}
               className={`${fieldClass} h-9`}
             >
               {PROJECT_TYPES.map((type) => (
@@ -400,11 +305,8 @@ function InfoSection({ project }: { project: Project }) {
         </CardContent>
 
         <CardFooter className={cardFooterClass}>
-          <Button
-            type="submit"
-            disabled={saving || unchanged}
-          >
-            {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
+          <Button type="submit" disabled={saving || unchanged}>
+            {saving && <LoadingDots className="mr-2 h-4 w-4" aria-hidden="true" />}
             {t("common:actions.save")}
           </Button>
         </CardFooter>
@@ -419,19 +321,12 @@ function InfoSection({ project }: { project: Project }) {
 
 function StatusSection({ project }: { project: Project }) {
   const { t } = useTranslation(["projectSettings", "projects", "common"]);
-  const updateProject = useProjectStore(
-    (state) => state.updateProject,
-  );
+  const updateProject = useProjectStore((state) => state.updateProject);
 
   const [busy, setBusy] = useState(false);
-  const [error, setError] =
-    useState<Feedback | null>(null);
+  const [error, setError] = useState<Feedback | null>(null);
 
-  async function apply(changes: {
-    status?: ProjectStatus;
-    isFavorite?: boolean;
-    isArchived?: boolean;
-  }) {
+  async function apply(changes: { status?: ProjectStatus; isFavorite?: boolean; isArchived?: boolean }) {
     setBusy(true);
     setError(null);
 
@@ -452,16 +347,11 @@ function StatusSection({ project }: { project: Project }) {
       {/* Statut */}
       <Card className={cardClass}>
         <CardHeader className={cardHeaderClass}>
-          <CardTitle>{t("status.title")}</CardTitle>
-
-          <CardDescription>{t("status.description")}</CardDescription>
+          <TitleWithInfo info={t("status.description")}>{t("status.title")}</TitleWithInfo>
         </CardHeader>
 
         <CardContent className="px-6 py-6">
-          <Label
-            htmlFor="settings-project-status"
-            className="sr-only"
-          >
+          <Label htmlFor="settings-project-status" className="sr-only">
             {t("status.label")}
           </Label>
 
@@ -503,17 +393,9 @@ function StatusSection({ project }: { project: Project }) {
               })
             }
           >
-            <Star
-              className={
-                project.isFavorite
-                  ? "mr-2 h-4 w-4 fill-warning text-warning"
-                  : "mr-2 h-4 w-4"
-              }
-            />
+            <Star className={project.isFavorite ? "mr-2 h-4 w-4 fill-warning text-warning" : "mr-2 h-4 w-4"} />
 
-            {project.isFavorite
-              ? t("projects:card.removeFavorite")
-              : t("projects:card.addFavorite")}
+            {project.isFavorite ? t("projects:card.removeFavorite") : t("projects:card.addFavorite")}
           </Button>
 
           <Button
@@ -526,25 +408,17 @@ function StatusSection({ project }: { project: Project }) {
               })
             }
           >
-            {project.isArchived ? (
-              <ArchiveRestore className="mr-2 h-4 w-4" />
-            ) : (
-              <Archive className="mr-2 h-4 w-4" />
-            )}
+            <IconSwap state={project.isArchived}>
+              {project.isArchived ? <ArchiveRestore className="mr-2 h-4 w-4" /> : <Archive className="mr-2 h-4 w-4" />}
+            </IconSwap>
 
-            {project.isArchived
-              ? t("organization.unarchive")
-              : t("projects:card.archive")}
+            {project.isArchived ? t("organization.unarchive") : t("projects:card.archive")}
           </Button>
         </CardContent>
       </Card>
 
       {/* Visibilité : public / privé */}
-      <VisibilityCard
-        project={project}
-        cardClass={cardClass}
-        cardHeaderClass={cardHeaderClass}
-      />
+      <VisibilityCard project={project} cardClass={cardClass} cardHeaderClass={cardHeaderClass} />
 
       <FeedbackMessage feedback={error} />
     </div>
@@ -557,51 +431,38 @@ function StatusSection({ project }: { project: Project }) {
 
 function DangerSection({ project }: { project: Project }) {
   const { t } = useTranslation(["projectSettings", "dashboard", "projects", "common"]);
-  const duplicateProject = useProjectStore(
-    (state) => state.duplicateProject,
-  );
+  const duplicateProject = useProjectStore((state) => state.duplicateProject);
 
-  const deleteProject = useProjectStore(
-    (state) => state.deleteProject,
-  );
+  const deleteProject = useProjectStore((state) => state.deleteProject);
 
-  const [duplicating, setDuplicating] =
-    useState(false);
+  const [duplicating, setDuplicating] = useState(false);
 
-  const [duplicateFeedback, setDuplicateFeedback] =
-    useState<Feedback | null>(null);
+  const [duplicateFeedback, setDuplicateFeedback] = useState<Feedback | null>(null);
 
   const [exporting, setExporting] = useState(false);
 
-  const [exportFeedback, setExportFeedback] =
-    useState<Feedback | null>(null);
+  const [exportFeedback, setExportFeedback] = useState<Feedback | null>(null);
 
-  const [confirmOpen, setConfirmOpen] =
-    useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
-  const [deleting, setDeleting] =
-    useState(false);
+  const [deleting, setDeleting] = useState(false);
 
-  const [deleteError, setDeleteError] =
-    useState<Feedback | null>(null);
+  const [deleteError, setDeleteError] = useState<Feedback | null>(null);
 
   async function handleExport() {
+    if (!(await confirmGanixExport(project))) return;
+
     setExporting(true);
     setExportFeedback(null);
 
     try {
-      const file = await api.exportProject(
-        project.id,
-        t("projects:ganix.export.dialogTitle"),
-      );
+      const file = await api.exportProject(project.id, t("projects:ganix.export.dialogTitle"));
 
       if (file) {
         setExportFeedback({ kind: "success", exported: file });
       }
     } catch (e) {
-      setExportFeedback(
-        { kind: "error", text: errorText(e, "projects:ganix.export.failed") },
-      );
+      setExportFeedback({ kind: "error", text: errorText(e, "projects:ganix.export.failed") });
     } finally {
       setExporting(false);
     }
@@ -647,16 +508,9 @@ function DangerSection({ project }: { project: Project }) {
         </CardHeader>
 
         <CardContent className="space-y-3 px-6 py-6">
-          <p className="rounded-md border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-muted-foreground">
-            {t("projects:ganix.export.notEncrypted")}
-          </p>
+          <p className="rounded-md border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-muted-foreground">{t("projects:ganix.export.notEncrypted")}</p>
 
-          <Button
-            type="button"
-            variant="outline"
-            disabled={exporting}
-            onClick={() => void handleExport()}
-          >
+          <Button type="button" variant="outline" disabled={exporting} onClick={() => void handleExport()}>
             <Download className="mr-2 h-4 w-4" />
 
             {exporting ? t("danger.exporting") : t("danger.export")}
@@ -673,43 +527,26 @@ function DangerSection({ project }: { project: Project }) {
         </CardHeader>
 
         <CardContent className="space-y-3 px-6 py-6">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={duplicating}
-            onClick={() => void handleDuplicate()}
-          >
+          <Button type="button" variant="outline" disabled={duplicating} onClick={() => void handleDuplicate()}>
             <Copy className="mr-2 h-4 w-4" />
 
-            {duplicating
-              ? t("danger.duplicating")
-              : t("danger.duplicate")}
+            {duplicating ? t("danger.duplicating") : t("danger.duplicate")}
           </Button>
 
-          <FeedbackMessage
-            feedback={duplicateFeedback}
-          />
+          <FeedbackMessage feedback={duplicateFeedback} />
         </CardContent>
       </Card>
 
       {/* Suppression : même fond unique, signalée par la bordure et le titre rouges. */}
       <Card className={cn(cardClass, "border-destructive/40")}>
-        <CardHeader
-          className={cn(cardHeaderClass, "border-destructive/20")}
-        >
-          <CardTitle className="text-destructive">
-            {t("danger.deleteTitle")}
-          </CardTitle>
+        <CardHeader className={cn(cardHeaderClass, "border-destructive/20")}>
+          <CardTitle className="text-destructive">{t("danger.deleteTitle")}</CardTitle>
 
           <CardDescription>{t("danger.deleteDescription")}</CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-3 px-6 py-6">
-          <Button
-            type="button"
-            variant="destructive"
-            onClick={() => setConfirmOpen(true)}
-          >
+          <Button type="button" variant="destructive" onClick={() => setConfirmOpen(true)}>
             <Trash2 className="mr-2 h-4 w-4" />
             {t("danger.deleteTitle")}
           </Button>
@@ -720,6 +557,7 @@ function DangerSection({ project }: { project: Project }) {
 
       {/* Confirmation */}
       <Dialog
+        role="alertdialog"
         open={confirmOpen}
         onOpenChange={(open) => {
           if (!deleting) {
@@ -731,30 +569,16 @@ function DangerSection({ project }: { project: Project }) {
           <DialogHeader>
             <DialogTitle>{t("dashboard:delete.title")}</DialogTitle>
 
-            <DialogDescription>
-              {t("dashboard:delete.description", { name: project.name })}
-            </DialogDescription>
+            <DialogDescription>{t("dashboard:delete.description", { name: project.name })}</DialogDescription>
           </DialogHeader>
 
           <DialogFooter className="mt-6 gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setConfirmOpen(false)}
-              disabled={deleting}
-            >
+            <Button type="button" variant="outline" onClick={() => setConfirmOpen(false)} disabled={deleting}>
               {t("common:actions.cancel")}
             </Button>
 
-            <Button
-              type="button"
-              variant="destructive"
-              onClick={() => void handleDelete()}
-              disabled={deleting}
-            >
-              {deleting
-                ? t("dashboard:delete.deleting")
-                : t("dashboard:delete.confirm")}
+            <Button type="button" variant="destructive" onClick={() => void handleDelete()} disabled={deleting}>
+              {deleting ? t("dashboard:delete.deleting") : t("dashboard:delete.confirm")}
             </Button>
           </DialogFooter>
         </DialogContent>

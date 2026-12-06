@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Crop, ImagePlus, Trash2, X } from "lucide-react";
 import { FrameEditor, IMAGE_ACTIONS_CLASS, IMAGE_DIALOG_WIDTH_CLASS, IMAGE_STAGE_CLASS } from "@/components/common/FrameEditor";
+import { ImageDownloadButton } from "@/components/common/ImageDownloadButton";
 import { InfoTip } from "@/components/common/InfoTip";
 import { cn } from "@/lib/utils";
 import { useConfirmImageRemoval } from "@/components/common/useConfirmImageRemoval";
@@ -98,13 +99,19 @@ export function ImageDialog({ open, onClose, projectId, frameKey, url, name, onR
             <div className="space-y-4">
               {/* Même zone que le cadrage : l'image entière y tient, sans déformation. */}
               <div className={cn("flex items-center justify-center rounded-lg bg-muted/40", IMAGE_STAGE_CLASS)}>
-                <img src={url} alt={t("image.view", { name })} className="block max-h-full max-w-full rounded-md object-contain" data-testid="image-dialog-full" />
+                <img
+                  src={url}
+                  alt={t("image.view", { name })}
+                  className="block max-h-full max-w-full rounded-md object-contain"
+                  data-testid="image-dialog-full"
+                />
               </div>
               <div className={cn(IMAGE_ACTIONS_CLASS, "justify-end gap-2")}>
                 <Button type="button" variant="ghost" className="mr-auto text-destructive hover:text-destructive" onClick={() => removal.ask()}>
                   <Trash2 />
                   {t("image.remove")}
                 </Button>
+                <ImageDownloadButton url={url} name={name} className="h-8" />
                 <Button type="button" variant="outline" onClick={() => inputRef.current?.click()}>
                   <ImagePlus />
                   {t("image.replace")}

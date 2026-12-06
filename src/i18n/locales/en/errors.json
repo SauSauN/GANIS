@@ -72,28 +72,33 @@
     "tooManyAttemptsMinutes": "Too many sign-in attempts. Try again in {{count}} min.",
     "usernameLength": "Username must be between 3 and 50 characters long.",
     "usernameChars": "Username can only contain letters, digits, “_” and “-”.",
-    "passwordTooShort": "Password must be at least 8 characters long.",
+    "passwordTooShort": "Password must be at least 12 characters long.",
     "passwordTooLong": "Password cannot exceed 128 characters.",
     "passwordLetterDigit": "Password must contain at least one letter and one digit.",
     "emailInvalid": "This email address is not valid.",
     "setupDone": "Initial setup has already been completed.",
-    "setupRequired": "GANIS initial setup is not finished: create the administrator account first.",
     "usernameTaken": "This username is already taken.",
     "emailTaken": "This email address is already in use.",
     "currentPasswordWrong": "The current password is incorrect.",
-    "passwordUnchanged": "The new password must be different from the old one."
+    "passwordUnchanged": "The new password must be different from the old one.",
+    "passwordWeak": "This password is too easy to guess: avoid common words (\"password\", \"qwerty\"…) and your username."
   },
   "project": {
     "notFound": "Project not found.",
     "nameEmpty": "Project name cannot be empty.",
     "nameTooLong": "Project name cannot exceed 200 characters.",
-    "descriptionTooLong": "Project description cannot exceed 5000 characters.",
+    "descriptionTooLong": "The description cannot exceed {{max}} characters.",
     "dataMissing": "This project's data cannot be found.",
     "purgePublicConfirm": "This public project is shared with the other people who use this computer: confirm its permanent deletion.",
     "makePrivateConfirm": "To make this project private, type its name again: other people who use this computer will no longer have access to it.",
     "imageNotFound": "Image not found.",
-    "galleryFull": "The gallery is full ({{max}} images at most).",
-    "captionTooLong": "The caption cannot exceed {{max}} characters."
+    "galleryFull": "This folder is full ({{max}} images at most).",
+    "captionTooLong": "The caption cannot exceed {{max}} characters.",
+    "galleryChanged": "The gallery has changed: reload it and try again.",
+    "galleryFolderNotFound": "Folder not found.",
+    "galleryFolderNameEmpty": "The folder name cannot be empty.",
+    "galleryFolderNameTooLong": "The folder name cannot exceed {{max}} characters.",
+    "galleryFolderCycle": "A folder cannot go into one of its subfolders."
   },
   "synopsis": {
     "tooManyTags": "{{field}}: {{max}} items maximum.",
@@ -103,14 +108,7 @@
     "notFound": "The project synopsis cannot be found."
   },
   "user": {
-    "notFound": "User not found.",
-    "ownRole": "You cannot change your own role.",
-    "invalidRole": "The requested role is not valid.",
-    "deleteSelf": "You cannot delete your own account.",
-    "lastAdminRole": "Cannot remove the role of the last administrator.",
-    "lastAdminDelete": "Cannot delete the last administrator.",
-    "adminKeepsDeveloper": "An administrator always keeps the development tools.",
-    "lastAdminLeaving": "The last administrator cannot delete their account while other accounts exist."
+    "notFound": "User not found."
   },
   "package": {
     "notFound": "Package not found.",
@@ -206,6 +204,7 @@
     "notGanix": "This file is not a GANIS project.",
     "tooNew": "This project was created with a newer version of GANIS: update the application to open it.",
     "stagingMissing": "This import is no longer available. Please choose the file again.",
+    "signInFirst": "Sign in to import the project you opened: it will show up next.",
     "migrationFailed": "This project could not be updated for this version of GANIS."
   },
   "structureLink": {
@@ -303,7 +302,7 @@
       "tooLarge": "Split it (one file per chapter or page) or compress it.",
       "tooMany": "Add them in several goes.",
       "fileError": "Check that the file is not open elsewhere and that you can access it.",
-      "unsafeType": "Use “Save as…” if you need to use it elsewhere.",
+      "unsafeType": "Only common documents (Word, PDF, images, audio…) open from GANIS. Use \"Save as…\" for the others.",
       "openFailed": "Install an application for this file type, or use “Save as…”.",
       "nodeNotFound": "Reopen the story outline: the item may have been deleted."
     }
@@ -323,8 +322,14 @@
     "tooLarge": "“{{name}}” is larger than 300 MB.",
     "tooMany": "Too many files at once ({{max}} at most).",
     "fileError": "The file could not be read or written.",
-    "unsafeType": "This file type could start a program: GANIS will not open it.",
-    "openFailed": "No application could open this document."
+    "unsafeType": "For security, this file type does not open from GANIS.",
+    "openFailed": "No application could open this document.",
+    "confirmReceived": "This document comes from an imported project: confirm before opening it in another application.",
+    "openElsewhere": "This document is already open from another project (a duplicate). Finish that edit first.",
+    "pendingRecovery": "Changes made to this document in another app haven't been brought back yet: recover or discard them first.",
+    "pendingLocked": "Sign in to recover this document.",
+    "pendingUnreadable": "This copy can't be read with this account's key.",
+    "changedDuringClose": "The document changed again while being brought back: try again in a moment."
   },
   "unexpected": "An unexpected error occurred. Try again; if it happens again, restart GANIS.",
   "load": {
@@ -447,5 +452,21 @@
   },
   "profile": {
     "tooLong": "A profile field is too long."
+  },
+  "emailRecovery": {
+    "invalid": "No account on this device matches this username and email address.",
+    "loginFirst": "Sign in once before enabling email recovery."
+  },
+  "deviceKey": {
+    "invalidBackup": "This file is not a GANIS backup key.",
+    "wrongBackup": "This backup key does not match the GANIS data on this computer.",
+    "backupInDataDir": "Save the backup key outside the GANIS data folder (USB stick, another folder)."
+  },
+  "ganixpkg": {
+    "notPackage": "This file is not a GANIS package.",
+    "damaged": "This package is damaged or holds invalid values.",
+    "tooNew": "This package was made with a newer version of GANIS: update the application.",
+    "empty": "Choose at least one item to put in the package.",
+    "nameRequired": "Give the package a name."
   }
 }

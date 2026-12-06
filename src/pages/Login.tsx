@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { EMAIL_RECOVERY_ENABLED } from "@/lib/emailRecovery";
 import { RECOVERY_KEY_ENABLED } from "@/lib/recoveryKey";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -17,9 +18,7 @@ export default function Login() {
   const { login, loading, error, clearError } = useAuthStore();
   const user = useAuthStore((state) => state.user);
   const pendingRecoveryKey = useAuthStore((state) => state.pendingRecoveryKey);
-  const clearPendingRecoveryKey = useAuthStore(
-    (state) => state.clearPendingRecoveryKey,
-  );
+  const clearPendingRecoveryKey = useAuthStore((state) => state.clearPendingRecoveryKey);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   // On garde le code du problème (pas le texte) : le message suit la langue
@@ -80,7 +79,6 @@ export default function Login() {
 
   return (
     <main className="relative flex flex-1 items-center justify-center bg-background px-4 py-6">
-
       <Card className="w-full max-w-sm">
         <form onSubmit={onSubmit}>
           <CardHeader>
@@ -91,26 +89,41 @@ export default function Login() {
           <CardContent className="mt-4 space-y-4">
             <div className="space-y-2">
               <Label htmlFor="username">{t("username")}</Label>
-              <Input id="username" placeholder={t("common:placeholders.username")} autoComplete="username" value={username}
-                onChange={(e) => setUsername(e.target.value)} />
+              <Input
+                id="username"
+                placeholder={t("common:placeholders.username")}
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+              />
             </div>
             <div className="space-y-2">
               <div className="flex items-baseline justify-between gap-2">
                 <Label htmlFor="password">{t("password")}</Label>
-                {RECOVERY_KEY_ENABLED && (
+                {(EMAIL_RECOVERY_ENABLED || RECOVERY_KEY_ENABLED) && (
                   <Link
-                    to="/recover"
+                    to={EMAIL_RECOVERY_ENABLED ? "/recover-email" : "/recover"}
                     className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                   >
                     {t("forgotPassword")}
                   </Link>
                 )}
               </div>
-              <Input id="password" placeholder={t("common:placeholders.password")} type="password" autoComplete="current-password" value={password}
-                onChange={(e) => setPassword(e.target.value)} />
+              <Input
+                id="password"
+                placeholder={t("common:placeholders.password")}
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
             </div>
 
-            {shownError && <p role="alert" className="text-sm text-destructive">{shownError}</p>}
+            {shownError && (
+              <p role="alert" className="text-sm text-destructive">
+                {shownError}
+              </p>
+            )}
           </CardContent>
 
           <CardFooter className="mt-4 flex-col gap-3">

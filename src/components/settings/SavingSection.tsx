@@ -1,25 +1,15 @@
 import { useTranslation } from "react-i18next";
 import { Check, Circle, Info } from "lucide-react";
 import { cardClass, cardHeaderClass } from "@/components/settings/styles";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-} from "@/components/ui/card";
-import {
-  AUTO_SAVE_DELAYS,
-  setAutoSave,
-  useAutoSave,
-} from "@/lib/preferences";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { AUTO_SAVE_DELAYS, setAutoSave, useAutoSave } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
 
 const tileClass = (selected: boolean) =>
   cn(
     "flex items-center justify-between gap-2 rounded-lg border px-4 py-3 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
-    selected
-      ? "border-primary bg-primary/5 font-medium ring-1 ring-primary"
-      : "border-input enabled:hover:bg-accent/50",
+    selected ? "border-primary bg-primary/5 font-medium ring-1 ring-primary" : "border-input enabled:hover:bg-accent/50",
   );
 
 /**
@@ -51,11 +41,7 @@ export function SavingSection() {
               <p id="auto-save-label" className="text-sm font-medium">
                 {t("saving.autoSave.toggle")}
               </p>
-              <p className="text-sm text-muted-foreground">
-                {enabled
-                  ? t("saving.autoSave.on", { count: delay })
-                  : t("saving.autoSave.off")}
-              </p>
+              <p className="text-sm text-muted-foreground">{enabled ? t("saving.autoSave.on", { count: delay }) : t("saving.autoSave.off")}</p>
             </div>
 
             <button
@@ -70,10 +56,7 @@ export function SavingSection() {
               )}
             >
               <span
-                className={cn(
-                  "inline-block h-5 w-5 rounded-full bg-background shadow transition-transform",
-                  enabled ? "translate-x-5" : "translate-x-0",
-                )}
+                className={cn("inline-block h-5 w-5 rounded-full bg-background shadow transition-transform", enabled ? "translate-x-5" : "translate-x-0")}
               />
             </button>
           </div>
@@ -82,16 +65,10 @@ export function SavingSection() {
           <div className="space-y-3 border-t pt-6">
             <div>
               <p className="text-sm font-medium">{t("saving.delay.title")}</p>
-              <p className="text-sm text-muted-foreground">
-                {t("saving.delay.description")}
-              </p>
+              <p className="text-sm text-muted-foreground">{t("saving.delay.description")}</p>
             </div>
 
-            <div
-              role="radiogroup"
-              aria-label={t("saving.delay.title")}
-              className="grid grid-cols-2 gap-3 sm:grid-cols-4"
-            >
+            <div role="radiogroup" aria-label={t("saving.delay.title")} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {AUTO_SAVE_DELAYS.map((value) => {
                 const selected = delay === value;
 

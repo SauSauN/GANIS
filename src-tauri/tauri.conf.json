@@ -21,6 +21,7 @@
         "minWidth": 768,
         "minHeight": 600,
         "center": true,
+        "visible": false,
         "decorations": false,
         "resizable": true,
         "maximizable": true,
@@ -36,7 +37,7 @@
         "style-src": "'self' 'unsafe-inline'",
         "img-src": "'self' data: blob: asset: http://asset.localhost",
         "font-src": "'self' data:",
-        "connect-src": "'self' ipc: http://ipc.localhost",
+        "connect-src": "'self' ipc: http://ipc.localhost https://*.supabase.co https://api.github.com",
         "media-src": "'self' blob: asset: http://asset.localhost",
         "object-src": "'self' blob:",
         "frame-src": "'self' blob:",
@@ -50,7 +51,7 @@
         "style-src": "'self' 'unsafe-inline'",
         "img-src": "'self' data: blob: asset: http://asset.localhost",
         "font-src": "'self' data:",
-        "connect-src": "'self' ipc: http://ipc.localhost ws://localhost:1420 ws://localhost:1421",
+        "connect-src": "'self' ipc: http://ipc.localhost ws://localhost:1420 ws://localhost:1421 https://*.supabase.co https://api.github.com",
         "media-src": "'self' blob: asset: http://asset.localhost",
         "object-src": "'self' blob:",
         "frame-src": "'self' blob:",
@@ -65,6 +66,23 @@
   "bundle": {
     "active": true,
     "targets": "all",
+
+    "fileAssociations": [
+      {
+        "ext": ["ganix"],
+        "name": "Projet GANIS",
+        "description": "Projet GANIS",
+        "mimeType": "application/x-ganix",
+        "role": "Editor"
+      },
+      {
+        "ext": ["ganixpkg"],
+        "name": "Paquet GANIS",
+        "description": "Paquet de modèles GANIS",
+        "mimeType": "application/x-ganixpkg",
+        "role": "Editor"
+      }
+    ],
 
     "icon": [
       "icons/32x32.png",

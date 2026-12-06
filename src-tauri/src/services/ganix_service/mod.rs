@@ -70,7 +70,7 @@ use crate::error::{AppError, AppResult};
 use crate::models::project::{Project, ProjectStatus, ProjectType};
 use crate::security::crypto::SecretKey;
 use crate::services::{project_service, project_storage};
-use crate::state::AppState;
+use crate::state::{AppState, Viewer};
 use crate::utils::{new_id, now_utc};
 use base64::Engine as _;
 use futures_util::TryStreamExt;
@@ -118,7 +118,8 @@ pub struct Progress {
 /// Reçoit l'avancement (la commande le transmet à l'interface).
 pub type Reporter<'a> = &'a (dyn Fn(Progress) + Send + Sync);
 
-/// Avancement ignoré (sauvegardes internes, tests).
+/// Avancement ignoré (tests).
+#[cfg(test)]
 pub fn no_progress(_: Progress) {}
 
 /// Version de la structure de l'archive (§23.1).
@@ -475,6 +476,7 @@ async fn user_tables(conn: &mut SqliteConnection) -> AppResult<BTreeMap<String, 
 
 mod archive;
 mod export;
+mod package;
 mod import;
 mod rebuild;
 mod xml;
@@ -485,5 +487,6 @@ mod tests;
 pub use archive::*;
 pub use export::*;
 pub use import::*;
+pub use package::*;
 use rebuild::*;
 use xml::*;

@@ -1,6 +1,8 @@
+import { NumberStepper } from "@/components/common/NumberStepper";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { BookOpenText, Loader2, Maximize2, Minimize2, PenLine, Target } from "lucide-react";
+import { BookOpenText, Maximize2, Minimize2, PenLine, Target } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import type { Editor } from "@tiptap/react";
 import { NoteEditor } from "@/components/notes/editor/NoteEditor";
 import { WritingTodayInline } from "@/components/novel/WritingToday";
@@ -14,19 +16,10 @@ import { goalPercent, STATUS_COLORS, statusOf } from "@/lib/novel";
 import { cn } from "@/lib/utils";
 import { useStructureStore } from "@/stores/structureStore";
 import "@/components/novel/manuscript.css";
-import {
-  NARRATIVE_PERSONS,
-  NARRATIVE_TENSES,
-  WRITING_STATUSES,
-  type Character,
-  type NodeCharacterLink,
-  type NovelFields,
-  type StructureNode,
-} from "@/types";
+import { NARRATIVE_PERSONS, NARRATIVE_TENSES, WRITING_STATUSES, type Character, type NodeCharacterLink, type NovelFields, type StructureNode } from "@/types";
 import { InfoTip } from "@/components/common/InfoTip";
 
-const fieldClass =
-  "h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:opacity-50";
+const fieldClass = "h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:opacity-50";
 
 // ----------------------------------------------------------------------------
 // Texte de l'élément
@@ -64,7 +57,8 @@ export function NovelTextCard({ projectId, label, initialHtml, failed, words, ha
     if (!expanded) return;
     const onKey = (event: KeyboardEvent) => {
       // Échap ferme d'abord un menu ouvert (suggestions, orthographe, mention).
-      if (event.key !== "Escape" || document.querySelector('[role="menu"], [role="listbox"], [role="dialog"][aria-modal="true"]:not([data-novel-text])')) return;
+      if (event.key !== "Escape" || document.querySelector('[role="menu"], [role="listbox"], [role="dialog"][aria-modal="true"]:not([data-novel-text])'))
+        return;
       setExpanded(false);
     };
     window.addEventListener("keydown", onKey);
@@ -100,7 +94,7 @@ export function NovelTextCard({ projectId, label, initialHtml, failed, words, ha
         </p>
       ) : initialHtml === null ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          <LoadingDots className="size-4" aria-hidden="true" />
           {t("text.loading")}
         </p>
       ) : (
@@ -126,7 +120,9 @@ export function NovelTextCard({ projectId, label, initialHtml, failed, words, ha
             </header>
           )}
           {hasDocuments && words === 0 && (
-            <p className={cn("rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground", expanded && "mx-auto mt-4 w-full max-w-[52rem]")}>{t("text.fromDocuments")}</p>
+            <p className={cn("rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground", expanded && "mx-auto mt-4 w-full max-w-[52rem]")}>
+              {t("text.fromDocuments")}
+            </p>
           )}
           {/* Mêmes éléments dans les deux modes : l'éditeur n'est pas recréé. */}
           <div className={cn(expanded && "min-h-0 flex-1 overflow-y-auto px-4 [scrollbar-gutter:stable]")}>
@@ -206,8 +202,8 @@ export function NovelWritingCard({ projectId, node, totalWords, isChapter, isSce
     }
   }
 
-  function commitGoal() {
-    const value = goal.trim() === "" ? null : Number.parseInt(goal, 10);
+  function commitGoal(text = goal) {
+    const value = text.trim() === "" ? null : Number.parseInt(text, 10);
     if (value !== null && (!Number.isFinite(value) || value < 0)) {
       setGoal(node.wordGoal ? String(node.wordGoal) : "");
       return;
@@ -239,24 +235,27 @@ export function NovelWritingCard({ projectId, node, totalWords, isChapter, isSce
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("writing.words")} hint={t("writing.wordsHint")}>
             <p className="flex h-9 items-center text-lg font-semibold tabular-nums">
-              {node.wordGoal ? t("wordsOfGoal", { words: totalWords.toLocaleString(), goal: node.wordGoal.toLocaleString() }) : t("words", { count: totalWords })}
+              {node.wordGoal
+                ? t("wordsOfGoal", { words: totalWords.toLocaleString(), goal: node.wordGoal.toLocaleString() })
+                : t("words", { count: totalWords })}
             </p>
             {percent !== null && <ProgressBar percent={percent} />}
           </Field>
           <Field label={t("writing.goal")} hint={t("writing.goalHint")} htmlFor={`novel-goal-${node.id}`}>
-            <input
+            <NumberStepper
               id={`novel-goal-${node.id}`}
-              type="number"
+              value={node.wordGoal ?? null}
               min={0}
               step={100}
-              inputMode="numeric"
-              value={goal}
+              allowEmpty
               placeholder={t("writing.goalPlaceholder")}
               disabled={busy}
-              onChange={(e) => setGoal(e.target.value)}
-              onBlur={commitGoal}
-              onKeyDown={(e) => e.key === "Enter" && commitGoal()}
-              className={fieldClass}
+              onChange={(value) => {
+                const text = value === null ? "" : String(Math.round(value));
+                setGoal(text);
+                commitGoal(text);
+              }}
+              valueClassName="w-24"
             />
           </Field>
         </div>
@@ -339,7 +338,6 @@ export function NovelWritingCard({ projectId, node, totalWords, isChapter, isSce
             </div>
           </div>
         )}
-
       </div>
     </CollapsibleCard>
   );
@@ -367,7 +365,13 @@ function Field({ label, hint, htmlFor, children }: { label: string; hint?: strin
 /** Barre d'avancement vers un objectif (pleine au-delà de 100 %). */
 export function ProgressBar({ percent, className }: { percent: number; className?: string }) {
   return (
-    <div className={cn("h-1.5 w-full overflow-hidden rounded-full bg-muted", className)} role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+    <div
+      className={cn("h-1.5 w-full overflow-hidden rounded-full bg-muted", className)}
+      role="progressbar"
+      aria-valuenow={percent}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
       <div className={cn("h-full rounded-full", percent >= 100 ? "bg-success" : "bg-primary")} style={{ width: `${Math.min(100, percent)}%` }} />
     </div>
   );

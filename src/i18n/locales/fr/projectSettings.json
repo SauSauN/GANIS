@@ -158,7 +158,7 @@
     "saved": "Affichage des fiches enregistré.",
     "failed": "Impossible d'enregistrer l'affichage des fiches.",
     "panelTree": "Panneau du milieu en arborescence",
-    "panelTreeOn": "Les fiches rangées dans une autre s'affichent dessous, reliées par des lignes. Désactivez pour une simple liste par ordre alphabétique, comme les personnages.",
-    "panelTreeOff": "Simple liste par ordre alphabétique, comme les personnages. La vue « Liste » garde toujours l'arborescence."
+    "panelTreeOn": "Fiches rangées sous leur parent.",
+    "panelTreeOff": "Liste par ordre alphabétique."
   }
 }

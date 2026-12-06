@@ -47,8 +47,7 @@ export interface FolderNode {
 }
 
 const byName = (a: NoteFolder, b: NoteFolder) =>
-  a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true }) ||
-  a.createdAt.localeCompare(b.createdAt);
+  a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true }) || a.createdAt.localeCompare(b.createdAt);
 
 /**
  * Dossiers en arbre, triés par nom. Un dossier dont le parent n'existe plus
@@ -165,9 +164,7 @@ export function parseNoteContent(content: string): Record<string, unknown> | nul
 
   try {
     const value: unknown = JSON.parse(content);
-    return value && typeof value === "object" && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : null;
+    return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
   } catch {
     return null;
   }
@@ -218,11 +215,6 @@ export const NOTE_FONTS: Array<{ id: string; label: string; value: string }> = [
 export const NOTE_FONT_SIZES = [10, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48];
 
 /** Couleurs du texte et du surlignage proposées dans la barre d'outils. */
-export const TEXT_COLORS = [
-  "#111827", "#6b7280", "#dc2626", "#ea580c", "#ca8a04",
-  "#16a34a", "#0891b2", "#2563eb", "#7c3aed", "#db2777",
-];
+export const TEXT_COLORS = ["#111827", "#6b7280", "#dc2626", "#ea580c", "#ca8a04", "#16a34a", "#0891b2", "#2563eb", "#7c3aed", "#db2777"];
 
-export const HIGHLIGHT_COLORS = [
-  "#fef08a", "#bbf7d0", "#bae6fd", "#ddd6fe", "#fbcfe8", "#fed7aa",
-];
+export const HIGHLIGHT_COLORS = ["#fef08a", "#bbf7d0", "#bae6fd", "#ddd6fe", "#fbcfe8", "#fed7aa"];

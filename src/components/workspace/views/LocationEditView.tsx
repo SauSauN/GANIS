@@ -1,23 +1,14 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { CoherenceFactsCard } from "@/components/coherence/CoherenceFactsCard";
+import { LinkedBoardsCard } from "@/components/boards/LinkedBoardsCard";
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { VersionsButton } from "@/components/history/VersionsDialog";
 import { portraitFrameKey } from "@/lib/imageFrame";
 import { useTranslation } from "react-i18next";
-import { Loader2, MapPinOff, Network, Plus, Save, Trash2 } from "lucide-react";
+import { MapPinOff, Network, Plus, Save, Trash2 } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { LocationGallery } from "@/components/locations/LocationGallery";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
 import { UniverseLinksCard } from "@/components/links/UniverseLinksCard";
@@ -28,12 +19,7 @@ import { useSheetDisplay } from "@/stores/sheetDisplayStore";
 import { LocationSheet } from "@/components/locations/LocationSheet";
 import { LocationThumb } from "@/components/locations/LocationVisuals";
 import { useLocationLabels } from "@/components/locations/useLocationLabels";
-import {
-  PageShell,
-  cardClass,
-  cardContentClass,
-  cardHeaderClass,
-} from "@/components/workspace/views/PageShell";
+import { PageShell, cardClass, cardContentClass, cardHeaderClass } from "@/components/workspace/views/PageShell";
 import {
   LOCATION_SETTINGS_TAB,
   MAX_LOCATION_NAME_LENGTH,
@@ -47,14 +33,12 @@ import {
 } from "@/lib/locations";
 import { GALLERY_MAX_SIDE, PortraitError, preparePortrait } from "@/lib/portraitImage";
 import { useUnsavedChanges } from "@/lib/unsavedChanges";
-import {
-  useLocationImageUrl,
-  useLocationStore,
-  useProjectLocation,
-  useProjectLocations,
-} from "@/stores/locationStore";
+import { useLocationImageUrl, useLocationStore, useProjectLocation, useProjectLocations } from "@/stores/locationStore";
 import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
+import { useSheetPreview } from "@/stores/sheetPreviewStore";
+import { DockShell } from "@/components/common/SheetDock";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface LocationEditViewProps {
   projectId: string;
@@ -75,6 +59,8 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
 
   const { locations, settings, loaded, error: loadError, reload } = useProjectLocations(projectId);
   const location = useProjectLocation(projectId, locationId);
+  /** Aperçu (bouton livre / crayon de la barre d'onglets) : l'essentiel à la place du formulaire. */
+  const preview = useSheetPreview(locationTabId(locationId));
   const imageUrl = useLocationImageUrl(projectId, location);
   const labels = useLocationLabels(settings.customTypes);
 
@@ -146,11 +132,7 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
       const { data } = await preparePortrait(file, GALLERY_MAX_SIDE);
       await setPortrait(projectId, locationId, data);
     } catch (e) {
-      setBannerError(
-        e instanceof PortraitError
-          ? t(`characters:portrait.errors.${e.code}`)
-          : errorText(e),
-      );
+      setBannerError(e instanceof PortraitError ? t(`characters:portrait.errors.${e.code}`) : errorText(e));
     } finally {
       setBannerBusy(false);
     }
@@ -229,7 +211,7 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
           </div>
         ) : (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <LoadingDots className="size-4" aria-hidden="true" />
             {t("edit.loading")}
           </p>
         )}
@@ -249,43 +231,140 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
       description={t("sections.children.description", { name: location.name })}
       count={children.length}
       actions={
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={addInside}
-          disabled={deleting}
-        >
+        <Button type="button" size="sm" variant="outline" onClick={addInside} disabled={deleting}>
           <Plus />
           <span className="hidden sm:inline">{t("sections.children.add")}</span>
         </Button>
       }
     >
-        {children.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("sections.children.empty")}</p>
-        ) : (
-          // Même présentation que « Liens avec l'univers » : une ligne par
-          // lieu contenu, cliquable sur toute sa largeur.
-          <LinkList>
-            {children.map((child) => (
-              <LinkRow
-                key={child.id}
-                thumb={<LocationThumb projectId={projectId} location={child} customTypes={settings.customTypes} size="sm" />}
-                name={child.name}
-                onOpen={() => onOpenFeature(locationTabId(child.id))}
-                badge={labels.type(child.type)}
-              />
-            ))}
-          </LinkList>
-        )}
+      {children.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t("sections.children.empty")}</p>
+      ) : (
+        // Même présentation que « Liens avec l'univers » : une ligne par
+        // lieu contenu, cliquable sur toute sa largeur.
+        <LinkList>
+          {children.map((child) => (
+            <LinkRow
+              key={child.id}
+              thumb={<LocationThumb projectId={projectId} location={child} customTypes={settings.customTypes} size="sm" />}
+              name={child.name}
+              onOpen={() => onOpenFeature(locationTabId(child.id))}
+              badge={labels.type(child.type)}
+            />
+          ))}
+        </LinkList>
+      )}
     </CollapsibleCard>
   );
 
+  const saveButtons = (
+    <>
+      <Button type="submit" disabled={!dirty || saving}>
+        <IconSwap state={saving}>{saving ? <LoadingDots /> : <Save />}</IconSwap>
+        {t("common:actions.save")}
+      </Button>
+
+      {dirty && (
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={saving}
+          onClick={() => {
+            setDraft(base);
+            setShowNameError(false);
+          }}
+        >
+          {t("common:actions.cancel")}
+        </Button>
+      )}
+    </>
+  );
+
+  /** Versions et suppression : sous les sections (formulaire) ou en bas de l'inspecteur. */
+  const sheetActions = (
+    <>
+      <VersionsButton className="ml-auto" projectId={projectId} kind="location" itemId={locationId} name={location?.name ?? ""} />
+
+      <Button
+        type="button"
+        variant="ghost"
+        className="text-destructive hover:text-destructive"
+        disabled={saving || deleting}
+        onClick={() => {
+          setDeleteError(null);
+          setConfirmDelete(true);
+        }}
+      >
+        <Trash2 />
+        {t("edit.delete")}
+      </Button>
+    </>
+  );
+
+  /**
+   * Blocs de liens, chacun à part : l'univers, les planches, la trame, le
+   * récit (ces deux-là masquables dans les paramètres), les fiches
+   * contenues. Formulaire : des cartes l'une sous l'autre ; second
+   * affichage : un sous-onglet chacun.
+   */
+  const tr = t as unknown as (key: string) => string;
+  const linkTabs = [
+    {
+      id: "universe",
+      title: tr("world:universe.title"),
+      content: <UniverseLinksCard projectId={projectId} self={{ kind: "location", id: location.id }} onOpenFeature={onOpenFeature} />,
+    },
+    {
+      id: "boards",
+      title: tr("workspaceHome:boards.links.cardTitle"),
+      content: <LinkedBoardsCard projectId={projectId} target={{ kind: "location", id: location.id }} name={location.name} onOpenFeature={onOpenFeature} />,
+    },
+    ...(sheetDisplay.showPlot
+      ? [
+          {
+            id: "plot",
+            title: tr("plot:inStory.title"),
+            content: (
+              <PlotInStoryCard projectId={projectId} target={{ type: "location", id: location.id }} name={location.name} onOpenFeature={onOpenFeature} />
+            ),
+          },
+        ]
+      : []),
+    {
+      id: "coherence",
+      title: tr("coherence:facts.title"),
+      content: <CoherenceFactsCard projectId={projectId} target={{ kind: "location", id: location.id }} onOpenFeature={onOpenFeature} />,
+    },
+    ...(sheetDisplay.showStory
+      ? [
+          {
+            id: "story",
+            title: tr("structure:story.title"),
+            content: (
+              <StoryLinksCard
+                projectId={projectId}
+                side={"location"}
+                id={location.id}
+                firstAppearance={location.fields.firstAppearance}
+                onOpenFeature={onOpenFeature}
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(childrenCard ? [{ id: "children", title: t("sections.children.title"), content: childrenCard }] : []),
+  ];
+
+  // Second affichage (bouton livre) : lecture et inspecteur sur toute la
+  // hauteur de l'onglet, l'inspecteur collé au bord droit.
+  const Shell = preview ? DockShell : PageShell;
+
   return (
-    <PageShell>
-      <form onSubmit={onSubmit} noValidate>
+    <Shell>
+      <form onSubmit={onSubmit} noValidate className={preview ? "contents" : undefined}>
         <LocationSheet
           projectId={projectId}
+          preview={preview}
           draft={draft}
           onChange={setDraft}
           selfId={location.id}
@@ -310,83 +389,33 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
             onRemove: () => void dropBanner(),
             frameKey: portraitFrameKey("location", location.id),
           }}
-          gallery={
-            <LocationGallery
-              label={t("sections.gallery.title")}
-              projectId={projectId}
-              locationId={location.id}
-              disabled={deleting}
-            />
-          }
+          gallery={<LocationGallery label={t("sections.gallery.title")} projectId={projectId} locationId={location.id} disabled={deleting} />}
           extra={
             <>
-              <UniverseLinksCard projectId={projectId} self={{ kind: "location", id: location.id }} onOpenFeature={onOpenFeature} />
-              {/* « Récit » et « Trame » : masquables dans Paramètres du projet › Lieux. */}
-              {sheetDisplay.showStory && (
-                <StoryLinksCard
-                  projectId={projectId}
-                  side="location"
-                  id={location.id}
-                  firstAppearance={location.fields.firstAppearance}
-                  onOpenFeature={onOpenFeature}
-                />
-              )}
-              {sheetDisplay.showPlot && (
-                <PlotInStoryCard projectId={projectId} target={{ type: "location", id: location.id }} name={location.name} onOpenFeature={onOpenFeature} />
-              )}
-              {childrenCard}
+              {linkTabs.map((tab) => (
+                <Fragment key={tab.id}>{tab.content}</Fragment>
+              ))}
+            </>
+          }
+          linkTabs={linkTabs}
+          inspectorActions={
+            <>
+              {saveButtons}
+              {sheetActions}
             </>
           }
           onOpenLocation={(id) => onOpenFeature(locationTabId(id))}
           onManageTypes={() => onOpenFeature(LOCATION_SETTINGS_TAB)}
           footer={
             <div className="flex min-h-10 flex-wrap items-center gap-4">
-              <Button type="submit" disabled={!dirty || saving}>
-                {saving ? <Loader2 className="animate-spin" /> : <Save />}
-                {t("common:actions.save")}
-              </Button>
-
-              {dirty && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  disabled={saving}
-                  onClick={() => {
-                    setDraft(base);
-                    setShowNameError(false);
-                  }}
-                >
-                  {t("common:actions.cancel")}
-                </Button>
-              )}
-
-              <VersionsButton
-                className="ml-auto"
-                projectId={projectId}
-                kind="location"
-                itemId={locationId}
-                name={location?.name ?? ""}
-              />
-
-              <Button
-                type="button"
-                variant="ghost"
-                className="text-destructive hover:text-destructive"
-                disabled={saving || deleting}
-                onClick={() => {
-                  setDeleteError(null);
-                  setConfirmDelete(true);
-                }}
-              >
-                <Trash2 />
-                {t("edit.delete")}
-              </Button>
+              {saveButtons}
+              {sheetActions}
             </div>
           }
         />
       </form>
 
-      <Dialog open={confirmDelete} onOpenChange={(open) => !open && !deleting && setConfirmDelete(false)}>
+      <Dialog role="alertdialog" open={confirmDelete} onOpenChange={(open) => !open && !deleting && setConfirmDelete(false)}>
         <DialogHeader>
           <DialogTitle>{t("edit.deleteTitle", { name: location.name })}</DialogTitle>
           <DialogDescription>
@@ -394,9 +423,7 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
             {children.length > 0 && (
               <>
                 {" "}
-                {parent
-                  ? t("edit.deleteChildrenUp", { count: children.length, parent: parent.name })
-                  : t("edit.deleteChildrenTop", { count: children.length })}
+                {parent ? t("edit.deleteChildrenUp", { count: children.length, parent: parent.name }) : t("edit.deleteChildrenTop", { count: children.length })}
               </>
             )}
           </DialogDescription>
@@ -413,11 +440,11 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
             {t("common:actions.cancel")}
           </Button>
           <Button variant="destructive" disabled={deleting} onClick={() => void onDelete()}>
-            {deleting && <Loader2 className="animate-spin" />}
+            {deleting && <LoadingDots />}
             {t("edit.deleteConfirm")}
           </Button>
         </DialogFooter>
       </Dialog>
-    </PageShell>
+    </Shell>
   );
 }

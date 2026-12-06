@@ -31,11 +31,7 @@ const ALPHABET = /^[0-9A-HJKMNP-TV-Z]+$/;
 
 /** Majuscules, sans espaces ni tirets, confusions corrigées. */
 function normalize(input: string): string {
-  return input
-    .toUpperCase()
-    .replace(/[\s-]/g, "")
-    .replace(/O/g, "0")
-    .replace(/[IL]/g, "1");
+  return input.toUpperCase().replace(/[\s-]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
 }
 
 /** Normalise un groupe saisi pour le comparer au groupe affiché. */
@@ -59,8 +55,5 @@ export function splitRecoveryKey(key: string): string[] {
 export function isRecoveryKeyFormat(input: string): boolean {
   const raw = normalize(input);
 
-  return (
-    raw.length === RECOVERY_KEY_GROUPS * RECOVERY_KEY_GROUP_LENGTH &&
-    ALPHABET.test(raw)
-  );
+  return raw.length === RECOVERY_KEY_GROUPS * RECOVERY_KEY_GROUP_LENGTH && ALPHABET.test(raw);
 }

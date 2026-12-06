@@ -427,7 +427,7 @@
     "inside": "in {{name}}",
     "empty": {
       "title": "No locations yet",
-      "description": "Start with the largest (a continent, a kingdom), then place the other locations inside.",
+      "description": "Start with the largest place.",
       "create": "New location"
     },
     "allCategoriesOption": "All categories",

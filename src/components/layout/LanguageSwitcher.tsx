@@ -2,30 +2,19 @@ import type { ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown } from "lucide-react";
 
-import {
-  DEFAULT_LANGUAGE,
-  isLanguage,
-  LANGUAGES,
-  setLanguage,
-} from "@/i18n";
+import { DEFAULT_LANGUAGE, isLanguage, LANGUAGES, setLanguage } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 interface LanguageSwitcherProps {
   className?: string;
 }
 
-export function LanguageSwitcher({
-  className,
-}: LanguageSwitcherProps) {
+export function LanguageSwitcher({ className }: LanguageSwitcherProps) {
   const { t, i18n } = useTranslation("common");
 
-  const current = isLanguage(i18n.resolvedLanguage)
-    ? i18n.resolvedLanguage
-    : DEFAULT_LANGUAGE;
+  const current = isLanguage(i18n.resolvedLanguage) ? i18n.resolvedLanguage : DEFAULT_LANGUAGE;
 
-  async function handleLanguageChange(
-    event: ChangeEvent<HTMLSelectElement>,
-  ): Promise<void> {
+  async function handleLanguageChange(event: ChangeEvent<HTMLSelectElement>): Promise<void> {
     const language = event.target.value;
 
     if (isLanguage(language) && language !== current) {
@@ -56,10 +45,7 @@ export function LanguageSwitcher({
         ))}
       </select>
 
-      <ChevronDown
-        aria-hidden="true"
-        className="pointer-events-none absolute right-1 h-3 w-3 text-muted-foreground"
-      />
+      <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-1 h-3 w-3 text-muted-foreground" />
     </div>
   );
 }

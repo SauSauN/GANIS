@@ -8,13 +8,18 @@ import { ErrorBoundary } from "@/components/layout/ErrorBoundary";
 import { HelpDialogs } from "@/components/layout/HelpDialogs";
 import { IdleLock } from "@/components/layout/IdleLock";
 import { GanixProgress } from "@/components/projects/GanixProgress";
+import { PendingExternalDocuments } from "@/components/documents/PendingExternalDocuments";
+import { GanixOpenListener } from "@/components/projects/GanixOpenListener";
+import { GanixPackageOpenListener } from "@/components/projects/GanixPackageOpenListener";
 import { ShortcutHandler } from "@/components/layout/ShortcutHandler";
 import { Toaster } from "@/components/layout/Toaster";
+import { GlobalConfirm } from "@/components/layout/GlobalConfirm";
 
 import Welcome from "@/pages/Welcome";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
 import Recover from "@/pages/Recover";
+import RecoverEmail from "@/pages/RecoverEmail";
 import Setup from "@/pages/Setup";
 import Dashboard from "@/pages/Dashboard";
 import Workspace from "@/pages/Workspace";
@@ -39,12 +44,19 @@ export default function App() {
       <ShortcutHandler />
       <HelpDialogs />
       <Toaster />
+      <GlobalConfirm />
 
       {/* Avancement de l'export / import .ganix */}
       <GanixProgress />
+      {/* .ganix ouvert par double-clic pendant que GANIS tourne */}
+      <GanixOpenListener />
+      <GanixPackageOpenListener />
 
       {/* Verrouillage après inactivité (option des paramètres du compte) */}
       <IdleLock />
+
+      {/* Modifications faites dans une autre application, restées en attente */}
+      <PendingExternalDocuments />
 
       {/* ------------------------------------------------------------------ */}
       {/* Contenu principal                                                    */}
@@ -60,35 +72,23 @@ export default function App() {
               {/* Configuration initiale (premier lancement)                    */}
               {/* ============================================================ */}
 
-              <Route
-                path="/setup"
-                element={<Setup />}
-              />
+              <Route path="/setup" element={<Setup />} />
 
               {/* ============================================================ */}
               {/* Routes publiques                                              */}
               {/* ============================================================ */}
 
-              <Route
-                path="/"
-                element={<Welcome />}
-              />
+              <Route path="/" element={<Welcome />} />
 
-              <Route
-                path="/login"
-                element={<Login />}
-              />
+              <Route path="/login" element={<Login />} />
 
-              <Route
-                path="/register"
-                element={<Register />}
-              />
+              <Route path="/register" element={<Register />} />
 
               {/* Mot de passe oublié : clé de récupération */}
-              <Route
-                path="/recover"
-                element={<Recover />}
-              />
+              <Route path="/recover" element={<Recover />} />
+
+              {/* Mot de passe oublié : code envoyé par e-mail (Supabase) */}
+              <Route path="/recover-email" element={<RecoverEmail />} />
 
               {/* ============================================================ */}
               {/* Projets : avec ou sans connexion                              */}
@@ -98,16 +98,17 @@ export default function App() {
 
               <Route element={<ProtectedRoute allowGuest />}>
                 {/* Tableau de bord */}
-                <Route
-                  path="/dashboard"
-                  element={<Dashboard />}
-                />
+                <Route path="/dashboard" element={<Dashboard />} />
 
                 {/* Espace de travail d'un projet */}
-                <Route
-                  path="/workspace/:projectId"
-                  element={<Workspace />}
-                />
+                <Route path="/workspace/:projectId" element={<Workspace />} />
+
+                {/* Paramètres généraux : sans compte, seulement ce qui est
+                    propre à l'appareil (apparence, enregistrement). */}
+                <Route path="/settings" element={<Settings />} />
+
+                {/* Packages : thèmes système et créations de l'utilisateur */}
+                <Route path="/packages" element={<Packages />} />
               </Route>
 
               {/* ============================================================ */}
@@ -115,50 +116,23 @@ export default function App() {
               {/* ============================================================ */}
 
               <Route element={<ProtectedRoute />}>
-                {/* Paramètres (compte, apparence) */}
-                <Route
-                  path="/settings"
-                  element={<Settings />}
-                />
-
-                {/* Packages : thèmes système et créations de l'utilisateur */}
-                <Route
-                  path="/packages"
-                  element={<Packages />}
-                />
-
                 {/* Rythme de travail (bouton de la barre du haut, sur le tableau de bord) */}
-                <Route
-                  path="/activity"
-                  element={<Activity />}
-                />
+                <Route path="/activity" element={<Activity />} />
 
                 {/* Éditeur de thème (mode développeur, vérifié par Rust) */}
-                <Route
-                  path="/packages/themes/new"
-                  element={<ThemeEditor />}
-                />
+                <Route path="/packages/themes/new" element={<ThemeEditor />} />
 
-                <Route
-                  path="/packages/themes/:packageId"
-                  element={<ThemeEditor />}
-                />
+                <Route path="/packages/themes/:packageId" element={<ThemeEditor />} />
 
                 {/* Ancienne adresse du profil : redirigée vers les paramètres */}
-                <Route
-                  path="/profile"
-                  element={<Navigate to="/settings" replace />}
-                />
+                <Route path="/profile" element={<Navigate to="/settings" replace />} />
               </Route>
 
               {/* ============================================================ */}
               {/* Route inconnue                                                */}
               {/* ============================================================ */}
 
-              <Route
-                path="*"
-                element={<Navigate to="/" replace />}
-              />
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </SetupGate>
         </ErrorBoundary>

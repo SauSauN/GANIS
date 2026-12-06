@@ -1,14 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  nodeColor,
-  nodeHeading,
-  numberNodes,
-  resolveLevels,
-  type NodeHeading,
-  type ResolvedLevel,
-  type TemplateLevelName,
-} from "@/lib/structure";
+import { nodeColor, nodeHeading, numberNodes, resolveLevels, type NodeHeading, type ResolvedLevel, type TemplateLevelName } from "@/lib/structure";
 import { useProjectStructureData } from "@/stores/structureStore";
 import type { Structure, StructureNode } from "@/types";
 
@@ -22,9 +14,7 @@ export function useTemplateLevelName(): TemplateLevelName {
     (template, index, form) => {
       const key = TEMPLATE_INDEXES[index];
 
-      return key
-        ? t(`templates.${template}.levels.${key}.${form}`)
-        : t("levels.fallback", { number: index + 1 });
+      return key ? t(`templates.${template}.levels.${key}.${form}`) : t("levels.fallback", { number: index + 1 });
     },
     [t],
   );
@@ -49,9 +39,7 @@ export function useStructureLabels(structure: Structure | null): StructureLabels
 
   return useMemo(() => {
     const levels = structure ? resolveLevels(structure, templateName) : [];
-    const numbers = structure
-      ? numberNodes(structure.nodes, levels, structure.autoNumbering)
-      : new Map<string, number>();
+    const numbers = structure ? numberNodes(structure.nodes, levels, structure.autoNumbering) : new Map<string, number>();
     const headingOf: StructureLabels["headingOf"] = (node) => nodeHeading(node, levels, numbers);
 
     return {

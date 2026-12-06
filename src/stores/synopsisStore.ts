@@ -45,10 +45,7 @@ interface SynopsisState {
    * Relance l'erreur en cas d'échec, afin que le composant appelant
    * puisse afficher un message adapté.
    */
-  updateSynopsis: (
-    projectId: string,
-    input: SynopsisInput,
-  ) => Promise<Synopsis>;
+  updateSynopsis: (projectId: string, input: SynopsisInput) => Promise<Synopsis>;
 
   /**
    * Réinitialise complètement l'état et ignore les réponses en attente.
@@ -63,8 +60,7 @@ interface SynopsisState {
  */
 let latestRequest = 0;
 
-const messageOf = (error: unknown, fallback: string): string =>
-  error instanceof ApiError ? error.message : fallback;
+const messageOf = (error: unknown, fallback: string): string => (error instanceof ApiError ? error.message : fallback);
 
 export const useSynopsisStore = create<SynopsisState>((set, get) => ({
   projectId: null,
@@ -159,21 +155,13 @@ export const useSynopsisStore = create<SynopsisState>((set, get) => ({
  * que les données de son propre projet.
  */
 export function useProjectSynopsis(projectId: string) {
-  const synopsis = useSynopsisStore((state) =>
-    state.projectId === projectId ? state.synopsis : null,
-  );
+  const synopsis = useSynopsisStore((state) => (state.projectId === projectId ? state.synopsis : null));
 
-  const loading = useSynopsisStore(
-    (state) => state.projectId === projectId && state.loading,
-  );
+  const loading = useSynopsisStore((state) => state.projectId === projectId && state.loading);
 
-  const saving = useSynopsisStore(
-    (state) => state.projectId === projectId && state.saving,
-  );
+  const saving = useSynopsisStore((state) => state.projectId === projectId && state.saving);
 
-  const error = useSynopsisStore((state) =>
-    state.projectId === projectId ? state.error : null,
-  );
+  const error = useSynopsisStore((state) => (state.projectId === projectId ? state.error : null));
 
   return { synopsis, loading, saving, error };
 }

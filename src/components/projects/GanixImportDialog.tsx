@@ -4,27 +4,14 @@ import { format } from "date-fns";
 import { enUS, fr } from "date-fns/locale";
 import { CopyPlus, FileArchive, Lock, RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import type { GanixCounts, GanixImportMode, GanixPreview } from "@/types";
 import { errorText } from "@/lib/errors";
 
 const DATE_LOCALES = { fr, en: enUS } as const;
 
-const COUNT_KEYS: (keyof GanixCounts)[] = [
-  "characters",
-  "locations",
-  "structureNodes",
-  "relations",
-  "placeLinks",
-];
+const COUNT_KEYS: (keyof GanixCounts)[] = ["characters", "locations", "structureNodes", "relations", "placeLinks"];
 
 /** Taille lisible (Ko, Mo, Go). */
 export function formatBytes(bytes: number, language: string): string {
@@ -90,9 +77,7 @@ export function GanixImportDialog({ preview, onConfirm, onCancel }: GanixImportD
   const exportedAt = preview
     ? (() => {
         const date = new Date(preview.exportedAt);
-        return Number.isNaN(date.getTime())
-          ? preview.exportedAt
-          : format(date, "d MMM yyyy, HH:mm", { locale: DATE_LOCALES[language] });
+        return Number.isNaN(date.getTime()) ? preview.exportedAt : format(date, "d MMM yyyy, HH:mm", { locale: DATE_LOCALES[language] });
       })()
     : "";
 
@@ -121,9 +106,7 @@ export function GanixImportDialog({ preview, onConfirm, onCancel }: GanixImportD
                 <p className="text-xs text-muted-foreground">
                   {t(`types.${preview.type}`)} · {t(`statuses.${preview.status}`)}
                 </p>
-                {preview.description && (
-                  <p className="mt-1 line-clamp-3 text-sm text-muted-foreground">{preview.description}</p>
-                )}
+                {preview.description && <p className="mt-1 line-clamp-3 text-sm text-muted-foreground">{preview.description}</p>}
               </div>
             </div>
 
@@ -138,8 +121,7 @@ export function GanixImportDialog({ preview, onConfirm, onCancel }: GanixImportD
             </dl>
 
             <p className="text-xs text-muted-foreground">
-              {t("ganix.import.exportedAt", { date: exportedAt })} ·{" "}
-              {t("ganix.import.createdWith", { app: preview.createdWith })} ·{" "}
+              {t("ganix.import.exportedAt", { date: exportedAt })} · {t("ganix.import.createdWith", { app: preview.createdWith })} ·{" "}
               {t("ganix.import.size", { size: formatBytes(preview.sizeBytes, language) })}
             </p>
 
@@ -173,17 +155,12 @@ export function GanixImportDialog({ preview, onConfirm, onCancel }: GanixImportD
                       )}
                     >
                       <Icon
-                        className={cn(
-                          "mt-0.5 size-4 shrink-0",
-                          id === "replace" && mode === id ? "text-destructive" : "text-primary",
-                        )}
+                        className={cn("mt-0.5 size-4 shrink-0", id === "replace" && mode === id ? "text-destructive" : "text-primary")}
                         aria-hidden="true"
                       />
                       <span>
                         <span className="block text-sm font-medium">{t(`ganix.import.modes.${id}.label`)}</span>
-                        <span className="block text-xs text-muted-foreground">
-                          {t(`ganix.import.modes.${id}.description`, { name: preview.name })}
-                        </span>
+                        <span className="block text-xs text-muted-foreground">{t(`ganix.import.modes.${id}.description`, { name: preview.name })}</span>
                       </span>
                     </button>
                   ))}
@@ -227,11 +204,7 @@ export function GanixImportDialog({ preview, onConfirm, onCancel }: GanixImportD
             disabled={busy || (replacing && !replaceConfirmed)}
             onClick={() => void handleConfirm()}
           >
-            {busy
-              ? t("ganix.import.importing")
-              : replacing
-                ? t("ganix.import.confirmReplace")
-                : t("ganix.import.confirm")}
+            {busy ? t("ganix.import.importing") : replacing ? t("ganix.import.confirmReplace") : t("ganix.import.confirm")}
           </Button>
         </DialogFooter>
       </DialogContent>

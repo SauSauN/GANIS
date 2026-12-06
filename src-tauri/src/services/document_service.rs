@@ -25,6 +25,7 @@ use sha2::{Digest, Sha256};
 use sqlx::SqlitePool;
 
 use crate::error::{AppError, AppResult};
+use crate::security::crypto::SecretKey;
 use crate::services::trash_service::Snapshot;
 use crate::utils::{new_id, now_utc};
 
@@ -634,6 +635,17 @@ struct OpenState {
     /// Date de modification et taille du fichier à ce moment-là.
     modified_ms: u128,
     len: u64,
+    /// Modifications non reprises, chiffrées avec la clé du compte à la fin
+    /// de sa session (`SEALED_FILE`) : la copie en clair a été effacée.
+    #[serde(default)]
+    sealed: bool,
+}
+
+/// Contenu non repris d'une copie, chiffré avec la clé du compte.
+const SEALED_FILE: &str = "pending.sealed";
+
+fn sealed_aad(project_id: &str, document_id: &str) -> String {
+    format!("open-document:{project_id}:{document_id}")
 }
 
 /// Où en est un document ouvert ailleurs.
@@ -653,18 +665,54 @@ fn io_error(context: &str, error: impl std::fmt::Display) -> AppError {
         .with_detail(error.to_string())
 }
 
-/// Extensions qui lanceraient un programme au lieu d'ouvrir un document.
-const UNSAFE_EXTENSIONS: [&str; 34] = [
-    "exe", "com", "bat", "cmd", "msi", "msp", "scr", "pif", "cpl", "dll", "sys", "lnk", "url", "hta", "reg",
-    "ps1", "psm1", "vbs", "vbe", "js", "jse", "wsf", "wsh", "jar", "msc", "inf", "application", "appref-ms",
-    "sh", "command", "app", "desktop", "run", "bin",
+/// Types de documents qui peuvent être ouverts dans une autre application.
+///
+/// Liste blanche : tout autre type est refusé (programmes, scripts, aide
+/// compilée `.chm`, images disque `.iso`, raccourcis…). Une liste noire
+/// oublie toujours un type dangereux. Les formats Office à macros (`.docm`,
+/// `.xlsm`…), les pages web et les SVG (qui peuvent contenir des scripts)
+/// n'y figurent pas.
+///
+/// Garder en accord avec `OPENABLE_EXTENSIONS` (src/lib/documents.ts).
+pub const OPENABLE_EXTENSIONS: &[&str] = &[
+    // Textes et mise en page
+    "doc", "docx", "odt", "ott", "rtf", "txt", "md", "markdown", "pdf", "epub",
+    // Scénarios
+    "fdx", "fountain", "celtx",
+    // Tableaux et présentations
+    "xls", "xlsx", "ods", "csv", "ppt", "pptx", "odp",
+    // Images et dessin
+    "png", "jpg", "jpeg", "gif", "webp", "bmp", "tif", "tiff", "heic", "psd", "kra", "clip", "xcf",
+    "ora", "mdp", "sai", "ai",
+    // Son et vidéo
+    "mp3", "wav", "ogg", "flac", "m4a", "aac", "mp4", "mov", "webm", "mkv", "avi", "m4v",
 ];
 
-/// Vrai si le document peut être ouvert avec l'application associée
-/// (jamais un fichier qui lancerait un programme).
+/// Vrai si le document peut être ouvert avec l'application associée.
 pub fn can_open_externally(name: &str) -> bool {
     let (_, ext) = split_extension(name);
-    !ext.is_empty() && !UNSAFE_EXTENSIONS.contains(&ext.to_ascii_lowercase().as_str())
+    let ext = ext.to_ascii_lowercase();
+    !ext.is_empty() && OPENABLE_EXTENSIONS.contains(&ext.as_str())
+}
+
+/// Pose sur la copie la marque « venu d'Internet » de Windows
+/// (`Zone.Identifier`, zone 3) : Office l'ouvre en Mode protégé et bloque
+/// ses macros, SmartScreen vérifie ce qui pourrait s'exécuter. Sans effet
+/// hors Windows ou sur un disque qui ne gère pas ces marques (FAT).
+fn mark_from_internet(path: &Path) {
+    #[cfg(windows)]
+    {
+        let stream = format!("{}:Zone.Identifier", path.display());
+        if let Err(e) = std::fs::write(stream, "[ZoneTransfer]
+
+ZoneId=3
+
+") {
+            tracing::warn!(error = %e, "Marque « venu d'Internet » non posée");
+        }
+    }
+    #[cfg(not(windows))]
+    let _ = path;
 }
 
 /// Dossier de travail de tous les documents ouverts ailleurs.
@@ -674,13 +722,196 @@ pub fn open_root(data_dir: &Path) -> PathBuf {
 
 /// Dossier de travail d'un document (un dossier par document : les
 /// applications y créent souvent leurs fichiers temporaires).
-pub fn open_dir(data_dir: &Path, user_id: &str, document_id: &str) -> PathBuf {
-    open_root(data_dir).join(clean_name(user_id)).join(clean_name(document_id))
+///
+/// Rangé par compte, **projet** et document : un projet dupliqué garde les
+/// identifiants de ses documents, et sa copie ne doit jamais être prise
+/// pour celle de l'original.
+pub fn open_dir(data_dir: &Path, user_id: &str, project_id: &str, document_id: &str) -> PathBuf {
+    open_root(data_dir)
+        .join(clean_name(user_id))
+        .join(clean_name(project_id))
+        .join(clean_name(document_id))
 }
 
-/// Supprime toutes les copies de travail (démarrage de GANIS).
-pub fn clean_open_copies(data_dir: &Path) {
-    let _ = std::fs::remove_dir_all(open_root(data_dir));
+/// Supprime les copies de travail **sans modification en attente**
+/// (démarrage et fermeture de GANIS). Celles qui contiennent des
+/// modifications non reprises sont gardées : leur reprise sera proposée à
+/// leur propriétaire.
+pub fn prune_open_copies(data_dir: &Path) {
+    let root = open_root(data_dir);
+    let Ok(owners) = std::fs::read_dir(&root) else {
+        return;
+    };
+    for owner in owners.flatten() {
+        let owner = owner.file_name().to_string_lossy().into_owned();
+        for copy in open_copies_of(data_dir, &owner) {
+            if !copy_pending(&copy.dir) {
+                close_open_copy(&copy.dir);
+            }
+        }
+        remove_empty_dirs(&root.join(&owner));
+    }
+    let _ = std::fs::remove_dir(&root);
+}
+
+/// Supprime les dossiers vides laissés sous `dir` (et `dir` s'il l'est).
+fn remove_empty_dirs(dir: &Path) {
+    if let Ok(entries) = std::fs::read_dir(dir) {
+        for entry in entries.flatten() {
+            if entry.path().is_dir() {
+                remove_empty_dirs(&entry.path());
+            }
+        }
+    }
+    let _ = std::fs::remove_dir(dir);
+}
+
+/// Copie de travail d'un document ouvert ailleurs.
+#[derive(Debug, Clone)]
+pub struct OpenCopy {
+    pub dir: PathBuf,
+    pub project_id: String,
+    pub document_id: String,
+}
+
+/// Copies de travail ouvertes par un compte (`owner` : son identifiant).
+///
+/// Lit la disposition `compte/projet/document` et l'ancienne
+/// `compte/document` (copies laissées par une version précédente).
+pub fn open_copies_of(data_dir: &Path, owner: &str) -> Vec<OpenCopy> {
+    let Ok(entries) = std::fs::read_dir(open_root(data_dir).join(clean_name(owner))) else {
+        return Vec::new();
+    };
+    let copy_at = |dir: PathBuf| {
+        let state = read_state(&dir)?;
+        let document_id = dir.file_name()?.to_string_lossy().into_owned();
+        Some(OpenCopy { document_id, project_id: state.project_id, dir })
+    };
+    let mut copies = Vec::new();
+    for entry in entries.flatten() {
+        let dir = entry.path();
+        if let Some(copy) = copy_at(dir.clone()) {
+            copies.push(copy);
+            continue;
+        }
+        let Ok(children) = std::fs::read_dir(&dir) else { continue };
+        copies.extend(children.flatten().filter_map(|child| copy_at(child.path())));
+    }
+    copies
+}
+
+/// Une copie contient-elle des modifications pas encore reprises dans le
+/// projet ? Une copie illisible est considérée comme telle (elle n'est
+/// jamais effacée sans certitude).
+pub fn copy_pending(dir: &Path) -> bool {
+    let Some(state) = read_state(dir) else {
+        return false;
+    };
+    if state.sealed {
+        return true;
+    }
+    let path = dir.join(&state.file_name);
+    match std::fs::read(&path) {
+        Ok(bytes) => sha256_hex(&bytes) != state.hash,
+        Err(_) => path.exists(),
+    }
+}
+
+/// Fin de session d'un compte : les copies sans modification en attente
+/// sont supprimées ; les autres sont chiffrées avec la clé du compte (la
+/// copie en clair et les fichiers temporaires des autres applications sont
+/// effacés). Leur reprise sera proposée à la prochaine connexion.
+pub fn settle_open_copies_of(data_dir: &Path, owner: &str, key: Option<&SecretKey>) {
+    for copy in open_copies_of(data_dir, owner) {
+        if !copy_pending(&copy.dir) {
+            close_open_copy(&copy.dir);
+            continue;
+        }
+        if let Some(key) = key {
+            if let Err(error) = seal_open_copy(&copy, key) {
+                tracing::error!(error = %error, "Copie d'un document ouvert ailleurs non chiffrée : gardée telle quelle");
+            }
+        }
+    }
+    remove_empty_dirs(&open_root(data_dir).join(clean_name(owner)));
+}
+
+/// Chiffre le contenu non repris d'une copie et efface le reste du dossier.
+fn seal_open_copy(copy: &OpenCopy, key: &SecretKey) -> AppResult<()> {
+    let Some(state) = read_state(&copy.dir) else {
+        return Ok(());
+    };
+    if state.sealed {
+        return Ok(());
+    }
+    let bytes = std::fs::read(copy.dir.join(&state.file_name)).map_err(|e| io_error("Copie du document", e))?;
+    let envelope = crate::security::crypto::seal(key, &sealed_aad(&copy.project_id, &copy.document_id), &bytes)?;
+
+    // Écrit à côté puis renommé : jamais de fichier chiffré à moitié.
+    let partial = copy.dir.join(format!("{SEALED_FILE}.part"));
+    std::fs::write(&partial, envelope.as_bytes()).map_err(|e| io_error("Copie chiffrée", e))?;
+    std::fs::rename(&partial, copy.dir.join(SEALED_FILE)).map_err(|e| io_error("Copie chiffrée", e))?;
+    write_state(&copy.dir, &OpenState { sealed: true, ..state })?;
+
+    // Le contenu est en sûreté (chiffré) : la copie en clair disparaît.
+    if let Ok(entries) = std::fs::read_dir(&copy.dir) {
+        for entry in entries.flatten() {
+            let name = entry.file_name();
+            if name == SEALED_FILE || name == STATE_FILE {
+                continue;
+            }
+            let path = entry.path();
+            let _ = if path.is_dir() { std::fs::remove_dir_all(&path) } else { std::fs::remove_file(&path) };
+        }
+    }
+    Ok(())
+}
+
+/// Modification restée en attente (proposée à la reprise).
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PendingCopy {
+    pub project_id: String,
+    pub document_id: String,
+    pub file_name: String,
+}
+
+/// Copies d'un compte dont les modifications n'ont pas été reprises.
+pub fn pending_copies_of(data_dir: &Path, owner: &str) -> Vec<PendingCopy> {
+    open_copies_of(data_dir, owner)
+        .into_iter()
+        .filter(|copy| copy_pending(&copy.dir))
+        .filter_map(|copy| {
+            let state = read_state(&copy.dir)?;
+            Some(PendingCopy { project_id: copy.project_id, document_id: copy.document_id, file_name: state.file_name })
+        })
+        .collect()
+}
+
+/// Copie d'un compte pour ce projet et ce document (nouvelle ou ancienne
+/// disposition), si elle existe.
+pub fn find_copy(data_dir: &Path, owner: &str, project_id: &str, document_id: &str) -> Option<OpenCopy> {
+    open_copies_of(data_dir, owner)
+        .into_iter()
+        .find(|copy| copy.project_id == project_id && copy.document_id == document_id)
+}
+
+/// Contenu en attente d'une copie (déchiffré s'il a été mis à l'abri).
+pub fn pending_content(copy: &OpenCopy, key: Option<&SecretKey>) -> AppResult<(String, Vec<u8>)> {
+    let state = read_state(&copy.dir).ok_or_else(not_found)?;
+    if !state.sealed {
+        let bytes = std::fs::read(copy.dir.join(&state.file_name)).map_err(|e| io_error("Copie du document", e))?;
+        return Ok((state.file_name, bytes));
+    }
+    let key = key.ok_or_else(|| {
+        AppError::validation("Connectez-vous pour reprendre ce document.").with_key("documents.pendingLocked")
+    })?;
+    let envelope = std::fs::read_to_string(copy.dir.join(SEALED_FILE)).map_err(|e| io_error("Copie chiffrée", e))?;
+    let bytes = crate::security::crypto::open(key, &sealed_aad(&copy.project_id, &copy.document_id), &envelope)?
+        .ok_or_else(|| {
+            AppError::validation("Copie illisible avec la clé de ce compte.").with_key("documents.pendingUnreadable")
+        })?;
+    Ok((state.file_name, bytes.to_vec()))
 }
 
 fn file_stamp(path: &Path) -> std::io::Result<(u128, u64)> {
@@ -708,6 +939,19 @@ fn write_state(dir: &Path, state: &OpenState) -> AppResult<()> {
 /// reprises).
 pub fn write_open_copy(dir: &Path, project_id: &str, name: &str, bytes: &[u8]) -> AppResult<PathBuf> {
     if let Some(state) = read_state(dir) {
+        // Jamais la copie d'un autre projet (projet dupliqué : mêmes
+        // identifiants de documents).
+        if state.project_id != project_id {
+            return Err(AppError::validation("Ce document est déjà ouvert depuis un autre projet.")
+                .with_key("documents.openElsewhere"));
+        }
+        // Modifications d'une séance précédente : reprise d'abord.
+        if state.sealed {
+            return Err(AppError::validation(
+                "Des modifications de ce document n'ont pas été reprises : reprenez-les ou abandonnez-les d'abord.",
+            )
+            .with_key("documents.pendingRecovery"));
+        }
         let path = dir.join(&state.file_name);
         if path.is_file() {
             return Ok(path);
@@ -718,10 +962,11 @@ pub fn write_open_copy(dir: &Path, project_id: &str, name: &str, bytes: &[u8]) -
     let file_name = clean_name(name);
     let path = dir.join(&file_name);
     std::fs::write(&path, bytes).map_err(|e| io_error("Copie du document", e))?;
+    mark_from_internet(&path);
     let (modified_ms, len) = file_stamp(&path).map_err(|e| io_error("Copie du document", e))?;
     write_state(
         dir,
-        &OpenState { project_id: project_id.to_owned(), file_name, hash: sha256_hex(bytes), modified_ms, len },
+        &OpenState { project_id: project_id.to_owned(), file_name, hash: sha256_hex(bytes), modified_ms, len, sealed: false },
     )?;
     Ok(path)
 }
@@ -732,6 +977,10 @@ pub fn check_open_copy(dir: &Path) -> AppResult<(ExternalStatus, Option<Vec<u8>>
     let Some(state) = read_state(dir) else {
         return Ok((ExternalStatus { open: false, changed: false, path: String::new() }, None));
     };
+    // Copie mise à l'abri (chiffrée) : plus éditée, en attente de reprise.
+    if state.sealed {
+        return Ok((ExternalStatus { open: false, changed: false, path: String::new() }, None));
+    }
     let path = dir.join(&state.file_name);
     let shown = path.to_string_lossy().into_owned();
 
@@ -763,7 +1012,8 @@ pub fn mark_imported(dir: &Path, bytes: &[u8]) -> AppResult<()> {
     write_state(dir, &OpenState { hash: sha256_hex(bytes), modified_ms, len, ..state })
 }
 
-/// Termine la modification ailleurs : la copie de travail est supprimée.
+/// Supprime le dossier d'une copie. À n'appeler que lorsque son contenu est
+/// dans le projet (voir [`copy_pending`]) ou que l'auteur l'abandonne.
 pub fn close_open_copy(dir: &Path) {
     let _ = std::fs::remove_dir_all(dir);
 }
@@ -818,6 +1068,14 @@ mod tests {
         assert!(!can_open_externally("script.ps1"));
         assert!(!can_open_externally("raccourci.lnk"));
         assert!(!can_open_externally("sans-extension"));
+        // Liste blanche : ce qui n'est pas un document connu est refusé.
+        assert!(!can_open_externally("aide.chm"));
+        assert!(!can_open_externally("disque.iso"));
+        assert!(!can_open_externally("reglages.settingcontent-ms"));
+        assert!(!can_open_externally("macro.docm"));
+        assert!(!can_open_externally("page.html"));
+        assert!(!can_open_externally("dessin.svg"));
+        assert!(can_open_externally("Scène.FDX"));
     }
 
     #[test]
@@ -924,6 +1182,109 @@ mod tests {
     }
 
     #[test]
+    fn open_copies_are_listed_and_removed_per_account() {
+        let data = std::env::temp_dir().join(format!("ganis-open-{}", new_id()));
+        let doc = new_id();
+        write_open_copy(&open_dir(&data, "alice", "p1", &doc), "p1", "Chapitre.docx", b"un").unwrap();
+        write_open_copy(&open_dir(&data, "bob", "p2", &new_id()), "p2", "Autre.pdf", b"deux").unwrap();
+
+        let copies = open_copies_of(&data, "alice");
+        assert_eq!(copies.len(), 1);
+        assert_eq!(copies[0].project_id, "p1");
+        assert_eq!(copies[0].document_id, doc);
+
+        // Sans modification : supprimées à la fin de la session.
+        settle_open_copies_of(&data, "alice", Some(&SecretKey::generate()));
+        assert!(open_copies_of(&data, "alice").is_empty());
+        assert_eq!(open_copies_of(&data, "bob").len(), 1);
+
+        prune_open_copies(&data);
+        assert!(!open_root(&data).exists());
+        let _ = std::fs::remove_dir_all(&data);
+    }
+
+    #[test]
+    fn duplicated_projects_never_share_a_copy() {
+        let data = std::env::temp_dir().join(format!("ganis-open-{}", new_id()));
+        let doc = new_id();
+        let original = open_dir(&data, "alice", "original", &doc);
+        let variant = open_dir(&data, "alice", "variante", &doc);
+        assert_ne!(original, variant);
+
+        let first = write_open_copy(&original, "original", "Chapitre.docx", b"un").unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        std::fs::write(&first, b"modifie dans l'original").unwrap();
+        let second = write_open_copy(&variant, "variante", "Chapitre.docx", b"un").unwrap();
+        assert_ne!(first, second);
+        assert_eq!(std::fs::read(&second).unwrap(), b"un");
+
+        // Une copie n'est jamais rendue à un autre projet.
+        assert!(write_open_copy(&original, "variante", "Chapitre.docx", b"un").is_err());
+        assert!(find_copy(&data, "alice", "variante", &doc).is_some_and(|copy| copy.dir == variant));
+
+        let _ = std::fs::remove_dir_all(&data);
+    }
+
+    #[test]
+    fn pending_changes_survive_the_session_encrypted() {
+        let data = std::env::temp_dir().join(format!("ganis-open-{}", new_id()));
+        let doc = new_id();
+        let dir = open_dir(&data, "alice", "p1", &doc);
+        let path = write_open_copy(&dir, "p1", "Chapitre.docx", b"un").unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        std::fs::write(&path, b"modifications non reprises").unwrap();
+        assert!(copy_pending(&dir));
+
+        // Démarrage : une copie modifiée n'est pas effacée.
+        prune_open_copies(&data);
+        assert!(path.exists());
+
+        // Fin de session : chiffrée, la copie en clair disparaît.
+        let key = SecretKey::generate();
+        settle_open_copies_of(&data, "alice", Some(&key));
+        assert!(!path.exists());
+        assert!(dir.join(SEALED_FILE).exists());
+        prune_open_copies(&data);
+
+        let pending = pending_copies_of(&data, "alice");
+        assert_eq!(pending.len(), 1);
+        assert_eq!(pending[0].project_id, "p1");
+        assert_eq!(pending[0].file_name, "Chapitre.docx");
+
+        let copy = find_copy(&data, "alice", "p1", &doc).unwrap();
+        assert!(pending_content(&copy, None).is_err());
+        assert!(pending_content(&copy, Some(&SecretKey::generate())).is_err());
+        assert_eq!(pending_content(&copy, Some(&key)).unwrap().1, b"modifications non reprises");
+
+        // Rouvrir avant la reprise est refusé.
+        assert!(write_open_copy(&dir, "p1", "Chapitre.docx", b"un").is_err());
+
+        let _ = std::fs::remove_dir_all(&data);
+    }
+
+    #[tokio::test]
+    async fn failed_import_keeps_the_copy_pending() {
+        let pool = pool().await;
+        node(&pool, "n1").await;
+        let document = add(&pool, "n1", "Chapitre.docx", b"un").await.unwrap();
+        let data = std::env::temp_dir().join(format!("ganis-open-{}", new_id()));
+        let dir = open_dir(&data, "alice", "p1", &document.id);
+        let path = write_open_copy(&dir, "p1", "Chapitre.docx", b"un").unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        std::fs::write(&path, b"deux").unwrap();
+
+        // La reprise échoue (ici, document supprimé entre-temps) : la copie
+        // reste en attente et n'est pas effacée par le démarrage suivant.
+        sqlx::query("DELETE FROM structure_documents").execute(&pool).await.unwrap();
+        assert!(replace_content(&pool, &document.id, b"deux", None).await.is_err());
+        assert!(copy_pending(&dir));
+        prune_open_copies(&data);
+        assert!(path.exists());
+
+        let _ = std::fs::remove_dir_all(&data);
+    }
+
+    #[test]
     fn external_copy_detects_saves() {
         let dir = std::env::temp_dir().join(format!("ganis-open-{}", new_id()));
         let path = write_open_copy(&dir, "p1", "Chapitre 1.docx", b"one").unwrap();
@@ -945,5 +1306,17 @@ mod tests {
 
         close_open_copy(&dir);
         assert!(!check_open_copy(&dir).unwrap().0.open);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn open_copy_is_marked_as_coming_from_the_internet() {
+        let dir = std::env::temp_dir().join(format!("ganis-motw-{}", uuid::Uuid::new_v4()));
+        let path = write_open_copy(&dir, "p1", "Chapitre.docx", b"PK").unwrap();
+
+        let mark = std::fs::read_to_string(format!("{}:Zone.Identifier", path.display())).unwrap();
+        assert!(mark.contains("ZoneId=3"));
+
+        close_open_copy(&dir);
     }
 }

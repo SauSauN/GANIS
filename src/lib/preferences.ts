@@ -135,9 +135,7 @@ const PANEL_WIDTH_EVENT = "ganis:panel-width-change";
 
 /** Ramène une largeur dans les bornes autorisées. */
 export function clampPanelWidth(width: number): number {
-  return Math.round(
-    Math.min(Math.max(width, PANEL_MIN_WIDTH), PANEL_MAX_WIDTH),
-  );
+  return Math.round(Math.min(Math.max(width, PANEL_MIN_WIDTH), PANEL_MAX_WIDTH));
 }
 
 /** Largeur enregistrée du panneau du milieu. */
@@ -432,6 +430,41 @@ export function usePreviewTabsEnabled(): boolean {
 }
 
 // ----------------------------------------------------------------------------
+// Aperçu des fiches personnage (bouton livre / crayon de la barre d'onglets)
+// ----------------------------------------------------------------------------
+
+const SHEET_PREVIEW_EACH_KEY = "ganis-sheet-preview-each";
+const SHEET_PREVIEW_EACH_EVENT = "ganis:sheet-preview-each-change";
+
+/**
+ * Faux (par défaut) : passer en aperçu, ou revenir au formulaire, vaut pour
+ * toutes les fiches personnage. Vrai : seulement pour la fiche affichée.
+ */
+export function getSheetPreviewEach(): boolean {
+  try {
+    return localStorage.getItem(SHEET_PREVIEW_EACH_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+/** Aperçu fiche par fiche (vrai) ou pour toutes les fiches (faux). */
+export function setSheetPreviewEach(each: boolean) {
+  try {
+    localStorage.setItem(SHEET_PREVIEW_EACH_KEY, String(each));
+  } catch {
+    /* ignoré */
+  }
+
+  window.dispatchEvent(new Event(SHEET_PREVIEW_EACH_EVENT));
+}
+
+/** Réglage de l'aperçu des fiches, mis à jour dès qu'il change. */
+export function useSheetPreviewEach(): boolean {
+  return useSyncExternalStore(subscribeTo(SHEET_PREVIEW_EACH_EVENT), getSheetPreviewEach);
+}
+
+// ----------------------------------------------------------------------------
 // Cadre des photos de profil (personnages, lieux, fiches du monde)
 // ----------------------------------------------------------------------------
 
@@ -474,13 +507,8 @@ export function getProfileFrame(): ProfileFrame {
     const parsed = raw ? (JSON.parse(raw) as Partial<ProfileFrame>) : {};
     profileFrameCache = {
       enabled: typeof parsed.enabled === "boolean" ? parsed.enabled : DEFAULT_PROFILE_FRAME.enabled,
-      color:
-        typeof parsed.color === "string" && /^#[0-9a-f]{6}$/i.test(parsed.color)
-          ? parsed.color.toLowerCase()
-          : DEFAULT_PROFILE_FRAME.color,
-      width: PROFILE_FRAME_WIDTHS.includes(parsed.width as ProfileFrameWidth)
-        ? (parsed.width as ProfileFrameWidth)
-        : DEFAULT_PROFILE_FRAME.width,
+      color: typeof parsed.color === "string" && /^#[0-9a-f]{6}$/i.test(parsed.color) ? parsed.color.toLowerCase() : DEFAULT_PROFILE_FRAME.color,
+      width: PROFILE_FRAME_WIDTHS.includes(parsed.width as ProfileFrameWidth) ? (parsed.width as ProfileFrameWidth) : DEFAULT_PROFILE_FRAME.width,
     };
   } catch {
     profileFrameCache = DEFAULT_PROFILE_FRAME;
@@ -572,4 +600,68 @@ export function setModuleOrder(order: string[] | null) {
 /** Ordre des modules, mis à jour dès qu'il change. */
 export function useModuleOrder(): string[] | null {
   return useSyncExternalStore(subscribeTo(MODULE_ORDER_EVENT), getModuleOrder);
+}
+
+// ----------------------------------------------------------------------------
+// Niveau de l'utilisateur (choisi à l'assistant du premier lancement)
+// ----------------------------------------------------------------------------
+
+/**
+ * Expérience de l'auteur, qui règle l'aide affichée d'office :
+ * - `beginner` : chaque tutoriel s'ouvre seul la première fois ;
+ * - `intermediate` : seul le tutoriel du type de projet s'ouvre seul ;
+ * - `expert` : aucun tutoriel ne s'ouvre seul (ils restent dans le menu Aide).
+ */
+export type ExperienceLevel = "beginner" | "intermediate" | "expert";
+
+export const EXPERIENCE_LEVELS: ExperienceLevel[] = ["beginner", "intermediate", "expert"];
+
+const LEVEL_KEY = "ganis-experience-level";
+const LEVEL_EVENT = "ganis:experience-level-change";
+
+export function getExperienceLevel(): ExperienceLevel {
+  try {
+    const saved = localStorage.getItem(LEVEL_KEY);
+    if (saved === "beginner" || saved === "intermediate" || saved === "expert") return saved;
+  } catch {
+    /* stockage indisponible : niveau par défaut */
+  }
+  return "beginner";
+}
+
+export function setExperienceLevel(level: ExperienceLevel) {
+  try {
+    localStorage.setItem(LEVEL_KEY, level);
+  } catch {
+    /* ignoré */
+  }
+  window.dispatchEvent(new Event(LEVEL_EVENT));
+}
+
+export function useExperienceLevel(): ExperienceLevel {
+  return useSyncExternalStore(subscribeTo(LEVEL_EVENT), getExperienceLevel);
+}
+
+// ----------------------------------------------------------------------------
+// Assistant du premier lancement
+// ----------------------------------------------------------------------------
+
+const FIRST_RUN_KEY = "ganis-first-run-done";
+
+/** Vrai tant que l'assistant du premier lancement n'a pas été terminé sur cet appareil. */
+export function isFirstRun(): boolean {
+  try {
+    return localStorage.getItem(FIRST_RUN_KEY) === null;
+  } catch {
+    // Stockage indisponible : on ne bloque pas l'utilisateur dans l'assistant.
+    return false;
+  }
+}
+
+export function markFirstRunDone() {
+  try {
+    localStorage.setItem(FIRST_RUN_KEY, "1");
+  } catch {
+    /* ignoré */
+  }
 }

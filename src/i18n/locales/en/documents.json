@@ -4,7 +4,7 @@
   "loading": "Loading documents…",
   "empty": {
     "title": "Add files",
-    "hint": "Or drop them here: your whole chapter (one image per page), the PDF, the script in Word… They are encrypted with the project."
+    "hint": "Or drop your files here."
   },
   "dropHere": "Drop to file in “{{name}}”",
   "dropHint": "Drop files on this card to add them. Enter: open · F2: rename · Alt+↑/↓: reorder.",
@@ -58,7 +58,8 @@
     "hint": "Every save there comes back here (the previous content stays in the versions). This working copy is not encrypted: click “Finish” when you are done.",
     "finish": "Finish",
     "badge": "Open elsewhere",
-    "synced": "“{{name}}” updated from the other application."
+    "synced": "“{{name}}” updated from the other application.",
+    "keptCopy": "Changes not brought back: GANIS keeps the copy and will offer to recover it."
   },
   "reading": {
     "open_one": "Read the page",
@@ -139,5 +140,22 @@
     "moving_other": "Moving {{count}} documents…",
     "moved_one": "{{count}} document moved to “{{target}}”.",
     "moved_other": "{{count}} documents moved to “{{target}}”."
+  },
+  "received": {
+    "title": "Document from an imported project",
+    "description": "\"{{name}}\" came with an imported project (.ganix). A document from someone else may be booby-trapped: only open it if you trust the person who sent it.\n\nWindows will open it like a downloaded file (Office Protected View, macros blocked).",
+    "confirm": "Open anyway"
+  },
+  "pending": {
+    "title": "Changes to recover",
+    "description": "These documents were edited in another app, but their changes couldn't be saved in their project. They're kept safe until you decide.",
+    "recover": "Recover",
+    "saveAs": "Save as…",
+    "saveAsTitle": "Save the edited document",
+    "discard": "Discard",
+    "discardConfirm": "Permanently discard the changes to “{{name}}”? They can't be recovered.",
+    "later": "Later",
+    "recovered": "“{{name}}” brought back into its project.",
+    "saved": "“{{name}}” saved."
   }
 }

@@ -182,12 +182,7 @@ function ToolMenu({
       >
         <span className="relative flex flex-col items-center">
           <Icon className="size-4" />
-          {indicator !== undefined && (
-            <span
-              className="mt-px h-0.5 w-4 rounded-full"
-              style={{ background: indicator ?? "transparent" }}
-            />
-          )}
+          {indicator !== undefined && <span className="mt-px h-0.5 w-4 rounded-full" style={{ background: indicator ?? "transparent" }} />}
         </span>
         <ChevronDown className="size-3 opacity-60" />
       </button>
@@ -229,17 +224,7 @@ function MenuItem({ label, onClick, danger, disabled }: { label: string; onClick
   );
 }
 
-function Swatches({
-  colors,
-  onPick,
-  onClear,
-  clearLabel,
-}: {
-  colors: string[];
-  onPick: (color: string) => void;
-  onClear: () => void;
-  clearLabel: string;
-}) {
+function Swatches({ colors, onPick, onClear, clearLabel }: { colors: string[]; onPick: (color: string) => void; onClear: () => void; clearLabel: string }) {
   return (
     <div className="w-44 space-y-2">
       <div className="grid grid-cols-5 gap-1.5">
@@ -268,8 +253,7 @@ function Swatches({
   );
 }
 
-const selectClass =
-  "h-7 shrink-0 rounded border border-input bg-background px-1.5 text-xs outline-none focus:ring-2 focus:ring-ring";
+const selectClass = "h-7 shrink-0 rounded border border-input bg-background px-1.5 text-xs outline-none focus:ring-2 focus:ring-ring";
 
 // ----------------------------------------------------------------------------
 // Barre d'outils
@@ -293,10 +277,26 @@ export function NoteHistoryButtons({ editor, className }: { editor: Editor; clas
 
   return (
     <div className={cn("flex items-center gap-0.5", className)} role="group" aria-label={t("editor.history")}>
-      <Button variant="ghost" size="icon-sm" disabled={!state.canUndo} onClick={() => editor.chain().focus().undo().run()} title={t("editor.undo")} aria-label={t("editor.undo")} className="text-muted-foreground">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        disabled={!state.canUndo}
+        onClick={() => editor.chain().focus().undo().run()}
+        title={t("editor.undo")}
+        aria-label={t("editor.undo")}
+        className="text-muted-foreground"
+      >
         <Undo2 className="size-4" />
       </Button>
-      <Button variant="ghost" size="icon-sm" disabled={!state.canRedo} onClick={() => editor.chain().focus().redo().run()} title={t("editor.redo")} aria-label={t("editor.redo")} className="text-muted-foreground">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        disabled={!state.canRedo}
+        onClick={() => editor.chain().focus().redo().run()}
+        title={t("editor.redo")}
+        aria-label={t("editor.redo")}
+        className="text-muted-foreground"
+      >
         <Redo2 className="size-4" />
       </Button>
     </div>
@@ -317,13 +317,7 @@ export function NoteToolbar({ editor, system = false, history = true }: { editor
       return {
         canUndo: e.can().undo(),
         canRedo: e.can().redo(),
-        block: e.isActive("heading", { level: 1 })
-          ? "h1"
-          : e.isActive("heading", { level: 2 })
-            ? "h2"
-            : e.isActive("heading", { level: 3 })
-              ? "h3"
-              : "p",
+        block: e.isActive("heading", { level: 1 }) ? "h1" : e.isActive("heading", { level: 2 }) ? "h2" : e.isActive("heading", { level: 3 }) ? "h3" : "p",
         fontFamily: style.fontFamily ?? "",
         fontSize: style.fontSize ?? "",
         color: style.color ?? null,
@@ -354,7 +348,10 @@ export function NoteToolbar({ editor, system = false, history = true }: { editor
 
   function setBlock(value: string) {
     if (value === "p") chain().setParagraph().run();
-    else chain().toggleHeading({ level: Number(value.slice(1)) as 1 | 2 | 3 }).run();
+    else
+      chain()
+        .toggleHeading({ level: Number(value.slice(1)) as 1 | 2 | 3 })
+        .run();
   }
 
   function applyLink(close: () => void) {
@@ -485,47 +482,52 @@ export function NoteToolbar({ editor, system = false, history = true }: { editor
       <ToolButton icon={Strikethrough} label={t("editor.strike")} active={state.strike} onClick={() => chain().toggleStrike().run()} />
 
       {!system && (
-      <>
-      <ToolMenu icon={Baseline} label={t("editor.color")} indicator={state.color ?? "currentColor"}>
-        {(close) => (
-          <Swatches
-            colors={TEXT_COLORS}
-            clearLabel={t("editor.colorReset")}
-            onPick={(color) => {
-              chain().setColor(color).run();
-              close();
-            }}
-            onClear={() => {
-              chain().unsetColor().run();
-              close();
-            }}
+        <>
+          <ToolMenu icon={Baseline} label={t("editor.color")} indicator={state.color ?? "currentColor"}>
+            {(close) => (
+              <Swatches
+                colors={TEXT_COLORS}
+                clearLabel={t("editor.colorReset")}
+                onPick={(color) => {
+                  chain().setColor(color).run();
+                  close();
+                }}
+                onClear={() => {
+                  chain().unsetColor().run();
+                  close();
+                }}
+              />
+            )}
+          </ToolMenu>
+
+          <ToolMenu icon={Highlighter} label={t("editor.highlight")} indicator={state.highlight}>
+            {(close) => (
+              <Swatches
+                colors={HIGHLIGHT_COLORS}
+                clearLabel={t("editor.highlightReset")}
+                onPick={(color) => {
+                  chain().setHighlight({ color }).run();
+                  close();
+                }}
+                onClear={() => {
+                  chain().unsetHighlight().run();
+                  close();
+                }}
+              />
+            )}
+          </ToolMenu>
+
+          <Separator />
+
+          <ToolButton icon={AlignLeft} label={t("editor.align.left")} active={state.align === "left"} onClick={() => chain().setTextAlign("left").run()} />
+          <ToolButton
+            icon={AlignCenter}
+            label={t("editor.align.center")}
+            active={state.align === "center"}
+            onClick={() => chain().setTextAlign("center").run()}
           />
-        )}
-      </ToolMenu>
-
-      <ToolMenu icon={Highlighter} label={t("editor.highlight")} indicator={state.highlight}>
-        {(close) => (
-          <Swatches
-            colors={HIGHLIGHT_COLORS}
-            clearLabel={t("editor.highlightReset")}
-            onPick={(color) => {
-              chain().setHighlight({ color }).run();
-              close();
-            }}
-            onClear={() => {
-              chain().unsetHighlight().run();
-              close();
-            }}
-          />
-        )}
-      </ToolMenu>
-
-      <Separator />
-
-      <ToolButton icon={AlignLeft} label={t("editor.align.left")} active={state.align === "left"} onClick={() => chain().setTextAlign("left").run()} />
-      <ToolButton icon={AlignCenter} label={t("editor.align.center")} active={state.align === "center"} onClick={() => chain().setTextAlign("center").run()} />
-      <ToolButton icon={AlignRight} label={t("editor.align.right")} active={state.align === "right"} onClick={() => chain().setTextAlign("right").run()} />
-      </>
+          <ToolButton icon={AlignRight} label={t("editor.align.right")} active={state.align === "right"} onClick={() => chain().setTextAlign("right").run()} />
+        </>
       )}
       {/* Listes : toujours dans la barre. Citation et lien sont rangés dans « Plus d'outils » (…). */}
       <Separator />
@@ -534,122 +536,122 @@ export function NoteToolbar({ editor, system = false, history = true }: { editor
       <ToolButton icon={ListChecks} label={t("editor.taskList")} active={state.task} onClick={() => chain().toggleTaskList().run()} />
 
       {!system && (
-      <>
-      <Separator />
+        <>
+          <Separator />
 
-      {/* Tableau */}
-      <ToolMenu icon={Table2} label={t("editor.table.label")} active={state.table} wide>
-        {(close) => {
-          const run = (action: () => boolean) => () => {
-            action();
-            close();
-          };
+          {/* Tableau */}
+          <ToolMenu icon={Table2} label={t("editor.table.label")} active={state.table} wide>
+            {(close) => {
+              const run = (action: () => boolean) => () => {
+                action();
+                close();
+              };
 
-          if (!state.table) {
-            return (
-              <>
-                <MenuItem label={t("editor.table.insert")} onClick={run(() => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run())} />
-                <MenuItem label={t("editor.table.insertPlain")} onClick={run(() => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: false }).run())} />
-              </>
-            );
-          }
+              if (!state.table) {
+                return (
+                  <>
+                    <MenuItem label={t("editor.table.insert")} onClick={run(() => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run())} />
+                    <MenuItem
+                      label={t("editor.table.insertPlain")}
+                      onClick={run(() => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: false }).run())}
+                    />
+                  </>
+                );
+              }
 
-          return (
-            <>
-              <MenuItem label={t("editor.table.rowBefore")} onClick={run(() => chain().addRowBefore().run())} />
-              <MenuItem label={t("editor.table.rowAfter")} onClick={run(() => chain().addRowAfter().run())} />
-              <MenuItem label={t("editor.table.colBefore")} onClick={run(() => chain().addColumnBefore().run())} />
-              <MenuItem label={t("editor.table.colAfter")} onClick={run(() => chain().addColumnAfter().run())} />
-              <div className="my-1 h-px bg-border" />
-              <MenuItem label={t("editor.table.toggleHeader")} onClick={run(() => chain().toggleHeaderRow().run())} />
-              <MenuItem label={t("editor.table.merge")} disabled={!editor.can().mergeOrSplit()} onClick={run(() => chain().mergeOrSplit().run())} />
-              <div className="my-1 h-px bg-border" />
-              <MenuItem danger label={t("editor.table.deleteRow")} onClick={run(() => chain().deleteRow().run())} />
-              <MenuItem danger label={t("editor.table.deleteCol")} onClick={run(() => chain().deleteColumn().run())} />
-              <MenuItem danger label={t("editor.table.delete")} onClick={run(() => chain().deleteTable().run())} />
-            </>
-          );
-        }}
-      </ToolMenu>
+              return (
+                <>
+                  <MenuItem label={t("editor.table.rowBefore")} onClick={run(() => chain().addRowBefore().run())} />
+                  <MenuItem label={t("editor.table.rowAfter")} onClick={run(() => chain().addRowAfter().run())} />
+                  <MenuItem label={t("editor.table.colBefore")} onClick={run(() => chain().addColumnBefore().run())} />
+                  <MenuItem label={t("editor.table.colAfter")} onClick={run(() => chain().addColumnAfter().run())} />
+                  <div className="my-1 h-px bg-border" />
+                  <MenuItem label={t("editor.table.toggleHeader")} onClick={run(() => chain().toggleHeaderRow().run())} />
+                  <MenuItem label={t("editor.table.merge")} disabled={!editor.can().mergeOrSplit()} onClick={run(() => chain().mergeOrSplit().run())} />
+                  <div className="my-1 h-px bg-border" />
+                  <MenuItem danger label={t("editor.table.deleteRow")} onClick={run(() => chain().deleteRow().run())} />
+                  <MenuItem danger label={t("editor.table.deleteCol")} onClick={run(() => chain().deleteColumn().run())} />
+                  <MenuItem danger label={t("editor.table.delete")} onClick={run(() => chain().deleteTable().run())} />
+                </>
+              );
+            }}
+          </ToolMenu>
 
-      <ToolButton
-        icon={StickyNote}
-        label={state.callout ? t("editor.callout.unwrap") : t("editor.callout.insert")}
-        active={state.callout}
-        onClick={() => (state.callout ? chain().unsetCallout().run() : chain().setCallout().run())}
-      />
-      <ToolButton icon={GitCommitHorizontal} label={t("editor.chain.insert")} onClick={() => chain().insertChain().run()} />
-      <ToolButton icon={Workflow} label={t("editor.diagram.insert")} onClick={() => chain().insertDiagram().run()} />
-      <Separator />
+          <ToolButton
+            icon={StickyNote}
+            label={state.callout ? t("editor.callout.unwrap") : t("editor.callout.insert")}
+            active={state.callout}
+            onClick={() => (state.callout ? chain().unsetCallout().run() : chain().setCallout().run())}
+          />
+          <ToolButton icon={GitCommitHorizontal} label={t("editor.chain.insert")} onClick={() => chain().insertChain().run()} />
+          <ToolButton icon={Workflow} label={t("editor.diagram.insert")} onClick={() => chain().insertDiagram().run()} />
+          <Separator />
 
-      {/* Outils moins courants, regroupés pour alléger la barre. */}
-      <ToolMenu
-        icon={MoreHorizontal}
-        label={t("editor.more")}
-        alignRight
-        active={state.sup || state.sub || state.code || state.codeBlock || state.align === "justify" || state.quote || state.link}
-        onToggle={(open) => {
-          if (!open) setLinkOpen(false);
-        }}
-        wide
-      >
-        {(close) => {
-          const item = (icon: typeof Bold, label: string, active: boolean, action: () => boolean) => {
-            const Icon = icon;
-            return (
-              <button
-                type="button"
-                role="menuitemcheckbox"
-                aria-checked={active}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => {
-                  action();
-                  close();
-                }}
-                className={cn(
-                  "flex h-8 w-full items-center gap-2 rounded px-2 text-left text-sm hover:bg-accent",
-                  active && "text-primary",
-                )}
-              >
-                <Icon className="size-4" />
-                <span className="flex-1">{label}</span>
-                {active && <span aria-hidden>✓</span>}
-              </button>
-            );
-          };
-          // « Lien » : le champ d'adresse s'affiche dans le menu.
-          if (linkOpen) return linkForm(close);
-          return (
-            <>
-              {/* Citation et lien : rangés ici pour alléger la barre. */}
-              {item(Quote, t("editor.quote"), state.quote, () => chain().toggleBlockquote().run())}
-              <button
-                type="button"
-                role="menuitem"
-                aria-haspopup="dialog"
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => setLinkOpen(true)}
-                className={cn("flex h-8 w-full items-center gap-2 rounded px-2 text-left text-sm hover:bg-accent", state.link && "text-primary")}
-              >
-                <Link2 className="size-4" />
-                <span className="flex-1">{t("editor.link.label")}</span>
-                {state.link && <span aria-hidden>✓</span>}
-              </button>
-              <div className="my-1 h-px bg-border" />
-              {item(SupIcon, t("editor.superscript"), state.sup, () => chain().toggleSuperscript().run())}
-              {item(SubIcon, t("editor.subscript"), state.sub, () => chain().toggleSubscript().run())}
-              {item(Code, t("editor.code"), state.code, () => chain().toggleCode().run())}
-              {item(AlignJustify, t("editor.align.justify"), state.align === "justify", () => chain().setTextAlign("justify").run())}
-              <div className="my-1 h-px bg-border" />
-              {item(Code2, t("editor.codeBlock"), state.codeBlock, () => chain().toggleCodeBlock().run())}
-              {item(Minus, t("editor.rule"), false, () => chain().setHorizontalRule().run())}
-              <div className="my-1 h-px bg-border" />
-              {item(RemoveFormatting, t("editor.clear"), false, () => chain().unsetAllMarks().run())}
-            </>
-          );
-        }}
-      </ToolMenu>
-      </>
+          {/* Outils moins courants, regroupés pour alléger la barre. */}
+          <ToolMenu
+            icon={MoreHorizontal}
+            label={t("editor.more")}
+            alignRight
+            active={state.sup || state.sub || state.code || state.codeBlock || state.align === "justify" || state.quote || state.link}
+            onToggle={(open) => {
+              if (!open) setLinkOpen(false);
+            }}
+            wide
+          >
+            {(close) => {
+              const item = (icon: typeof Bold, label: string, active: boolean, action: () => boolean) => {
+                const Icon = icon;
+                return (
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={active}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => {
+                      action();
+                      close();
+                    }}
+                    className={cn("flex h-8 w-full items-center gap-2 rounded px-2 text-left text-sm hover:bg-accent", active && "text-primary")}
+                  >
+                    <Icon className="size-4" />
+                    <span className="flex-1">{label}</span>
+                    {active && <span aria-hidden>✓</span>}
+                  </button>
+                );
+              };
+              // « Lien » : le champ d'adresse s'affiche dans le menu.
+              if (linkOpen) return linkForm(close);
+              return (
+                <>
+                  {/* Citation et lien : rangés ici pour alléger la barre. */}
+                  {item(Quote, t("editor.quote"), state.quote, () => chain().toggleBlockquote().run())}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    aria-haspopup="dialog"
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => setLinkOpen(true)}
+                    className={cn("flex h-8 w-full items-center gap-2 rounded px-2 text-left text-sm hover:bg-accent", state.link && "text-primary")}
+                  >
+                    <Link2 className="size-4" />
+                    <span className="flex-1">{t("editor.link.label")}</span>
+                    {state.link && <span aria-hidden>✓</span>}
+                  </button>
+                  <div className="my-1 h-px bg-border" />
+                  {item(SupIcon, t("editor.superscript"), state.sup, () => chain().toggleSuperscript().run())}
+                  {item(SubIcon, t("editor.subscript"), state.sub, () => chain().toggleSubscript().run())}
+                  {item(Code, t("editor.code"), state.code, () => chain().toggleCode().run())}
+                  {item(AlignJustify, t("editor.align.justify"), state.align === "justify", () => chain().setTextAlign("justify").run())}
+                  <div className="my-1 h-px bg-border" />
+                  {item(Code2, t("editor.codeBlock"), state.codeBlock, () => chain().toggleCodeBlock().run())}
+                  {item(Minus, t("editor.rule"), false, () => chain().setHorizontalRule().run())}
+                  <div className="my-1 h-px bg-border" />
+                  {item(RemoveFormatting, t("editor.clear"), false, () => chain().unsetAllMarks().run())}
+                </>
+              );
+            }}
+          </ToolMenu>
+        </>
       )}
     </div>
   );

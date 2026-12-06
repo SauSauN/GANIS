@@ -8,7 +8,7 @@
   "listLabel": "Versions",
   "loading": "Loading…",
   "none": "No version yet.",
-  "noneHint": "A version is created automatically at the start of each editing session. You can also name the current state on the left.",
+  "noneHint": "A version is created each session.",
   "auto": "Automatic version",
   "delete": "Delete this version",
   "compare": "Differences between the version of {{date}} and the current state",

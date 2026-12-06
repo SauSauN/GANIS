@@ -1,3 +1,4 @@
+import { fileNameOf } from "@/lib/notify";
 import { useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -10,7 +11,6 @@ import {
   FilePlus2,
   FolderInput,
   History,
-  Loader2,
   MessageSquareText,
   Paperclip,
   PencilLine,
@@ -18,6 +18,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { SelectionBar, SelectionCheckbox } from "@/components/common/SelectionBar";
 import { ActionMenu, type MenuItem } from "@/components/documents/ActionMenu";
 import { DocumentIcon } from "@/components/documents/DocumentIcon";
@@ -35,6 +36,7 @@ import {
   errorText,
   extensionOf,
   finishExternal,
+  externalKey,
   formatSize,
   MAX_DOCUMENT_BYTES,
   moveInList,
@@ -105,7 +107,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
       <InfoTip>{t("reading.hint")}</InfoTip>
     </div>
   );
-  const openHere = list.filter((document) => external[document.id]);
+  const openHere = list.filter((document) => external[externalKey(projectId, document.id)]);
 
   const date = (iso: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" }).format(new Date(iso));
 
@@ -200,15 +202,27 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
     run(async () => {
       const next = moveInList(list, index, delta);
       if (next === list) return;
-      setNode(projectId, nodeId, next.map((document, position) => ({ ...document, position })));
-      setNode(projectId, nodeId, await api.reorderStructureDocuments(projectId, nodeId, next.map((document) => document.id)));
+      setNode(
+        projectId,
+        nodeId,
+        next.map((document, position) => ({ ...document, position })),
+      );
+      setNode(
+        projectId,
+        nodeId,
+        await api.reorderStructureDocuments(
+          projectId,
+          nodeId,
+          next.map((document) => document.id),
+        ),
+      );
       // Le focus suit le document déplacé.
       window.setTimeout(() => listRef.current?.querySelectorAll<HTMLElement>("[data-row]")[index + delta]?.focus(), 0);
     });
 
   const remove = (document: StructureDocument) =>
     run(async () => {
-      if (external[document.id]) await finishExternal(projectId, document.id);
+      if (external[externalKey(projectId, document.id)]) await finishExternal(projectId, document.id);
       const trashId = await api.deleteStructureDocument(projectId, document.id);
       removeDocument(projectId, document.id);
       announceDeletion(projectId, trashId, "document", document.name);
@@ -221,7 +235,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
     setBusy(t("selection.deleting", { count: chosen.length }));
     try {
       for (const document of chosen) {
-        if (external[document.id]) await finishExternal(projectId, document.id);
+        if (external[externalKey(projectId, document.id)]) await finishExternal(projectId, document.id);
         trashIds.push(await api.deleteStructureDocument(projectId, document.id));
         removeDocument(projectId, document.id);
       }
@@ -259,7 +273,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
   const saveAs = (document: StructureDocument) =>
     run(async () => {
       const written = await api.saveStructureDocumentAs(projectId, document.id, null, t("dialogs.saveAs"));
-      if (written) toast({ message: t("saved", { name: written }), tone: "success" });
+      if (written) toast({ message: t("saved", { name: fileNameOf(written) }), tone: "success", reveal: written });
     });
 
   const replace = (document: StructureDocument) =>
@@ -312,12 +326,31 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
         disabled: !canOpenExternally(document.name),
         run: () => void openExternally(projectId, document),
       },
-      { id: "rename", label: t("actions.rename"), icon: PencilLine, hint: "F2", separated: true, run: () => setRenaming({ id: document.id, value: document.name }) },
-      { id: "note", label: document.note ? t("actions.editNote") : t("actions.addNote"), icon: MessageSquareText, run: () => setNoteOf({ document, value: document.note }) },
+      {
+        id: "rename",
+        label: t("actions.rename"),
+        icon: PencilLine,
+        hint: "F2",
+        separated: true,
+        run: () => setRenaming({ id: document.id, value: document.name }),
+      },
+      {
+        id: "note",
+        label: document.note ? t("actions.editNote") : t("actions.addNote"),
+        icon: MessageSquareText,
+        run: () => setNoteOf({ document, value: document.note }),
+      },
       { id: "replace", label: t("actions.replace"), icon: RefreshCw, run: () => void replace(document) },
       { id: "versions", label: t("actions.versionsCount", { count: document.versions }), icon: History, run: () => setVersionsOf(document) },
       { id: "saveAs", label: t("actions.saveAs"), icon: Download, run: () => void saveAs(document) },
-      { id: "move", label: t("actions.move"), icon: FolderInput, separated: true, disabled: nodeOptions.length < 2, run: () => setMoving({ document, target: document.nodeId }) },
+      {
+        id: "move",
+        label: t("actions.move"),
+        icon: FolderInput,
+        separated: true,
+        disabled: nodeOptions.length < 2,
+        run: () => setMoving({ document, target: document.nodeId }),
+      },
       { id: "up", label: t("actions.up"), icon: ArrowUp, hint: "Alt+↑", disabled: index === 0, run: () => void reorder(index, -1) },
       { id: "down", label: t("actions.down"), icon: ArrowDown, hint: "Alt+↓", disabled: index === list.length - 1, run: () => void reorder(index, 1) },
       { id: "delete", label: t("actions.delete"), icon: Trash2, hint: t("keys.delete"), danger: true, separated: true, run: () => void remove(document) },
@@ -382,13 +415,17 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
 
           {busy && (
             <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" />
+              <LoadingDots className="size-4" />
               <span className="truncate">{busy}</span>
             </p>
           )}
 
           {openHere.map((document) => (
-            <div key={document.id} role="status" className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
+            <div
+              key={document.id}
+              role="status"
+              className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm"
+            >
               <ExternalLink className="size-4 shrink-0 text-primary" />
               <span className="min-w-0 flex-1">
                 <span className="font-medium">{t("external.open", { name: document.name })}</span>
@@ -402,7 +439,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
 
           {documents === null ? (
             <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-              <Loader2 className="size-4 animate-spin" />
+              <LoadingDots className="size-4" />
               {t("loading")}
             </p>
           ) : list.length === 0 ? (
@@ -507,7 +544,12 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
                         </button>
                       )}
                       <p className="truncate text-xs text-muted-foreground">
-                        {[extensionOf(document.name) || t("kinds.other"), formatSize(document.size), t("updatedOn", { date: date(document.updatedAt) }), document.versions ? t("versionsShort", { count: document.versions }) : null]
+                        {[
+                          extensionOf(document.name) || t("kinds.other"),
+                          formatSize(document.size),
+                          t("updatedOn", { date: date(document.updatedAt) }),
+                          document.versions ? t("versionsShort", { count: document.versions }) : null,
+                        ]
                           .filter(Boolean)
                           .join(" · ")}
                       </p>
@@ -521,7 +563,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
                         </button>
                       )}
                     </div>
-                    {external[document.id] && (
+                    {external[externalKey(projectId, document.id)] && (
                       <span className="hidden rounded-full bg-primary/10 px-2 py-0.5 text-[0.7rem] text-primary sm:inline">{t("external.badge")}</span>
                     )}
                     <Button

@@ -1,7 +1,8 @@
 import { doubleClickHint } from "@/lib/doubleClick";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BookOpenText, FileText, ListTree, Loader2, PanelLeftClose, PanelLeftOpen, PenLine, RefreshCw, FileUp } from "lucide-react";
+import { BookOpenText, FileText, ListTree, PanelLeftClose, PanelLeftOpen, PenLine, RefreshCw, FileUp } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { ExportMenu } from "@/components/novel/ExportMenu";
 import { ProgressBar } from "@/components/novel/NovelSheetCards";
 import { useManuscript } from "@/components/novel/useManuscript";
@@ -15,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import type { Project, StructureNode } from "@/types";
 import "@/components/novel/manuscript.css";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface ManuscriptViewProps {
   project: Project;
@@ -93,7 +95,7 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
   if (!structure || !manuscript.ready) {
     return (
       <main className="flex min-h-0 flex-1 items-center justify-center text-sm text-muted-foreground" role="status">
-        <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
+        <LoadingDots className="mr-2 size-4" aria-hidden="true" />
         {t("text.loading")}
       </main>
     );
@@ -108,7 +110,7 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
       {/* Barre du manuscrit */}
       <div className="flex flex-wrap items-center gap-3 border-b bg-card/60 px-3 py-2">
         <Button variant="ghost" size="icon-sm" onClick={toggleToc} aria-label={t("manuscript.toc")} aria-expanded={toc} title={t("manuscript.toc")}>
-          {toc ? <PanelLeftClose /> : <PanelLeftOpen />}
+          <IconSwap state={toc}>{toc ? <PanelLeftClose /> : <PanelLeftOpen />}</IconSwap>
         </Button>
         {/* Une seule ligne (résumé puis objectif) : même hauteur que les autres barres. */}
         <div className="flex min-w-0 items-center gap-3">
@@ -128,7 +130,7 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
         <div className="ml-auto flex items-center gap-2">
           {manuscript.loading && (
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
-              <Loader2 className="size-3.5 animate-spin" />
+              <LoadingDots className="size-3.5" />
               {t("manuscript.loadingDocuments")}
             </span>
           )}
@@ -163,7 +165,7 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
         )}
 
         {/* Texte */}
-        <div ref={scrollRef} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">
+        <div ref={scrollRef} className="screen-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">
           {empty ? (
             <div className="mx-auto flex max-w-md flex-col items-center px-6 py-20 text-center">
               <BookOpenText className="size-8 text-muted-foreground/60" aria-hidden="true" />
@@ -221,7 +223,9 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
                           {entry.source === "documents" ? <FileText className="size-3.5" /> : <PenLine className="size-3.5" />}
                           {labelOf(entry.node)}
                         </button>
-                        {entry.source === "documents" && <p className="mt-1 max-w-56 text-right text-[0.65rem] leading-tight text-muted-foreground">{t("manuscript.fromDocuments")}</p>}
+                        {entry.source === "documents" && (
+                          <p className="mt-1 max-w-56 text-right text-[0.65rem] leading-tight text-muted-foreground">{t("manuscript.fromDocuments")}</p>
+                        )}
                       </div>
                     </section>
                   ),

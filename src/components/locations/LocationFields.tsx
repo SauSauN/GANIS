@@ -7,13 +7,7 @@ import { ColorsField, ReferenceField, TagsField } from "@/components/characters/
 import type { LocationLabels } from "@/components/locations/useLocationLabels";
 import { fieldClass } from "@/components/workspace/views/PageShell";
 import { fullName } from "@/lib/characters";
-import {
-  buildLocationTree,
-  flattenTree,
-  selfAndDescendants,
-  statusValues,
-  type LocationField,
-} from "@/lib/locations";
+import { buildLocationTree, flattenTree, selfAndDescendants, statusValues, type LocationField } from "@/lib/locations";
 import { cn } from "@/lib/utils";
 import { useProjectCharacters } from "@/stores/characterStore";
 import { useLocationStore } from "@/stores/locationStore";
@@ -41,31 +35,14 @@ interface LocationSelectProps {
 }
 
 /** Liste déroulante des lieux, en arborescence (indentation). */
-export function LocationSelect({
-  id,
-  value,
-  onChange,
-  locations,
-  exclude,
-  emptyLabel,
-  extraOptions,
-  disabled,
-}: LocationSelectProps) {
+export function LocationSelect({ id, value, onChange, locations, exclude, emptyLabel, extraOptions, disabled }: LocationSelectProps) {
   const { t } = useTranslation("locations");
-  const nodes = flattenTree(buildLocationTree(locations)).filter(
-    (node) => !exclude?.has(node.location.id),
-  );
+  const nodes = flattenTree(buildLocationTree(locations)).filter((node) => !exclude?.has(node.location.id));
   const known = !value || locations.some((location) => location.id === value);
   const byId = new Map(locations.map((location) => [location.id, location]));
 
   return (
-    <select
-      id={id}
-      value={value}
-      disabled={disabled}
-      onChange={(e) => onChange(e.target.value)}
-      className={selectClass}
-    >
+    <select id={id} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} className={selectClass}>
       <option value="">{emptyLabel}</option>
       {nodes.map((node) => {
         // Le parent est indiqué à côté du nom (et non par une indentation,
@@ -113,16 +90,8 @@ export function CharacterSelect({
   const known = !value || !loaded || characters.some((character) => character.id === value);
 
   return (
-    <select
-      id={id}
-      value={value}
-      disabled={disabled || !loaded}
-      onChange={(e) => onChange(e.target.value)}
-      className={selectClass}
-    >
-      <option value="">
-        {loaded && characters.length === 0 ? t("link.noCharacters") : (emptyLabel ?? t("link.none"))}
-      </option>
+    <select id={id} value={value} disabled={disabled || !loaded} onChange={(e) => onChange(e.target.value)} className={selectClass}>
+      <option value="">{loaded && characters.length === 0 ? t("link.noCharacters") : (emptyLabel ?? t("link.none"))}</option>
       {characters.map((character) => (
         <option key={character.id} value={character.id}>
           {fullName(character)}
@@ -152,17 +121,7 @@ interface LocationFieldInputProps {
 }
 
 /** Saisie d'un champ du catalogue, selon sa nature. */
-export function LocationFieldInput({
-  id,
-  projectId,
-  field,
-  value,
-  onChange,
-  labels,
-  locations,
-  selfId,
-  disabled,
-}: LocationFieldInputProps) {
+export function LocationFieldInput({ id, projectId, field, value, onChange, labels, locations, selfId, disabled }: LocationFieldInputProps) {
   const { t } = useTranslation("locations");
   const placeholder = labels.placeholder(field.key);
 
@@ -182,19 +141,11 @@ export function LocationFieldInput({
       );
 
     case "tags":
-      return (
-        <TagsField id={id} value={value} onChange={onChange} placeholder={placeholder} disabled={disabled} />
-      );
+      return <TagsField id={id} value={value} onChange={onChange} placeholder={placeholder} disabled={disabled} />;
 
     case "choice":
       return (
-        <select
-          id={id}
-          value={value}
-          disabled={disabled}
-          onChange={(e) => onChange(e.target.value)}
-          className={selectClass}
-        >
+        <select id={id} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} className={selectClass}>
           <option value="">{t("link.none")}</option>
           {field.options.map((option) => (
             <option key={option} value={option}>
@@ -205,9 +156,7 @@ export function LocationFieldInput({
       );
 
     case "reference":
-      return (
-        <ReferenceField id={id} projectId={projectId} value={value} onChange={onChange} disabled={disabled} />
-      );
+      return <ReferenceField id={id} projectId={projectId} value={value} onChange={onChange} disabled={disabled} />;
 
     case "colors":
       return <ColorsField id={id} value={value} onChange={onChange} disabled={disabled} />;
@@ -228,20 +177,11 @@ export function LocationFieldInput({
     }
 
     case "character":
-      return (
-        <CharacterSelect id={id} projectId={projectId} value={value} onChange={onChange} disabled={disabled} />
-      );
+      return <CharacterSelect id={id} projectId={projectId} value={value} onChange={onChange} disabled={disabled} />;
 
     default:
       return (
-        <Input
-          id={id}
-          value={value}
-          maxLength={field.maxLength}
-          placeholder={placeholder}
-          disabled={disabled}
-          onChange={(e) => onChange(e.target.value)}
-        />
+        <Input id={id} value={value} maxLength={field.maxLength} placeholder={placeholder} disabled={disabled} onChange={(e) => onChange(e.target.value)} />
       );
   }
 }
@@ -371,24 +311,10 @@ export function StatusSelect({
               }
             }}
           />
-          <Button
-            type="button"
-            size="icon"
-            variant="outline"
-            disabled={busy}
-            onClick={() => void confirm()}
-            aria-label={t("characters:choice.confirm")}
-          >
+          <Button type="button" size="icon" variant="outline" disabled={busy} onClick={() => void confirm()} aria-label={t("characters:choice.confirm")}>
             <Check />
           </Button>
-          <Button
-            type="button"
-            size="icon"
-            variant="ghost"
-            disabled={busy}
-            onClick={() => setAdding(false)}
-            aria-label={t("characters:choice.cancel")}
-          >
+          <Button type="button" size="icon" variant="ghost" disabled={busy} onClick={() => setAdding(false)} aria-label={t("characters:choice.cancel")}>
             <X />
           </Button>
         </div>

@@ -131,6 +131,18 @@ describe("dispositions", () => {
     expect(d("a", "b")).toBeLessThan(d("a", "e"));
   });
 
+  it("force : une chaîne occupe l'écran au lieu d'une diagonale", () => {
+    const chain = Array.from({ length: 9 }, (_, i) => `p${i}`);
+    const chainLinks = chain.slice(1).map((id, i) => ({ source: chain[i], target: id, weight: 5 }));
+    const p = forceLayout(chain, chainLinks);
+    const xs = Object.values(p).map((q) => q.x);
+    const ys = Object.values(p).map((q) => q.y);
+    const width = Math.max(...xs) - Math.min(...xs);
+    const height = Math.max(...ys) - Math.min(...ys);
+    expect(width / height).toBeLessThan(2.5);
+    expect(minDistance(p)).toBeGreaterThan(150);
+  });
+
   it("groupes : un cercle par groupe, sans chevauchement", () => {
     const { positions, centers } = groupLayout([
       { key: "main", ids: ["a", "b", "c"] },
@@ -142,7 +154,13 @@ describe("dispositions", () => {
   });
 
   it("centré : distances et anneaux", () => {
-    expect(distancesFrom("a", links)).toEqual(new Map([["a", 0], ["b", 1], ["c", 2]]));
+    expect(distancesFrom("a", links)).toEqual(
+      new Map([
+        ["a", 0],
+        ["b", 1],
+        ["c", 2],
+      ]),
+    );
 
     const { positions } = egoLayout("a", ids, links);
     const r = (id: string) => Math.hypot(positions[id].x, positions[id].y);
@@ -153,21 +171,20 @@ describe("dispositions", () => {
   });
 
   it("ordre en cercle : les personnages liés sont voisins", () => {
-    const order = circularOrder(["a", "x", "b", "y"], [
-      { source: "a", target: "b" },
-      { source: "x", target: "y" },
-      { source: "a", target: "b" },
-    ]);
+    const order = circularOrder(
+      ["a", "x", "b", "y"],
+      [
+        { source: "a", target: "b" },
+        { source: "x", target: "y" },
+        { source: "a", target: "b" },
+      ],
+    );
     expect(order).toHaveLength(4);
     expect(Math.abs(order.indexOf("a") - order.indexOf("b"))).toBe(1);
   });
 
   it("relations multiples entre deux personnages : arcs écartés", () => {
-    const offsets = parallelOffsets([
-      relation("r1", "a", "b"),
-      relation("r2", "b", "a"),
-      relation("r3", "a", "c"),
-    ]);
+    const offsets = parallelOffsets([relation("r1", "a", "b"), relation("r2", "b", "a"), relation("r3", "a", "c")]);
     expect(offsets.get("r3")).toBe(0);
     expect(Math.abs(offsets.get("r1")!)).toBe(0.5);
     // Sens opposés, mais arcs de part et d'autre (pas superposés).

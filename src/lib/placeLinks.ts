@@ -1,11 +1,6 @@
 import { CHARACTER_FIELDS } from "@/lib/characters";
 import { LOCATION_FIELDS } from "@/lib/locations";
-import type {
-  Character,
-  CharacterLocation,
-  CharacterLocationInput,
-  Location,
-} from "@/types";
+import type { Character, CharacterLocation, CharacterLocationInput, Location } from "@/types";
 
 /*
  * Liens entre personnages et lieux.
@@ -64,11 +59,7 @@ export function inputFromPlaceLink(link: CharacterLocation): CharacterLocationIn
 }
 
 /** Liens d'un personnage ou d'un lieu, dans l'ordre des natures puis de création. */
-export function linksOf(
-  links: CharacterLocation[],
-  side: "character" | "location",
-  id: string,
-): CharacterLocation[] {
+export function linksOf(links: CharacterLocation[], side: "character" | "location", id: string): CharacterLocation[] {
   const order = (type: string) => {
     const index = PLACE_LINK_TYPES.indexOf(type as PlaceLinkType);
     return index === -1 ? PLACE_LINK_TYPES.length : index;
@@ -84,14 +75,10 @@ export function linksOf(
 // ----------------------------------------------------------------------------
 
 /** Champs de personnage qui désignent un lieu (« Origine »). */
-export const CHARACTER_PLACE_FIELDS = CHARACTER_FIELDS.filter((field) => field.kind === "place").map(
-  (field) => field.key,
-);
+export const CHARACTER_PLACE_FIELDS = CHARACTER_FIELDS.filter((field) => field.kind === "place").map((field) => field.key);
 
 /** Champs de lieu qui désignent un personnage (« Dirigeant »). */
-export const LOCATION_CHARACTER_FIELDS = LOCATION_FIELDS.filter((field) => field.kind === "character").map(
-  (field) => field.key,
-);
+export const LOCATION_CHARACTER_FIELDS = LOCATION_FIELDS.filter((field) => field.kind === "character").map((field) => field.key);
 
 export interface Mention<T> {
   /** Fiche qui cite. */
@@ -121,10 +108,7 @@ export function charactersCitingLocation(characters: Character[], locationId: st
 }
 
 /** Lieux désignés par les champs d'un personnage (son origine). */
-export function locationsOfCharacterFields(
-  character: Character,
-  locations: Location[],
-): Mention<Location>[] {
+export function locationsOfCharacterFields(character: Character, locations: Location[]): Mention<Location>[] {
   return CHARACTER_PLACE_FIELDS.flatMap((field) => {
     const location = locations.find((item) => item.id === character.fields[field]);
     return location ? [{ item: location, field }] : [];

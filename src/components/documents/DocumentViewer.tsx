@@ -1,37 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Download,
-  ExternalLink,
-  FileQuestion,
-  History,
-  Loader2,
-  Maximize,
-  MoveHorizontal,
-  Save,
-  X,
-  ZoomIn,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, ExternalLink, FileQuestion, History, Maximize, MoveHorizontal, Save, X, ZoomIn } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { DocumentIcon } from "@/components/documents/DocumentIcon";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { api } from "@/lib/api";
-import {
-  canOpenExternally,
-  documentKind,
-  errorText,
-  extensionOf,
-  formatSize,
-  loadDocumentBlob,
-  openExternally,
-  useDocumentStore,
-} from "@/lib/documents";
+import { canOpenExternally, documentKind, errorText, extensionOf, formatSize, loadDocumentBlob, openExternally, useDocumentStore } from "@/lib/documents";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { cn } from "@/lib/utils";
 import { toast } from "@/stores/toastStore";
 import type { StructureDocument } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface DocumentViewerProps {
   projectId: string;
@@ -110,10 +90,11 @@ export function DocumentViewer({ projectId, documents, documentId, onClose, onSh
   const go = useCallback(
     (delta: number) => {
       const next = documents[index + delta];
-      if (next) leave(() => {
-        setDirty(false);
-        setCurrentId(next.id);
-      });
+      if (next)
+        leave(() => {
+          setDirty(false);
+          setCurrentId(next.id);
+        });
     },
     [documents, index, leave],
   );
@@ -135,26 +116,27 @@ export function DocumentViewer({ projectId, documents, documentId, onClose, onSh
     return () => window.removeEventListener("keydown", onKey, true);
   }, [document, go]);
 
-  const close = () => leave(() => {
-    setDirty(false);
-    onClose();
-  });
+  const close = () =>
+    leave(() => {
+      setDirty(false);
+      onClose();
+    });
 
   if (!document) return null;
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => !open && close()}
-      className="flex h-[calc(100vh-2rem)] max-w-[min(96vw,1400px)] flex-col overflow-hidden p-0"
-    >
+    <Dialog open onOpenChange={(open) => !open && close()} className="flex h-[calc(100vh-2rem)] max-w-[min(96vw,1400px)] flex-col overflow-hidden p-0">
       {/* En-tête : nom, type, actions */}
       <header className="flex shrink-0 flex-wrap items-center gap-2 border-b px-4 py-2.5">
         <DocumentIcon document={document} />
         <div className="min-w-0 flex-1">
           <DialogTitle className="truncate text-base leading-6">{document.name}</DialogTitle>
           <DialogDescription className="text-xs">
-            {[extensionOf(document.name) || t("kinds.other"), formatSize(document.size), documents.length > 1 ? t("viewer.position", { index: index + 1, count: documents.length }) : null]
+            {[
+              extensionOf(document.name) || t("kinds.other"),
+              formatSize(document.size),
+              documents.length > 1 ? t("viewer.position", { index: index + 1, count: documents.length }) : null,
+            ]
               .filter(Boolean)
               .join(" · ")}
           </DialogDescription>
@@ -163,10 +145,24 @@ export function DocumentViewer({ projectId, documents, documentId, onClose, onSh
         <div className="flex items-center gap-1">
           {documents.length > 1 && (
             <>
-              <Button variant="ghost" size="icon" disabled={index <= 0} onClick={() => go(-1)} aria-label={t("viewer.previous")} title={`${t("viewer.previous")} (←)`}>
+              <Button
+                variant="ghost"
+                size="icon"
+                disabled={index <= 0}
+                onClick={() => go(-1)}
+                aria-label={t("viewer.previous")}
+                title={`${t("viewer.previous")} (←)`}
+              >
                 <ChevronLeft />
               </Button>
-              <Button variant="ghost" size="icon" disabled={index >= documents.length - 1} onClick={() => go(1)} aria-label={t("viewer.next")} title={`${t("viewer.next")} (→)`}>
+              <Button
+                variant="ghost"
+                size="icon"
+                disabled={index >= documents.length - 1}
+                onClick={() => go(1)}
+                aria-label={t("viewer.next")}
+                title={`${t("viewer.next")} (→)`}
+              >
                 <ChevronRight />
               </Button>
               <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
@@ -191,7 +187,10 @@ export function DocumentViewer({ projectId, documents, documentId, onClose, onSh
       </header>
 
       {askDiscard && (
-        <div role="alert" className="flex shrink-0 flex-wrap items-center gap-2 border-b bg-amber-50 px-4 py-2 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+        <div
+          role="alert"
+          className="flex shrink-0 flex-wrap items-center gap-2 border-b bg-amber-50 px-4 py-2 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-100"
+        >
           <span className="flex-1">{t("viewer.unsaved")}</span>
           <Button
             size="sm"
@@ -227,7 +226,7 @@ export function DocumentViewer({ projectId, documents, documentId, onClose, onSh
       <div className="min-h-0 flex-1 bg-muted/40">
         {!content ? (
           <div className="flex h-full items-center justify-center gap-2 text-sm text-muted-foreground" role="status">
-            <Loader2 className="size-4 animate-spin" />
+            <LoadingDots className="size-4" />
             {t("viewer.loading")}
           </div>
         ) : "error" in content ? (
@@ -241,14 +240,7 @@ export function DocumentViewer({ projectId, documents, documentId, onClose, onSh
         ) : kind === "word" ? (
           <WordView blob={content.blob} document={document} projectId={projectId} />
         ) : kind === "text" ? (
-          <TextEditor
-            key={content.key}
-            projectId={projectId}
-            document={document}
-            blob={content.blob}
-            onDirtyChange={setDirty}
-            saveRef={saveRef}
-          />
+          <TextEditor key={content.key} projectId={projectId} document={document} blob={content.blob} onDirtyChange={setDirty} saveRef={saveRef} />
         ) : kind === "audio" ? (
           <div className="flex h-full items-center justify-center p-6">
             <audio controls src={content.url} className="w-full max-w-xl">
@@ -293,7 +285,10 @@ function ImageView({ url, name }: { url: string; name: string }) {
             title={item.label}
             aria-label={item.label}
             onClick={() => setZoom(item.id)}
-            className={cn("flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent", zoom === item.id && "bg-accent text-foreground")}
+            className={cn(
+              "flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent",
+              zoom === item.id && "bg-accent text-foreground",
+            )}
           >
             <item.icon className="size-4" />
           </button>
@@ -303,11 +298,7 @@ function ImageView({ url, name }: { url: string; name: string }) {
         <img
           src={url}
           alt={name}
-          className={cn(
-            zoom === "fit" && "max-h-full max-w-full object-contain shadow-sm",
-            zoom === "width" && "w-full",
-            zoom === "actual" && "max-w-none",
-          )}
+          className={cn(zoom === "fit" && "max-h-full max-w-full object-contain shadow-sm", zoom === "width" && "w-full", zoom === "actual" && "max-w-none")}
         />
       </div>
     </div>
@@ -352,14 +343,14 @@ function WordView({ blob, document, projectId }: { blob: Blob; document: Structu
           </Button>
         )}
       </p>
-      <div className="min-h-0 flex-1 overflow-auto px-4 py-8">
+      <div className="screen-scroll [--screen-scroll-pad:2rem] min-h-0 flex-1 overflow-auto px-4 py-8">
         {error ? (
           <p role="alert" className="text-center text-sm text-destructive">
             {error}
           </p>
         ) : html === null ? (
           <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground" role="status">
-            <Loader2 className="size-4 animate-spin" />
+            <LoadingDots className="size-4" />
             {t("viewer.loading")}
           </p>
         ) : (
@@ -444,7 +435,7 @@ function TextEditor({ projectId, document, blob, onDirtyChange, saveRef }: TextE
           {dirty ? ` · ${t("viewer.modified")}` : ""}
         </span>
         <Button size="xs" disabled={!dirty || saving} onClick={() => void save()} title={`${t("viewer.save")} (Ctrl+S)`}>
-          {saving ? <Loader2 className="animate-spin" /> : <Save />}
+          <IconSwap state={saving}>{saving ? <LoadingDots /> : <Save />}</IconSwap>
           {t("viewer.save")}
         </Button>
       </div>

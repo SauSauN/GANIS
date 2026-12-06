@@ -68,7 +68,9 @@ export function NoteCreateView({ projectId, feature, onOpenFeature }: NoteCreate
     <PageShell title={feature.label} description={feature.description}>
       <Card className={cardClass}>
         <CardHeader className={cardHeaderClass}>
-          <TitleWithInfo className="text-base" info={t("create.cardDescription")}>{t("create.card")}</TitleWithInfo>
+          <TitleWithInfo className="text-base" info={t("create.cardDescription")}>
+            {t("create.card")}
+          </TitleWithInfo>
         </CardHeader>
         <CardContent className={cardContentClass}>
           <form onSubmit={(event) => void submit(event)} className="grid gap-5 sm:grid-cols-2">
@@ -87,7 +89,6 @@ export function NoteCreateView({ projectId, feature, onOpenFeature }: NoteCreate
               <Label htmlFor="note-create-folder">{t("create.folder")}</Label>
               <FolderSelect id="note-create-folder" folders={folders} value={folderId} onChange={setFolderId} />
             </div>
-
 
             <div className="sm:col-span-2">
               <Button type="submit" disabled={busy}>

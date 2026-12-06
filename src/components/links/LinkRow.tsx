@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useBareCards } from "@/components/workspace/views/CollapsibleCard";
 import { cn } from "@/lib/utils";
 
 /*
@@ -12,13 +13,28 @@ import { cn } from "@/lib/utils";
  */
 
 export function LinkList({ children, ordered }: { children: ReactNode; ordered?: boolean }) {
+  const bare = useBareCards();
   // `overflow-hidden` : le survol d'une ligne suit les coins arrondis.
-  const className = "divide-y overflow-hidden rounded-lg border";
+  // Sans cadre (sous-onglet de la fiche) : de fins traits entre les lignes, comme la lecture.
+  const className = bare ? "divide-y divide-border/60 border-b border-border/60" : "divide-y overflow-hidden rounded-lg border";
   return ordered ? <ol className={className}>{children}</ol> : <ul className={className}>{children}</ul>;
 }
 
 /** Groupe de lignes sous un petit titre (« Personnages (3) »). */
 export function LinkGroup({ title, count, children }: { title: string; count?: number; children: ReactNode }) {
+  const bare = useBareCards();
+  if (bare) {
+    // Même titre que les blocs de lecture (« Informations clés ») : grand, avec un trait dessous.
+    return (
+      <section>
+        <h3 className="flex items-baseline gap-2 border-b pb-3 text-lg font-semibold">
+          {title}
+          {count !== undefined && <span className="text-sm font-normal text-muted-foreground tabular-nums">{count}</span>}
+        </h3>
+        {children}
+      </section>
+    );
+  }
   return (
     <section className="space-y-2">
       <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
@@ -77,10 +93,12 @@ interface LinkRowProps {
  * reste au-dessus et garde son propre clic.
  */
 export function LinkRow({ thumb, label, labelColor, name, onOpen, detail, secondary, badge, hint, status, onEdit, editLabel, editIcon }: LinkRowProps) {
+  const bare = useBareCards();
   return (
     <li
       className={cn(
-        "flex items-center gap-3 px-3 py-2.5",
+        "flex items-center gap-3",
+        bare ? "py-3" : "px-3 py-2.5",
         onOpen && "relative transition-colors hover:bg-muted/50 focus-within:bg-muted/50",
       )}
       title={hint}

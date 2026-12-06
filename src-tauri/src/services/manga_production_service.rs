@@ -287,14 +287,14 @@ pub async fn delete_extra_page(pool: &SqlitePool, id: &str) -> AppResult<String>
 // ----------------------------------------------------------------------------
 
 /// Range le dessin d'une page (image seulement : PNG, JPEG, GIF, WebP).
-pub async fn set_extra_art(pool: &SqlitePool, id: &str, name: &str, bytes: &[u8]) -> AppResult<ExtraPage> {
+///
+/// Le type est lu dans le contenu, jamais dans le nom : un fichier renommé
+/// en `.png` sans en être un est refusé, comme pour les autres images.
+pub async fn set_extra_art(pool: &SqlitePool, id: &str, _name: &str, bytes: &[u8]) -> AppResult<ExtraPage> {
     if bytes.len() > MAX_ART_BYTES {
         return Err(invalid("manga.artTooLarge").with_param("max", MAX_ART_BYTES / (1024 * 1024)));
     }
-    let mime = crate::services::document_service::mime_of(name, bytes);
-    if !matches!(mime, "image/png" | "image/jpeg" | "image/gif" | "image/webp") {
-        return Err(invalid("manga.artNotImage"));
-    }
+    let mime = crate::services::character_service::sniff_image(bytes).ok_or_else(|| invalid("manga.artNotImage"))?;
     let now = now_utc();
     let result = sqlx::query("UPDATE manga_extra_pages SET art = ?, art_mime = ?, art_updated_at = ?, updated_at = ? WHERE id = ?")
         .bind(bytes)
@@ -463,6 +463,8 @@ mod tests {
         // Dessin : une image seulement ; il revient avec la page restaurée.
         const PNG: &[u8] = b"\x89PNG\r\n\x1a\nreste";
         assert!(set_extra_art(&pool, &extra.id, "notes.txt", b"pas une image").await.is_err());
+        // Faux PNG : le nom ne suffit pas.
+        assert!(set_extra_art(&pool, &extra.id, "faux.png", b"pas une image").await.is_err());
         let with_art = set_extra_art(&pool, &extra.id, "bonus.png", PNG).await.unwrap();
         assert!(with_art.has_art && with_art.art_updated_at.is_some());
         assert_eq!(extra_art(&pool, &extra.id).await.unwrap(), PNG);

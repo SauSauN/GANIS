@@ -1,0 +1,270 @@
+{
+  "hint": "GANIS compare vos fiches, vos liens, votre découpage et votre trame. Ce sont des invitations à vérifier, pas des erreurs : rien n'est corrigé tout seul, et vous pouvez ignorer ce qui est voulu.",
+  "analysing": "Analyse du projet…",
+  "loadFailed": "Une partie du projet n'a pas pu être lue : l'analyse est incomplète.",
+  "count_one": "{{count}} point à vérifier",
+  "count_other": "{{count}} points à vérifier",
+  "none": "Rien à signaler.",
+  "noneFiltered": "Aucun signalement avec ces filtres.",
+  "filters": {
+    "severity": "Gravité",
+    "family": "Famille",
+    "all": "Toutes"
+  },
+  "severity": {
+    "error": "Contradiction",
+    "warning": "À vérifier",
+    "info": "Remarque"
+  },
+  "severityHint": {
+    "error": "Les données se contredisent : l'une des deux est sans doute à corriger.",
+    "warning": "Probablement un oubli, mais cela peut être voulu.",
+    "info": "Souvent voulu : un simple rappel."
+  },
+  "family": {
+    "time": "Temps",
+    "family": "Famille",
+    "relations": "Relations",
+    "places": "Lieux",
+    "items": "Objets",
+    "powers": "Pouvoirs",
+    "plot": "Trame",
+    "characters": "Personnages",
+    "universe": "Règles de l'univers"
+  },
+  "actions": {
+    "open": "Ouvrir",
+    "openRelations": "Voir les relations",
+    "openPlot": "Voir dans la trame",
+    "dismiss": "Ignorer",
+    "dismissHint": "C'est voulu : le mettre à la corbeille, il ne sera plus signalé.",
+    "restore": "Signaler à nouveau",
+    "rules": "Règles",
+    "rulesHint": "Décochez une règle pour ne plus l'appliquer à ce projet."
+  },
+  "saveFailed": "Impossible d'enregistrer les réglages de cohérence.",
+  "rules": {
+    "time": {
+      "boundsReversed": {
+        "name": "Lien qui finit avant de commencer",
+        "message": "Le lien entre « {{from}} » et « {{to}} » commence à « {{since}} » mais finit avant, à « {{until}} »."
+      },
+      "endBeforeStart": {
+        "name": "Fin datée avant le début",
+        "message": "L'événement « {{event}} » finit avant d'avoir commencé : sa date de fin précède sa date de début."
+      },
+      "causeAfterEffect": {
+        "name": "Cause datée après son effet",
+        "message": "« {{cause}} » est la cause de « {{effect}} », mais il est daté après."
+      }
+    },
+    "family": {
+      "cycle": {
+        "name": "Généalogie en boucle",
+        "message": "La généalogie tourne en rond : {{names}}. Quelqu'un y devient son propre ancêtre."
+      },
+      "conflictingLinks": {
+        "name": "Liens familiaux qui s'excluent",
+        "message": "« {{a}} » et « {{b}} » ont des liens familiaux incompatibles ({{links}})."
+      },
+      "parentYounger": {
+        "name": "Aîné né après le plus jeune",
+        "message": "« {{elder}} » (né en {{elderYear}}) est l'aîné de « {{younger}} » (né en {{youngerYear}}) dans la famille, mais il n'est pas né avant."
+      }
+    },
+    "relations": {
+      "opposed": {
+        "name": "Relations opposées au même moment",
+        "message": "« {{a}} » et « {{b}} » sont à la fois proches et ennemis sur une même période. Est-ce un retournement à placer dans le temps ?"
+      }
+    },
+    "places": {
+      "eventNotInScene": {
+        "name": "Événement ailleurs que sa scène",
+        "message": "L'événement « {{event}} » se passe à « {{place}} », mais sa scène « {{scene}} » se déroule à « {{scenePlaces}} »."
+      },
+      "afterDestruction": {
+        "name": "Lieu disparu encore utilisé",
+        "message": "« {{place}} » a le statut « {{status}} », mais « {{where}} » se passe ensuite à « {{inner}} »."
+      }
+    },
+    "items": {
+      "multipleOwners": {
+        "name": "Objet à deux propriétaires",
+        "message": "« {{item}} » appartient à la fois à « {{a}} » et à « {{b}} » sur une même période."
+      },
+      "afterLoss": {
+        "name": "Objet disparu qui réapparaît",
+        "message": "« {{item}} » a le statut « {{status}} », mais revient ensuite dans « {{where}} »."
+      },
+      "usedWithoutHolder": {
+        "name": "Objet sans son détenteur",
+        "message": "« {{item}} » sert dans « {{event}} », mais aucun de ses détenteurs ({{holders}}) n'y est."
+      },
+      "notWhereItIs": {
+        "name": "Objet qui n'est pas là où il se trouve",
+        "message": "« {{item}} » se trouve à « {{place}} », mais il est présent dans « {{scene}} », qui se passe ailleurs, sans personne pour l'apporter."
+      }
+    },
+    "powers": {
+      "forbiddenMagic": {
+        "name": "Magie interdite par le groupe",
+        "message": "« {{who}} » pratique « {{magic}} », que « {{group}} », son groupe, interdit."
+      },
+      "unmastered": {
+        "name": "Magie que personne ne maîtrise",
+        "message": "« {{magic}} » est utilisée dans « {{where}} », mais aucun des personnages présents ({{people}}) ne la maîtrise."
+      }
+    },
+    "plot": {
+      "board": {
+        "name": "Repères de la trame",
+        "message": "Repère de la trame."
+      },
+      "clueAfterReveal": {
+        "name": "Indice après la révélation",
+        "message": "L'indice « {{clue}} » est planté après la révélation du mystère « {{question}} »."
+      },
+      "characterNotInScene": {
+        "name": "Personnage absent de la scène",
+        "message": "« {{name}} » participe à l'événement « {{event}} », mais n'est pas lié à sa scène « {{scene}} »."
+      }
+    },
+    "characters": {
+      "afterDeath": {
+        "name": "Présent après sa mort",
+        "message": "« {{name}} » est mort, mais apparaît ensuite dans « {{where}} ».",
+        "reading": "« {{name}} » est mort, mais apparaît plus loin dans la lecture, dans « {{where}} ». Si c'est un retour en arrière, datez la scène ou son événement."
+      },
+      "beforeBirth": {
+        "name": "Présent avant sa naissance",
+        "message": "« {{name}} » apparaît dans « {{where}} », avant sa naissance."
+      },
+      "ageMismatch": {
+        "name": "Âge incompatible avec la naissance",
+        "message": "« {{name}} » a {{age}} ans dans sa fiche, mais, né en {{birth}}, il en aurait {{expected}} au début du récit ({{start}})."
+      },
+      "ubiquity": {
+        "name": "À deux endroits en même temps",
+        "message": "« {{name}} » est à « {{placeA}} » (« {{a}} ») et à « {{placeB}} » (« {{b}} ») à la même heure."
+      },
+      "deathUndated": {
+        "name": "Mort sans moment",
+        "message": "« {{name}} » a le statut « mort », mais rien n'indique quand. Notez-le dans la carte Cohérence de sa fiche pour vérifier ses apparitions."
+      }
+    },
+    "universe": {
+      "rules": {
+        "name": "Règles de l'univers",
+        "message": "Règle de l'univers enfreinte."
+      }
+    }
+  },
+  "universe": {
+    "title": "Règles de l'univers",
+    "hint": "Posez les lois de votre monde : GANIS vérifie que l'histoire les respecte.",
+    "add": "Ajouter une règle",
+    "save": "Enregistrer la règle",
+    "cancel": "Annuler",
+    "delete": "Supprimer la règle",
+    "edit": "Modifier",
+    "kind": "Sorte de règle",
+    "note": "Explication (facultatif)",
+    "notePlaceholder": "Ex. : le feu des Cendres ne se transmet que par le sang.",
+    "incomplete": "Choisissez chaque élément de la règle.",
+    "fields": {
+      "magic": "Magie",
+      "item": "Objet",
+      "subjectKind": "Porte sur",
+      "subject": "Sujet",
+      "groupKind": "Sorte de groupe",
+      "group": "Groupe",
+      "location": "Lieu",
+      "era": "Époque",
+      "cost": "Coût",
+      "costPlaceholder": "Ex. : une année de vie",
+      "character": "Personnage",
+      "node": "Scène"
+    },
+    "subjectKinds": {
+      "magic": "Une magie",
+      "item": "Un objet"
+    },
+    "groupKinds": {
+      "faction": "Une faction",
+      "people": "Un peuple"
+    },
+    "kinds": {
+      "onlyGroup": {
+        "label": "Réservé à un groupe",
+        "summary": "Seuls les membres de « {{group}} » peuvent avoir « {{subject}} ».",
+        "message": "« {{name}} » a « {{subject}} », réservé aux membres de « {{group}} », sans en faire partie."
+      },
+      "forbiddenPlace": {
+        "label": "Magie impossible dans un lieu",
+        "summary": "« {{magic}} » est impossible à « {{place}} ».",
+        "message": "« {{magic}} » est utilisée dans « {{where}} », à « {{place}} », où elle est impossible."
+      },
+      "forbiddenEra": {
+        "label": "Magie impossible pendant une époque",
+        "summary": "« {{magic}} » est impossible pendant « {{era}} ».",
+        "message": "« {{magic}} » est utilisée dans « {{where}} », pendant « {{era}} », où elle est impossible."
+      },
+      "cost": {
+        "label": "Coût d'une magie",
+        "summary": "Chaque usage de « {{magic}} » coûte : {{cost}}.",
+        "message": "« {{name}} » utilise « {{magic}} » dans « {{where}} », mais son état n'y note pas le coût ({{cost}})."
+      },
+      "noEntryBefore": {
+        "label": "Lieu interdit avant une scène",
+        "summary": "« {{name}} » ne peut pas être à « {{place}} » avant « {{scene}} ».",
+        "message": "« {{name}} » est à « {{place}} » dans « {{where}} », avant « {{scene}} »."
+      }
+    },
+    "emptyText": "Aucune règle pour l'instant.",
+    "count_zero": "Aucune règle",
+    "count_one": "{{count}} règle",
+    "count_other": "{{count}} règles",
+    "noNote": "Sans explication"
+  },
+  "facts": {
+    "title": "Cohérence",
+    "description": "Repères datés pour vérifier l'histoire, et ce qui se contredit sur cette fiche.",
+    "birth": "Naissance",
+    "death": "Mort",
+    "statusSince": "Statut « {{status}} » depuis",
+    "statusSinceHint": "Quand l'élément est devenu « {{status}} » : ses apparitions suivantes seront signalées.",
+    "unique": "Objet unique",
+    "uniqueHint": "Il n'en existe qu'un : deux propriétaires au même moment deviennent une contradiction.",
+    "event": "Événement de la trame",
+    "node": "Scène",
+    "year": "Année",
+    "none": "—",
+    "birthFromText": "Sans repère, l'année est lue dans « Date de naissance » : {{year}}.",
+    "momentHint": "L'événement donne la date et la scène ; à défaut, la scène ou l'année suffit.",
+    "issues_one": "{{count}} point à vérifier sur cette fiche",
+    "issues_other": "{{count}} points à vérifier sur cette fiche",
+    "noIssues": "Rien à signaler.",
+    "openAll": "Tout voir dans Cohérence",
+    "yearPlaceholder": "Ex. : 312"
+  },
+  "tabs": {
+    "issues": "Signalements",
+    "universe": "Règles de l'univers",
+    "settings": "Réglages"
+  },
+  "settings": {
+    "enableAll": "Tout activer",
+    "current_one": "{{count}} signalement en ce moment",
+    "current_other": "{{count}} signalements en ce moment",
+    "disableAll": "Tout désactiver"
+  },
+  "trash": {
+    "title": "Signalements de cohérence ignorés",
+    "kind": "Signalement ignoré",
+    "restore": "Restaurer",
+    "restoreAll": "Tout restaurer",
+    "firstNotice": "Signalement ignoré : il est dans la corbeille du projet, d'où vous pouvez le restaurer.",
+    "open": "Ouvrir la corbeille"
+  }
+}

@@ -83,7 +83,10 @@ export const useStructureStore = create<StructureState>()((set, get) => ({
           links: state.projectId === projectId ? state.links : null,
         }));
         // Un élément supprimé emporte ses liens : on les relit.
-        if (sameProject && get().links) void get().fetchLinks(projectId).catch(() => {});
+        if (sameProject && get().links)
+          void get()
+            .fetchLinks(projectId)
+            .catch(() => {});
         return structure;
       })
       .catch((e: unknown) => {

@@ -3,31 +3,15 @@ import { useTranslation } from "react-i18next";
 import { Brain, ChevronDown, Eye, Fingerprint, WandSparkles, type LucideIcon } from "lucide-react";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
 import { useProjectCharacters } from "@/stores/characterStore";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { SectionReading } from "@/components/characters/SectionReading";
+import { SheetDock, type DockSection } from "@/components/common/SheetDock";
 import { Label } from "@/components/ui/label";
 import { PortraitPicker } from "@/components/characters/PortraitPicker";
 import { PlaceField } from "@/components/locations/PlaceField";
-import {
-  ChoiceField,
-  ColorsField,
-  ReferenceField,
-  TagsField,
-  useListLabel,
-} from "@/components/characters/fields/SpecialFields";
-import {
-  profileCardClass,
-  profileImageClass,
-  cardClass,
-  cardContentClass,
-  cardHeaderClass,
-  fieldClass,
-} from "@/components/workspace/views/PageShell";
+import { ChoiceField, ColorsField, ReferenceField, TagsField, useListLabel } from "@/components/characters/fields/SpecialFields";
+import { profileCardClass, profileImageClass, cardClass, cardContentClass, cardHeaderClass, fieldClass } from "@/components/workspace/views/PageShell";
 import { SheetProgress } from "@/components/common/SheetProgress";
 import {
   MAX_NAME_LENGTH,
@@ -72,6 +56,21 @@ interface CharacterSheetProps {
   /** Boutons sous les sections. */
   footer: ReactNode;
   disabled?: boolean;
+  /**
+   * Second affichage (bouton livre de la barre d'onglets) : la fiche en
+   * lecture, un sous-onglet par section (identité, apparence, personnalité,
+   * pouvoirs, liens), et à droite l'inspecteur, un panneau ouvrable et
+   * fermable où chaque section se modifie. La vue l'affiche sur toute la
+   * hauteur de l'onglet (pas dans `PageShell`).
+   */
+  preview?: boolean;
+  /** Boutons du bas de l'inspecteur (enregistrer, versions, supprimer), second affichage. */
+  inspectorActions?: ReactNode;
+  /**
+   * Second affichage : chaque bloc de liens (univers, planches, trame,
+   * récit) dans son propre sous-onglet, après les sections de la fiche.
+   */
+  linkTabs?: Array<{ id: string; title: string; content: ReactNode }>;
 }
 
 const LEVEL_ICONS: Record<CharacterDetailLevel, LucideIcon> = {
@@ -102,26 +101,33 @@ function saveCollapsed(collapsed: Set<CharacterDetailLevel>) {
 
 /** Champs qui prennent toute la largeur de la section. */
 const WIDE_KINDS = new Set(["longText", "tags", "colors"]);
-const WIDE_KEYS = new Set([
-  "firstAppearance",
-  "mainGoal",
-  "distinctiveTrait",
-  "accessories",
-  "beliefs",
-  "adversityResponse",
-]);
+const WIDE_KEYS = new Set(["firstAppearance", "mainGoal", "distinctiveTrait", "accessories", "beliefs", "adversityResponse"]);
 
 /** Libellé + champ, avec un identifiant commun. */
 function Field({
   label,
   wide,
+  compact,
   children,
 }: {
   label: string;
   wide?: boolean;
+  /** Inspecteur : l'intitulé à gauche, le champ à droite (les textes longs dessous). */
+  compact?: boolean;
   children: (id: string) => ReactNode;
 }) {
   const id = useId();
+
+  if (compact) {
+    return (
+      <div className={cn(wide ? "space-y-1.5" : "grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] items-center gap-3")}>
+        <Label htmlFor={id} className="min-w-0 text-[0.8rem] font-normal text-muted-foreground [overflow-wrap:anywhere]">
+          {label}
+        </Label>
+        <div className="min-w-0">{children(id)}</div>
+      </div>
+    );
+  }
 
   return (
     <div className={cn("space-y-2", wide && "@md:col-span-2")}>
@@ -148,6 +154,9 @@ export function CharacterSheet({
   galleryCount,
   footer,
   disabled,
+  preview = false,
+  inspectorActions,
+  linkTabs = [],
 }: CharacterSheetProps) {
   const { t } = useTranslation("characters");
   const listLabel = useListLabel();
@@ -155,6 +164,8 @@ export function CharacterSheet({
   const [collapsed, setCollapsed] = useState<Set<CharacterDetailLevel>>(loadCollapsed);
   const { powersEnabled } = useProjectCharacters(projectId);
   const [powersOpen, setPowersOpen] = useCollapsible("ganis.characterPowers.collapsed");
+  /** Second affichage : les champs sont rangés dans l'inspecteur, en lignes compactes. */
+  const compact = preview;
 
   function setOpen(level: CharacterDetailLevel, open: boolean) {
     setCollapsed((current) => {
@@ -166,19 +177,17 @@ export function CharacterSheet({
     });
   }
 
-  // Nom manquant : l'identité est dépliée pour que l'erreur soit visible.
+  // Nom manquant : l'identité est dépliée (et affichée, second affichage)
+  // pour que l'erreur soit visible.
   useEffect(() => {
-    if (nameError) setOpen("basic", true);
+    if (!nameError) return;
+    setOpen("basic", true);
   }, [nameError]);
 
   /** Déplie un niveau (s'il est replié) et l'amène à l'écran. */
   function goTo(level: CharacterDetailLevel) {
     setOpen(level, true);
-    requestAnimationFrame(() =>
-      document
-        .getElementById(`${sectionId}-${level}`)
-        ?.scrollIntoView({ behavior: "smooth", block: "start" }),
-    );
+    requestAnimationFrame(() => document.getElementById(`${sectionId}-${level}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
 
   const levels = levelsUpTo(level);
@@ -187,11 +196,9 @@ export function CharacterSheet({
   const palette = parseList(draft.fields.colorPalette);
   const images = { portrait: portrait.url !== null, gallery: galleryCount };
 
-  const set = <K extends keyof CharacterDraft>(key: K, value: CharacterDraft[K]) =>
-    onChange({ ...draft, [key]: value });
+  const set = <K extends keyof CharacterDraft>(key: K, value: CharacterDraft[K]) => onChange({ ...draft, [key]: value });
 
-  const setField = (key: string, value: string) =>
-    onChange({ ...draft, fields: { ...draft.fields, [key]: value } });
+  const setField = (key: string, value: string) => onChange({ ...draft, fields: { ...draft.fields, [key]: value } });
 
   const label = (key: string) => t(`fields.${key}` as "fields.age");
 
@@ -207,31 +214,13 @@ export function CharacterSheet({
     const placeholder = example(field.key);
 
     return (
-      <Field key={field.key} label={label(field.key)} wide={WIDE_KINDS.has(field.kind) || WIDE_KEYS.has(field.key)}>
+      <Field key={field.key} label={label(field.key)} compact={compact} wide={WIDE_KINDS.has(field.kind) || WIDE_KEYS.has(field.key)}>
         {(id) => {
           switch (field.kind) {
             case "choice":
-              return (
-                <ChoiceField
-                  id={id}
-                  projectId={projectId}
-                  list={field.list!}
-                  value={value}
-                  onChange={change}
-                  allowEmpty
-                  disabled={disabled}
-                />
-              );
+              return <ChoiceField id={id} projectId={projectId} list={field.list!} value={value} onChange={change} allowEmpty disabled={disabled} />;
             case "reference":
-              return (
-                <ReferenceField
-                  id={id}
-                  projectId={projectId}
-                  value={value}
-                  onChange={change}
-                  disabled={disabled}
-                />
-              );
+              return <ReferenceField id={id} projectId={projectId} value={value} onChange={change} disabled={disabled} />;
             case "place":
               return (
                 <PlaceField
@@ -245,27 +234,11 @@ export function CharacterSheet({
                 />
               );
             case "tags":
-              return (
-                <TagsField
-                  id={id}
-                  value={value}
-                  onChange={change}
-                  placeholder={placeholder ?? t("placeholders.tags")}
-                  disabled={disabled}
-                />
-              );
+              return <TagsField id={id} value={value} onChange={change} placeholder={placeholder ?? t("placeholders.tags")} disabled={disabled} />;
             case "colors":
               return <ColorsField id={id} value={value} onChange={change} disabled={disabled} />;
             case "date":
-              return (
-                <Input
-                  id={id}
-                  type="date"
-                  value={value}
-                  disabled={disabled}
-                  onChange={(e) => change(e.target.value)}
-                />
-              );
+              return <Input id={id} type="date" value={value} disabled={disabled} onChange={(e) => change(e.target.value)} />;
             case "longText":
               return (
                 <textarea
@@ -304,8 +277,8 @@ export function CharacterSheet({
     return (
       <>
         <div className="space-y-2 @md:col-span-2">
-          <p className="text-sm font-medium">{label("fullName")}</p>
-          <div className="grid gap-4 @md:grid-cols-2">
+          <p className={cn("text-sm font-medium", compact && "text-[0.8rem] font-normal text-muted-foreground")}>{label("fullName")}</p>
+          <div className={cn("grid gap-4", compact ? "gap-2" : "@md:grid-cols-2")}>
             <Input
               aria-label={label("firstName")}
               placeholder={example("firstName")}
@@ -334,53 +307,64 @@ export function CharacterSheet({
 
         {pick("nickname", "age", "birthDate", "gender")}
 
-        <Field label={label("status")}>
+        <Field label={label("status")} compact={compact}>
           {(id) => (
-            <ChoiceField
-              id={id}
-              projectId={projectId}
-              list="status"
-              value={draft.status}
-              onChange={(value) => set("status", value)}
-              disabled={disabled}
-            />
+            <ChoiceField id={id} projectId={projectId} list="status" value={draft.status} onChange={(value) => set("status", value)} disabled={disabled} />
           )}
         </Field>
 
-        <Field label={label("role")}>
-          {(id) => (
-            <ChoiceField
-              id={id}
-              projectId={projectId}
-              list="role"
-              value={draft.role}
-              onChange={(value) => set("role", value)}
-              disabled={disabled}
-            />
-          )}
+        <Field label={label("role")} compact={compact}>
+          {(id) => <ChoiceField id={id} projectId={projectId} list="role" value={draft.role} onChange={(value) => set("role", value)} disabled={disabled} />}
         </Field>
 
-        {pick(
-          "occupation",
-          "origin",
-          "firstAppearance",
-          "mainGoal",
-          "distinctiveTrait",
-          "description",
-          "notes",
-        )}
+        {pick("occupation", "origin", "firstAppearance", "mainGoal", "distinctiveTrait", "description", "notes")}
       </>
     );
   }
 
-  return (
-    <div className="grid items-start gap-8 @xl:grid-cols-[17rem_minmax(0,1fr)]">
-      {/* ================================================================
-          CARTE DE PROFIL
-          ================================================================ */}
-      <Card className={cn(cardClass, profileCardClass)}>
-        <CardContent className="flex flex-col items-center gap-4 px-5 py-5 text-center">
-          <div className={profileImageClass}>
+  if (preview) {
+    /** Sections : un sous-onglet en lecture, ses champs dans l'inspecteur. */
+    const sections: DockSection[] = [
+      ...levels.map((item): DockSection => {
+        const progress = levelProgress(draft, item, images);
+        return {
+          id: item,
+          icon: LEVEL_ICONS[item],
+          title: t(`levels.${item}.theme`),
+          info: t(`levels.${item}.goal`),
+          count: `${progress.filled} / ${progress.total}`,
+          reading: (onEdit) => <SectionReading projectId={projectId} draft={draft} sectionId={item} fields={fieldsOfLevel(item)} onEdit={onEdit} />,
+          form: (
+            <>
+              {item === "basic" && renderIdentity()}
+              {item === "intermediate" && (
+                <>
+                  {fieldsOfLevel("intermediate").map(renderField)}
+                  {gallery}
+                </>
+              )}
+              {item === "advanced" && fieldsOfLevel("advanced").map(renderField)}
+            </>
+          ),
+        };
+      }),
+      ...(powersEnabled
+        ? [
+            {
+              id: "powers",
+              icon: WandSparkles,
+              title: t("powers.title"),
+              info: t("powers.description"),
+              reading: (onEdit: () => void) => <SectionReading projectId={projectId} draft={draft} sectionId="powers" fields={POWER_FIELDS} onEdit={onEdit} />,
+              form: <>{POWER_FIELDS.map(renderField)}</>,
+            },
+          ]
+        : []),
+    ];
+
+    return (
+      <SheetDock
+        visual={
           <PortraitPicker
             colorKey={portrait.colorKey}
             name={name}
@@ -395,22 +379,56 @@ export function CharacterSheet({
             projectId={projectId}
             frameKey={portrait.frameKey}
           />
+        }
+        name={name || t("profile.newCharacter")}
+        nameMuted={!name}
+        subtitle={nickname ? <span className="italic">{nickname}</span> : undefined}
+        badges={
+          <>
+            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{listLabel("role", draft.role)}</span>
+            <span className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">{listLabel("status", draft.status)}</span>
+          </>
+        }
+        sections={sections}
+        tabs={linkTabs}
+        actions={inspectorActions}
+        focusSection={nameError ? "basic" : null}
+      />
+    );
+  }
+
+  return (
+    <div className="grid items-start gap-8 @xl:grid-cols-[17rem_minmax(0,1fr)]">
+      {/* ================================================================
+          CARTE DE PROFIL
+          ================================================================ */}
+      <Card className={cn(cardClass, profileCardClass)}>
+        <CardContent className="flex flex-col items-center gap-4 px-5 py-5 text-center">
+          <div className={profileImageClass}>
+            <PortraitPicker
+              colorKey={portrait.colorKey}
+              name={name}
+              url={portrait.url}
+              busy={portrait.busy}
+              error={portrait.error}
+              disabled={disabled}
+              frame
+              ringColors={palette}
+              onPick={portrait.onPick}
+              onRemove={portrait.onRemove}
+              projectId={projectId}
+              frameKey={portrait.frameKey}
+            />
           </div>
 
           <div className="w-full min-w-0 space-y-1">
-            <p className={cn("break-words text-lg font-semibold", !name && "text-muted-foreground")}>
-              {name || t("profile.newCharacter")}
-            </p>
+            <p className={cn("break-words text-lg font-semibold", !name && "text-muted-foreground")}>{name || t("profile.newCharacter")}</p>
             {nickname && <p className="truncate text-sm text-muted-foreground italic">{nickname}</p>}
           </div>
 
           <div className="flex flex-wrap justify-center gap-1.5">
-            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
-              {listLabel("role", draft.role)}
-            </span>
-            <span className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">
-              {listLabel("status", draft.status)}
-            </span>
+            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{listLabel("role", draft.role)}</span>
+            <span className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">{listLabel("status", draft.status)}</span>
           </div>
 
           <SheetProgress
@@ -441,11 +459,7 @@ export function CharacterSheet({
                   derrière le « i » (hors du bouton) ; le reste de l'en-tête
                   replie aussi. */}
               <CardHeader
-                className={cn(
-                  cardHeaderClass,
-                  "flex flex-row items-center gap-2 rounded-t-xl p-0 transition-colors hover:bg-muted/40",
-                  !open && "border-b-0",
-                )}
+                className={cn(cardHeaderClass, "flex flex-row items-center gap-2 rounded-t-xl p-0 transition-colors hover:bg-muted/40", !open && "border-b-0")}
               >
                 <button
                   type="button"
@@ -474,12 +488,7 @@ export function CharacterSheet({
                   <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground tabular-nums">
                     {progress.filled} / {progress.total}
                   </span>
-                  <ChevronDown
-                    className={cn(
-                      "size-5 shrink-0 text-muted-foreground transition-transform duration-300",
-                      !open && "-rotate-90",
-                    )}
-                  />
+                  <ChevronDown className={cn("size-5 shrink-0 text-muted-foreground transition-transform duration-300", !open && "-rotate-90")} />
                 </button>
               </CardHeader>
 
@@ -487,10 +496,7 @@ export function CharacterSheet({
               <div
                 id={`${sectionId}-${item}-content`}
                 inert={!open}
-                className={cn(
-                  "grid transition-[grid-template-rows] duration-300 ease-out",
-                  open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
-                )}
+                className={cn("grid transition-[grid-template-rows] duration-300 ease-out", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}
               >
                 <div className="min-h-0 overflow-hidden">
                   <CardContent className={cn(cardContentClass, "grid gap-x-4 gap-y-5 @md:grid-cols-2")}>

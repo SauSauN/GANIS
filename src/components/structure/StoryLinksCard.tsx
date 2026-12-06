@@ -1,14 +1,16 @@
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { BookOpen, Flag, Link2, Loader2, Trash2 } from "lucide-react";
+import { BookOpen, Flag, Link2, Trash2 } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { ReferenceField } from "@/components/characters/fields/SpecialFields";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import { LinkList, LinkMark, LinkRow } from "@/components/links/LinkRow";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
+import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
+import { CollapsibleCard, useBareCards, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
 import { cardContentClass, fieldClass } from "@/components/workspace/views/PageShell";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
@@ -43,6 +45,7 @@ export function StoryLinksCard({ projectId, side, id, firstAppearance, onOpenFea
   const { structure, headingOf, colorOf } = useProjectStructure(projectId);
   const links = useProjectStructureLinks(projectId);
   const [open, setOpen] = useCollapsible(`ganis.storyLinks.${side}.collapsed`);
+  const bare = useBareCards();
   /** Lien d'une fiche du monde ouvert dans la fenêtre (`nodeId` vide : nouveau). */
   const [editing, setEditing] = useState<{ nodeId: string; role: NodeEntryRole } | null>(null);
   const isEntry = side !== "character" && side !== "location";
@@ -128,7 +131,17 @@ export function StoryLinksCard({ projectId, side, id, firstAppearance, onOpenFea
         ) : undefined
       }
     >
-      {!first && rows.length === 0 ? (
+      {!first && rows.length === 0 && bare ? (
+        <SheetTabEmpty
+          icon={BookOpen}
+          text={isEntry ? t("story.entryEmpty") : t("story.empty")}
+          action={
+            isEntry
+              ? { label: t("story.link"), icon: Link2, disabled: !structure?.nodes.length, run: () => setEditing({ nodeId: "", role: "present" }) }
+              : undefined
+          }
+        />
+      ) : !first && rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">{isEntry ? t("story.entryEmpty") : t("story.empty")}</p>
       ) : (
         <LinkList>
@@ -139,9 +152,7 @@ export function StoryLinksCard({ projectId, side, id, firstAppearance, onOpenFea
         </LinkList>
       )}
 
-      {editing && isEntry && (
-        <EntryLinkDialog projectId={projectId} kind={side} entryId={id} initial={editing} onClose={() => setEditing(null)} />
-      )}
+      {editing && isEntry && <EntryLinkDialog projectId={projectId} kind={side} entryId={id} initial={editing} onClose={() => setEditing(null)} />}
     </CollapsibleCard>
   );
 }
@@ -227,7 +238,7 @@ function EntryLinkDialog({
           {t("common:actions.cancel")}
         </Button>
         <Button type="button" disabled={busy || !nodeId} onClick={() => void run(() => linkEntry(projectId, nodeId, kind, entryId, role))}>
-          {busy && <Loader2 className="animate-spin" />}
+          {busy && <LoadingDots />}
           {t("common:actions.save")}
         </Button>
       </DialogFooter>

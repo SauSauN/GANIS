@@ -1,16 +1,13 @@
 import { useRef, useState, type DragEvent } from "react";
 import { useConfirmImageRemoval } from "@/components/common/useConfirmImageRemoval";
-import { PaletteFrame } from "@/components/common/PaletteFrame";
+import { paletteFrameStyle } from "@/components/common/PaletteFrame";
 import { useTranslation } from "react-i18next";
-import { ImagePlus, Loader2, Maximize2, Trash2 } from "lucide-react";
+import { ImagePlus, Maximize2, Trash2 } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { ImageDialog } from "@/components/common/ImageDialog";
 import { frameStyle, portraitFrameKey } from "@/lib/imageFrame";
 import { useImageFrame } from "@/stores/imageFrameStore";
-import {
-  categoryBackdrop,
-  categoryTint,
-  typeIcon,
-} from "@/components/locations/locationStyle";
+import { categoryBackdrop, categoryTint, typeIcon } from "@/components/locations/locationStyle";
 import type { LocationLabels } from "@/components/locations/useLocationLabels";
 import { findType, type LocationCategory } from "@/lib/locations";
 import { PORTRAIT_ACCEPT } from "@/lib/portraitImage";
@@ -88,19 +85,11 @@ export function LocationThumb({
 
   return (
     <span
-      className={cn(
-        "flex shrink-0 items-center justify-center overflow-hidden text-white",
-        THUMB_SIZES[size],
-        className,
-      )}
+      className={cn("flex shrink-0 items-center justify-center overflow-hidden text-white", THUMB_SIZES[size], className)}
       style={url ? undefined : categoryBackdrop(category)}
       aria-hidden="true"
     >
-      {url ? (
-        <img src={url} alt="" className="size-full object-cover" style={frameStyle(frame)} />
-      ) : (
-        <Icon className={THUMB_ICONS[size]} />
-      )}
+      {url ? <img src={url} alt="" className="size-full object-cover" style={frameStyle(frame)} /> : <Icon className={THUMB_ICONS[size]} />}
     </span>
   );
 }
@@ -192,7 +181,6 @@ export function BannerPicker({
 
   return (
     <div className="w-full space-y-2">
-      <PaletteFrame colors={ringColors}>
       <button
         type="button"
         disabled={locked}
@@ -203,23 +191,20 @@ export function BannerPicker({
         title={dragOver ? t("image.drop") : actionLabel}
         aria-label={actionLabel}
         className={cn(
-          // Cadre réglable, sauf si la fiche a sa propre palette (son liseré le remplace).
-          ringColors.length === 0 && "profile-frame",
+          // Cadre réglable ; la palette de la fiche s'y dessine à la place du blanc.
+          "profile-frame",
           "group relative flex w-full items-center justify-center overflow-hidden rounded-lg text-white transition-shadow",
           tall ? profileTallImageClass : "aspect-square",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
           dragOver && "ring-4 ring-primary ring-offset-2 ring-offset-background",
         )}
-        style={url ? undefined : categoryBackdrop(category)}
+        style={paletteFrameStyle(ringColors, url ? undefined : categoryBackdrop(category))}
       >
         {url ? (
           <img src={url} alt="" className="size-full object-cover" style={frameStyle(frame)} />
         ) : (
           <Icon
-            className={cn(
-              "size-14 opacity-90 drop-shadow transition-opacity",
-              !locked && "group-hover:opacity-0 group-focus-visible:opacity-0",
-            )}
+            className={cn("size-14 opacity-90 drop-shadow transition-opacity", !locked && "group-hover:opacity-0 group-focus-visible:opacity-0")}
             aria-hidden="true"
           />
         )}
@@ -242,11 +227,10 @@ export function BannerPicker({
 
         {busy && (
           <span className="absolute inset-0 flex items-center justify-center bg-background/60">
-            <Loader2 className="size-6 animate-spin text-primary" aria-hidden="true" />
+            <LoadingDots className="size-6 text-primary" aria-hidden="true" />
           </span>
         )}
       </button>
-      </PaletteFrame>
 
       <input
         ref={inputRef}

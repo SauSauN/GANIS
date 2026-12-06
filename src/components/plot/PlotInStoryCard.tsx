@@ -2,17 +2,9 @@ import { useTranslation } from "react-i18next";
 import { Waypoints } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LinkList, LinkMark, LinkRow } from "@/components/links/LinkRow";
-import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
-import {
-  eventsOfCharacter,
-  eventsOfEntry,
-  eventsOfLocation,
-  eventsOfNode,
-  laneOf,
-  momentNumber,
-  STATUS_COLORS,
-  type PlotEvent,
-} from "@/lib/plot";
+import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
+import { CollapsibleCard, useBareCards, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
+import { eventsOfCharacter, eventsOfEntry, eventsOfLocation, eventsOfNode, laneOf, momentNumber, STATUS_COLORS, type PlotEvent } from "@/lib/plot";
 import { usePlotStore, useProjectPlot } from "@/stores/plotStore";
 import type { WorldModule } from "@/types";
 
@@ -35,6 +27,7 @@ export function PlotInStoryCard({ projectId, target, name, onOpenFeature }: Plot
   const [open, setOpen] = useCollapsible(`ganis.sheet.plot.${target.type}.collapsed`);
   const { data } = useProjectPlot(projectId);
   const requestFocus = usePlotStore((s) => s.requestFocus);
+  const bare = useBareCards();
 
   if (!data) return null;
   const events: PlotEvent[] =
@@ -67,7 +60,13 @@ export function PlotInStoryCard({ projectId, target, name, onOpenFeature }: Plot
         ) : undefined
       }
     >
-      {events.length === 0 ? (
+      {events.length === 0 && bare ? (
+        <SheetTabEmpty
+          icon={Waypoints}
+          text={t(`inStory.empty.${target.type}`)}
+          action={{ label: t("inStory.openBoard"), icon: Waypoints, run: () => onOpenFeature("plot.board") }}
+        />
+      ) : events.length === 0 ? (
         <div className="text-sm text-muted-foreground">
           <p>{t(`inStory.empty.${target.type}`)}</p>
           <button type="button" className="mt-1 text-primary hover:underline" onClick={() => onOpenFeature("plot.board")}>

@@ -1,34 +1,16 @@
 import { useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ChevronDown,
-  ChevronRight,
-  FilePlus2,
-  Folder,
-  FolderLock,
-  FolderOpen,
-  FolderPlus,
-  NotebookText,
-  Pencil,
-  Pin,
-  Trash2,
-} from "lucide-react";
+import { ChevronDown, ChevronRight, FilePlus2, Folder, FolderLock, FolderOpen, FolderPlus, NotebookText, Pencil, Pin, Trash2 } from "lucide-react";
 import { TreeGuides } from "@/components/common/TreeGuides";
 import { NoteItemMenu } from "@/components/common/PanelItemMenus";
 import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
 import { activeGuide } from "@/lib/treeGuides";
-import {
-  buildFolderTree,
-  folderAndDescendants,
-  MAX_FOLDER_NAME,
-  noteTabId,
-  notesIn,
-  type FolderNode,
-} from "@/lib/notes";
+import { buildFolderTree, folderAndDescendants, MAX_FOLDER_NAME, noteTabId, notesIn, type FolderNode } from "@/lib/notes";
 import { cn } from "@/lib/utils";
 import { useNoteStore, useProjectNotes } from "@/stores/noteStore";
 import type { NoteFolder, NoteSummary } from "@/types";
 import { errorText } from "@/lib/errors";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface SideBarNotesProps {
   projectId: string;
@@ -121,7 +103,7 @@ function FolderNameInput({
  */
 export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNotesProps) {
   const { t } = useTranslation("notes");
-  const { folders, notes, loaded } = useProjectNotes(projectId);
+  const { folders, notes, loaded, error: loadError } = useProjectNotes(projectId);
   const createFolderIn = useNoteStore((state) => state.createFolderIn);
   const renameFolder = useNoteStore((state) => state.renameFolder);
   const moveFolder = useNoteStore((state) => state.moveFolder);
@@ -287,19 +269,13 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
   return (
     <section aria-labelledby="sidebar-notes" className="mt-4 flex min-h-0 flex-1 flex-col">
       <div
-        className={cn(
-          "mx-2 flex items-center gap-1 rounded-md px-2 pb-1",
-          dropTarget === "root" && "bg-primary/10 ring-1 ring-primary",
-        )}
+        className={cn("mx-2 flex items-center gap-1 rounded-md px-2 pb-1", dropTarget === "root" && "bg-primary/10 ring-1 ring-primary")}
         title={t("sidebar.dropRoot")}
         onDragOver={(event) => onDragOver(event, "root")}
         onDragLeave={() => setDropTarget(null)}
         onDrop={(event) => void onDrop(event, null)}
       >
-        <h3
-          id="sidebar-notes"
-          className="flex-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase"
-        >
+        <h3 id="sidebar-notes" className="flex-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
           {t("sidebar.title")}
           {loaded && notes.length > 0 && ` (${notes.length})`}
         </h3>
@@ -313,8 +289,12 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
         </p>
       )}
 
-      {!loaded ? (
-        <p className="px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
+      {!loaded && loadError ? (
+        <p role="alert" className="px-4 text-xs text-destructive">
+          {loadError}
+        </p>
+      ) : !loaded ? (
+        <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
       ) : rows.length === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t("sidebar.empty")}</p>
       ) : (
@@ -332,7 +312,7 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
                 >
                   {guides}
                   <span className="size-6 shrink-0" />
-                  <Folder className="size-4 shrink-0 text-primary" />
+                  <Folder className="size-4 shrink-0 text-muted-foreground" />
                   <FolderNameInput
                     initial={isRename ? row.folder.name : ""}
                     label={t("sidebar.folderName")}
@@ -372,10 +352,7 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
                   onDragOver={(event) => !folder.system && onDragOver(event, folder.id)}
                   onDragLeave={() => setDropTarget(null)}
                   onDrop={(event) => !folder.system && void onDrop(event, folder.id)}
-                  className={cn(
-                    "group/folder relative flex items-center rounded-md",
-                    dropTarget === folder.id && "bg-primary/10 ring-1 ring-primary",
-                  )}
+                  className={cn("group/folder relative flex items-center rounded-md", dropTarget === folder.id && "bg-primary/10 ring-1 ring-primary")}
                   style={indent(row.depth)}
                 >
                   {guides}
@@ -388,7 +365,7 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
                       !hasContent && "invisible",
                     )}
                   >
-                    {open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+                    <IconSwap state={open}>{open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}</IconSwap>
                   </button>
 
                   <button
@@ -400,9 +377,9 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
                     {folder.system ? (
                       <FolderLock className="size-4 shrink-0 text-muted-foreground" aria-label={t("system.folder")} />
                     ) : open && hasContent ? (
-                      <FolderOpen className="size-4 shrink-0 text-primary" />
+                      <FolderOpen className="size-4 shrink-0 text-muted-foreground" />
                     ) : (
-                      <Folder className="size-4 shrink-0 text-primary" />
+                      <Folder className="size-4 shrink-0 text-muted-foreground" />
                     )}
                     <span className="flex-1 truncate text-left">{folder.name}</span>
                   </button>
@@ -453,12 +430,8 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
                       )}
                     >
                       <NotebookText className="size-4 shrink-0 text-muted-foreground" />
-                      <span className={cn("flex-1 truncate text-left", !row.note.title && "text-muted-foreground italic")}>
-                        {row.note.title || untitled}
-                      </span>
-                      {row.note.pinned && (
-                        <Pin aria-label={t("sidebar.pinned")} className="size-3 shrink-0 text-primary" />
-                      )}
+                      <span className={cn("flex-1 truncate text-left", !row.note.title && "text-muted-foreground italic")}>{row.note.title || untitled}</span>
+                      {row.note.pinned && <Pin aria-label={t("sidebar.pinned")} className="size-3 shrink-0 text-primary" />}
                     </button>
                   </li>
                 )}

@@ -20,7 +20,9 @@ interface BoardSvgProps {
 
 export function BoardSvg({ data, m, lanes, rows, width, height, view, selection, focus, geometryOf, dimmed }: BoardSvgProps) {
   const select = usePlotStore((s) => s.select);
-  const acts = Object.keys(data.acts).map(Number).sort((a, b) => a - b);
+  const acts = Object.keys(data.acts)
+    .map(Number)
+    .sort((a, b) => a - b);
   const colors = new Set<string>();
 
   const linkPaths = data.links.flatMap((link) => {
@@ -42,11 +44,26 @@ export function BoardSvg({ data, m, lanes, rows, width, height, view, selection,
   const hex = (c: string) => c.replace("#", "");
 
   return (
-    <svg className="pointer-events-none absolute top-0 left-0 z-[1] overflow-visible" width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+    <svg
+      className="pointer-events-none absolute top-0 left-0 z-[1] overflow-visible"
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      aria-hidden="true"
+    >
       <defs>
         {[...colors].map((c) => (
           <g key={c}>
-            <marker id={`plot-arr-${hex(c)}`} viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+            <marker
+              id={`plot-arr-${hex(c)}`}
+              viewBox="0 0 12 12"
+              refX="10.5"
+              refY="6"
+              markerWidth="12"
+              markerHeight="12"
+              markerUnits="userSpaceOnUse"
+              orient="auto"
+            >
               <path d="M1,1.5 L11.5,6 L1,10.5Z" fill={c} />
             </marker>
             <marker id={`plot-dot-${hex(c)}`} viewBox="0 0 12 12" refX="6" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse">
@@ -68,15 +85,29 @@ export function BoardSvg({ data, m, lanes, rows, width, height, view, selection,
       {m.past > 0 && <rect x={0} y={0} width={width} height={m.past * m.row} className="fill-muted" opacity={0.55} />}
       {selection?.type === "row" && <rect x={0} y={rowTop(m, selection.id)} width={width} height={m.row} className="fill-foreground" opacity={0.06} />}
       {acts.map((row, i) =>
-        i % 2 === 1 ? <rect key={`band-${row}`} x={0} y={rowTop(m, row)} width={width} height={((acts[i + 1] ?? rows - m.past) - row) * m.row} className="fill-foreground" opacity={0.045} /> : null,
+        i % 2 === 1 ? (
+          <rect
+            key={`band-${row}`}
+            x={0}
+            y={rowTop(m, row)}
+            width={width}
+            height={((acts[i + 1] ?? rows - m.past) - row) * m.row}
+            className="fill-foreground"
+            opacity={0.045}
+          />
+        ) : null,
       )}
       {view.rowLines &&
-        Array.from({ length: rows + 1 }, (_, r) => <line key={`grid-${r}`} x1={0} x2={width} y1={r * m.row} y2={r * m.row} className="stroke-border" strokeWidth={1} />)}
+        Array.from({ length: rows + 1 }, (_, r) => (
+          <line key={`grid-${r}`} x1={0} x2={width} y1={r * m.row} y2={r * m.row} className="stroke-border" strokeWidth={1} />
+        ))}
       {acts.map((row) => (
         <line key={`act-${row}`} x1={0} x2={width} y1={rowTop(m, row)} y2={rowTop(m, row)} className="stroke-foreground" strokeWidth={1.6} opacity={0.5} />
       ))}
       {/* Début de l'histoire principale */}
-      {m.past > 0 && <line x1={0} x2={width} y1={m.past * m.row} y2={m.past * m.row} className="stroke-primary" strokeWidth={2} strokeDasharray="6 5" opacity={0.7} />}
+      {m.past > 0 && (
+        <line x1={0} x2={width} y1={m.past * m.row} y2={m.past * m.row} className="stroke-primary" strokeWidth={2} strokeDasharray="6 5" opacity={0.7} />
+      )}
 
       {lanes.map((lane, i) => {
         const x = i * m.lane + m.lane / 2;
@@ -100,7 +131,6 @@ export function BoardSvg({ data, m, lanes, rows, width, height, view, selection,
           </g>
         );
       })}
-
 
       {linkPaths.map(({ link, path, ga, gb, dim, selected, gradient }) => {
         const width = link.kind === "impact" ? 3.2 : link.kind === "influence" ? 2.4 : 2.8;

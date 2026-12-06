@@ -32,11 +32,28 @@ export const SHORTCUTS: Shortcut[] = [
   { action: "save", combos: [{ ctrl: true, key: "s" }], inFields: true },
   // Ctrl+Maj+S est déjà « Barré » dans l'éditeur de note.
   { action: "saveAll", combos: [{ ctrl: true, alt: true, key: "s" }], inFields: true },
-  { action: "closeTab", combos: [{ ctrl: true, key: "w" }, { ctrl: true, key: "f4" }], inFields: true },
-  { action: "nextTab", combos: [{ ctrl: true, key: "tab" }, { ctrl: true, key: "pagedown" }], inFields: true },
+  {
+    action: "closeTab",
+    combos: [
+      { ctrl: true, key: "w" },
+      { ctrl: true, key: "f4" },
+    ],
+    inFields: true,
+  },
+  {
+    action: "nextTab",
+    combos: [
+      { ctrl: true, key: "tab" },
+      { ctrl: true, key: "pagedown" },
+    ],
+    inFields: true,
+  },
   {
     action: "previousTab",
-    combos: [{ ctrl: true, shift: true, key: "tab" }, { ctrl: true, key: "pageup" }],
+    combos: [
+      { ctrl: true, shift: true, key: "tab" },
+      { ctrl: true, key: "pageup" },
+    ],
     inFields: true,
   },
   { action: "palette", combos: [{ ctrl: true, key: "k" }], inFields: true },
@@ -49,7 +66,14 @@ export const SHORTCUTS: Shortcut[] = [
   { action: "center", combos: [{ key: "f1" }], inFields: true },
   // F5 : « lancer » le projet, comme le bouton ▶ de la barre de titre.
   { action: "readStory", combos: [{ key: "f5" }], inFields: true },
-  { action: "shortcuts", combos: [{ ctrl: true, key: "/" }, { ctrl: true, key: ":" }], inFields: true },
+  {
+    action: "shortcuts",
+    combos: [
+      { ctrl: true, key: "/" },
+      { ctrl: true, key: ":" },
+    ],
+    inFields: true,
+  },
 ];
 
 /** Le raccourci correspond-il à cet appui ? (Maj est ignorée pour « / ».) */
@@ -125,10 +149,24 @@ export const REFERENCE: Array<{ group: "general" | "tabs" | "editor"; id: string
   { group: "general", id: "undoDeletion", keys: [{ ctrl: true, key: "z" }] },
   { group: "general", id: "escape", keys: [{ key: "escape" }] },
   { group: "general", id: "quit", keys: [{ alt: true, key: "f4" }] },
-  { group: "tabs", id: "moveTab", keys: [{ alt: true, key: "arrowleft" }, { alt: true, key: "arrowright" }] },
+  {
+    group: "tabs",
+    id: "moveTab",
+    keys: [
+      { alt: true, key: "arrowleft" },
+      { alt: true, key: "arrowright" },
+    ],
+  },
   { group: "tabs", id: "tabMenu", keys: [{ shift: true, key: "f10" }] },
   { group: "editor", id: "undo", keys: [{ ctrl: true, key: "z" }] },
-  { group: "editor", id: "redo", keys: [{ ctrl: true, key: "y" }, { ctrl: true, shift: true, key: "z" }] },
+  {
+    group: "editor",
+    id: "redo",
+    keys: [
+      { ctrl: true, key: "y" },
+      { ctrl: true, shift: true, key: "z" },
+    ],
+  },
   { group: "editor", id: "bold", keys: [{ ctrl: true, key: "b" }] },
   { group: "editor", id: "italic", keys: [{ ctrl: true, key: "i" }] },
   { group: "editor", id: "underline", keys: [{ ctrl: true, key: "u" }] },
@@ -138,7 +176,11 @@ export const REFERENCE: Array<{ group: "general" | "tabs" | "editor"; id: string
   {
     group: "editor",
     id: "headings",
-    keys: [{ ctrl: true, alt: true, key: "1" }, { ctrl: true, alt: true, key: "2" }, { ctrl: true, alt: true, key: "3" }],
+    keys: [
+      { ctrl: true, alt: true, key: "1" },
+      { ctrl: true, alt: true, key: "2" },
+      { ctrl: true, alt: true, key: "3" },
+    ],
   },
   { group: "editor", id: "paragraph", keys: [{ ctrl: true, alt: true, key: "0" }] },
   { group: "editor", id: "orderedList", keys: [{ ctrl: true, shift: true, key: "7" }] },
@@ -166,14 +208,19 @@ export type HelpDialog = "guide" | "shortcuts" | "about" | "center" | "whatsNew"
 
 interface HelpState {
   open: HelpDialog | null;
+  /** Onglet affiché dans l'espace de travail (`null` : aucun) ; l'aide s'ouvre sur sa rubrique. */
+  tab: string | null;
   show: (dialog: HelpDialog) => void;
   close: () => void;
+  setTab: (tab: string | null) => void;
 }
 
 export const useHelpStore = create<HelpState>((set) => ({
   open: null,
+  tab: null,
   show: (dialog) => set({ open: dialog }),
   close: () => set({ open: null }),
+  setTab: (tab) => set({ tab }),
 }));
 
 const GUIDE_SEEN_KEY = "ganis-guide-seen";

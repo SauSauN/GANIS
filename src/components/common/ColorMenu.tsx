@@ -46,20 +46,7 @@ const SWATCH_SIZE = { xs: "size-3.5", sm: "size-4", md: "size-6" } as const;
  * Le menu est rendu hors de l'élément (portail) ; les appuis de pointeur
  * ne remontent pas à l'élément (une note qu'on déplace, par exemple).
  */
-export function ColorMenu({
-  id,
-  label,
-  options,
-  value,
-  onSelect,
-  current,
-  none,
-  custom,
-  trigger,
-  size = "md",
-  triggerClassName,
-  disabled,
-}: ColorMenuProps) {
+export function ColorMenu({ id, label, options, value, onSelect, current, none, custom, trigger, size = "md", triggerClassName, disabled }: ColorMenuProps) {
   const shown = current !== undefined ? current : (options.find((option) => option.value === value)?.swatch ?? value);
   const isCustom = value !== null && !options.some((option) => option.value === value);
   /** Couleur de départ du sélecteur du système (« #rrggbb »). */
@@ -92,10 +79,7 @@ export function ColorMenu({
     const top = below ? button.bottom + 4 : Math.max(8, button.top - 4 - panel.height);
     const left = Math.min(Math.max(8, button.left), window.innerWidth - panel.width - 8);
     setPosition({ top, left });
-    (
-      panelRef.current.querySelector<HTMLButtonElement>('[aria-checked="true"]') ??
-      panelRef.current.querySelector<HTMLButtonElement>("button")
-    )?.focus();
+    (panelRef.current.querySelector<HTMLButtonElement>('[aria-checked="true"]') ?? panelRef.current.querySelector<HTMLButtonElement>("button"))?.focus();
   }, [open]);
 
   useEffect(() => {
@@ -272,11 +256,7 @@ export function ColorMenu({
             {none && (
               <button type="button" onClick={() => choose(null)} className={rowClass}>
                 {none.icon ?? (
-                  <span
-                    className="size-4 rounded-full border bg-card"
-                    style={none.swatch ? { backgroundColor: none.swatch } : undefined}
-                    aria-hidden="true"
-                  />
+                  <span className="size-4 rounded-full border bg-card" style={none.swatch ? { backgroundColor: none.swatch } : undefined} aria-hidden="true" />
                 )}
                 {none.label}
               </button>

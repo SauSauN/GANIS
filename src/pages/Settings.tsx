@@ -1,13 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import {
-  ArrowLeft,
-  Code2,
-  Palette,
-  Save,
-  User as UserIcon,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowLeft, Code2, Palette, Save, User as UserIcon, type LucideIcon } from "lucide-react";
 import { StatusBar } from "@/components/layout/StatusBar";
 import { AccountSection } from "@/components/settings/AccountSection";
 import { AppearanceSection } from "@/components/settings/AppearanceSection";
@@ -30,10 +23,10 @@ const SECTIONS: { id: SectionId; icon: LucideIcon }[] = [
 
 /** Entrée du menu : même style que le panneau latéral de l'espace de travail. */
 const navItemClass = (selected: boolean) =>
-  cn(
-    "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-sidebar-accent",
-    selected && "bg-sidebar-accent font-medium",
-  );
+  cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-sidebar-accent", selected && "bg-sidebar-accent font-medium");
+
+/** Sections ouvertes sans compte (espace public) : réglages de l'appareil. */
+const GUEST_SECTIONS: SectionId[] = ["appearance", "saving"];
 
 function isSectionId(value: string | null): value is SectionId {
   return SECTIONS.some((section) => section.id === value);
@@ -59,8 +52,10 @@ export default function Settings() {
   const user = useAuthStore((state) => state.user);
   const panelWidth = clampPanelWidth(usePanelWidth());
 
+  // Sans compte : ni « Compte » ni « Développeur », qui en dépendent.
+  const sections = user ? SECTIONS : SECTIONS.filter(({ id }) => GUEST_SECTIONS.includes(id));
   const requested = params.get("section");
-  const section: SectionId = isSectionId(requested) ? requested : "account";
+  const section: SectionId = isSectionId(requested) && sections.some(({ id }) => id === requested) ? requested : sections[0].id;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background">
@@ -75,13 +70,11 @@ export default function Settings() {
         >
           <div className="px-4 py-3">
             <p className="text-xs text-muted-foreground">{t("nav.title")}</p>
-            <p className="truncate text-sm font-semibold">
-              {user?.username}
-            </p>
+            <p className="truncate text-sm font-semibold">{user?.username ?? t("nav.guest")}</p>
           </div>
 
           <ul className="px-2">
-            {SECTIONS.map(({ id, icon: Icon }) => (
+            {sections.map(({ id, icon: Icon }) => (
               <li key={id}>
                 <button
                   type="button"
@@ -89,10 +82,8 @@ export default function Settings() {
                   onClick={() => setParams({ section: id }, { replace: true })}
                   className={navItemClass(section === id)}
                 >
-                  <Icon className="h-4 w-4 shrink-0 text-primary" />
-                  <span className="flex-1 truncate text-left">
-                    {t(`sections.${id}.label`)}
-                  </span>
+                  <Icon className={cn("h-4 w-4 shrink-0", section === id ? "text-primary" : "text-muted-foreground")} />
+                  <span className="flex-1 truncate text-left">{t(`sections.${id}.label`)}</span>
                 </button>
               </li>
             ))}
@@ -102,17 +93,13 @@ export default function Settings() {
         {/* =========================================================
             ZONE CENTRALE
             ========================================================= */}
-        <main className="flex min-h-0 min-w-0 flex-1 overflow-y-auto">
+        <main className="screen-scroll flex min-h-0 min-w-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-5xl 2xl:max-w-7xl min-[137.5rem]:max-w-[100rem] px-6 py-8 pb-24 lg:px-10">
             <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0">
-                <h1 className="text-3xl font-semibold tracking-tight">
-                  {t(`sections.${section}.label`)}
-                </h1>
+                <h1 className="text-3xl font-semibold tracking-tight">{t(`sections.${section}.label`)}</h1>
 
-                <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-                  {t(`sections.${section}.description`)}
-                </p>
+                <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{t(`sections.${section}.description`)}</p>
               </div>
 
               <Button variant="outline" onClick={() => navigate(-1)}>

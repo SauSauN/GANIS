@@ -8,7 +8,7 @@
   "listLabel": "Versions",
   "loading": "Chargement…",
   "none": "Pas encore de version.",
-  "noneHint": "Une version est créée automatiquement au début de chaque séance de modification. Vous pouvez aussi nommer l'état actuel ci-contre.",
+  "noneHint": "Une version est créée à chaque séance.",
   "auto": "Version automatique",
   "delete": "Supprimer cette version",
   "compare": "Différences entre la version du {{date}} et l'état actuel",

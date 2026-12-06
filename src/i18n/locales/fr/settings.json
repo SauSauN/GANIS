@@ -2,7 +2,8 @@
   "back": "Retour",
   "nav": {
     "label": "Sections des paramètres",
-    "title": "Paramètres généraux"
+    "title": "Paramètres généraux",
+    "guest": "Espace public"
   },
   "sections": {
     "account": {
@@ -33,7 +34,6 @@
       "createdAt": "Compte créé le"
     },
     "roles": {
-      "admin": "Administrateur",
       "developer": "Développeur",
       "user": "Utilisateur"
     },
@@ -47,7 +47,7 @@
     },
     "password": {
       "title": "Mot de passe",
-      "description": "Au moins 8 caractères, avec une lettre et un chiffre. Vos projets restent accessibles avec le nouveau mot de passe.",
+      "description": "Au moins 12 caractères, avec une lettre et un chiffre, sans mot courant ni votre nom d'utilisateur. Vos projets restent accessibles avec le nouveau mot de passe.",
       "current": "Mot de passe actuel",
       "new": "Nouveau mot de passe",
       "confirm": "Confirmer le nouveau mot de passe",
@@ -92,6 +92,30 @@
       "bioPlaceholder": "Quelques lignes pour vous présenter",
       "updated": "Profil d'auteur enregistré.",
       "failed": "Impossible d'enregistrer le profil d'auteur."
+    },
+    "emailRecovery": {
+      "title": "Récupération par e-mail",
+      "description": "Si vous oubliez votre mot de passe, un code envoyé à cette adresse vous permettra d'en choisir un nouveau sans perdre vos projets. Le serveur ne garde qu'un secret, inutile sans cet ordinateur. Attention : toute personne qui accède à cette boîte mail et à cet ordinateur pourrait ouvrir votre compte.",
+      "statusOn": "Activée : un code envoyé par e-mail permet de choisir un nouveau mot de passe.",
+      "statusOff": "Désactivée : sans votre mot de passe, vos projets privés ne pourraient pas être récupérés.",
+      "email": "Adresse e-mail de récupération",
+      "enable": "Activer",
+      "renew": "Changer d'adresse",
+      "disable": "Désactiver",
+      "enabled": "Récupération par e-mail activée.",
+      "disabled": "Récupération par e-mail désactivée.",
+      "failed": "Impossible de modifier la récupération par e-mail."
+    },
+    "deviceKey": {
+      "title": "Clé de secours de cet ordinateur",
+      "description": "Les données de GANIS (comptes, projets publics) sont chiffrées avec une clé liée à cet ordinateur et à ce compte Windows. Copié ailleurs, le dossier de données est illisible.",
+      "intro": "Si Windows est réinstallé, ou si vous déplacez vos données vers un autre ordinateur, GANIS aura besoin de cette clé de secours pour les rouvrir.",
+      "keepSafe": "Enregistrez-la hors de cet ordinateur (clé USB, gestionnaire de mots de passe) : avec le dossier de données, elle permet d'en lire la partie non protégée par votre mot de passe.",
+      "save": "Enregistrer la clé de secours",
+      "saving": "Enregistrement…",
+      "saved": "Clé de secours enregistrée : {{file}}. Rangez ce fichier en lieu sûr.",
+      "failed": "La clé de secours n'a pas pu être enregistrée.",
+      "dialogTitle": "Enregistrer la clé de secours"
     }
   },
   "appearance": {
@@ -205,6 +229,13 @@
       "reset": "Revenir à l'ordre par défaut",
       "previous": "Ancien ordre",
       "previousHint": "Détails, Personnages, Lieux et les modules du monde d'abord, puis Découpage, Trame, le module du type de projet et Notes."
+    },
+    "sheetPreview": {
+      "title": "Aperçu des fiches",
+      "description": "Le bouton à droite de la barre d'onglets (un livre ouvert, puis un crayon) passe une fiche (personnage, lieu, objet, faune et flore, faction, peuple, magie) en aperçu : l'essentiel, en lecture. Un second clic la ramène au formulaire. Par défaut, ce choix vaut pour toutes les fiches.",
+      "toggle": "Aperçu fiche par fiche",
+      "on": "Activé : seule la fiche affichée passe en aperçu (ou revient au formulaire).",
+      "off": "Désactivé : passer en aperçu, ou revenir au formulaire, s'applique à toutes les fiches."
     }
   },
   "developer": {
@@ -228,8 +259,7 @@
     },
     "active": {
       "title": "Mode développeur activé",
-      "description": "Votre compte a accès aux outils de création de packages.",
-      "roleAdmin": "En tant qu'administrateur, vous disposez déjà de tous les outils de développement."
+      "description": "Votre compte a accès aux outils de création de packages."
     },
     "tools": {
       "title": "Créer un plugin",
@@ -303,6 +333,7 @@
     "unlocking": "Déverrouillage…",
     "signOut": "Se déconnecter",
     "passwordRequired": "Saisissez votre mot de passe.",
-    "failed": "Déverrouillage impossible."
+    "failed": "Déverrouillage impossible.",
+    "notClosed": "La session n'a pas pu être fermée : la clé du compte est peut-être encore en mémoire. Déconnectez-vous ou fermez GANIS."
   }
 }

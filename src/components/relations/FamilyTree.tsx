@@ -1,16 +1,7 @@
+import { FlowStatusZoom } from "@/components/relations/FlowStatusZoom";
 import { memo, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Background,
-  Controls,
-  MiniMap,
-  ReactFlow,
-  ReactFlowProvider,
-  useNodesInitialized,
-  useReactFlow,
-  type Node,
-  type NodeProps,
-} from "@xyflow/react";
+import { Background, MiniMap, ReactFlow, ReactFlowProvider, useNodesInitialized, useReactFlow, type Node, type NodeProps } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { CircleHelp, ExternalLink, GitFork, Plus, TriangleAlert, X } from "lucide-react";
 import { CharacterAvatar } from "@/components/characters/CharacterAvatar";
@@ -183,9 +174,7 @@ const GhostNode = memo(function GhostNode({ data }: NodeProps<GhostNodeType>) {
         data.dimmed ? "opacity-25" : "opacity-80",
       )}
     >
-      <span className="flex size-14 items-center justify-center rounded-full border-2 border-dashed border-muted-foreground/40 text-xl font-semibold">
-        ?
-      </span>
+      <span className="flex size-14 items-center justify-center rounded-full border-2 border-dashed border-muted-foreground/40 text-xl font-semibold">?</span>
       <span className="text-sm leading-tight font-medium italic">{data.title}</span>
       <span className="line-clamp-2 w-full text-xs leading-tight">{data.subtitle}</span>
     </div>
@@ -224,17 +213,7 @@ export function FamilyTree(props: FamilyTreeProps) {
   );
 }
 
-function FamilyTreeCanvas({
-  projectId,
-  characters,
-  relations,
-  rootId,
-  fitKey,
-  onRoot,
-  onOpenCharacter,
-  onEditRelation,
-  onCreate,
-}: FamilyTreeProps) {
+function FamilyTreeCanvas({ projectId, characters, relations, rootId, fitKey, onRoot, onOpenCharacter, onEditRelation, onCreate }: FamilyTreeProps) {
   const { t } = useTranslation("relations");
   const listLabel = useListLabel();
   const dark = useDarkMode();
@@ -288,8 +267,7 @@ function FamilyTreeCanvas({
 
   // La relation derrière un trait (pour la modifier d'un clic).
   const relationOf = (line: FamilyLine): Relation | undefined => {
-    const link: FamilyLink[] =
-      line.kind === "direct" ? ["grandparent", "auntUncle"] : line.kind === "cousin" ? ["cousin"] : [line.kind];
+    const link: FamilyLink[] = line.kind === "direct" ? ["grandparent", "auntUncle"] : line.kind === "cousin" ? ["cousin"] : [line.kind];
     if (line.kind === "parent") {
       const [child, ...parents] = line.ids;
       return familyRelations.find((r) => r.familyLink === "parent" && r.targetId === child && parents.includes(r.sourceId));
@@ -300,8 +278,7 @@ function FamilyTreeCanvas({
     );
   };
   const lineTitle = (line: FamilyLine) => {
-    const names =
-      line.kind === "parent" ? `${line.ids.slice(1).map(nameOf).join(" & ")} → ${nameOf(line.ids[0])}` : line.ids.map(nameOf).join(" · ");
+    const names = line.kind === "parent" ? `${line.ids.slice(1).map(nameOf).join(" & ")} → ${nameOf(line.ids[0])}` : line.ids.map(nameOf).join(" · ");
     return `${t(`tree.legend.${line.kind}`)} : ${names} — ${t("tree.editLink")}`;
   };
 
@@ -409,12 +386,7 @@ function FamilyTreeCanvas({
   // Liens de famille à préciser qui touchent cette famille.
   const members = new Set([rootId, ...[...layout.pos.keys()].filter((id) => !isGhost(id))]);
   const others = relations.filter(
-    (r) =>
-      r.type === "family" &&
-      !r.familyLink &&
-      (members.has(r.sourceId) || members.has(r.targetId)) &&
-      byId.has(r.sourceId) &&
-      byId.has(r.targetId),
+    (r) => r.type === "family" && !r.familyLink && (members.has(r.sourceId) || members.has(r.targetId)) && byId.has(r.sourceId) && byId.has(r.targetId),
   );
   const alone = layout.pos.size <= 1;
 
@@ -457,7 +429,8 @@ function FamilyTreeCanvas({
           className="bg-background"
         >
           <Background gap={24} size={1.2} />
-          <Controls showInteractive={false} position="bottom-left" />
+          {/* Zoom dans la barre d'état (en bas), plus en boutons sur le graphe. */}
+          <FlowStatusZoom fitOptions={{ padding: 0.12, maxZoom: 1.1 }} />
           <MiniMap
             pannable
             zoomable

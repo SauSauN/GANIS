@@ -3,15 +3,7 @@ import { useTranslation } from "react-i18next";
 import { GripHorizontal, Plus, RefreshCw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
-import {
-  MAX_STICKY_TEXT,
-  STICKY_COLORS,
-  isStickyColor,
-  STICKY_MAX_SIZE,
-  STICKY_MIN_HEIGHT,
-  STICKY_MIN_WIDTH,
-  STICKY_STYLES,
-} from "@/lib/notes";
+import { MAX_STICKY_TEXT, STICKY_COLORS, isStickyColor, STICKY_MAX_SIZE, STICKY_MIN_HEIGHT, STICKY_MIN_WIDTH, STICKY_STYLES } from "@/lib/notes";
 import { useNoteStore, useProjectStickies } from "@/stores/noteStore";
 import type { StickyColor, StickyNote } from "@/types";
 import { errorText } from "@/lib/errors";
@@ -118,10 +110,7 @@ function StickyCard({
     setLive(null);
     if (!g || !result) return;
 
-    const changed =
-      g.kind === "move"
-        ? result.x !== sticky.x || result.y !== sticky.y
-        : result.width !== sticky.width || result.height !== sticky.height;
+    const changed = g.kind === "move" ? result.x !== sticky.x || result.y !== sticky.y : result.width !== sticky.width || result.height !== sticky.height;
     if (!changed) return;
 
     const input = g.kind === "move" ? { x: result.x, y: result.y } : { width: result.width, height: result.height };
@@ -163,8 +152,7 @@ function StickyCard({
             options={STICKY_COLORS.map((item) => ({ value: item, swatch: STICKY_STYLES[item].swatch, label: t(`colors.${item}`) }))}
             value={sticky.color}
             onSelect={(color) => {
-              if (color && isStickyColor(color))
-                onChange({ color }).catch((error) => onError(errorText(error)));
+              if (color && isStickyColor(color)) onChange({ color }).catch((error) => onError(errorText(error)));
             }}
           />
         </div>
@@ -288,7 +276,7 @@ export function StickyWallView({ projectId, feature }: StickyWallViewProps) {
 
       <div
         ref={wallRef}
-        className="relative isolate min-h-0 flex-1 overflow-auto overscroll-contain [scrollbar-gutter:stable]"
+        className="screen-scroll relative isolate min-h-0 flex-1 overflow-auto overscroll-contain [scrollbar-gutter:stable]"
         style={{
           // Même fond que la zone de « Lecture de l'histoire » : la barre ressort pareil.
           backgroundColor: "var(--background)",
@@ -296,15 +284,11 @@ export function StickyWallView({ projectId, feature }: StickyWallViewProps) {
           backgroundSize: "22px 22px",
         }}
       >
-        {!loaded && !error && (
-          <p className="p-6 text-sm text-muted-foreground">{t("wall.loading")}</p>
-        )}
+        {!loaded && !error && <p className="loading-delayed p-6 text-sm text-muted-foreground">{t("wall.loading")}</p>}
 
         {loaded && stickies.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center p-6">
-            <p className="rounded-lg bg-background/80 px-4 py-3 text-sm text-muted-foreground shadow-sm">
-              {t("wall.empty")}
-            </p>
+            <p className="rounded-lg bg-background/80 px-4 py-3 text-sm text-muted-foreground shadow-sm">{t("wall.empty")}</p>
           </div>
         )}
 

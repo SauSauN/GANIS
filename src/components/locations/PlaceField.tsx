@@ -57,9 +57,7 @@ export function PlaceField({ id, projectId, value, onChange, placeholder, maxLen
               onClick={() => {
                 setTextMode(false);
                 // Le texte correspond à un lieu : on le rattache.
-                const match = locations.find(
-                  (location) => location.name.toLowerCase() === value.trim().toLowerCase(),
-                );
+                const match = locations.find((location) => location.name.toLowerCase() === value.trim().toLowerCase());
                 onChange(match ? match.id : "");
               }}
             >

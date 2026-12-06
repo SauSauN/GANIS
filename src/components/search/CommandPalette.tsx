@@ -1,17 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useReturnFocus } from "@/lib/useReturnFocus";
-import {
-  BookOpen,
-  Bug,
-  CircleHelp,
-  Info,
-  Keyboard,
-  Loader2,
-  Megaphone,
-  Search,
-  type LucideIcon,
-} from "lucide-react";
+import { BookOpen, Bug, CircleHelp, Info, Keyboard, Megaphone, Search, type LucideIcon } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { SearchResults } from "@/components/search/SearchResults";
 import { Dialog, DialogTitle } from "@/components/ui/dialog";
 import { SETTINGS_MODULE, WORKSPACE_MODULES, type WorkspaceModule } from "@/components/workspace/modules";
@@ -21,6 +12,7 @@ import { formatCombo, shortcutOf, useHelpStore, type AppAction } from "@/lib/sho
 import { useKeyLabels } from "@/lib/keyLabels";
 import { cn } from "@/lib/utils";
 import type { SearchHit } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface CommandPaletteProps {
   open: boolean;
@@ -40,7 +32,11 @@ interface PaletteAction {
   run: () => void;
 }
 
-const fold = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+const fold = (value: string) =>
+  value
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
 
 /**
  * Palette de commandes (Ctrl+K) : ouvrir une page du projet, lancer une
@@ -83,7 +79,9 @@ export function CommandPalette({ open, onClose, projectId, onOpenFeature, module
     // Commandes proposées par l'écran (grisées : absentes).
     const available = (id: CommandId) => Object.values(owners).some((handlers) => handlers[id] && !handlers[id]?.disabled);
     const label = (id: CommandId, fallback: string) =>
-      Object.values(owners).map((handlers) => handlers[id]?.label).find(Boolean) ?? fallback;
+      Object.values(owners)
+        .map((handlers) => handlers[id]?.label)
+        .find(Boolean) ?? fallback;
     const commands: PaletteAction[] = (
       [
         ["new", t("menus:file.new")],
@@ -91,6 +89,8 @@ export function CommandPalette({ open, onClose, projectId, onOpenFeature, module
         ["saveAll", t("menus:file.saveAll")],
         ["closeTab", t("menus:file.closeTab")],
         ["exportProject", t("menus:file.export")],
+        ["exportPackage", t("menus:project.exportPackage")],
+        ["importPackage", t("menus:project.importPackage")],
         ["readStory", t("menus:project.read")],
         ["openTutorial", t("menus:help.tutorial")],
       ] as Array<[CommandId, string]>
@@ -111,7 +111,14 @@ export function CommandPalette({ open, onClose, projectId, onOpenFeature, module
       { id: "help:about", label: t("menus:help.about"), group: t("menus:menus.help"), icon: Info, run: () => showHelp("about") },
       { id: "help:whatsNew", label: t("menus:help.whatsNew"), group: t("menus:menus.help"), icon: Megaphone, run: () => showHelp("whatsNew") },
       { id: "help:report", label: t("menus:help.report"), group: t("menus:menus.help"), icon: Bug, run: () => showHelp("report") },
-      { id: "help:shortcuts", label: t("menus:help.shortcuts"), group: t("menus:menus.help"), icon: Keyboard, shortcut: keys("shortcuts"), run: () => showHelp("shortcuts") },
+      {
+        id: "help:shortcuts",
+        label: t("menus:help.shortcuts"),
+        group: t("menus:menus.help"),
+        icon: Keyboard,
+        shortcut: keys("shortcuts"),
+        run: () => showHelp("shortcuts"),
+      },
     ];
 
     return [...commands, ...pages, ...help];
@@ -119,9 +126,7 @@ export function CommandPalette({ open, onClose, projectId, onOpenFeature, module
   }, [owners, onOpenFeature, showHelp, t, modules]);
 
   const q = fold(query.trim());
-  const shownActions = q
-    ? actions.filter((action) => fold(`${action.label} ${action.group}`).includes(q)).slice(0, 6)
-    : actions.slice(0, 12);
+  const shownActions = q ? actions.filter((action) => fold(`${action.label} ${action.group}`).includes(q)).slice(0, 6) : actions.slice(0, 12);
   const orderedHits: SearchHit[] = SEARCH_ORDER.flatMap((kind) => hits.filter((hit) => hit.kind === kind));
   const total = shownActions.length + orderedHits.length;
 
@@ -163,7 +168,9 @@ export function CommandPalette({ open, onClose, projectId, onOpenFeature, module
     <Dialog open={open} onOpenChange={(value) => !value && onClose()} className="max-w-2xl p-0" guardInput={false}>
       <DialogTitle className="sr-only">{t("palette.title")}</DialogTitle>
       <div className="flex items-center gap-2 border-b px-4">
-        {loading ? <Loader2 className="size-4 animate-spin text-muted-foreground" /> : <Search className="size-4 text-muted-foreground" />}
+        <IconSwap state={loading}>
+          {loading ? <LoadingDots className="size-4 text-muted-foreground" /> : <Search className="size-4 text-muted-foreground" />}
+        </IconSwap>
         <input
           autoFocus
           value={query}
@@ -195,19 +202,12 @@ export function CommandPalette({ open, onClose, projectId, onOpenFeature, module
                       data-active={index === active || undefined}
                       onMouseMove={() => setActive(index)}
                       onClick={() => run(index)}
-                      className={cn(
-                        "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent",
-                        index === active && "bg-accent",
-                      )}
+                      className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent", index === active && "bg-accent")}
                     >
-                      <Icon className="size-4 shrink-0 text-primary" />
+                      <Icon className={cn("size-4 shrink-0", index === active ? "text-primary" : "text-muted-foreground")} />
                       <span className="min-w-0 flex-1 truncate">{action.label}</span>
                       <span className="shrink-0 text-xs text-muted-foreground">{action.group}</span>
-                      {action.shortcut && (
-                        <kbd className="shrink-0 rounded border bg-muted px-1 text-[0.65rem] text-muted-foreground">
-                          {action.shortcut}
-                        </kbd>
-                      )}
+                      {action.shortcut && <kbd className="shrink-0 rounded border bg-muted px-1 text-[0.65rem] text-muted-foreground">{action.shortcut}</kbd>}
                     </button>
                   </li>
                 );

@@ -73,7 +73,7 @@ export function CreateChooser({ world = {}, open, onClose, onOpenFeature }: Crea
                   onClick={() => choose(choice.feature)}
                   className="flex h-11 w-full items-center gap-3 rounded-lg border px-3 text-left text-sm hover:border-primary/50 hover:bg-accent"
                 >
-                  <Icon className="size-4 text-primary" />
+                  <Icon className="size-4 text-muted-foreground" />
                   <span className="flex-1">{tt(`create.${choice.id}`)}</span>
                   <kbd className="rounded border bg-muted px-1.5 text-[0.7rem] text-muted-foreground">{choice.key}</kbd>
                 </button>

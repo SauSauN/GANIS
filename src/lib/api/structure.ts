@@ -21,6 +21,9 @@ import type {
   SceneScript,
   SceneScriptInput,
   EpisodeFields,
+  FilmDetails,
+  SceneBreakdown,
+  SceneBreakdownRow,
   PageScriptInput,
   Panel,
   FindOptions,
@@ -45,28 +48,24 @@ export const structureApi = {
   // --------------------------------------------------------------------------
 
   /** Texte d'un élément du découpage (HTML de l'éditeur ; vide si aucun). */
-  getStructureNodeContent: (projectId: string, nodeId: string) =>
-    call<string>("get_structure_node_content", { projectId, nodeId }),
+  getStructureNodeContent: (projectId: string, nodeId: string) => call<string>("get_structure_node_content", { projectId, nodeId }),
 
   /** Enregistre le texte d'un élément ; renvoie l'élément (mots à jour). */
   setStructureNodeContent: (projectId: string, nodeId: string, content: string) =>
     call<StructureNode>("set_structure_node_content", { projectId, nodeId, content }),
 
   /** Textes de tous les éléments qui en ont un (assemblage du manuscrit). */
-  getManuscriptContents: (projectId: string) =>
-    call<Array<{ id: string; content: string }>>("get_manuscript_contents", { projectId }),
+  getManuscriptContents: (projectId: string) => call<Array<{ id: string; content: string }>>("get_manuscript_contents", { projectId }),
 
   /** Objectif de mots, état de rédaction et narration d'un élément. */
   setStructureNodeNovel: (projectId: string, nodeId: string, fields: NovelFields) =>
     call<StructureNode>("set_structure_node_novel", { projectId, nodeId, fields }),
 
   /** Objectif de mots du manuscrit (`null` : aucun). */
-  setManuscriptGoal: (projectId: string, goal: number | null) =>
-    call<number | null>("set_manuscript_goal", { projectId, goal }),
+  setManuscriptGoal: (projectId: string, goal: number | null) => call<number | null>("set_manuscript_goal", { projectId, goal }),
 
   /** Cherche un texte dans le texte de toutes les scènes. */
-  findInManuscript: (projectId: string, options: FindOptions) =>
-    call<FindResult>("find_in_manuscript", { projectId, options }),
+  findInManuscript: (projectId: string, options: FindOptions) => call<FindResult>("find_in_manuscript", { projectId, options }),
 
   /** Remplace les occurrences choisies (une version nommée par scène). */
   replaceInManuscript: (projectId: string, options: FindOptions, replacement: string, targets: ReplaceTarget[], versionName: string) =>
@@ -89,15 +88,30 @@ export const structureApi = {
   getSceneScript: (projectId: string, sceneId: string) => call<SceneScript>("get_scene_script", { projectId, sceneId }),
 
   /** Enregistre le scénario d'une scène d'un bloc. */
-  saveSceneScript: (projectId: string, sceneId: string, input: SceneScriptInput) =>
-    call<SceneScript>("save_scene_script", { projectId, sceneId, input }),
+  saveSceneScript: (projectId: string, sceneId: string, input: SceneScriptInput) => call<SceneScript>("save_scene_script", { projectId, sceneId, input }),
 
   /** Tout le scénario de la série. */
   getSeriesBlocks: (projectId: string) => call<SceneBlock[]>("get_series_blocks", { projectId }),
 
   /** Logline, durée visée, statut et scénariste d'un épisode. */
-  setSeriesEpisode: (projectId: string, nodeId: string, fields: EpisodeFields) =>
-    call<StructureNode>("set_series_episode", { projectId, nodeId, fields }),
+  setSeriesEpisode: (projectId: string, nodeId: string, fields: EpisodeFields) => call<StructureNode>("set_series_episode", { projectId, nodeId, fields }),
+
+  /** Fiche du film : logline, durée visée et scénariste. */
+  getFilmDetails: (projectId: string) => call<FilmDetails>("get_film_details", { projectId }),
+
+  /** Enregistre la fiche du film. */
+  setFilmDetails: (projectId: string, details: FilmDetails) => call<FilmDetails>("set_film_details", { projectId, details }),
+
+  /** Dépouillement de toutes les scènes. */
+  getSceneBreakdowns: (projectId: string) => call<SceneBreakdownRow[]>("get_scene_breakdowns", { projectId }),
+
+  /** Enregistre le dépouillement d'une scène (tout vide : il est retiré). */
+  setSceneBreakdown: (projectId: string, sceneId: string, breakdown: SceneBreakdown) =>
+    call<SceneBreakdown>("set_scene_breakdown", { projectId, sceneId, breakdown }),
+
+  /** Place une scène dans une séquence ou un épisode, au rang donné (tableau de liège). */
+  placeStructureNode: (projectId: string, nodeId: string, parentId: string | null, index: number) =>
+    call<StructureNode>("place_structure_node", { projectId, nodeId, parentId, index }),
 
   // --------------------------------------------------------------------------
   // Manga / BD : scénario par page et par case
@@ -107,8 +121,7 @@ export const structureApi = {
   getPageScript: (projectId: string, pageId: string) => call<PageScript>("get_page_script", { projectId, pageId }),
 
   /** Enregistre le scénario d'une page d'un bloc (cases retirées : corbeille). */
-  savePageScript: (projectId: string, pageId: string, input: PageScriptInput) =>
-    call<PageScript>("save_page_script", { projectId, pageId, input }),
+  savePageScript: (projectId: string, pageId: string, input: PageScriptInput) => call<PageScript>("save_page_script", { projectId, pageId, input }),
 
   /** Toutes les cases du projet. */
   getScriptPanels: (projectId: string) => call<Panel[]>("get_script_panels", { projectId }),
@@ -120,8 +133,7 @@ export const structureApi = {
   createMangaPages: (projectId: string, chapterId: string, count: number) => call<StructureNode[]>("create_manga_pages", { projectId, chapterId, count }),
 
   /** Objectif narratif, pages visées et statut d'un chapitre. */
-  setMangaChapter: (projectId: string, nodeId: string, fields: MangaChapterFields) =>
-    call<StructureNode>("set_manga_chapter", { projectId, nodeId, fields }),
+  setMangaChapter: (projectId: string, nodeId: string, fields: MangaChapterFields) => call<StructureNode>("set_manga_chapter", { projectId, nodeId, fields }),
 
   getMangaSettings: (projectId: string) => call<MangaSettings>("get_manga_settings", { projectId }),
 
@@ -168,8 +180,8 @@ export const structureApi = {
 
   /**
    * Enregistre un fichier exporté (.docx, .pdf, .txt, .md) à l'emplacement
-   * choisi dans la fenêtre du système. Renvoie le nom du fichier, ou
-   * `null` si l'utilisateur a annulé.
+   * choisi dans la fenêtre du système. Renvoie le chemin du fichier (voir
+   * `fileNameOf` pour son nom), ou `null` si l'utilisateur a annulé.
    */
   saveExportFile: (fileName: string, dialogTitle: string, data: ArrayBuffer | Uint8Array) =>
     call<string | null>("save_export_file", toBytes(data), {
@@ -179,27 +191,25 @@ export const structureApi = {
       },
     }),
 
-  getStructure: (projectId: string) =>
-    call<Structure>("get_structure", { projectId }),
+  /** Ouvre le dossier d'un fichier exporté pendant la séance, le fichier sélectionné. */
+  revealExportedFile: (path: string) => call<void>("reveal_exported_file", { path }),
+
+  getStructure: (projectId: string) => call<Structure>("get_structure", { projectId }),
 
   /**
    * Choisit le modèle de découpage (`null` : il suit le type du projet).
    * Les niveaux redeviennent ceux du modèle.
    */
-  setStructureTemplate: (projectId: string, template: string | null) =>
-    call<void>("set_structure_template", { projectId, template }),
+  setStructureTemplate: (projectId: string, template: string | null) => call<void>("set_structure_template", { projectId, template }),
 
   /** Personnalise les niveaux : noms, numérotation, ajout ou retrait. */
-  setStructureLevels: (projectId: string, levels: StructureLevelInput[]) =>
-    call<void>("set_structure_levels", { projectId, levels }),
+  setStructureLevels: (projectId: string, levels: StructureLevelInput[]) => call<void>("set_structure_levels", { projectId, levels }),
 
   /** Active ou désactive la mise à jour automatique des numéros. */
-  setStructureAutoNumbering: (projectId: string, enabled: boolean) =>
-    call<void>("set_structure_auto_numbering", { projectId, enabled }),
+  setStructureAutoNumbering: (projectId: string, enabled: boolean) => call<void>("set_structure_auto_numbering", { projectId, enabled }),
 
   /** Remet tous les numéros dans l'ordre du plan (« Renuméroter »). */
-  renumberStructure: (projectId: string) =>
-    call<void>("renumber_structure", { projectId }),
+  renumberStructure: (projectId: string) => call<void>("renumber_structure", { projectId }),
 
   /**
    * Ajoute un élément à la fin de son parent (ou de la racine), ou juste
@@ -219,27 +229,17 @@ export const structureApi = {
    * Modifie le titre, le résumé, la numérotation et/ou le numéro (choisi à
    * la main, numérotation non automatique) d'un élément.
    */
-  updateStructureNode: (
-    projectId: string,
-    nodeId: string,
-    input: { title?: string; summary?: string; numbered?: boolean; number?: number },
-  ) =>
+  updateStructureNode: (projectId: string, nodeId: string, input: { title?: string; summary?: string; numbered?: boolean; number?: number }) =>
     call<StructureNode>("update_structure_node", { projectId, nodeId, input }),
 
   /** Monte ou descend un élément parmi ceux de même parent. */
-  moveStructureNode: (
-    projectId: string,
-    nodeId: string,
-    direction: "up" | "down",
-  ) => call<void>("move_structure_node", { projectId, nodeId, direction }),
+  moveStructureNode: (projectId: string, nodeId: string, direction: "up" | "down") => call<void>("move_structure_node", { projectId, nodeId, direction }),
 
   /** Supprime un élément et tout ce qu'il contient. */
-  deleteStructureNode: (projectId: string, nodeId: string) =>
-    call<string>("delete_structure_node", { projectId, nodeId }),
+  deleteStructureNode: (projectId: string, nodeId: string) => call<string>("delete_structure_node", { projectId, nodeId }),
 
   /** Personnages et lieux liés aux éléments du découpage. */
-  listStructureLinks: (projectId: string) =>
-    call<StructureLinks>("list_structure_links", { projectId }),
+  listStructureLinks: (projectId: string) => call<StructureLinks>("list_structure_links", { projectId }),
 
   /** Lie un personnage à un élément (ou change son rôle). */
   linkStructureCharacter: (projectId: string, nodeId: string, characterId: string, role: NodeCharacterRole) =>

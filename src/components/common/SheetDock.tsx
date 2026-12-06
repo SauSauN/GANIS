@@ -1,0 +1,284 @@
+import { createContext, useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { PanelRightOpen, X, type LucideIcon } from "lucide-react";
+import { InfoTip } from "@/components/common/InfoTip";
+import { Button } from "@/components/ui/button";
+import { BareCards } from "@/components/workspace/views/CollapsibleCard";
+import { cn } from "@/lib/utils";
+
+/*
+ * Second affichage des fiches (bouton livre de la barre d'onglets) :
+ * personnages, lieux, objets, faune et flore, factions, peuples, magie.
+ *
+ *   ┌───────────────────────────────────────────┬──────────────┐
+ *   │ [image]  Nom                               │ Inspecteur × │
+ *   │          badges                            │ Propriétés…  │
+ *   │ Identité · Apparence · … · Liens · Trame   │ (champs de   │
+ *   │ ─────────                                  │  la section  │
+ *   │ lecture de la section choisie              │  affichée)   │
+ *   │                                            │ [Enregistrer]│
+ *   └───────────────────────────────────────────┴──────────────┘
+ *
+ * Un sous-onglet par section de la fiche (lecture, et son formulaire dans
+ * l'inspecteur), puis un par bloc de liens (affiché tel quel, sans cadre).
+ * L'inspecteur est ancré au bord droit ; il se ferme et se rouvre (choix
+ * mémorisé sur l'appareil, pour toutes les fiches).
+ */
+
+/** Une section de la fiche : sa lecture (sous-onglet) et ses champs (inspecteur). */
+export interface DockSection {
+  id: string;
+  icon: LucideIcon;
+  title: string;
+  /** Objectif de la section (le « i »). */
+  info?: string;
+  /** Remplissage (« 3 / 15 »), facultatif. */
+  count?: string;
+  /** Couleurs de l'icône (sinon : couleur principale). */
+  tint?: CSSProperties;
+  /** Lecture ; `onEdit` ouvre l'inspecteur sur cette section. */
+  reading: (onEdit: () => void) => ReactNode;
+  /** Champs modifiables, dans l'inspecteur. */
+  form: ReactNode;
+}
+
+/** Un bloc affiché tel quel dans son sous-onglet (liens, planches, galerie…). */
+export interface DockTab {
+  id: string;
+  title: string;
+  content: ReactNode;
+}
+
+/** Champs en lignes compactes (intitulé à gauche, champ à droite) : dans l'inspecteur. */
+const CompactFieldsContext = createContext(false);
+
+export function useCompactFields(): boolean {
+  return useContext(CompactFieldsContext);
+}
+
+/** Inspecteur ouvert, mémorisé sur l'appareil (le même pour toutes les fiches). */
+const INSPECTOR_KEY = "ganis.sheet.inspector";
+
+function loadInspectorOpen(): boolean {
+  try {
+    // Ancienne clé (fiche personnage seule) reprise si elle existe.
+    const value = localStorage.getItem(INSPECTOR_KEY) ?? localStorage.getItem("ganis.characterSheet.inspector");
+    return value !== "closed";
+  } catch {
+    return true;
+  }
+}
+
+function saveInspectorOpen(open: boolean) {
+  try {
+    localStorage.setItem(INSPECTOR_KEY, open ? "open" : "closed");
+  } catch {
+    // Stockage indisponible : le choix vaut pour cette fiche seulement.
+  }
+}
+
+interface SheetDockProps {
+  /** Image de la fiche (portrait, bannière), à gauche du nom. */
+  visual: ReactNode;
+  /** Nom affiché (ou « Nouveau … »). */
+  name: string;
+  /** Nom encore vide : affiché en gris. */
+  nameMuted?: boolean;
+  /** Ligne sous le nom (surnom, emplacement…). */
+  subtitle?: ReactNode;
+  /** Pastilles sous le nom (rôle, type, statut…). */
+  badges?: ReactNode;
+  sections: DockSection[];
+  tabs?: DockTab[];
+  /** Boutons du bas de l'inspecteur (enregistrer, annuler, versions, supprimer). */
+  actions?: ReactNode;
+  /** Sous-onglet à afficher de force (erreur à montrer…). */
+  focusSection?: string | null;
+}
+
+export function SheetDock({ visual, name, nameMuted, subtitle, badges, sections, tabs = [], actions, focusSection }: SheetDockProps) {
+  const { t } = useTranslation("characters");
+  const baseId = useId();
+  const [inspectorOpen, setInspectorOpenState] = useState(loadInspectorOpen);
+  const [selected, setSelected] = useState<string>(sections[0]?.id ?? "");
+  const tabsRef = useRef<HTMLDivElement>(null);
+
+  function setInspectorOpen(open: boolean) {
+    setInspectorOpenState(open);
+    saveInspectorOpen(open);
+  }
+
+  useEffect(() => {
+    if (focusSection) setSelected(focusSection);
+  }, [focusSection]);
+
+  // Barre de défilement cachée : la molette fait défiler les sous-onglets de côté.
+  useEffect(() => {
+    const scroller = tabsRef.current;
+    if (!scroller) return;
+    const onWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      if (scroller.scrollWidth <= scroller.clientWidth) return;
+      event.preventDefault();
+      scroller.scrollLeft += event.deltaY;
+    };
+    scroller.addEventListener("wheel", onWheel, { passive: false });
+    return () => scroller.removeEventListener("wheel", onWheel);
+  }, []);
+
+  const tab = tabs.find((item) => item.id === selected);
+  const current = sections.find((section) => section.id === selected) ?? sections[0];
+  const selectedId = tab ? tab.id : current?.id;
+  const all = [...sections, ...tabs];
+  const tabId = (id: string) => `${baseId}-tab-${id}`;
+  const panelId = `${baseId}-reading`;
+  const inspectorId = `${baseId}-inspector`;
+
+  /** « Modifier » : ouvre l'inspecteur et met le curseur dans le premier champ. */
+  function edit() {
+    setInspectorOpen(true);
+    requestAnimationFrame(() => document.getElementById(inspectorId)?.querySelector<HTMLElement>("input, textarea, select, button[role='combobox']")?.focus());
+  }
+
+  function onTabsKeyDown(event: React.KeyboardEvent) {
+    // Flèches, Début, Fin : d'un sous-onglet à l'autre (un seul arrêt avec Tab).
+    const ids = all.map((item) => item.id);
+    const index = ids.indexOf(selectedId ?? "");
+    const next =
+      event.key === "ArrowRight"
+        ? ids[(index + 1) % ids.length]
+        : event.key === "ArrowLeft"
+          ? ids[(index - 1 + ids.length) % ids.length]
+          : event.key === "Home"
+            ? ids[0]
+            : event.key === "End"
+              ? ids[ids.length - 1]
+              : null;
+    if (!next) return;
+    event.preventDefault();
+    setSelected(next);
+    const button = document.getElementById(tabId(next));
+    button?.focus();
+    button?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  return (
+    <>
+      {/* ================================================================
+          LECTURE : en-tête, sous-onglets, section choisie
+          ================================================================ */}
+      <main className="screen-scroll relative flex min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
+        <div className="@container mx-auto w-full max-w-5xl px-6 py-8 pb-24 lg:px-10">
+          <div className="flex items-center gap-5">
+            <div className="w-24 shrink-0">{visual}</div>
+            {/* Nom et pastilles : les mêmes que sur la carte de présentation du formulaire. */}
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <h2 className={cn("font-heading text-lg font-semibold break-words", nameMuted && "text-muted-foreground")}>{name}</h2>
+              {subtitle && <div className="text-sm text-muted-foreground">{subtitle}</div>}
+              {badges && <div className="flex flex-wrap gap-1.5 pt-1">{badges}</div>}
+            </div>
+            {!inspectorOpen && (
+              <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={() => setInspectorOpen(true)}>
+                <PanelRightOpen />
+                {t("inspector.open")}
+              </Button>
+            )}
+          </div>
+
+          <div
+            ref={tabsRef}
+            role="tablist"
+            aria-label={t("reading.tabs")}
+            onKeyDown={onTabsKeyDown}
+            className="no-scrollbar mt-8 flex gap-6 overflow-x-auto overflow-y-hidden overscroll-x-contain border-b"
+          >
+            {all.map((item) => {
+              const isSelected = item.id === selectedId;
+              return (
+                <button
+                  key={item.id}
+                  id={tabId(item.id)}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  aria-controls={panelId}
+                  tabIndex={isSelected ? 0 : -1}
+                  onClick={() => setSelected(item.id)}
+                  className={cn(
+                    "-mb-px shrink-0 border-b-2 px-0.5 pb-2.5 text-[0.95rem] whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                    isSelected ? "border-primary font-medium text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {item.title}
+                </button>
+              );
+            })}
+          </div>
+
+          <div id={panelId} role="tabpanel" aria-labelledby={selectedId ? tabId(selectedId) : undefined} data-testid="sheet-summary" className="pt-8">
+            {tab ? (
+              // Le sous-onglet porte déjà le titre : la carte s'affiche sans cadre, dépliée.
+              <BareCards>{tab.content}</BareCards>
+            ) : (
+              current?.reading(edit)
+            )}
+          </div>
+        </div>
+      </main>
+
+      {/* ================================================================
+          INSPECTEUR : ancré à droite, la section du sous-onglet affiché
+          ================================================================ */}
+      {inspectorOpen && (
+        <aside aria-label={t("inspector.title")} data-testid="sheet-inspector" className="flex w-[clamp(18rem,30%,24rem)] shrink-0 flex-col border-l bg-card">
+          <div className="flex shrink-0 items-center gap-2 border-b px-4 py-3">
+            <h2 className="flex-1 text-sm font-semibold">{t("inspector.title")}</h2>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("inspector.close")}
+              title={t("inspector.close")}
+              onClick={() => setInspectorOpen(false)}
+            >
+              <X />
+            </Button>
+          </div>
+
+          <div className="@container min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+            <p className="border-b px-4 py-2.5 text-sm text-muted-foreground [overflow-wrap:anywhere]">{t("inspector.subtitle", { name })}</p>
+            {/* Seulement la section du sous-onglet affiché ; les liens se modifient dans leur sous-onglet. */}
+            {tab || !current ? (
+              <p className="px-4 py-6 text-sm text-muted-foreground">{t("inspector.linksHint")}</p>
+            ) : (
+              <section id={inspectorId} aria-labelledby={`${inspectorId}-title`}>
+                <div className="flex items-center gap-2 px-4 pt-4 pb-2">
+                  <current.icon
+                    className={cn("size-4 shrink-0", !current.tint && "text-primary")}
+                    style={current.tint ? { color: current.tint.color } : undefined}
+                    aria-hidden="true"
+                  />
+                  <h3 id={`${inspectorId}-title`} className="min-w-0 flex-1 truncate text-sm font-semibold">
+                    {current.title}
+                  </h3>
+                  {current.info && <InfoTip>{current.info}</InfoTip>}
+                  {current.count && <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{current.count}</span>}
+                </div>
+                <CompactFieldsContext.Provider value>
+                  <div className="space-y-3 px-4 pt-1 pb-4">{current.form}</div>
+                </CompactFieldsContext.Provider>
+              </section>
+            )}
+          </div>
+
+          {actions && <div className="flex shrink-0 flex-wrap items-center gap-2 border-t px-4 py-2.5">{actions}</div>}
+        </aside>
+      )}
+    </>
+  );
+}
+
+/** Cadre du second affichage : la fiche et l'inspecteur côte à côte, sur toute la hauteur de l'onglet. */
+export function DockShell({ children }: { children: ReactNode }) {
+  return <div className="flex min-h-0 flex-1">{children}</div>;
+}

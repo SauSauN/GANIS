@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { create } from "zustand";
 import i18n from "@/i18n";
 import { errorText as sharedErrorText } from "@/lib/errors";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
+import { askConfirm } from "@/stores/confirmStore";
 import { toast } from "@/stores/toastStore";
 import type { StructureDocument } from "@/types";
+import { onSessionEnd } from "@/lib/sessionCache";
 
 /*
  * Documents rangés dans le découpage : chapitre de manga, PDF, Word,
@@ -65,16 +67,67 @@ export function formatSize(bytes: number, language = i18n.language): string {
 /** Taille maximale d'un document (comme dans Rust). */
 export const MAX_DOCUMENT_BYTES = 300 * 1024 * 1024;
 
-/** Extensions jamais ouvertes dans une autre application (comme dans Rust). */
-const UNSAFE_EXTENSIONS = new Set([
-  "exe", "com", "bat", "cmd", "msi", "msp", "scr", "pif", "cpl", "dll", "sys", "lnk", "url", "hta", "reg",
-  "ps1", "psm1", "vbs", "vbe", "js", "jse", "wsf", "wsh", "jar", "msc", "inf", "application", "appref-ms",
-  "sh", "command", "app", "desktop", "run", "bin",
+/**
+ * Types de documents qui peuvent être ouverts dans une autre application
+ * (liste blanche, comme `OPENABLE_EXTENSIONS` dans document_service.rs).
+ * Tout autre type (programmes, scripts, `.chm`, `.iso`, formats à macros,
+ * pages web, SVG…) se garde avec « Enregistrer sous… » seulement.
+ */
+export const OPENABLE_EXTENSIONS = new Set([
+  "doc",
+  "docx",
+  "odt",
+  "ott",
+  "rtf",
+  "txt",
+  "md",
+  "markdown",
+  "pdf",
+  "epub",
+  "fdx",
+  "fountain",
+  "celtx",
+  "xls",
+  "xlsx",
+  "ods",
+  "csv",
+  "ppt",
+  "pptx",
+  "odp",
+  "png",
+  "jpg",
+  "jpeg",
+  "gif",
+  "webp",
+  "bmp",
+  "tif",
+  "tiff",
+  "heic",
+  "psd",
+  "kra",
+  "clip",
+  "xcf",
+  "ora",
+  "mdp",
+  "sai",
+  "ai",
+  "mp3",
+  "wav",
+  "ogg",
+  "flac",
+  "m4a",
+  "aac",
+  "mp4",
+  "mov",
+  "webm",
+  "mkv",
+  "avi",
+  "m4v",
 ]);
 
 export function canOpenExternally(name: string): boolean {
   const ext = extensionOf(name).toLowerCase();
-  return ext !== "" && !UNSAFE_EXTENSIONS.has(ext);
+  return ext !== "" && OPENABLE_EXTENSIONS.has(ext);
 }
 
 /** Ordre après avoir déplacé l'élément `index` de `delta` places. */
@@ -99,15 +152,27 @@ export function readingPages(documents: StructureDocument[]): StructureDocument[
 /** Document ouvert dans une autre application. */
 export interface ExternalEdit {
   projectId: string;
+  documentId: string;
   nodeId: string;
   name: string;
 }
+
+/**
+ * Clé de suivi d'un document ouvert ailleurs : projet **et** document (un
+ * projet dupliqué garde les identifiants de ses documents).
+ */
+export function externalKey(projectId: string, documentId: string): string {
+  return `${projectId}\u0000${documentId}`;
+}
+
+/** Demande de revérifier les modifications en attente (après un échec de reprise). */
+export const PENDING_EXTERNAL_EVENT = "ganis:pending-external";
 
 interface DocumentState {
   projectId: string | null;
   /** Documents de chaque élément du découpage déjà lus. */
   byNode: Record<string, StructureDocument[]>;
-  /** Documents ouverts ailleurs, par identifiant. */
+  /** Documents ouverts ailleurs, par `externalKey(projet, document)`. */
   external: Record<string, ExternalEdit>;
 
   fetchNode: (projectId: string, nodeId: string) => Promise<void>;
@@ -117,8 +182,8 @@ interface DocumentState {
   remove: (projectId: string, documentId: string) => void;
   /** Tout relire (restauration depuis la corbeille…). */
   invalidate: (projectId: string) => void;
-  startExternal: (documentId: string, edit: ExternalEdit) => void;
-  stopExternal: (documentId: string) => void;
+  startExternal: (edit: ExternalEdit) => void;
+  stopExternal: (projectId: string, documentId: string) => void;
 }
 
 export const useDocumentStore = create<DocumentState>((set, get) => ({
@@ -148,9 +213,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
     if (list) {
       const index = list.findIndex((item) => item.id === document.id);
       byNode[document.nodeId] =
-        index >= 0
-          ? list.map((item) => (item.id === document.id ? document : item))
-          : [...list, document].sort((a, b) => a.position - b.position);
+        index >= 0 ? list.map((item) => (item.id === document.id ? document : item)) : [...list, document].sort((a, b) => a.position - b.position);
     }
     set({ byNode });
   },
@@ -171,23 +234,29 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
     // Les éléments affichés se relisent (voir `useNodeDocuments`).
     const nodes = Object.keys(state.byNode);
     set({ byNode: {} });
-    for (const nodeId of nodes) void get().fetchNode(projectId, nodeId).catch(() => undefined);
+    for (const nodeId of nodes)
+      void get()
+        .fetchNode(projectId, nodeId)
+        .catch(() => undefined);
   },
 
-  startExternal: (documentId, edit) => set({ external: { ...get().external, [documentId]: edit } }),
-  stopExternal: (documentId) => {
+  startExternal: (edit) => set({ external: { ...get().external, [externalKey(edit.projectId, edit.documentId)]: edit } }),
+  stopExternal: (projectId, documentId) => {
     const external = { ...get().external };
-    delete external[documentId];
+    delete external[externalKey(projectId, documentId)];
     set({ external });
   },
 }));
 
 /** Documents d'un élément du découpage (lus à la première demande). */
-export function useNodeDocuments(projectId: string, nodeId: string): {
+export function useNodeDocuments(
+  projectId: string,
+  nodeId: string,
+): {
   documents: StructureDocument[] | null;
   reload: () => Promise<void>;
 } {
-  const documents = useDocumentStore((state) => (state.projectId === projectId ? state.byNode[nodeId] ?? null : null));
+  const documents = useDocumentStore((state) => (state.projectId === projectId ? (state.byNode[nodeId] ?? null) : null));
   const fetchNode = useDocumentStore((state) => state.fetchNode);
 
   useEffect(() => {
@@ -242,9 +311,7 @@ export function useDocumentsOf(projectId: string, nodeIds: string[]): Map<string
 
 /** Contenu d'un document (ou d'une version) sous forme de `Blob` typé. */
 export async function loadDocumentBlob(projectId: string, document: Pick<StructureDocument, "id" | "mime">, versionId?: string): Promise<Blob> {
-  const data = versionId
-    ? await api.getDocumentVersionContent(projectId, versionId)
-    : await api.getStructureDocumentContent(projectId, document.id);
+  const data = versionId ? await api.getDocumentVersionContent(projectId, versionId) : await api.getStructureDocumentContent(projectId, document.id);
   return new Blob([data], { type: document.mime });
 }
 
@@ -259,8 +326,24 @@ export function errorText(error: unknown): string {
  */
 export async function openExternally(projectId: string, document: StructureDocument): Promise<boolean> {
   try {
-    await api.openStructureDocumentExternally(projectId, document.id);
-    useDocumentStore.getState().startExternal(document.id, { projectId, nodeId: document.nodeId, name: document.name });
+    try {
+      await api.openStructureDocumentExternally(projectId, document.id);
+    } catch (error) {
+      // Document arrivé avec un projet importé : confirmation d'abord.
+      if (!(error instanceof ApiError) || error.key !== "documents.confirmReceived") throw error;
+
+      const t = i18n.t.bind(i18n) as unknown as (key: string, options?: Record<string, unknown>) => string;
+      const confirmed = await askConfirm({
+        title: t("documents:received.title"),
+        description: t("documents:received.description", { name: document.name }),
+        confirmLabel: t("documents:received.confirm"),
+        tone: "danger",
+      });
+      if (!confirmed) return false;
+
+      await api.openStructureDocumentExternally(projectId, document.id, true);
+    }
+    useDocumentStore.getState().startExternal({ projectId, documentId: document.id, nodeId: document.nodeId, name: document.name });
     return true;
   } catch (error) {
     toast({ message: errorText(error), tone: "error" });
@@ -268,8 +351,13 @@ export async function openExternally(projectId: string, document: StructureDocum
   }
 }
 
-/** Termine la modification ailleurs (dernière reprise, copie supprimée). */
-export async function finishExternal(projectId: string, documentId: string): Promise<void> {
+/**
+ * Termine la modification ailleurs (dernière reprise, copie supprimée).
+ * Si la reprise échoue, la copie est gardée par GANIS : le suivi continue
+ * et l'auteur peut réessayer, l'enregistrer ailleurs ou l'abandonner.
+ * Renvoie `true` quand le document n'est plus ouvert ailleurs.
+ */
+export async function finishExternal(projectId: string, documentId: string): Promise<boolean> {
   const t = i18n.t.bind(i18n) as unknown as (key: string, options?: Record<string, unknown>) => string;
   try {
     const updated = await api.closeStructureDocumentExternal(projectId, documentId);
@@ -277,9 +365,15 @@ export async function finishExternal(projectId: string, documentId: string): Pro
       useDocumentStore.getState().upsert(projectId, updated);
       toast({ message: t("documents:external.synced", { name: updated.name }), tone: "success" });
     }
+    useDocumentStore.getState().stopExternal(projectId, documentId);
+    return true;
   } catch (error) {
-    toast({ message: errorText(error), tone: "error" });
-  } finally {
-    useDocumentStore.getState().stopExternal(documentId);
+    toast({ message: `${t("documents:external.keptCopy")} ${errorText(error)}`, tone: "error" });
+    useDocumentStore.getState().stopExternal(projectId, documentId);
+    window.dispatchEvent(new Event(PENDING_EXTERNAL_EVENT));
+    return false;
   }
 }
+
+// Fin de session (déconnexion, autre compte) : plus rien de ce projet en mémoire.
+onSessionEnd(() => useDocumentStore.setState(useDocumentStore.getInitialState(), true));

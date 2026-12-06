@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  newNodeName,
   ancestorsOf,
   defaultLevelColor,
   nodeColor,
@@ -23,17 +24,41 @@ import type { Structure, StructureLevel, StructureNode, StructureNumbering } fro
 
 let clock = 0;
 
-function node(
-  id: string,
-  parentId: string | null,
-  level: number,
-  position: number,
-  extra: Partial<StructureNode> = {},
-): StructureNode {
+function node(id: string, parentId: string | null, level: number, position: number, extra: Partial<StructureNode> = {}): StructureNode {
   clock += 1;
   const date = `2026-10-09T10:00:${String(clock).padStart(2, "0")}Z`;
 
-  return { id, parentId, level, title: "", summary: "", position, numbered: true, number: null, contentWords: 0, wordGoal: null, writingStatus: null, narrativePerson: null, narrativeTense: null, narrativeGoal: "", pageGoal: null, scriptStatus: null, rhythm: null, pageTurn: false, productionStage: null, logline: "", runtimeGoal: null, episodeStatus: null, writer: "", scenePlace: null, sceneLocationId: null, sceneTime: null, createdAt: date, updatedAt: date, ...extra };
+  return {
+    id,
+    parentId,
+    level,
+    title: "",
+    summary: "",
+    position,
+    numbered: true,
+    number: null,
+    contentWords: 0,
+    wordGoal: null,
+    writingStatus: null,
+    narrativePerson: null,
+    narrativeTense: null,
+    narrativeGoal: "",
+    pageGoal: null,
+    scriptStatus: null,
+    rhythm: null,
+    pageTurn: false,
+    productionStage: null,
+    logline: "",
+    runtimeGoal: null,
+    episodeStatus: null,
+    writer: "",
+    scenePlace: null,
+    sceneLocationId: null,
+    sceneTime: null,
+    createdAt: date,
+    updatedAt: date,
+    ...extra,
+  };
 }
 
 function level(one: string, numbering: StructureNumbering, start = 1, digits = 1): ResolvedLevel {
@@ -79,12 +104,8 @@ describe("découpage : arbre", () => {
   it("respecte les éléments repliés", () => {
     const roots = buildStructureTree(NODES);
 
-    expect(flattenVisible(roots, new Set()).map((n) => n.id)).toEqual([
-      "p1", "c1", "s1", "c2", "p2", "orphan",
-    ]);
-    expect(flattenVisible(roots, new Set(["p1"])).map((n) => n.id)).toEqual([
-      "p1", "p2", "orphan",
-    ]);
+    expect(flattenVisible(roots, new Set()).map((n) => n.id)).toEqual(["p1", "c1", "s1", "c2", "p2", "orphan"]);
+    expect(flattenVisible(roots, new Set(["p1"])).map((n) => n.id)).toEqual(["p1", "p2", "orphan"]);
   });
 
   it("compte les éléments de chaque niveau", () => {
@@ -106,9 +127,7 @@ describe("découpage : numérotation", () => {
 
     expect([get("p1"), get("p2")]).toEqual([1, 2]);
     // Chapitres continus d'une partie à l'autre ; le prologue ne compte pas.
-    expect([get("prologue"), get("c1"), get("c2"), get("c3"), get("epilogue")]).toEqual([
-      undefined, 1, 2, 3, undefined,
-    ]);
+    expect([get("prologue"), get("c1"), get("c2"), get("c3"), get("epilogue")]).toEqual([undefined, 1, 2, 3, undefined]);
     // Scènes : repartent à 1 dans chaque chapitre.
     expect([get("c1s1"), get("c1s2"), get("c2s1"), get("c3s1")]).toEqual([1, 2, 1, 1]);
   });
@@ -140,7 +159,12 @@ describe("découpage : numérotation", () => {
 
   it("nomme les éléments numérotés, sans titre et hors numérotation", () => {
     const numbers = numberNodes(NOVEL, NOVEL_LEVELS);
-    const label = (id: string) => nodeHeading(NOVEL.find((n) => n.id === id)!, NOVEL_LEVELS, numbers).label;
+    const label = (id: string) =>
+      nodeHeading(
+        NOVEL.find((n) => n.id === id)!,
+        NOVEL_LEVELS,
+        numbers,
+      ).label;
 
     expect(label("c1")).toBe("Chapitre 1 — Le départ");
     expect(label("c2")).toBe("Chapitre 2");
@@ -158,7 +182,13 @@ describe("découpage : numérotation", () => {
     expect(numbers.get("c2")).toBe(7);
     // Sans numéro enregistré, ou hors numérotation : pas de numéro.
     expect(numbers.has("c3")).toBe(false);
-    expect(numberNodes(stored.map((n) => ({ ...n, numbered: false })), NOVEL_LEVELS, false).size).toBe(0);
+    expect(
+      numberNodes(
+        stored.map((n) => ({ ...n, numbered: false })),
+        NOVEL_LEVELS,
+        false,
+      ).size,
+    ).toBe(0);
     expect(numberNodes(stored, [level("P", "none"), level("C", "none"), level("S", "none")], false).size).toBe(0);
   });
 
@@ -166,9 +196,7 @@ describe("découpage : numérotation", () => {
     expect(formatNumber(3, 1)).toBe("3");
     expect(formatNumber(3, 3)).toBe("003");
     expect(formatNumber(1234, 2)).toBe("1234");
-    expect(levelsExample([level("Kkhkk", "continuous"), level("Arc", "none"), level("Page", "perParent", 1, 2)])).toBe(
-      "Kkhkk 1 › Arc › Page 01",
-    );
+    expect(levelsExample([level("Kkhkk", "continuous"), level("Arc", "none"), level("Page", "perParent", 1, 2)])).toBe("Kkhkk 1 › Arc › Page 01");
   });
 });
 
@@ -196,7 +224,10 @@ describe("découpage : niveaux", () => {
     const names = ["Partie", "Chapitre"];
     const resolved = resolveLevels(structure, (_template, index, form) => `${names[index]}${form === "other" ? "s" : ""}`);
 
-    expect(resolved.map((l) => [l.one, l.other])).toEqual([["Partie", "Parties"], ["Chapitre", "Chapitres"]]);
+    expect(resolved.map((l) => [l.one, l.other])).toEqual([
+      ["Partie", "Parties"],
+      ["Chapitre", "Chapitres"],
+    ]);
     expect(levelsToInput(resolved)[0]).toEqual({
       id: "0",
       one: "Partie",
@@ -271,5 +302,19 @@ describe("découpage : couleurs", () => {
     // Plus profond que le dernier niveau : la couleur du dernier.
     expect(nodeColor({ level: 5 }, levels)).toBe("#00ff00");
     expect(defaultLevelColor(5)).toBe(defaultLevelColor(0));
+  });
+});
+
+describe("newNodeName", () => {
+  it("accorde « nouveau » avec le nom du niveau", () => {
+    expect(newNodeName("Chapitre", "fr")).toBe("Nouveau chapitre");
+    expect(newNodeName("Tome", "fr")).toBe("Nouveau tome");
+    expect(newNodeName("Arc", "fr")).toBe("Nouvel arc");
+    expect(newNodeName("Épisode", "fr")).toBe("Nouvel épisode");
+    expect(newNodeName("Saison", "fr")).toBe("Nouvelle saison");
+    expect(newNodeName("Saga", "fr")).toBe("Nouvelle saga");
+    expect(newNodeName("Scène", "fr")).toBe("Nouvelle scène");
+    expect(newNodeName("Chapter", "en")).toBe("New chapter");
+    expect(newNodeName("", "fr")).toBe("");
   });
 });

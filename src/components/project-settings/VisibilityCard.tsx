@@ -4,14 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Globe, Lock, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { TypedConfirmation, confirmationMatches } from "@/components/common/TypedConfirmation";
@@ -22,6 +15,7 @@ import { useSetupStore } from "@/stores/setupStore";
 import { toast } from "@/stores/toastStore";
 import type { Project } from "@/types";
 import { errorText } from "@/lib/errors";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface VisibilityCardProps {
   project: Project;
@@ -44,11 +38,7 @@ interface VisibilityCardProps {
  * Rust vérifie la session et le propriétaire ; le store est mis à jour
  * avec la réponse, si bien que les listes de chaque espace suivent aussitôt.
  */
-export function VisibilityCard({
-  project,
-  cardClass,
-  cardHeaderClass,
-}: VisibilityCardProps) {
+export function VisibilityCard({ project, cardClass, cardHeaderClass }: VisibilityCardProps) {
   const { t } = useTranslation(["projectSettings", "projects", "common"]);
   const signedIn = useAuthStore((state) => state.user !== null);
   const setVisibility = useProjectStore((state) => state.setVisibility);
@@ -74,12 +64,7 @@ export function VisibilityCard({
       const updated = await setVisibility(project.id, target, confirmName);
       toast({
         tone: "success",
-        message: t(
-          target === "private"
-            ? "projects:visibility.madePrivate"
-            : "projects:visibility.madePublic",
-          { name: updated.name },
-        ),
+        message: t(target === "private" ? "projects:visibility.madePrivate" : "projects:visibility.madePublic", { name: updated.name }),
       });
     } catch (e) {
       setError(errorText(e, "projectSettings:visibility.failed"));
@@ -125,17 +110,8 @@ export function VisibilityCard({
           {t(`projects:visibility.${project.visibility}`)}
         </span>
 
-        <Button
-          type="button"
-          variant="outline"
-          disabled={busy}
-          onClick={handleClick}
-        >
-          {isPublic ? (
-            <Lock className="mr-2 h-4 w-4" />
-          ) : (
-            <Globe className="mr-2 h-4 w-4" />
-          )}
+        <Button type="button" variant="outline" disabled={busy} onClick={handleClick}>
+          <IconSwap state={isPublic}>{isPublic ? <Lock className="mr-2 h-4 w-4" /> : <Globe className="mr-2 h-4 w-4" />}</IconSwap>
           {isPublic ? t("visibility.makePrivate") : t("visibility.makePublic")}
         </Button>
 
@@ -148,6 +124,7 @@ export function VisibilityCard({
 
       {/* Confirmation : privé → public */}
       <Dialog
+        role="alertdialog"
         open={confirmOpen}
         onOpenChange={(open) => {
           if (!busy) setConfirmOpen(open);
@@ -156,25 +133,14 @@ export function VisibilityCard({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("visibility.confirmTitle")}</DialogTitle>
-            <DialogDescription>
-              {t("visibility.confirmDescription")}
-            </DialogDescription>
+            <DialogDescription>{t("visibility.confirmDescription")}</DialogDescription>
           </DialogHeader>
 
           <DialogFooter className="mt-6 gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy}
-              onClick={() => setConfirmOpen(false)}
-            >
+            <Button type="button" variant="outline" disabled={busy} onClick={() => setConfirmOpen(false)}>
               {t("common:actions.cancel")}
             </Button>
-            <Button
-              type="button"
-              disabled={busy}
-              onClick={() => void apply("public")}
-            >
+            <Button type="button" disabled={busy} onClick={() => void apply("public")}>
               <Globe className="mr-2 h-4 w-4" />
               {t("visibility.makePublic")}
             </Button>
@@ -184,6 +150,7 @@ export function VisibilityCard({
 
       {/* Confirmation renforcée : public → privé */}
       <Dialog
+        role="alertdialog"
         open={privateOpen}
         guardInput={false}
         onOpenChange={(open) => {
@@ -198,9 +165,7 @@ export function VisibilityCard({
         >
           <DialogHeader>
             <DialogTitle>{t("visibility.privateConfirm.title")}</DialogTitle>
-            <DialogDescription>
-              {t("visibility.privateConfirm.description")}
-            </DialogDescription>
+            <DialogDescription>{t("visibility.privateConfirm.description")}</DialogDescription>
           </DialogHeader>
 
           <TypedConfirmation
@@ -211,12 +176,7 @@ export function VisibilityCard({
           />
 
           <DialogFooter className="mt-6 gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy}
-              onClick={() => setPrivateOpen(false)}
-            >
+            <Button type="button" variant="outline" disabled={busy} onClick={() => setPrivateOpen(false)}>
               {t("common:actions.cancel")}
             </Button>
             <Button type="submit" disabled={busy || !nameConfirmed}>
@@ -228,12 +188,7 @@ export function VisibilityCard({
       </Dialog>
 
       {/* Sans connexion : public → privé demande de se connecter */}
-      <SignInToMakePrivate
-        project={project}
-        confirmName={confirmedName}
-        open={signInOpen}
-        onOpenChange={setSignInOpen}
-      />
+      <SignInToMakePrivate project={project} confirmName={confirmedName} open={signInOpen} onOpenChange={setSignInOpen} />
     </Card>
   );
 }
@@ -390,26 +345,14 @@ function SignInToMakePrivate({
 
             <Button type="submit" className="w-full" disabled={busy}>
               <LogIn />
-              {busy
-                ? t("visibility.signIn.submitting")
-                : t("visibility.signIn.submit")}
+              {busy ? t("visibility.signIn.submitting") : t("visibility.signIn.submit")}
             </Button>
 
             <div className="flex items-center justify-between gap-2 text-sm">
-              <button
-                type="button"
-                onClick={close}
-                disabled={busy}
-                className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-              >
+              <button type="button" onClick={close} disabled={busy} className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
                 {t("common:actions.cancel")}
               </button>
-              <button
-                type="button"
-                onClick={() => continueElsewhere("/register")}
-                disabled={busy}
-                className="font-medium underline-offset-4 hover:underline"
-              >
+              <button type="button" onClick={() => continueElsewhere("/register")} disabled={busy} className="font-medium underline-offset-4 hover:underline">
                 {t("visibility.signIn.createAccount")}
               </button>
             </div>

@@ -114,6 +114,15 @@ impl AppState {
     /// Ferme la session : oublie l'utilisateur, efface la clé du compte et
     /// ferme les bases des projets ouverts.
     pub async fn close_session(&self) {
+        // Copies de travail des documents ouverts ailleurs (en clair) : celles
+        // dont les modifications sont dans le projet disparaissent ; les
+        // autres (reprise impossible, voir `auth_service::logout_user`) sont
+        // chiffrées avec la clé du compte, et leur reprise sera proposée à
+        // la prochaine connexion.
+        if let Some(user) = self.current_user.lock().await.take() {
+            let key = self.account_key.lock().await.clone();
+            crate::services::document_service::settle_open_copies_of(&self.data_dir, &user.id, key.as_ref());
+        }
         *self.current_user.lock().await = None;
         // La clé est effacée de la mémoire à sa destruction (`Zeroizing`).
         *self.account_key.lock().await = None;
@@ -176,6 +185,12 @@ impl AppState {
         Ok(user)
     }
 
+    /// Indique si le moteur garde une session : un utilisateur ou une clé
+    /// de compte encore en mémoire.
+    pub async fn session_open(&self) -> bool {
+        self.current_user.lock().await.is_some() || self.account_key.lock().await.is_some()
+    }
+
     /// Récupère une copie de l'utilisateur actuellement connecté.
     pub async fn current_user(&self) -> Option<User> {
         self.current_user.lock().await.clone()
@@ -199,28 +214,14 @@ impl AppState {
             .ok_or_else(AppError::unauthorized)
     }
 
-    /// Vérifie que l'utilisateur connecté est administrateur.
-    // Gestion des comptes par l'administrateur : désactivée (voir `lib.rs`), gardée pour être rétablie.
-    #[allow(dead_code)]
-    pub async fn require_admin(&self) -> AppResult<User> {
-        let user = self.require_user().await?;
-
-        if user.role != Role::Admin {
-            return Err(AppError::forbidden());
-        }
-
-        Ok(user)
-    }
-
-    /// Vérifie que l'utilisateur connecté possède le rôle
-    /// administrateur ou développeur.
+    /// Vérifie que l'utilisateur connecté possède le rôle développeur.
     ///
     /// Utile pour les outils de diagnostic et les fonctionnalités
     /// réservées aux rôles techniques.
     pub async fn require_developer(&self) -> AppResult<User> {
         let user = self.require_user().await?;
 
-        if !matches!(user.role, Role::Admin | Role::Developer) {
+        if user.role != Role::Developer {
             return Err(AppError::forbidden());
         }
 

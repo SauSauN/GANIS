@@ -1,11 +1,6 @@
 import { create } from "zustand";
 import { api } from "@/lib/api";
-import {
-  findBuiltinTheme,
-  getActiveColorThemeId,
-  resetColorTheme,
-  setActiveColorTheme,
-} from "@/lib/colorTheme";
+import { findBuiltinTheme, getActiveColorThemeId, resetColorTheme, setActiveColorTheme } from "@/lib/colorTheme";
 import type { ThemeData, UserPackage } from "@/types";
 
 /**

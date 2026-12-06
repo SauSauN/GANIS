@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CharactersEmptyState } from "@/components/characters/CharactersEmptyState";
 import { SEGMENTED_GROUP, SEGMENTED_ITEM, SEGMENTED_ON } from "@/components/common/segmented";
 import { useTranslation } from "react-i18next";
 import {
@@ -7,7 +8,6 @@ import {
   ExternalLink,
   Grid3x3,
   List,
-  Loader2,
   Maximize2,
   Minimize2,
   Network,
@@ -15,9 +15,9 @@ import {
   RotateCcw,
   Search,
   SlidersHorizontal,
-  UserPlus,
   X,
 } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CharacterAvatar } from "@/components/characters/CharacterAvatar";
@@ -155,20 +155,14 @@ export function RelationsView({ projectId, feature, onOpenFeature }: RelationsVi
     [characters],
   );
 
-  const labelOf = useCallback(
-    (relation: Relation) => relation.label || t(`types.${relation.type}`),
-    [t],
-  );
+  const labelOf = useCallback((relation: Relation) => relation.label || t(`types.${relation.type}`), [t]);
 
   // ---------------------------------------------------------------------------
   // Filtres
   // ---------------------------------------------------------------------------
 
   const visibleRelations = useMemo(
-    () =>
-      relations.filter(
-        (r) => !hiddenTypes.has(r.type) && isActiveAt(r, moment, story.positionOf),
-      ),
+    () => relations.filter((r) => !hiddenTypes.has(r.type) && isActiveAt(r, moment, story.positionOf)),
     [relations, hiddenTypes, moment, story.positionOf],
   );
 
@@ -221,12 +215,8 @@ export function RelationsView({ projectId, feature, onOpenFeature }: RelationsVi
 
       case "groups": {
         const order = listValues(lists, "role");
-        const roles = [...new Set(visibleCharacters.map((c) => c.role))].sort(
-          (a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99),
-        );
-        const layout = groupLayout(
-          roles.map((role) => ({ key: role, ids: visibleCharacters.filter((c) => c.role === role).map((c) => c.id) })),
-        );
+        const roles = [...new Set(visibleCharacters.map((c) => c.role))].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+        const layout = groupLayout(roles.map((role) => ({ key: role, ids: visibleCharacters.filter((c) => c.role === role).map((c) => c.id) })));
         return {
           positions: layout.positions,
           groups: roles.map((role) => ({
@@ -257,9 +247,7 @@ export function RelationsView({ projectId, feature, onOpenFeature }: RelationsVi
   const treeRoot = useMemo(() => {
     const chosen = centerId ?? selectedId;
     if (chosen && characters.some((c) => c.id === chosen)) return chosen;
-    const withFamily = new Set(
-      relations.filter((r) => r.type === "family" && r.familyLink).flatMap((r) => [r.sourceId, r.targetId]),
-    );
+    const withFamily = new Set(relations.filter((r) => r.type === "family" && r.familyLink).flatMap((r) => [r.sourceId, r.targetId]));
     return characters.find((c) => withFamily.has(c.id))?.id ?? characters[0]?.id ?? null;
   }, [centerId, selectedId, characters, relations]);
 
@@ -267,8 +255,7 @@ export function RelationsView({ projectId, feature, onOpenFeature }: RelationsVi
   // Dialogue
   // ---------------------------------------------------------------------------
 
-  const openCreate = (sourceId = "", targetId = "") =>
-    setDialog({ relationId: null, initial: emptyRelation(sourceId, targetId) });
+  const openCreate = (sourceId = "", targetId = "") => setDialog({ relationId: null, initial: emptyRelation(sourceId, targetId) });
 
   const openEdit = (relationId: string) => {
     const relation = relations.find((r) => r.id === relationId);
@@ -283,8 +270,7 @@ export function RelationsView({ projectId, feature, onOpenFeature }: RelationsVi
   const selected = selectedId ? characters.find((c) => c.id === selectedId) : undefined;
   const usedTypes = RELATION_TYPES.filter((type) => relations.some((r) => r.type === type));
 
-  const activeFilters =
-    hiddenTypes.size + (moment !== null ? 1 : 0) + (query.trim() ? 1 : 0) + (prefs.showIsolated ? 0 : 1);
+  const activeFilters = hiddenTypes.size + (moment !== null ? 1 : 0) + (query.trim() ? 1 : 0) + (prefs.showIsolated ? 0 : 1);
 
   return (
     <main
@@ -325,7 +311,9 @@ export function RelationsView({ projectId, feature, onOpenFeature }: RelationsVi
                 className={cn(fieldClass, "h-8 w-48")}
               >
                 {characters.map((c) => (
-                  <option key={c.id} value={c.id}>{fullName(c)}</option>
+                  <option key={c.id} value={c.id}>
+                    {fullName(c)}
+                  </option>
                 ))}
               </select>
             )}
@@ -346,9 +334,7 @@ export function RelationsView({ projectId, feature, onOpenFeature }: RelationsVi
                 <SlidersHorizontal />
                 {t("view.filters")}
                 {activeFilters > 0 && (
-                  <span className="ml-0.5 rounded-full bg-primary px-1.5 text-xs text-primary-foreground tabular-nums">
-                    {activeFilters}
-                  </span>
+                  <span className="ml-0.5 rounded-full bg-primary px-1.5 text-xs text-primary-foreground tabular-nums">{activeFilters}</span>
                 )}
               </Button>
 
@@ -406,23 +392,26 @@ export function RelationsView({ projectId, feature, onOpenFeature }: RelationsVi
         <div className="p-6">
           {error ? (
             <div className="space-y-3">
-              <p role="alert" className="text-sm text-destructive">{error}</p>
-              <Button variant="outline" onClick={() => void reload()}>{t("view.retry")}</Button>
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+              <Button variant="outline" onClick={() => void reload()}>
+                {t("view.retry")}
+              </Button>
             </div>
           ) : (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" />
+              <LoadingDots className="size-4" />
               {t("view.loading")}
             </p>
           )}
         </div>
       ) : characters.length < 2 ? (
-        <div className="m-6 max-w-xl rounded-xl border bg-card p-6">
-          <p className="text-muted-foreground">{t("view.noCharacters")}</p>
-          <Button className="mt-4" size="lg" onClick={() => onOpenFeature("characters.create")}>
-            <UserPlus />
-            {t("view.createCharacter")}
-          </Button>
+        // Même écran vide que la liste des personnages (cadre en tirets, bouton pour en créer).
+        <div className="screen-scroll min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
+          <div className="mx-auto w-full max-w-5xl px-6 py-8 lg:px-10">
+            <CharactersEmptyState message={t("view.noCharacters")} onCreate={() => onOpenFeature("characters.create")} />
+          </div>
         </div>
       ) : (
         <div className="relative min-h-0 flex-1">
@@ -529,16 +518,12 @@ export function RelationsView({ projectId, feature, onOpenFeature }: RelationsVi
             <RelationList
               projectId={projectId}
               characters={characters}
-              relations={visibleRelations.filter(
-                (r) => highlightIds.size === 0 || highlightIds.has(r.sourceId) || highlightIds.has(r.targetId),
-              )}
+              relations={visibleRelations.filter((r) => highlightIds.size === 0 || highlightIds.has(r.sourceId) || highlightIds.has(r.targetId))}
               labelOf={labelOf}
               periodOf={(r) => {
                 const since = r.sinceNode ? story.order.find((n) => n.id === r.sinceNode) : undefined;
                 const until = r.untilNode ? story.order.find((n) => n.id === r.untilNode) : undefined;
-                return since || until
-                  ? `${since ? story.labelOf(since) : t("form.start")} → ${until ? story.labelOf(until) : t("form.end")}`
-                  : "—";
+                return since || until ? `${since ? story.labelOf(since) : t("form.start")} → ${until ? story.labelOf(until) : t("form.end")}` : "—";
               }}
               onEdit={openEdit}
             />
@@ -612,10 +597,7 @@ function FiltersPanel({
   }, [onClose]);
 
   return (
-    <div
-      ref={ref}
-      className="absolute top-full right-0 z-30 mt-2 w-[22rem] space-y-5 rounded-xl border bg-card p-5 shadow-xl"
-    >
+    <div ref={ref} className="absolute top-full right-0 z-30 mt-2 w-[22rem] space-y-5 rounded-xl border bg-card p-5 shadow-xl">
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -721,15 +703,7 @@ function ModeSwitch({ mode, onChange }: { mode: ViewMode; onChange: (mode: ViewM
   );
 }
 
-function Toggle({
-  checked,
-  onChange,
-  children,
-}: {
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-  children: React.ReactNode;
-}) {
+function Toggle({ checked, onChange, children }: { checked: boolean; onChange: (checked: boolean) => void; children: React.ReactNode }) {
   return (
     <label className="flex cursor-pointer items-center gap-2.5 text-sm select-none">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-4 accent-primary" />
@@ -850,16 +824,12 @@ function RelationMatrix({
   onEdit: (id: string) => void;
   onCreate: (sourceId: string, targetId: string) => void;
 }) {
-  const { t } = useTranslation("relations");
   const relationColors = useRelationColors();
 
-  const between = (a: string, b: string) =>
-    relations.filter((r) => (r.sourceId === a && r.targetId === b) || (r.sourceId === b && r.targetId === a));
+  const between = (a: string, b: string) => relations.filter((r) => (r.sourceId === a && r.targetId === b) || (r.sourceId === b && r.targetId === a));
 
   return (
-    <div className="absolute inset-0 overflow-auto px-6 pt-2 pb-8 lg:px-10 [scrollbar-gutter:stable]">
-      <p className="mb-3 text-xs text-muted-foreground">{t("matrix.hint")}</p>
-
+    <div className="screen-scroll [--screen-scroll-pad:2rem] absolute inset-0 overflow-auto px-6 pt-2 pb-8 lg:px-10 [scrollbar-gutter:stable]">
       <table className="border-separate border-spacing-0 text-sm">
         <thead>
           <tr>
@@ -868,10 +838,7 @@ function RelationMatrix({
               <th key={c.id} className="sticky top-0 z-10 h-36 min-w-12 bg-background align-bottom">
                 <div className="flex flex-col items-center gap-1 pb-2">
                   <span
-                    className={cn(
-                      "max-h-24 truncate text-xs font-medium [writing-mode:vertical-rl] rotate-180",
-                      highlightIds.has(c.id) && "text-amber-600",
-                    )}
+                    className={cn("max-h-24 truncate text-xs font-medium [writing-mode:vertical-rl] rotate-180", highlightIds.has(c.id) && "text-amber-600")}
                   >
                     {fullName(c)}
                   </span>
@@ -970,7 +937,7 @@ function RelationList({
   };
 
   return (
-    <div className="absolute inset-0 overflow-auto px-6 pt-2 pb-8 lg:px-10 [scrollbar-gutter:stable]">
+    <div className="screen-scroll [--screen-scroll-pad:2rem] absolute inset-0 overflow-auto px-6 pt-2 pb-8 lg:px-10 [scrollbar-gutter:stable]">
       <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
         <table className="w-full text-sm">
           <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
@@ -983,11 +950,7 @@ function RelationList({
           </thead>
           <tbody>
             {relations.map((r) => (
-              <tr
-                key={r.id}
-                onClick={() => onEdit(r.id)}
-                className="cursor-pointer border-b last:border-0 hover:bg-muted/40"
-              >
+              <tr key={r.id} onClick={() => onEdit(r.id)} className="cursor-pointer border-b last:border-0 hover:bg-muted/40">
                 <td className="px-4 py-2.5">
                   <span className="flex items-center gap-2">
                     {person(r.sourceId)}
@@ -1003,20 +966,14 @@ function RelationList({
                   <span className="inline-flex items-center gap-1.5">
                     <span className="size-2.5 rounded-full" style={{ backgroundColor: relationColors[r.type] }} />
                     <span className="whitespace-nowrap">{labelOf(r)}</span>
-                    {r.label && (
-                      <span className="text-xs whitespace-nowrap text-muted-foreground">· {t(`types.${r.type}`)}</span>
-                    )}
+                    {r.label && <span className="text-xs whitespace-nowrap text-muted-foreground">· {t(`types.${r.type}`)}</span>}
                   </span>
                 </td>
                 <td className="px-4 py-2.5 text-xs text-muted-foreground">{periodOf(r)}</td>
                 <td className="px-4 py-2.5">
                   <span className="flex gap-0.5" aria-label={t(`intensity.${r.intensity}` as "intensity.1")}>
                     {[1, 2, 3, 4, 5].map((i) => (
-                      <span
-                        key={i}
-                        className="h-2 w-3 rounded-sm"
-                        style={{ backgroundColor: i <= r.intensity ? relationColors[r.type] : "var(--muted)" }}
-                      />
+                      <span key={i} className="h-2 w-3 rounded-sm" style={{ backgroundColor: i <= r.intensity ? relationColors[r.type] : "var(--muted)" }} />
                     ))}
                   </span>
                 </td>

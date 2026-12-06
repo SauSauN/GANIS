@@ -5,16 +5,7 @@ import { api, ApiError } from "@/lib/api";
 import { announceDeletion } from "@/lib/trash";
 import { useCharacterStore } from "@/stores/characterStore";
 import { useWorldLinkStore } from "@/stores/worldLinkStore";
-import type {
-  Character,
-  CharacterDetailLevel,
-  CustomLocationType,
-  SpeciesNature,
-  WorldEntry,
-  WorldEntryInput,
-  WorldModule,
-  WorldSettings,
-} from "@/types";
+import type { Character, CharacterDetailLevel, CustomLocationType, SpeciesNature, WorldEntry, WorldEntryInput, WorldModule, WorldSettings } from "@/types";
 
 /*
  * Objets, faune et flore, factions du projet ouvert : une « tranche » par
@@ -108,13 +99,10 @@ const emptySlice = (): Slice => ({
 const latestFetch: Record<WorldModule, number> = { item: 0, species: 0, faction: 0, people: 0, magic: 0 };
 const loadingPortraits = new Set<string>();
 
-const messageOf = (error: unknown, fallback: string): string =>
-  error instanceof ApiError ? error.message : fallback;
+const messageOf = (error: unknown, fallback: string): string => (error instanceof ApiError ? error.message : fallback);
 
 function sortByName(list: WorldEntry[]): WorldEntry[] {
-  return [...list].sort(
-    (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) || a.createdAt.localeCompare(b.createdAt),
-  );
+  return [...list].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) || a.createdAt.localeCompare(b.createdAt));
 }
 
 export const useWorldStore = create<WorldState>((set, get) => {
@@ -158,10 +146,7 @@ export const useWorldStore = create<WorldState>((set, get) => {
       } as Pick<WorldState, typeof module>);
 
       try {
-        const [entries, settings] = await Promise.all([
-          api.listWorldEntries(projectId, module),
-          api.getWorldSettings(projectId, module),
-        ]);
+        const [entries, settings] = await Promise.all([api.listWorldEntries(projectId, module), api.getWorldSettings(projectId, module)]);
         if (request !== latestFetch[module]) return;
         patch(module, projectId, () => ({ entries, settings, loaded: true, loading: false }));
       } catch (error) {
@@ -260,9 +245,7 @@ export const useWorldStore = create<WorldState>((set, get) => {
 
     adjustGalleryCount: (projectId, module, id, delta) => {
       patch(module, projectId, (slice) => ({
-        entries: slice.entries.map((item) =>
-          item.id === id ? { ...item, galleryCount: Math.max(0, item.galleryCount + delta) } : item,
-        ),
+        entries: slice.entries.map((item) => (item.id === id ? { ...item, galleryCount: Math.max(0, item.galleryCount + delta) } : item)),
       }));
     },
 
@@ -347,9 +330,7 @@ export function useEnabledWorldModules(projectId: string): Record<WorldModule, b
 }
 
 export function useWorldEntry(projectId: string, module: WorldModule, id: string): WorldEntry | undefined {
-  return useWorldStore((state) =>
-    state[module].projectId === projectId ? state[module].entries.find((item) => item.id === id) : undefined,
-  );
+  return useWorldStore((state) => (state[module].projectId === projectId ? state[module].entries.find((item) => item.id === id) : undefined));
 }
 
 /** Image principale d'une fiche (`data:`), chargée à la demande. */

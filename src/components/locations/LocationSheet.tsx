@@ -1,43 +1,21 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  BookOpen,
-  ChevronRight,
-  EyeOff,
-  Fingerprint,
-  Images,
-  Repeat2,
-  type LucideIcon,
-} from "lucide-react";
+import { isFilled, useLinkedNames } from "@/components/common/SheetSummary";
+import { SheetDock, useCompactFields, type DockSection, type DockTab } from "@/components/common/SheetDock";
+import { SheetReading, type ReadingRow } from "@/components/common/SheetReading";
+import { BookOpen, ChevronRight, EyeOff, Fingerprint, Images, Repeat2, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  LocationFieldInput,
-  ParentSelect,
-  StatusSelect,
-} from "@/components/locations/LocationFields";
+import { LocationFieldInput, ParentSelect, StatusSelect } from "@/components/locations/LocationFields";
 import { LocationTypePicker } from "@/components/locations/LocationTypePicker";
 import { BannerPicker, TypeBadge } from "@/components/locations/LocationVisuals";
-import {
-  CATEGORY_ICONS,
-  categoryTint,
-  typeIcon,
-} from "@/components/locations/locationStyle";
+import { CATEGORY_ICONS, categoryTint, typeIcon } from "@/components/locations/locationStyle";
 import type { LocationLabels } from "@/components/locations/useLocationLabels";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
-import {
-  profileCardClass,
-  cardClass,
-  cardContentClass,
-} from "@/components/workspace/views/PageShell";
+import { profileCardClass, cardClass, cardContentClass } from "@/components/workspace/views/PageShell";
 import {
   MAX_LOCATION_NAME_LENGTH,
   ancestorsOf,
@@ -90,21 +68,37 @@ interface LocationSheetProps {
   /** Ouvre les paramètres des types personnalisés. */
   onManageTypes?: () => void;
   disabled?: boolean;
+  /**
+   * Second affichage (bouton livre de la barre d'onglets, voir `SheetDock`) :
+   * la fiche en lecture, un sous-onglet par section et par bloc de liens,
+   * et l'inspecteur à droite pour modifier la section affichée.
+   */
+  preview?: boolean;
+  /** Second affichage : boutons du bas de l'inspecteur. */
+  inspectorActions?: ReactNode;
+  /** Second affichage : blocs de liens, un sous-onglet chacun (à la place de `extra`). */
+  linkTabs?: DockTab[];
 }
 
 /** Libellé + champ, avec un identifiant commun. */
-function Field({
-  label,
-  wide,
-  hint,
-  children,
-}: {
-  label: string;
-  wide?: boolean;
-  hint?: string;
-  children: (id: string) => ReactNode;
-}) {
+function Field({ label, wide, hint, children }: { label: string; wide?: boolean; hint?: string; children: (id: string) => ReactNode }) {
   const id = useId();
+  const compact = useCompactFields();
+
+  // Inspecteur : l'intitulé à gauche, le champ à droite (les champs larges dessous).
+  if (compact) {
+    return (
+      <div className={cn(wide ? "space-y-1.5" : "grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] items-center gap-3")}>
+        <div className="flex min-w-0 items-center gap-1">
+          <Label htmlFor={id} className="min-w-0 text-[0.8rem] font-normal text-muted-foreground [overflow-wrap:anywhere]">
+            {label}
+          </Label>
+          {hint && <InfoTip>{hint}</InfoTip>}
+        </div>
+        <div className="min-w-0">{children(id)}</div>
+      </div>
+    );
+  }
 
   return (
     <div className={cn("space-y-2", wide && "@md:col-span-2")}>
@@ -165,13 +159,7 @@ function GallerySection({ children }: { children: ReactNode }) {
   const [open, setOpen] = useCollapsible("ganis.locationSheet.gallery.collapsed");
 
   return (
-    <CollapsibleCard
-      open={open}
-      onOpenChange={setOpen}
-      icon={Images}
-      title={t("sections.gallery.title")}
-      description={t("sections.gallery.description")}
-    >
+    <CollapsibleCard open={open} onOpenChange={setOpen} icon={Images} title={t("sections.gallery.title")} description={t("sections.gallery.description")}>
       {children}
     </CollapsibleCard>
   );
@@ -201,8 +189,12 @@ export function LocationSheet({
   onOpenLocation,
   onManageTypes,
   disabled,
+  preview = false,
+  inspectorActions,
+  linkTabs = [],
 }: LocationSheetProps) {
   const { t } = useTranslation("locations");
+  const names = useLinkedNames(projectId);
   const [changingType, setChangingType] = useState(false);
 
   const customTypes = settings.customTypes;
@@ -221,11 +213,9 @@ export function LocationSheet({
   const path = parent ? [...ancestorsOf(locations, parent.id), parent] : [];
   const contained = selfId ? childrenOf(locations, selfId).length : 0;
 
-  const set = <K extends keyof LocationDraft>(key: K, value: LocationDraft[K]) =>
-    onChange({ ...draft, [key]: value });
+  const set = <K extends keyof LocationDraft>(key: K, value: LocationDraft[K]) => onChange({ ...draft, [key]: value });
 
-  const setField = (key: string, value: string) =>
-    onChange({ ...draft, fields: { ...draft.fields, [key]: value } });
+  const setField = (key: string, value: string) => onChange({ ...draft, fields: { ...draft.fields, [key]: value } });
 
   function renderField(field: LocationField | undefined) {
     if (!field) return null;
@@ -249,6 +239,261 @@ export function LocationSheet({
     );
   }
 
+  /** Valeur lisible d'un champ rempli, pour la lecture (second affichage). */
+  function readingRow(field: LocationField | undefined): ReadingRow | null {
+    if (!field) return null;
+    const value = draft.fields[field.key];
+    const list = field.kind === "tags" || field.kind === "colors";
+    if (!isFilled(value, list)) return null;
+    const text = value.trim();
+    const label = labels.field(field.key);
+    switch (field.kind) {
+      case "tags":
+        return { key: field.key, label, value: text, kind: "tags" };
+      case "colors":
+        return { key: field.key, label, value: text, kind: "colors" };
+      case "longText":
+        return { key: field.key, label, value: text, kind: "long" };
+      case "choice":
+        return { key: field.key, label, value: labels.option(field.key, text) };
+      case "reference":
+        return { key: field.key, label, value: names.node(text) };
+      case "location":
+        return { key: field.key, label, value: names.location(text) };
+      case "character":
+        return { key: field.key, label, value: names.character(text) };
+      default:
+        return { key: field.key, label, value: text };
+    }
+  }
+  const readingRows = (fields: Array<LocationField | undefined>) => fields.map(readingRow).filter((row): row is ReadingRow => row !== null);
+  const parentLabel = t("form.parent");
+  const pathText = path.length ? path.map((item) => item.name).join(" › ") : t("profile.topLevel");
+  const fieldOf = fieldByKey;
+  /** Champs de l'identité (formulaire et inspecteur). */
+  const identityBody = (
+    <>
+      <Field label={t("form.name")} wide>
+        {(id) => (
+          <div className="space-y-2">
+            <Input
+              id={id}
+              value={draft.name}
+              maxLength={MAX_LOCATION_NAME_LENGTH}
+              placeholder={t("form.namePlaceholder")}
+              aria-invalid={nameError ? true : undefined}
+              disabled={disabled}
+              onChange={(e) => set("name", e.target.value)}
+            />
+            {nameError && (
+              <p role="alert" className="text-sm text-destructive">
+                {nameError}
+              </p>
+            )}
+          </div>
+        )}
+      </Field>
+
+      <Field label={t("form.type")}>
+        {(id) => (
+          <div className="flex h-9 items-center justify-between gap-2 rounded-md border border-input bg-background pr-1 pl-2">
+            <span id={id} className="inline-flex min-w-0 items-center gap-2 text-sm">
+              <TypeIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span className="truncate">{labels.type(draft.type)}</span>
+            </span>
+            <Button type="button" size="xs" variant="ghost" disabled={disabled} onClick={() => setChangingType(true)}>
+              <Repeat2 />
+              {t("picker.change")}
+            </Button>
+          </div>
+        )}
+      </Field>
+
+      <Field label={t("form.status")}>
+        {(id) => (
+          <StatusSelect
+            id={id}
+            projectId={projectId}
+            value={draft.status}
+            onChange={(value) => set("status", value)}
+            settings={settings}
+            labels={labels}
+            disabled={disabled}
+          />
+        )}
+      </Field>
+
+      <Field label={t("form.parent")} wide hint={t("form.parentHint")}>
+        {(id) => (
+          <ParentSelect id={id} value={draft.parentId} onChange={(value) => set("parentId", value)} locations={locations} selfId={selfId} disabled={disabled} />
+        )}
+      </Field>
+
+      {parts.identity.map((key) => renderField(fieldByKey(key)))}
+    </>
+  );
+
+  /** Champs remplis cachés (autre type, niveau de détail) : signalés sous les sections. */
+  const hiddenNotes = (
+    <>
+      {hidden.length > 0 && (
+        <div className="flex gap-3 rounded-lg border border-dashed bg-muted/30 px-4 py-3 text-sm">
+          <EyeOff className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <div className="space-y-1">
+            <p className="font-medium">{t("sections.hidden.title")}</p>
+            <p className="text-muted-foreground">{t("sections.hidden.description")}</p>
+            <p className="text-muted-foreground">{t("sections.hidden.list", { fields: hidden.map(labels.field).join(", ") })}</p>
+          </div>
+        </div>
+      )}
+
+      {hiddenByLevel.length > 0 && (
+        <div className="flex gap-3 rounded-lg border border-dashed bg-muted/30 px-4 py-3 text-sm">
+          <EyeOff className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <div className="space-y-1">
+            <p className="font-medium">{t("sections.hiddenByLevel.title")}</p>
+            <p className="text-muted-foreground">{t("sections.hiddenByLevel.description", { fields: hiddenByLevel.map(labels.field).join(", ") })}</p>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
+  /** Changer de type (formulaire et inspecteur). */
+  const typeDialog = (
+    <Dialog open={changingType} onOpenChange={setChangingType} className="max-w-5xl">
+      <DialogHeader>
+        <DialogTitle>{t("picker.changeTitle", { name: draft.name.trim() || t("profile.newLocation") })}</DialogTitle>
+        <DialogDescription>{t("picker.changeDescription")}</DialogDescription>
+      </DialogHeader>
+
+      <div className="mt-4">
+        <LocationTypePicker
+          value={draft.type}
+          customTypes={customTypes}
+          labels={labels}
+          onManageTypes={
+            onManageTypes
+              ? () => {
+                  setChangingType(false);
+                  onManageTypes();
+                }
+              : undefined
+          }
+          onSelect={(type) => {
+            set("type", type);
+            setChangingType(false);
+          }}
+        />
+      </div>
+    </Dialog>
+  );
+
+  if (preview) {
+    const sections: DockSection[] = [
+      {
+        id: "identity",
+        icon: Fingerprint,
+        title: t("sections.identity.title"),
+        info: t("sections.identity.description"),
+        reading: (onEdit) => (
+          <SheetReading
+            description={isFilled(draft.fields.description) ? draft.fields.description.trim() : null}
+            rows={[
+              { key: "type", label: t("form.type"), value: labels.type(draft.type) },
+              { key: "status", label: t("form.status"), value: labels.status(draft.status) },
+              { key: "parent", label: parentLabel, value: pathText },
+              ...readingRows(parts.identity.filter((key) => key !== "description").map(fieldOf)),
+            ]}
+            onEdit={onEdit}
+          />
+        ),
+        form: (
+          <>
+            {identityBody}
+            {hiddenNotes}
+          </>
+        ),
+      },
+      ...(category && ownFields.length > 0
+        ? [
+            {
+              id: "category",
+              icon: CategoryIcon,
+              title: labels.category(category),
+              info: t("sections.category.description"),
+              tint: categoryTint(category),
+              reading: (onEdit: () => void) => <SheetReading rows={readingRows(ownFields)} onEdit={onEdit} />,
+              form: <>{ownFields.map(renderField)}</>,
+            },
+          ]
+        : []),
+      ...(specificFields.length > 0
+        ? [
+            {
+              id: "type",
+              icon: TypeIcon,
+              title: t("sections.type.title", { type: labels.type(draft.type) }),
+              info: t("sections.type.description"),
+              tint: categoryTint(category),
+              reading: (onEdit: () => void) => <SheetReading rows={readingRows(specificFields)} onEdit={onEdit} />,
+              form: <>{specificFields.map(renderField)}</>,
+            },
+          ]
+        : []),
+      {
+        id: "story",
+        icon: BookOpen,
+        title: t("sections.story.title"),
+        info: t("sections.story.description"),
+        reading: (onEdit) => <SheetReading rows={readingRows(parts.story.map(fieldOf))} onEdit={onEdit} />,
+        form: <>{parts.story.map((key) => renderField(fieldByKey(key)))}</>,
+      },
+    ];
+
+    return (
+      <>
+        <SheetDock
+          visual={
+            <BannerPicker
+              url={banner.url}
+              type={draft.type}
+              category={category}
+              busy={banner.busy}
+              error={banner.error}
+              disabled={disabled}
+              ringColors={parseList(draft.fields.colorPalette)}
+              onPick={banner.onPick}
+              onRemove={banner.onRemove}
+              projectId={projectId}
+              frameKey={banner.frameKey}
+              name={draft.name}
+            />
+          }
+          name={draft.name.trim() || t("profile.newLocation")}
+          nameMuted={!draft.name.trim()}
+          subtitle={
+            <>
+              {parentLabel} : {pathText}
+              {contained > 0 && <> · {t("profile.contains", { count: contained })}</>}
+            </>
+          }
+          badges={
+            <>
+              <TypeBadge type={draft.type} customTypes={customTypes} labels={labels} />
+              <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{labels.status(draft.status)}</span>
+            </>
+          }
+          sections={sections}
+          tabs={[{ id: "gallery", title: t("sections.gallery.title"), content: gallery }, ...linkTabs]}
+          actions={inspectorActions}
+          focusSection={nameError ? "identity" : null}
+        />
+        {typeDialog}
+      </>
+    );
+  }
+
   return (
     <div className="grid items-start gap-8 @xl:grid-cols-[17rem_minmax(0,1fr)]">
       {/* ================================================================
@@ -257,21 +502,21 @@ export function LocationSheet({
       <Card className={cn(cardClass, profileCardClass)}>
         <CardContent className="flex flex-col items-center gap-4 px-5 py-5 text-center">
           <div className="w-full">
-          <BannerPicker
-            tall
-            url={banner.url}
-            type={draft.type}
-            category={category}
-            busy={banner.busy}
-            error={banner.error}
-            disabled={disabled}
-            ringColors={parseList(draft.fields.colorPalette)}
-            onPick={banner.onPick}
-            onRemove={banner.onRemove}
-            projectId={projectId}
-            frameKey={banner.frameKey}
-            name={draft.name}
-          />
+            <BannerPicker
+              tall
+              url={banner.url}
+              type={draft.type}
+              category={category}
+              busy={banner.busy}
+              error={banner.error}
+              disabled={disabled}
+              ringColors={parseList(draft.fields.colorPalette)}
+              onPick={banner.onPick}
+              onRemove={banner.onRemove}
+              projectId={projectId}
+              frameKey={banner.frameKey}
+              name={draft.name}
+            />
           </div>
 
           <div className="w-full min-w-0 space-y-2">
@@ -281,9 +526,7 @@ export function LocationSheet({
 
             <div className="flex flex-wrap justify-center gap-1.5">
               <TypeBadge type={draft.type} customTypes={customTypes} labels={labels} />
-              <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
-                {labels.status(draft.status)}
-              </span>
+              <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{labels.status(draft.status)}</span>
             </div>
           </div>
 
@@ -296,11 +539,7 @@ export function LocationSheet({
                   <span key={item.id} className="inline-flex items-center gap-1">
                     {index > 0 && <ChevronRight className="size-3 text-muted-foreground" aria-hidden="true" />}
                     {onOpenLocation ? (
-                      <button
-                        type="button"
-                        onClick={() => onOpenLocation(item.id)}
-                        className="rounded text-primary underline-offset-4 hover:underline"
-                      >
+                      <button type="button" onClick={() => onOpenLocation(item.id)} className="rounded text-primary underline-offset-4 hover:underline">
                         {item.name}
                       </button>
                     ) : (
@@ -311,9 +550,7 @@ export function LocationSheet({
               </nav>
             )}
 
-            {contained > 0 && (
-              <p className="text-xs text-muted-foreground">{t("profile.contains", { count: contained })}</p>
-            )}
+            {contained > 0 && <p className="text-xs text-muted-foreground">{t("profile.contains", { count: contained })}</p>}
           </div>
         </CardContent>
       </Card>
@@ -329,76 +566,7 @@ export function LocationSheet({
           title={t("sections.identity.title")}
           description={t("sections.identity.description")}
         >
-          <Field label={t("form.name")} wide>
-            {(id) => (
-              <div className="space-y-2">
-                <Input
-                  id={id}
-                  value={draft.name}
-                  maxLength={MAX_LOCATION_NAME_LENGTH}
-                  placeholder={t("form.namePlaceholder")}
-                  aria-invalid={nameError ? true : undefined}
-                  disabled={disabled}
-                  onChange={(e) => set("name", e.target.value)}
-                />
-                {nameError && (
-                  <p role="alert" className="text-sm text-destructive">
-                    {nameError}
-                  </p>
-                )}
-              </div>
-            )}
-          </Field>
-
-          <Field label={t("form.type")}>
-            {(id) => (
-              <div className="flex h-9 items-center justify-between gap-2 rounded-md border border-input bg-background pr-1 pl-2">
-                <span id={id} className="inline-flex min-w-0 items-center gap-2 text-sm">
-                  <TypeIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                  <span className="truncate">{labels.type(draft.type)}</span>
-                </span>
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="ghost"
-                  disabled={disabled}
-                  onClick={() => setChangingType(true)}
-                >
-                  <Repeat2 />
-                  {t("picker.change")}
-                </Button>
-              </div>
-            )}
-          </Field>
-
-          <Field label={t("form.status")}>
-            {(id) => (
-              <StatusSelect
-                id={id}
-                projectId={projectId}
-                value={draft.status}
-                onChange={(value) => set("status", value)}
-                settings={settings}
-                labels={labels}
-                disabled={disabled}
-              />
-            )}
-          </Field>
-
-          <Field label={t("form.parent")} wide hint={t("form.parentHint")}>
-            {(id) => (
-              <ParentSelect
-                id={id}
-                value={draft.parentId}
-                onChange={(value) => set("parentId", value)}
-                locations={locations}
-                selfId={selfId}
-                disabled={disabled}
-              />
-            )}
-          </Field>
-
-          {parts.identity.map((key) => renderField(fieldByKey(key)))}
+          {identityBody}
         </Section>
 
         {category && ownFields.length > 0 && (
@@ -425,75 +593,20 @@ export function LocationSheet({
           </Section>
         )}
 
-        <Section
-          sectionKey="story"
-          icon={BookOpen}
-          title={t("sections.story.title")}
-          description={t("sections.story.description")}
-        >
+        <Section sectionKey="story" icon={BookOpen} title={t("sections.story.title")} description={t("sections.story.description")}>
           {parts.story.map((key) => renderField(fieldByKey(key)))}
         </Section>
 
         <GallerySection>{gallery}</GallerySection>
 
-        {hidden.length > 0 && (
-          <div className="flex gap-3 rounded-lg border border-dashed bg-muted/30 px-4 py-3 text-sm">
-            <EyeOff className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <div className="space-y-1">
-              <p className="font-medium">{t("sections.hidden.title")}</p>
-              <p className="text-muted-foreground">{t("sections.hidden.description")}</p>
-              <p className="text-muted-foreground">
-                {t("sections.hidden.list", { fields: hidden.map(labels.field).join(", ") })}
-              </p>
-            </div>
-          </div>
-        )}
-
-        {hiddenByLevel.length > 0 && (
-          <div className="flex gap-3 rounded-lg border border-dashed bg-muted/30 px-4 py-3 text-sm">
-            <EyeOff className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <div className="space-y-1">
-              <p className="font-medium">{t("sections.hiddenByLevel.title")}</p>
-              <p className="text-muted-foreground">
-                {t("sections.hiddenByLevel.description", { fields: hiddenByLevel.map(labels.field).join(", ") })}
-              </p>
-            </div>
-          </div>
-        )}
+        {hiddenNotes}
 
         {extra}
 
         {footer}
       </div>
 
-      <Dialog open={changingType} onOpenChange={setChangingType} className="max-w-5xl">
-        <DialogHeader>
-          <DialogTitle>
-            {t("picker.changeTitle", { name: draft.name.trim() || t("profile.newLocation") })}
-          </DialogTitle>
-          <DialogDescription>{t("picker.changeDescription")}</DialogDescription>
-        </DialogHeader>
-
-        <div className="mt-4">
-          <LocationTypePicker
-            value={draft.type}
-            customTypes={customTypes}
-            labels={labels}
-            onManageTypes={
-              onManageTypes
-                ? () => {
-                    setChangingType(false);
-                    onManageTypes();
-                  }
-                : undefined
-            }
-            onSelect={(type) => {
-              set("type", type);
-              setChangingType(false);
-            }}
-          />
-        </div>
-      </Dialog>
+      {typeDialog}
     </div>
   );
 }

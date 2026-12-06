@@ -23,7 +23,20 @@ export function notifyError(message: string, key?: string) {
 }
 
 /** Information neutre (ex. « Notes système activées »). */
-export function notifyInfo(message: string, key?: string) {
+export function notifyInfo(message: string, key?: string, reveal?: string) {
   // Plus long : ces messages sont plus longs à lire (chemin d'export…).
-  toast({ tone: "success", message, key: key && `saved:${key}`, duration: 8000 });
+  toast({ tone: "success", message, key: key && `saved:${key}`, duration: 8000, reveal });
+}
+
+/**
+ * « Fichier exporté » : son nom, et un petit bouton dossier qui ouvre
+ * l'explorateur sur son emplacement. `path` : chemin complet du fichier.
+ */
+export function notifyExported(message: string, path: string, key?: string) {
+  notifyInfo(message, key, path);
+}
+
+/** Nom d'un fichier d'après son chemin (`C:\…\Chapitre.docx` → `Chapitre.docx`). */
+export function fileNameOf(path: string): string {
+  return path.split(/[\\/]/).pop() || path;
 }

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CheckCircle2, CircleAlert, Info, X } from "lucide-react";
+import { CheckCircle2, CircleAlert, FolderOpen, Info, X } from "lucide-react";
+import { api } from "@/lib/api";
+import { errorText } from "@/lib/errors";
 import { cn } from "@/lib/utils";
-import { useToastStore, type Toast } from "@/stores/toastStore";
+import { toast as showToast, useToastStore, type Toast } from "@/stores/toastStore";
 
 /** Un message : disparaît seul, sauf pendant que la souris ou le clavier est dessus. */
 function ToastItem({ toast }: { toast: Toast }) {
@@ -42,12 +44,28 @@ function ToastItem({ toast }: { toast: Toast }) {
         aria-hidden
         className={cn(
           "size-4 shrink-0",
-          toast.tone === "success" && "text-success",
+          toast.tone === "success" && "confirm-pulse rounded-full text-success [--pulse-color:var(--success)]",
           toast.tone === "error" && "text-destructive",
           toast.tone === "info" && "text-muted-foreground",
         )}
       />
       <p className="min-w-0 flex-1 break-words whitespace-pre-line">{toast.message}</p>
+
+      {/* Fichier exporté : ouvrir son dossier. */}
+      {toast.reveal && (
+        <button
+          type="button"
+          onClick={() => {
+            const path = toast.reveal;
+            if (path) api.revealExportedFile(path).catch((e) => showToast({ tone: "error", message: errorText(e) }));
+          }}
+          aria-label={t("actions.showInFolder")}
+          title={t("actions.showInFolder")}
+          className="flex size-8 shrink-0 items-center justify-center rounded-md text-primary hover:bg-primary/10"
+        >
+          <FolderOpen className="size-4" />
+        </button>
+      )}
 
       {toast.secondary && (
         <button
@@ -107,10 +125,7 @@ export function Toaster() {
   const toasts = useToastStore((state) => state.toasts);
 
   return (
-    <div
-      aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-9 z-[60] flex flex-col items-center gap-2 px-4"
-    >
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-9 z-[60] flex flex-col items-center gap-2 px-4">
       {toasts.map((item) => (
         <ToastItem key={item.id} toast={item} />
       ))}

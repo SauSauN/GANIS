@@ -1,11 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getAutoSave, setAutoSave } from "@/lib/preferences";
-import {
-  discardEntries,
-  saveEntries,
-  useUnsavedStore,
-} from "@/lib/unsavedChanges";
+import { discardEntries, saveEntries, useUnsavedStore } from "@/lib/unsavedChanges";
 
 const store = () => useUnsavedStore.getState();
 

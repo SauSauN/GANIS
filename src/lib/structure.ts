@@ -68,15 +68,7 @@ export function isLevelColor(value: unknown): value is string {
 export const NUMBERINGS: StructureNumbering[] = ["continuous", "perParent", "none"];
 
 /** Modèles proposés, dans l'ordre d'affichage. */
-export const STRUCTURE_TEMPLATES: StructureTemplateId[] = [
-  "novel",
-  "manga",
-  "film",
-  "series",
-  "game",
-  "rpg",
-  "generic",
-];
+export const STRUCTURE_TEMPLATES: StructureTemplateId[] = ["novel", "manga", "film", "series", "game", "rpg", "generic"];
 
 /** Modèle naturel d'un type de projet (identique à Rust). */
 export function templateForProjectType(type: ProjectType): StructureTemplateId {
@@ -98,11 +90,7 @@ export interface ResolvedLevel extends Omit<StructureLevel, "one" | "other" | "c
  * Nom d'un niveau du modèle, traduit. `index` : 0 à 2 ; au-delà (niveaux
  * ajoutés puis retour au modèle impossible), un nom de secours.
  */
-export type TemplateLevelName = (
-  template: StructureTemplateId,
-  index: number,
-  form: "one" | "other",
-) => string;
+export type TemplateLevelName = (template: StructureTemplateId, index: number, form: "one" | "other") => string;
 
 /** Noms de chaque niveau : personnalisés, sinon ceux du modèle. */
 export function resolveLevels(structure: Structure, templateName: TemplateLevelName): ResolvedLevel[] {
@@ -198,10 +186,7 @@ export function buildStructureTree(nodes: StructureNode[]): StructureTreeNode[] 
 }
 
 /** Éléments visibles, dans l'ordre d'affichage (les replis sont respectés). */
-export function flattenVisible(
-  roots: StructureTreeNode[],
-  collapsed: ReadonlySet<string>,
-): StructureTreeNode[] {
+export function flattenVisible(roots: StructureTreeNode[], collapsed: ReadonlySet<string>): StructureTreeNode[] {
   const out: StructureTreeNode[] = [];
 
   const walk = (list: StructureTreeNode[]) => {
@@ -253,11 +238,7 @@ type NumberingRule = Pick<StructureLevel, "numbering" | "start">;
  * modifiable, remis dans l'ordre par « Renuméroter »), pour les éléments
  * numérotés d'un niveau numéroté.
  */
-export function numberNodes(
-  nodes: StructureNode[],
-  levels: NumberingRule[],
-  auto = true,
-): Map<string, number> {
+export function numberNodes(nodes: StructureNode[], levels: NumberingRule[], auto = true): Map<string, number> {
   const numbers = new Map<string, number>();
 
   if (levels.length === 0) {
@@ -347,13 +328,7 @@ export function nodeHeading(
 
 /** Exemple de numérotation (« Partie 1 › Chapitre 01 › Scène 1 »). */
 export function levelsExample(levels: Pick<ResolvedLevel, "one" | "numbering" | "start" | "digits">[]): string {
-  return levels
-    .map((level) =>
-      level.numbering === "none"
-        ? level.one
-        : `${level.one} ${formatNumber(level.start, level.digits)}`,
-    )
-    .join(" › ");
+  return levels.map((level) => (level.numbering === "none" ? level.one : `${level.one} ${formatNumber(level.start, level.digits)}`)).join(" › ");
 }
 
 // ----------------------------------------------------------------------------
@@ -378,7 +353,7 @@ export function ancestorsOf(nodes: StructureNode[], nodeId: string): StructureNo
   const out: StructureNode[] = [];
   const seen = new Set<string>([nodeId]);
 
-  for (let parentId = byId.get(nodeId)?.parentId ?? null; parentId; ) {
+  for (let parentId = byId.get(nodeId)?.parentId ?? null; parentId;) {
     const parent = byId.get(parentId);
     if (!parent || seen.has(parent.id)) break;
     seen.add(parent.id);
@@ -419,15 +394,9 @@ export interface InsideMention {
  * puis ceux des éléments qu'il contient (un chapitre montre les
  * personnages de ses scènes), sans doublon avec les premiers.
  */
-export function nodeLinks(
-  nodes: StructureNode[],
-  links: { characters: NodeCharacterLink[]; locations: NodeLocationLink[] },
-  nodeId: string,
-) {
+export function nodeLinks(nodes: StructureNode[], links: { characters: NodeCharacterLink[]; locations: NodeLocationLink[] }, nodeId: string) {
   const inside = descendantIdsOf(nodes, nodeId);
-  const order = new Map(
-    flattenVisible(buildStructureTree(nodes), new Set()).map((node, index) => [node.id, index]),
-  );
+  const order = new Map(flattenVisible(buildStructureTree(nodes), new Set()).map((node, index) => [node.id, index]));
 
   const gather = <L extends { nodeId: string }>(all: L[], idOf: (link: L) => string) => {
     const direct = all.filter((link) => link.nodeId === nodeId);
@@ -454,4 +423,59 @@ export function nodeLinks(
     characters: gather(links.characters, (link) => link.characterId),
     locations: gather(links.locations, (link) => link.locationId),
   };
+}
+
+// ----------------------------------------------------------------------------
+// Nom affiché d'un élément encore sans titre
+// ----------------------------------------------------------------------------
+
+/** Noms de niveau féminins (français), pour « Nouvelle saison » et non « Nouveau saison ». */
+const FEMININE_LEVELS = new Set([
+  "aventure",
+  "bande",
+  "bobine",
+  "case",
+  "chronique",
+  "édition",
+  "époque",
+  "ère",
+  "étape",
+  "histoire",
+  "intrigue",
+  "journée",
+  "lettre",
+  "mission",
+  "nouvelle",
+  "page",
+  "partie",
+  "période",
+  "planche",
+  "quête",
+  "rencontre",
+  "saga",
+  "saison",
+  "scène",
+  "séance",
+  "section",
+  "séquence",
+  "série",
+  "session",
+  "strophe",
+  "trilogie",
+  "vignette",
+]);
+
+/**
+ * Nom provisoire d'un élément sans titre, d'après son niveau : « Nouveau
+ * chapitre », « Nouvel arc », « Nouvelle saison » (« New chapter » en
+ * anglais). Seulement affiché (en italique) : le titre reste vide.
+ */
+export function newNodeName(levelName: string, language: string): string {
+  const name = levelName.trim();
+  if (!name) return "";
+  const lower = name.toLocaleLowerCase(language);
+  if (!language.startsWith("fr")) return `New ${lower}`;
+  if (FEMININE_LEVELS.has(lower)) return `Nouvelle ${lower}`;
+  if (/^[aeiouyhàâéèêëîïôùûü]/i.test(lower)) return `Nouvel ${lower}`;
+  return `Nouveau ${lower}`;
 }

@@ -12,10 +12,7 @@ export interface SheetProgressRow {
 export function ProgressBar({ filled, total }: { filled: number; total: number }) {
   return (
     <span className="block h-1.5 overflow-hidden rounded-full bg-muted">
-      <span
-        className="block h-full rounded-full bg-primary transition-[width]"
-        style={{ width: `${total > 0 ? Math.round((filled / total) * 100) : 0}%` }}
-      />
+      <span className="block h-full rounded-full bg-primary transition-[width]" style={{ width: `${total > 0 ? Math.round((filled / total) * 100) : 0}%` }} />
     </span>
   );
 }

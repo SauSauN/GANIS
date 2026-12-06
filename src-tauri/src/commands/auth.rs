@@ -53,8 +53,7 @@ impl From<LoginOutcome> for LoginResponse {
 
 /// Inscription publique.
 ///
-/// Crée toujours un compte « Utilisateur ». Refusée tant que la
-/// configuration initiale (compte administrateur) n'est pas faite.
+/// Crée toujours un compte « Utilisateur ».
 #[tauri::command]
 pub async fn register(
     state: State<'_, AppState>,
@@ -89,6 +88,14 @@ pub async fn logout(state: State<'_, AppState>) -> AppResult<()> {
     auth_service::logout_user(&state).await
 }
 
+/// Indique si le moteur garde encore une session ouverte (utilisateur ou
+/// clé du compte). L'écran de verrouillage s'en sert pour
+/// confirmer que la fermeture a bien eu lieu.
+#[tauri::command]
+pub async fn session_open(state: State<'_, AppState>) -> AppResult<bool> {
+    Ok(state.session_open().await)
+}
+
 /// Indique si au moins un compte existe.
 ///
 /// `false` signifie que la configuration initiale doit être lancée.
@@ -97,17 +104,18 @@ pub async fn has_any_user(state: State<'_, AppState>) -> AppResult<bool> {
     crate::db::app_db::has_any_user(&state.app_db).await
 }
 
-/// Crée le premier compte administrateur (configuration initiale).
+/// Crée le premier compte (configuration initiale), un compte
+/// « Utilisateur » comme les suivants : chacun administre ses projets.
 ///
 /// Ne réussit que si aucun compte n'existe. La vérification et la
 /// création sont atomiques : deux demandes simultanées ne peuvent pas
-/// créer deux administrateurs.
+/// toutes deux aboutir.
 #[tauri::command]
-pub async fn setup_admin(
+pub async fn setup_first_account(
     state: State<'_, AppState>,
     input: RegisterInput,
 ) -> AppResult<AccountCreatedResponse> {
-    auth_service::setup_first_admin(
+    auth_service::setup_first_account(
         &state.app_db,
         &input.username,
         &input.password,
@@ -145,6 +153,70 @@ pub async fn regenerate_recovery_key(
         .map(|key| key.display())
 }
 
+/// Secret de récupération par e-mail, à envoyer au serveur puis à oublier.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EmailRecoverySecretResponse {
+    pub user_id: String,
+    pub secret: String,
+}
+
+/// Active (ou renouvelle) la récupération par e-mail. Le mot de passe est
+/// demandé ; le secret retourné n'est montré qu'à cet instant.
+#[tauri::command]
+pub async fn enable_email_recovery(
+    state: State<'_, AppState>,
+    input: LoginInput,
+) -> AppResult<EmailRecoverySecretResponse> {
+    let created =
+        auth_service::enable_email_recovery(&state, &input.username, &input.password).await?;
+
+    Ok(EmailRecoverySecretResponse {
+        user_id: created.user_id,
+        secret: created.secret.to_string(),
+    })
+}
+
+/// Termine l'activation de la récupération par e-mail, une fois le secret
+/// déposé sur le serveur.
+#[tauri::command]
+pub async fn confirm_email_recovery(
+    state: State<'_, AppState>,
+    input: ConfirmEmailRecoveryInput,
+) -> AppResult<()> {
+    auth_service::confirm_email_recovery(&state, &input.user_id, &input.secret).await
+}
+
+#[derive(Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ConfirmEmailRecoveryInput {
+    pub user_id: String,
+    pub secret: String,
+}
+
+/// Désactive la récupération par e-mail du compte connecté.
+#[tauri::command]
+pub async fn disable_email_recovery(state: State<'_, AppState>) -> AppResult<()> {
+    auth_service::disable_email_recovery(&state).await
+}
+
+/// Indique si le compte connecté peut être récupéré par e-mail.
+#[tauri::command]
+pub async fn has_email_recovery(state: State<'_, AppState>) -> AppResult<bool> {
+    auth_service::has_email_recovery(&state).await
+}
+
+/// Mot de passe oublié, par e-mail : choisit un nouveau mot de passe avec
+/// les secrets rendus par le serveur après vérification du code.
+#[tauri::command]
+pub async fn recover_with_email(
+    state: State<'_, AppState>,
+    input: RecoverWithEmailInput,
+) -> AppResult<()> {
+    auth_service::recover_with_email(&state, &input.username, &input.secrets, &input.new_password)
+        .await
+}
+
 // ----------------------------------------------------------------------------
 // Types d'entrée pour les commandes
 // ----------------------------------------------------------------------------
@@ -167,6 +239,14 @@ pub struct LoginInput {
 pub struct RecoverAccountInput {
     pub username: String,
     pub recovery_key: String,
+    pub new_password: String,
+}
+
+#[derive(Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RecoverWithEmailInput {
+    pub username: String,
+    pub secrets: Vec<String>,
     pub new_password: String,
 }
 

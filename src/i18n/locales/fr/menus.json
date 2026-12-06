@@ -67,7 +67,9 @@
     "trash": "Corbeille",
     "export": "Exporter en .ganix…",
     "history": "Historique",
-    "read": "Lire l'histoire"
+    "read": "Lire l'histoire",
+    "exportPackage": "Exporter un paquet de modèles (.ganixpkg)…",
+    "importPackage": "Appliquer un paquet de modèles…"
   },
   "help": {
     "guide": "Guide de démarrage",

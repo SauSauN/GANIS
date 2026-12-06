@@ -15,11 +15,12 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { launchGanis, type GanisApp } from "./ganis-app";
 
-const ADMIN = { username: "admin_e2e", password: "motdepasse1" };
-const AUTRE = { username: "autre_e2e", password: "autrepasse2" };
+const FIRST = { username: "auteur_e2e", password: "plume-violette-1" };
+const AUTRE = { username: "autre_e2e", password: "autre-plume-22" };
 const ROMAN = "Roman E2E";
 const MANGA = "Manga E2E";
 const SERIE = "Série E2E";
+const FILM = "Film E2E";
 const PUBLIC = "Projet public E2E";
 
 /** Hauteur d'un choix des sélecteurs (Graphe / Matrice / Liste, Par plan / Par trame…) : la même partout. */
@@ -45,7 +46,10 @@ test.beforeAll(async () => {
 // GANIS (le rapport de Playwright ne les prend pas pour une page CDP).
 test.afterEach(async ({}, testInfo) => {
   if (testInfo.status === testInfo.expectedStatus || !page) return;
-  const snapshot = await page.locator("body").ariaSnapshot().catch(() => "");
+  const snapshot = await page
+    .locator("body")
+    .ariaSnapshot()
+    .catch(() => "");
   await testInfo.attach("page.aria.yml", { body: snapshot, contentType: "text/yaml" });
   const screenshot = await page.screenshot().catch(() => null);
   if (screenshot) await testInfo.attach("page.png", { body: screenshot, contentType: "image/png" });
@@ -61,8 +65,10 @@ test.afterAll(async () => {
 // ---------------------------------------------------------------------------
 
 async function go(route: string) {
-  await page.evaluate((r) => { window.location.hash = r; }, route);
-  await expect(page).toHaveURL(new RegExp(`#${route.replace(/[/]/g, "\/")}$`));
+  await page.evaluate((r) => {
+    window.location.hash = r;
+  }, route);
+  await expect(page).toHaveURL(new RegExp(`#${route}$`));
 }
 
 /** Ferme le guide de démarrage ou un tutoriel s'il est ouvert. */
@@ -77,13 +83,13 @@ const modules = () => page.getByRole("complementary", { name: "Modules du projet
 const features = () => page.getByRole("complementary", { name: "Fonctionnalités du module" });
 const tabs = () => page.getByRole("tablist", { name: "Onglets du projet" });
 /** Contenu de l'onglet actif (les autres onglets restent montés, cachés). */
-const view = () => page.getByRole("tabpanel");
+// La première : la fiche personnage a ses propres sous-onglets (sections) à l'intérieur.
+const view = () => page.getByRole("tabpanel").first();
 
 /** Ouvre un module ; un second clic sur le module actif replie son panneau. */
 async function openModule(name: string) {
   const button = modules().getByRole("button", { name, exact: true });
-  const shown = async () =>
-    (await button.getAttribute("aria-pressed")) === "true" && (await features().isVisible());
+  const shown = async () => (await button.getAttribute("aria-pressed")) === "true" && (await features().isVisible());
   for (let attempt = 0; attempt < 3 && !(await shown()); attempt++) {
     await button.click();
     await page.waitForTimeout(300);
@@ -103,11 +109,14 @@ async function save() {
   await expect(page.getByRole("contentinfo").getByRole("status")).toContainText(/Enregistré|Prêt/);
 }
 
-async function login(user = ADMIN) {
+async function login(user = FIRST) {
   await go("/login");
   await page.getByLabel("Nom d'utilisateur").fill(user.username);
   await page.getByLabel("Mot de passe", { exact: true }).fill(user.password);
-  await page.locator("form").getByRole("button", { name: /Se connecter/ }).click();
+  await page
+    .locator("form")
+    .getByRole("button", { name: /Se connecter/ })
+    .click();
   await page.waitForURL(/#\/dashboard/);
   await closeHelp();
 }
@@ -120,7 +129,9 @@ async function logout() {
 
 /** Carte d'un projet du tableau de bord. */
 const card = (name: string) =>
-  page.getByRole("main").locator("div, article, li")
+  page
+    .getByRole("main")
+    .locator("div, article, li")
     .filter({ has: page.getByRole("button", { name, exact: true }) })
     .filter({ has: page.getByRole("button", { name: "Dupliquer le projet" }) })
     .last();
@@ -128,6 +139,8 @@ const card = (name: string) =>
 async function openProject(name: string) {
   await go("/dashboard");
   await closeHelp();
+  // Recherche d'abord : le tableau de bord ne montre que les derniers projets ouverts.
+  await page.getByRole("textbox", { name: "Rechercher un projet" }).fill(name);
   await page.getByRole("button", { name, exact: true }).first().click();
   await page.waitForURL(/#\/workspace\//);
   await page.waitForTimeout(500);
@@ -148,8 +161,7 @@ async function createProject(name: string, type: string, description = "") {
 
 /** Confirme la boîte de dialogue ouverte avec le bouton `name`. */
 async function confirm(name: string | RegExp) {
-  await page.getByRole("alertdialog").or(page.getByRole("dialog")).last()
-    .getByRole("button", { name }).click();
+  await page.getByRole("alertdialog").or(page.getByRole("dialog")).last().getByRole("button", { name }).click();
 }
 
 /** Onglet affiché (les onglets en trop sont masqués de la barre). */
@@ -162,8 +174,7 @@ async function passDetailLevel() {
   if (await continuer.isVisible().catch(() => false)) await continuer.click();
 }
 
-const field = (scope: Locator, label: string | RegExp) =>
-  scope.getByLabel(label, { exact: typeof label === "string" }).first();
+const field = (scope: Locator, label: string | RegExp) => scope.getByLabel(label, { exact: typeof label === "string" }).first();
 
 // ---------------------------------------------------------------------------
 // 1. Premier lancement
@@ -181,14 +192,14 @@ test.describe("Premier lancement", () => {
     await expect(page.getByRole("button", { name: "Commencer" })).toBeVisible();
   });
 
-  test("sans compte, « Se connecter » mène à la création de l'administrateur", async () => {
+  test("sans compte, « Se connecter » mène à la création du premier compte", async () => {
     await page.getByRole("button", { name: "Se connecter" }).click();
     await page.waitForURL(/#\/setup/);
-    await expect(page.getByRole("button", { name: "Créer le compte administrateur" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Créer mon compte" })).toBeVisible();
   });
 
-  test("le formulaire de l'administrateur refuse les saisies invalides", async () => {
-    const submit = page.getByRole("button", { name: "Créer le compte administrateur" });
+  test("le formulaire du premier compte refuse les saisies invalides", async () => {
+    const submit = page.getByRole("button", { name: "Créer mon compte" });
 
     await page.getByLabel("Nom d'utilisateur").fill("a!");
     await page.getByLabel("Mot de passe", { exact: true }).fill("court");
@@ -196,17 +207,17 @@ test.describe("Premier lancement", () => {
     await submit.click();
     await expect(page).toHaveURL(/#\/setup/);
 
-    await page.getByLabel("Nom d'utilisateur").fill(ADMIN.username);
-    await page.getByLabel("Mot de passe", { exact: true }).fill(ADMIN.password);
+    await page.getByLabel("Nom d'utilisateur").fill(FIRST.username);
+    await page.getByLabel("Mot de passe", { exact: true }).fill(FIRST.password);
     await page.getByLabel("Confirmer le mot de passe").fill("pas-le-meme1");
     await submit.click();
     await expect(page).toHaveURL(/#\/setup/);
   });
 
-  test("création du compte administrateur et guide de démarrage", async () => {
-    await page.getByLabel("Mot de passe", { exact: true }).fill(ADMIN.password);
-    await page.getByLabel("Confirmer le mot de passe").fill(ADMIN.password);
-    await page.getByRole("button", { name: "Créer le compte administrateur" }).click();
+  test("création du premier compte et guide de démarrage", async () => {
+    await page.getByLabel("Mot de passe", { exact: true }).fill(FIRST.password);
+    await page.getByLabel("Confirmer le mot de passe").fill(FIRST.password);
+    await page.getByRole("button", { name: "Créer mon compte" }).click();
     await page.waitForURL(/#\/dashboard/);
 
     const guide = page.getByRole("dialog", { name: "Guide de démarrage" });
@@ -219,7 +230,7 @@ test.describe("Premier lancement", () => {
     await guide.getByRole("button", { name: "Fermer le guide" }).click();
     await expect(guide).toBeHidden();
 
-    await expect(page.getByRole("heading", { name: `Bonjour, ${ADMIN.username}` })).toBeVisible();
+    await expect(page.getByRole("heading", { name: `Bonjour, ${FIRST.username}` })).toBeVisible();
     await expect(page.getByRole("button", { name: "Espace privé" })).toBeVisible();
     await expect(page.getByText("Aucun projet pour l'instant")).toBeVisible();
   });
@@ -337,6 +348,122 @@ test.describe("Détails du projet", () => {
     await expect(view()).toContainText("royaume de Lunéa");
   });
 
+  test("galerie : photos, dossiers, nom, description, rangement et ordre", async () => {
+    await openFeature("Détails", "Galerie");
+    const galerie = view().getByTestId("project-gallery");
+    await expect(galerie).toContainText("Ajoutez vos premières images");
+
+    const png = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAIAAAA8r+mnAAAARElEQVR4nA3JMQHAQAwDMSMJEiMJEiN5JAZxcxC1WiWJERYrIp6oOCGZMTZrYp6pOf8RJjhsSHih4fJHmeKyJeWVlisfdEwxYUlDjK4AAAAASUVORK5CYII=",
+      "base64",
+    );
+    await galerie.getByTestId("gallery-images-input").setInputFiles([
+      { name: "carte.png", mimeType: "image/png", buffer: png },
+      { name: "affiche.png", mimeType: "image/png", buffer: png },
+    ]);
+    // Onglet « Photos » (par défaut) : les photos seules ; le nom du fichier sert de nom.
+    const photos = galerie.getByRole("list", { name: "Images de l'univers" }).getByRole("listitem");
+    await expect(photos).toHaveCount(2);
+    await expect(photos.nth(0).getByRole("button")).toHaveAccessibleName(/^carte/);
+    await expect(photos.nth(1).getByRole("button")).toHaveAccessibleName(/^affiche/);
+    await expect(galerie.getByTestId("gallery-place")).toHaveText("Photos");
+    if (process.env.GANIS_E2E_SHOTS) await view().screenshot({ path: `${process.env.GANIS_E2E_SHOTS}/galerie-photos.png` });
+
+    // Onglet « Dossiers » : seulement « Nouveau dossier » ; un seul niveau (pas de sous-dossiers).
+    await galerie.getByRole("tab", { name: "Dossiers" }).click();
+    await expect(galerie.getByTestId("gallery-place")).toHaveText("Dossiers");
+    await expect(galerie.getByRole("button", { name: "Ajouter des images" })).toHaveCount(0);
+    await galerie.getByRole("button", { name: "Nouveau dossier" }).click();
+    await page.getByRole("dialog").last().getByLabel("Nom du dossier").fill("Cartes");
+    await page.getByRole("dialog").last().getByRole("button", { name: "Créer" }).click();
+    if (process.env.GANIS_E2E_SHOTS) await view().screenshot({ path: `${process.env.GANIS_E2E_SHOTS}/galerie-dossiers.png` });
+
+    // Dossier système « Logo » (toujours là) : une seule image, le logo du projet.
+    await galerie.getByRole("button", { name: "Ouvrir le dossier Logo" }).click();
+    await expect(galerie.getByTestId("gallery-place")).toHaveText("Logo");
+    await expect(galerie.getByTestId("gallery-folder-count")).toHaveText("0 / 1 image");
+    await galerie.getByTestId("gallery-logo-input").setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: png });
+    await expect(galerie.getByTestId("gallery-logo")).toBeVisible();
+    await expect(galerie.getByTestId("gallery-folder-count")).toHaveText("1 / 1 image");
+    await expect(galerie.getByRole("button", { name: "Remplacer le logo" })).toBeVisible();
+    // Pas de menu … : on ne le renomme pas, on ne le supprime pas.
+    await galerie.getByRole("button", { name: "Retour à Dossiers" }).click();
+    await expect(galerie.getByRole("button", { name: "Actions du dossier Logo" })).toHaveCount(0);
+
+    // Dans un dossier : son nombre d'images, et « Ajouter des images » y range directement.
+    await galerie.getByRole("button", { name: "Ouvrir le dossier Cartes" }).click();
+    await expect(galerie.getByTestId("gallery-place")).toHaveText("Cartes");
+    await expect(galerie.getByTestId("gallery-folder-count")).toHaveText("0 / 30 images");
+    await expect(galerie).toContainText("Ce dossier est vide");
+    await expect(galerie.getByRole("button", { name: "Nouveau dossier" })).toHaveCount(0);
+    await galerie.getByTestId("gallery-images-input").setInputFiles([{ name: "port.png", mimeType: "image/png", buffer: png }]);
+    await expect(photos).toHaveCount(1);
+    await expect(galerie.getByTestId("gallery-folder-count")).toHaveText("1 / 30 images");
+
+    // Retour, puis « Sans dossier » : renommer, décrire et ranger une photo.
+    await galerie.getByRole("button", { name: "Retour à Dossiers" }).click();
+    await galerie.getByRole("button", { name: "Ouvrir le dossier Sans dossier" }).click();
+    await expect(photos).toHaveCount(2);
+    await photos.nth(0).getByRole("button").click();
+    const fenetre = page.getByRole("dialog").last();
+    await expect(fenetre.getByTestId("gallery-dialog-image")).toBeVisible();
+    if (process.env.GANIS_E2E_SHOTS) await page.screenshot({ path: `${process.env.GANIS_E2E_SHOTS}/galerie-fenetre.png` });
+    // La photo tient dans la fenêtre : pas de barre de défilement.
+    expect(await fenetre.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+    // On peut la télécharger (fenêtre « Enregistrer sous » du système, pas ouverte ici).
+    await expect(fenetre.getByRole("button", { name: "Télécharger" })).toBeVisible();
+    // Le formulaire est caché : la photo d'abord ; « Modifier » l'affiche.
+    await expect(fenetre.getByLabel("Nom")).toHaveCount(0);
+    await fenetre.getByRole("button", { name: "Modifier" }).click();
+    await fenetre.getByLabel("Nom").fill("Carte du royaume");
+    await fenetre.getByLabel("Dossier").selectOption({ label: "Cartes" });
+    await fenetre.getByLabel("Description").fill("Le royaume de Lunéa et ses provinces.");
+    await fenetre.getByRole("button", { name: "Enregistrer" }).click();
+    await expect(page.getByText("Image enregistrée.")).toBeVisible();
+    // Rangée dans « Cartes », elle quitte « Sans dossier » : sa fenêtre se ferme.
+    await expect(fenetre.getByTestId("gallery-dialog-image")).toHaveCount(0);
+    await expect(photos).toHaveCount(1);
+
+    await galerie.getByRole("button", { name: "Retour à Dossiers" }).click();
+    await galerie.getByRole("button", { name: "Ouvrir le dossier Cartes" }).click();
+    await expect(photos).toHaveCount(2);
+    await expect(galerie.getByTestId("gallery-folder-count")).toHaveText("2 / 30 images");
+    if (process.env.GANIS_E2E_SHOTS) await view().screenshot({ path: `${process.env.GANIS_E2E_SHOTS}/galerie-dossier.png` });
+
+    // Onglet « Photos » : toutes les photos ; glisser la seconde avant la première.
+    await galerie.getByRole("tab", { name: "Photos" }).click();
+    await expect(photos).toHaveCount(3);
+    await photos.nth(1).dragTo(photos.nth(0));
+    await expect(photos.nth(0).getByRole("button")).toHaveAccessibleName(/^affiche/);
+    await expect(photos.nth(1).getByRole("button")).toHaveAccessibleName(/^Carte du royaume/);
+
+    // Fermer puis rouvrir l'onglet : tout a été enregistré.
+    await page.keyboard.press("Control+w");
+    await openFeature("Détails", "Galerie");
+    await galerie.getByRole("tab", { name: "Dossiers" }).click();
+    await galerie.getByRole("button", { name: "Ouvrir le dossier Cartes" }).click();
+    await expect(photos).toHaveCount(2);
+    await photos.nth(0).getByRole("button").click();
+    await page.getByRole("dialog").last().getByRole("button", { name: "Modifier" }).click();
+    await expect(page.getByRole("dialog").last().getByLabel("Description")).toHaveValue("Le royaume de Lunéa et ses provinces.");
+    await page.getByRole("dialog").last().getByRole("button", { name: "Fermer" }).click();
+
+    // Supprimer « Cartes » : ses photos reviennent dans « Sans dossier ».
+    await galerie.getByRole("button", { name: "Retour à Dossiers" }).click();
+    await galerie.getByRole("button", { name: "Ouvrir le dossier Cartes" }).hover();
+    await galerie.getByRole("button", { name: "Actions du dossier Cartes" }).click();
+    await page.getByRole("menuitem", { name: "Supprimer le dossier" }).click();
+    await page.getByRole("alertdialog").last().getByRole("button", { name: "Supprimer le dossier" }).click();
+    await expect(galerie.getByRole("button", { name: "Ouvrir le dossier Cartes" })).toHaveCount(0);
+    await galerie.getByRole("button", { name: "Ouvrir le dossier Sans dossier" }).click();
+    await expect(photos).toHaveCount(3);
+    await galerie.getByRole("tab", { name: "Photos" }).click();
+
+    // Le logo s'affiche sur l'accueil du projet, à côté de son nom.
+    await openFeature("Détails", "Accueil du projet");
+    await expect(view().getByTestId("project-logo")).toBeVisible();
+  });
+
   test("glossaire : ajouter un terme et le retrouver", async () => {
     await openFeature("Détails", "Glossaire");
     await view().getByRole("button", { name: "Nouveau terme" }).first().click();
@@ -344,7 +471,10 @@ test.describe("Détails du projet", () => {
     await dialog.getByLabel("Terme").fill("Lunéa");
     await dialog.getByLabel("Catégorie").fill("Lieu");
     await dialog.getByLabel("Définition").fill("Le royaume où se déroule l'histoire.");
-    await dialog.getByRole("button", { name: /Ajouter|Enregistrer|Créer/ }).last().click();
+    await dialog
+      .getByRole("button", { name: /Ajouter|Enregistrer|Créer/ })
+      .last()
+      .click();
     await expect(dialog).toBeHidden();
     await expect(view()).toContainText("Lunéa");
     await expect(view()).toContainText("Le royaume où se déroule l'histoire.");
@@ -389,8 +519,67 @@ test.describe("Personnages", () => {
     const fiche = view();
     await expect(field(fiche, "Prénom")).toHaveValue("Mira");
     await field(fiche, "Prénom").fill("Mirabelle");
+    await field(fiche, "Âge").fill("27 ans");
+    await field(fiche, "Profession / Activité").fill("Cartographe du roi");
+    await field(fiche, "Description générale").fill(
+      "Une cartographe curieuse, toujours une plume à la main, qui note chaque détour du chemin. https://exemple.fr/une-adresse-tres-longue-sans-aucun-espace-qui-depasserait-largement-la-largeur-du-bloc",
+    );
     await save();
     await expect(activeTab()).toContainText("Mirabelle");
+
+    // Bouton livre (à droite de la barre d'onglets, sur une fiche) : second affichage,
+    // la fiche en lecture avec un sous-onglet par section, et l'inspecteur à droite.
+    // Deux états, deux icônes : « Lecture et inspecteur » (panneau à droite), puis « Modifier la fiche » (panneau à gauche).
+    const oeil = page.getByTestId("preview-toggle");
+    await expect(oeil).toHaveAccessibleName(/Lecture et inspecteur/);
+    await oeil.click();
+    await expect(oeil).toHaveAttribute("aria-pressed", "true");
+    await expect(oeil).toHaveAccessibleName(/Modifier la fiche/);
+    const sections = fiche.getByRole("tablist", { name: "Sections de la fiche" });
+    await expect(sections.getByRole("tab", { name: "Identité" })).toHaveAttribute("aria-selected", "true");
+    // Chaque bloc de liens a son propre sous-onglet.
+    await expect(sections.getByRole("tab", { name: "Liens avec l'univers" })).toBeVisible();
+    await expect(sections.getByRole("tab", { name: "Planches d'inspiration" })).toBeVisible();
+    const apercu = fiche.getByTestId("sheet-summary");
+    await expect(apercu).toContainText("Cartographe du roi");
+    await expect(apercu).toContainText("Une cartographe curieuse");
+    // Un texte trop long passe à la ligne : rien ne dépasse vers la droite.
+    const debord = await apercu.evaluate((bloc) =>
+      Array.from(bloc.querySelectorAll<HTMLElement>("p, dd, dt, span")).some((el) => el.getBoundingClientRect().right > bloc.getBoundingClientRect().right + 1),
+    );
+    expect(debord).toBe(false);
+    if (process.env.GANIS_E2E_SHOTS) await page.screenshot({ path: `${process.env.GANIS_E2E_SHOTS}/apercu-personnage.png` });
+
+    // L'inspecteur modifie la fiche ; il se ferme et se rouvre.
+    const inspecteur = fiche.getByTestId("sheet-inspector");
+    await expect(field(inspecteur, "Âge")).toHaveValue("27 ans");
+    await field(inspecteur, "Âge").fill("28 ans");
+    await expect(apercu).toContainText("28 ans");
+    await inspecteur.getByRole("button", { name: "Enregistrer" }).click();
+    await inspecteur.getByRole("button", { name: "Fermer l'inspecteur" }).click();
+    await expect(inspecteur).toHaveCount(0);
+    await fiche.getByRole("button", { name: "Inspecteur" }).click();
+    await expect(inspecteur).toBeVisible();
+
+    // Sous-onglet « Apparence » : vide, il invite à remplir dans l'inspecteur.
+    await sections.getByRole("tab", { name: "Apparence" }).click();
+    await expect(apercu).toContainText("Rien dans cette section");
+
+    // Par défaut, l'aperçu vaut pour toutes les fiches : Aldric aussi est en aperçu.
+    await tabs()
+      .getByRole("tab", { name: /Aldric VENN/ })
+      .click();
+    await expect(view().getByTestId("sheet-summary")).toBeVisible();
+    await expect(page.getByTestId("preview-toggle")).toHaveAttribute("aria-pressed", "true");
+    await tabs()
+      .getByRole("tab", { name: /Mirabelle/ })
+      .click();
+    // Un second clic sur le livre ramène le formulaire.
+    await oeil.click();
+    await expect(apercu).toHaveCount(0);
+    await expect(field(fiche, "Prénom")).toHaveValue("Mirabelle");
+    await expect(field(fiche, "Âge")).toHaveValue("28 ans");
+    await expect(oeil).toHaveAttribute("aria-pressed", "false");
   });
 
   test("liste, recherche et affichage en tableau", async () => {
@@ -414,11 +603,17 @@ test.describe("Personnages", () => {
 
   test("relation entre deux personnages", async () => {
     await openFeature("Personnages", "Relations entre personnages");
-    await view().getByRole("button", { name: /Nouvelle relation|Ajouter une relation|Créer une relation/ }).first().click();
+    await view()
+      .getByRole("button", { name: /Nouvelle relation|Ajouter une relation|Créer une relation/ })
+      .first()
+      .click();
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Personnage", { exact: true }).selectOption({ label: "Aldric VENN" });
     await dialog.getByLabel("En relation avec").selectOption({ label: "Mirabelle SOL" });
-    await dialog.getByRole("button", { name: /Créer|Enregistrer|Ajouter/ }).last().click();
+    await dialog
+      .getByRole("button", { name: /Créer|Enregistrer|Ajouter/ })
+      .last()
+      .click();
     await expect(dialog).toBeHidden();
     await expect(view()).toContainText("Aldric");
     await expect(view()).toContainText("Mirabelle");
@@ -456,6 +651,21 @@ test.describe("Lieux", () => {
   test("créer des lieux", async () => {
     await createLocation("Lunéa", "Territoires politiques", "Royaume");
     await createLocation("Port-Brume", "Agglomérations", "Port");
+    // Une fiche de lieu a aussi le second affichage : sous-onglets en lecture, inspecteur à droite.
+    const bouton = page.getByTestId("preview-toggle");
+    await expect(bouton).toHaveAccessibleName(/Lecture et inspecteur/);
+    await bouton.click();
+    const apercu = view().getByTestId("sheet-summary");
+    await expect(apercu).toBeVisible();
+    await expect(apercu).toContainText("Port");
+    const sections = view().getByRole("tablist", { name: "Sections de la fiche" });
+    await expect(sections.getByRole("tab", { name: "Identité" })).toHaveAttribute("aria-selected", "true");
+    await expect(sections.getByRole("tab", { name: "Liens avec l'univers" })).toBeVisible();
+    // L'inspecteur ne montre que la section affichée : ici, l'identité.
+    await expect(field(view().getByTestId("sheet-inspector"), "Nom")).toHaveValue("Port-Brume");
+    if (process.env.GANIS_E2E_SHOTS) await page.screenshot({ path: `${process.env.GANIS_E2E_SHOTS}/apercu-lieu.png` });
+    await bouton.click();
+    await expect(apercu).toHaveCount(0);
   });
 
   test("liste et recherche des lieux", async () => {
@@ -471,7 +681,10 @@ test.describe("Lieux", () => {
 
   test("image d'un lieu : la voir en grand, la cadrer, le cadrage s'applique", async () => {
     await openModule("Lieux");
-    await features().getByRole("button", { name: /Port-Brume/ }).first().click();
+    await features()
+      .getByRole("button", { name: /Port-Brume/ })
+      .first()
+      .click();
     await expect(activeTab()).toContainText("Port-Brume");
 
     // Une image en paysage (8 × 4) : dans un cadre carré, on peut la déplacer en largeur.
@@ -570,7 +783,10 @@ test.describe("Lieux", () => {
   test("arborescence : lignes dans la liste, panneau en arbre ou en simple liste", async () => {
     // Port-Brume est situé dans Lunéa.
     await openModule("Lieux");
-    await features().getByRole("button", { name: /Port-Brume/ }).first().click();
+    await features()
+      .getByRole("button", { name: /Port-Brume/ })
+      .first()
+      .click();
     await field(view(), "Situé dans").selectOption({ label: "Lunéa" });
     await save();
 
@@ -622,7 +838,10 @@ test.describe("Découpage et trame", () => {
     await expect(view().getByRole("list", { name: "Niveaux du découpage" })).toContainText(/Parties\s*0/);
 
     for (const niveau of ["Partie", "Chapitre", "Scène"]) {
-      await view().getByRole("button", { name: `Ajouter : ${niveau}` }).first().click();
+      await view()
+        .getByRole("button", { name: `Ajouter : ${niveau}` })
+        .first()
+        .click();
       await expect(features().getByRole("treeitem", { name: `${niveau} 1` })).toBeVisible();
     }
     await expect(features().getByRole("heading", { name: "Arborescence (3)" })).toBeVisible();
@@ -632,7 +851,10 @@ test.describe("Découpage et trame", () => {
     await features().getByRole("button", { name: "Scène 1" }).click();
     await expect(activeTab()).toContainText("Scène 1");
 
-    await view().getByPlaceholder(/Sans titre/).first().fill("La lettre");
+    await view()
+      .getByPlaceholder(/Sans titre/)
+      .first()
+      .fill("La lettre");
     const texte = view().locator("[contenteditable=true]").first();
     await texte.click();
     await page.keyboard.type("Aldric ouvrit la lettre scellée de cire bleue.");
@@ -643,7 +865,10 @@ test.describe("Découpage et trame", () => {
   test("lecture complète du récit (bouton ▶)", async () => {
     await page.getByRole("button", { name: "Lire l'histoire" }).click();
     await expect(view()).toContainText("Aldric ouvrit la lettre");
-    await page.getByRole("button", { name: /Lire l'histoire|Revenir|Quitter la lecture/ }).first().click();
+    await page
+      .getByRole("button", { name: /Lire l'histoire|Revenir|Quitter la lecture/ })
+      .first()
+      .click();
   });
 
   test("plateau des trames", async () => {
@@ -652,8 +877,8 @@ test.describe("Découpage et trame", () => {
   });
 
   test("lecture de l'histoire", async () => {
-    await openFeature("Trame", "Lecture de l'histoire");
-    await expect(tabs().getByRole("tab", { name: /Lecture de l'histoire/ })).toBeVisible();
+    await openFeature("Trame", "Lecture de la trame");
+    await expect(tabs().getByRole("tab", { name: /Lecture de la trame/ })).toBeVisible();
     // « Par trame » : la liste des trames apparaît (après l'interrupteur pas à pas / continu).
     await view().getByRole("tab", { name: "Par trame" }).click();
     await expect(view().getByRole("combobox", { name: "Trame à parcourir" })).toBeVisible();
@@ -672,7 +897,10 @@ test.describe("Découpage et trame", () => {
 
   test("continuité : l'état d'un personnage dans une scène, puis son parcours", async () => {
     await openModule("Découpage");
-    await features().getByRole("button", { name: /La lettre/ }).first().click();
+    await features()
+      .getByRole("button", { name: /La lettre/ })
+      .first()
+      .click();
     await expect(activeTab()).toContainText("La lettre");
 
     await view().getByRole("button", { name: "Ajouter un lien" }).click();
@@ -694,6 +922,7 @@ test.describe("Découpage et trame", () => {
     const parcours = view().getByTestId("continuity-path");
     await expect(parcours).toContainText("La lettre");
     await expect(parcours).toContainText("Blessé à l'épaule");
+    if (process.env.GANIS_E2E_SHOTS) await page.screenshot({ path: `${process.env.GANIS_E2E_SHOTS}/continuite-roman.png` });
     await view().getByRole("tab", { name: "Tableau des présences" }).click();
     // La scène de ce projet est à la racine du plan, hors de tout chapitre : colonnes par scène.
     await view().getByLabel("Colonnes").selectOption({ label: "Scènes" });
@@ -793,7 +1022,13 @@ test.describe("Outils du projet", () => {
     { module: "Objets", section: "Objets", activer: "Activer les objets", creer: "Créer un objet", nom: "L'épée de Lunéa" },
     { module: "Faune et flore", section: "Faune et flore", activer: "Activer la faune et la flore", creer: "Créer une fiche", nom: "Loup des neiges" },
     { module: "Factions", section: "Factions", activer: "Activer les factions", creer: "Créer une faction", nom: "L'ordre de la Brume" },
-    { module: "Peuples", section: "Peuples, cultures et religions", activer: "Activer les peuples, cultures et religions", creer: "Créer une fiche", nom: "Les Sylvains" },
+    {
+      module: "Peuples",
+      section: "Peuples, cultures et religions",
+      activer: "Activer les peuples, cultures et religions",
+      creer: "Créer une fiche",
+      nom: "Les Sylvains",
+    },
     { module: "Magie", section: "Magie et pouvoirs", activer: "Activer la magie et les pouvoirs", creer: "Créer une fiche", nom: "Magie des marées" },
   ];
 
@@ -824,13 +1059,25 @@ test.describe("Outils du projet", () => {
       await passDetailLevel();
       // Choix du type, quand le module en propose.
       const type = view().getByRole("combobox").first();
+      // La liste des types s'affiche un instant après « Continuer » : on l'attend (si le module en propose).
+      await type.waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
       if (await type.isVisible().catch(() => false)) {
-        const valeur = await type.locator("option:not([disabled])").first().getAttribute("value");
-        if (valeur !== null) await type.selectOption(valeur);
+        // Une vraie option (pas l'intitulé « Choisir parmi N types… », sans valeur).
+        const valeur = await type.locator('option:not([disabled]):not([value=""])').first().getAttribute("value");
+        if (valeur) await type.selectOption(valeur);
       }
       await field(view(), "Nom").fill(nom);
-      await view().getByRole("button", { name: /^Créer/ }).last().click();
+      await view()
+        .getByRole("button", { name: /^Créer/ })
+        .last()
+        .click();
       await expect(activeTab()).toContainText(nom);
+      // Chaque fiche du monde a aussi son aperçu (livre / crayon).
+      const bouton = page.getByTestId("preview-toggle");
+      await bouton.click();
+      await expect(view().getByTestId("sheet-summary")).toBeVisible();
+      await bouton.click();
+      await expect(view().getByTestId("sheet-summary")).toHaveCount(0);
     }
   });
 
@@ -838,13 +1085,19 @@ test.describe("Outils du projet", () => {
     await openFeature("Lieux", "Liste des lieux");
     await view().getByText("Port-Brume").first().click();
     await expect(activeTab()).toContainText("Port-Brume");
-    await view().getByRole("button", { name: /Supprimer/ }).first().click();
+    await view()
+      .getByRole("button", { name: /Supprimer/ })
+      .first()
+      .click();
     await confirm(/Supprimer|corbeille/);
     await expect(tabs().getByRole("tab", { name: /Port-Brume/ })).toHaveCount(0);
 
     await openFeature("Détails", "Corbeille");
     await expect(view()).toContainText("Port-Brume");
-    await view().getByRole("button", { name: /Restaurer/ }).first().click();
+    await view()
+      .getByRole("button", { name: /Restaurer/ })
+      .first()
+      .click();
     await expect(view().getByText("Port-Brume")).toHaveCount(0);
 
     await openFeature("Lieux", "Liste des lieux");
@@ -894,11 +1147,15 @@ test.describe("Manga", () => {
     await expect(page.getByText(/Une erreur (est survenue|d'affichage)/)).toHaveCount(0);
     await view().getByRole("tab", { name: "Case par case" }).click();
     await expect(view().getByLabel("Personnage")).toBeVisible();
+    if (process.env.GANIS_E2E_SHOTS) await page.screenshot({ path: `${process.env.GANIS_E2E_SHOTS}/continuite-scenario.png` });
   });
 
   test("découpage manga : ajouter un tome", async () => {
     await openFeature("Découpage", "Plan du récit");
-    await view().getByRole("button", { name: /Ajouter : Tome|Ajouter à la racine/ }).first().click();
+    await view()
+      .getByRole("button", { name: /Ajouter : Tome|Ajouter à la racine/ })
+      .first()
+      .click();
     await page.waitForTimeout(300);
     const enregistrer = view().getByRole("button", { name: "Enregistrer" }).first();
     if (await enregistrer.isVisible().catch(() => false)) await enregistrer.click();
@@ -924,10 +1181,16 @@ test.describe("Série", () => {
     await expect(features().getByRole("treeitem", { name: "Saison 1" })).toBeVisible();
     // Chaque élément est créé dans la fiche de son parent : l'épisode dans la
     // saison, la scène dans l'épisode.
-    for (const [parent, enfant] of [["Saison 1", "Épisode"], ["Épisode 1", "Scène"]]) {
+    for (const [parent, enfant] of [
+      ["Saison 1", "Épisode"],
+      ["Épisode 1", "Scène"],
+    ]) {
       await features().getByRole("button", { name: parent }).click();
       await expect(activeTab()).toContainText(parent);
-      await view().getByRole("button", { name: `Ajouter : ${enfant}` }).last().click();
+      await view()
+        .getByRole("button", { name: `Ajouter : ${enfant}` })
+        .last()
+        .click();
       await expect(features().getByRole("treeitem", { name: `${enfant} 1` })).toBeVisible();
     }
   });
@@ -987,6 +1250,179 @@ test.describe("Série", () => {
     await recherche.fill("qui va la");
     await expect(features()).toContainText("Scène 1");
   });
+
+  test("outils de la série : échéance, temps de parole, bible, tableau, dépouillement, import", async () => {
+    await openFeature("Découpage", "Plan du récit");
+    await features().getByRole("button", { name: "Épisode 1" }).click();
+    await view().getByLabel("Échéance").fill("2020-01-15");
+    await expect(view()).toContainText("Échéance dépassée");
+
+    await openFeature("Scénario", "Suivi des épisodes");
+    await expect(view()).toContainText("15/01/2020");
+    await expect(view().getByTestId("speaking-stats")).toBeVisible();
+    await expect(view().getByTestId("film-beats")).toHaveCount(0);
+    await expect(view().getByRole("button", { name: "Exporter la bible" })).toBeVisible();
+
+    await openFeature("Scénario", "Tableau de liège");
+    await expect(view().getByTestId("scene-board")).toContainText("EXT. — NUIT");
+    await openFeature("Scénario", "Dépouillement");
+    await expect(view().getByTestId("breakdown-scenes")).toContainText("1.1");
+    await openFeature("Scénario", "Importer un scénario");
+    await expect(view().getByRole("button", { name: /Choisir un scénario/ })).toBeVisible();
+
+    // Lecture : numéros épisode.scène, révisions comme pour un film.
+    await openFeature("Scénario", "Lecture du scénario");
+    await expect(view().getByTestId("series-script")).toContainText(/1\.1\s*EXT\. — NUIT/);
+    await expect(view().getByRole("button", { name: "Révisions" })).toBeVisible();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Film : scénario des scènes, fiche du film, lecture et suivi du film
+// ---------------------------------------------------------------------------
+
+test.describe("Film", () => {
+  test("créer un projet film : son module Scénario remplace la lecture générique", async () => {
+    await go("/dashboard");
+    await createProject(FILM, "Film");
+    await expect(modules().getByRole("button", { name: "Scénario" })).toBeVisible();
+    await openFeature("Découpage", "Plan du récit");
+    await expect(features().getByRole("button", { name: /^Lecture complète/ })).toHaveCount(0);
+  });
+
+  test("découpage : un acte, une séquence et une scène", async () => {
+    await view().getByRole("button", { name: "Ajouter : Acte" }).first().click();
+    await expect(features().getByRole("treeitem", { name: "Acte 1" })).toBeVisible();
+    for (const [parent, enfant] of [
+      ["Acte 1", "Séquence"],
+      ["Séquence 1", "Scène"],
+    ]) {
+      await features().getByRole("button", { name: parent }).click();
+      await expect(activeTab()).toContainText(parent);
+      await view()
+        .getByRole("button", { name: `Ajouter : ${enfant}` })
+        .last()
+        .click();
+      await expect(features().getByRole("treeitem", { name: `${enfant} 1` })).toBeVisible();
+    }
+  });
+
+  test("scénario d'une scène et avancement de la séquence", async () => {
+    await features().getByRole("button", { name: "Scène 1" }).click();
+    await expect(activeTab()).toContainText("Scène 1");
+    await view().getByLabel("Int. / Ext.").selectOption({ label: "Int." });
+    await view().getByLabel("Moment").selectOption({ label: "Jour" });
+    await expect(view().getByTestId("scene-heading")).toHaveText("INT. — JOUR");
+    await view().getByRole("button", { name: "Action", exact: true }).click();
+    await view().getByLabel("Action", { exact: true }).last().fill("La cuisine s'éveille avant l'aube.");
+    await save();
+
+    await features().getByRole("button", { name: "Séquence 1" }).click();
+    await expect(activeTab()).toContainText("Séquence 1");
+    await expect(view()).toContainText("Avancement de la séquence");
+    // Logline et scénariste sont ceux du film entier, pas de la séquence.
+    await expect(view().getByLabel("Logline")).toHaveCount(0);
+    await view().getByRole("radio", { name: "1re version" }).click();
+    await expect(view().getByRole("radio", { name: "1re version" })).toHaveAttribute("aria-checked", "true");
+    await expect(view()).toContainText("1 scène écrite sur 1.");
+  });
+
+  test("suivi du film : fiche du film et durée par acte", async () => {
+    await openFeature("Scénario", "Suivi du film");
+    await expect(view()).toContainText("Fiche du film");
+    await view().getByLabel("Logline").fill("Une cheffe doit sauver son restaurant en une nuit.");
+    await view().getByLabel("Scénariste").fill("Auteur E2E");
+    await view().getByLabel("Durée visée (minutes)").fill("100");
+    await view().getByLabel("Durée visée (minutes)").press("Enter");
+    await expect(view()).toContainText("Acte 1");
+    await expect(view()).toContainText("% du film");
+    await expect(view()).toContainText("1 séquence");
+    await expect(page.getByText(/Une erreur (est survenue|d'affichage)/)).toHaveCount(0);
+  });
+
+  test("lecture du scénario : page de titre et scènes numérotées", async () => {
+    await openFeature("Scénario", "Lecture du scénario");
+    const titre = view().getByTestId("film-title");
+    await expect(titre).toContainText(FILM);
+    await expect(titre).toContainText("Écrit par Auteur E2E");
+    await expect(titre).toContainText("Une cheffe doit sauver son restaurant en une nuit.");
+    const script = view().getByTestId("series-script");
+    // Numéro de scène des deux côtés de l'en-tête, comme sur la page imprimée.
+    await expect(script).toContainText(/1\s*INT\. — JOUR\s*1/);
+    await expect(script).toContainText("La cuisine s'éveille avant l'aube.");
+    await expect(view().getByRole("button", { name: "Exporter" })).toBeVisible();
+
+    await openFeature("Scénario", "Continuité");
+    await expect(view().getByRole("tab", { name: "Parcours d'un personnage" })).toBeVisible();
+    await expect(page.getByText(/Une erreur (est survenue|d'affichage)/)).toHaveCount(0);
+  });
+
+  test("la fiche du film est conservée", async () => {
+    await openFeature("Détails", "Accueil du projet");
+    await openFeature("Scénario", "Suivi du film");
+    await expect(view().getByLabel("Logline")).toHaveValue("Une cheffe doit sauver son restaurant en une nuit.");
+    await expect(view().getByLabel("Durée visée (minutes)")).toHaveValue("100");
+    // Repères de structure et temps de parole.
+    await expect(view().getByTestId("film-beats")).toBeVisible();
+    await view().getByLabel("Premier pivot").selectOption({ index: 1 });
+    await expect(view().getByTestId("film-beats")).toContainText(/Trop tôt|Bien placé|Trop tard/);
+    await expect(view().getByTestId("speaking-stats")).toBeVisible();
+  });
+
+  test("dossier du film : pitch et note d'intention dans la fiche du film, export du dossier", async () => {
+    await openFeature("Scénario", "Suivi du film");
+    await view().getByLabel("Pitch").fill("Une nuit pour sauver un restaurant.");
+    await view().getByLabel("Note d'intention").fill("Filmer une cuisine comme un champ de bataille.");
+    await view().getByLabel("Note d'intention").blur();
+    await expect(view().getByRole("button", { name: "Exporter le dossier" })).toBeVisible();
+    await openFeature("Détails", "Accueil du projet");
+    await openFeature("Scénario", "Suivi du film");
+    await expect(view().getByLabel("Pitch")).toHaveValue("Une nuit pour sauver un restaurant.");
+    // Plus d'onglet « Dossier du film » : il ferait doublon avec la fiche du film.
+    await expect(features().getByRole("button", { name: /^Dossier du film/ })).toHaveCount(0);
+  });
+
+  test("dépouillement et plan de travail", async () => {
+    await openFeature("Scénario", "Dépouillement");
+    const scenes = view().getByTestId("breakdown-scenes");
+    await scenes.getByRole("button", { name: /INT\. — JOUR/ }).click();
+    await scenes.getByLabel("Figurants").fill("Vingt commis");
+    await scenes.getByLabel("Figurants").blur();
+    await expect(scenes).toContainText("1 champ");
+    await view().getByRole("tab", { name: "Plan de travail" }).click();
+    await expect(view().getByTestId("shooting-schedule")).toContainText("JOUR");
+  });
+
+  test("tableau de liège et révisions de tournage", async () => {
+    await openFeature("Scénario", "Tableau de liège");
+    await expect(view().getByTestId("scene-board")).toContainText("INT. — JOUR");
+
+    await openFeature("Scénario", "Lecture du scénario");
+    await expect(view().getByTestId("runtime-estimate")).toContainText("Durée estimée");
+    await view().getByRole("button", { name: "Révisions" }).click();
+    await page.getByRole("menuitem", { name: "Verrouiller les numéros de scène" }).click();
+    await view().getByRole("button", { name: "Révisions" }).click();
+    await page.getByRole("menuitem", { name: /Nouvelle révision/ }).click();
+    await expect(view().getByTestId("revision-bar")).toContainText("Révision bleue");
+    await expect(view().getByTestId("revision-bar")).toContainText("Numéros verrouillés");
+  });
+
+  test("importer un scénario Fountain", async () => {
+    await openFeature("Scénario", "Importer un scénario");
+    const fountain = "Title: Import E2E\n\nEXT. TERRASSE - NUIT\n\nLe service est fini.\n\nNINO\nOn ferme ?\n";
+    await view()
+      .locator('input[type="file"]')
+      .setInputFiles({ name: "import.fountain", mimeType: "text/plain", buffer: Buffer.from(fountain) });
+    await expect(view().getByTestId("import-preview")).toContainText("1 scène trouvée.");
+    await expect(view().getByTestId("import-preview")).toContainText("Nino (nouveau)");
+    await view().getByRole("button", { name: "Importer", exact: true }).click();
+    await expect(view().getByRole("status")).toContainText("Import terminé");
+    await view().getByRole("button", { name: "Lire le scénario" }).click();
+    await expect(view().getByTestId("series-script")).toContainText("EXT. TERRASSE — NUIT");
+    await expect(view().getByTestId("series-script")).toContainText("On ferme ?");
+    // Ajoutée après le verrouillage : elle prend une lettre.
+    await expect(view().getByTestId("series-script")).toContainText("1A");
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -997,8 +1433,13 @@ test.describe("Paramètres généraux", () => {
   test("changer de thème depuis la barre de titre", async () => {
     const avant = await page.evaluate(() => document.documentElement.className);
     await page.getByRole("button", { name: "Changer de thème" }).click();
-    await page.getByRole("menuitem").or(page.getByRole("menuitemradio")).filter({ hasText: /Sombre/ }).first()
-      .click({ timeout: 2_000 }).catch(() => {}); // Le bouton bascule directement le thème.
+    await page
+      .getByRole("menuitem")
+      .or(page.getByRole("menuitemradio"))
+      .filter({ hasText: /Sombre/ })
+      .first()
+      .click({ timeout: 2_000 })
+      .catch(() => {}); // Le bouton bascule directement le thème.
     await expect.poll(() => page.evaluate(() => document.documentElement.className)).not.toBe(avant);
   });
 
@@ -1009,18 +1450,37 @@ test.describe("Paramètres généraux", () => {
     const main = page.getByRole("main").first();
     await expect(main).toContainText(/Compte|Apparence/);
     for (const section of ["Compte", "Apparence", "Enregistrement"]) {
-      const lien = page.getByRole("button", { name: new RegExp(section) }).or(page.getByRole("tab", { name: new RegExp(section) })).first();
+      const lien = page
+        .getByRole("button", { name: new RegExp(section) })
+        .or(page.getByRole("tab", { name: new RegExp(section) }))
+        .first();
       if (await lien.isVisible().catch(() => false)) {
         await lien.click();
         await expect(main).toContainText(section);
       }
     }
+
+    // Apparence : aperçu des fiches personnage pour toutes (par défaut) ou fiche par fiche.
+    const apparence = page
+      .getByRole("button", { name: /Apparence/ })
+      .or(page.getByRole("tab", { name: /Apparence/ }))
+      .first();
+    if (await apparence.isVisible().catch(() => false)) await apparence.click();
+    const parFiche = page.getByRole("switch", { name: "Aperçu fiche par fiche" });
+    await expect(parFiche).toHaveAttribute("aria-checked", "false");
+    await parFiche.click();
+    await expect(parFiche).toHaveAttribute("aria-checked", "true");
+    await parFiche.click();
+    await expect(parFiche).toHaveAttribute("aria-checked", "false");
   });
 
   test("compte : profil d'auteur enregistré et affiché", async () => {
     await go("/settings");
     const main = page.getByRole("main").first();
-    const compte = page.getByRole("button", { name: /Compte/ }).or(page.getByRole("tab", { name: /Compte/ })).first();
+    const compte = page
+      .getByRole("button", { name: /Compte/ })
+      .or(page.getByRole("tab", { name: /Compte/ }))
+      .first();
     if (await compte.isVisible().catch(() => false)) await compte.click();
 
     await page.getByLabel("Nom d'auteur").fill("C. Durand");
@@ -1040,8 +1500,7 @@ test.describe("Paramètres généraux", () => {
     }
     const avant = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--primary"));
     await main.getByRole("button", { name: "Utiliser" }).first().click();
-    await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--primary")))
-      .not.toBe(avant);
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--primary"))).not.toBe(avant);
     // Retour au thème d'origine.
     await main.getByRole("button", { name: "Utiliser" }).first().click();
   });
@@ -1063,17 +1522,31 @@ test.describe("Comptes et espaces", () => {
     await go("/dashboard");
     await logout();
     await go("/login");
-    await page.getByLabel("Nom d'utilisateur").fill(ADMIN.username);
+    await page.getByLabel("Nom d'utilisateur").fill(FIRST.username);
     await page.getByLabel("Mot de passe", { exact: true }).fill("mauvais-mdp9");
-    await page.locator("form").getByRole("button", { name: /Se connecter/ }).click();
-    await expect(page.getByRole("alert").or(page.getByText(/incorrect|invalide/i)).first()).toBeVisible();
+    await page
+      .locator("form")
+      .getByRole("button", { name: /Se connecter/ })
+      .click();
+    await expect(
+      page
+        .getByRole("alert")
+        .or(page.getByText(/incorrect|invalide/i))
+        .first(),
+    ).toBeVisible();
     await expect(page).toHaveURL(/#\/login/);
   });
 
-  test("connexion de l'administrateur : ses projets privés sont là", async () => {
+  test("connexion du premier compte : ses projets privés sont là", async () => {
     await login();
-    await expect(page.getByRole("main")).toContainText(ROMAN);
-    await expect(page.getByRole("main")).toContainText(MANGA);
+    // Recherche : le tableau de bord n'affiche que les derniers projets ouverts
+    // (le roman n'en fait plus partie depuis la série et le film).
+    const recherche = page.getByRole("textbox", { name: "Rechercher un projet" });
+    for (const nom of [ROMAN, MANGA]) {
+      await recherche.fill(nom);
+      await expect(page.getByRole("main").getByText(nom, { exact: true }).first()).toBeVisible();
+    }
+    await recherche.fill("");
   });
 
   test("espace public : « Commencer » sans compte ne montre pas les projets privés", async () => {
@@ -1093,7 +1566,7 @@ test.describe("Comptes et espaces", () => {
     await expect(card(PUBLIC)).toBeVisible();
   });
 
-  test("créer un second compte : il ne voit pas les projets de l'administrateur", async () => {
+  test("créer un second compte : il ne voit pas les projets du premier compte", async () => {
     await go("/register");
     await page.getByLabel("Nom d'utilisateur").fill(AUTRE.username);
     await page.getByLabel("Mot de passe", { exact: true }).fill(AUTRE.password);
@@ -1112,7 +1585,7 @@ test.describe("Comptes et espaces", () => {
   test("un nom d'utilisateur déjà pris est refusé", async () => {
     await logout();
     await go("/register");
-    await page.getByLabel("Nom d'utilisateur").fill(ADMIN.username);
+    await page.getByLabel("Nom d'utilisateur").fill(FIRST.username);
     await page.getByLabel("Mot de passe", { exact: true }).fill("encoreun1");
     await page.getByLabel(/Confirmer/).fill("encoreun1");
     await page.locator("form").getByRole("button").last().click();

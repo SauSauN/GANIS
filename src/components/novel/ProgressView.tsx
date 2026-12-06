@@ -1,7 +1,9 @@
+import { NumberStepper } from "@/components/common/NumberStepper";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { doubleClickHint, onRowDoubleClick } from "@/lib/doubleClick";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, ChevronDown, ChevronRight, Loader2 } from "lucide-react";
+import { AlertTriangle, ChevronDown, ChevronRight } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { ProgressBar } from "@/components/novel/NovelSheetCards";
 import { useManuscript } from "@/components/novel/useManuscript";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
@@ -18,15 +20,13 @@ import { cn } from "@/lib/utils";
 import { useProjectCharacters } from "@/stores/characterStore";
 import { useProjectStructureLinks, useStructureStore } from "@/stores/structureStore";
 import { WRITING_STATUSES, type NovelFields, type Project, type StructureNode, type WritingStatus } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface ProgressViewProps {
   project: Project;
   feature: WorkspaceFeature;
   onOpenFeature: (featureId: string) => void;
 }
-
-const cellInput =
-  "h-8 w-24 rounded-md border border-input bg-background px-2 text-right text-sm tabular-nums outline-none focus:ring-2 focus:ring-ring";
 
 /**
  * Suivi de rédaction d'un roman : mots et objectifs (manuscrit, parties,
@@ -94,8 +94,8 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
     }
   }
 
-  async function commitManuscriptGoal() {
-    const value = goalDraft.trim() === "" ? null : Number.parseInt(goalDraft, 10);
+  async function commitManuscriptGoal(text = goalDraft) {
+    const value = text.trim() === "" ? null : Number.parseInt(text, 10);
     if (value !== null && (!Number.isFinite(value) || value < 0)) return setGoalDraft(goal ? String(goal) : "");
     if ((value || null) === goal) return;
     try {
@@ -120,7 +120,7 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
     return (
       <PageShell title={feature.label}>
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          <LoadingDots className="size-4" aria-hidden="true" />
           {t("text.loading")}
         </p>
       </PageShell>
@@ -174,16 +174,19 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
           </div>
           <label className="flex flex-col gap-1.5 text-sm font-medium md:items-end">
             {t("progress.goal")}
-            <input
-              type="number"
+            <NumberStepper
+              value={goal ?? null}
               min={0}
               step={1000}
-              value={goalDraft}
+              allowEmpty
               placeholder={t("progress.goalPlaceholder")}
-              onChange={(e) => setGoalDraft(e.target.value)}
-              onBlur={() => void commitManuscriptGoal()}
-              onKeyDown={(e) => e.key === "Enter" && void commitManuscriptGoal()}
-              className="h-9 w-36 rounded-md border border-input bg-background px-3 text-right text-sm font-normal tabular-nums outline-none focus:ring-2 focus:ring-ring"
+              aria-label={t("progress.goal")}
+              onChange={(value) => {
+                const text = value === null ? "" : String(Math.round(value));
+                setGoalDraft(text);
+                void commitManuscriptGoal(text);
+              }}
+              valueClassName="w-24"
             />
           </label>
         </section>
@@ -222,7 +225,6 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
           )}
         </p>
 
-
         {/* Tableau */}
         {chapterNodes.length === 0 && nodes.length === 0 ? (
           <p className="rounded-xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">{t("progress.noChapters")}</p>
@@ -257,26 +259,44 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
                       <td className="px-4 py-1.5">
                         <div className="flex items-center gap-1" style={{ paddingLeft: `${depth * 1.1}rem` }}>
                           {node.children.length > 0 ? (
-                            <button type="button" onClick={() => toggle(node.id)} className="rounded p-0.5 text-muted-foreground hover:bg-muted" aria-expanded={!collapsed.has(node.id)}>
-                              {collapsed.has(node.id) ? <ChevronRight className="size-4" /> : <ChevronDown className="size-4" />}
+                            <button
+                              type="button"
+                              onClick={() => toggle(node.id)}
+                              className="rounded p-0.5 text-muted-foreground hover:bg-muted"
+                              aria-expanded={!collapsed.has(node.id)}
+                            >
+                              <IconSwap state={collapsed.has(node.id)}>
+                                {collapsed.has(node.id) ? <ChevronRight className="size-4" /> : <ChevronDown className="size-4" />}
+                              </IconSwap>
                             </button>
                           ) : (
                             <span className="w-5" />
                           )}
-                          <button type="button" onClick={() => onOpenFeature(structureNodeTabId(node.id))} title={t("progress.open")} className="truncate text-left hover:text-primary hover:underline">
+                          <button
+                            type="button"
+                            onClick={() => onOpenFeature(structureNodeTabId(node.id))}
+                            title={t("progress.open")}
+                            className="truncate text-left hover:text-primary hover:underline"
+                          >
                             {labelOf(node)}
                           </button>
                         </div>
                       </td>
                       <td className="px-3 py-1.5 text-right tabular-nums">{words.toLocaleString()}</td>
                       <td className="px-3 py-1.5 text-right">
-                        <GoalInput value={node.wordGoal} onCommit={(value) => void saveFields(node, { wordGoal: value })} label={`${t("progress.goalColumn")} — ${labelOf(node)}`} />
+                        <GoalInput
+                          value={node.wordGoal}
+                          onCommit={(value) => void saveFields(node, { wordGoal: value })}
+                          label={`${t("progress.goalColumn")} — ${labelOf(node)}`}
+                        />
                       </td>
                       <td className="px-3 py-1.5">
                         {rowPercent !== null && (
                           <div className="flex items-center gap-2" title={rowPercent >= 100 ? t("progress.over") : t("progress.under")}>
                             <ProgressBar percent={rowPercent} />
-                            <span className="w-12 shrink-0 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums">{t("percent", { value: rowPercent })}</span>
+                            <span className="w-12 shrink-0 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                              {t("percent", { value: rowPercent })}
+                            </span>
                           </div>
                         )}
                       </td>
@@ -364,23 +384,25 @@ function NarrationTag({ text, warning }: { text: string; warning: string | null 
 function GoalInput({ value, onCommit, label }: { value: number | null; onCommit: (value: number | null) => void; label: string }) {
   const [draft, setDraft] = useState(value ? String(value) : "");
   useEffect(() => setDraft(value ? String(value) : ""), [value]);
-  const commit = () => {
-    const parsed = draft.trim() === "" ? null : Number.parseInt(draft, 10);
+  const commit = (text = draft) => {
+    const parsed = text.trim() === "" ? null : Number.parseInt(text, 10);
     if (parsed !== null && (!Number.isFinite(parsed) || parsed < 0)) return setDraft(value ? String(value) : "");
     if ((parsed || null) !== value) onCommit(parsed || null);
   };
   return (
-    <input
-      type="number"
+    <NumberStepper
+      value={value ?? null}
       min={0}
       step={100}
+      allowEmpty
       aria-label={label}
-      value={draft}
-      placeholder="—"
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={commit}
-      onKeyDown={(e) => e.key === "Enter" && commit()}
-      className={cellInput}
+      onChange={(next) => {
+        const text = next === null ? "" : String(Math.round(next));
+        setDraft(text);
+        commit(text);
+      }}
+      size="sm"
+      valueClassName="w-16"
     />
   );
 }

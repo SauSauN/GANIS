@@ -2,16 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import { api } from "@/lib/api";
 import { documentKind, loadDocumentBlob } from "@/lib/documents";
-import {
-  assembleManuscript,
-  canHoldText,
-  countWords,
-  markdownToHtml,
-  textToHtml,
-  wordTotals,
-  type ManuscriptEntry,
-  type NodeText,
-} from "@/lib/novel";
+import { assembleManuscript, canHoldText, countWords, markdownToHtml, textToHtml, wordTotals, type ManuscriptEntry, type NodeText } from "@/lib/novel";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import type { StructureDocument, StructureNode } from "@/types";
 import { errorText } from "@/lib/errors";
@@ -76,10 +67,7 @@ export function useManuscript(projectId: string, labelOf: (node: StructureNode) 
   const levelCount = structure?.levels.length ?? 0;
 
   // Signature des textes des fiches : change quand un texte est enregistré.
-  const sheetSignature = useMemo(
-    () => (structure ? structure.nodes.map((n) => `${n.id}:${n.contentWords}:${n.updatedAt}`).join("|") : ""),
-    [structure],
-  );
+  const sheetSignature = useMemo(() => (structure ? structure.nodes.map((n) => `${n.id}:${n.contentWords}:${n.updatedAt}`).join("|") : ""), [structure]);
 
   // Textes écrits dans les fiches.
   useEffect(() => {
@@ -149,10 +137,7 @@ export function useManuscript(projectId: string, labelOf: (node: StructureNode) 
 
   const totals = useMemo(() => (structure ? wordTotals(structure.nodes, ownWords) : new Map<string, number>()), [structure, ownWords]);
 
-  const entries = useMemo(
-    () => (structure ? assembleManuscript(structure.nodes, levelCount, texts, labelOf) : []),
-    [structure, levelCount, texts, labelOf],
-  );
+  const entries = useMemo(() => (structure ? assembleManuscript(structure.nodes, levelCount, texts, labelOf) : []), [structure, levelCount, texts, labelOf]);
 
   const refresh = useCallback(() => {
     setDocsNonce((n) => n + 1);

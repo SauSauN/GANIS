@@ -1,13 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import {
-  SETTINGS_MODULE,
-  WORKSPACE_MODULES,
-  type ModuleId,
-  type WorkspaceModule,
-} from "@/components/workspace/modules";
+import { SETTINGS_MODULE, WORKSPACE_MODULES, type ModuleId, type WorkspaceModule } from "@/components/workspace/modules";
 import { useTextSize } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface ActivityBarProps {
   /** Module actuellement sélectionné. */
@@ -41,15 +37,7 @@ interface ActivityBarProps {
  * - le module « lié » est celui qui contient l'onglet ouvert (point
  *   coloré), pour toujours savoir à quoi correspond l'onglet actif.
  */
-export function ActivityBar({
-  active,
-  linked = null,
-  panelOpen,
-  expanded,
-  onToggleExpanded,
-  onSelect,
-  modules = WORKSPACE_MODULES,
-}: ActivityBarProps) {
+export function ActivityBar({ active, linked = null, panelOpen, expanded, onToggleExpanded, onSelect, modules = WORKSPACE_MODULES }: ActivityBarProps) {
   const { t } = useTranslation("activitybar");
   // Texte en grand : la liste des modules peut dépasser la fenêtre (tous les
   // modules facultatifs activés) ; elle défile alors. En petit et en moyen,
@@ -65,11 +53,7 @@ export function ActivityBar({
       <button
         key={module.id}
         type="button"
-        title={
-          isLinked
-            ? t("linked", { module: module.label })
-            : module.label
-        }
+        title={isLinked ? t("linked", { module: module.label }) : module.label}
         aria-label={module.label}
         aria-pressed={selected}
         aria-current={isLinked ? "true" : undefined}
@@ -90,12 +74,7 @@ export function ActivityBar({
         {expanded && <span className="truncate">{module.label}</span>}
 
         {/* Point : ce module contient l'onglet ouvert, mais son panneau n'est pas affiché. */}
-        {isLinked && !selected && (
-          <span
-            aria-hidden="true"
-            className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-primary"
-          />
-        )}
+        {isLinked && !selected && <span aria-hidden="true" className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-primary" />}
       </button>
     );
   };
@@ -112,27 +91,21 @@ export function ActivityBar({
       <div className={cn(scrollable && "min-h-0 flex-1 overflow-x-hidden overflow-y-auto")}>
         {/* Pas de séparation sous ce bouton : il s'enchaîne directement avec les modules. */}
         {onToggleExpanded && (
-        <button
-          type="button"
-          title={expanded ? t("collapse.title") : t("expand.title")}
-          aria-label={
-            expanded ? t("collapse.label") : t("expand.label")
-          }
-          aria-expanded={expanded}
-          onClick={onToggleExpanded}
-          className={cn(
-            "flex h-11 w-full items-center gap-3 border-l-2 border-transparent text-sm text-muted-foreground transition-colors hover:text-foreground",
-            expanded ? "px-3.5" : "justify-center",
-          )}
-        >
-          {expanded ? (
-            <PanelLeftClose className="h-5 w-5 shrink-0" />
-          ) : (
-            <PanelLeftOpen className="h-5 w-5 shrink-0" />
-          )}
+          <button
+            type="button"
+            title={expanded ? t("collapse.title") : t("expand.title")}
+            aria-label={expanded ? t("collapse.label") : t("expand.label")}
+            aria-expanded={expanded}
+            onClick={onToggleExpanded}
+            className={cn(
+              "flex h-11 w-full items-center gap-3 border-l-2 border-transparent text-sm text-muted-foreground transition-colors hover:text-foreground",
+              expanded ? "px-3.5" : "justify-center",
+            )}
+          >
+            <IconSwap state={expanded}>{expanded ? <PanelLeftClose className="h-5 w-5 shrink-0" /> : <PanelLeftOpen className="h-5 w-5 shrink-0" />}</IconSwap>
 
-          {expanded && <span className="truncate">{t("collapse.short")}</span>}
-        </button>
+            {expanded && <span className="truncate">{t("collapse.short")}</span>}
+          </button>
         )}
 
         {modules.map(renderModule)}

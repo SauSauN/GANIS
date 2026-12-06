@@ -1,17 +1,15 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  GalleryGrid,
-  MAX_GALLERY_IMAGES,
-} from "@/components/characters/fields/GalleryField";
+import { GalleryGrid, MAX_GALLERY_IMAGES } from "@/components/characters/fields/GalleryField";
 import { api } from "@/lib/api";
 import { GALLERY_MAX_SIDE, PortraitError, preparePortrait } from "@/lib/portraitImage";
 import { useLocationStore } from "@/stores/locationStore";
 import type { LocationImage } from "@/types";
 import { errorText } from "@/lib/errors";
+import { sessionMap } from "@/lib/sessionCache";
 
 /** Images déjà chargées (par identifiant), gardées le temps de la session. */
-const urlCache = new Map<string, string>();
+const urlCache = sessionMap<string, string>();
 
 /** Images en cours de chargement : pas de demande en double. */
 const inflight = new Set<string>();
@@ -37,10 +35,7 @@ export function LocationGallery({ label, projectId, locationId, disabled }: Loca
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const imageError = (e: unknown) =>
-    e instanceof PortraitError
-      ? t(`portrait.errors.${e.code}`)
-      : errorText(e);
+  const imageError = (e: unknown) => (e instanceof PortraitError ? t(`portrait.errors.${e.code}`) : errorText(e));
 
   useEffect(() => {
     let cancelled = false;

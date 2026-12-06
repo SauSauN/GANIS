@@ -6,13 +6,69 @@
  */
 
 const ALLOWED_TAGS = new Set([
-  "p", "br", "h1", "h2", "h3", "h4", "h5", "h6", "strong", "b", "em", "i", "u", "s", "del", "sub", "sup",
-  "ul", "ol", "li", "table", "thead", "tbody", "tfoot", "tr", "td", "th", "caption", "blockquote", "pre",
-  "code", "span", "div", "hr", "img", "a", "section", "article", "small", "mark",
+  "p",
+  "br",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "strong",
+  "b",
+  "em",
+  "i",
+  "u",
+  "s",
+  "del",
+  "sub",
+  "sup",
+  "ul",
+  "ol",
+  "li",
+  "table",
+  "thead",
+  "tbody",
+  "tfoot",
+  "tr",
+  "td",
+  "th",
+  "caption",
+  "blockquote",
+  "pre",
+  "code",
+  "span",
+  "div",
+  "hr",
+  "img",
+  "a",
+  "section",
+  "article",
+  "small",
+  "mark",
 ]);
 
 /** Contenu supprimé avec la balise (le reste ne perd que la balise). */
-const DROPPED_WITH_CONTENT = new Set(["script", "style", "iframe", "object", "embed", "noscript", "template", "svg", "math", "link", "meta", "title", "head", "form", "button", "input", "select", "textarea"]);
+const DROPPED_WITH_CONTENT = new Set([
+  "script",
+  "style",
+  "iframe",
+  "object",
+  "embed",
+  "noscript",
+  "template",
+  "svg",
+  "math",
+  "link",
+  "meta",
+  "title",
+  "head",
+  "form",
+  "button",
+  "input",
+  "select",
+  "textarea",
+]);
 
 const ALLOWED_ATTRIBUTES: Record<string, string[]> = {
   td: ["colspan", "rowspan"],
@@ -56,7 +112,13 @@ function clean(node: Element, doc: Document) {
       const value = attribute.value.trim();
       const keep =
         allowed.includes(name) &&
-        (name === "src" ? SAFE_IMAGE.test(value) : name === "href" ? ANCHOR.test(value) : name === "id" ? ID.test(value) : /^\d{1,3}$/.test(value) || name === "alt");
+        (name === "src"
+          ? SAFE_IMAGE.test(value)
+          : name === "href"
+            ? ANCHOR.test(value)
+            : name === "id"
+              ? ID.test(value)
+              : /^\d{1,3}$/.test(value) || name === "alt");
       if (!keep) element.removeAttribute(attribute.name);
     }
 

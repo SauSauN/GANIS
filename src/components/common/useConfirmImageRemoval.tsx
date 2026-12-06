@@ -8,7 +8,9 @@ import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
  *
  * `ask(id)` ouvre la question ; `dialog` est à placer dans le rendu.
  */
-export function useConfirmImageRemoval<T = void>(remove: (target: T) => void | Promise<void>): {
+export function useConfirmImageRemoval<T = void>(
+  remove: (target: T) => void | Promise<void>,
+): {
   ask: (target: T) => void;
   dialog: ReactNode;
 } {

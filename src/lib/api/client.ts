@@ -5,10 +5,7 @@ import { isWriteCommand, useSaveStatusStore } from "@/lib/saveStatus";
 import type { ApiErrorPayload, ErrorCode } from "@/types";
 
 /** `t` sans typage des clés : les clés d'erreur viennent de Rust, à l'exécution. */
-const translate = i18n.t.bind(i18n) as unknown as (
-  key: string,
-  options?: Record<string, unknown>,
-) => string;
+const translate = i18n.t.bind(i18n) as unknown as (key: string, options?: Record<string, unknown>) => string;
 
 /**
  * Message d'une erreur Rust dans la langue de l'interface.
@@ -21,11 +18,12 @@ export function translateApiError(error: ApiError): string {
   const message = translateMessage(error);
 
   // Piste de solution, quand il y en a une (`errors.json` › `hints`).
-  const hintKey = error.key && i18n.exists(`errors:hints.${error.key}`)
-    ? `errors:hints.${error.key}`
-    : !error.key && i18n.exists(`errors:hints.codes.${error.code}`)
-      ? `errors:hints.codes.${error.code}`
-      : null;
+  const hintKey =
+    error.key && i18n.exists(`errors:hints.${error.key}`)
+      ? `errors:hints.${error.key}`
+      : !error.key && i18n.exists(`errors:hints.codes.${error.code}`)
+        ? `errors:hints.codes.${error.code}`
+        : null;
 
   return hintKey ? `${message} ${translate(hintKey)}` : message;
 }
@@ -72,12 +70,7 @@ export class ApiError extends Error {
   /** Valeurs à insérer dans le message traduit. */
   readonly params?: Record<string, string | number>;
 
-  constructor(
-    code: ErrorCode,
-    message: string,
-    key?: string,
-    params?: Record<string, string | number>,
-  ) {
+  constructor(code: ErrorCode, message: string, key?: string, params?: Record<string, string | number>) {
     super(message);
     this.name = "ApiError";
     this.code = code;
@@ -95,12 +88,7 @@ export class ApiError extends Error {
 
 /** Construit une `ApiError` à partir de la réponse de Rust. */
 function fromPayload(payload: ApiErrorPayload): ApiError {
-  return new ApiError(
-    payload.code,
-    payload.message,
-    payload.key,
-    payload.params,
-  );
+  return new ApiError(payload.code, payload.message, payload.key, payload.params);
 }
 
 /**
@@ -120,22 +108,10 @@ function isApiErrorPayload(value: unknown): value is ApiErrorPayload {
     message?: unknown;
   };
 
-  const validCodes: ErrorCode[] = [
-    "INTERNAL",
-    "VALIDATION",
-    "NOT_FOUND",
-    "UNAUTHORIZED",
-    "FORBIDDEN",
-    "CONFLICT",
-    "DATABASE",
-    "IO",
-  ];
+  const validCodes: ErrorCode[] = ["INTERNAL", "VALIDATION", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "CONFLICT", "DATABASE", "IO"];
 
   return (
-    typeof payload.code === "string" &&
-    validCodes.includes(payload.code as ErrorCode) &&
-    typeof payload.message === "string" &&
-    payload.message.length > 0
+    typeof payload.code === "string" && validCodes.includes(payload.code as ErrorCode) && typeof payload.message === "string" && payload.message.length > 0
   );
 }
 
@@ -212,11 +188,7 @@ function unexpected(): ApiError {
  * Toutes les commandes Tauri passent par cette fonction afin
  * de garantir une gestion uniforme des erreurs.
  */
-export async function call<T>(
-  command: string,
-  args?: InvokeArgs,
-  options?: InvokeOptions,
-): Promise<T> {
+export async function call<T>(command: string, args?: InvokeArgs, options?: InvokeOptions): Promise<T> {
   // Les écritures sont signalées à la barre d'état (voir `saveStatus.ts`).
   const writes = isWriteCommand(command);
   const status = useSaveStatusStore.getState();
@@ -246,5 +218,4 @@ export function toBytes(data: ArrayBuffer | Uint8Array): Uint8Array {
  * Vrai lorsque l'application tourne dans Tauri.
  * Faux lorsque le frontend est exécuté dans un navigateur classique.
  */
-export const isTauri = () =>
-  typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+export const isTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;

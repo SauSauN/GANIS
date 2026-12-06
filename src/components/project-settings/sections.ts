@@ -1,22 +1,25 @@
-import { Drama, Flag, Info, ListChecks, ListTree, MapPin, Package, PawPrint, StickyNote, TriangleAlert, Users, Waypoints, Zap, type LucideIcon } from "lucide-react";
+import {
+  Drama,
+  Flag,
+  Info,
+  ListChecks,
+  ListTree,
+  MapPin,
+  Package,
+  PawPrint,
+  StickyNote,
+  TriangleAlert,
+  Users,
+  Waypoints,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 
 import i18n from "@/i18n";
 
 /** Sections des paramètres d'un projet. */
 export type ProjectSettingsId =
-  | "info"
-  | "status"
-  | "characters"
-  | "locations"
-  | "items"
-  | "species"
-  | "factions"
-  | "peoples"
-  | "magic"
-  | "structure"
-  | "plot"
-  | "notes"
-  | "danger";
+  "info" | "status" | "characters" | "locations" | "items" | "species" | "factions" | "peoples" | "magic" | "structure" | "plot" | "notes" | "danger";
 
 export interface ProjectSettingsSection {
   id: ProjectSettingsId;

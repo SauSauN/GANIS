@@ -1,7 +1,8 @@
 import { useRef, useState, type DragEvent } from "react";
 import { useConfirmImageRemoval } from "@/components/common/useConfirmImageRemoval";
 import { useTranslation } from "react-i18next";
-import { ImagePlus, Loader2, Maximize2, Trash2 } from "lucide-react";
+import { ImagePlus, Maximize2, Trash2 } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { ImageDialog } from "@/components/common/ImageDialog";
 import { useImageFrame } from "@/stores/imageFrameStore";
 import { AvatarFace, type AvatarSize } from "@/components/characters/CharacterAvatar";
@@ -110,11 +111,11 @@ export function PortraitPicker({
           round,
           frame && "aspect-square w-full",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          ring && "p-1",
           dragOver && "ring-4 ring-primary ring-offset-2 ring-offset-background",
           !locked && "cursor-pointer",
         )}
-        style={ring ? { background: ring } : undefined}
+        // Même épaisseur que le cadre blanc : la photo ne bouge pas.
+        style={ring ? { background: ring, padding: frame ? "var(--profile-frame-width, 5px)" : "0.25rem" } : undefined}
       >
         {/* Avec une palette, son anneau sert de cadre : la photo vient
             directement dedans (sans liseré ni cadre blanc). */}
@@ -144,16 +145,14 @@ export function PortraitPicker({
               aria-hidden="true"
             >
               <ActionIcon className="size-5" />
-              <span className="px-2 text-center leading-tight">
-                {dragOver ? t("portrait.drop") : actionLabel}
-              </span>
+              <span className="px-2 text-center leading-tight">{dragOver ? t("portrait.drop") : actionLabel}</span>
             </span>
           )}
         </span>
 
         {busy && (
           <span className={cn("absolute inset-0 flex items-center justify-center bg-background/70", round)}>
-            <Loader2 className="size-6 animate-spin text-primary" aria-label={t("portrait.saving")} />
+            <LoadingDots className="size-6 text-primary" aria-label={t("portrait.saving")} />
           </span>
         )}
       </button>

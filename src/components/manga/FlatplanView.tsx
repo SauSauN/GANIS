@@ -1,3 +1,4 @@
+import { NumberStepper } from "@/components/common/NumberStepper";
 import { useMemo, useState, type ReactNode } from "react";
 import { SEGMENTED_GROUP, SEGMENTED_ITEM, SEGMENTED_ON } from "@/components/common/segmented";
 import { useTranslation } from "react-i18next";
@@ -11,22 +12,29 @@ import {
   FileText,
   Hash,
   ListTree,
-  Loader2,
   RotateCw,
   ScrollText,
   X,
   type LucideIcon,
 } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { InfoTip } from "@/components/common/InfoTip";
 import { SCRIPT_STATUS_COLORS, scriptStatusOf } from "@/components/manga/MangaChapterCard";
 import { PageLayoutCells } from "@/components/manga/PageLayoutPreview";
-import { ExtraPageDialog, ExtrasManager, ScriptExportMenu, StageLegend, useExtraArtUrl, useExtraName, useScriptExportLabels } from "@/components/manga/ProductionParts";
+import {
+  ExtraPageDialog,
+  ExtrasManager,
+  ScriptExportMenu,
+  StageLegend,
+  useExtraArtUrl,
+  useExtraName,
+  useScriptExportLabels,
+} from "@/components/manga/ProductionParts";
 import { Thumbnail, useThumbnails, type ThumbnailLoader } from "@/components/manga/Thumbnail";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import { ActionMenu } from "@/components/documents/ActionMenu";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { fieldClass } from "@/components/workspace/views/PageShell";
 import { documentKind, extensionOf, useDocumentsOf } from "@/lib/documents";
@@ -172,7 +180,10 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
   const chapterStartOf = (index: number): StructureNode | null => {
     const item = items[index];
     if (!item || isExtraItem(item)) return null;
-    const previous = items.slice(0, index).reverse().find((other): other is FolioPage => !isExtraItem(other));
+    const previous = items
+      .slice(0, index)
+      .reverse()
+      .find((other): other is FolioPage => !isExtraItem(other));
     return previous?.chapter?.id !== item.chapter?.id ? item.chapter : null;
   };
   const indexOf = new Map(items.map((item, index) => [itemId(item), index]));
@@ -189,7 +200,13 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
       {/* Même hauteur que la barre de « Lecture de l'histoire » (py-2, boutons de 32 px). */}
       <div className="flex flex-wrap items-center gap-3 border-b bg-card/60 px-3 py-2">
         {groups.length > 1 && (
-          <select aria-label={t("flatplan.volume")} title={t("flatplan.volume")} value={group?.volume?.id ?? ""} onChange={(e) => setVolumeId(e.target.value)} className={cn(control, "max-w-56")}>
+          <select
+            aria-label={t("flatplan.volume")}
+            title={t("flatplan.volume")}
+            value={group?.volume?.id ?? ""}
+            onChange={(e) => setVolumeId(e.target.value)}
+            className={cn(control, "max-w-56")}
+          >
             {groups.map((g) => (
               <option key={g.volume?.id ?? ""} value={g.volume?.id ?? ""}>
                 {g.volume ? labelOf(g.volume) : t("flatplan.noVolume")}
@@ -211,7 +228,9 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
             },
             {
               value: "production",
-              label: ready ? `${t("flatplan.modeProduction")} — ${t("flatplan.stats.drawn", { count: drawn })} / ${items.length}` : t("flatplan.modeProduction"),
+              label: ready
+                ? `${t("flatplan.modeProduction")} — ${t("flatplan.stats.drawn", { count: drawn })} / ${items.length}`
+                : t("flatplan.modeProduction"),
               icon: Brush,
               count: ready ? `${drawn}/${items.length}` : undefined,
             },
@@ -254,17 +273,33 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
               { id: "folio", label: t("flatplan.firstFolioMenu", { folio: firstFolio }), icon: Hash, separated: true, run: () => setEditingFolio(true) },
             ]}
           />
-          <ScriptExportMenu compact fileBase={group?.volume ? `${project.name} — ${labelOf(group.volume)}` : project.name} build={buildExport} disabled={loading || pages.length === 0} />
+          <ScriptExportMenu
+            compact
+            fileBase={group?.volume ? `${project.name} — ${labelOf(group.volume)}` : project.name}
+            build={buildExport}
+            disabled={loading || pages.length === 0}
+          />
         </div>
       </div>
 
       {/* Panneau sous la barre : les alertes, ou la gestion des pages hors récit. */}
       {panel && !loading && (
-        <section className="max-h-[45vh] overflow-y-auto border-b bg-card px-4 py-3" aria-label={panel === "alerts" ? t("flatplan.alerts") : t("flatplan.extras")}>
+        <section
+          className="max-h-[45vh] overflow-y-auto border-b bg-card px-4 py-3"
+          aria-label={panel === "alerts" ? t("flatplan.alerts") : t("flatplan.extras")}
+        >
           <div className="mb-2 flex items-center gap-2">
             <h2 className="text-sm font-semibold">{panel === "alerts" ? t("flatplan.alerts") : t("flatplan.extras")}</h2>
             {panel === "extras" && <InfoTip>{t("flatplan.extrasHint")}</InfoTip>}
-            <Button type="button" size="icon-sm" variant="ghost" className="ml-auto" onClick={() => setPanel(null)} aria-label={t("common:actions.close")} title={t("common:actions.close")}>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              className="ml-auto"
+              onClick={() => setPanel(null)}
+              aria-label={t("common:actions.close")}
+              title={t("common:actions.close")}
+            >
               <X />
             </Button>
           </div>
@@ -279,7 +314,11 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
                 <ul className="divide-y rounded-lg border">
                   {alerts.map(({ page, kind }) => (
                     <li key={`${kind}-${page.page.id}`}>
-                      <button type="button" onClick={() => onOpenFeature(structureNodeTabId(page.page.id))} className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-muted/50">
+                      <button
+                        type="button"
+                        onClick={() => onOpenFeature(structureNodeTabId(page.page.id))}
+                        className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-muted/50"
+                      >
                         <AlertTriangle className="size-3.5 shrink-0 text-warning" aria-hidden="true" />
                         {alertText(kind, page)}
                       </button>
@@ -295,14 +334,14 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
         </section>
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
+      <div className="screen-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
         {error ? (
           <p role="alert" className="px-6 py-20 text-center text-sm text-destructive">
             {error}
           </p>
         ) : loading ? (
           <p className="flex items-center justify-center py-20 text-muted-foreground" role="status">
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <LoadingDots className="size-4" aria-hidden="true" />
           </p>
         ) : items.length === 0 ? (
           <div className="mx-auto flex max-w-md flex-col items-center px-6 py-20 text-center">
@@ -349,7 +388,6 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
                 </li>
               ))}
             </ol>
-
           </div>
         )}
       </div>
@@ -366,7 +404,13 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
       )}
 
       {editingExtra && (
-        <ExtraPageDialog projectId={project.id} volumeId={group?.volume?.id ?? null} extra={editingExtra} volumeExtras={volumeExtras} onClose={() => setEditingExtra(null)} />
+        <ExtraPageDialog
+          projectId={project.id}
+          volumeId={group?.volume?.id ?? null}
+          extra={editingExtra}
+          volumeExtras={volumeExtras}
+          onClose={() => setEditingExtra(null)}
+        />
       )}
     </main>
   );
@@ -399,13 +443,14 @@ function Segmented<T extends string>({
             aria-label={option.label}
             title={option.label}
             onClick={() => onChange(option.value)}
-            className={cn(
-              SEGMENTED_ITEM,
-              checked && SEGMENTED_ON,
-            )}
+            className={cn(SEGMENTED_ITEM, checked && SEGMENTED_ON)}
           >
             <Icon className="size-4" aria-hidden="true" />
-            {option.count && <span className="text-xs tabular-nums" aria-hidden="true">{option.count}</span>}
+            {option.count && (
+              <span className="text-xs tabular-nums" aria-hidden="true">
+                {option.count}
+              </span>
+            )}
           </button>
         );
       })}
@@ -431,16 +476,14 @@ function FirstFolioDialog({ value, onSave, onClose }: { value: number; onSave: (
           <DialogTitle>{t("flatplan.firstFolio")}</DialogTitle>
           <DialogDescription>{t("flatplan.firstFolioHint")}</DialogDescription>
         </DialogHeader>
-        <Input
-          type="number"
+        <NumberStepper
+          value={valid ? parsed : null}
           min={1}
           max={MAX_FIRST_FOLIO}
-          autoFocus
           placeholder={t("common:placeholders.startNumber")}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
           aria-label={t("flatplan.firstFolio")}
-          className="mt-4 w-24 text-right tabular-nums"
+          onChange={(value) => value !== null && setDraft(String(Math.round(value)))}
+          className="mt-4"
         />
         <DialogFooter className="mt-6 gap-2">
           <Button type="button" variant="ghost" onClick={onClose}>
@@ -593,7 +636,9 @@ function ExtraCard({ projectId, item, mode, onOpen }: { projectId: string; item:
   const { t } = useTranslation("manga");
   const { extra } = item;
   const kind = t(`extras.kinds.${extra.kind}`);
-  const description = [t("flatplan.folio", { folio: item.folio }), kind, extra.title, t(`production.stages.${extra.productionStage ?? "none"}`)].filter(Boolean).join(" · ");
+  const description = [t("flatplan.folio", { folio: item.folio }), kind, extra.title, t(`production.stages.${extra.productionStage ?? "none"}`)]
+    .filter(Boolean)
+    .join(" · ");
   return (
     <div className="w-28 min-w-0">
       <div className="flex h-5 items-center px-0.5 text-xs text-muted-foreground">
@@ -640,14 +685,12 @@ function ExtraFace({
       {art ? (
         // Le dessin de la page remplace le fond hachuré.
         <img src={art} alt="" className="absolute inset-0 size-full bg-white object-contain" />
+      ) : // Le nom de la sorte est déjà au-dessus de la page : au centre, son
+      // titre s'il en a un, sinon une simple icône.
+      label ? (
+        <span className="line-clamp-4 rounded-sm bg-background/85 px-1 text-xs font-medium">{label}</span>
       ) : (
-        // Le nom de la sorte est déjà au-dessus de la page : au centre, son
-        // titre s'il en a un, sinon une simple icône.
-        label ? (
-          <span className="line-clamp-4 rounded-sm bg-background/85 px-1 text-xs font-medium">{label}</span>
-        ) : (
-          <BookImage className="size-5 text-muted-foreground" aria-hidden="true" />
-        )
+        <BookImage className="size-5 text-muted-foreground" aria-hidden="true" />
       )}
       {mode === "production" && <StageBand stage={extra.productionStage} />}
       {children}
@@ -671,7 +714,14 @@ function Covers({ projectId, extras, mode, onOpen }: { projectId: string; extras
           <div className="flex h-5 items-center px-0.5 text-xs font-medium">
             <span className="truncate">{title}</span>
           </div>
-          <ExtraFace projectId={projectId} extra={extra} mode={mode} label={nameOf(extra)} description={[title, extra.title, t(`production.stages.${extra.productionStage ?? "none"}`)].filter(Boolean).join(" · ")} onOpen={() => onOpen(extra)} />
+          <ExtraFace
+            projectId={projectId}
+            extra={extra}
+            mode={mode}
+            label={nameOf(extra)}
+            description={[title, extra.title, t(`production.stages.${extra.productionStage ?? "none"}`)].filter(Boolean).join(" · ")}
+            onOpen={() => onOpen(extra)}
+          />
         </li>
       ))}
     </ul>

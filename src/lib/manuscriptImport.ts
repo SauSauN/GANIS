@@ -1,4 +1,5 @@
 import { chapterLevel, countWords, sceneLevel } from "@/lib/novel";
+import { assertImportSize } from "@/lib/importFile";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import type { ImportNode } from "@/types";
 
@@ -44,8 +45,14 @@ const REST = String.raw`(?:\s*[.:—–-].*)?`;
 const PART = new RegExp(String.raw`^(?:(?:partie|part|livre|book|tome|volume)\s+${NUM}|${ORDINAL}\s+(?:partie|part))\b${REST}$`, "i");
 const CHAPTER = new RegExp(String.raw`^(?:chapitre|chapter|chap\.)\s*${NUM}\b${REST}$`, "i");
 const NUMBER_ONLY = /^(?:[0-9]{1,3}|[IVXLCDM]{1,7})\.?$/;
-const UNNUMBERED = new RegExp(String.raw`^(?:prologue|[ée]pilogue|interlude|interm[eè]de|avant-propos|pr[ée]face|postface|introduction|foreword|afterword)\b${REST}$`, "i");
-const KEYWORD = new RegExp(String.raw`^(?:${ORDINAL}\s+(?:partie|part)|(?:partie|part|livre|book|tome|volume|chapitre|chapter)\b\.?\s*${NUM}?\b|chap\.\s*${NUM}?)`, "i");
+const UNNUMBERED = new RegExp(
+  String.raw`^(?:prologue|[ée]pilogue|interlude|interm[eè]de|avant-propos|pr[ée]face|postface|introduction|foreword|afterword)\b${REST}$`,
+  "i",
+);
+const KEYWORD = new RegExp(
+  String.raw`^(?:${ORDINAL}\s+(?:partie|part)|(?:partie|part|livre|book|tome|volume|chapitre|chapter)\b\.?\s*${NUM}?\b|chap\.\s*${NUM}?)`,
+  "i",
+);
 /** Séparateur de scène : symboles seuls, sans lettre ni chiffre. */
 const SEPARATOR = /^[\s*#~•·⁂◊§_—–-]{1,24}$/;
 
@@ -56,7 +63,10 @@ const MAX_HEADING_CHARS = 120;
 export function cleanTitle(text: string): string {
   const trimmed = text.trim();
   if (NUMBER_ONLY.test(trimmed)) return "";
-  return trimmed.replace(KEYWORD, "").replace(/^[\s.:—–-]+/, "").trim();
+  return trimmed
+    .replace(KEYWORD, "")
+    .replace(/^[\s.:—–-]+/, "")
+    .trim();
 }
 
 function classify(text: string, tag: string): { kind: HeadingKind; numbered: boolean; keyword: boolean } | null {
@@ -266,8 +276,18 @@ export function textForImport(text: string): string {
 /** Extensions acceptées. */
 export const IMPORT_EXTENSIONS = [".docx", ".md", ".markdown", ".txt"];
 
-/** Lit un fichier choisi par l'auteur et renvoie son texte en HTML nettoyé. */
+/**
+ * Taille maximale d'un manuscrit importé : bien au-delà d'un très long roman
+ * (2 millions de caractères acceptés au plus par chapitre, voir Rust).
+ */
+export const MAX_MANUSCRIPT_IMPORT_BYTES = 20 * 1024 * 1024;
+
+/**
+ * Lit un fichier choisi par l'auteur et renvoie son texte en HTML nettoyé.
+ * Lève `FileTooLargeError` avant toute lecture si le fichier est trop gros.
+ */
 export async function readManuscriptFile(file: File): Promise<string> {
+  assertImportSize(file, MAX_MANUSCRIPT_IMPORT_BYTES);
   const extension = file.name.split(".").pop()?.toLowerCase();
   if (extension === "docx") {
     const mammoth = await import("mammoth");

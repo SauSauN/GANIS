@@ -23,9 +23,7 @@ function readStoredMode(): ThemeMode | null {
 }
 
 function systemTheme(): Theme {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 function paint(theme: Theme) {
@@ -77,14 +75,12 @@ export function applyTheme(theme: Theme) {
 export function initTheme() {
   paint(getInitialTheme());
 
-  window
-    .matchMedia("(prefers-color-scheme: dark)")
-    .addEventListener("change", () => {
-      if (getThemeMode() === "system") {
-        paint(systemTheme());
-        notify();
-      }
-    });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    if (getThemeMode() === "system") {
+      paint(systemTheme());
+      notify();
+    }
+  });
 }
 
 function subscribe(onChange: () => void) {
@@ -100,7 +96,5 @@ export function useThemeMode(): ThemeMode {
 
 /** Thème réellement affiché (clair ou sombre), mis à jour dès qu'il change. */
 export function useResolvedTheme(): Theme {
-  return useSyncExternalStore(subscribe, () =>
-    document.documentElement.classList.contains("dark") ? "dark" : "light",
-  );
+  return useSyncExternalStore(subscribe, () => (document.documentElement.classList.contains("dark") ? "dark" : "light"));
 }

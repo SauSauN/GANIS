@@ -20,22 +20,40 @@ function node(id: string, parentId: string | null, level: number, position: numb
   clock += 1;
   const date = `2026-10-17T10:00:${String(clock).padStart(2, "0")}Z`;
   return {
-    id, parentId, level, title: id, summary: "", position, numbered: true, number: null,
-    contentWords: 0, wordGoal: null, writingStatus: null, narrativePerson: null, narrativeTense: null,
-    narrativeGoal: "", pageGoal: null, scriptStatus: null, rhythm: null, pageTurn: false, productionStage: null, logline: "", runtimeGoal: null, episodeStatus: null, writer: "", scenePlace: null, sceneLocationId: null, sceneTime: null,
-    createdAt: date, updatedAt: date, ...extra,
+    id,
+    parentId,
+    level,
+    title: id,
+    summary: "",
+    position,
+    numbered: true,
+    number: null,
+    contentWords: 0,
+    wordGoal: null,
+    writingStatus: null,
+    narrativePerson: null,
+    narrativeTense: null,
+    narrativeGoal: "",
+    pageGoal: null,
+    scriptStatus: null,
+    rhythm: null,
+    pageTurn: false,
+    productionStage: null,
+    logline: "",
+    runtimeGoal: null,
+    episodeStatus: null,
+    writer: "",
+    scenePlace: null,
+    sceneLocationId: null,
+    sceneTime: null,
+    createdAt: date,
+    updatedAt: date,
+    ...extra,
   };
 }
 
 // Partie 1 › Chapitre 1 (scènes 1, 2) › Chapitre 2 (scène 3)
-const NODES = [
-  node("p1", null, 0, 0),
-  node("c2", "p1", 1, 1),
-  node("c1", "p1", 1, 0),
-  node("s2", "c1", 2, 1),
-  node("s1", "c1", 2, 0),
-  node("s3", "c2", 2, 0),
-];
+const NODES = [node("p1", null, 0, 0), node("c2", "p1", 1, 1), node("c1", "p1", 1, 0), node("s2", "c1", 2, 1), node("s1", "c1", 2, 0), node("s3", "c2", 2, 0)];
 
 const text = (html: string, source: NodeText["source"] = "sheet"): NodeText => ({ html, source, words: countWords(html) });
 
@@ -69,9 +87,27 @@ describe("niveaux du roman", () => {
 
   it("un chapitre sans scène peut recevoir du texte", () => {
     const nodes = [...NODES, node("c3", "p1", 1, 2)];
-    expect(canHoldText(nodes.find((n) => n.id === "c3")!, nodes, 3)).toBe(true);
-    expect(canHoldText(nodes.find((n) => n.id === "c1")!, nodes, 3)).toBe(false);
-    expect(canHoldText(nodes.find((n) => n.id === "s1")!, nodes, 3)).toBe(true);
+    expect(
+      canHoldText(
+        nodes.find((n) => n.id === "c3")!,
+        nodes,
+        3,
+      ),
+    ).toBe(true);
+    expect(
+      canHoldText(
+        nodes.find((n) => n.id === "c1")!,
+        nodes,
+        3,
+      ),
+    ).toBe(false);
+    expect(
+      canHoldText(
+        nodes.find((n) => n.id === "s1")!,
+        nodes,
+        3,
+      ),
+    ).toBe(true);
   });
 });
 
@@ -84,7 +120,12 @@ describe("manuscrit continu", () => {
     ]);
     const entries = assembleManuscript(NODES, 3, texts, (n) => n.title);
     expect(entries.map((e) => (e.kind === "heading" ? `#${e.label}` : `${e.node.id}${e.breakBefore ? "*" : ""}`))).toEqual([
-      "#p1", "#c1", "s1", "s2*", "#c2", "s3",
+      "#p1",
+      "#c1",
+      "s1",
+      "s2*",
+      "#c2",
+      "s3",
     ]);
     const s3 = entries.find((e) => e.kind === "text" && e.node.id === "s3");
     expect(s3?.kind === "text" && s3.source).toBe("documents");
@@ -92,8 +133,13 @@ describe("manuscrit continu", () => {
 
   it("suit un déplacement dans le plan (aucune copie du texte)", () => {
     const moved = NODES.map((n) => (n.id === "s2" ? { ...n, position: -1 } : n));
-    const texts = new Map([["s1", text("<p>A</p>")], ["s2", text("<p>B</p>")]]);
-    const ids = assembleManuscript(moved, 3, texts, (n) => n.title).filter((e) => e.kind === "text").map((e) => e.node.id);
+    const texts = new Map([
+      ["s1", text("<p>A</p>")],
+      ["s2", text("<p>B</p>")],
+    ]);
+    const ids = assembleManuscript(moved, 3, texts, (n) => n.title)
+      .filter((e) => e.kind === "text")
+      .map((e) => e.node.id);
     expect(ids).toEqual(["s2", "s1"]);
   });
 

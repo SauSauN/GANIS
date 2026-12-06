@@ -2,49 +2,21 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDashboardIntent, useRegisterCommands } from "@/lib/commands";
 import { useNavigate } from "react-router-dom";
-import {
-  Archive,
-  ChevronDown,
-  ChevronRight,
-  Clock,
-  FileUp,
-  FolderOpen,
-  Globe,
-  Info,
-  Lock,
-  Plus,
-  Search,
-  Star,
-  Trash2,
-} from "lucide-react";
+import { Archive, ChevronDown, ChevronRight, Clock, FileUp, FolderOpen, Globe, Info, Lock, Plus, Search, Star, Trash2 } from "lucide-react";
 import { GanixImportDialog } from "@/components/projects/GanixImportDialog";
+import { GANIX_OPENED_HERE } from "@/components/projects/GanixOpenListener";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { ProjectTrashList } from "@/components/projects/ProjectTrashList";
 import { SpaceInfoDialog } from "@/components/projects/SpaceInfoDialog";
 import { useSetupStore } from "@/stores/setupStore";
-import {
-  ProjectFormDialog,
-  type ProjectFormValues,
-} from "@/components/projects/ProjectFormDialog";
+import { ProjectFormDialog, type ProjectFormValues } from "@/components/projects/ProjectFormDialog";
 import { StatusBar } from "@/components/layout/StatusBar";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
+import { confirmGanixExport } from "@/lib/ganixExport";
 import { errorText } from "@/lib/errors";
 import { projectsInSpace, spaceOf } from "@/lib/projectSpace";
 import { showGuideOnce } from "@/lib/shortcuts";
@@ -53,12 +25,9 @@ import { useAuthStore } from "@/stores/authStore";
 import { usePendingVisibility } from "@/stores/pendingVisibilityStore";
 import { useProjectStore } from "@/stores/projectStore";
 import { toast } from "@/stores/toastStore";
-import { notifyError, notifyInfo } from "@/lib/notify";
-import type {
-  GanixImportMode,
-  GanixPreview,
-  Project,
-} from "@/types";
+import { fileNameOf, notifyError, notifyExported, notifyInfo } from "@/lib/notify";
+import type { GanixImportMode, GanixPreview, Project } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 type Filter = "all" | "favorites" | "archived" | "trash";
 
@@ -98,9 +67,7 @@ export default function Dashboard() {
   const fetchProjects = useProjectStore((state) => state.fetchProjects);
   const createProject = useProjectStore((state) => state.createProject);
   const updateProject = useProjectStore((state) => state.updateProject);
-  const duplicateProject = useProjectStore(
-    (state) => state.duplicateProject,
-  );
+  const duplicateProject = useProjectStore((state) => state.duplicateProject);
   const deleteProject = useProjectStore((state) => state.deleteProject);
   const openProject = useProjectStore((state) => state.openProject);
   const importGanix = useProjectStore((state) => state.importGanix);
@@ -158,17 +125,10 @@ export default function Dashboard() {
   }, [fetchTrash, user?.id, filter]);
 
   /** Corbeille de l'espace courant. */
-  const scopedTrash = useMemo(
-    () => projectsInSpace(trash, space),
-    [trash, space],
-  );
+  const scopedTrash = useMemo(() => projectsInSpace(trash, space), [trash, space]);
 
   /** Projets de l'espace courant (jamais de mélange public / privé). */
-  const scoped = useMemo(
-    () => projectsInSpace(projects, space),
-    [projects, space],
-  );
-
+  const scoped = useMemo(() => projectsInSpace(projects, space), [projects, space]);
 
   /**
    * Projet public à rendre privé, demandé avant la connexion (création de
@@ -199,8 +159,7 @@ export default function Dashboard() {
   const counts = useMemo(
     () => ({
       active: scoped.filter((p) => !p.isArchived).length,
-      favorites: scoped.filter((p) => p.isFavorite && !p.isArchived)
-        .length,
+      favorites: scoped.filter((p) => p.isFavorite && !p.isArchived).length,
       archived: scoped.filter((p) => p.isArchived).length,
       trash: scopedTrash.length,
     }),
@@ -219,26 +178,15 @@ export default function Dashboard() {
         }
         return !project.isArchived;
       })
-      .filter(
-        (project) =>
-          query === "" ||
-          project.name.toLowerCase().includes(query) ||
-          project.description.toLowerCase().includes(query),
-      )
-      .sort((a, b) =>
-        filter === "trash"
-          ? (b.deletedAt ?? "").localeCompare(a.deletedAt ?? "")
-          : b.updatedAt.localeCompare(a.updatedAt),
-      );
+      .filter((project) => query === "" || project.name.toLowerCase().includes(query) || project.description.toLowerCase().includes(query))
+      .sort((a, b) => (filter === "trash" ? (b.deletedAt ?? "").localeCompare(a.deletedAt ?? "") : b.updatedAt.localeCompare(a.updatedAt)));
   }, [scoped, scopedTrash, filter, search]);
 
   const recent = useMemo(
     () =>
       scoped
         .filter((project) => !project.isArchived && project.lastOpenedAt)
-        .sort((a, b) =>
-          (b.lastOpenedAt ?? "").localeCompare(a.lastOpenedAt ?? ""),
-        )
+        .sort((a, b) => (b.lastOpenedAt ?? "").localeCompare(a.lastOpenedAt ?? ""))
         .slice(0, RECENT_LIMIT),
     [scoped],
   );
@@ -283,15 +231,12 @@ export default function Dashboard() {
   /** Exporte un projet en `<nom du projet>.ganix`. */
   function handleExport(project: Project) {
     void run(project, async () => {
-      const file = await api.exportProject(
-        project.id,
-        t("projects:ganix.export.dialogTitle"),
-      );
+      if (!(await confirmGanixExport(project))) return;
 
-      if (file) {
-        setNotice(
-          `${t("projects:ganix.export.done", { file })}\n${t("projects:ganix.export.notEncrypted")}`,
-        );
+      const path = await api.exportProject(project.id, t("projects:ganix.export.dialogTitle"));
+
+      if (path) {
+        notifyExported(`${t("projects:ganix.export.done", { file: fileNameOf(path) })}\n${t("projects:ganix.export.notEncrypted")}`, path, "dashboard");
       }
     });
   }
@@ -306,9 +251,7 @@ export default function Dashboard() {
     setInspecting(true);
 
     try {
-      const result = await api.inspectGanix(
-        t("projects:ganix.import.dialogTitle"),
-      );
+      const result = await api.inspectGanix(t("projects:ganix.import.dialogTitle"));
       setPreview(result);
     } catch (e) {
       setActionError(errorText(e, "projects:ganix.import.failed"));
@@ -317,6 +260,26 @@ export default function Dashboard() {
     }
   }
 
+  /** `.ganix` ouvert par double-clic dans Windows : même aperçu que « Importer ». */
+  async function checkOpenedGanix() {
+    try {
+      const result = await api.takeOpenedGanix();
+      if (result) setPreview(result);
+    } catch (e) {
+      setActionError(errorText(e, "projects:ganix.import.failed"));
+    }
+  }
+
+  // À l'arrivée sur le tableau de bord (lancement par double-clic, après la
+  // connexion) et quand un fichier arrive pendant qu'il est affiché.
+  useEffect(() => {
+    void checkOpenedGanix();
+    const onOpened = () => void checkOpenedGanix();
+    window.addEventListener(GANIX_OPENED_HERE, onOpened);
+    return () => window.removeEventListener(GANIX_OPENED_HERE, onOpened);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signedIn]);
+
   async function handleConfirmImport(mode: GanixImportMode) {
     if (!preview) return;
 
@@ -324,10 +287,10 @@ export default function Dashboard() {
 
     setPreview(null);
     setNotice(
-      outcome.backupFile
+      outcome.backup
         ? t("projects:ganix.import.replaced", {
             name: outcome.project.name,
-            file: outcome.backupFile,
+            backup: outcome.backup.name,
           })
         : t("projects:ganix.import.done", { name: outcome.project.name }),
     );
@@ -454,9 +417,7 @@ export default function Dashboard() {
           )
         }
         onEdit={openEditDialog}
-        onDuplicate={(item) =>
-          void run(item, () => duplicateProject(item.id))
-        }
+        onDuplicate={(item) => void run(item, () => duplicateProject(item.id))}
         onExport={handleExport}
         onDelete={setDeleting}
       />
@@ -515,17 +476,13 @@ export default function Dashboard() {
         pleine (Projets actifs) à une liste vide (Archivés) ne décale plus
         rien.
       */}
-      <main className={cn("min-h-0 flex-1", scoped.length > 0 || scopedTrash.length > 0 ? "overflow-y-scroll" : "overflow-y-auto")}>
+      <main className={cn("screen-scroll min-h-0 flex-1", scoped.length > 0 || scopedTrash.length > 0 ? "overflow-y-scroll" : "overflow-y-auto")}>
         <div className="mx-auto w-full max-w-6xl 2xl:max-w-[96rem] min-[137.5rem]:max-w-[120rem] px-6 py-8">
           {/* En-tête */}
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-2xl font-semibold tracking-tight">
-                  {signedIn
-                    ? t("greeting", { name: user.username })
-                    : t("guest.title")}
-                </h1>
+                <h1 className="text-2xl font-semibold tracking-tight">{signedIn ? t("greeting", { name: user.username }) : t("guest.title")}</h1>
 
                 {/* Espace courant : privé (connecté) ou public. Le badge
                     ouvre une petite fenêtre qui explique ce que l'espace
@@ -537,20 +494,12 @@ export default function Dashboard() {
                   title={t("space.explain")}
                   className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
-                  {space === "private" ? (
-                    <Lock className="h-3 w-3" aria-hidden="true" />
-                  ) : (
-                    <Globe className="h-3 w-3" aria-hidden="true" />
-                  )}
+                  {space === "private" ? <Lock className="h-3 w-3" aria-hidden="true" /> : <Globe className="h-3 w-3" aria-hidden="true" />}
                   {t(`space.${space}`)}
                   <Info className="h-3 w-3" aria-hidden="true" />
                 </button>
               </div>
-              {signedIn && (
-                <p className="text-sm text-muted-foreground">
-                  {t("subtitle")}
-                </p>
-              )}
+              {signedIn && <p className="text-sm text-muted-foreground">{t("subtitle")}</p>}
               <SpaceInfoDialog
                 open={spaceInfoOpen}
                 space={space}
@@ -562,15 +511,9 @@ export default function Dashboard() {
 
             <div className="flex flex-wrap items-center gap-2">
               {signedIn && (
-                <Button
-                  variant="outline"
-                  disabled={inspecting}
-                  onClick={() => void handleInspect()}
-                >
+                <Button variant="outline" disabled={inspecting} onClick={() => void handleInspect()}>
                   <FileUp className="mr-2 h-4 w-4" />
-                  {inspecting
-                    ? t("projects:ganix.import.checking")
-                    : t("projects:ganix.import.button")}
+                  {inspecting ? t("projects:ganix.import.checking") : t("projects:ganix.import.button")}
                 </Button>
               )}
 
@@ -595,14 +538,10 @@ export default function Dashboard() {
 
           {/* Erreurs */}
           {error && (
-            <div
-              role="alert"
-              className="mt-6 rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
-            >
+            <div role="alert" className="mt-6 rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
               {error}
             </div>
           )}
-
 
           {/* Filtres avec compteurs */}
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -618,16 +557,9 @@ export default function Dashboard() {
                 }}
                 className="text-left"
               >
-                <Card
-                  className={cn(
-                    "transition-colors hover:bg-accent/50",
-                    filter === id && "ring-2 ring-primary",
-                  )}
-                >
+                <Card className={cn("transition-colors hover:bg-accent/50", filter === id && "ring-2 ring-primary")}>
                   <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">
-                      {label}
-                    </CardTitle>
+                    <CardTitle className="text-sm font-medium">{label}</CardTitle>
                     <Icon className="h-4 w-4 text-muted-foreground" />
                   </CardHeader>
                   <CardContent>
@@ -645,9 +577,7 @@ export default function Dashboard() {
                 <Clock className="h-4 w-4 text-muted-foreground" />
                 {t("recent")}
               </h2>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 min-[137.5rem]:grid-cols-5">
-                {recent.map(renderCard)}
-              </div>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 min-[137.5rem]:grid-cols-5">{recent.map(renderCard)}</div>
             </section>
           )}
 
@@ -658,32 +588,24 @@ export default function Dashboard() {
                 // Liste forcément ouverte (recherche, aucun projet) : pas de bouton.
                 <span className="flex items-center gap-2">
                   {listTitle}
-                  <span className="text-sm font-normal text-muted-foreground">
-                    ({visible.length})
-                  </span>
+                  <span className="text-sm font-normal text-muted-foreground">({visible.length})</span>
                 </span>
               ) : (
                 <button
                   type="button"
                   aria-expanded={listOpen}
                   aria-controls={listOpen ? "projects-list" : undefined}
-                  title={
-                    listOpen ? t("list.collapse") : t("list.expand")
-                  }
+                  title={listOpen ? t("list.collapse") : t("list.expand")}
                   onClick={() => setListOpen((open) => !open)}
                   className="flex items-center gap-2 rounded-md text-left transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  {listOpen ? (
-                    <ChevronDown className="h-5 w-5 shrink-0" />
-                  ) : (
-                    <ChevronRight className="h-5 w-5 shrink-0" />
-                  )}
+                  <IconSwap state={listOpen}>
+                    {listOpen ? <ChevronDown className="h-5 w-5 shrink-0" /> : <ChevronRight className="h-5 w-5 shrink-0" />}
+                  </IconSwap>
 
                   {listTitle}
 
-                  <span className="text-sm font-normal text-muted-foreground">
-                    ({visible.length})
-                  </span>
+                  <span className="text-sm font-normal text-muted-foreground">({visible.length})</span>
                 </button>
               )}
             </h2>
@@ -697,67 +619,48 @@ export default function Dashboard() {
             {listVisible && filter !== "trash" && (
               <div id="projects-list">
                 {loading && projects.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    {t("list.loading")}
-                  </p>
+                  <p className="loading-delayed text-sm text-muted-foreground">{t("list.loading")}</p>
                 ) : visible.length === 0 ? (
                   <Card>
                     <CardHeader>
                       <CardTitle>{emptyTitle}</CardTitle>
                       <CardDescription>{emptyDescription}</CardDescription>
                     </CardHeader>
-                    {filter === "all" &&
-                      !searching &&
-                      projects.length === 0 && (
-                        <CardContent>
-                          <div className="flex flex-wrap gap-2">
-                            <Button onClick={openCreateDialog}>
-                              <Plus />
-                              {t("empty.createFirst")}
+                    {filter === "all" && !searching && projects.length === 0 && (
+                      <CardContent>
+                        <div className="flex flex-wrap gap-2">
+                          <Button onClick={openCreateDialog}>
+                            <Plus />
+                            {t("empty.createFirst")}
+                          </Button>
+                          {signedIn && (
+                            <Button variant="outline" disabled={inspecting} onClick={() => void handleInspect()}>
+                              <FileUp className="mr-2 h-4 w-4" />
+                              {t("projects:ganix.import.button")}
                             </Button>
-                            {signedIn && (
-                              <Button
-                                variant="outline"
-                                disabled={inspecting}
-                                onClick={() => void handleInspect()}
-                              >
-                                <FileUp className="mr-2 h-4 w-4" />
-                                {t("projects:ganix.import.button")}
-                              </Button>
-                            )}
-                          </div>
-                        </CardContent>
-                      )}
+                          )}
+                        </div>
+                      </CardContent>
+                    )}
                   </Card>
                 ) : (
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 min-[137.5rem]:grid-cols-5">
-                    {visible.map(renderCard)}
-                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 min-[137.5rem]:grid-cols-5">{visible.map(renderCard)}</div>
                 )}
               </div>
             )}
           </section>
-
         </div>
       </main>
 
       {/* Création / modification */}
-      <ProjectFormDialog
-        open={formOpen}
-        onOpenChange={setFormOpen}
-        project={editing}
-        onSubmit={handleSubmit}
-      />
+      <ProjectFormDialog open={formOpen} onOpenChange={setFormOpen} project={editing} onSubmit={handleSubmit} />
 
       {/* Import .ganix : aperçu et confirmation */}
-      <GanixImportDialog
-        preview={preview}
-        onConfirm={handleConfirmImport}
-        onCancel={handleCancelImport}
-      />
+      <GanixImportDialog preview={preview} onConfirm={handleConfirmImport} onCancel={handleCancelImport} />
 
       {/* Confirmation de suppression */}
       <Dialog
+        role="alertdialog"
         open={deleting !== null}
         onOpenChange={(open) => {
           if (!open && !deletingBusy) setDeleting(null);
@@ -766,26 +669,14 @@ export default function Dashboard() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("delete.title")}</DialogTitle>
-            <DialogDescription>
-              {t("delete.description", { name: deleting?.name ?? "" })}
-            </DialogDescription>
+            <DialogDescription>{t("delete.description", { name: deleting?.name ?? "" })}</DialogDescription>
           </DialogHeader>
 
           <DialogFooter className="mt-6 gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setDeleting(null)}
-              disabled={deletingBusy}
-            >
+            <Button type="button" variant="outline" onClick={() => setDeleting(null)} disabled={deletingBusy}>
               {t("common:actions.cancel")}
             </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              onClick={() => void handleConfirmDelete()}
-              disabled={deletingBusy}
-            >
+            <Button type="button" variant="destructive" onClick={() => void handleConfirmDelete()} disabled={deletingBusy}>
               {deletingBusy ? t("delete.deleting") : t("delete.confirm")}
             </Button>
           </DialogFooter>

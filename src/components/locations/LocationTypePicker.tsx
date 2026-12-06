@@ -3,15 +3,9 @@ import { useTranslation } from "react-i18next";
 import { Search, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  CATEGORY_ICONS,
-  categoryTint,
-} from "@/components/locations/locationStyle";
+import { CATEGORY_ICONS, categoryTint } from "@/components/locations/locationStyle";
 import type { LocationLabels } from "@/components/locations/useLocationLabels";
-import {
-  LOCATION_CATEGORIES,
-  typesOfCategory,
-} from "@/lib/locations";
+import { LOCATION_CATEGORIES, typesOfCategory } from "@/lib/locations";
 import { cn } from "@/lib/utils";
 import type { CustomLocationType } from "@/types";
 
@@ -27,7 +21,10 @@ interface LocationTypePickerProps {
 
 /** Comparaison sans accents ni majuscules (« ile » trouve « Île »). */
 function normalize(text: string): string {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
 }
 
 /**
@@ -35,14 +32,7 @@ function normalize(text: string): string {
  * déroulant de ses types (par défaut puis ceux ajoutés par l'auteur).
  * Une recherche filtre les types par leur nom (et les catégories vides).
  */
-export function LocationTypePicker({
-  value,
-  onSelect,
-  customTypes,
-  labels,
-  onManageTypes,
-  disabled,
-}: LocationTypePickerProps) {
+export function LocationTypePicker({ value, onSelect, customTypes, labels, onManageTypes, disabled }: LocationTypePickerProps) {
   const { t } = useTranslation("locations");
   const { t: tc } = useTranslation("common");
   const [query, setQuery] = useState("");
@@ -50,19 +40,14 @@ export function LocationTypePicker({
 
   const groups = LOCATION_CATEGORIES.map((category) => ({
     category,
-    types: typesOfCategory(category, customTypes).filter(
-      (item) => !needle || normalize(labels.type(item.id)).includes(needle),
-    ),
+    types: typesOfCategory(category, customTypes).filter((item) => !needle || normalize(labels.type(item.id)).includes(needle)),
   })).filter((group) => !needle || group.types.length > 0);
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-56 flex-1">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -93,17 +78,12 @@ export function LocationTypePicker({
             return (
               <section key={category} className="rounded-lg border bg-card p-4" aria-label={labels.category(category)}>
                 <div className="mb-3 flex items-start gap-3">
-                  <span
-                    className="flex size-9 shrink-0 items-center justify-center rounded-md"
-                    style={categoryTint(category)}
-                  >
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-md" style={categoryTint(category)}>
                     <CategoryIcon className="size-4.5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
                     <h3 className="text-sm font-semibold">{labels.category(category)}</h3>
-                    <p className="text-xs leading-5 text-muted-foreground">
-                      {labels.categoryDescription(category)}
-                    </p>
+                    <p className="text-xs leading-5 text-muted-foreground">{labels.categoryDescription(category)}</p>
                   </div>
                 </div>
 

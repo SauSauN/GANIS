@@ -2,14 +2,18 @@ import {
   BookOpenText,
   Brush,
   Clapperboard,
+  ClipboardList,
   Drama,
   FileUp,
+  Film,
   Filter,
   Flag,
+  FolderOpen,
   FolderTree,
   GalleryThumbnails,
   Image,
   Layers,
+  LayoutGrid,
   Link2,
   ListTree,
   MapPin,
@@ -36,6 +40,7 @@ import {
 import { create } from "zustand";
 import i18n from "@/i18n";
 import { useHelpStore } from "@/lib/shortcuts";
+import { getExperienceLevel } from "@/lib/preferences";
 
 /*
  * Tutoriels de l'espace de travail : un par type de projet (le mode de
@@ -55,19 +60,7 @@ export function tutorialText<T = string>(key: string, options?: Record<string, u
 }
 
 export type TutorialId =
-  | "novel"
-  | "manga"
-  | "story"
-  | "characters"
-  | "locations"
-  | "items"
-  | "species"
-  | "factions"
-  | "peoples"
-  | "magic"
-  | "structure"
-  | "plot"
-  | "notes";
+  "novel" | "manga" | "story" | "film" | "characters" | "locations" | "items" | "species" | "factions" | "peoples" | "magic" | "structure" | "plot" | "notes";
 
 export interface TutorialStep {
   id: string;
@@ -119,6 +112,21 @@ export const TUTORIALS: Record<TutorialId, Tutorial> = {
       { id: "plan", icon: ListTree, open: "structure.plan" },
       { id: "plot", icon: Waypoints, open: "plot.board" },
       { id: "read", icon: Play, open: "structure.read" },
+    ],
+  },
+  film: {
+    icon: Film,
+    steps: [
+      { id: "start", icon: PenLine, open: "synopsis.edit" },
+      { id: "cast", icon: Users, open: "characters.create" },
+      { id: "plan", icon: ListTree, open: "structure.plan" },
+      { id: "scene", icon: Clapperboard },
+      { id: "progress", icon: Target, open: "film.progress" },
+      { id: "read", icon: BookOpenText, open: "film.read" },
+      { id: "continuity", icon: Route, open: "film.continuity" },
+      { id: "board", icon: LayoutGrid, open: "film.board" },
+      { id: "dossier", icon: FolderOpen, open: "film.progress" },
+      { id: "breakdown", icon: ClipboardList, open: "film.breakdown" },
     ],
   },
   characters: {
@@ -222,6 +230,7 @@ export const TUTORIALS: Record<TutorialId, Tutorial> = {
 export function tutorialForProject(projectType: string | null | undefined): TutorialId {
   if (projectType === "novel") return "novel";
   if (projectType === "manga") return "manga";
+  if (projectType === "film") return "film";
   return "story";
 }
 
@@ -232,6 +241,8 @@ export function tutorialForModule(moduleId: string): TutorialId | null {
       return "novel";
     case "script":
       return "manga";
+    case "film":
+      return "film";
     case "characters":
     case "locations":
     case "items":
@@ -281,11 +292,27 @@ export const useTutorialStore = create<TutorialState>((set, get) => ({
 
 const SEEN_PREFIX = "ganis-tutorial-seen-";
 
+/** Tutoriels « par où commencer », un par type de projet. */
+const PROJECT_TUTORIALS: ReadonlySet<TutorialId> = new Set(["novel", "manga", "story", "film"]);
+
+/**
+ * Ouverture automatique selon le niveau choisi au premier lancement :
+ * tout pour un débutant, le tutoriel du type de projet pour un auteur
+ * intermédiaire, rien pour un expert.
+ */
+function autoOpenAllowed(id: TutorialId): boolean {
+  const level = getExperienceLevel();
+  if (level === "expert") return false;
+  if (level === "intermediate") return PROJECT_TUTORIALS.has(id);
+  return true;
+}
+
 /**
  * Un tutoriel s'ouvre seul une fois sur cet appareil. Si une autre fenêtre
  * d'aide est ouverte, il attend une prochaine occasion (rien n'est mémorisé).
  */
 export function showTutorialOnce(id: TutorialId) {
+  if (!autoOpenAllowed(id)) return;
   if (useTutorialStore.getState().open || useHelpStore.getState().open) return;
   try {
     if (localStorage.getItem(SEEN_PREFIX + id)) return;

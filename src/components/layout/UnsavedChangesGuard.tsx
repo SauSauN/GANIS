@@ -130,6 +130,5 @@ export function useGuardedNavigate() {
   const navigate = useNavigate();
   const requestLeave = useUnsavedStore((s) => s.requestLeave);
 
-  return (to: string, options?: { replace?: boolean }) =>
-    requestLeave("leave", () => navigate(to, options));
+  return (to: string, options?: { replace?: boolean }) => requestLeave("leave", () => navigate(to, options));
 }

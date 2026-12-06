@@ -2,13 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Globe, Lock, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { ProjectSpace } from "@/lib/projectSpace";
 
 /*
@@ -94,12 +88,7 @@ export function SpaceInfoDialog({ open, space, mode, onClose, onContinue, onSign
 
       {mode === "start" && (
         <label className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
-          <input
-            type="checkbox"
-            className="mt-0.5 size-4 accent-primary"
-            checked={dontShow}
-            onChange={(event) => setDontShow(event.target.checked)}
-          />
+          <input type="checkbox" className="mt-0.5 size-4 accent-primary" checked={dontShow} onChange={(event) => setDontShow(event.target.checked)} />
           {t("space.info.dontShowOnStart")}
         </label>
       )}

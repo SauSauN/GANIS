@@ -24,8 +24,8 @@ export function itemTabId(kind: HistoryKind | SearchHit["kind"], id: string): st
     case "people":
     case "magic":
       return worldTabId(kind, id);
-    case "structureNode":
     // Document : `id` est celui de l'élément du découpage qui le contient.
+    case "structureNode":
     case "document":
       return structureNodeTabId(id);
     case "note":
@@ -61,7 +61,22 @@ export function openSearchHit(hit: SearchHit, onOpenFeature: (featureId: string)
 }
 
 /** Ordre des groupes de résultats. */
-export const SEARCH_ORDER: SearchHit["kind"][] = ["character", "location", "item", "species", "faction", "people", "magic", "structureNode", "document", "plotEvent", "glossaryTerm", "note", "noteFolder", "sticky"];
+export const SEARCH_ORDER: SearchHit["kind"][] = [
+  "character",
+  "location",
+  "item",
+  "species",
+  "faction",
+  "people",
+  "magic",
+  "structureNode",
+  "document",
+  "plotEvent",
+  "glossaryTerm",
+  "note",
+  "noteFolder",
+  "sticky",
+];
 
 /**
  * Résultats de recherche dans le projet, relus 200 ms après la dernière

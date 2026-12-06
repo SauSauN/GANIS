@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { NumberStepper } from "@/components/common/NumberStepper";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, CheckCircle2, MessageSquareOff } from "lucide-react";
 import { SCRIPT_STATUS_COLORS, scriptStatusOf } from "@/components/manga/MangaChapterCard";
@@ -47,13 +48,6 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
   const setError = (message: string | null) => {
     if (message) notifyError(message, "manga:progress");
   };
-  const [panelMax, setPanelMax] = useState("");
-  const [pageMax, setPageMax] = useState("");
-
-  useEffect(() => {
-    setPanelMax(settings?.panelWordsMax ? String(settings.panelWordsMax) : "");
-    setPageMax(settings?.pageWordsMax ? String(settings.pageWordsMax) : "");
-  }, [settings]);
 
   const levelCount = structure?.levels.length ?? 0;
   const { chapter: chapterLevel } = mangaLevels(levelCount);
@@ -85,12 +79,27 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
     const out: Array<{ key: string; pageId: string; label: string; kind: "page" | "panel" | "silent"; detail: string }> = [];
     const page = pageStats(list);
     const name = [entry.chapter ? labelOf(entry.chapter) : "", labelOf(entry.page)].filter(Boolean).join(" › ");
-    if (pageVolume(page, settings) === "high") out.push({ key: `${entry.page.id}`, pageId: entry.page.id, label: name, kind: "page", detail: t("words", { count: page.words, value: page.words.toLocaleString() }) });
+    if (pageVolume(page, settings) === "high")
+      out.push({
+        key: `${entry.page.id}`,
+        pageId: entry.page.id,
+        label: name,
+        kind: "page",
+        detail: t("words", { count: page.words, value: page.words.toLocaleString() }),
+      });
     list.forEach((panel, i) => {
       const stats = textStats(panel.texts);
       const volume = panelVolume(stats, settings);
-      if (volume === "high") out.push({ key: panel.id, pageId: entry.page.id, label: `${name} · ${t("panel.title", { number: i + 1 })}`, kind: "panel", detail: t("words", { count: stats.words, value: stats.words.toLocaleString() }) });
-      if (volume === "empty") out.push({ key: panel.id, pageId: entry.page.id, label: `${name} · ${t("panel.title", { number: i + 1 })}`, kind: "silent", detail: "" });
+      if (volume === "high")
+        out.push({
+          key: panel.id,
+          pageId: entry.page.id,
+          label: `${name} · ${t("panel.title", { number: i + 1 })}`,
+          kind: "panel",
+          detail: t("words", { count: stats.words, value: stats.words.toLocaleString() }),
+        });
+      if (volume === "empty")
+        out.push({ key: panel.id, pageId: entry.page.id, label: `${name} · ${t("panel.title", { number: i + 1 })}`, kind: "silent", detail: "" });
     });
     return out;
   });
@@ -99,15 +108,22 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
   async function setStatus(chapter: StructureNode, status: ScriptStatus) {
     setError(null);
     try {
-      applyNode(project.id, await api.setMangaChapter(project.id, chapter.id, { narrativeGoal: chapter.narrativeGoal, pageGoal: chapter.pageGoal, scriptStatus: status }));
+      applyNode(
+        project.id,
+        await api.setMangaChapter(project.id, chapter.id, { narrativeGoal: chapter.narrativeGoal, pageGoal: chapter.pageGoal, scriptStatus: status }),
+      );
     } catch (e) {
       setError(errorText(e));
     }
   }
 
-  async function commitThresholds() {
-    const parse = (v: string) => (v.trim() === "" ? null : Math.max(0, Number.parseInt(v, 10) || 0) || null);
-    const next = { panelWordsMax: parse(panelMax), pageWordsMax: parse(pageMax) };
+  /** Seuils de mots (case, page) ; `null` : aucun seuil. */
+  async function commitThresholds(change: { panelWordsMax?: number | null; pageWordsMax?: number | null }) {
+    const clean = (v: number | null | undefined) => (v === null || v === undefined ? null : Math.max(0, Math.round(v)) || null);
+    const next = {
+      panelWordsMax: "panelWordsMax" in change ? clean(change.panelWordsMax) : (settings?.panelWordsMax ?? null),
+      pageWordsMax: "pageWordsMax" in change ? clean(change.pageWordsMax) : (settings?.pageWordsMax ?? null),
+    };
     if (next.panelWordsMax === settings?.panelWordsMax && next.pageWordsMax === settings?.pageWordsMax) return;
     setError(null);
     try {
@@ -118,7 +134,6 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
   }
 
   const percent = goalPercent(writtenPages, plannedPages || null);
-  const numberInput = "h-8 w-24 rounded-md border border-input bg-background px-2 text-right text-sm tabular-nums outline-none focus:ring-2 focus:ring-ring";
 
   return (
     <PageShell title={feature.label}>
@@ -148,7 +163,11 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
               <>
                 <div className="flex h-2 overflow-hidden rounded-full bg-muted" role="img" aria-label={t("progress.breakdown")}>
                   {PANEL_TEXT_KINDS.map((k) => (
-                    <div key={k} style={{ width: `${(all.byKind[k] / all.words) * 100}%`, backgroundColor: KIND_COLORS[k] }} title={`${t(`kind.${k}`)} · ${all.byKind[k]}`} />
+                    <div
+                      key={k}
+                      style={{ width: `${(all.byKind[k] / all.words) * 100}%`, backgroundColor: KIND_COLORS[k] }}
+                      title={`${t(`kind.${k}`)} · ${all.byKind[k]}`}
+                    />
                   ))}
                 </div>
                 <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
@@ -163,7 +182,6 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
             )}
           </div>
         </section>
-
 
         {/* Chapitres */}
         {rows.length === 0 ? (
@@ -233,11 +251,31 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
             <h2 className="font-semibold">{t("progress.volume")}</h2>
             <label className="ml-auto flex items-center gap-2 text-sm">
               {t("progress.panelMax")}
-              <input type="number" min={0} value={panelMax} placeholder={t("progress.none")} onChange={(e) => setPanelMax(e.target.value)} onBlur={() => void commitThresholds()} onKeyDown={(e) => e.key === "Enter" && void commitThresholds()} className={numberInput} />
+              <NumberStepper
+                value={settings?.panelWordsMax ?? null}
+                min={0}
+                step={5}
+                allowEmpty
+                placeholder={t("progress.none")}
+                aria-label={t("progress.panelMax")}
+                onChange={(value) => void commitThresholds({ panelWordsMax: value })}
+                size="sm"
+                valueClassName="w-16"
+              />
             </label>
             <label className="flex items-center gap-2 text-sm">
               {t("progress.pageMax")}
-              <input type="number" min={0} value={pageMax} placeholder={t("progress.none")} onChange={(e) => setPageMax(e.target.value)} onBlur={() => void commitThresholds()} onKeyDown={(e) => e.key === "Enter" && void commitThresholds()} className={numberInput} />
+              <NumberStepper
+                value={settings?.pageWordsMax ?? null}
+                min={0}
+                step={10}
+                allowEmpty
+                placeholder={t("progress.none")}
+                aria-label={t("progress.pageMax")}
+                onChange={(value) => void commitThresholds({ pageWordsMax: value })}
+                size="sm"
+                valueClassName="w-16"
+              />
             </label>
           </header>
           <div className="space-y-3 px-5 py-4">
@@ -264,8 +302,16 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
               <ul className="max-h-72 divide-y overflow-y-auto rounded-lg border">
                 {issues.map((issue) => (
                   <li key={`${issue.kind}-${issue.key}`}>
-                    <button type="button" onClick={() => onOpenFeature(structureNodeTabId(issue.pageId))} className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-muted/50">
-                      {issue.kind === "silent" ? <MessageSquareOff className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" /> : <AlertTriangle className="size-3.5 shrink-0 text-warning" aria-hidden="true" />}
+                    <button
+                      type="button"
+                      onClick={() => onOpenFeature(structureNodeTabId(issue.pageId))}
+                      className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-muted/50"
+                    >
+                      {issue.kind === "silent" ? (
+                        <MessageSquareOff className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      ) : (
+                        <AlertTriangle className="size-3.5 shrink-0 text-warning" aria-hidden="true" />
+                      )}
                       <span className="min-w-0 flex-1 truncate">{issue.label}</span>
                       <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{issue.kind === "silent" ? t("panel.silent") : issue.detail}</span>
                     </button>

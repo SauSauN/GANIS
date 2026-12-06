@@ -1,54 +1,30 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { CoherenceFactsCard } from "@/components/coherence/CoherenceFactsCard";
+import { LinkedBoardsCard } from "@/components/boards/LinkedBoardsCard";
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { VersionsButton } from "@/components/history/VersionsDialog";
 import { portraitFrameKey } from "@/lib/imageFrame";
 import { useTranslation } from "react-i18next";
-import { Loader2, Save, Trash2, UserX } from "lucide-react";
+import { Save, Trash2, UserX } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CharacterSheet } from "@/components/characters/CharacterForm";
 import { CharacterGallery } from "@/components/characters/fields/GalleryField";
 import { UniverseLinksCard } from "@/components/links/UniverseLinksCard";
 import { StoryLinksCard } from "@/components/structure/StoryLinksCard";
 import { PlotInStoryCard } from "@/components/plot/PlotInStoryCard";
 import { useSheetDisplay } from "@/stores/sheetDisplayStore";
-import {
-  PageShell,
-  cardClass,
-  cardContentClass,
-  cardHeaderClass,
-} from "@/components/workspace/views/PageShell";
-import {
-  MAX_NAME_LENGTH,
-  draftFromCharacter,
-  fullName,
-  nameError,
-  sameDraft,
-  toInput,
-  type CharacterDraft,
-} from "@/lib/characters";
+import { PageShell, cardClass, cardContentClass, cardHeaderClass } from "@/components/workspace/views/PageShell";
+import { MAX_NAME_LENGTH, characterTabId, draftFromCharacter, fullName, nameError, sameDraft, toInput, type CharacterDraft } from "@/lib/characters";
 import { PortraitError, preparePortrait } from "@/lib/portraitImage";
 import { useUnsavedChanges } from "@/lib/unsavedChanges";
-import {
-  useCharacterStore,
-  usePortraitUrl,
-  useProjectCharacter,
-  useProjectCharacters,
-} from "@/stores/characterStore";
+import { useCharacterStore, usePortraitUrl, useProjectCharacter, useProjectCharacters } from "@/stores/characterStore";
 import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
+import { useSheetPreview } from "@/stores/sheetPreviewStore";
+import { DockShell } from "@/components/common/SheetDock";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface CharacterEditViewProps {
   projectId: string;
@@ -67,17 +43,14 @@ interface CharacterEditViewProps {
  * qu'elles sont en cours. La photo est enregistrée dès qu'elle est choisie
  * ou retirée.
  */
-export function CharacterEditView({
-  projectId,
-  characterId,
-  onClose,
-  onOpenFeature,
-}: CharacterEditViewProps) {
+export function CharacterEditView({ projectId, characterId, onClose, onOpenFeature }: CharacterEditViewProps) {
   const { t } = useTranslation(["characters", "common"]);
   const sheetDisplay = useSheetDisplay(projectId, "character");
 
   const { detailLevel, loaded, error: loadError, reload } = useProjectCharacters(projectId);
   const character = useProjectCharacter(projectId, characterId);
+  /** Aperçu (bouton œil de la barre d'onglets) : l'essentiel à la place du formulaire. */
+  const preview = useSheetPreview(characterTabId(characterId));
   const portraitUrl = usePortraitUrl(projectId, character);
 
   const updateCharacter = useCharacterStore((state) => state.updateCharacter);
@@ -150,11 +123,7 @@ export function CharacterEditView({
       const { data } = await preparePortrait(file);
       await setPortrait(projectId, characterId, data);
     } catch (e) {
-      setPortraitError(
-        e instanceof PortraitError
-          ? t(`portrait.errors.${e.code}`)
-          : errorText(e),
-      );
+      setPortraitError(e instanceof PortraitError ? t(`portrait.errors.${e.code}`) : errorText(e));
     } finally {
       setPortraitBusy(false);
     }
@@ -228,7 +197,7 @@ export function CharacterEditView({
           </div>
         ) : (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <LoadingDots className="size-4" aria-hidden="true" />
             {t("edit.loading")}
           </p>
         )}
@@ -238,22 +207,128 @@ export function CharacterEditView({
 
   const name = fullName(character);
 
+  const saveButtons = (
+    <>
+      <Button type="submit" disabled={!dirty || saving}>
+        <IconSwap state={saving}>{saving ? <LoadingDots /> : <Save />}</IconSwap>
+        {t("common:actions.save")}
+      </Button>
+
+      {dirty && (
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={saving}
+          onClick={() => {
+            setDraft(base);
+            setShowNameError(false);
+          }}
+        >
+          {t("common:actions.cancel")}
+        </Button>
+      )}
+    </>
+  );
+
+  /** Versions et suppression : sous les cartes (formulaire) ou en bas de l'inspecteur. */
+  const sheetActions = (
+    <>
+      <VersionsButton className="ml-auto" projectId={projectId} kind="character" itemId={characterId} name={character ? fullName(character) : ""} />
+
+      <Button
+        type="button"
+        variant="ghost"
+        className="text-destructive hover:text-destructive"
+        disabled={saving || deleting}
+        onClick={() => {
+          setDeleteError(null);
+          setConfirmDelete(true);
+        }}
+      >
+        <Trash2 />
+        {t("edit.delete")}
+      </Button>
+    </>
+  );
+
+  /**
+   * Blocs de liens, chacun à part : l'univers (personnages, lieux, faune et
+   * flore, objets, factions, peuples, magie), les planches, la trame, le
+   * récit. « Trame » et « Récit » : masquables dans Paramètres du projet ›
+   * Personnages. Formulaire : des cartes l'une sous l'autre ; second
+   * affichage : un sous-onglet chacun.
+   */
+  const tr = t as unknown as (key: string) => string;
+  const linkTabs = [
+    {
+      id: "universe",
+      title: tr("world:universe.title"),
+      content: <UniverseLinksCard projectId={projectId} self={{ kind: "character", id: character.id }} onOpenFeature={onOpenFeature} />,
+    },
+    {
+      id: "boards",
+      title: tr("workspaceHome:boards.links.cardTitle"),
+      content: <LinkedBoardsCard projectId={projectId} target={{ kind: "character", id: character.id }} name={name} onOpenFeature={onOpenFeature} />,
+    },
+    ...(sheetDisplay.showPlot
+      ? [
+          {
+            id: "plot",
+            title: tr("plot:inStory.title"),
+            content: <PlotInStoryCard projectId={projectId} target={{ type: "character", id: character.id }} name={name} onOpenFeature={onOpenFeature} />,
+          },
+        ]
+      : []),
+    {
+      id: "coherence",
+      title: tr("coherence:facts.title"),
+      content: <CoherenceFactsCard projectId={projectId} target={{ kind: "character", id: character.id }} onOpenFeature={onOpenFeature} />,
+    },
+    ...(sheetDisplay.showStory
+      ? [
+          {
+            id: "story",
+            title: tr("structure:story.title"),
+            content: (
+              <StoryLinksCard
+                projectId={projectId}
+                side="character"
+                id={character.id}
+                firstAppearance={character.fields.firstAppearance}
+                onOpenFeature={onOpenFeature}
+              />
+            ),
+          },
+        ]
+      : []),
+  ];
+
+  // Second affichage (bouton livre) : lecture et inspecteur sur toute la
+  // hauteur de l'onglet, l'inspecteur collé au bord droit.
+  const Shell = preview ? DockShell : PageShell;
+
   // Pas de grand titre ni de date de modification : le nom est déjà dans
   // l'onglet et en tête de la fiche.
   return (
-    <PageShell>
-      <form onSubmit={onSubmit} noValidate>
+    <Shell>
+      <form onSubmit={onSubmit} noValidate className={preview ? "contents" : undefined}>
         <CharacterSheet
           projectId={projectId}
+          preview={preview}
+          inspectorActions={
+            <>
+              {saveButtons}
+              {sheetActions}
+            </>
+          }
+          linkTabs={linkTabs}
           draft={draft}
           onChange={setDraft}
           level={detailLevel ?? "basic"}
           // Pas désactivée pendant un enregistrement (automatique) : le
           // champ en cours de saisie perdrait le focus.
           disabled={deleting}
-          nameError={
-            showNameError && nameProblem ? t(`errors.${nameProblem}`, { max: MAX_NAME_LENGTH }) : null
-          }
+          nameError={showNameError && nameProblem ? t(`errors.${nameProblem}`, { max: MAX_NAME_LENGTH }) : null}
           portrait={{
             colorKey: character.id,
             url: portraitUrl,
@@ -263,81 +338,23 @@ export function CharacterEditView({
             onRemove: () => void dropPortrait(),
             frameKey: portraitFrameKey("character", character.id),
           }}
-          gallery={
-            <CharacterGallery
-              label={t("fields.gallery")}
-              projectId={projectId}
-              characterId={character.id}
-              disabled={deleting}
-            />
-          }
+          gallery={<CharacterGallery label={t("fields.gallery")} projectId={projectId} characterId={character.id} disabled={deleting} />}
           galleryCount={character.galleryCount}
           footer={
             <>
-            {/* Trois sections de liens : l'univers (personnages, lieux, faune et
-                flore, objets, factions, peuples, magie), la trame, le récit. */}
-            <UniverseLinksCard projectId={projectId} self={{ kind: "character", id: character.id }} onOpenFeature={onOpenFeature} />
-            {/* « Trame » et « Récit » : masquables dans Paramètres du projet › Personnages. */}
-            {sheetDisplay.showPlot && (
-              <PlotInStoryCard projectId={projectId} target={{ type: "character", id: character.id }} name={fullName(character)} onOpenFeature={onOpenFeature} />
-            )}
-            {sheetDisplay.showStory && (
-              <StoryLinksCard
-                projectId={projectId}
-                side="character"
-                id={character.id}
-                firstAppearance={character.fields.firstAppearance}
-                onOpenFeature={onOpenFeature}
-              />
-            )}
-            <div className="flex min-h-10 flex-wrap items-center gap-4">
-              <Button type="submit" disabled={!dirty || saving}>
-                {saving ? <Loader2 className="animate-spin" /> : <Save />}
-                {t("common:actions.save")}
-              </Button>
-
-              {dirty && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  disabled={saving}
-                  onClick={() => {
-                    setDraft(base);
-                    setShowNameError(false);
-                  }}
-                >
-                  {t("common:actions.cancel")}
-                </Button>
-              )}
-
-              <VersionsButton
-                className="ml-auto"
-                projectId={projectId}
-                kind="character"
-                itemId={characterId}
-                name={character ? fullName(character) : ""}
-              />
-
-              <Button
-                type="button"
-                variant="ghost"
-                className="text-destructive hover:text-destructive"
-                disabled={saving || deleting}
-                onClick={() => {
-                  setDeleteError(null);
-                  setConfirmDelete(true);
-                }}
-              >
-                <Trash2 />
-                {t("edit.delete")}
-              </Button>
-            </div>
+              {linkTabs.map((tab) => (
+                <Fragment key={tab.id}>{tab.content}</Fragment>
+              ))}
+              <div className="flex min-h-10 flex-wrap items-center gap-4">
+                {saveButtons}
+                {sheetActions}
+              </div>
             </>
           }
         />
       </form>
 
-      <Dialog open={confirmDelete} onOpenChange={(open) => !open && !deleting && setConfirmDelete(false)}>
+      <Dialog role="alertdialog" open={confirmDelete} onOpenChange={(open) => !open && !deleting && setConfirmDelete(false)}>
         <DialogHeader>
           <DialogTitle>{t("edit.deleteTitle", { name })}</DialogTitle>
           <DialogDescription>{t("edit.deleteDescription")}</DialogDescription>
@@ -354,11 +371,11 @@ export function CharacterEditView({
             {t("common:actions.cancel")}
           </Button>
           <Button variant="destructive" disabled={deleting} onClick={() => void onDelete()}>
-            {deleting && <Loader2 className="animate-spin" />}
+            {deleting && <LoadingDots />}
             {t("edit.deleteConfirm")}
           </Button>
         </DialogFooter>
       </Dialog>
-    </PageShell>
+    </Shell>
   );
 }

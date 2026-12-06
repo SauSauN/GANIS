@@ -1,10 +1,5 @@
 import { mergeAttributes, Node } from "@tiptap/core";
-import {
-  NodeViewContent,
-  NodeViewWrapper,
-  ReactNodeViewRenderer,
-  type ReactNodeViewProps,
-} from "@tiptap/react";
+import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, type ReactNodeViewProps } from "@tiptap/react";
 import { useTranslation } from "react-i18next";
 import { StickyNote, Trash2 } from "lucide-react";
 import { isStickyColor, STICKY_COLORS, STICKY_STYLES } from "@/lib/notes";

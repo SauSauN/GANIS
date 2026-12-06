@@ -1,12 +1,14 @@
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FileUp, Loader2, Upload } from "lucide-react";
+import { FileUp, Upload } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/workspace/views/PageShell";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
+import { FileTooLargeError } from "@/lib/importFile";
 import { notifyError } from "@/lib/notify";
 import { toast } from "@/stores/toastStore";
 import {
@@ -23,6 +25,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useStructureStore } from "@/stores/structureStore";
 import type { ImportResult, Project } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface ImportViewProps {
   project: Project;
@@ -71,8 +74,12 @@ export function ImportView({ project, feature, onOpenFeature }: ImportViewProps)
       if (!found.some((s) => sectionWords(s) > 0)) setError(t("import.empty"));
       else setSections(found);
     } catch (e) {
-      console.error(e);
-      setError(t("import.unreadable"));
+      if (e instanceof FileTooLargeError) {
+        setError(t("import.tooLarge", { max: e.maxMb }));
+      } else {
+        console.error(e);
+        setError(t("import.unreadable"));
+      }
     } finally {
       setBusy(null);
       if (input.current) input.current.value = "";
@@ -152,13 +159,13 @@ export function ImportView({ project, feature, onOpenFeature }: ImportViewProps)
             onClick={() => input.current?.click()}
             className="flex w-full flex-col items-center gap-3 rounded-xl border border-dashed bg-card px-6 py-12 text-center transition-colors hover:bg-muted/40 disabled:opacity-60"
           >
-            {busy === "read" ? <Loader2 className="size-8 animate-spin text-muted-foreground" /> : <FileUp className="size-8 text-muted-foreground" />}
+            <IconSwap state={busy === "read"}>
+              {busy === "read" ? <LoadingDots className="size-8 text-muted-foreground" /> : <FileUp className="size-8 text-muted-foreground" />}
+            </IconSwap>
             <span className="font-medium">{busy === "read" ? t("import.reading") : t("import.choose")}</span>
             {fileName && busy === "read" && <span className="text-sm text-muted-foreground">{fileName}</span>}
           </button>
         )}
-
-
 
         {sections && (
           <section className="rounded-xl border bg-card shadow-sm">
@@ -179,7 +186,7 @@ export function ImportView({ project, feature, onOpenFeature }: ImportViewProps)
                     {t("import.other")}
                   </Button>
                   <Button disabled={busy !== null || plan.length === 0} onClick={() => void runImport()}>
-                    {busy === "import" ? <Loader2 className="animate-spin" /> : <Upload />}
+                    <IconSwap state={busy === "import"}>{busy === "import" ? <LoadingDots /> : <Upload />}</IconSwap>
                     {busy === "import" ? t("import.applying") : t("import.apply")}
                   </Button>
                 </div>

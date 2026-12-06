@@ -1,17 +1,12 @@
+import { NumberStepper } from "@/components/common/NumberStepper";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { Blocks, Check, Info, MapPin, Minus, Monitor, Moon, Package, Plus, RotateCcw, Sun, type LucideIcon } from "lucide-react";
+import { Blocks, Check, Info, MapPin, Monitor, Moon, Package, RotateCcw, Sun, type LucideIcon } from "lucide-react";
 import { ThemeSwatch } from "@/components/packages/ThemeSwatch";
 import { useInstalledThemes } from "@/components/packages/useInstalledThemes";
 import { ModuleOrderCard } from "@/components/settings/ModuleOrderCard";
 import { cardClass, cardHeaderClass } from "@/components/settings/styles";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { setActiveColorTheme, useActiveColorThemeId } from "@/lib/colorTheme";
 import { cn } from "@/lib/utils";
@@ -27,6 +22,8 @@ import {
   usePanelImageSize,
   usePanelMenuEnabled,
   usePreviewTabsEnabled,
+  useSheetPreviewEach,
+  setSheetPreviewEach,
   setPreviewTabsEnabled,
   DEFAULT_PROFILE_FRAME,
   PROFILE_FRAME_WIDTHS,
@@ -35,12 +32,7 @@ import {
   useTextSize,
   type TextSize,
 } from "@/lib/preferences";
-import {
-  setThemeMode,
-  useResolvedTheme,
-  useThemeMode,
-  type ThemeMode,
-} from "@/lib/theme";
+import { setThemeMode, useResolvedTheme, useThemeMode, type ThemeMode } from "@/lib/theme";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
 import { ColorMenu } from "@/components/common/ColorMenu";
 
@@ -62,9 +54,7 @@ const TEXT_SIZE_SAMPLE: Record<TextSize, string> = {
 const tileClass = (selected: boolean) =>
   cn(
     "flex flex-col items-start gap-3 rounded-lg border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-    selected
-      ? "border-primary bg-primary/5 ring-1 ring-primary"
-      : "border-input hover:bg-accent/50",
+    selected ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-input hover:bg-accent/50",
   );
 
 /**
@@ -92,11 +82,7 @@ export function AppearanceSection() {
         </CardHeader>
 
         <CardContent className="px-6 py-6">
-          <div
-            role="radiogroup"
-            aria-label={t("appearance.theme.title")}
-            className="grid gap-3 sm:grid-cols-3"
-          >
+          <div role="radiogroup" aria-label={t("appearance.theme.title")} className="grid gap-3 sm:grid-cols-3">
             {THEME_OPTIONS.map(({ id, icon: Icon }) => {
               const selected = themeMode === id;
               const label = t(`appearance.theme.options.${id}.label`);
@@ -124,10 +110,7 @@ export function AppearanceSection() {
                   <span>
                     <span className="block text-sm font-medium">{label}</span>
 
-                    <span
-                      id={`theme-${id}-description`}
-                      className="mt-1 block text-xs leading-5 text-muted-foreground"
-                    >
+                    <span id={`theme-${id}-description`} className="mt-1 block text-xs leading-5 text-muted-foreground">
                       {description}
                     </span>
                   </span>
@@ -156,11 +139,7 @@ export function AppearanceSection() {
         </CardHeader>
 
         <CardContent className="space-y-6 px-6 py-6">
-          <div
-            role="radiogroup"
-            aria-label={t("appearance.textSize.title")}
-            className="grid gap-3 sm:grid-cols-3"
-          >
+          <div role="radiogroup" aria-label={t("appearance.textSize.title")} className="grid gap-3 sm:grid-cols-3">
             {TEXT_SIZES.map((size) => {
               const selected = textSize === size;
               const label = t(`appearance.textSize.options.${size}.label`);
@@ -178,10 +157,7 @@ export function AppearanceSection() {
                 >
                   <span className="flex w-full items-center justify-between">
                     <span
-                      className={cn(
-                        "flex h-9 min-w-9 items-center justify-center rounded-lg border bg-background px-2 font-semibold",
-                        TEXT_SIZE_SAMPLE[size],
-                      )}
+                      className={cn("flex h-9 min-w-9 items-center justify-center rounded-lg border bg-background px-2 font-semibold", TEXT_SIZE_SAMPLE[size])}
                     >
                       Aa
                     </span>
@@ -192,10 +168,7 @@ export function AppearanceSection() {
                   <span>
                     <span className="block text-sm font-medium">{label}</span>
 
-                    <span
-                      id={`text-size-${size}-description`}
-                      className="mt-1 block text-xs leading-5 text-muted-foreground"
-                    >
+                    <span id={`text-size-${size}-description`} className="mt-1 block text-xs leading-5 text-muted-foreground">
                       {t(`appearance.textSize.options.${size}.description`)}
                     </span>
                   </span>
@@ -205,13 +178,9 @@ export function AppearanceSection() {
           </div>
 
           <div className="rounded-lg border bg-muted/40 p-4">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              {t("appearance.preview.title")}
-            </p>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("appearance.preview.title")}</p>
 
-            <p className="text-sm leading-7">
-              {t("appearance.preview.text")}
-            </p>
+            <p className="text-sm leading-7">{t("appearance.preview.text")}</p>
           </div>
         </CardContent>
       </Card>
@@ -231,6 +200,7 @@ export function AppearanceSection() {
       <ProfileFrameCard />
 
       <PreviewTabsCard />
+      <SheetPreviewCard />
 
       <ModuleOrderCard />
 
@@ -245,13 +215,9 @@ export function AppearanceSection() {
           </div>
 
           <div>
-            <h2 className="text-sm font-semibold">
-              {t("appearance.note.title")}
-            </h2>
+            <h2 className="text-sm font-semibold">{t("appearance.note.title")}</h2>
 
-            <p className="mt-1 text-sm leading-6 text-muted-foreground">
-              {t("appearance.note.text")}
-            </p>
+            <p className="mt-1 text-sm leading-6 text-muted-foreground">{t("appearance.note.text")}</p>
           </div>
         </div>
       </section>
@@ -280,11 +246,7 @@ function ColorThemeCard() {
       </CardHeader>
 
       <CardContent className="space-y-4 px-6 py-6">
-        <div
-          role="radiogroup"
-          aria-label={t("appearance.colorTheme.title")}
-          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
-        >
+        <div role="radiogroup" aria-label={t("appearance.colorTheme.title")} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[...system, ...mine].map((item) => {
             const selected = activeId === item.id;
 
@@ -336,9 +298,7 @@ function PanelMenuCard() {
             <p id="panel-menu-label" className="text-sm font-medium">
               {t("appearance.panelMenu.toggle")}
             </p>
-            <p className="text-sm text-muted-foreground">
-              {enabled ? t("appearance.panelMenu.on") : t("appearance.panelMenu.off")}
-            </p>
+            <p className="text-sm text-muted-foreground">{enabled ? t("appearance.panelMenu.on") : t("appearance.panelMenu.off")}</p>
           </div>
 
           <button
@@ -352,12 +312,7 @@ function PanelMenuCard() {
               enabled ? "bg-primary" : "bg-input",
             )}
           >
-            <span
-              className={cn(
-                "inline-block h-5 w-5 rounded-full bg-background shadow transition-transform",
-                enabled ? "translate-x-5" : "translate-x-0",
-              )}
-            />
+            <span className={cn("inline-block h-5 w-5 rounded-full bg-background shadow transition-transform", enabled ? "translate-x-5" : "translate-x-0")} />
           </button>
         </div>
       </CardContent>
@@ -384,10 +339,7 @@ const FRAME_COLOR_KEYS: Record<(typeof FRAME_COLORS)[number], "white" | "cream" 
 function ProfileFrameCard() {
   const { t } = useTranslation("settings");
   const frame = useProfileFrame();
-  const changed =
-    frame.enabled !== DEFAULT_PROFILE_FRAME.enabled ||
-    frame.color !== DEFAULT_PROFILE_FRAME.color ||
-    frame.width !== DEFAULT_PROFILE_FRAME.width;
+  const changed = frame.enabled !== DEFAULT_PROFILE_FRAME.enabled || frame.color !== DEFAULT_PROFILE_FRAME.color || frame.width !== DEFAULT_PROFILE_FRAME.width;
 
   return (
     <Card className={cardClass}>
@@ -401,9 +353,7 @@ function ProfileFrameCard() {
             <p id="profile-frame-label" className="text-sm font-medium">
               {t("appearance.profileFrame.toggle")}
             </p>
-            <p className="text-sm text-muted-foreground">
-              {frame.enabled ? t("appearance.profileFrame.on") : t("appearance.profileFrame.off")}
-            </p>
+            <p className="text-sm text-muted-foreground">{frame.enabled ? t("appearance.profileFrame.on") : t("appearance.profileFrame.off")}</p>
           </div>
 
           <button
@@ -418,10 +368,7 @@ function ProfileFrameCard() {
             )}
           >
             <span
-              className={cn(
-                "inline-block h-5 w-5 rounded-full bg-background shadow transition-transform",
-                frame.enabled ? "translate-x-5" : "translate-x-0",
-              )}
+              className={cn("inline-block h-5 w-5 rounded-full bg-background shadow transition-transform", frame.enabled ? "translate-x-5" : "translate-x-0")}
             />
           </button>
         </div>
@@ -445,7 +392,9 @@ function ProfileFrameCard() {
           </div>
 
           <div className="space-y-1.5">
-            <p id="profile-frame-width" className="text-sm font-medium">{t("appearance.profileFrame.width")}</p>
+            <p id="profile-frame-width" className="text-sm font-medium">
+              {t("appearance.profileFrame.width")}
+            </p>
             <div role="radiogroup" aria-labelledby="profile-frame-width" className="inline-flex rounded-md border p-0.5">
               {PROFILE_FRAME_WIDTHS.map((width) => (
                 <button
@@ -467,28 +416,15 @@ function ProfileFrameCard() {
           </div>
 
           {/* Retour au cadre par défaut, juste à droite de l'épaisseur. */}
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="h-9"
-            disabled={!changed}
-            onClick={() => setProfileFrame(DEFAULT_PROFILE_FRAME)}
-          >
+          <Button type="button" variant="ghost" size="sm" className="h-9" disabled={!changed} onClick={() => setProfileFrame(DEFAULT_PROFILE_FRAME)}>
             <RotateCcw />
             {t("appearance.profileFrame.reset")}
           </Button>
 
           {/* Aperçu : une photo fictive dans le cadre choisi. */}
           <div className="ml-auto flex items-end gap-3" aria-hidden="true">
-            <span
-              className="profile-frame block size-16 rounded-lg"
-              style={{ background: "linear-gradient(135deg, #6366f1, #0891b2 55%, #f59e0b)" }}
-            />
-            <span
-              className="profile-frame block size-16 rounded-full"
-              style={{ background: "linear-gradient(135deg, #db2777, #7c3aed)" }}
-            />
+            <span className="profile-frame block size-16 rounded-lg" style={{ background: "linear-gradient(135deg, #6366f1, #0891b2 55%, #f59e0b)" }} />
+            <span className="profile-frame block size-16 rounded-full" style={{ background: "linear-gradient(135deg, #db2777, #7c3aed)" }} />
           </div>
         </div>
       </CardContent>
@@ -517,9 +453,7 @@ function PreviewTabsCard() {
             <p id="preview-tabs-label" className="text-sm font-medium">
               {t("appearance.previewTabs.toggle")}
             </p>
-            <p className="text-sm text-muted-foreground">
-              {enabled ? t("appearance.previewTabs.on") : t("appearance.previewTabs.off")}
-            </p>
+            <p className="text-sm text-muted-foreground">{enabled ? t("appearance.previewTabs.on") : t("appearance.previewTabs.off")}</p>
           </div>
 
           <button
@@ -533,12 +467,49 @@ function PreviewTabsCard() {
               enabled ? "bg-primary" : "bg-input",
             )}
           >
-            <span
-              className={cn(
-                "inline-block h-5 w-5 rounded-full bg-background shadow transition-transform",
-                enabled ? "translate-x-5" : "translate-x-0",
-              )}
-            />
+            <span className={cn("inline-block h-5 w-5 rounded-full bg-background shadow transition-transform", enabled ? "translate-x-5" : "translate-x-0")} />
+          </button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+/**
+ * Aperçu des fiches personnage (bouton livre / crayon de la barre
+ * d'onglets) : pour toutes les fiches (par défaut) ou fiche par fiche.
+ */
+function SheetPreviewCard() {
+  const { t } = useTranslation("settings");
+  const each = useSheetPreviewEach();
+
+  return (
+    <Card className={cardClass}>
+      <CardHeader className={cardHeaderClass}>
+        <TitleWithInfo info={t("appearance.sheetPreview.description")}>{t("appearance.sheetPreview.title")}</TitleWithInfo>
+      </CardHeader>
+
+      <CardContent className="px-6 py-6">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p id="sheet-preview-label" className="text-sm font-medium">
+              {t("appearance.sheetPreview.toggle")}
+            </p>
+            <p className="text-sm text-muted-foreground">{each ? t("appearance.sheetPreview.on") : t("appearance.sheetPreview.off")}</p>
+          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={each}
+            aria-labelledby="sheet-preview-label"
+            onClick={() => setSheetPreviewEach(!each)}
+            className={cn(
+              "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+              each ? "bg-primary" : "bg-input",
+            )}
+          >
+            <span className={cn("inline-block h-5 w-5 rounded-full bg-background shadow transition-transform", each ? "translate-x-5" : "translate-x-0")} />
           </button>
         </div>
       </CardContent>
@@ -567,55 +538,25 @@ function PanelImageCard() {
 
       <CardContent className="grid gap-6 px-6 py-6 sm:grid-cols-[1fr_14rem]">
         <div className="space-y-4">
-          <div className="flex items-center gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              size="icon-sm"
-              aria-label={t("appearance.panelImage.smaller")}
-              title={t("appearance.panelImage.smaller")}
-              disabled={size <= PANEL_IMAGE_MIN}
-              onClick={() => setPanelImageSize(size - PANEL_IMAGE_STEP)}
-            >
-              <Minus />
-            </Button>
-            <input
-              type="range"
-              min={PANEL_IMAGE_MIN}
-              max={PANEL_IMAGE_MAX}
-              step={PANEL_IMAGE_STEP}
-              value={size}
-              onChange={(e) => setPanelImageSize(Number(e.target.value))}
-              aria-label={t("appearance.panelImage.title")}
-              aria-valuetext={t("appearance.panelImage.value", { size })}
-              className="h-2 flex-1 cursor-pointer accent-primary"
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="icon-sm"
-              aria-label={t("appearance.panelImage.larger")}
-              title={t("appearance.panelImage.larger")}
-              disabled={size >= PANEL_IMAGE_MAX}
-              onClick={() => setPanelImageSize(size + PANEL_IMAGE_STEP)}
-            >
-              <Plus />
-            </Button>
-          </div>
-
+          <NumberStepper
+            value={size}
+            min={PANEL_IMAGE_MIN}
+            max={PANEL_IMAGE_MAX}
+            step={PANEL_IMAGE_STEP}
+            format={(value) => t("appearance.panelImage.value", { size: value })}
+            aria-label={t("appearance.panelImage.title")}
+            decreaseLabel={t("appearance.panelImage.smaller")}
+            increaseLabel={t("appearance.panelImage.larger")}
+            onChange={(value) => value !== null && setPanelImageSize(value)}
+            valueClassName="w-24"
+          />
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <span className="text-muted-foreground">
               {t("appearance.panelImage.value", { size })}
               {" · "}
               {t("appearance.panelImage.range", { min: PANEL_IMAGE_MIN, max: PANEL_IMAGE_MAX })}
             </span>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              disabled={size === PANEL_IMAGE_DEFAULT}
-              onClick={() => setPanelImageSize(PANEL_IMAGE_DEFAULT)}
-            >
+            <Button type="button" variant="ghost" size="sm" disabled={size === PANEL_IMAGE_DEFAULT} onClick={() => setPanelImageSize(PANEL_IMAGE_DEFAULT)}>
               <RotateCcw />
               {t("appearance.panelImage.reset")}
             </Button>
@@ -624,9 +565,7 @@ function PanelImageCard() {
 
         {/* Aperçu : trois lignes comme dans le panneau du milieu. */}
         <div className="rounded-lg border bg-sidebar p-2" aria-hidden="true">
-          <p className="mb-1 px-2 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
-            {t("appearance.preview.title")}
-          </p>
+          <p className="mb-1 px-2 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">{t("appearance.preview.title")}</p>
           {rows.map(({ key, label, icon: Icon }) => (
             <div key={key} className="flex items-center gap-2 rounded-md px-2 py-1 text-sm">
               {Icon ? (

@@ -34,7 +34,7 @@ export function ProfileCard({
   children: ReactNode;
 }) {
   return (
-    <li>
+    <li className="h-full">
       <button
         type="button"
         onClick={onOpen}
@@ -46,10 +46,7 @@ export function ProfileCard({
       >
         <span className="relative block h-24 overflow-hidden bg-muted" aria-hidden="true">
           {palette.length > 0 ? (
-            <span
-              className="block size-full"
-              style={{ background: palette.length === 1 ? palette[0] : `linear-gradient(120deg, ${palette.join(", ")})` }}
-            />
+            <span className="block size-full" style={{ background: palette.length === 1 ? palette[0] : `linear-gradient(120deg, ${palette.join(", ")})` }} />
           ) : url ? (
             <img src={url} alt="" className="size-full scale-125 object-cover opacity-60 blur-xl" />
           ) : (

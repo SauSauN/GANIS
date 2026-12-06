@@ -1,27 +1,15 @@
 import { FilterResults } from "@/components/common/FilterResults";
+import { SEGMENTED_GROUP, SEGMENTED_ITEM, SEGMENTED_ON } from "@/components/common/segmented";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { portraitFrameKey } from "@/lib/imageFrame";
 import { useImageFrame } from "@/stores/imageFrameStore";
-import {
-  ChevronDown,
-  ChevronRight,
-  ChevronsDownUp,
-  ChevronsUpDown,
-  LayoutGrid,
-  ListTree,
-  Loader2,
-  MapPinned,
-  Plus,
-  Search,
-} from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, LayoutGrid, ListTree, MapPinned, Plus, Search } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { ProfileCard } from "@/components/common/ProfileCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  categoryBackdrop,
-  typeIcon,
-} from "@/components/locations/locationStyle";
+import { categoryBackdrop, typeIcon } from "@/components/locations/locationStyle";
 import { LocationThumb, TypeBadge } from "@/components/locations/LocationVisuals";
 import { useLocationLabels, type LocationLabels } from "@/components/locations/useLocationLabels";
 import { PageShell, fieldClass } from "@/components/workspace/views/PageShell";
@@ -41,6 +29,7 @@ import { cn } from "@/lib/utils";
 import { TreeGuides } from "@/components/common/TreeGuides";
 import { useLocationImageUrl, useLocationStore, useProjectLocations } from "@/stores/locationStore";
 import type { CustomLocationType, Location } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface LocationListViewProps {
   projectId: string;
@@ -73,7 +62,10 @@ function saveLayout(layout: Layout) {
 }
 
 function normalize(text: string): string {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
 }
 
 /**
@@ -109,9 +101,7 @@ export function LocationListView({ projectId, feature, onOpenFeature }: Location
 
   const matches = (location: Location) =>
     (!category || categoryOf(location) === category) &&
-    (!needle ||
-      normalize(location.name).includes(needle) ||
-      normalize(location.fields.aliases ?? "").includes(needle));
+    (!needle || normalize(location.name).includes(needle) || normalize(location.fields.aliases ?? "").includes(needle));
 
   const matching = locations.filter(matches);
 
@@ -136,9 +126,7 @@ export function LocationListView({ projectId, feature, onOpenFeature }: Location
   }, [filtering, locations, needle, category]);
 
   const tree = useMemo(() => buildLocationTree(locations), [locations]);
-  const rows = flattenTree(tree, filtering ? new Set() : collapsed).filter(
-    (node) => !visibleIds || visibleIds.has(node.location.id),
-  );
+  const rows = flattenTree(tree, filtering ? new Set() : collapsed).filter((node) => !visibleIds || visibleIds.has(node.location.id));
   const parents = tree.length > 0 ? locations.filter((l) => locations.some((c) => c.parentId === l.id)) : [];
 
   function chooseLayout(next: Layout) {
@@ -185,7 +173,7 @@ export function LocationListView({ projectId, feature, onOpenFeature }: Location
           </div>
         ) : (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <LoadingDots className="size-4" aria-hidden="true" />
             {t("list.loading")}
           </p>
         )}
@@ -202,25 +190,12 @@ export function LocationListView({ projectId, feature, onOpenFeature }: Location
   // ---------------------------------------------------------------------------
 
   return (
-    <PageShell
-      title={feature.label}
-      description={t("list.count", { count: locations.length })}
-      actions={createButton}
-    >
+    <PageShell title={feature.label} description={t("list.count", { count: locations.length })} actions={createButton}>
       {/* Barre d'outils */}
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative min-w-56 flex-1">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("list.search")}
-            aria-label={t("list.search")}
-            className="pl-8"
-          />
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("list.search")} aria-label={t("list.search")} className="pl-8" />
         </div>
 
         {/* Filtre par catégorie : menu déroulant (avec le nombre de lieux),
@@ -242,19 +217,13 @@ export function LocationListView({ projectId, feature, onOpenFeature }: Location
         </select>
 
         {layout === "tree" && !filtering && parents.length > 0 && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() =>
-              setCollapsed(collapsed.size > 0 ? new Set() : new Set(parents.map((item) => item.id)))
-            }
-          >
-            {collapsed.size > 0 ? <ChevronsUpDown /> : <ChevronsDownUp />}
+          <Button variant="ghost" size="sm" onClick={() => setCollapsed(collapsed.size > 0 ? new Set() : new Set(parents.map((item) => item.id)))}>
+            <IconSwap state={collapsed.size > 0}>{collapsed.size > 0 ? <ChevronsUpDown /> : <ChevronsDownUp />}</IconSwap>
             {collapsed.size > 0 ? t("list.expandAll") : t("list.collapseAll")}
           </Button>
         )}
 
-        <div className="inline-flex rounded-md border p-0.5" role="group">
+        <div className={cn(SEGMENTED_GROUP, "h-9")} role="group">
           {(
             [
               ["tree", ListTree],
@@ -268,10 +237,7 @@ export function LocationListView({ projectId, feature, onOpenFeature }: Location
               onClick={() => chooseLayout(item)}
               title={t(`list.${item}`)}
               aria-label={t(`list.${item}`)}
-              className={cn(
-                "flex size-7 items-center justify-center rounded transition-colors",
-                layout === item ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground",
-              )}
+              className={cn(SEGMENTED_ITEM, "aspect-square justify-center px-0", layout === item && SEGMENTED_ON)}
             >
               <Icon className="size-3.5" aria-hidden="true" />
             </button>
@@ -290,7 +256,7 @@ export function LocationListView({ projectId, feature, onOpenFeature }: Location
       )}
 
       {matching.length === 0 ? (
-<div className="rounded-xl border border-dashed px-6 py-14 text-center text-sm text-muted-foreground">
+        <div className="rounded-xl border border-dashed px-6 py-14 text-center text-sm text-muted-foreground">
           <MapPinned className="mx-auto mb-3 size-8 opacity-40" aria-hidden="true" />
           {locations.length === 0 ? t("list.empty.title") : t("list.noResult")}
         </div>
@@ -312,7 +278,7 @@ export function LocationListView({ projectId, feature, onOpenFeature }: Location
           ))}
         </ul>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
+        <ul className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
           {matching.map((location) => (
             <GridCard
               key={location.id}
@@ -375,12 +341,9 @@ function TreeRow({
         disabled={!hasChildren || !onToggle}
         onClick={onToggle}
         aria-label={expanded ? t("list.collapse") : t("list.expand")}
-        className={cn(
-          "flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-secondary",
-          !hasChildren && "invisible",
-        )}
+        className={cn("flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-secondary", !hasChildren && "invisible")}
       >
-        {expanded ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+        <IconSwap state={expanded}>{expanded ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}</IconSwap>
       </button>
 
       <button
@@ -392,13 +355,9 @@ function TreeRow({
         <span className="min-w-0 truncate text-sm font-medium group-hover:text-primary">{location.name}</span>
         <TypeBadge type={location.type} customTypes={customTypes} labels={labels} className="shrink-0" />
         {location.status !== DEFAULT_STATUS && (
-          <span className="hidden shrink-0 rounded-full border px-2 py-0.5 text-xs text-muted-foreground md:inline">
-            {labels.status(location.status)}
-          </span>
+          <span className="hidden shrink-0 rounded-full border px-2 py-0.5 text-xs text-muted-foreground md:inline">{labels.status(location.status)}</span>
         )}
-        {hasChildren && (
-          <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">{children.length}</span>
-        )}
+        {hasChildren && <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">{children.length}</span>}
       </button>
 
       <button
@@ -438,20 +397,11 @@ function GridCard({
   const summary = location.fields.description?.trim();
 
   return (
-    <ProfileCard
-      url={url}
-      frame={frame}
-      palette={parseList(location.fields.colorPalette)}
-      backdrop={categoryBackdrop(category)}
-      icon={Icon}
-      onOpen={onOpen}
-    >
+    <ProfileCard url={url} frame={frame} palette={parseList(location.fields.colorPalette)} backdrop={categoryBackdrop(category)} icon={Icon} onOpen={onOpen}>
       <span className="truncate text-lg font-semibold group-hover:text-primary">{location.name}</span>
       <span className="flex flex-wrap items-center gap-1.5">
         <TypeBadge type={location.type} customTypes={customTypes} labels={labels} />
-        {parent && (
-          <span className="truncate text-xs text-muted-foreground">{t("list.inside", { name: parent.name })}</span>
-        )}
+        {parent && <span className="truncate text-xs text-muted-foreground">{t("list.inside", { name: parent.name })}</span>}
       </span>
       {summary && <span className="line-clamp-3 text-sm leading-6 text-muted-foreground">{summary}</span>}
     </ProfileCard>

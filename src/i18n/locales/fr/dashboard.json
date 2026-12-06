@@ -45,7 +45,7 @@
     "createFirst": "Créer mon premier projet",
     "trash": {
       "title": "La corbeille est vide",
-      "description": "Les projets supprimés restent ici 30 jours avant d'être effacés définitivement."
+      "description": "Gardés 30 jours avant suppression."
     }
   },
   "errors": {

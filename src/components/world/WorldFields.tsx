@@ -77,14 +77,7 @@ export function WorldFieldInput({
 
     default:
       return (
-        <Input
-          id={id}
-          value={value}
-          maxLength={field.maxLength}
-          placeholder={placeholder}
-          disabled={disabled}
-          onChange={(e) => onChange(e.target.value)}
-        />
+        <Input id={id} value={value} maxLength={field.maxLength} placeholder={placeholder} disabled={disabled} onChange={(e) => onChange(e.target.value)} />
       );
   }
 }
@@ -156,14 +149,7 @@ export function WorldParentSelect({
   const options = current && !candidates.includes(current) ? [...candidates, current] : candidates;
 
   return (
-    <WorldEntrySelect
-      id={id}
-      value={value ?? ""}
-      onChange={(next) => onChange(next || null)}
-      entries={options}
-      emptyLabel={emptyLabel}
-      disabled={disabled}
-    />
+    <WorldEntrySelect id={id} value={value ?? ""} onChange={(next) => onChange(next || null)} entries={options} emptyLabel={emptyLabel} disabled={disabled} />
   );
 }
 

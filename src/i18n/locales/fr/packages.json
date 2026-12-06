@@ -77,7 +77,7 @@
   },
   "mine": {
     "emptyTitle": "Aucun thème créé pour l'instant",
-    "emptyDeveloper": "Créez votre premier thème : il sera utilisable tout de suite.",
+    "emptyDeveloper": "Créez votre premier thème.",
     "create": "Créer un thème",
     "loadFailed": "Impossible de charger vos thèmes.",
     "retry": "Réessayer"

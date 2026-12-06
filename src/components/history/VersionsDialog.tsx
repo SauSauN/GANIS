@@ -139,9 +139,7 @@ export function VersionsDialog({ open, onClose, projectId, kind, itemId, name }:
     try {
       const result = await api.listVersions(projectId, kind, itemId);
       setList(result);
-      setSelected((current) =>
-        current && result.versions.some((v) => v.id === current) ? current : (result.versions[0]?.id ?? null),
-      );
+      setSelected((current) => (current && result.versions.some((v) => v.id === current) ? current : (result.versions[0]?.id ?? null)));
     } catch (cause) {
       setError(errorText(cause));
     }
@@ -223,7 +221,7 @@ export function VersionsDialog({ open, onClose, projectId, kind, itemId, name }:
       <div className="flex items-start justify-between gap-4 border-b px-6 py-4">
         <div className="min-w-0">
           <DialogTitle className="flex items-center gap-2">
-            <History className="size-5 text-primary" />
+            <History className="size-5 text-muted-foreground" />
             {t("title", { name })}
           </DialogTitle>
           <DialogDescription className="mt-1.5">{t("description")}</DialogDescription>
@@ -269,7 +267,7 @@ export function VersionsDialog({ open, onClose, projectId, kind, itemId, name }:
           </form>
 
           <ul className="min-h-0 flex-1 overflow-y-auto p-2" aria-label={t("listLabel")}>
-            {list === null && !error && <li className="p-3 text-sm text-muted-foreground">{t("loading")}</li>}
+            {list === null && !error && <li className="loading-delayed p-3 text-sm text-muted-foreground">{t("loading")}</li>}
             {list?.versions.length === 0 && <li className="p-3 text-sm text-muted-foreground">{t("none")}</li>}
             {list?.versions.map((item) => (
               <li key={item.id} className="group/version relative">
@@ -283,9 +281,7 @@ export function VersionsDialog({ open, onClose, projectId, kind, itemId, name }:
                   )}
                 >
                   <span className="text-sm font-medium">{formatNoteDate(item.createdAt, i18n.language)}</span>
-                  <span className={cn("truncate text-xs", item.name ? "text-primary" : "text-muted-foreground")}>
-                    {item.name || t("auto")}
-                  </span>
+                  <span className={cn("truncate text-xs", item.name ? "text-primary" : "text-muted-foreground")}>{item.name || t("auto")}</span>
                 </button>
                 {confirming === item.id ? (
                   <button
@@ -359,9 +355,7 @@ export function VersionsDialog({ open, onClose, projectId, kind, itemId, name }:
 }
 
 /** Bouton « Versions » des écrans (note, synopsis, fiches). */
-export function VersionsButton(
-  props: Omit<VersionsDialogProps, "open" | "onClose"> & { className?: string; iconOnly?: boolean },
-) {
+export function VersionsButton(props: Omit<VersionsDialogProps, "open" | "onClose"> & { className?: string; iconOnly?: boolean }) {
   const { t } = useTranslation("versions");
   const [open, setOpen] = useState(false);
   const { className, iconOnly, ...rest } = props;

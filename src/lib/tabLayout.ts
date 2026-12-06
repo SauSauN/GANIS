@@ -46,10 +46,7 @@ export function normalize(layout: Omit<TabLayout, "preview"> & { preview?: strin
   const others = tabs.filter((id) => !pinnedSet.has(id));
 
   // L'aperçu doit être ouvert et ne jamais être épinglé.
-  const preview =
-    layout.preview && tabs.includes(layout.preview) && !pinnedSet.has(layout.preview)
-      ? layout.preview
-      : null;
+  const preview = layout.preview && tabs.includes(layout.preview) && !pinnedSet.has(layout.preview) ? layout.preview : null;
 
   return { tabs: [...pinned, ...others], pinned, preview };
 }
@@ -71,11 +68,7 @@ function arrayMove<T>(list: T[], from: number, to: number): T[] {
  *   tableau de bord, des paramètres…), s'il y en a ;
  * - sinon de l'onglet d'accueil (s'il n'est pas déjà épinglé).
  */
-export function initialLayout(
-  projectId: string,
-  homeTab: string,
-  isValid: (id: string) => boolean,
-): TabLayout {
+export function initialLayout(projectId: string, homeTab: string, isValid: (id: string) => boolean): TabLayout {
   const pinned = loadPinnedTabs(projectId, isValid);
   const session = loadOpenTabs(projectId, isValid);
 
@@ -111,11 +104,7 @@ export function addTab(layout: TabLayout, id: string): TabLayout {
  * `canReplace` dit si l'aperçu actuel peut disparaître (pas de
  * modification en attente, par exemple).
  */
-export function previewTab(
-  layout: TabLayout,
-  id: string,
-  canReplace: (previewId: string) => boolean = () => true,
-): TabLayout {
+export function previewTab(layout: TabLayout, id: string, canReplace: (previewId: string) => boolean = () => true): TabLayout {
   if (layout.tabs.includes(id)) {
     return layout;
   }
@@ -172,11 +161,7 @@ export type CloseScope = "this" | "others" | "left" | "right" | "all";
  * `id`. Les onglets épinglés ne sont jamais concernés : il faut d'abord
  * les désépingler.
  */
-export function tabsToClose(
-  layout: TabLayout,
-  id: string,
-  scope: CloseScope,
-): string[] {
+export function tabsToClose(layout: TabLayout, id: string, scope: CloseScope): string[] {
   const index = layout.tabs.indexOf(id);
 
   if (index < 0) {
@@ -262,11 +247,7 @@ export function togglePin(layout: TabLayout, id: string): TabLayout {
  * parmi les épinglés, il est épinglé ; déposé parmi les autres, il est
  * désépinglé.
  */
-export function moveTab(
-  layout: TabLayout,
-  activeId: string,
-  overId: string,
-): TabLayout {
+export function moveTab(layout: TabLayout, activeId: string, overId: string): TabLayout {
   const from = layout.tabs.indexOf(activeId);
   const to = layout.tabs.indexOf(overId);
 
@@ -293,11 +274,7 @@ export function moveTab(
  * Déplacement au clavier : décale un onglet d'une place, sans quitter
  * son groupe (épinglés ou non). Rien ne se passe au bord du groupe.
  */
-export function shiftTab(
-  layout: TabLayout,
-  id: string,
-  delta: -1 | 1,
-): TabLayout {
+export function shiftTab(layout: TabLayout, id: string, delta: -1 | 1): TabLayout {
   const from = layout.tabs.indexOf(id);
 
   if (from < 0) {
@@ -328,10 +305,7 @@ const KEY_PREFIX = "ganis-pinned-tabs:";
  * Onglets épinglés mémorisés pour un projet. Les identifiants qui n'existent
  * plus (fonctionnalité retirée ou renommée) sont ignorés.
  */
-export function loadPinnedTabs(
-  projectId: string,
-  isValid: (id: string) => boolean,
-): string[] {
+export function loadPinnedTabs(projectId: string, isValid: (id: string) => boolean): string[] {
   try {
     const raw = localStorage.getItem(KEY_PREFIX + projectId);
 
@@ -345,11 +319,7 @@ export function loadPinnedTabs(
       return [];
     }
 
-    return unique(
-      parsed.filter(
-        (id): id is string => typeof id === "string" && isValid(id),
-      ),
-    ).slice(0, MAX_PINNED);
+    return unique(parsed.filter((id): id is string => typeof id === "string" && isValid(id))).slice(0, MAX_PINNED);
   } catch {
     return [];
   }
@@ -393,10 +363,7 @@ export interface OpenTabs {
  * Onglets laissés ouverts dans ce projet pendant la session, ou `null` si
  * le projet n'a pas encore été ouvert depuis la connexion.
  */
-export function loadOpenTabs(
-  projectId: string,
-  isValid: (id: string) => boolean,
-): OpenTabs | null {
+export function loadOpenTabs(projectId: string, isValid: (id: string) => boolean): OpenTabs | null {
   try {
     const raw = sessionStorage.getItem(SESSION_PREFIX + projectId);
 
@@ -410,16 +377,9 @@ export function loadOpenTabs(
       return null;
     }
 
-    const tabs = unique(
-      parsed.tabs.filter(
-        (id): id is string => typeof id === "string" && isValid(id),
-      ),
-    ).slice(0, MAX_OPEN);
+    const tabs = unique(parsed.tabs.filter((id): id is string => typeof id === "string" && isValid(id))).slice(0, MAX_OPEN);
 
-    const active =
-      typeof parsed.active === "string" && tabs.includes(parsed.active)
-        ? parsed.active
-        : null;
+    const active = typeof parsed.active === "string" && tabs.includes(parsed.active) ? parsed.active : null;
 
     return { tabs, active };
   } catch {

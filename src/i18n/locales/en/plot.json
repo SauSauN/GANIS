@@ -74,7 +74,7 @@
     "writtenHint": "Events written or revised",
     "empty": {
       "title": "Your plot is empty",
-      "hint": "Double-click a column to place a first event, or create events from the structure (“…” menu)."
+      "hint": "Double-click a column to start."
     },
     "tensionHelp": "Click or drag to draw the tension; double-click to clear a moment",
     "tensionAria": "Tension curve, moment by moment",
@@ -106,7 +106,7 @@
     "continuous": "Continuous",
     "showOnBoard": "Show on the board",
     "emptyTitle": "Nothing to read yet",
-    "emptyHint": "Place events on the plot board: they will read here, with their characters, locations, chapters and notes.",
+    "emptyHint": "Add events on the board.",
     "openBoard": "Open the board",
     "position": "{{index}} of {{count}}",
     "noNote": "Nothing is written yet about what happens.",
@@ -139,16 +139,16 @@
   "issues": {
     "title": "Automatic checks",
     "hint": "Invitations to look at the structure, not errors: nothing is fixed automatically.",
-    "none": "Nothing to report: every plot is connected and time flows the right way.",
+    "none": "Nothing to report.",
     "untitled": "An event in “{{lane}}” has no title (moment {{moment}}).",
     "mainGap": "The main plot stays empty for {{count}} moments before “{{title}}”.",
     "laneIsolated": "The plot “{{lane}}” is not linked to any other.",
     "laneUnreached": "The plot “{{lane}}” never reaches the main plot, even indirectly.",
     "backInTime": "The link “{{title}}” goes back in time.",
-    "badDate": "The date of “{{title}}” ({{date}}) is not recognised.",
     "mysteryNoClue": "The mystery “{{question}}” has no clue.",
     "mysteryNoAnswer": "The mystery “{{question}}” is marked solved but has no answer.",
-    "noPivot": "No turning point is marked in the story."
+    "noPivot": "No turning point is marked in the story.",
+    "pastAfterStory": "“{{title}}” is dated before “{{past}}”, which is told as the past."
   },
   "mysteries": {
     "hint": "A mystery is a question whose answer the reader awaits. Plant its clues in events and pick the event of the revelation.",
@@ -202,8 +202,8 @@
     "addNote": "Link a note…",
     "writeScene": "Write the scene",
     "writeSceneHint": "Creates a note linked to this event and opens it",
-    "date": "In-story date (for the timeline)",
-    "datePlaceholder": "e.g. 1987-08-20 or 20 August 1987",
+    "date": "In-story date (free text)",
+    "datePlaceholder": "e.g. 3rd moon of year 312",
     "readFromHere": "Read from here",
     "duplicate": "Duplicate",
     "delete": "Delete",
@@ -225,7 +225,10 @@
     },
     "entries": "Items, fauna and flora, factions…",
     "addEntry": "Add an item, a faction…",
-    "removeEntry": "Remove {{name}}"
+    "removeEntry": "Remove {{name}}",
+    "year": "Year (timeline)",
+    "yearEnd": "Until (period)",
+    "yearPlaceholder": "e.g. 312"
   },
   "link": {
     "from": "From",
@@ -324,13 +327,7 @@
     "three": {
       "name": "Three acts",
       "description": "The classic structure: setup, confrontation, resolution.",
-      "beats": [
-        "Act I: setup",
-        "Inciting incident",
-        "Act II: confrontation",
-        "Point of no return",
-        "Act III: resolution"
-      ]
+      "beats": ["Act I: setup", "Inciting incident", "Act II: confrontation", "Point of no return", "Act III: resolution"]
     },
     "hero": {
       "name": "Hero's journey (summary)",
@@ -369,107 +366,47 @@
     "circle": {
       "name": "Eight-point circle",
       "description": "Comfort, need, the unknown, trials, return transformed.",
-      "beats": [
-        "Comfort zone",
-        "A need",
-        "Unfamiliar situation",
-        "Adapting",
-        "What they get",
-        "What it costs",
-        "Return",
-        "Change"
-      ]
+      "beats": ["Comfort zone", "A need", "Unfamiliar situation", "Adapting", "What they get", "What it costs", "Return", "Change"]
     },
     "five": {
       "name": "Five acts (Freytag)",
       "description": "The classic dramatic pyramid: exposition, rising action, climax, falling action, resolution.",
-      "beats": [
-        "Exposition",
-        "Rising action",
-        "Climax",
-        "Falling action",
-        "Resolution"
-      ]
+      "beats": ["Exposition", "Rising action", "Climax", "Falling action", "Resolution"]
     },
     "seven": {
       "name": "Seven-point structure",
       "description": "Dan Wells: start from the ending and build the path to it.",
-      "beats": [
-        "Hook",
-        "First plot turn",
-        "First pinch",
-        "Midpoint",
-        "Second pinch",
-        "Second plot turn",
-        "Resolution"
-      ]
+      "beats": ["Hook", "First plot turn", "First pinch", "Midpoint", "Second pinch", "Second plot turn", "Resolution"]
     },
     "kishotenketsu": {
       "name": "Kishōtenketsu",
       "description": "A four-part structure from East Asia, common in manga, with no mandatory conflict.",
-      "beats": [
-        "Ki: introduction",
-        "Shō: development",
-        "Ten: twist",
-        "Ketsu: conclusion"
-      ]
+      "beats": ["Ki: introduction", "Shō: development", "Ten: twist", "Ketsu: conclusion"]
     },
     "fichtean": {
       "name": "Fichtean curve",
       "description": "A series of ever-stronger crises, ideal for suspense.",
-      "beats": [
-        "Opening crisis",
-        "First crisis",
-        "Complication",
-        "Major crisis",
-        "Climax",
-        "Falling action"
-      ]
+      "beats": ["Opening crisis", "First crisis", "Complication", "Major crisis", "Climax", "Falling action"]
     },
     "spine": {
       "name": "Story spine",
       "description": "Kenn Adams: “Once upon a time… until one day…”",
-      "beats": [
-        "Once upon a time",
-        "Every day",
-        "But one day",
-        "Because of that",
-        "Because of that, again",
-        "Until finally",
-        "And ever since then"
-      ]
+      "beats": ["Once upon a time", "Every day", "But one day", "Because of that", "Because of that, again", "Until finally", "And ever since then"]
     },
     "mystery": {
       "name": "Mystery",
       "description": "The beats of a detective plot, from the crime to the reveal.",
-      "beats": [
-        "The crime",
-        "The investigation begins",
-        "Red herrings",
-        "Midpoint revelation",
-        "The detective in danger",
-        "The reveal",
-        "Epilogue"
-      ]
+      "beats": ["The crime", "The investigation begins", "Red herrings", "Midpoint revelation", "The detective in danger", "The reveal", "Epilogue"]
     },
     "romance": {
       "name": "Romance",
       "description": "The main beats of a love story, from meeting to ending.",
-      "beats": [
-        "The meet",
-        "Attraction",
-        "Getting closer",
-        "Midpoint: commitment",
-        "Doubts",
-        "The break-up",
-        "The grand gesture",
-        "Together"
-      ]
+      "beats": ["The meet", "Attraction", "Getting closer", "Midpoint: commitment", "Doubts", "The break-up", "The grand gesture", "Together"]
     },
     "steps_one": "{{count}} step",
     "steps_other": "{{count}} steps",
     "mine": "My templates",
-    "mineEmpty": "No personal template yet. Create your own: one step per line.",
+    "mineEmpty": "No personal templates.",
     "create": "Create a template",
     "fromActs": "Start from the current acts",
     "name": "Template name",
@@ -528,14 +465,14 @@
       "magic": "Events where “{{name}}” is at play."
     },
     "empty": {
-      "character": "This character does not appear in any plot event yet.",
-      "location": "No plot event takes place here yet.",
-      "node": "No plot event is told here yet.",
-      "item": "This item doesn't appear in any plot event yet.",
-      "species": "This entry doesn't appear in any plot event yet.",
-      "faction": "This faction isn't involved in any plot event yet.",
-      "people": "This entry doesn't appear in any plot event yet.",
-      "magic": "This magic isn't at play in any plot event yet."
+      "character": "In no event.",
+      "location": "In no event.",
+      "node": "No events.",
+      "item": "In no event.",
+      "species": "In no event.",
+      "faction": "In no event.",
+      "people": "In no event.",
+      "magic": "In no event."
     },
     "openBoard": "Open the plot board",
     "read": "Read",
@@ -544,7 +481,22 @@
   "settings": {
     "colors": "Plot colours",
     "colorsHint": "Each plot's colour on the board, in the reading and on the sheets. New plots get a free colour automatically.",
-    "colorOf": "Colour of “{{name}}”"
+    "colorOf": "Colour of “{{name}}”",
+    "timeline": "Timeline",
+    "timelineHint": "What the timeline shows: how far it can zoom in (and what you can enter for each event) and the name of the years. Dates already entered are kept if you go back to a coarser precision.",
+    "precision": "Date precision",
+    "precisions": {
+      "year": "Year",
+      "month": "Month",
+      "day": "Day",
+      "hour": "Hour"
+    },
+    "precisionHelp": {
+      "year": "Events are placed to the nearest year.",
+      "month": "Each event can have a month; the timeline zooms down to months.",
+      "day": "Each event can have a month and a day; the timeline zooms down to days.",
+      "hour": "Each event can have a month, a day and an hour; the timeline zooms down to hours."
+    }
   },
   "scene": {
     "showOnBoard": "Show on the board",
@@ -575,5 +527,112 @@
     "events_other": "{{count}} plot events told here",
     "noEvents": "no event",
     "noEventsHint": "No plot event is told in this scene (scene sheet › Plot)."
+  },
+  "timeline": {
+    "title": "Timeline",
+    "empty": "No events yet.",
+    "storyStart": "Story starts",
+    "yearValue": "{{label}} {{year}}",
+    "yearLabel": "Name of the years",
+    "yearLabelPlaceholder": "year, AE…",
+    "zoomIn": "Zoom in (+ key)",
+    "zoomOut": "Zoom out (− key)",
+    "legendPoint": "Event",
+    "legendSpan": "Period",
+    "legendPast": "Narrative past",
+    "eras": "Eras",
+    "erasHint": "The great periods of your world, as bands above the years of the timeline. Click an era to edit it.",
+    "addEra": "Add an era",
+    "newEra": "New era",
+    "eraName": "Era name",
+    "eraFrom": "Start year",
+    "eraTo": "End year",
+    "eraColor": "Era colour",
+    "deleteEra": "Delete the era “{{name}}”",
+    "undated": "Events without a year",
+    "undatedHint": "Enter the year of each one: it will take its place on the timeline.",
+    "select": "Choose an event on the timeline to see its details.",
+    "lane": "Plot line",
+    "moment": "Moment",
+    "date": "Date",
+    "years": "Years",
+    "place": "Place",
+    "characters": "Characters",
+    "ages": "Ages at that date",
+    "age_one": "{{count}} year old",
+    "age_other": "{{count}} years old",
+    "notBorn": "not born yet",
+    "unknownBirth": "birth unknown",
+    "openOnBoard": "Show on the board",
+    "hiddenLane": "hidden plot line",
+    "tabs": {
+      "event": "Event",
+      "eras": "Eras"
+    },
+    "showPanel": "Show the panel",
+    "hidePanel": "Hide the panel",
+    "previous": "Previous event",
+    "next": "Next event",
+    "position": "{{index}} of {{total}} in time",
+    "calendarHint": "The name of the years is shown on the timeline (“year 312”, “312 AE”…).",
+    "emptyTitle": "The timeline is empty",
+    "span": "Duration",
+    "years_one": "{{count}} year",
+    "years_other": "{{count}} years",
+    "noCharactersInEvent": "No characters in this event.",
+    "defaultYear": "default year",
+    "showUndated": "Show events without a year",
+    "undatedCount_one": "{{count}} without a year",
+    "undatedCount_other": "{{count}} without a year",
+    "zoom": "Zoom",
+    "legend": "Key:",
+    "legendDefault": "No year (placed in {{year}})",
+    "openBoard": "Open the board",
+    "undatedInfo": "An event without a year is placed in {{year}} for now, faded and in italics. Give it its year here or in its details.",
+    "first": "First event",
+    "yearLabelExample": "Example: {{value}}",
+    "noEras": "No eras yet.",
+    "noYearNotice": "This event has no year yet: it is placed in {{year}} for now. Enter its year below.",
+    "when": "When",
+    "whenHint": "The start year places the event on the timeline. An end year turns it into a period (a bar).",
+    "stepTitle": "Gap between two marks",
+    "stepYear_one": "{{count}} year",
+    "stepYear_other": "{{count}} years",
+    "stepMonth_one": "{{count}} month",
+    "stepMonth_other": "{{count}} months",
+    "stepDay_one": "{{count}} day",
+    "stepDay_other": "{{count}} days",
+    "stepHour_one": "{{count}} hour",
+    "stepHour_other": "{{count}} hours",
+    "dateMonth": "{{month}} {{year}}",
+    "dateDay": "{{month}} {{day}}, {{year}}",
+    "dateHour": "{{month}} {{day}}, {{year}}, {{hour}}:00",
+    "overview": "Timeline overview",
+    "overviewValue": "From {{value}}",
+    "goToStoryStart": "Go back to the start of the story, at the same zoom",
+    "legendButton": "Key",
+    "showLegend": "Show the key",
+    "hideLegend": "Hide the key",
+    "editEras": "click to edit the eras",
+    "panel": "Right panel",
+    "show": {
+      "event": "Show the chosen event",
+      "eras": "Show and create the eras"
+    },
+    "eraNamePlaceholder": "E.g. War of Ashes",
+    "deleteEraShort": "Delete",
+    "showEra": "Show on the timeline"
+  },
+  "when": {
+    "start": "Start",
+    "end": "End (for a period)",
+    "endHint": "Leave empty for a one-off event.",
+    "year": "Year",
+    "month": "Month",
+    "day": "Day",
+    "hour": "Hour",
+    "hourValue": "{{hour}}:00",
+    "needMonth": "Choose the month first",
+    "needDay": "Choose the day first"
   }
 }

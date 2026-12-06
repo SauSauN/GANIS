@@ -57,7 +57,12 @@
       "exporting": "Exporting “{{name}}”…",
       "done": "Project exported: {{file}}",
       "failed": "The project could not be exported.",
-      "notEncrypted": "The .ganix file is not encrypted: it opens in any GANIS, from any account. Keep it somewhere safe."
+      "notEncrypted": "The .ganix file is not encrypted: it opens in any GANIS, from any account. Keep it somewhere safe.",
+      "warning": {
+        "title": "Export a private project?",
+        "description": "The .ganix file of \"{{name}}\" will not be encrypted: anyone who gets it can read the project in GANIS, without your password.\n\nKeep it somewhere safe (USB stick, personal folder) and only send it to people you trust.",
+        "confirm": "Export"
+      }
     },
     "import": {
       "button": "Import a project",
@@ -85,7 +90,7 @@
         },
         "replace": {
           "label": "Replace my project",
-          "description": "Your project's content is replaced by the file's. A .ganix backup of the current version is made first."
+          "description": "Your project's content is replaced by the file's. An encrypted copy of the current version is first placed in the project trash (restorable for 30 days)."
         }
       },
       "replaceConfirm": "I confirm replacing my current project.",
@@ -94,7 +99,7 @@
       "confirmReplace": "Replace",
       "importing": "Importing…",
       "done": "Project “{{name}}” imported.",
-      "replaced": "Project “{{name}}” replaced. Backup of the previous version: {{file}} (GANIS “sauvegardes” folder).",
+      "replaced": "Project “{{name}}” replaced. The previous version is in the project trash as “{{backup}}”: restorable for 30 days.",
       "encryptionNoteReplace": "The received data will be encrypted with your project's key."
     },
     "progress": {
@@ -118,5 +123,96 @@
     "private": "Private",
     "madePrivate": "“{{name}}” is now private.",
     "madePublic": "“{{name}}” is now public."
+  },
+  "ganixpkg": {
+    "export": {
+      "title": "Export a template package",
+      "description": "The package only holds your templates and settings: never your characters, places, texts or images. Tick what you want to reuse or share.",
+      "name": "Package name",
+      "namePlaceholder": "E.g. Seven Moons world — templates",
+      "defaultName": "{{project}} — templates",
+      "descriptionLabel": "Description (optional)",
+      "descriptionPlaceholder": "What this package is for, what kind of story…",
+      "author": "Author (optional)",
+      "authorPlaceholder": "E.g. Sam Taylor",
+      "contents": "Package contents",
+      "chooseTerms": "Choose words",
+      "hideTerms": "Hide the list",
+      "allTerms": "Select all",
+      "noTerms": "Select none",
+      "termsSelected_one": "{{count}} word out of {{total}}",
+      "termsSelected_other": "{{count}} words out of {{total}}",
+      "loading": "Reading the project settings…",
+      "loadFailed": "The project settings could not be read.",
+      "confirm": "Save package…",
+      "saving": "Saving…",
+      "dialogTitle": "Save GANIS package",
+      "done": "Package saved: {{file}}.",
+      "notEncrypted": "It is not encrypted: it is meant to be shared.",
+      "failed": "The package could not be saved."
+    },
+    "import": {
+      "title": "Apply a template package",
+      "description": "Tick what you want to apply to “{{project}}”. No sheet or text will be deleted.",
+      "dialogTitle": "Open GANIS package",
+      "by": "by {{author}}",
+      "createdAt": "Created on {{date}} with GANIS {{app}}",
+      "from": "Original project: {{type}}",
+      "confirm": "Apply",
+      "applying": "Applying…",
+      "done": "Package applied to “{{project}}”.",
+      "partial": "Part of the package could not be applied:",
+      "failed": "The package could not be opened.",
+      "termsAdded_one": "{{count}} word added to the glossary.",
+      "termsAdded_other": "{{count}} words added to the glossary.",
+      "termsSkipped_one": "{{count}} word already there was left as is.",
+      "termsSkipped_other": "{{count}} words already there were left as is.",
+      "mangaOnly": "Manga projects only.",
+      "openProjectFirst": "Open the project to apply this package to: it will show up then.",
+      "replaceWarning": "The story structure and detail levels replace the project's. A structure level that still holds items cannot be removed."
+    },
+    "effects": {
+      "replace": "Replaces",
+      "merge": "Adds"
+    },
+    "sections": {
+      "structure": "Story structure",
+      "sheet:character": "Character sheets",
+      "sheet:location": "Place sheets",
+      "sheet:item": "Item sheets",
+      "sheet:species": "Species sheets",
+      "sheet:faction": "Faction sheets",
+      "sheet:people": "People sheets",
+      "sheet:magic": "Magic sheets",
+      "glossary": "Glossary",
+      "coherence": "Disabled consistency checks",
+      "manga": "Word limits (manga)"
+    },
+    "summary": {
+      "template": "“{{name}}” template",
+      "autoNumbering": "automatic numbering",
+      "detail": "{{level}} level",
+      "levelsNames": {
+        "basic": "essential",
+        "intermediate": "intermediate",
+        "advanced": "full"
+      },
+      "lists_one": "{{count}} custom list",
+      "lists_other": "{{count}} custom lists",
+      "types_one": "{{count}} added type",
+      "types_other": "{{count}} added types",
+      "categories_one": "{{count}} category",
+      "categories_other": "{{count}} categories",
+      "powers": "“Powers” card",
+      "enabled": "module on",
+      "display": "sheet display",
+      "terms_one": "{{count}} word",
+      "terms_other": "{{count}} words",
+      "rules_one": "{{count}} check",
+      "rules_other": "{{count}} checks",
+      "manga": "{{panel}} words per panel, {{page}} per page",
+      "none": "—",
+      "defaults": "default settings"
+    }
   }
 }

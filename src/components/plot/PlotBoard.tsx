@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  ArrowRight,
   Activity,
   BookOpen,
   Columns3,
@@ -19,9 +20,6 @@ import {
   Eye,
   EyeOff,
   Footprints,
-  Loader2,
-  Maximize2,
-  Minus,
   PanelRightClose,
   PanelRightOpen,
   Plus,
@@ -29,6 +27,7 @@ import {
   SlidersHorizontal,
   Undo2,
 } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import {
   addEvent,
   addEventSmart,
@@ -45,6 +44,8 @@ import {
   cardOrigin,
   cellCenter,
   clampZoom,
+  ZOOM_MAX,
+  ZOOM_MIN,
   GUTTER,
   HEAD,
   linkPath,
@@ -81,11 +82,13 @@ import {
 } from "@/lib/plot";
 import { cn } from "@/lib/utils";
 import { usePlotStore, useProjectPlot } from "@/stores/plotStore";
+import { useStatusZoom } from "@/stores/zoomStore";
 import { BoardSvg } from "@/components/plot/BoardSvg";
 import { InlineTitle } from "@/components/plot/InlineTitle";
 import { doubleClickHint } from "@/lib/doubleClick";
 import { PANEL_KEY, readView, writeView } from "@/components/plot/plotViewPrefs";
 import { TensionCurve } from "@/components/plot/TensionCurve";
+import { IconSwap } from "@/components/common/IconSwap";
 
 type Drag =
   | { type: "move"; id: string; left: number; top: number; column: number; row: number; moved: boolean }
@@ -186,7 +189,6 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
     [focus, active, filter, linkedText],
   );
 
-
   // --- Commandes de l'application (Ctrl+N, Ctrl+S) ------------------------
 
   useRegisterCommands({
@@ -236,6 +238,19 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
     scroller.addEventListener("wheel", onWheel, { passive: false });
     return () => scroller.removeEventListener("wheel", onWheel);
   }, [setZoom, view.zoom]);
+
+  // Zoom affiché dans la barre d'état (en bas), plus dans la barre d'outils.
+  useStatusZoom({
+    value: view.zoom,
+    min: ZOOM_MIN,
+    max: ZOOM_MAX,
+    label: `${Math.round(view.zoom * 100)} %`,
+    set: setZoom,
+    zoomIn: () => setZoom(view.zoom * 1.15),
+    zoomOut: () => setZoom(view.zoom / 1.15),
+    reset: fitZoom,
+    resetTitle: `${t("toolbar.fit")} (0)`,
+  });
 
   // --- Faire défiler jusqu'à un événement ----------------------------------
 
@@ -478,9 +493,13 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
     event.preventDefault();
     tensionPainting.current = true;
     const paint = (tn: { row: number; value: number }) =>
-      mutate(projectId, (d) => {
-        d.tension[tn.row] = tn.value;
-      }, { key: "tension-paint" });
+      mutate(
+        projectId,
+        (d) => {
+          d.tension[tn.row] = tn.value;
+        },
+        { key: "tension-paint" },
+      );
     paint(first);
     const onMove = (e: PointerEvent) => {
       const tn = tensionAt(e.clientX, e.clientY);
@@ -667,7 +686,21 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
 
   const svg = useMemo(() => {
     if (!data) return null;
-    return <BoardSvg data={data} m={m} lanes={lanes} rows={total} width={width} height={height} view={view} selection={selection} focus={focus} geometryOf={geometryOf} dimmed={dimmed} />;
+    return (
+      <BoardSvg
+        data={data}
+        m={m}
+        lanes={lanes}
+        rows={total}
+        width={width}
+        height={height}
+        view={view}
+        selection={selection}
+        focus={focus}
+        geometryOf={geometryOf}
+        dimmed={dimmed}
+      />
+    );
   }, [data, m, lanes, total, width, height, view, selection, focus, geometryOf, dimmed]);
 
   if (loading || !data) {
@@ -679,7 +712,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
           </p>
         ) : (
           <span className="inline-flex items-center gap-2" role="status">
-            <Loader2 className="size-4 animate-spin" />
+            <LoadingDots className="size-4" />
             {t("loading")}
           </span>
         )}
@@ -698,19 +731,6 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
       {/* Barre d'outils : l'essentiel visible, le reste dans « Plus » */}
       {!clean && (
         <div className="flex items-center gap-2 border-b bg-card/60 px-3 py-2">
-          <div className="flex items-center" role="group" aria-label={t("toolbar.zoom")}>
-            <Button variant="ghost" size="icon" onClick={() => setZoom(view.zoom / 1.15)} aria-label={t("toolbar.zoomOut")} title={`${t("toolbar.zoomOut")} (-)`}>
-              <Minus />
-            </Button>
-            <button type="button" onClick={fitZoom} title={`${t("toolbar.fit")} (0)`} className="h-8 min-w-11 rounded-md px-1 text-xs text-muted-foreground tabular-nums hover:bg-muted hover:text-foreground">
-              {Math.round(view.zoom * 100)} %
-            </button>
-            <Button variant="ghost" size="icon" onClick={() => setZoom(view.zoom * 1.15)} aria-label={t("toolbar.zoomIn")} title={`${t("toolbar.zoomIn")} (+)`}>
-              <Plus />
-            </Button>
-          </div>
-
-          <span className="h-5 w-px bg-border" aria-hidden="true" />
           <Button variant="ghost" size="icon" disabled={!canUndo} onClick={undo} aria-label={t("toolbar.undo")} title={`${t("toolbar.undo")} (Ctrl+Z)`}>
             <Undo2 />
           </Button>
@@ -764,8 +784,15 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
                 { id: "clean", label: t("toolbar.clean"), icon: EyeOff, separated: true, run: () => setClean(true) },
               ]}
             />
-            <Button variant="ghost" size="icon" onClick={togglePanel} aria-label={t("toolbar.panel")} aria-expanded={panelOpen} title={`${t("toolbar.panel")} (Ctrl+B)`}>
-              {panelOpen ? <PanelRightClose /> : <PanelRightOpen />}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={togglePanel}
+              aria-label={t("toolbar.panel")}
+              aria-expanded={panelOpen}
+              title={`${t("toolbar.panel")} (Ctrl+B)`}
+            >
+              <IconSwap state={panelOpen}>{panelOpen ? <PanelRightClose /> : <PanelRightOpen />}</IconSwap>
             </Button>
           </div>
         </div>
@@ -774,379 +801,422 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
       <div className="relative flex min-h-0 flex-1">
         {/* Plateau */}
         <div className="relative min-w-0 flex-1">
-        {lanes.length === 0 && (
-          <div className="absolute inset-0 z-40 flex items-center justify-center bg-muted/30 p-6">
-            <div className="max-w-sm rounded-xl border bg-card p-6 text-center shadow-sm">
-              <Columns3 className="mx-auto mb-3 size-8 text-muted-foreground" aria-hidden="true" />
-              <p className="font-semibold">{data.lanes.length ? t("board.allHiddenTitle") : t("board.noLanesTitle")}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{data.lanes.length ? t("board.allHiddenHint") : t("board.noLanesHint")}</p>
-              {!data.lanes.length && (
-                <Button className="mt-4" onClick={() => void addLane(projectId)}>
-                  <Plus />
-                  {t("toolbar.newLaneShort")}
-                </Button>
-              )}
-            </div>
-          </div>
-        )}
-        <div ref={scrollerRef} className="absolute inset-0 overflow-auto overscroll-contain bg-muted/30 [scrollbar-gutter:stable]">
-          {/* En-têtes des trames */}
-          <div className="sticky top-0 z-20 flex w-max min-w-full border-b bg-background" style={{ height: HEAD }}>
-            <div className="sticky left-0 z-30 flex shrink-0 items-end justify-center border-r bg-background pb-2 text-xs text-muted-foreground italic" style={{ width: GUTTER }}>
-              {t("board.time")}
-            </div>
-            {view.tension && (
-              <div
-                className="sticky z-30 flex shrink-0 flex-col items-center justify-center border-r bg-background text-center"
-                style={{ left: GUTTER, width: TENSION_W }}
-                title={t("board.tensionHelp")}
-              >
-                <span className="text-xs font-semibold">{t("board.tension")}</span>
-                <span className="text-[0.65rem] text-muted-foreground">{t("board.tensionHint")}</span>
+          {lanes.length === 0 && (
+            <div className="absolute inset-0 z-40 flex items-center justify-center bg-muted/30 p-6">
+              <div className="max-w-sm rounded-xl border bg-card p-6 text-center shadow-sm">
+                <Columns3 className="mx-auto mb-3 size-8 text-muted-foreground" aria-hidden="true" />
+                <p className="font-semibold">{data.lanes.length ? t("board.allHiddenTitle") : t("board.noLanesTitle")}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{data.lanes.length ? t("board.allHiddenHint") : t("board.noLanesHint")}</p>
+                {!data.lanes.length && (
+                  <Button className="mt-4" onClick={() => void addLane(projectId)}>
+                    <Plus />
+                    {t("toolbar.newLaneShort")}
+                  </Button>
+                )}
               </div>
-            )}
-            {lanes.map((lane, index) => {
-              const dragging = drag?.type === "lane" && drag.id === lane.id;
-              return (
-                // En-tête de piste : un groupe (pas un bouton) qui contient le
-                // bouton de sélection (toute la surface) et le bouton « + ».
+            </div>
+          )}
+          <div ref={scrollerRef} className="screen-scroll absolute inset-0 overflow-auto overscroll-contain bg-muted/30 [scrollbar-gutter:stable]">
+            {/* En-têtes des trames */}
+            <div className="sticky top-0 z-20 flex w-max min-w-full border-b bg-background" style={{ height: HEAD }}>
+              <div
+                className="sticky left-0 z-30 flex shrink-0 items-end justify-center border-r bg-background pb-2 text-xs text-muted-foreground italic"
+                style={{ width: GUTTER }}
+              >
+                {t("board.time")}
+              </div>
+              {view.tension && (
                 <div
-                  key={lane.id}
-                  role="group"
-                  aria-label={t("board.laneAria", { name: lane.name, index: index + 1 })}
-                  onPointerDown={(e) => !(e.target as Element).closest("[data-add]") && startLaneDrag(e, lane.id)}
-                  onDoubleClick={(e) => !(e.target as Element).closest("[data-add]") && renameLane(lane.id)}
-                  className={cn(
-                    "group relative flex shrink-0 cursor-pointer flex-col justify-center border-r border-border/60 pr-10 pl-6 select-none hover:bg-muted/50 has-[[data-select]:focus-visible]:ring-2 has-[[data-select]:focus-visible]:ring-ring has-[[data-select]:focus-visible]:ring-inset",
-                    lane.main && "bg-[color-mix(in_oklch,var(--lane)_10%,transparent)]",
-                    selectedLane === lane.id && "shadow-[inset_0_-3px_0_var(--lane)]",
-                    dragging && "z-40 cursor-grabbing bg-card opacity-95 shadow-lg",
-                  )}
-                  style={{
-                    width: m.lane,
-                    borderTop: `${lane.main ? 6 : 4}px solid ${lane.color}`,
-                    ["--lane" as string]: lane.color,
-                    transform: dragging ? `translateX(${drag.dx}px)` : undefined,
-                  }}
-                  title={`${lane.main ? t("board.mainLane") : lane.characterId && links.characterName(lane.characterId) ? t("board.characterLane", { name: links.characterName(lane.characterId) }) : t("board.parallelLane")} · ${t("board.dragLane")} · ${doubleClickHint("renameLane")}`}
+                  className="sticky z-30 flex shrink-0 flex-col items-center justify-center border-r bg-background text-center"
+                  style={{ left: GUTTER, width: TENSION_W }}
+                  title={t("board.tensionHelp")}
                 >
-                  {/* Clavier : sélectionne la piste. À la souris, le clic est
-                      géré par le glisser (un clic sans déplacement sélectionne). */}
-                  <button
-                    type="button"
-                    data-select
-                    aria-pressed={selectedLane === lane.id}
-                    aria-label={t("board.laneAria", { name: lane.name, index: index + 1 })}
-                    onClick={(e) => e.detail === 0 && select({ type: "lane", id: lane.id })}
-                    className="absolute inset-0 outline-none"
-                  />
-                  <span className="absolute top-1/2 left-2 h-5 w-2.5 -translate-y-1/2 cursor-grab opacity-40 group-hover:opacity-90" aria-hidden="true" style={{ background: "radial-gradient(circle, currentColor 1.2px, transparent 1.6px) 0 0 / 5px 6px" }} />
-                  <span className={cn("truncate font-semibold", lane.main ? "text-[0.95rem]" : "text-sm")}>{lane.name || t("untitled")}</span>
-                  <button
-                    type="button"
-                    data-add
-                    onClick={() => addEvent(projectId, lane.id)}
-                    style={{ zIndex: 1 }}
-                    aria-label={t("board.addTo", { name: lane.name })}
-                    title={t("board.addTo", { name: lane.name })}
-                    className="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full border bg-card text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 hover:border-[var(--lane)] hover:text-[var(--lane)] focus-visible:opacity-100"
-                  >
-                    <Plus className="size-3.5" />
-                  </button>
+                  <span className="text-xs font-semibold">{t("board.tension")}</span>
+                  <span className="text-[0.65rem] text-muted-foreground">{t("board.tensionHint")}</span>
                 </div>
-              );
-            })}
-          </div>
-
-          <div className="flex w-max min-w-full">
-            {/* Moments */}
-            <div className="sticky left-0 z-10 shrink-0 border-r bg-background" style={{ width: GUTTER, height }}>
-              {Array.from({ length: total }, (_, index) => {
-                const row = index - past;
-                const isRow = selection?.type === "row" && selection.id === row;
-                const label = data.rowLabels[row];
-                return (
-                  <button
-                    key={row}
-                    type="button"
-                    onClick={() => select({ type: "row", id: row })}
-                    title={row < 0 ? t("board.pastMoment", { number: momentNumber(row) }) : t("board.moment", { number: momentNumber(row) })}
-                    className={cn(
-                      "absolute inset-x-0 flex flex-col items-center justify-center gap-0.5 px-1 text-center hover:bg-muted",
-                      row < 0 && "text-muted-foreground",
-                      isRow && "bg-muted shadow-[inset_3px_0_0_var(--foreground)]",
-                    )}
-                    style={{ top: index * m.row, height: m.row }}
-                  >
-                    <span className="text-sm font-semibold tabular-nums">{momentNumber(row)}</span>
-                    {label && <span className="line-clamp-2 text-[0.65rem] leading-tight break-words text-muted-foreground">{label}</span>}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Tension (à gauche, toujours visible) */}
-            {view.tension && (
-              <div
-                ref={tensionRef}
-                className="sticky z-10 shrink-0 cursor-crosshair touch-none border-r bg-background"
-                style={{ left: GUTTER, width: TENSION_W, height }}
-                onPointerDown={onTensionPointerDown}
-                onDoubleClick={onTensionDoubleClick}
-                role="img"
-                aria-label={t("board.tensionAria")}
-                title={t("board.tensionHelp")}
-              >
-                <TensionCurve data={data} rows={total} past={past} rowHeight={m.row} width={TENSION_W} rowLines={view.rowLines} />
-              </div>
-            )}
-
-            {/* Scène */}
-            <div
-              ref={stageRef}
-              className="relative isolate shrink-0"
-              style={{ width, height }}
-              onDoubleClick={onStageDoubleClick}
-              onClick={(e) => {
-                if (tensionPainting.current || justDragged.current) return;
-                if (e.target === e.currentTarget && selection) select(null);
-              }}
-            >
-              {svg}
-
-              {/* Liens en cours de création */}
-              {drag?.type === "link" && (() => {
-                const from = eventOf(data, drag.from);
-                const a = from && geometryOf(from);
-                if (!a) return null;
-                const dir = drag.x >= a.cx ? 1 : -1;
-                const x1 = a.cx + (dir * m.node) / 2;
-                const dx = Math.max(30, Math.abs(drag.x - x1) * 0.5);
-                return (
-                  <svg className="pointer-events-none absolute inset-0 z-30 overflow-visible" width={width} height={height} aria-hidden="true">
-                    <path d={`M${x1},${a.cy} C${x1 + dir * dx},${a.cy} ${drag.x - dir * dx},${drag.y} ${drag.x},${drag.y}`} fill="none" stroke={a.color} strokeWidth={3} strokeDasharray="2 6" strokeLinecap="round" />
-                  </svg>
-                );
-              })()}
-
-              {/* Cases d'arrivée */}
-              {drag?.type === "move" && lanes[drag.column] && (
-                <div
-                  className="pointer-events-none absolute z-[1] rounded-md border-2 border-dashed"
-                  style={{ ...cardOrigin(m, drag.column, drag.row), width: m.node, height: m.nodeHeight, borderColor: lanes[drag.column].color, background: `color-mix(in oklch, ${lanes[drag.column].color} 12%, transparent)` }}
-                />
               )}
-              {drag?.type === "link" && drag.slot && lanes[drag.slot.column] && (
-                <div
-                  className="pointer-events-none absolute z-[1] rounded-md border-2 border-dashed"
-                  style={{ ...cardOrigin(m, drag.slot.column, drag.slot.row), width: m.node, height: m.nodeHeight, borderColor: lanes[drag.slot.column].color }}
-                />
-              )}
-              {drag?.type === "lane" && (
-                <div
-                  className="pointer-events-none absolute inset-y-0 z-0 border-2 border-dashed"
-                  style={{ left: drag.target * m.lane, width: m.lane, borderColor: lanes[columnOf(drag.id)]?.color }}
-                />
-              )}
-
-              {/* Cartes */}
-              {data.events.map((event) => {
-                const column = columnOf(event.laneId);
-                if (column < 0) return null;
-                const lane = lanes[column];
-                const isDragging = drag?.type === "move" && drag.id === event.id;
-                const origin = isDragging ? { left: drag.left, top: drag.top } : cardOrigin(m, column, event.row);
-                const selected = selection?.type === "event" && selection.id === event.id;
-                const people = event.characterIds.map((id) => ({ id, name: links.characterName(id) })).filter((p) => p.name);
-                const pov = event.povId ? links.characterName(event.povId) : null;
-                const place = event.locationId ? links.locationName(event.locationId) : null;
-                const node = event.nodeId ? links.nodeLabel(event.nodeId) : null;
-                const target = drag?.type === "link" && drag.over === event.id;
+              {lanes.map((lane, index) => {
+                const dragging = drag?.type === "lane" && drag.id === lane.id;
                 return (
+                  // En-tête de piste : un groupe (pas un bouton) qui contient le
+                  // bouton de sélection (toute la surface) et le bouton « + ».
                   <div
-                    key={event.id}
-                    data-event={event.id}
-                    // Pendant la modification du titre, la carte contient un
-                    // champ : elle cesse alors d'être un bouton.
-                    role={editing === event.id ? "group" : "button"}
-                    tabIndex={editing === event.id ? undefined : 0}
-                    aria-pressed={editing === event.id ? undefined : selected}
-                    aria-label={t("board.eventAria", { title: event.title || t("untitled"), lane: lane.name, moment: momentNumber(event.row), status: t(`status.${event.status}`) })}
-                    title={event.note || undefined}
-                    onPointerDown={(e) => {
-                      if ((e.target as Element).closest("[data-handle]") || (e.target as Element).closest("textarea")) return;
-                      startMove(e, event);
-                    }}
-                    onDoubleClick={(e) => {
-                      e.stopPropagation();
-                      setEditing(event.id);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.target !== e.currentTarget) return;
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        select({ type: "event", id: event.id });
-                      } else if (e.key === "F2") {
-                        e.preventDefault();
-                        setEditing(event.id);
-                      }
-                    }}
+                    key={lane.id}
+                    role="group"
+                    aria-label={t("board.laneAria", { name: lane.name, index: index + 1 })}
+                    onPointerDown={(e) => !(e.target as Element).closest("[data-add]") && startLaneDrag(e, lane.id)}
+                    onDoubleClick={(e) => !(e.target as Element).closest("[data-add]") && renameLane(lane.id)}
                     className={cn(
-                      "group/card absolute z-[2] cursor-grab touch-none overflow-visible rounded-md border bg-card shadow-sm transition-[opacity,box-shadow] select-none hover:border-[var(--lane)] focus-visible:outline-none",
-                      lane.main && "bg-[color-mix(in_oklch,var(--lane)_6%,var(--card))]",
-                      selected && "outline-[2.5px] outline-offset-2 outline-[var(--lane)] outline-solid",
-                      dimmed(event) && !selected && "opacity-25",
-                      isDragging && "z-30 cursor-grabbing shadow-xl transition-none",
-                      target && "outline-[3px] outline-offset-[3px] outline-primary outline-solid",
+                      "group relative flex shrink-0 cursor-pointer flex-col justify-center border-r border-border/60 pr-10 pl-6 select-none hover:bg-muted/50 has-[[data-select]:focus-visible]:ring-2 has-[[data-select]:focus-visible]:ring-ring has-[[data-select]:focus-visible]:ring-inset",
+                      lane.main && "bg-[color-mix(in_oklch,var(--lane)_10%,transparent)]",
+                      selectedLane === lane.id && "shadow-[inset_0_-3px_0_var(--lane)]",
+                      dragging && "z-40 cursor-grabbing bg-card opacity-95 shadow-lg",
                     )}
                     style={{
-                      ...origin,
-                      width: m.node,
-                      height: m.nodeHeight,
-                      borderLeft: `${Math.max(3, Math.round((lane.main ? 8 : 6) * m.zoom))}px solid ${lane.color}`,
-                      padding: `${7 * m.zoom}px ${9 * m.zoom}px ${6 * m.zoom}px ${11 * m.zoom}px`,
+                      width: m.lane,
+                      borderTop: `${lane.main ? 6 : 4}px solid ${lane.color}`,
                       ["--lane" as string]: lane.color,
+                      transform: dragging ? `translateX(${drag.dx}px)` : undefined,
                     }}
+                    title={`${lane.main ? t("board.mainLane") : lane.characterId && links.characterName(lane.characterId) ? t("board.characterLane", { name: links.characterName(lane.characterId) }) : t("board.parallelLane")} · ${t("board.dragLane")} · ${doubleClickHint("renameLane")}`}
                   >
-                    {editing === event.id ? (
-                      <InlineTitle
-                        initial={event.title}
-                        fontSize={Math.max(9, 13.5 * m.zoom)}
-                        label={t("board.editTitle")}
-                        onDone={(value) => {
-                          setEditing(null);
-                          if (value !== null && value !== event.title) {
-                            mutate(projectId, (d) => {
-                              const e = eventOf(d, event.id);
-                              if (e) e.title = value || t("untitled");
-                            });
-                          }
-                        }}
-                      />
-                    ) : (
-                      <p className={cn("leading-tight font-semibold", m.zoom < 0.75 ? "line-clamp-3" : "line-clamp-2")} style={{ fontSize: Math.max(9, 13.5 * m.zoom) }}>
-                        {event.title || t("untitled")}
-                      </p>
-                    )}
-                    {view.notes && m.zoom >= 0.75 && event.note && (
-                      <p className="mt-0.5 truncate text-muted-foreground" style={{ fontSize: Math.max(8, 11.5 * m.zoom) }}>
-                        {event.note}
-                      </p>
-                    )}
-                    {m.zoom >= 0.75 && (
-                      <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-muted-foreground" style={{ fontSize: Math.max(8, 10.5 * m.zoom) }}>
-                        <span className="size-[0.4375rem] shrink-0 rounded-full" style={{ backgroundColor: STATUS_COLORS[event.status] }} title={t(`status.${event.status}`)} />
-                        <span className="min-w-0 truncate">
-                          {pov && <b className="font-semibold text-foreground">{pov}</b>}
-                          {people.filter((p) => p.id !== event.povId).map((p, i) => (
-                            <span key={p.id}>
-                              {pov || i > 0 ? ", " : ""}
-                              {p.name}
-                            </span>
-                          ))}
-                          {place && <i className="opacity-90"> {place}</i>}
-                          {!pov && !people.length && !place && (node ?? t(`status.${event.status}`))}
-                        </span>
-                      </p>
-                    )}
-                    {event.pivot && (
-                      <span className="absolute -top-2 -right-2 flex size-5 items-center justify-center rounded-full border-2 border-background text-[0.6rem] text-white" style={{ backgroundColor: lane.color }} title={t("board.pivot")}>
-                        ◆
-                      </span>
-                    )}
-                    {node && m.zoom >= 0.75 && (pov || people.length > 0 || place) && (
-                      <span className="absolute -bottom-2 left-2 max-w-[70%] truncate rounded-full border bg-background px-1.5 text-[0.6rem] leading-4 text-muted-foreground" title={node}>
-                        {node}
-                      </span>
-                    )}
-                    <span
-                      data-handle
-                      onPointerDown={(e) => startLink(e, event)}
-                      title={t("board.handle")}
-                      className={cn(
-                        "absolute top-1/2 -right-2.5 size-[1.125rem] -translate-y-1/2 cursor-crosshair touch-none rounded-full border-[2.5px] border-card opacity-0 transition-opacity group-hover/card:opacity-100 after:absolute after:-inset-2",
-                        (selected || (drag?.type === "link" && drag.from === event.id)) && "opacity-100",
-                      )}
-                      style={{ backgroundColor: lane.color }}
+                    {/* Clavier : sélectionne la piste. À la souris, le clic est
+                      géré par le glisser (un clic sans déplacement sélectionne). */}
+                    <button
+                      type="button"
+                      data-select
+                      aria-pressed={selectedLane === lane.id}
+                      aria-label={t("board.laneAria", { name: lane.name, index: index + 1 })}
+                      onClick={(e) => e.detail === 0 && select({ type: "lane", id: lane.id })}
+                      className="absolute inset-0 outline-none"
                     />
+                    <span
+                      className="absolute top-1/2 left-2 h-5 w-2.5 -translate-y-1/2 cursor-grab opacity-40 group-hover:opacity-90"
+                      aria-hidden="true"
+                      style={{ background: "radial-gradient(circle, currentColor 1.2px, transparent 1.6px) 0 0 / 5px 6px" }}
+                    />
+                    <span className={cn("truncate font-semibold", lane.main ? "text-[0.95rem]" : "text-sm")}>{lane.name || t("untitled")}</span>
+                    <button
+                      type="button"
+                      data-add
+                      onClick={() => addEvent(projectId, lane.id)}
+                      style={{ zIndex: 1 }}
+                      aria-label={t("board.addTo", { name: lane.name })}
+                      title={t("board.addTo", { name: lane.name })}
+                      className="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full border bg-card text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 hover:border-[var(--lane)] hover:text-[var(--lane)] focus-visible:opacity-100"
+                    >
+                      <Plus className="size-3.5" />
+                    </button>
                   </div>
                 );
               })}
+            </div>
 
-              {/* Noms des liens et débuts d'actes */}
-              <div className="pointer-events-none absolute inset-0 z-[3]">
-                {view.labels &&
-                  data.links.map((link) => {
-                    if (!view.kinds[link.kind] || !link.label) return null;
-                    const a = eventOf(data, link.from);
-                    const b = eventOf(data, link.to);
-                    const ga = a && geometryOf(a);
-                    const gb = b && geometryOf(b);
-                    if (!ga || !gb) return null;
-                    const path = linkPath(m, ga, gb);
-                    const selected = selection?.type === "link" && selection.id === link.id;
-                    const dim = (focus && !focus.links.has(link.id)) || (active && a && b && !(matchesFilter(a, filter, linkedText(a)) && matchesFilter(b, filter, linkedText(b))));
-                    return (
-                      <button
-                        key={link.id}
-                        type="button"
-                        onClick={() => select({ type: "link", id: link.id })}
-                        title={link.label}
-                        className={cn(
-                          "pointer-events-auto absolute max-w-[150px] truncate rounded-full select-none border-[1.5px] bg-card px-2 text-[0.7rem] leading-[1.55] font-medium shadow-sm transition-opacity",
-                          path.sameColumn ? "-translate-y-1/2" : "-translate-x-1/2 -translate-y-1/2",
-                          dim && "opacity-20",
-                          selected && "text-white",
-                        )}
-                        style={{ left: path.mx, top: path.my, borderColor: ga.color, backgroundColor: selected ? ga.color : undefined }}
-                      >
-                        {link.label}
-                      </button>
-                    );
-                  })}
-                {/* Début de l'histoire principale : le passé narratif est au-dessus */}
-                <span
-                  className="pointer-events-auto absolute right-2 z-[3] -translate-y-1/2 rounded-full border border-primary/40 bg-background px-2.5 py-0.5 text-xs font-medium text-primary shadow-sm select-none"
-                  style={{ top: past * m.row }}
-                  title={t("board.storyStartHint")}
-                >
-                  {t("board.storyStart")}
-                </span>
-                {Object.entries(data.acts).map(([row, act]) => (
-                  <button
-                    key={row}
-                    type="button"
-                    onClick={() => select({ type: "row", id: Number(row) })}
-                    title={t("board.actHint")}
-                    className="pointer-events-auto absolute left-2 max-w-[260px] truncate rounded-b bg-foreground px-2.5 py-0.5 text-xs font-semibold text-background"
-                    style={{ top: rowTop(m, Number(row)) }}
-                  >
-                    {act}
-                  </button>
-                ))}
+            <div className="flex w-max min-w-full">
+              {/* Moments */}
+              <div className="sticky left-0 z-10 shrink-0 border-r bg-background" style={{ width: GUTTER, height }}>
+                {Array.from({ length: total }, (_, index) => {
+                  const row = index - past;
+                  const isRow = selection?.type === "row" && selection.id === row;
+                  const label = data.rowLabels[row];
+                  return (
+                    <button
+                      key={row}
+                      type="button"
+                      onClick={() => select({ type: "row", id: row })}
+                      title={row < 0 ? t("board.pastMoment", { number: momentNumber(row) }) : t("board.moment", { number: momentNumber(row) })}
+                      className={cn(
+                        "absolute inset-x-0 flex flex-col items-center justify-center gap-0.5 px-1 text-center hover:bg-muted",
+                        row < 0 && "text-muted-foreground",
+                        isRow && "bg-muted shadow-[inset_3px_0_0_var(--foreground)]",
+                      )}
+                      style={{ top: index * m.row, height: m.row }}
+                    >
+                      <span className="text-sm font-semibold tabular-nums">{momentNumber(row)}</span>
+                      {label && <span className="line-clamp-2 text-[0.65rem] leading-tight break-words text-muted-foreground">{label}</span>}
+                    </button>
+                  );
+                })}
               </div>
 
-              {!data.events.length && lanes.length > 0 && (
-                <div className="pointer-events-none absolute top-8 left-6 z-[4] max-w-sm rounded-lg border bg-card/95 p-4 text-sm shadow-sm">
-                  <p className="font-medium">{t("board.empty.title")}</p>
-                  <p className="mt-1 text-muted-foreground">{t("board.empty.hint")}</p>
+              {/* Tension (à gauche, toujours visible) */}
+              {view.tension && (
+                <div
+                  ref={tensionRef}
+                  className="sticky z-10 shrink-0 cursor-crosshair touch-none border-r bg-background"
+                  style={{ left: GUTTER, width: TENSION_W, height }}
+                  onPointerDown={onTensionPointerDown}
+                  onDoubleClick={onTensionDoubleClick}
+                  role="img"
+                  aria-label={t("board.tensionAria")}
+                  title={t("board.tensionHelp")}
+                >
+                  <TensionCurve data={data} rows={total} past={past} rowHeight={m.row} width={TENSION_W} rowLines={view.rowLines} />
                 </div>
               )}
-            </div>
-          </div>
-          <div className="h-10" />
-        </div>
 
-        {tour && (
-          <PlotTour
-            data={data}
-            links={links}
-            state={tour}
-            onChange={setTour}
-            onClose={() => setTour(null)}
-            onOpenFeature={onOpenFeature}
-          />
-        )}
+              {/* Scène */}
+              <div
+                ref={stageRef}
+                className="relative isolate shrink-0"
+                style={{ width, height }}
+                onDoubleClick={onStageDoubleClick}
+                onClick={(e) => {
+                  if (tensionPainting.current || justDragged.current) return;
+                  if (e.target === e.currentTarget && selection) select(null);
+                }}
+              >
+                {svg}
+
+                {/* Liens en cours de création */}
+                {drag?.type === "link" &&
+                  (() => {
+                    const from = eventOf(data, drag.from);
+                    const a = from && geometryOf(from);
+                    if (!a) return null;
+                    const dir = drag.x >= a.cx ? 1 : -1;
+                    const x1 = a.cx + (dir * m.node) / 2;
+                    const dx = Math.max(30, Math.abs(drag.x - x1) * 0.5);
+                    return (
+                      <svg className="pointer-events-none absolute inset-0 z-30 overflow-visible" width={width} height={height} aria-hidden="true">
+                        <path
+                          d={`M${x1},${a.cy} C${x1 + dir * dx},${a.cy} ${drag.x - dir * dx},${drag.y} ${drag.x},${drag.y}`}
+                          fill="none"
+                          stroke={a.color}
+                          strokeWidth={3}
+                          strokeDasharray="2 6"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    );
+                  })()}
+
+                {/* Cases d'arrivée */}
+                {drag?.type === "move" && lanes[drag.column] && (
+                  <div
+                    className="pointer-events-none absolute z-[1] rounded-md border-2 border-dashed"
+                    style={{
+                      ...cardOrigin(m, drag.column, drag.row),
+                      width: m.node,
+                      height: m.nodeHeight,
+                      borderColor: lanes[drag.column].color,
+                      background: `color-mix(in oklch, ${lanes[drag.column].color} 12%, transparent)`,
+                    }}
+                  />
+                )}
+                {drag?.type === "link" && drag.slot && lanes[drag.slot.column] && (
+                  <div
+                    className="pointer-events-none absolute z-[1] rounded-md border-2 border-dashed"
+                    style={{
+                      ...cardOrigin(m, drag.slot.column, drag.slot.row),
+                      width: m.node,
+                      height: m.nodeHeight,
+                      borderColor: lanes[drag.slot.column].color,
+                    }}
+                  />
+                )}
+                {drag?.type === "lane" && (
+                  <div
+                    className="pointer-events-none absolute inset-y-0 z-0 border-2 border-dashed"
+                    style={{ left: drag.target * m.lane, width: m.lane, borderColor: lanes[columnOf(drag.id)]?.color }}
+                  />
+                )}
+
+                {/* Cartes */}
+                {data.events.map((event) => {
+                  const column = columnOf(event.laneId);
+                  if (column < 0) return null;
+                  const lane = lanes[column];
+                  const isDragging = drag?.type === "move" && drag.id === event.id;
+                  const origin = isDragging ? { left: drag.left, top: drag.top } : cardOrigin(m, column, event.row);
+                  const selected = selection?.type === "event" && selection.id === event.id;
+                  const people = event.characterIds.map((id) => ({ id, name: links.characterName(id) })).filter((p) => p.name);
+                  const pov = event.povId ? links.characterName(event.povId) : null;
+                  const place = event.locationId ? links.locationName(event.locationId) : null;
+                  const node = event.nodeId ? links.nodeLabel(event.nodeId) : null;
+                  const target = drag?.type === "link" && drag.over === event.id;
+                  return (
+                    <div
+                      key={event.id}
+                      data-event={event.id}
+                      // Pendant la modification du titre, la carte contient un
+                      // champ : elle cesse alors d'être un bouton.
+                      role={editing === event.id ? "group" : "button"}
+                      tabIndex={editing === event.id ? undefined : 0}
+                      aria-pressed={editing === event.id ? undefined : selected}
+                      aria-label={t("board.eventAria", {
+                        title: event.title || t("untitled"),
+                        lane: lane.name,
+                        moment: momentNumber(event.row),
+                        status: t(`status.${event.status}`),
+                      })}
+                      title={event.note || undefined}
+                      onPointerDown={(e) => {
+                        if ((e.target as Element).closest("[data-handle]") || (e.target as Element).closest("textarea")) return;
+                        startMove(e, event);
+                      }}
+                      onDoubleClick={(e) => {
+                        e.stopPropagation();
+                        setEditing(event.id);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.target !== e.currentTarget) return;
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          select({ type: "event", id: event.id });
+                        } else if (e.key === "F2") {
+                          e.preventDefault();
+                          setEditing(event.id);
+                        }
+                      }}
+                      className={cn(
+                        "group/card absolute z-[2] cursor-grab touch-none overflow-visible rounded-md border bg-card shadow-sm transition-[opacity,box-shadow] select-none hover:border-[var(--lane)] focus-visible:outline-none",
+                        lane.main && "bg-[color-mix(in_oklch,var(--lane)_6%,var(--card))]",
+                        selected && "outline-[2.5px] outline-offset-2 outline-[var(--lane)] outline-solid",
+                        dimmed(event) && !selected && "opacity-25",
+                        isDragging && "z-30 cursor-grabbing shadow-xl transition-none",
+                        target && "outline-[3px] outline-offset-[3px] outline-primary outline-solid",
+                      )}
+                      style={{
+                        ...origin,
+                        width: m.node,
+                        height: m.nodeHeight,
+                        borderLeft: `${Math.max(3, Math.round((lane.main ? 8 : 6) * m.zoom))}px solid ${lane.color}`,
+                        padding: `${7 * m.zoom}px ${9 * m.zoom}px ${6 * m.zoom}px ${11 * m.zoom}px`,
+                        ["--lane" as string]: lane.color,
+                      }}
+                    >
+                      {editing === event.id ? (
+                        <InlineTitle
+                          initial={event.title}
+                          fontSize={Math.max(9, 13.5 * m.zoom)}
+                          label={t("board.editTitle")}
+                          onDone={(value) => {
+                            setEditing(null);
+                            if (value !== null && value !== event.title) {
+                              mutate(projectId, (d) => {
+                                const e = eventOf(d, event.id);
+                                if (e) e.title = value || t("untitled");
+                              });
+                            }
+                          }}
+                        />
+                      ) : (
+                        <p
+                          className={cn("leading-tight font-semibold", m.zoom < 0.75 ? "line-clamp-3" : "line-clamp-2")}
+                          style={{ fontSize: Math.max(9, 13.5 * m.zoom) }}
+                        >
+                          {event.title || t("untitled")}
+                        </p>
+                      )}
+                      {view.notes && m.zoom >= 0.75 && event.note && (
+                        <p className="mt-0.5 truncate text-muted-foreground" style={{ fontSize: Math.max(8, 11.5 * m.zoom) }}>
+                          {event.note}
+                        </p>
+                      )}
+                      {m.zoom >= 0.75 && (
+                        <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-muted-foreground" style={{ fontSize: Math.max(8, 10.5 * m.zoom) }}>
+                          <span
+                            className="size-[0.4375rem] shrink-0 rounded-full"
+                            style={{ backgroundColor: STATUS_COLORS[event.status] }}
+                            title={t(`status.${event.status}`)}
+                          />
+                          <span className="min-w-0 truncate">
+                            {pov && <b className="font-semibold text-foreground">{pov}</b>}
+                            {people
+                              .filter((p) => p.id !== event.povId)
+                              .map((p, i) => (
+                                <span key={p.id}>
+                                  {pov || i > 0 ? ", " : ""}
+                                  {p.name}
+                                </span>
+                              ))}
+                            {place && <i className="opacity-90"> {place}</i>}
+                            {!pov && !people.length && !place && (node ?? t(`status.${event.status}`))}
+                          </span>
+                        </p>
+                      )}
+                      {event.pivot && (
+                        <span
+                          className="absolute -top-2 -right-2 flex size-5 items-center justify-center rounded-full border-2 border-background text-[0.6rem] text-white"
+                          style={{ backgroundColor: lane.color }}
+                          title={t("board.pivot")}
+                        >
+                          ◆
+                        </span>
+                      )}
+                      {node && m.zoom >= 0.75 && (pov || people.length > 0 || place) && (
+                        <span
+                          className="absolute -bottom-2 left-2 max-w-[70%] truncate rounded-full border bg-background px-1.5 text-[0.6rem] leading-4 text-muted-foreground"
+                          title={node}
+                        >
+                          {node}
+                        </span>
+                      )}
+                      <span
+                        data-handle
+                        onPointerDown={(e) => startLink(e, event)}
+                        title={t("board.handle")}
+                        className={cn(
+                          "absolute top-1/2 -right-2.5 size-[1.125rem] -translate-y-1/2 cursor-crosshair touch-none rounded-full border-[2.5px] border-card opacity-0 transition-opacity group-hover/card:opacity-100 after:absolute after:-inset-2",
+                          (selected || (drag?.type === "link" && drag.from === event.id)) && "opacity-100",
+                        )}
+                        style={{ backgroundColor: lane.color }}
+                      />
+                    </div>
+                  );
+                })}
+
+                {/* Noms des liens et débuts d'actes */}
+                <div className="pointer-events-none absolute inset-0 z-[3]">
+                  {view.labels &&
+                    data.links.map((link) => {
+                      if (!view.kinds[link.kind] || !link.label) return null;
+                      const a = eventOf(data, link.from);
+                      const b = eventOf(data, link.to);
+                      const ga = a && geometryOf(a);
+                      const gb = b && geometryOf(b);
+                      if (!ga || !gb) return null;
+                      const path = linkPath(m, ga, gb);
+                      const selected = selection?.type === "link" && selection.id === link.id;
+                      const dim =
+                        (focus && !focus.links.has(link.id)) ||
+                        (active && a && b && !(matchesFilter(a, filter, linkedText(a)) && matchesFilter(b, filter, linkedText(b))));
+                      return (
+                        <button
+                          key={link.id}
+                          type="button"
+                          onClick={() => select({ type: "link", id: link.id })}
+                          title={link.label}
+                          className={cn(
+                            "pointer-events-auto absolute max-w-[150px] truncate rounded-full select-none border-[1.5px] bg-card px-2 text-[0.7rem] leading-[1.55] font-medium shadow-sm transition-opacity",
+                            path.sameColumn ? "-translate-y-1/2" : "-translate-x-1/2 -translate-y-1/2",
+                            dim && "opacity-20",
+                            selected && "text-white",
+                          )}
+                          style={{ left: path.mx, top: path.my, borderColor: ga.color, backgroundColor: selected ? ga.color : undefined }}
+                        >
+                          {link.label}
+                        </button>
+                      );
+                    })}
+                  {/* Début de l'histoire principale (le passé narratif est au-dessus) :
+                    une flèche à gauche, le texte au survol. */}
+                  <span
+                    role="img"
+                    aria-label={t("board.storyStart")}
+                    className="pointer-events-auto absolute left-1 z-[3] flex size-5 -translate-y-1/2 items-center justify-center rounded-full border border-primary/40 bg-background text-primary shadow-sm select-none"
+                    style={{ top: past * m.row }}
+                    title={`${t("board.storyStart")} — ${t("board.storyStartHint")}`}
+                  >
+                    <ArrowRight className="size-3" aria-hidden="true" />
+                  </span>
+                  {Object.entries(data.acts).map(([row, act]) => (
+                    <button
+                      key={row}
+                      type="button"
+                      onClick={() => select({ type: "row", id: Number(row) })}
+                      title={t("board.actHint")}
+                      className="pointer-events-auto absolute left-2 max-w-[260px] truncate rounded-b bg-foreground px-2.5 py-0.5 text-xs font-semibold text-background"
+                      style={{ top: rowTop(m, Number(row)) }}
+                    >
+                      {act}
+                    </button>
+                  ))}
+                </div>
+
+                {!data.events.length && lanes.length > 0 && (
+                  <div className="pointer-events-none absolute top-8 left-6 z-[4] max-w-sm rounded-lg border bg-card/95 p-4 text-sm shadow-sm">
+                    <p className="font-medium">{t("board.empty.title")}</p>
+                    <p className="mt-1 text-muted-foreground">{t("board.empty.hint")}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="h-10" />
+          </div>
+
+          {tour && <PlotTour data={data} links={links} state={tour} onChange={setTour} onClose={() => setTour(null)} onOpenFeature={onOpenFeature} />}
         </div>
 
         {/* Panneau */}
@@ -1193,7 +1263,10 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
           <span className="inline-flex items-center gap-2" title={t("board.writtenHint")}>
             {t("board.written")}
             <span className="h-2 w-20 overflow-hidden rounded-full bg-muted">
-              <span className="block h-full rounded-full bg-success" style={{ width: `${data.events.length ? Math.round((written / data.events.length) * 100) : 0}%` }} />
+              <span
+                className="block h-full rounded-full bg-success"
+                style={{ width: `${data.events.length ? Math.round((written / data.events.length) * 100) : 0}%` }}
+              />
             </span>
             <span className="tabular-nums">
               {written} / {data.events.length}
@@ -1219,19 +1292,8 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
         />
       )}
 
-
       {clean && (
         <div className="absolute right-4 bottom-4 z-40 flex items-center gap-1.5 rounded-lg border bg-card p-1.5 opacity-60 shadow-md transition-opacity hover:opacity-100 focus-within:opacity-100">
-          <Button variant="ghost" size="icon-sm" onClick={() => setZoom(view.zoom / 1.15)} aria-label={t("toolbar.zoomOut")}>
-            <Minus />
-          </Button>
-          <span className="w-11 text-center text-xs tabular-nums">{Math.round(view.zoom * 100)} %</span>
-          <Button variant="ghost" size="icon-sm" onClick={() => setZoom(view.zoom * 1.15)} aria-label={t("toolbar.zoomIn")}>
-            <Plus />
-          </Button>
-          <Button variant="ghost" size="icon-sm" onClick={fitZoom} aria-label={t("toolbar.fit")} title={t("toolbar.fit")}>
-            <Maximize2 />
-          </Button>
           <Button size="sm" onClick={() => setClean(false)} title={t("keys.escape")}>
             <Eye />
             {t("toolbar.unclean")}

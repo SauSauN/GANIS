@@ -118,7 +118,11 @@ export function PlotViewMenu({ projectId, data, links, view, onView, filter, onF
         <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("view.highlight")}</h2>
         <label className="block space-y-1">
           <span className="text-xs text-muted-foreground">{t("view.status")}</span>
-          <select className={cn(fieldClass, "h-8")} value={filter.status} onChange={(e) => onFilter({ ...filter, status: e.target.value as PlotFilter["status"] })}>
+          <select
+            className={cn(fieldClass, "h-8")}
+            value={filter.status}
+            onChange={(e) => onFilter({ ...filter, status: e.target.value as PlotFilter["status"] })}
+          >
             <option value="">{t("view.all")}</option>
             {STATUS_ORDER.map((s) => (
               <option key={s} value={s}>
@@ -171,7 +175,12 @@ export function PlotViewMenu({ projectId, data, links, view, onView, filter, onF
         <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("view.links")}</h2>
         {LINK_KINDS.map((kind) => (
           <label key={kind} className="flex min-h-7 items-center gap-2">
-            <input type="checkbox" className={check} checked={view.kinds[kind]} onChange={(e) => onView({ ...view, kinds: { ...view.kinds, [kind]: e.target.checked } })} />
+            <input
+              type="checkbox"
+              className={check}
+              checked={view.kinds[kind]}
+              onChange={(e) => onView({ ...view, kinds: { ...view.kinds, [kind]: e.target.checked } })}
+            />
             <KindIcon kind={kind} />
             {t(`kinds.${kind}.name`)}
           </label>

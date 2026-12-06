@@ -1,0 +1,270 @@
+{
+  "hint": "GANIS compares your sheets, links, outline and plot. These are prompts to check, not errors: nothing is fixed automatically, and you can ignore what is intentional.",
+  "analysing": "Analysing the project…",
+  "loadFailed": "Part of the project could not be read: the analysis is incomplete.",
+  "count_one": "{{count}} point to check",
+  "count_other": "{{count}} points to check",
+  "none": "Nothing to report.",
+  "noneFiltered": "No findings with these filters.",
+  "filters": {
+    "severity": "Severity",
+    "family": "Family",
+    "all": "All"
+  },
+  "severity": {
+    "error": "Contradiction",
+    "warning": "To check",
+    "info": "Note"
+  },
+  "severityHint": {
+    "error": "The data contradict each other: one of them probably needs fixing.",
+    "warning": "Probably an oversight, but it may be intentional.",
+    "info": "Often intentional: just a reminder."
+  },
+  "family": {
+    "time": "Time",
+    "family": "Family",
+    "relations": "Relationships",
+    "places": "Places",
+    "items": "Items",
+    "powers": "Powers",
+    "plot": "Plot",
+    "characters": "Characters",
+    "universe": "World rules"
+  },
+  "actions": {
+    "open": "Open",
+    "openRelations": "View relationships",
+    "openPlot": "View in the plot",
+    "dismiss": "Ignore",
+    "dismissHint": "It's intentional: move it to the trash, it won't be flagged again.",
+    "restore": "Flag again",
+    "rules": "Rules",
+    "rulesHint": "Uncheck a rule to stop applying it to this project."
+  },
+  "saveFailed": "Could not save the consistency settings.",
+  "rules": {
+    "time": {
+      "boundsReversed": {
+        "name": "Link that ends before it starts",
+        "message": "The link between “{{from}}” and “{{to}}” starts at “{{since}}” but ends earlier, at “{{until}}”."
+      },
+      "endBeforeStart": {
+        "name": "End dated before start",
+        "message": "The event “{{event}}” ends before it starts: its end date is earlier than its start date."
+      },
+      "causeAfterEffect": {
+        "name": "Cause dated after its effect",
+        "message": "“{{cause}}” causes “{{effect}}”, but is dated after it."
+      }
+    },
+    "family": {
+      "cycle": {
+        "name": "Family tree loop",
+        "message": "The family tree loops: {{names}}. Someone becomes their own ancestor."
+      },
+      "conflictingLinks": {
+        "name": "Conflicting family links",
+        "message": "“{{a}}” and “{{b}}” have incompatible family links ({{links}})."
+      },
+      "parentYounger": {
+        "name": "Elder born after the younger",
+        "message": "“{{elder}}” (born {{elderYear}}) is the elder of “{{younger}}” (born {{youngerYear}}) in the family, but wasn't born first."
+      }
+    },
+    "relations": {
+      "opposed": {
+        "name": "Opposite relationships at the same time",
+        "message": "“{{a}}” and “{{b}}” are both close and enemies over the same period. Is this a turn to place in time?"
+      }
+    },
+    "places": {
+      "eventNotInScene": {
+        "name": "Event set elsewhere than its scene",
+        "message": "The event “{{event}}” takes place at “{{place}}”, but its scene “{{scene}}” is set at “{{scenePlaces}}”."
+      },
+      "afterDestruction": {
+        "name": "Gone place still used",
+        "message": "“{{place}}” is marked “{{status}}”, but “{{where}}” later takes place at “{{inner}}”."
+      }
+    },
+    "items": {
+      "multipleOwners": {
+        "name": "Item with two owners",
+        "message": "“{{item}}” belongs to both “{{a}}” and “{{b}}” over the same period."
+      },
+      "afterLoss": {
+        "name": "Lost item that comes back",
+        "message": "“{{item}}” is marked “{{status}}”, but comes back later in “{{where}}”."
+      },
+      "usedWithoutHolder": {
+        "name": "Item without its holder",
+        "message": "“{{item}}” is used in “{{event}}”, but none of its holders ({{holders}}) is there."
+      },
+      "notWhereItIs": {
+        "name": "Item away from where it is",
+        "message": "“{{item}}” is kept at “{{place}}”, yet appears in “{{scene}}”, set elsewhere, with no one to bring it."
+      }
+    },
+    "powers": {
+      "forbiddenMagic": {
+        "name": "Magic forbidden by the group",
+        "message": "“{{who}}” practises “{{magic}}”, which their group “{{group}}” forbids."
+      },
+      "unmastered": {
+        "name": "Magic no one masters",
+        "message": "“{{magic}}” is used in “{{where}}”, but none of the characters present ({{people}}) masters it."
+      }
+    },
+    "plot": {
+      "board": {
+        "name": "Plot board checks",
+        "message": "Plot board check."
+      },
+      "clueAfterReveal": {
+        "name": "Clue after the reveal",
+        "message": "The clue “{{clue}}” is planted after the mystery “{{question}}” is revealed."
+      },
+      "characterNotInScene": {
+        "name": "Character missing from the scene",
+        "message": "“{{name}}” takes part in the event “{{event}}” but isn't linked to its scene “{{scene}}”."
+      }
+    },
+    "characters": {
+      "afterDeath": {
+        "name": "Present after death",
+        "message": "“{{name}}” is dead, but appears later in “{{where}}”.",
+        "reading": "“{{name}}” is dead, but appears later in reading order, in “{{where}}”. If this is a flashback, date the scene or its event."
+      },
+      "beforeBirth": {
+        "name": "Present before birth",
+        "message": "“{{name}}” appears in “{{where}}”, before being born."
+      },
+      "ageMismatch": {
+        "name": "Age doesn't match birth",
+        "message": "“{{name}}” is {{age}} on their sheet, but, born in {{birth}}, would be {{expected}} when the story starts ({{start}})."
+      },
+      "ubiquity": {
+        "name": "In two places at once",
+        "message": "“{{name}}” is at “{{placeA}}” (“{{a}}”) and at “{{placeB}}” (“{{b}}”) at the same hour."
+      },
+      "deathUndated": {
+        "name": "Death without a moment",
+        "message": "“{{name}}” is marked dead, but nothing says when. Note it in the Consistency card of their sheet to check their appearances."
+      }
+    },
+    "universe": {
+      "rules": {
+        "name": "World rules",
+        "message": "World rule broken."
+      }
+    }
+  },
+  "universe": {
+    "title": "World rules",
+    "hint": "Set the laws of your world: GANIS checks that the story follows them.",
+    "add": "Add a rule",
+    "save": "Save rule",
+    "cancel": "Cancel",
+    "delete": "Delete rule",
+    "edit": "Edit",
+    "kind": "Kind of rule",
+    "note": "Explanation (optional)",
+    "notePlaceholder": "E.g. Ash fire is only passed down by blood.",
+    "incomplete": "Choose every part of the rule.",
+    "fields": {
+      "magic": "Magic",
+      "item": "Item",
+      "subjectKind": "About",
+      "subject": "Subject",
+      "groupKind": "Kind of group",
+      "group": "Group",
+      "location": "Location",
+      "era": "Era",
+      "cost": "Cost",
+      "costPlaceholder": "E.g. one year of life",
+      "character": "Character",
+      "node": "Scene"
+    },
+    "subjectKinds": {
+      "magic": "A magic",
+      "item": "An item"
+    },
+    "groupKinds": {
+      "faction": "A faction",
+      "people": "A people"
+    },
+    "kinds": {
+      "onlyGroup": {
+        "label": "Restricted to a group",
+        "summary": "Only members of “{{group}}” may have “{{subject}}”.",
+        "message": "“{{name}}” has “{{subject}}”, restricted to members of “{{group}}”, without being one."
+      },
+      "forbiddenPlace": {
+        "label": "Magic impossible in a place",
+        "summary": "“{{magic}}” is impossible at “{{place}}”.",
+        "message": "“{{magic}}” is used in “{{where}}”, at “{{place}}”, where it is impossible."
+      },
+      "forbiddenEra": {
+        "label": "Magic impossible during an era",
+        "summary": "“{{magic}}” is impossible during “{{era}}”.",
+        "message": "“{{magic}}” is used in “{{where}}”, during “{{era}}”, when it is impossible."
+      },
+      "cost": {
+        "label": "Cost of a magic",
+        "summary": "Each use of “{{magic}}” costs: {{cost}}.",
+        "message": "“{{name}}” uses “{{magic}}” in “{{where}}”, but their state there doesn't note the cost ({{cost}})."
+      },
+      "noEntryBefore": {
+        "label": "Place off-limits before a scene",
+        "summary": "“{{name}}” can't be at “{{place}}” before “{{scene}}”.",
+        "message": "“{{name}}” is at “{{place}}” in “{{where}}”, before “{{scene}}”."
+      }
+    },
+    "emptyText": "No rules yet.",
+    "count_zero": "No rules",
+    "count_one": "{{count}} rule",
+    "count_other": "{{count}} rules",
+    "noNote": "No explanation"
+  },
+  "facts": {
+    "title": "Consistency",
+    "description": "Dated markers to check the story, and what contradicts itself on this sheet.",
+    "birth": "Birth",
+    "death": "Death",
+    "statusSince": "“{{status}}” since",
+    "statusSinceHint": "When it became “{{status}}”: later appearances will be flagged.",
+    "unique": "Unique item",
+    "uniqueHint": "There is only one: two owners at the same time become a contradiction.",
+    "event": "Plot event",
+    "node": "Scene",
+    "year": "Year",
+    "none": "—",
+    "birthFromText": "Without a marker, the year is read from “Date of birth”: {{year}}.",
+    "momentHint": "The event gives both date and scene; otherwise the scene or the year is enough.",
+    "issues_one": "{{count}} point to check on this sheet",
+    "issues_other": "{{count}} points to check on this sheet",
+    "noIssues": "Nothing to report.",
+    "openAll": "See all in Consistency",
+    "yearPlaceholder": "E.g. 312"
+  },
+  "tabs": {
+    "issues": "Findings",
+    "universe": "World rules",
+    "settings": "Settings"
+  },
+  "settings": {
+    "enableAll": "Turn all on",
+    "current_one": "{{count}} finding right now",
+    "current_other": "{{count}} findings right now",
+    "disableAll": "Turn all off"
+  },
+  "trash": {
+    "title": "Ignored consistency findings",
+    "kind": "Ignored finding",
+    "restore": "Restore",
+    "restoreAll": "Restore all",
+    "firstNotice": "Finding ignored: it's in the project trash, where you can restore it.",
+    "open": "Open the trash"
+  }
+}

@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { useWorldEntries } from "@/stores/worldStore";
 import { useSheetDisplay } from "@/stores/sheetDisplayStore";
 import type { WorldModule } from "@/types";
+import { IconSwap } from "@/components/common/IconSwap";
 
 /** Clé d'un groupe replié (catégorie, ou `null` pour les types inconnus). */
 const groupKey = (category: string | null) => category ?? "_other";
@@ -54,21 +55,15 @@ export function SideBarWorld({
 }) {
   const { t: typed } = useTranslation("world");
   const t = typed as unknown as (key: string, options?: Record<string, unknown>) => string;
-  const { entries, settings, loaded } = useWorldEntries(projectId, module);
+  const { entries, settings, loaded, error } = useWorldEntries(projectId, module);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [closedGroups, setClosedGroups] = useState<Set<string>>(() => recallGroups(module));
   const headingId = `sidebar-world-${module}`;
   // Paramètres du projet : arborescence par catégorie (défaut) ou simple liste.
   const { panelTree } = useSheetDisplay(projectId, module);
-  const sorted = useMemo(
-    () => [...entries].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" })),
-    [entries],
-  );
+  const sorted = useMemo(() => [...entries].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" })), [entries]);
 
-  const groups = useMemo(
-    () => groupWorldTreeByCategory(module, buildWorldTree(entries), settings.customTypes),
-    [module, entries, settings.customTypes],
-  );
+  const groups = useMemo(() => groupWorldTreeByCategory(module, buildWorldTree(entries), settings.customTypes), [module, entries, settings.customTypes]);
 
   function toggle(id: string) {
     setCollapsed((current) => {
@@ -96,8 +91,12 @@ export function SideBarWorld({
         {loaded && entries.length > 0 && ` (${entries.length})`}
       </h3>
 
-      {!loaded ? (
-        <p className="px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
+      {!loaded && error ? (
+        <p role="alert" className="px-4 text-xs text-destructive">
+          {error}
+        </p>
+      ) : !loaded ? (
+        <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
       ) : entries.length === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t(`${module}.sidebar.empty`)}</p>
       ) : !panelTree ? (
@@ -107,7 +106,14 @@ export function SideBarWorld({
             const tabId = worldTabId(module, entry.id);
             const active = activeTab === tabId;
             return (
-              <WorldItemMenu key={entry.id} projectId={projectId} module={module} entry={entry} onOpen={() => onOpenFeature(tabId)} onOpenFeature={onOpenFeature}>
+              <WorldItemMenu
+                key={entry.id}
+                projectId={projectId}
+                module={module}
+                entry={entry}
+                onOpen={() => onOpenFeature(tabId)}
+                onOpenFeature={onOpenFeature}
+              >
                 {(onContextMenu) => (
                   <li onContextMenu={onContextMenu}>
                     <button
@@ -150,7 +156,7 @@ export function SideBarWorld({
                   className="flex w-full items-center gap-1 rounded-md py-1 pr-2 text-xs font-semibold text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
                 >
                   <span className="flex size-6 shrink-0 items-center justify-center">
-                    {open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+                    <IconSwap state={open}>{open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}</IconSwap>
                   </span>
                   <span className="flex-1 truncate text-left">{label}</span>
                   <span className="tabular-nums font-normal">{group.count}</span>
@@ -164,7 +170,14 @@ export function SideBarWorld({
                       const expanded = !collapsed.has(entry.id);
 
                       return (
-                        <WorldItemMenu key={entry.id} projectId={projectId} module={module} entry={entry} onOpen={() => onOpenFeature(tabId)} onOpenFeature={onOpenFeature}>
+                        <WorldItemMenu
+                          key={entry.id}
+                          projectId={projectId}
+                          module={module}
+                          entry={entry}
+                          onOpen={() => onOpenFeature(tabId)}
+                          onOpenFeature={onOpenFeature}
+                        >
                           {(onContextMenu) => (
                             <li
                               onContextMenu={onContextMenu}
@@ -185,7 +198,7 @@ export function SideBarWorld({
                                   children.length === 0 && "invisible",
                                 )}
                               >
-                                {expanded ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+                                <IconSwap state={expanded}>{expanded ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}</IconSwap>
                               </button>
 
                               <button

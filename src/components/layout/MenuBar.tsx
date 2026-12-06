@@ -6,14 +6,7 @@ import { useGuardedNavigate } from "@/components/layout/UnsavedChangesGuard";
 import { isTauri } from "@/lib/api";
 import { runCommand, useCommand, useDashboardIntent, type CommandId } from "@/lib/commands";
 import { hasEditTarget, runEditAction, type EditAction } from "@/lib/editCommands";
-import {
-  PANEL_IMAGE_DEFAULT,
-  PANEL_IMAGE_MAX,
-  PANEL_IMAGE_MIN,
-  PANEL_IMAGE_STEP,
-  setPanelImageSize,
-  usePanelImageSize,
-} from "@/lib/preferences";
+import { PANEL_IMAGE_DEFAULT, PANEL_IMAGE_MAX, PANEL_IMAGE_MIN, PANEL_IMAGE_STEP, setPanelImageSize, usePanelImageSize } from "@/lib/preferences";
 import { formatCombo, shortcutOf, useHelpStore, type AppAction } from "@/lib/shortcuts";
 import { useKeyLabels } from "@/lib/keyLabels";
 import { applyTheme, useResolvedTheme } from "@/lib/theme";
@@ -80,6 +73,8 @@ export function MenuBar() {
     closeTab: useCommand("closeTab"),
     exportProject: useCommand("exportProject"),
     importGanix: useCommand("importGanix"),
+    exportPackage: useCommand("exportPackage"),
+    importPackage: useCommand("importPackage"),
     togglePanel: useCommand("togglePanel"),
     toggleRail: useCommand("toggleRail"),
     nextTab: useCommand("nextTab"),
@@ -148,7 +143,6 @@ export function MenuBar() {
         kind: "item",
         id: "settings",
         label: t("file.settings"),
-        disabled: !signedIn,
         onSelect: () => navigate("/settings"),
       },
       SEPARATOR,
@@ -158,7 +152,10 @@ export function MenuBar() {
         label: t("file.quit"),
         shortcut: "Alt+F4",
         disabled: !isTauri(),
-        onSelect: () => void getCurrentWindow().close().catch(() => {}),
+        onSelect: () =>
+          void getCurrentWindow()
+            .close()
+            .catch(() => {}),
       },
     ],
     edit: [
@@ -224,6 +221,9 @@ export function MenuBar() {
       command("openHistory", t("project.history")),
       command("openTrash", t("project.trash")),
       command("exportProject", t("project.export")),
+      SEPARATOR,
+      command("exportPackage", t("project.exportPackage")),
+      command("importPackage", t("project.importPackage")),
     ],
     help: [
       { kind: "item", id: "center", label: t("help.center"), shortcut: keys("center"), onSelect: () => showHelp("center") },
@@ -261,9 +261,7 @@ export function MenuBar() {
     ]);
   };
   const entries = open ? entriesOf(open) : [];
-  const enabledIndexes = entries
-    .map((entry, index) => (entry.kind === "item" && !entry.disabled ? index : -1))
-    .filter((index) => index >= 0);
+  const enabledIndexes = entries.map((entry, index) => (entry.kind === "item" && !entry.disabled ? index : -1)).filter((index) => index >= 0);
 
   // Fermeture au clic extérieur.
   useEffect(() => {
@@ -315,7 +313,8 @@ export function MenuBar() {
     const onKey = (event: KeyboardEvent) => {
       if (["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End", "Escape", "Enter", " ", "Tab"].includes(event.key)) {
         // Entrée / Espace sur un bouton de la barre : laissés au bouton.
-        if ((event.key === "Enter" || event.key === " ") && !barRef.current?.querySelector('[role="menu"]')?.contains(document.activeElement) && active < 0) return;
+        if ((event.key === "Enter" || event.key === " ") && !barRef.current?.querySelector('[role="menu"]')?.contains(document.activeElement) && active < 0)
+          return;
         event.stopPropagation();
         keyHandler.current(event);
       }
@@ -453,8 +452,8 @@ export function MenuBar() {
             onMouseEnter={() => open && open !== id && openMenu(id, false)}
             onKeyDown={(event) => onButtonKeyDown(event, id)}
             className={cn(
-              "flex h-7 items-center rounded px-2.5 text-foreground/80 outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-              open === id && "bg-secondary text-foreground",
+              "flex h-7 items-center rounded px-2.5 text-foreground/80 outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+              open === id && "bg-sidebar-accent text-foreground",
             )}
           >
             {id === "all" ? <Menu className="h-4 w-4" aria-hidden="true" /> : t(`menus.${id}`)}
@@ -496,9 +495,7 @@ export function MenuBar() {
                     )}
                   >
                     <span className="flex-1 truncate">{entry.label}</span>
-                    {entry.shortcut && (
-                      <span className="shrink-0 text-xs text-muted-foreground">{entry.shortcut}</span>
-                    )}
+                    {entry.shortcut && <span className="shrink-0 text-xs text-muted-foreground">{entry.shortcut}</span>}
                   </button>
                 ),
               )}

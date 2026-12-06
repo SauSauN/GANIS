@@ -22,22 +22,13 @@ const rel = (sourceId: string, targetId: string, familyLink: FamilyLink | null, 
 
 describe("arbre généalogique", () => {
   it("range les générations : grand-père, mère, puis les deux sœurs", () => {
-    const tree = buildFamilyTree([
-      rel("haruo", "rei", "parent"),
-      rel("rei", "sora", "parent"),
-      rel("rei", "yuzu", "parent"),
-      rel("sora", "yuzu", "sibling"),
-    ]);
+    const tree = buildFamilyTree([rel("haruo", "rei", "parent"), rel("rei", "sora", "parent"), rel("rei", "yuzu", "parent"), rel("sora", "yuzu", "sibling")]);
     expect(tree.generations).toEqual([["haruo"], ["rei"], ["sora", "yuzu"]]);
     expect(tree.parentsOf.get("yuzu")).toEqual(["rei"]);
   });
 
   it("met un couple sur la même ligne, côte à côte", () => {
-    const tree = buildFamilyTree([
-      rel("a", "c", "parent"),
-      rel("b", "d", "parent"),
-      rel("z", "c", "partner"),
-    ]);
+    const tree = buildFamilyTree([rel("a", "c", "parent"), rel("b", "d", "parent"), rel("z", "c", "partner")]);
     // z n'a pas de parent : il rejoint la génération de son conjoint c.
     expect(tree.nodes.get("z")?.generation).toBe(tree.nodes.get("c")?.generation);
     const row = tree.generations[1];
@@ -71,7 +62,14 @@ describe("arbre généalogique", () => {
 
 describe("arbre d'un personnage", () => {
   it("garde toute la famille, et seulement elle", () => {
-    const relations = [rel("g", "p", "parent"), rel("p", "x", "parent"), rel("x", "y", "partner"), rel("y", "w", "sibling"), rel("x", "f", null), rel("x", "ami", null, "friendship")];
+    const relations = [
+      rel("g", "p", "parent"),
+      rel("p", "x", "parent"),
+      rel("x", "y", "partner"),
+      rel("y", "w", "sibling"),
+      rel("x", "f", null),
+      rel("x", "ami", null, "friendship"),
+    ];
     expect([...familyOf(relations, "x")].sort()).toEqual(["g", "p", "w", "x", "y"]);
   });
 

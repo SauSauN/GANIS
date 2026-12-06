@@ -3,9 +3,12 @@ import {
   blockLines,
   buildFountain,
   buildSeriesExport,
+  EMPTY_FILM,
   episodeProgress,
   formatMinutes,
   inputFromSceneDraft,
+  isFilmProject,
+  isScreenplayProject,
   isSeriesProject,
   linesToMinutes,
   newBlock,
@@ -14,6 +17,7 @@ import {
   sceneDraftSignature,
   sceneHeadingText,
   sceneLines,
+  sceneNumbers,
   scenesInOrder,
   withKind,
   type SeriesExportInput,
@@ -23,13 +27,45 @@ import type { Character, Location, SceneBlock, StructureNode } from "@/types";
 
 const date = "2026-11-15T00:00:00Z";
 const node = (id: string, parentId: string | null, level: number, position: number, extra: Partial<StructureNode> = {}): StructureNode => ({
-  id, parentId, level, title: "", summary: "", position, numbered: true, number: null, contentWords: 0, wordGoal: null, writingStatus: null,
-  narrativePerson: null, narrativeTense: null, narrativeGoal: "", pageGoal: null, scriptStatus: null, rhythm: null, pageTurn: false, productionStage: null,
-  logline: "", runtimeGoal: null, episodeStatus: null, writer: "", scenePlace: null, sceneLocationId: null, sceneTime: null,
-  createdAt: date, updatedAt: date, ...extra,
+  id,
+  parentId,
+  level,
+  title: "",
+  summary: "",
+  position,
+  numbered: true,
+  number: null,
+  contentWords: 0,
+  wordGoal: null,
+  writingStatus: null,
+  narrativePerson: null,
+  narrativeTense: null,
+  narrativeGoal: "",
+  pageGoal: null,
+  scriptStatus: null,
+  rhythm: null,
+  pageTurn: false,
+  productionStage: null,
+  logline: "",
+  runtimeGoal: null,
+  episodeStatus: null,
+  writer: "",
+  scenePlace: null,
+  sceneLocationId: null,
+  sceneTime: null,
+  createdAt: date,
+  updatedAt: date,
+  ...extra,
 });
 const block = (id: string, sceneId: string, position: number, extra: Partial<SceneBlock> = {}): SceneBlock => ({
-  id, sceneId, position, kind: "action", characterId: null, parenthetical: "", content: "", ...extra,
+  id,
+  sceneId,
+  position,
+  kind: "action",
+  characterId: null,
+  parenthetical: "",
+  content: "",
+  ...extra,
 });
 const character = (id: string, firstName: string): Character => ({ id, firstName, lastName: "", fields: {} }) as unknown as Character;
 const location = (id: string, name: string): Location => ({ id, name, fields: {} }) as unknown as Location;
@@ -54,6 +90,14 @@ describe("projet de série", () => {
     expect(isSeriesProject({ type: "series" })).toBe(true);
     expect(isSeriesProject({ type: "manga" })).toBe(false);
     expect(isSeriesProject(null)).toBe(false);
+  });
+
+  it("écrit un film comme une série, scène par scène", () => {
+    expect(isFilmProject({ type: "film" })).toBe(true);
+    expect(isFilmProject({ type: "series" })).toBe(false);
+    expect(isScreenplayProject({ type: "film" })).toBe(true);
+    expect(isScreenplayProject({ type: "series" })).toBe(true);
+    expect(isScreenplayProject({ type: "novel" })).toBe(false);
   });
 });
 
@@ -158,7 +202,18 @@ describe("export", () => {
     const doc = buildSeriesExport(input());
     expect(doc.titlePage).toBe(true);
     const text = documentToText(doc);
-    for (const part of ["SAISON 1", "Épisode 1", "INT. CUISINE — NUIT", "LÉA", "(bas)", "Il y a quelqu'un ?", "CUT TO:", "SCÈNE 2", "Pas encore écrite.", "Écrit par : Sam"]) {
+    for (const part of [
+      "SAISON 1",
+      "Épisode 1",
+      "INT. CUISINE — NUIT",
+      "LÉA",
+      "(bas)",
+      "Il y a quelqu'un ?",
+      "CUT TO:",
+      "SCÈNE 2",
+      "Pas encore écrite.",
+      "Écrit par : Sam",
+    ]) {
       expect(text).toContain(part);
     }
     expect(text).not.toContain("secret");
@@ -173,5 +228,36 @@ describe("export", () => {
     expect(fountain).toContain("[[secret]]");
     expect(fountain).toContain("## Épisode 2");
     expect(fountain).toContain("= Léa revient.");
+  });
+
+  // Film : Acte › Séquence › Scène (mêmes niveaux que Saison › Épisode › Scène).
+  const film = () => ({ ...input(), film: { ...EMPTY_FILM, logline: "Une cheffe   sauve son restaurant.", runtimeGoal: 100, writer: "Sam" } });
+
+  it("numérote les scènes dans tout le film, même filtré", () => {
+    const entries = scenesInOrder(nodes, 3);
+    const numbers = sceneNumbers(entries);
+    expect([numbers.get("c1"), numbers.get("c2"), numbers.get("c3")]).toEqual([1, 2, 3]);
+    const text = documentToText(buildSeriesExport({ ...film(), entries: entries.filter((e) => e.episode?.id === "e2"), numbers }));
+    expect(text).toContain("3. EXT. — JOUR");
+    expect(text).not.toContain("1. ");
+  });
+
+  it("exporte un film comme un long métrage : page de titre, sans actes ni séquences", () => {
+    const doc = buildSeriesExport(film());
+    expect(doc.titlePage).toBe(true);
+    expect(doc.subtitle).toEqual(["Scénario", "Écrit par : Sam", "Une cheffe sauve son restaurant."]);
+    const text = documentToText(doc);
+    for (const part of ["1. INT. CUISINE — NUIT", "2. SCÈNE 2", "LÉA", "CUT TO:"]) expect(text).toContain(part);
+    // Les actes et les séquences ne s'impriment pas, ni la logline d'une séquence.
+    for (const part of ["SAISON 1", "Épisode 1", "Léa revient."]) expect(text).not.toContain(part);
+  });
+
+  it("écrit le Fountain d'un film avec ses numéros de scène", () => {
+    const fountain = buildFountain(film());
+    expect(fountain).toContain("Title: Le Phare\nCredit: Scénario\nAuthor: Sam\nNotes: Une cheffe sauve son restaurant.\n");
+    expect(fountain).toContain(".INT. CUISINE — NUIT #1#");
+    expect(fountain).toContain(".EXT. — JOUR #3#");
+    expect(fountain).not.toContain("## ");
+    expect(fountain).not.toContain("===");
   });
 });

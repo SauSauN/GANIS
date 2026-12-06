@@ -9,7 +9,7 @@
 // Utilisateurs & authentification
 // ----------------------------------------------------------------------------
 
-export type Role = "admin" | "developer" | "user";
+export type Role = "developer" | "user";
 
 /**
  * Utilisateur tel qu'exposé par le backend (correspond à `UserPublic` en Rust).
@@ -66,14 +66,7 @@ export interface LoginResult {
 // Projets narratifs
 // ----------------------------------------------------------------------------
 
-export type ProjectType =
-  | "manga"
-  | "novel"
-  | "film"
-  | "series"
-  | "game"
-  | "rpg"
-  | "custom";
+export type ProjectType = "manga" | "novel" | "film" | "series" | "game" | "rpg" | "custom";
 
 export type ProjectStatus = "preparing" | "in_progress" | "paused" | "done";
 
@@ -137,8 +130,8 @@ export type GanixImportMode = "copy" | "replace";
 
 export interface GanixImportOutcome {
   project: Project;
-  /** Remplacement : nom du fichier de sauvegarde de l'ancienne version. */
-  backupFile: string | null;
+  /** Remplacement : copie chiffrée de l'ancienne version, placée dans la corbeille des projets. */
+  backup: Project | null;
 }
 
 // ----------------------------------------------------------------------------
@@ -174,14 +167,7 @@ export interface Synopsis {
  * trois niveaux (ex. roman : Partie › Chapitre › Scène). Voir
  * `lib/structure.ts`.
  */
-export type StructureTemplateId =
-  | "novel"
-  | "manga"
-  | "film"
-  | "series"
-  | "game"
-  | "rpg"
-  | "generic";
+export type StructureTemplateId = "novel" | "manga" | "film" | "series" | "game" | "rpg" | "generic";
 
 /**
  * Numérotation d'un niveau : continue dans tout le projet, qui repart dans
@@ -272,6 +258,8 @@ export interface StructureNode {
   sceneLocationId: string | null;
   /** Moment d'une scène (série). */
   sceneTime: SceneTime | null;
+  /** Échéance d'un épisode (série) : AAAA-MM-JJ ; `null` : aucune. */
+  dueDate?: string | null;
   createdAt: string; // RFC 3339, UTC
   updatedAt: string; // RFC 3339, UTC
 }
@@ -303,6 +291,8 @@ export interface SceneBlock {
   /** Didascalie de la réplique (dialogue seulement). */
   parenthetical: string;
   content: string;
+  /** Dernière modification du texte (pas de la place) de l'élément. */
+  updatedAt?: string;
 }
 
 export interface SceneScript {
@@ -330,6 +320,48 @@ export interface EpisodeFields {
   runtimeGoal: number | null;
   episodeStatus: EpisodeStatus | null;
   writer: string;
+  /** Échéance (AAAA-MM-JJ) ; `null` : aucune. */
+  dueDate: string | null;
+}
+
+/** Moments clés de la structure d'un film (repères placés sur une scène). */
+export const FILM_BEATS = ["inciting", "plot1", "midpoint", "plot2", "climax"] as const;
+export type FilmBeat = (typeof FILM_BEATS)[number];
+
+/** Couleurs des révisions de tournage, dans l'ordre d'usage. */
+export const REVISION_COLORS = ["white", "blue", "pink", "yellow", "green", "goldenrod", "buff", "salmon"] as const;
+export type RevisionColor = (typeof REVISION_COLORS)[number];
+
+/** Révision de tournage en cours : sa couleur et sa date de début (UTC). */
+export interface FilmRevision {
+  color: RevisionColor;
+  since: string;
+}
+
+/** Fiche du film entier (voir `044_film.sql` et `045_film_tools.sql`). */
+export interface FilmDetails {
+  logline: string;
+  /** Durée visée en minutes (`null` : aucune). */
+  runtimeGoal: number | null;
+  writer: string;
+  /** Dossier du film (le synopsis est celui du projet). */
+  intention: string;
+  pitch: string;
+  /** Moment clé → scène. */
+  beats: Partial<Record<FilmBeat, string>>;
+  revision: FilmRevision | null;
+  /** Scène → numéro verrouillé (« 12 », « 12A »). */
+  lockedNumbers: Record<string, string>;
+}
+
+/** Dépouillement d'une scène : ce qui n'a pas de fiche (voir `045_film_tools.sql`). */
+export const BREAKDOWN_FIELDS = ["extras", "props", "costumes", "makeup", "vehicles", "effects", "sound", "notes"] as const;
+export type BreakdownField = (typeof BREAKDOWN_FIELDS)[number];
+export type SceneBreakdown = Record<BreakdownField, string>;
+
+export interface SceneBreakdownRow {
+  sceneId: string;
+  breakdown: SceneBreakdown;
 }
 
 // ----------------------------------------------------------------------------
@@ -423,19 +455,7 @@ export interface MangaSettings {
 export type ProductionStage = "storyboard" | "pencils" | "inks" | "tones" | "lettering" | "done";
 
 /** Sorte de page hors récit d'un tome. */
-export type ExtraPageKind =
-  | "cover"
-  | "title"
-  | "toc"
-  | "credits"
-  | "cast"
-  | "foreword"
-  | "bonus"
-  | "afterword"
-  | "preview"
-  | "blank"
-  | "backCover"
-  | "other";
+export type ExtraPageKind = "cover" | "title" | "toc" | "credits" | "cast" | "foreword" | "bonus" | "afterword" | "preview" | "blank" | "backCover" | "other";
 
 /** Avant (`front`) ou après (`back`) le récit. */
 export type ExtraPagePlacement = "front" | "back";
@@ -787,8 +807,23 @@ export interface CharacterLocationInput {
 /** Image de la galerie de l'univers d'un projet, sans son contenu. */
 export interface ProjectImage {
   id: string;
+  /** Nom de l'image. */
   caption: string | null;
+  /** Description libre. */
+  description: string | null;
+  /** Dossier où l'image est rangée (`null` : à la racine de la galerie). */
+  folderId: string | null;
   createdAt: string;
+}
+
+/** Dossier (ou sous-dossier) de la galerie du projet. Même forme que les dossiers de notes. */
+export interface GalleryFolder {
+  id: string;
+  parentId: string | null;
+  name: string;
+  position: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 /** Image de la galerie d'un lieu, sans son contenu. */
@@ -887,18 +922,7 @@ export type WorldLinkInput = Omit<WorldLink, "id" | "createdAt" | "updatedAt">;
 
 /** Type de relation (couleur et nom dans `lib/relations.ts`). */
 export type RelationType =
-  | "family"
-  | "love"
-  | "friendship"
-  | "alliance"
-  | "professional"
-  | "mentor"
-  | "political"
-  | "rivalry"
-  | "enmity"
-  | "betrayal"
-  | "secret"
-  | "other";
+  "family" | "love" | "friendship" | "alliance" | "professional" | "mentor" | "political" | "rivalry" | "enmity" | "betrayal" | "secret" | "other";
 
 export type RelationSentiment = "positive" | "neutral" | "negative";
 
@@ -1007,8 +1031,21 @@ export interface AppInfo {
 }
 
 /**
+ * Pourquoi les données de cet ordinateur sont verrouillées : clé
+ * d'appareil absente, illisible (autre compte Windows) ou qui ne
+ * correspond pas à la base de l'application.
+ */
+export type DeviceLockIssue = "missing" | "unreadable" | "wrongKey";
+
+/** État de la clé d'appareil au démarrage (`device_status`). */
+export interface DeviceStatus {
+  locked: boolean;
+  issue: DeviceLockIssue | null;
+}
+
+/**
  * Rapport de diagnostic (correspond à `Diagnostics` en Rust).
- * Réservé aux rôles administrateur et développeur.
+ * Réservé au rôle développeur.
  */
 export interface Diagnostics {
   appVersion: string;
@@ -1025,7 +1062,6 @@ export interface Diagnostics {
   };
   counts: {
     users: number;
-    admins: number;
     developers: number;
     activeSessions: number;
     projects: number;
@@ -1040,15 +1076,7 @@ export interface Diagnostics {
  * Codes d'erreur renvoyés par Rust (voir `error.rs`, enum `ErrorCode`).
  * Toute valeur hors de cette liste doit être traitée comme `INTERNAL`.
  */
-export type ErrorCode =
-  | "INTERNAL"
-  | "VALIDATION"
-  | "NOT_FOUND"
-  | "UNAUTHORIZED"
-  | "FORBIDDEN"
-  | "CONFLICT"
-  | "DATABASE"
-  | "IO";
+export type ErrorCode = "INTERNAL" | "VALIDATION" | "NOT_FOUND" | "UNAUTHORIZED" | "FORBIDDEN" | "CONFLICT" | "DATABASE" | "IO";
 
 /** Forme exacte de l'erreur renvoyée par Rust (voir `error.rs`). */
 export interface ApiErrorPayload {
@@ -1183,7 +1211,8 @@ export interface Activity {
 }
 
 /** Éléments qui ont des versions. */
-export type VersionKind = "character" | "location" | "item" | "species" | "faction" | "people" | "magic" | "structureNode" | "note" | "synopsis" | "plot" | "editorial";
+export type VersionKind =
+  "character" | "location" | "item" | "species" | "faction" | "people" | "magic" | "structureNode" | "note" | "synopsis" | "plot" | "editorial";
 
 export interface Version {
   id: string;
@@ -1212,7 +1241,21 @@ export interface WorkCalendar {
 }
 
 /** `document` : l'identifiant est celui de l'élément du découpage qui le contient. */
-export type SearchKind = "character" | "location" | "item" | "species" | "faction" | "people" | "magic" | "structureNode" | "document" | "plotEvent" | "note" | "noteFolder" | "sticky" | "glossaryTerm";
+export type SearchKind =
+  | "character"
+  | "location"
+  | "item"
+  | "species"
+  | "faction"
+  | "people"
+  | "magic"
+  | "structureNode"
+  | "document"
+  | "plotEvent"
+  | "note"
+  | "noteFolder"
+  | "sticky"
+  | "glossaryTerm";
 
 export interface SearchHit {
   kind: SearchKind;
@@ -1276,6 +1319,13 @@ export interface ExternalStatus {
   open: boolean;
   changed: boolean;
   path: string;
+}
+
+/** Modification faite dans une autre application et pas encore reprise. */
+export interface PendingExternalDocument {
+  projectId: string;
+  documentId: string;
+  fileName: string;
 }
 
 export interface ExternalSync {

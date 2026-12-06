@@ -170,16 +170,14 @@ export function HistoryView({ projectId, feature, onOpenFeature }: HistoryViewPr
       )}
 
       {items === null && !error ? (
-        <p className="text-sm text-muted-foreground">{t("loading")}</p>
+        <p className="loading-delayed text-sm text-muted-foreground">{t("loading")}</p>
       ) : days.length === 0 ? (
         <div className="rounded-xl border border-dashed px-6 py-14 text-center text-sm text-muted-foreground">{t("empty")}</div>
       ) : (
         <div className="space-y-6">
           {days.map((group) => (
             <section key={group.day}>
-              <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase first-letter:uppercase">
-                {group.day}
-              </h2>
+              <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase first-letter:uppercase">{group.day}</h2>
               <ol className="divide-y rounded-xl border bg-card shadow-sm">
                 {group.items.map((item) => {
                   const Icon = ICONS[item.kind] ?? FileText;

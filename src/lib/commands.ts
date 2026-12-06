@@ -20,6 +20,9 @@ export type CommandId =
   | "closeTab"
   | "exportProject"
   | "importGanix"
+  /** Paquet de modèles `.ganixpkg` : export et application au projet ouvert. */
+  | "exportPackage"
+  | "importPackage"
   // Affichage
   | "togglePanel"
   | "toggleRail"
@@ -129,9 +132,7 @@ export function useRegisterCommands(handlers: Handlers) {
   latest.current = handlers;
 
   // Clé stable : identifiants, libellés et états grisés (pas les fonctions).
-  const signature = JSON.stringify(
-    Object.entries(handlers).map(([id, h]) => [id, h?.label ?? "", Boolean(h?.disabled), Boolean(h?.active)]),
-  );
+  const signature = JSON.stringify(Object.entries(handlers).map(([id, h]) => [id, h?.label ?? "", Boolean(h?.disabled), Boolean(h?.active)]));
 
   useEffect(() => {
     const ids = Object.keys(latest.current) as CommandId[];

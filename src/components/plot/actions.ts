@@ -5,6 +5,7 @@ import {
   laneOf,
   linkOf,
   MIN_ROW,
+  DEFAULT_YEAR,
   newId,
   nextColor,
   occupant,
@@ -57,6 +58,11 @@ export function blankEvent(laneId: string, title: string): PlotEvent {
     alsoNodeIds: [],
     noteIds: [],
     date: "",
+    // Nouvel événement : en l'an 2000 sur la frise, à changer ensuite.
+    year: DEFAULT_YEAR,
+    yearEnd: null,
+    yearDetail: null,
+    yearEndDetail: null,
     words: 0,
   };
 }
@@ -87,10 +93,7 @@ export function addEventSmart(projectId: string): string | null {
     const event = eventOf(data, selection.id);
     if (event) return addEvent(projectId, event.laneId, slotAfter(event.row));
   }
-  const lane =
-    (selection?.type === "lane" && laneOf(data, selection.id)) ||
-    data.lanes.find((l) => l.main && !l.hidden) ||
-    visibleLanes(data)[0];
+  const lane = (selection?.type === "lane" && laneOf(data, selection.id)) || data.lanes.find((l) => l.main && !l.hidden) || visibleLanes(data)[0];
   if (lane) return addEvent(projectId, lane.id);
   // Aucune trame : on recrée d'abord la trame principale.
   const laneId = addLane(projectId);

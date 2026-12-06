@@ -130,10 +130,9 @@
     "replaceConfirm": "Utiliser le modèle"
   },
   "plan": {
-    "addAtRoot": "Ajouter à la racine",
     "empty": {
       "title": "Votre découpage est vide",
-      "description": "Ajoutez un premier élément au niveau qui vous convient : les numéros se calculent tout seuls."
+      "description": "Ajoutez un premier élément."
     },
     "untitled": "Sans titre",
     "contains_one": "{{count}} élément",
@@ -176,6 +175,8 @@
     "unnumbered": "hors numérotation"
   },
   "levels": {
+    "showMore": "Voir plus",
+    "showLess": "Voir moins",
     "fallback": "Niveau {{number}}",
     "customize": "Personnaliser",
     "close": "Fermer",
@@ -319,12 +320,12 @@
     "title": "Récit",
     "characterDescription": "Les éléments du plan où apparaît ce personnage.",
     "locationDescription": "Les éléments du plan qui se déroulent dans ce lieu ou le citent.",
-    "empty": "Pas encore lié au plan : liez-le depuis la fiche d'un chapitre, d'une scène…",
+    "empty": "Pas encore lié au plan.",
     "firstAppearance": "Première apparition",
     "link": "Lier à un élément du plan",
     "editLink": "Modifier le lien",
     "entryDescription": "Les éléments du plan (chapitres, scènes…) où cette fiche est au cœur de l'action, présente ou citée.",
-    "entryEmpty": "Pas encore liée au plan : liez-la d'ici ou depuis la fiche d'un chapitre, d'une scène…",
+    "entryEmpty": "Pas encore liée au plan.",
     "dialog": {
       "newTitle": "Lier à un élément du plan",
       "editTitle": "Modifier le lien avec le plan",
@@ -337,9 +338,7 @@
   "colors": {
     "custom": "Autre couleur…",
     "level": "Couleur",
-    "useDefault": "Couleur par défaut",
-    "inSettings": "Les couleurs des niveaux se règlent dans les paramètres du projet et s'appliquent à tous leurs éléments.",
-    "openSettings": "Choisir les couleurs"
+    "useDefault": "Couleur par défaut"
   },
   "reading": {
     "loading": "Compilation de l'histoire…",
@@ -354,7 +353,7 @@
     "export": "Exporter",
     "dialogTitle": "Exporter la lecture complète",
     "empty": "Rien à lire pour l'instant.",
-    "emptyHint": "Donnez un résumé ou un texte aux éléments du plan, rangez-y un document Word ou texte, ou rattachez-leur des événements de la trame.",
+    "emptyHint": "Rien à lire pour l'instant.",
     "openPlan": "Ouvrir le plan",
     "openPlot": "Ouvrir la trame",
     "edit": "Modifier",
@@ -389,7 +388,7 @@
       "title": "Continuité",
       "description": "L'état des personnages dans cet élément : blessure, tenue, objet porté, ce qu'ils savent…",
       "placeholder": "Ex. bras en écharpe, porte la clé",
-      "empty": "Liez d'abord des personnages à cet élément (Liens avec l'univers) : vous noterez ici leur état.",
+      "empty": "Aucun personnage lié.",
       "previous": "Avant : {{state}}",
       "stateOf": "État de {{name}}"
     },

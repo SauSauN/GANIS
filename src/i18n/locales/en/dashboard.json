@@ -45,7 +45,7 @@
     "createFirst": "Create my first project",
     "trash": {
       "title": "The trash is empty",
-      "description": "Deleted projects stay here for 30 days before being permanently erased."
+      "description": "Kept 30 days before deletion."
     }
   },
   "errors": {

@@ -22,6 +22,7 @@ export const EXE = path.join(ROOT, "src-tauri", "target", "debug", "ganis.exe");
 
 export interface GanisApp {
   browser: Browser;
+  /** Fenêtre principale. */
   page: Page;
   dataDir: string;
   close: () => Promise<void>;
@@ -59,20 +60,42 @@ async function waitForCdp(port: number, child: ChildProcess, timeoutMs = 60_000)
   throw new Error(`Port de débogage ${port} injoignable`);
 }
 
-async function appPage(browser: Browser, timeoutMs = 60_000): Promise<Page> {
+/** Étiquette Tauri de la fenêtre affichée par une page (`main`, `startup`). */
+async function windowLabel(page: Page): Promise<string | null> {
+  return page
+    .evaluate(() => {
+      const internals = (window as unknown as { __TAURI_INTERNALS__?: { metadata?: { currentWindow?: { label?: string } } } }).__TAURI_INTERNALS__;
+      return internals?.metadata?.currentWindow?.label ?? null;
+    })
+    .catch(() => null);
+}
+
+/** Page de la fenêtre GANIS portant cette étiquette. */
+export async function windowPage(browser: Browser, label = "main", timeoutMs = 60_000): Promise<Page> {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     for (const context of browser.contexts()) {
-      const page = context.pages().find((p) => p.url().startsWith("http://localhost:1420"));
-      if (page) return page;
+      for (const page of context.pages()) {
+        if (!page.url().startsWith("http://localhost:1420")) continue;
+        if ((await windowLabel(page)) === label) return page;
+      }
     }
     await new Promise((r) => setTimeout(r, 300));
   }
-  throw new Error("Fenêtre GANIS introuvable");
+  throw new Error(`Fenêtre GANIS « ${label} » introuvable`);
+}
+
+export interface LaunchOptions {
+  /**
+   * Garde la vraie fenêtre de démarrage (chargement puis assistant du
+   * premier lancement). Par défaut, elle est sautée : la fenêtre principale
+   * s'ouvre directement.
+   */
+  startup?: boolean;
 }
 
 /** Lance GANIS. Sans `dataDir`, un dossier vide est créé (premier lancement). */
-export async function launchGanis(dataDir?: string): Promise<GanisApp> {
+export async function launchGanis(dataDir?: string, options: LaunchOptions = {}): Promise<GanisApp> {
   if (!existsSync(EXE)) {
     throw new Error(`${EXE} absent : lancez d'abord « cd src-tauri && cargo build ».`);
   }
@@ -84,6 +107,9 @@ export async function launchGanis(dataDir?: string): Promise<GanisApp> {
     env: {
       ...process.env,
       GANIS_DATA_DIR: path.join(dir, "data"),
+      // Sans `startup`, pas de fenêtre de démarrage : la fenêtre principale
+      // s'ouvre directement.
+      GANIS_SKIP_STARTUP: options.startup ? "" : "1",
       WEBVIEW2_USER_DATA_FOLDER: path.join(dir, "webview"),
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
     },
@@ -92,7 +118,7 @@ export async function launchGanis(dataDir?: string): Promise<GanisApp> {
 
   await waitForCdp(port, child);
   const browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
-  const page = await appPage(browser);
+  const page = await windowPage(browser, "main");
   await page.waitForLoadState("domcontentloaded");
 
   const stop = async () => {
@@ -113,7 +139,7 @@ export async function launchGanis(dataDir?: string): Promise<GanisApp> {
     },
     restart: async () => {
       await stop();
-      const next = await launchGanis(dir);
+      const next = await launchGanis(dir, options);
       // Le nouveau lancement fera le ménage à la place de l'ancien.
       const close = next.close;
       next.close = async () => {

@@ -1,22 +1,11 @@
 import { describe, expect, it } from "vitest";
-import {
-  isRecoveryKeyFormat,
-  normalizeRecoveryGroup,
-  splitRecoveryKey,
-} from "./recoveryKey";
+import { isRecoveryKeyFormat, normalizeRecoveryGroup, splitRecoveryKey } from "./recoveryKey";
 
 const KEY = "7KQ2MD-X94HTR-B3NW0C-PZ6EAJ-18VYGF-RM5S2K";
 
 describe("clé de récupération", () => {
   it("se découpe en six groupes", () => {
-    expect(splitRecoveryKey(KEY)).toEqual([
-      "7KQ2MD",
-      "X94HTR",
-      "B3NW0C",
-      "PZ6EAJ",
-      "18VYGF",
-      "RM5S2K",
-    ]);
+    expect(splitRecoveryKey(KEY)).toEqual(["7KQ2MD", "X94HTR", "B3NW0C", "PZ6EAJ", "18VYGF", "RM5S2K"]);
   });
 
   it("accepte les saisies approximatives", () => {

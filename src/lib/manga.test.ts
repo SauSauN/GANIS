@@ -28,13 +28,53 @@ import type { Character, ExtraPageKind, Location, MangaExtraPage, Panel, Structu
 
 const date = "2026-10-19T00:00:00Z";
 const node = (id: string, parentId: string | null, level: number, position: number, extra: Partial<StructureNode> = {}): StructureNode => ({
-  id, parentId, level, title: "", summary: "", position, numbered: true, number: null, contentWords: 0, wordGoal: null, writingStatus: null,
-  narrativePerson: null, narrativeTense: null, narrativeGoal: "", pageGoal: null, scriptStatus: null, rhythm: null, pageTurn: false, productionStage: null, logline: "", runtimeGoal: null, episodeStatus: null, writer: "", scenePlace: null, sceneLocationId: null, sceneTime: null,
-  createdAt: date, updatedAt: date, ...extra,
+  id,
+  parentId,
+  level,
+  title: "",
+  summary: "",
+  position,
+  numbered: true,
+  number: null,
+  contentWords: 0,
+  wordGoal: null,
+  writingStatus: null,
+  narrativePerson: null,
+  narrativeTense: null,
+  narrativeGoal: "",
+  pageGoal: null,
+  scriptStatus: null,
+  rhythm: null,
+  pageTurn: false,
+  productionStage: null,
+  logline: "",
+  runtimeGoal: null,
+  episodeStatus: null,
+  writer: "",
+  scenePlace: null,
+  sceneLocationId: null,
+  sceneTime: null,
+  createdAt: date,
+  updatedAt: date,
+  ...extra,
 });
 const panel = (id: string, pageId: string, position: number, extra: Partial<Panel> = {}): Panel => ({
-  id, pageId, position, action: "", framing: "", setting: "", artistNotes: "", rhythm: null, locationId: null, moment: "", continuity: "",
-  characters: [], texts: [], createdAt: date, updatedAt: date, ...extra,
+  id,
+  pageId,
+  position,
+  action: "",
+  framing: "",
+  setting: "",
+  artistNotes: "",
+  rhythm: null,
+  locationId: null,
+  moment: "",
+  continuity: "",
+  characters: [],
+  texts: [],
+  createdAt: date,
+  updatedAt: date,
+  ...extra,
 });
 
 describe("comptes et alertes", () => {
@@ -56,9 +96,20 @@ describe("comptes et alertes", () => {
 
 describe("ordre des pages", () => {
   it("suit le plan et retrouve le chapitre de chaque page", () => {
-    const nodes = [node("t1", null, 0, 0), node("c2", "t1", 1, 1), node("c1", "t1", 1, 0), node("p2", "c1", 2, 1), node("p1", "c1", 2, 0), node("p3", "c2", 2, 0)];
+    const nodes = [
+      node("t1", null, 0, 0),
+      node("c2", "t1", 1, 1),
+      node("c1", "t1", 1, 0),
+      node("p2", "c1", 2, 1),
+      node("p1", "c1", 2, 0),
+      node("p3", "c2", 2, 0),
+    ];
     const entries = pagesInOrder(nodes, 3);
-    expect(entries.map((e) => [e.page.id, e.chapter?.id])).toEqual([["p1", "c1"], ["p2", "c1"], ["p3", "c2"]]);
+    expect(entries.map((e) => [e.page.id, e.chapter?.id])).toEqual([
+      ["p1", "c1"],
+      ["p2", "c1"],
+      ["p3", "c2"],
+    ]);
     const byPage = panelsByPage([panel("b", "p1", 1), panel("a", "p1", 0)]);
     expect(byPage.get("p1")!.map((p) => p.id)).toEqual(["a", "b"]);
   });
@@ -68,16 +119,33 @@ describe("chemin de fer", () => {
   const doc = (id: string, nodeId: string, name: string, mime: string) => ({ id, nodeId, name, mime }) as StructureDocument;
 
   it("regroupe les pages par tome", () => {
-    const nodes = [node("t1", null, 0, 0), node("t2", null, 0, 1), node("c1", "t1", 1, 0), node("c2", "t2", 1, 0), node("p1", "c1", 2, 0), node("p2", "c2", 2, 0)];
-    expect(pagesByVolume(nodes, 3).map((g) => [g.volume?.id, g.entries.map((e) => e.page.id)])).toEqual([["t1", ["p1"]], ["t2", ["p2"]]]);
+    const nodes = [
+      node("t1", null, 0, 0),
+      node("t2", null, 0, 1),
+      node("c1", "t1", 1, 0),
+      node("c2", "t2", 1, 0),
+      node("p1", "c1", 2, 0),
+      node("p2", "c2", 2, 0),
+    ];
+    expect(pagesByVolume(nodes, 3).map((g) => [g.volume?.id, g.entries.map((e) => e.page.id)])).toEqual([
+      ["t1", ["p1"]],
+      ["t2", ["p2"]],
+    ]);
     expect(pagesByVolume([node("c1", null, 0, 0), node("p1", "c1", 1, 0)], 2).map((g) => g.volume)).toEqual([null]);
   });
 
   it("forme les planches selon la parité du premier folio", () => {
     const pages = (first: number, count: number) => Array.from({ length: count }, (_, i) => ({ folio: first + i }));
     const shape = (first: number, count: number) => spreadsOf(pages(first, count)).map((s) => [s.first?.folio ?? null, s.second?.folio ?? null]);
-    expect(shape(1, 4)).toEqual([[null, 1], [2, 3], [4, null]]);
-    expect(shape(2, 3)).toEqual([[2, 3], [4, null]]);
+    expect(shape(1, 4)).toEqual([
+      [null, 1],
+      [2, 3],
+      [4, null],
+    ]);
+    expect(shape(2, 3)).toEqual([
+      [2, 3],
+      [4, null],
+    ]);
     expect(shape(1, 0)).toEqual([]);
   });
 
@@ -145,12 +213,23 @@ describe("export pour le dessinateur", () => {
       }),
     ]);
     const labels: ScriptExportLabels = {
-      subtitle: "Scénario", cast: "Personnages", places: "Lieux",
-      pageHeading: (label, n) => `${label} — ${n} case(s)`, panelHeading: (n, f) => [`Case ${n}`, f].filter(Boolean).join(" — "),
-      goal: "Objectif :", rhythm: (v) => `Fonction : ${v}`, pageTurn: "Révélation après le tourné de page", setting: "Décor :", place: "Lieu :",
-      characters: "Personnages :", notes: "Pour le dessinateur :", continuity: "Continuité :",
+      subtitle: "Scénario",
+      cast: "Personnages",
+      places: "Lieux",
+      pageHeading: (label, n) => `${label} — ${n} case(s)`,
+      panelHeading: (n, f) => [`Case ${n}`, f].filter(Boolean).join(" — "),
+      goal: "Objectif :",
+      rhythm: (v) => `Fonction : ${v}`,
+      pageTurn: "Révélation après le tourné de page",
+      setting: "Décor :",
+      place: "Lieu :",
+      characters: "Personnages :",
+      notes: "Pour le dessinateur :",
+      continuity: "Continuité :",
       textLabel: (kind, speaker) => (kind === "dialogue" ? `${speaker.toUpperCase()} :` : "ONOMATOPÉE :"),
-      framing: () => "Plan large", rhythmName: (v) => v, noPanels: "(aucune case)",
+      framing: () => "Plan large",
+      rhythmName: (v) => v,
+      noPanels: "(aucune case)",
     };
     const doc = buildScriptExport({
       project: { name: "Valombre" },
@@ -180,7 +259,18 @@ describe("export pour le dessinateur", () => {
 });
 
 const extra = (id: string, kind: ExtraPageKind, placement: "front" | "back", position: number, volumeId: string | null = "t1"): MangaExtraPage => ({
-  id, volumeId, placement, position, kind, title: "", notes: "", productionStage: null, hasArt: false, artUpdatedAt: null, createdAt: date, updatedAt: date,
+  id,
+  volumeId,
+  placement,
+  position,
+  kind,
+  title: "",
+  notes: "",
+  productionStage: null,
+  hasArt: false,
+  artUpdatedAt: null,
+  createdAt: date,
+  updatedAt: date,
 });
 
 describe("fabrication et pages hors récit", () => {
@@ -222,20 +312,46 @@ describe("fabrication et pages hors récit", () => {
   it("exporte un tome avec ses folios et ses pages hors récit", () => {
     const nodes = [node("c1", null, 1, 0), node("p1", "c1", 2, 0)];
     const entries = pagesInOrder(nodes, 3);
-    const volumeExtras = extrasOfVolume([{ ...extra("titre", "title", "front", 0), notes: "Logo centré." }, extra("couv", "cover", "front", 1), extra("bonus", "bonus", "back", 0)], "t1");
+    const volumeExtras = extrasOfVolume(
+      [{ ...extra("titre", "title", "front", 0), notes: "Logo centré." }, extra("couv", "cover", "front", 1), extra("bonus", "bonus", "back", 0)],
+      "t1",
+    );
     const items = volumeSequence(entries, volumeExtras, 1);
     const labels: ScriptExportLabels = {
-      subtitle: "Scénario", cast: "", places: "", pageHeading: (label) => label, panelHeading: (n) => `Case ${n}`,
-      goal: "", rhythm: (v) => v, pageTurn: "", setting: "", place: "", characters: "", notes: "", continuity: "",
-      textLabel: () => "", framing: () => "", rhythmName: (v) => v, noPanels: "(aucune case)",
+      subtitle: "Scénario",
+      cast: "",
+      places: "",
+      pageHeading: (label) => label,
+      panelHeading: (n) => `Case ${n}`,
+      goal: "",
+      rhythm: (v) => v,
+      pageTurn: "",
+      setting: "",
+      place: "",
+      characters: "",
+      notes: "",
+      continuity: "",
+      textLabel: () => "",
+      framing: () => "",
+      rhythmName: (v) => v,
+      noPanels: "(aucune case)",
       folio: (folio, label) => `p. ${folio} — ${label}`,
       extraHeading: (e, folio) => (folio === null ? e.kind : `p. ${folio} — ${e.kind}`),
-      frontMatter: "Avant le récit", backMatter: "Après le récit",
+      frontMatter: "Avant le récit",
+      backMatter: "Après le récit",
     };
     const text = documentToText(
       buildScriptExport({
-        project: { name: "Valombre" }, entries, panels: new Map(), labelOf: (n) => (n.id === "c1" ? "Chapitre 1" : "Page 1"),
-        characters: [], locations: [], nameOf: () => "", includeCast: false, labels, volume: { items, extras: volumeExtras },
+        project: { name: "Valombre" },
+        entries,
+        panels: new Map(),
+        labelOf: (n) => (n.id === "c1" ? "Chapitre 1" : "Page 1"),
+        characters: [],
+        locations: [],
+        nameOf: () => "",
+        includeCast: false,
+        labels,
+        volume: { items, extras: volumeExtras },
       }),
     );
     const order = ["AVANT LE RÉCIT", "cover", "p. 1 — title", "Logo centré.", "CHAPITRE 1", "p. 2 — Page 1", "APRÈS LE RÉCIT", "p. 3 — bonus"];

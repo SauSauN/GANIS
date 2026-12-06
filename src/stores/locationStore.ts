@@ -6,13 +6,7 @@ import { announceDeletion } from "@/lib/trash";
 import { useCharacterStore } from "@/stores/characterStore";
 import { usePlaceLinkStore } from "@/stores/placeLinkStore";
 import { useWorldLinkStore } from "@/stores/worldLinkStore";
-import type {
-  CharacterDetailLevel,
-  CustomLocationType,
-  Location,
-  LocationInput,
-  LocationSettings,
-} from "@/types";
+import type { CharacterDetailLevel, CustomLocationType, Location, LocationInput, LocationSettings } from "@/types";
 
 /*
  * Lieux du projet ouvert et leurs réglages (types ajoutés, statuts).
@@ -53,10 +47,7 @@ interface LocationState {
   updateLocation: (projectId: string, id: string, input: LocationInput) => Promise<Location>;
   deleteLocation: (projectId: string, id: string) => Promise<void>;
 
-  setCustomTypes: (
-    projectId: string,
-    types: Array<Omit<CustomLocationType, "id"> & { id?: string }>,
-  ) => Promise<LocationSettings>;
+  setCustomTypes: (projectId: string, types: Array<Omit<CustomLocationType, "id"> & { id?: string }>) => Promise<LocationSettings>;
   setStatusList: (projectId: string, values: string[] | null) => Promise<void>;
   setDetailLevel: (projectId: string, level: CharacterDetailLevel) => Promise<void>;
 
@@ -74,15 +65,10 @@ const EMPTY_SETTINGS: LocationSettings = { detailLevel: null, customTypes: [], l
 let latestFetch = 0;
 const loadingPortraits = new Set<string>();
 
-const messageOf = (error: unknown, fallback: string): string =>
-  error instanceof ApiError ? error.message : fallback;
+const messageOf = (error: unknown, fallback: string): string => (error instanceof ApiError ? error.message : fallback);
 
 function sortByName(list: Location[]): Location[] {
-  return [...list].sort(
-    (a, b) =>
-      a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) ||
-      a.createdAt.localeCompare(b.createdAt),
-  );
+  return [...list].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) || a.createdAt.localeCompare(b.createdAt));
 }
 
 export const useLocationStore = create<LocationState>((set, get) => {
@@ -119,10 +105,7 @@ export const useLocationStore = create<LocationState>((set, get) => {
       });
 
       try {
-        const [locations, settings] = await Promise.all([
-          api.listLocations(projectId),
-          api.getLocationSettings(projectId),
-        ]);
+        const [locations, settings] = await Promise.all([api.listLocations(projectId), api.getLocationSettings(projectId)]);
 
         if (request !== latestFetch) return;
 
@@ -171,9 +154,7 @@ export const useLocationStore = create<LocationState>((set, get) => {
       set({
         locations: get()
           .locations.filter((item) => item.id !== id)
-          .map((item) =>
-            item.parentId === id ? { ...item, parentId: deleted?.parentId ?? null } : item,
-          ),
+          .map((item) => (item.parentId === id ? { ...item, parentId: deleted?.parentId ?? null } : item)),
         portraits,
       });
     },
@@ -240,9 +221,7 @@ export const useLocationStore = create<LocationState>((set, get) => {
       if (get().projectId !== projectId) return;
 
       set({
-        locations: get().locations.map((item) =>
-          item.id === id ? { ...item, galleryCount: Math.max(0, item.galleryCount + delta) } : item,
-        ),
+        locations: get().locations.map((item) => (item.id === id ? { ...item, galleryCount: Math.max(0, item.galleryCount + delta) } : item)),
       });
     },
 
@@ -301,9 +280,7 @@ export function useProjectLocations(projectId: string) {
 
 /** Lieu d'un projet par son identifiant (`undefined` s'il n'est pas chargé). */
 export function useProjectLocation(projectId: string, id: string): Location | undefined {
-  return useLocationStore((state) =>
-    state.projectId === projectId ? state.locations.find((item) => item.id === id) : undefined,
-  );
+  return useLocationStore((state) => (state.projectId === projectId ? state.locations.find((item) => item.id === id) : undefined));
 }
 
 /** Image principale d'un lieu (`data:`), chargée à la demande. */

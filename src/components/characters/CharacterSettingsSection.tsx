@@ -1,21 +1,14 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SheetDisplayCard } from "@/components/project-settings/SheetDisplayCard";
-import { Loader2, Plus, RotateCcw, WandSparkles, X } from "lucide-react";
+import { Plus, RotateCcw, WandSparkles, X } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { LevelPicker } from "@/components/characters/LevelPicker";
 import { useListLabel } from "@/components/characters/fields/SpecialFields";
-import {
-  cardClass,
-  cardContentClass,
-  cardHeaderClass,
-} from "@/components/workspace/views/PageShell";
+import { cardClass, cardContentClass, cardHeaderClass } from "@/components/workspace/views/PageShell";
 import { LIST_KEYS, listValues } from "@/lib/characters";
 import { useCharacterStore, useProjectCharacters } from "@/stores/characterStore";
 import type { CharacterDetailLevel, CharacterListKey } from "@/types";
@@ -62,11 +55,7 @@ export function CharacterSettingsSection({ projectId }: { projectId: string }) {
         </CardHeader>
 
         <CardContent className={`${cardContentClass} space-y-4`}>
-          <LevelPicker
-            value={pending ?? detailLevel}
-            onChange={(level) => void choose(level)}
-            disabled={!loaded || busy}
-          />
+          <LevelPicker value={pending ?? detailLevel} onChange={(level) => void choose(level)} disabled={!loaded || busy} />
         </CardContent>
       </Card>
 
@@ -90,15 +79,7 @@ export function CharacterSettingsSection({ projectId }: { projectId: string }) {
 }
 
 /** Une liste : ses valeurs (retirables), un champ pour en ajouter. */
-function ListEditor({
-  projectId,
-  list,
-  disabled,
-}: {
-  projectId: string;
-  list: CharacterListKey;
-  disabled: boolean;
-}) {
+function ListEditor({ projectId, list, disabled }: { projectId: string; list: CharacterListKey; disabled: boolean }) {
   const { t } = useTranslation(["projectSettings", "characters"]);
   const label = useListLabel();
   const lists = useCharacterStore((state) => state.lists);
@@ -148,13 +129,7 @@ function ListEditor({
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-medium">{t(`characters:lists.names.${list}`)}</p>
         {customized && (
-          <Button
-            type="button"
-            size="xs"
-            variant="ghost"
-            disabled={locked}
-            onClick={() => void save(null)}
-          >
+          <Button type="button" size="xs" variant="ghost" disabled={locked} onClick={() => void save(null)}>
             <RotateCcw />
             {t("characters.lists.reset")}
           </Button>
@@ -163,10 +138,7 @@ function ListEditor({
 
       <div className="flex flex-wrap gap-1.5">
         {values.map((value) => (
-          <span
-            key={value}
-            className="inline-flex items-center gap-1 rounded-md border bg-muted/40 px-2 py-1 text-xs font-medium"
-          >
+          <span key={value} className="inline-flex items-center gap-1 rounded-md border bg-muted/40 px-2 py-1 text-xs font-medium">
             {label(list, value)}
             <button
               type="button"
@@ -200,7 +172,6 @@ function ListEditor({
           {t("characters.lists.add")}
         </Button>
       </div>
-
     </div>
   );
 }
@@ -243,7 +214,7 @@ function PowersCard({ projectId }: { projectId: string }) {
               {powersEnabled ? t("characters.powers.enabledHint") : t("characters.powers.disabledHint")}
             </p>
           </div>
-          {busy && <Loader2 className="mt-1 size-4 animate-spin text-muted-foreground" aria-hidden="true" />}
+          {busy && <LoadingDots className="mt-1 size-4 text-muted-foreground" aria-hidden="true" />}
           <button
             type="button"
             role="switch"
@@ -258,10 +229,7 @@ function PowersCard({ projectId }: { projectId: string }) {
             )}
           >
             <span
-              className={cn(
-                "inline-block h-5 w-5 rounded-full bg-background shadow transition-transform",
-                powersEnabled ? "translate-x-5" : "translate-x-0",
-              )}
+              className={cn("inline-block h-5 w-5 rounded-full bg-background shadow transition-transform", powersEnabled ? "translate-x-5" : "translate-x-0")}
             />
           </button>
         </div>

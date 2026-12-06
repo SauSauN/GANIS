@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { AlertTriangle, ChevronDown, ChevronRight, RefreshCw, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { saveEntries, useUnsavedStore } from "@/lib/unsavedChanges";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -66,27 +67,13 @@ async function saveAndReload() {
   window.location.reload();
 }
 
-function CrashScreen({
-  error,
-  scope,
-  onRetry,
-}: {
-  error: Error;
-  scope: "app" | "tab";
-  onRetry: () => void;
-}) {
+function CrashScreen({ error, scope, onRetry }: { error: Error; scope: "app" | "tab"; onRetry: () => void }) {
   const { t } = useTranslation("common");
   const [details, setDetails] = useState(false);
   const [reloading, setReloading] = useState(false);
 
   return (
-    <main
-      className={
-        scope === "app"
-          ? "flex flex-1 items-center justify-center bg-background p-6"
-          : "flex min-h-0 flex-1 items-center justify-center p-6"
-      }
-    >
+    <main className={scope === "app" ? "flex flex-1 items-center justify-center bg-background p-6" : "flex min-h-0 flex-1 items-center justify-center p-6"}>
       <div role="alert" className="w-full max-w-lg space-y-4 rounded-xl border border-destructive/30 bg-card p-6 shadow-sm">
         <div className="flex items-start gap-3">
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true" />
@@ -121,7 +108,7 @@ function CrashScreen({
             onClick={() => setDetails((open) => !open)}
             className="flex items-center gap-1 rounded text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            {details ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+            <IconSwap state={details}>{details ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}</IconSwap>
             {t("crash.details")}
           </button>
           {details && (

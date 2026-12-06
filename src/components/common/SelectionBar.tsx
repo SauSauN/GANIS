@@ -38,9 +38,7 @@ export function SelectionBar({ selection, children, idle, disabled, className }:
           onChange={selection.toggleAll}
           disabled={disabled}
         />
-        <span aria-live="polite">
-          {selection.count > 0 ? t("selection.count", { count: selection.count }) : t("selection.all")}
-        </span>
+        <span aria-live="polite">{selection.count > 0 ? t("selection.count", { count: selection.count }) : t("selection.all")}</span>
       </label>
 
       {selection.count > 0 && (

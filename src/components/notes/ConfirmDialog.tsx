@@ -1,13 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { errorText } from "@/lib/errors";
 
 interface ConfirmDialogProps {
@@ -40,6 +34,7 @@ export function ConfirmDialog({ open, title, description, confirmLabel, onCancel
 
   return (
     <Dialog
+      role="alertdialog"
       open={open}
       onOpenChange={(value) => {
         if (!value && !busy) {

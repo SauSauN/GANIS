@@ -4,12 +4,7 @@ import { Check, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { fieldClass } from "@/components/workspace/views/PageShell";
-import {
-  isDefaultValue,
-  listValues,
-  parseList,
-  serializeList,
-} from "@/lib/characters";
+import { isDefaultValue, listValues, parseList, serializeList } from "@/lib/characters";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import { buildStructureTree, COLOR_CHOICES, flattenVisible } from "@/lib/structure";
 import { ColorMenu } from "@/components/common/ColorMenu";
@@ -26,8 +21,7 @@ import { errorText } from "@/lib/errors";
 export function useListLabel() {
   const { t } = useTranslation("characters");
 
-  return (list: CharacterListKey, value: string) =>
-    isDefaultValue(list, value) ? t(`lists.${list}.${value}` as "lists.role.main") : value;
+  return (list: CharacterListKey, value: string) => (isDefaultValue(list, value) ? t(`lists.${list}.${value}` as "lists.role.main") : value);
 }
 
 // ----------------------------------------------------------------------------
@@ -52,15 +46,7 @@ interface ChoiceFieldProps {
  * valeur… » ouvre un champ : la nouvelle valeur est ajoutée à la liste du
  * projet (et proposée ensuite pour tous les personnages).
  */
-export function ChoiceField({
-  id,
-  projectId,
-  list,
-  value,
-  onChange,
-  allowEmpty,
-  disabled,
-}: ChoiceFieldProps) {
+export function ChoiceField({ id, projectId, list, value, onChange, allowEmpty, disabled }: ChoiceFieldProps) {
   const { t } = useTranslation("characters");
   const label = useListLabel();
   const lists = useCharacterStore((state) => state.lists);
@@ -83,9 +69,7 @@ export function ChoiceField({
       return;
     }
 
-    const existing = values.find(
-      (item) => label(list, item).toLowerCase() === added.toLowerCase(),
-    );
+    const existing = values.find((item) => label(list, item).toLowerCase() === added.toLowerCase());
 
     if (existing) {
       onChange(existing);
@@ -131,24 +115,10 @@ export function ChoiceField({
               }
             }}
           />
-          <Button
-            type="button"
-            size="icon"
-            variant="outline"
-            disabled={busy}
-            onClick={() => void confirm()}
-            aria-label={t("choice.confirm")}
-          >
+          <Button type="button" size="icon" variant="outline" disabled={busy} onClick={() => void confirm()} aria-label={t("choice.confirm")}>
             <Check />
           </Button>
-          <Button
-            type="button"
-            size="icon"
-            variant="ghost"
-            disabled={busy}
-            onClick={() => setAdding(false)}
-            aria-label={t("choice.cancel")}
-          >
+          <Button type="button" size="icon" variant="ghost" disabled={busy} onClick={() => setAdding(false)} aria-label={t("choice.cancel")}>
             <X />
           </Button>
         </div>
@@ -234,10 +204,7 @@ export function TagsField({ id, value, onChange, placeholder, disabled }: TagsFi
       )}
     >
       {tags.map((tag) => (
-        <span
-          key={tag}
-          className="inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground"
-        >
+        <span key={tag} className="inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
           {tag}
           <button
             type="button"
@@ -296,11 +263,7 @@ export function ColorsField({ id, value, onChange, disabled }: ColorsFieldProps)
     <div className="flex flex-wrap items-center gap-2">
       {colors.map((color, index) => (
         <span key={`${color}-${index}`} className="group relative">
-          <span
-            className="block size-9 rounded-full border shadow-sm"
-            style={{ backgroundColor: color }}
-            title={color}
-          />
+          <span className="block size-9 rounded-full border shadow-sm" style={{ backgroundColor: color }} title={color} />
           <button
             type="button"
             disabled={disabled}
@@ -358,16 +321,8 @@ export function ReferenceField({ id, projectId, value, onChange, disabled }: Ref
   const known = !value || nodes.some((node) => node.id === value);
 
   return (
-    <select
-      id={id}
-      value={value}
-      disabled={disabled || !structure}
-      onChange={(e) => onChange(e.target.value)}
-      className={cn(fieldClass, "h-9")}
-    >
-      <option value="">
-        {structure && nodes.length === 0 ? t("reference.emptyPlan") : t("choice.none")}
-      </option>
+    <select id={id} value={value} disabled={disabled || !structure} onChange={(e) => onChange(e.target.value)} className={cn(fieldClass, "h-9")}>
+      <option value="">{structure && nodes.length === 0 ? t("reference.emptyPlan") : t("choice.none")}</option>
       {nodes.map((node) => (
         <option key={node.id} value={node.id}>
           {"\u00a0\u00a0".repeat(node.depth)}

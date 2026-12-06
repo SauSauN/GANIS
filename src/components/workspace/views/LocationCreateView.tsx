@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Loader2, MapPin, Plus } from "lucide-react";
+import { MapPin, Plus } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { PendingGallery, type PendingImage } from "@/components/characters/fields/GalleryField";
 import { LocationSheet } from "@/components/locations/LocationSheet";
@@ -28,6 +29,7 @@ import type { CharacterDetailLevel } from "@/types";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface LocationCreateViewProps {
   projectId: string;
@@ -169,9 +171,7 @@ export function LocationCreateView({ projectId, feature, onOpenFeature }: Locati
       const { data, mime } = await preparePortrait(file, GALLERY_MAX_SIDE);
       setBanner({ data, url: `data:${mime};base64,${data}` });
     } catch (e) {
-      setBannerError(
-        t(`characters:portrait.errors.${e instanceof PortraitError ? e.code : "unreadable"}`),
-      );
+      setBannerError(t(`characters:portrait.errors.${e instanceof PortraitError ? e.code : "unreadable"}`));
     } finally {
       setBannerBusy(false);
     }
@@ -202,7 +202,7 @@ export function LocationCreateView({ projectId, feature, onOpenFeature }: Locati
           </div>
         ) : (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <LoadingDots className="size-4" aria-hidden="true" />
             {t("list.loading")}
           </p>
         )}
@@ -226,7 +226,7 @@ export function LocationCreateView({ projectId, feature, onOpenFeature }: Locati
           </CardContent>
           <CardFooter className={`${cardFooterClass} gap-4`}>
             <Button onClick={() => void confirmLevel()} disabled={levelSaving}>
-              {levelSaving && <Loader2 className="animate-spin" />}
+              {levelSaving && <LoadingDots />}
               {t("levels.continue")}
             </Button>
           </CardFooter>
@@ -295,19 +295,12 @@ export function LocationCreateView({ projectId, feature, onOpenFeature }: Locati
             onPick: (file) => void pickBanner(file),
             onRemove: () => setBanner(null),
           }}
-          gallery={
-            <PendingGallery
-              label={t("sections.gallery.title")}
-              images={gallery}
-              onChange={setGallery}
-              disabled={saving}
-            />
-          }
+          gallery={<PendingGallery label={t("sections.gallery.title")} images={gallery} onChange={setGallery} disabled={saving} />}
           onManageTypes={manageTypes}
           footer={
             <div className="flex min-h-10 flex-wrap items-center gap-4">
               <Button type="submit" disabled={saving || bannerBusy}>
-                {saving ? <Loader2 className="animate-spin" /> : <Plus />}
+                <IconSwap state={saving}>{saving ? <LoadingDots /> : <Plus />}</IconSwap>
                 {saving ? t("create.saving") : t("create.save")}
               </Button>
 
@@ -316,7 +309,6 @@ export function LocationCreateView({ projectId, feature, onOpenFeature }: Locati
                   {t("create.reset")}
                 </Button>
               )}
-
             </div>
           }
         />

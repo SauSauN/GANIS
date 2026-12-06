@@ -1,15 +1,10 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { Loader2, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ReferenceField } from "@/components/characters/fields/SpecialFields";
@@ -61,8 +56,7 @@ export function PlaceLinkDialog({ projectId, linkId, initial, fixed, onClose }: 
 
   useEffect(() => setDraft(initial), [initial]);
 
-  const set = <K extends keyof CharacterLocationInput>(key: K, value: CharacterLocationInput[K]) =>
-    setDraft((current) => ({ ...current, [key]: value }));
+  const set = <K extends keyof CharacterLocationInput>(key: K, value: CharacterLocationInput[K]) => setDraft((current) => ({ ...current, [key]: value }));
 
   const ready = draft.characterId !== "" && draft.locationId !== "";
 
@@ -80,8 +74,7 @@ export function PlaceLinkDialog({ projectId, linkId, initial, fixed, onClose }: 
     }
   }
 
-  const save = () =>
-    run(() => (linkId ? updateLink(projectId, linkId, draft) : createLink(projectId, draft)));
+  const save = () => run(() => (linkId ? updateLink(projectId, linkId, draft) : createLink(projectId, draft)));
 
   // Rendue hors de la fiche (portail) : la fiche est elle-même un
   // formulaire, et un formulaire ne doit pas en contenir un autre.
@@ -228,7 +221,7 @@ export function PlaceLinkDialog({ projectId, linkId, initial, fixed, onClose }: 
             {t("links.dialog.cancel")}
           </Button>
           <Button type="submit" disabled={busy || !ready}>
-            {busy && <Loader2 className="animate-spin" />}
+            {busy && <LoadingDots />}
             {linkId ? t("links.dialog.save") : t("links.dialog.create")}
           </Button>
         </DialogFooter>

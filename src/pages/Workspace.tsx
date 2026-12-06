@@ -1,3 +1,4 @@
+import { fileNameOf } from "@/lib/notify";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useParams } from "react-router-dom";
@@ -10,6 +11,7 @@ import { ExternalDocumentsWatcher } from "@/components/documents/ExternalDocumen
 import { UnsavedChangesDialog } from "@/components/layout/UnsavedChangesDialog";
 import { useUnsavedQueue } from "@/components/layout/useUnsavedQueue";
 import { SideBar } from "@/components/layout/SideBar";
+import { hasSheetPreview, useSheetPreview, useSheetPreviewStore } from "@/stores/sheetPreviewStore";
 import { StatusBar } from "@/components/layout/StatusBar";
 import {
   HOME_TAB,
@@ -17,27 +19,30 @@ import {
   featureAvailable,
   findFeature,
   modulesFor,
+  PROJECT_TYPE_MODULES,
+  projectTypeModuleId,
   type ModuleId,
 } from "@/components/workspace/modules";
-import {
-  WorkspaceTabs,
-  type TabInfo,
-} from "@/components/workspace/WorkspaceTabs";
+import { WorkspaceTabs, type TabInfo } from "@/components/workspace/WorkspaceTabs";
 import { WorkspaceView } from "@/components/workspace/WorkspaceView";
 import { CreateChooser } from "@/components/workspace/CreateChooser";
 import { TutorialDialog } from "@/components/workspace/TutorialDialog";
 import { CommandPalette } from "@/components/search/CommandPalette";
+import { GanixPackageExportDialog } from "@/components/projects/GanixPackageExportDialog";
+import { GanixPackageImportDialog } from "@/components/projects/GanixPackageImportDialog";
+import { PACKAGE_OPENED_HERE } from "@/components/projects/GanixPackageOpenListener";
+import type { PackageFile } from "@/lib/ganixpkg";
+import { WORLD_MODULES } from "@/lib/world";
+import { useLocationStore } from "@/stores/locationStore";
+import { useSheetDisplayStore } from "@/stores/sheetDisplayStore";
+import { useGlossaryStore } from "@/stores/glossaryStore";
+import { useCoherenceStore } from "@/stores/coherenceStore";
+import { useMangaStore } from "@/stores/mangaStore";
 
 import i18n from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/lib/useMediaQuery";
-import {
-  setRailExpanded,
-  getPreviewTabsEnabled,
-  usePreviewTabsEnabled,
-  useModuleOrder,
-  useRailExpanded,
-} from "@/lib/preferences";
+import { setRailExpanded, getPreviewTabsEnabled, usePreviewTabsEnabled, useModuleOrder, useRailExpanded } from "@/lib/preferences";
 import {
   addTab,
   closeTabs as closeTabsInLayout,
@@ -54,30 +59,23 @@ import {
   type CloseScope,
   type TabLayout,
 } from "@/lib/tabLayout";
-import {
-  UnsavedTabContext,
-  discardEntries,
-  saveEntries,
-  useUnsavedStore,
-} from "@/lib/unsavedChanges";
-import { api } from "@/lib/api";
+import { UnsavedTabContext, discardEntries, saveEntries, useUnsavedStore } from "@/lib/unsavedChanges";
+import { api, isTauri } from "@/lib/api";
+import { confirmGanixExport } from "@/lib/ganixExport";
 import { useRegisterCommands } from "@/lib/commands";
-import {
-  showTutorialOnce,
-  tutorialForModule,
-  tutorialForProject,
-  tutorialText,
-  useTutorialStore,
-} from "@/lib/tutorials";
+import { showTutorialOnce, tutorialForModule, tutorialForProject, tutorialText, useTutorialStore } from "@/lib/tutorials";
 import { toast } from "@/stores/toastStore";
 import { useReloadStore } from "@/stores/reloadStore";
 import { useCharacterStore } from "@/stores/characterStore";
 import { useEnabledWorldModules, useWorldStore } from "@/stores/worldStore";
 import { useNoteStore } from "@/stores/noteStore";
+import { useBoardStore } from "@/stores/boardStore";
 import { useStructureStore } from "@/stores/structureStore";
 import { useProjectStore } from "@/stores/projectStore";
 import { useWritingTracker } from "@/stores/writingStore";
 import { errorText } from "@/lib/errors";
+import { useHelpStore } from "@/lib/shortcuts";
+import { useZoomStore } from "@/stores/zoomStore";
 import { READING_FEATURES, readingFeatureFor } from "@/lib/storyReading";
 
 /**
@@ -86,18 +84,14 @@ import { READING_FEATURES, readingFeatureFor } from "@/lib/storyReading";
  * Appelée pendant le rendu : le libellé suit donc la langue courante
  * (le composant se re-rend au changement de langue via `useTranslation`).
  */
-function tabMeta(
-  tabId: string,
-): { label: string; icon: LucideIcon } | null {
+function tabMeta(tabId: string): { label: string; icon: LucideIcon } | null {
   if (tabId === HOME_TAB) {
     return { label: i18n.t("workspace:homeTab"), icon: FileText };
   }
 
   const found = findFeature(tabId);
 
-  return found
-    ? { label: found.feature.label, icon: found.feature.icon }
-    : null;
+  return found ? { label: found.feature.label, icon: found.feature.icon } : null;
 }
 
 /** Ctrl+N : ce qui se crée dans chaque module (ailleurs : « Que voulez-vous créer ? »). */
@@ -129,25 +123,17 @@ export default function Workspace() {
   /**
    * Projet actuellement ouvert.
    */
-  const project = useProjectStore((state) =>
-    state.projects.find(
-      (item) => item.id === projectId,
-    ),
-  );
+  const project = useProjectStore((state) => state.projects.find((item) => item.id === projectId));
 
   /**
    * Charge le projet depuis Rust si nécessaire.
    */
-  const openProject = useProjectStore(
-    (state) => state.openProject,
-  );
+  const openProject = useProjectStore((state) => state.openProject);
 
   /**
    * Réinitialise le projet courant lorsqu'on quitte le workspace.
    */
-  const closeProject = useProjectStore(
-    (state) => state.closeProject,
-  );
+  const closeProject = useProjectStore((state) => state.closeProject);
 
   // Roman : mots écrits aujourd'hui et séance (barre d'état, suivi de rédaction).
   useWritingTracker(projectId ?? "", Boolean(projectId) && project?.type === "novel");
@@ -175,15 +161,12 @@ export default function Workspace() {
    * (l'accueil du projet, donc « Détails ») : la barre de gauche et la
    * zone centrale restent ainsi toujours cohérentes.
    */
-  const [activeModule, setActiveModule] = useState<ModuleId>(
-    () => findFeature(startTab ?? HOME_TAB)?.module.id ?? "details",
-  );
+  const [activeModule, setActiveModule] = useState<ModuleId>(() => findFeature(startTab ?? HOME_TAB)?.module.id ?? "details");
 
   /**
    * État d'ouverture du panneau du milieu.
    */
-  const [panelOpen, setPanelOpen] =
-    useState(true);
+  const [panelOpen, setPanelOpen] = useState(true);
 
   /**
    * Fenêtre étroite (petite fenêtre, ou zoom à 200 %) : la barre de gauche
@@ -219,24 +202,26 @@ export default function Workspace() {
    * Les onglets épinglés sont mémorisés par projet et retrouvés
    * à la prochaine ouverture.
    */
-  const [layout, setLayout] = useState<TabLayout>(() =>
-    initialLayout(
-      projectId ?? "",
-      HOME_TAB,
-      (id) => tabMeta(id) !== null,
-    ),
-  );
+  const [layout, setLayout] = useState<TabLayout>(() => initialLayout(projectId ?? "", HOME_TAB, (id) => tabMeta(id) !== null));
 
   /**
    * Onglet actuellement actif.
    *
    * null = aucun onglet ouvert.
    */
-  const [activeTab, setActiveTab] = useState<string | null>(() =>
-    startTab && layout.tabs.includes(startTab)
-      ? startTab
-      : (layout.tabs[0] ?? null),
-  );
+  const [activeTab, setActiveTab] = useState<string | null>(() => (startTab && layout.tabs.includes(startTab) ? startTab : (layout.tabs[0] ?? null)));
+
+  // L'aide s'ouvre sur la rubrique de l'onglet affiché (voir `helpSectionOfTab`).
+  useEffect(() => {
+    useHelpStore.getState().setTab(activeTab);
+    return () => useHelpStore.getState().setTab(null);
+  }, [activeTab]);
+
+  // Le zoom affiché dans la barre d'état est celui de l'onglet affiché (voir `zoomStore`).
+  useEffect(() => {
+    useZoomStore.getState().setActiveTab(activeTab);
+    return () => useZoomStore.getState().setActiveTab(null);
+  }, [activeTab]);
 
   /**
    * Devient vrai dès que le projet a été vu dans le store.
@@ -259,6 +244,9 @@ export default function Workspace() {
 
   /** Et des notes (le titre de la note). */
   useNoteStore((state) => state.notes);
+
+  /** Et des planches d'inspiration (leur nom). */
+  useBoardStore((state) => state.boards);
 
   /** Et des objets, de la faune et de la flore (nom de la fiche). */
   useWorldStore((state) => state.item.entries);
@@ -301,6 +289,9 @@ export default function Workspace() {
 
   /** Palette de commandes (Ctrl+K) et « Que voulez-vous créer ? ». */
   const [paletteOpen, setPaletteOpen] = useState(false);
+  /** Paquet de modèles `.ganixpkg` : fenêtre d'export, paquet à appliquer. */
+  const [packageExportOpen, setPackageExportOpen] = useState(false);
+  const [packageToApply, setPackageToApply] = useState<PackageFile | null>(null);
   const [chooserOpen, setChooserOpen] = useState(false);
 
   /** Écrans à recréer (restauration d'une version). */
@@ -384,6 +375,10 @@ export default function Workspace() {
    * qu'au moment où la commande est exécutée.
    */
   const activeDirty = activeTab !== null && activeTab in unsavedEntries;
+  /** Onglet actif sur une fiche (personnage, lieu, monde) : bouton livre / crayon, aperçu dans la fiche. */
+  const previewSheetId = hasSheetPreview(activeTab) ? activeTab : null;
+  const previewActive = useSheetPreview(previewSheetId);
+  const togglePreview = useSheetPreviewStore((state) => state.toggle);
   /** Lecture complète en cours : son onglet est affiché seul (bouton ▶ enfoncé). */
   const reading = maximized && activeTab !== null && READING_FEATURES.has(activeTab);
   const createTarget = NEW_TARGETS[activeModule] ?? null;
@@ -459,6 +454,8 @@ export default function Workspace() {
     openProjectSettings: { run: () => openFeature(`${SETTINGS_PREFIX}info`) },
     openTrash: { run: () => openFeature("trash") },
     exportProject: { disabled: !project, run: () => void exportCurrentProject() },
+    exportPackage: { disabled: !project, run: () => setPackageExportOpen(true) },
+    importPackage: { disabled: !project, run: () => void openPackageFile() },
     // Bouton ▶ (barre de titre) et F5 : « lance » le projet. L'histoire est
     // compilée dans l'ordre du découpage (manuscrit pour un roman, scénario
     // pour un manga, lecture complète sinon) et s'affiche seule, en plein
@@ -484,15 +481,33 @@ export default function Workspace() {
    * projet change (paramètres), leurs onglets se ferment et le module
    * disparaît de la barre de gauche.
    */
+  /**
+   * Paquet `.ganixpkg` ouvert par double-clic : montré ici, pour le projet
+   * ouvert (au chargement du projet, ou tout de suite s'il est déjà ouvert).
+   */
+  const hasProject = Boolean(project);
+  useEffect(() => {
+    if (!hasProject || !isTauri()) return;
+    const take = () => {
+      api
+        .takeOpenedPackage()
+        .then((pkg) => {
+          if (pkg) setPackageToApply(pkg);
+        })
+        .catch((e) => toast({ message: errorText(e, "projects:ganixpkg.import.failed"), tone: "error" }));
+    };
+    take();
+    window.addEventListener(PACKAGE_OPENED_HERE, take);
+    return () => window.removeEventListener(PACKAGE_OPENED_HERE, take);
+  }, [hasProject]);
+
   const projectType = project?.type;
   useEffect(() => {
     if (!projectType) return;
     // Outils du manga / de la BD : même règle.
     const reserved = (id: string) => !featureAvailable(id, projectType);
     for (const tabId of layoutRef.current.tabs.filter(reserved)) forceCloseTab(tabId);
-    setActiveModule((current) =>
-      (current === "manuscript" && projectType !== "novel") || (current === "script" && projectType !== "manga") || (current === "screenplay" && projectType !== "series") ? "details" : current,
-    );
+    setActiveModule((current) => (PROJECT_TYPE_MODULES.has(current) && current !== projectTypeModuleId(projectType) ? "details" : current));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectType]);
 
@@ -518,11 +533,7 @@ export default function Workspace() {
    * Si le projet est inexistant ou a été supprimé,
    * retour au tableau de bord.
    */
-  if (
-    !projectId ||
-    missing ||
-    (!project && seenRef.current)
-  ) {
+  if (!projectId || missing || (!project && seenRef.current)) {
     return <Navigate to="/dashboard" replace />;
   }
 
@@ -532,9 +543,7 @@ export default function Workspace() {
   if (!project) {
     return (
       <div className="flex min-h-0 flex-1 items-center justify-center bg-background">
-        <p className="text-sm text-muted-foreground">
-          {t("loading")}
-        </p>
+        <p className="loading-delayed text-sm text-muted-foreground">{t("loading")}</p>
       </div>
     );
   }
@@ -718,15 +727,45 @@ export default function Workspace() {
   }
 
   /** Exporte le projet ouvert en `.ganix` (menu Fichier ou Projet). */
+  /** Fait choisir un `.ganixpkg` ; son aperçu s'affiche avant d'appliquer quoi que ce soit. */
+  async function openPackageFile() {
+    try {
+      const pkg = await api.openPackage(t("projects:ganixpkg.import.dialogTitle"));
+      if (pkg) setPackageToApply(pkg);
+    } catch (e) {
+      toast({ message: errorText(e, "projects:ganixpkg.import.failed"), tone: "error" });
+    }
+  }
+
+  /** Après un paquet appliqué : réglages relus, onglets ouverts recréés. */
+  async function refreshAfterPackage() {
+    if (!project) return;
+    const id = project.id;
+    await Promise.allSettled([
+      useStructureStore.getState().fetchStructure(id),
+      useCharacterStore.getState().fetchCharacters(id),
+      useLocationStore.getState().fetchLocations(id),
+      ...WORLD_MODULES.map((module) => useWorldStore.getState().fetchEntries(id, module)),
+      useSheetDisplayStore.getState().fetch(id),
+      useGlossaryStore.getState().fetchTerms(id),
+      useCoherenceStore.getState().load(id),
+      ...(project.type === "manga" ? [useMangaStore.getState().fetchSettings(id)] : []),
+    ]);
+    const bump = useReloadStore.getState().bump;
+    for (const tab of layoutRef.current.tabs) bump(tab);
+  }
+
   async function exportCurrentProject() {
     if (!project) return;
+    if (!(await confirmGanixExport(project))) return;
     try {
-      const file = await api.exportProject(project.id, t("projects:ganix.export.dialogTitle"));
-      if (file) {
+      const path = await api.exportProject(project.id, t("projects:ganix.export.dialogTitle"));
+      if (path) {
         toast({
-          message: `${t("projects:ganix.export.done", { file })} ${t("projects:ganix.export.notEncrypted")}`,
+          message: `${t("projects:ganix.export.done", { file: fileNameOf(path) })} ${t("projects:ganix.export.notEncrypted")}`,
           tone: "success",
           duration: 10000,
+          reveal: path,
         });
       }
     } catch (e) {
@@ -779,9 +818,7 @@ export default function Workspace() {
   /**
    * Module qui contient l'onglet actif (repéré dans la barre de gauche).
    */
-  const linkedModule = activeTab
-    ? (findFeature(activeTab)?.module.id ?? null)
-    : null;
+  const linkedModule = activeTab ? (findFeature(activeTab)?.module.id ?? null) : null;
 
   /**
    * Ordre de rendu du contenu : indépendant de l'ordre des onglets,
@@ -819,17 +856,15 @@ export default function Workspace() {
             BARRE DE GAUCHE (modules)
             ========================================================= */}
         {!isMaximized && (
-        <ActivityBar
-          modules={modulesFor(project.type, worldModules, moduleOrder).filter((module) => module.id !== "search")}
-          active={activeModule}
-          linked={linkedModule}
-          panelOpen={panelOpen}
-          expanded={railExpanded && !compact}
-          onToggleExpanded={compact ? undefined : () =>
-            setRailExpanded(!railExpanded)
-          }
-          onSelect={selectModule}
-        />
+          <ActivityBar
+            modules={modulesFor(project.type, worldModules, moduleOrder).filter((module) => module.id !== "search")}
+            active={activeModule}
+            linked={linkedModule}
+            panelOpen={panelOpen}
+            expanded={railExpanded && !compact}
+            onToggleExpanded={compact ? undefined : () => setRailExpanded(!railExpanded)}
+            onSelect={selectModule}
+          />
         )}
 
         {/* =========================================================
@@ -866,10 +901,10 @@ export default function Workspace() {
         {/* =========================================================
             ZONE CENTRALE
             ========================================================= */}
-        {/* `workspace-drawer-host` : les panneaux latéraux (relation…)
-            s'ouvrent dans cette zone, à la hauteur de la barre de gauche,
-            sans recouvrir la barre de titre ni la barre d'état. */}
-        <main id="workspace-drawer-host" className="relative flex min-w-0 flex-1 flex-col">
+        {/* Zone centrale : onglets et leur contenu. Les panneaux latéraux (relation…)
+            s'ouvrent dans le contenu de leur onglet (`role="tabpanel"`, en position
+            relative) : ils se cachent avec lui quand on change d'onglet. */}
+        <main className="relative flex min-w-0 flex-1 flex-col">
           {/* =======================================================
               ONGLETS (épinglables et déplaçables)
 
@@ -889,6 +924,8 @@ export default function Workspace() {
             maximized={isMaximized}
             onToggleMaximize={toggleMaximize}
             onRestore={() => setMaximized(false)}
+            onPreview={previewSheetId ? () => togglePreview(previewSheetId) : undefined}
+            previewActive={previewActive}
           />
 
           {/* =======================================================
@@ -904,16 +941,11 @@ export default function Workspace() {
                 key={tabId}
                 role="tabpanel"
                 aria-label={tabMeta(tabId)?.label ?? tabId}
-                className={cn(
-                  "flex min-h-0 flex-1 flex-col",
-                  activeTab !== tabId && "hidden",
-                )}
+                className={cn("relative flex min-h-0 flex-1 flex-col", activeTab !== tabId && "hidden")}
               >
                 {/* L'onglet est connu des écrans qui signalent leurs
                     modifications non enregistrées. */}
-                <UnsavedTabContext.Provider
-                  value={{ id: tabId, label: tabMeta(tabId)?.label ?? tabId }}
-                >
+                <UnsavedTabContext.Provider value={{ id: tabId, label: tabMeta(tabId)?.label ?? tabId }}>
                   <WorkspaceView
                     // Recréé après une restauration de version (voir `reloadStore`).
                     key={reloadCounts[tabId] ?? 0}
@@ -966,6 +998,10 @@ export default function Workspace() {
         onOpenFeature={openFeature}
       />
       <CreateChooser world={worldModules} open={chooserOpen} onClose={() => setChooserOpen(false)} onOpenFeature={openFeature} />
+
+      {/* Paquets de modèles (.ganixpkg) */}
+      <GanixPackageExportDialog project={packageExportOpen ? project : null} onClose={() => setPackageExportOpen(false)} />
+      <GanixPackageImportDialog project={project} pkg={packageToApply} onClose={() => setPackageToApply(null)} onApplied={refreshAfterPackage} />
 
       {/* Mode de démarrage du type de projet et tutoriels des modules */}
       <TutorialDialog

@@ -125,7 +125,9 @@ export function paletteToVars(palette: ThemePalette): Record<string, string> {
     "--success": readableOn(p.success, [p.background, p.card, p.secondary]),
     "--warning": readableOn(p.warning, [p.background, p.card, p.secondary]),
     "--border": p.border,
-    "--input": p.border,
+    // Bordure des champs : elle seule les délimite, donc au moins 3:1 sur
+    // les fonds (WCAG 1.4.11). Les séparateurs (--border) restent discrets.
+    "--input": visibleOn(p.border, [p.background, p.card]),
     "--ring": p.primary,
     "--chart-1": p.primary,
     "--chart-2": `color-mix(in oklab, ${p.primary} 65%, ${p.background})`,
@@ -136,7 +138,9 @@ export function paletteToVars(palette: ThemePalette): Record<string, string> {
     "--sidebar-foreground": p.foreground,
     "--sidebar-primary": p.primary,
     "--sidebar-primary-foreground": p.primaryForeground,
-    "--sidebar-accent": p.secondary,
+    // Survol et sélection dans les barres (30 %) : une touche de l'accent
+    // sur leur propre fond, pour rester visibles même quand la barre est teintée.
+    "--sidebar-accent": `color-mix(in oklab, ${p.primary} 14%, ${p.sidebar})`,
     "--sidebar-accent-foreground": p.foreground,
     "--sidebar-border": p.border,
     "--sidebar-ring": p.primary,
@@ -178,7 +182,7 @@ export const BUILTIN_THEMES: BuiltinTheme[] = [
         background: "#FAFAFD",
         foreground: "#122056",
         card: "#FFFFFF",
-        sidebar: "#FFFFFF",
+        sidebar: "#F3F4FC",
         primary: "#5B65DC",
         primaryForeground: "#FFFFFF",
         secondary: "#EEEFFD",
@@ -192,7 +196,7 @@ export const BUILTIN_THEMES: BuiltinTheme[] = [
         background: "#0D1020",
         foreground: "#EEF0FF",
         card: "#151A30",
-        sidebar: "#151A30",
+        sidebar: "#171D38",
         primary: "#7C85F2",
         primaryForeground: "#0D1020",
         secondary: "#242A4A",
@@ -534,6 +538,9 @@ export function contrastRatio(a: string, b: string): number | null {
 /** Contraste minimal recommandé pour le texte courant (WCAG AA). */
 export const MIN_TEXT_CONTRAST = 4.5;
 
+/** Contraste minimal des éléments d'interface : bordure d'un champ (WCAG 1.4.11). */
+export const MIN_UI_CONTRAST = 3;
+
 function hexToHsl(hex: string): [number, number, number] {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
   const max = Math.max(r, g, b);
@@ -557,14 +564,25 @@ function hslToHex([h, s, l]: [number, number, number]): string {
   const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
   const p = 2 * l - q;
   const channels = s === 0 ? [l, l, l] : [hue(p, q, h + 1 / 3), hue(p, q, h), hue(p, q, h - 1 / 3)];
-  return `#${channels.map((c) => Math.round(c * 255).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+  return `#${channels
+    .map((c) =>
+      Math.round(c * 255)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")
+    .toUpperCase()}`;
 }
 
 /** Mélange de `color` (proportion `amount`) sur `background`, comme `bg-x/15`. */
 function tint(color: string, background: string, amount: number): string {
   const channel = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
   return `#${[1, 3, 5]
-    .map((i) => Math.round(channel(color, i) * amount + channel(background, i) * (1 - amount)).toString(16).padStart(2, "0"))
+    .map((i) =>
+      Math.round(channel(color, i) * amount + channel(background, i) * (1 - amount))
+        .toString(16)
+        .padStart(2, "0"),
+    )
     .join("")}`;
 }
 
@@ -580,10 +598,29 @@ export function readableOn(color: string, backgrounds: string[], target = MIN_TE
   const surface = fonds[Math.min(1, fonds.length - 1)];
   const darkSurface = luminance(surface) < 0.2;
   const worst = (c: string) => Math.min(...[...fonds, tint(c, surface, 0.15)].map((b) => contrastRatio(c, b) ?? 21));
-  let [h, s, l] = hexToHsl(color);
+  const [h, s, initialL] = hexToHsl(color);
+  let l = initialL;
   let current = color.toUpperCase();
   for (let step = 0; step < 100 && worst(current) < target; step++) {
     l = darkSurface ? Math.min(1, l + 0.01) : Math.max(0, l - 0.01);
+    current = hslToHex([h, s, l]);
+  }
+  return current;
+}
+/**
+ * Couleur d'un élément d'interface (bordure d'un champ) ajustée juste assez
+ * pour atteindre `target` avec chacun des fonds : pas plus, pour rester
+ * discrète. Couleur inchangée si elle suffit déjà ou n'est pas valide.
+ */
+export function visibleOn(color: string, backgrounds: string[], target = MIN_UI_CONTRAST): string {
+  const fonds = backgrounds.filter(isHexColor);
+  if (!isHexColor(color) || fonds.length === 0) return color;
+  const darkSurface = luminance(fonds[0]) < 0.2;
+  const worst = (c: string) => Math.min(...fonds.map((b) => contrastRatio(c, b) ?? 21));
+  const [h, s, l0] = hexToHsl(color);
+  let current = color.toUpperCase();
+  for (let step = 1; step <= 400 && worst(current) < target; step++) {
+    const l = darkSurface ? Math.min(1, l0 + step * 0.0025) : Math.max(0, l0 - step * 0.0025);
     current = hslToHex([h, s, l]);
   }
   return current;

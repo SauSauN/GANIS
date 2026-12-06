@@ -50,7 +50,12 @@ export function EventEntries({
           const name = nameOf(ref)!;
           return (
             <span key={`${ref.kind}:${ref.id}`} className="inline-flex min-h-7 items-center gap-1 rounded-full border bg-card pr-1 pl-2.5 text-xs">
-              <button type="button" className="hover:underline" title={t(`world:links.kinds.${ref.kind}`)} onClick={() => onOpenFeature(worldTabId(ref.kind, ref.id))}>
+              <button
+                type="button"
+                className="hover:underline"
+                title={t(`world:links.kinds.${ref.kind}`)}
+                onClick={() => onOpenFeature(worldTabId(ref.kind, ref.id))}
+              >
                 {name}
               </button>
               <button

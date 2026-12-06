@@ -17,9 +17,9 @@ const t = i18n.t.bind(i18n) as unknown as (key: string, options?: Record<string,
  */
 export function ExternalDocumentsWatcher({ projectId }: { projectId: string }) {
   const external = useDocumentStore((state) => state.external);
-  const ids = Object.entries(external)
-    .filter(([, edit]) => edit.projectId === projectId)
-    .map(([id]) => id)
+  const ids = Object.values(external)
+    .filter((edit) => edit.projectId === projectId)
+    .map((edit) => edit.documentId)
     .sort()
     .join(",");
 
@@ -36,14 +36,14 @@ export function ExternalDocumentsWatcher({ projectId }: { projectId: string }) {
             const result = await api.syncStructureDocumentExternal(projectId, id);
             const store = useDocumentStore.getState();
             if (!result.status.open) {
-              store.stopExternal(id);
+              store.stopExternal(projectId, id);
             } else if (result.document) {
               store.upsert(projectId, result.document);
               toast({ message: t("documents:external.synced", { name: result.document.name }), tone: "success" });
             }
           } catch {
             // Document supprimé, projet fermé… : on arrête de le suivre.
-            useDocumentStore.getState().stopExternal(id);
+            useDocumentStore.getState().stopExternal(projectId, id);
           }
         }
       } finally {

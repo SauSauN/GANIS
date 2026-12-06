@@ -1,9 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  discardEntries,
-  saveEntries,
-  useUnsavedStore,
-} from "@/lib/unsavedChanges";
+import { discardEntries, saveEntries, useUnsavedStore } from "@/lib/unsavedChanges";
 
 /** Ce que l'appelant fait à chaque étape de la file. */
 export interface UnsavedQueueHandlers {

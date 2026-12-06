@@ -15,10 +15,7 @@
       "start": {
         "title": "Lay out your story",
         "text": "Start with a few lines: what is this novel about? The synopsis can later be the base of your editorial file.",
-        "points": [
-          "Details › Project synopsis: summary, genres, subgenres and tone.",
-          "Nothing is set in stone: come back to it as often as you need."
-        ]
+        "points": ["Details › Project synopsis: summary, genres, subgenres and tone.", "Nothing is set in stone: come back to it as often as you need."]
       },
       "plan": {
         "title": "Build the outline",
@@ -41,10 +38,7 @@
       "import": {
         "title": "Already have a text?",
         "text": "Import a Word, Markdown or text file: GANIS splits it into parts, chapters and scenes.",
-        "points": [
-          "Manuscript › Import a manuscript.",
-          "Without an import, a scene can also use the text of a document filed on it."
-        ]
+        "points": ["Manuscript › Import a manuscript.", "Without an import, a scene can also use the text of a document filed on it."]
       },
       "manuscript": {
         "title": "Read and export the manuscript",
@@ -95,18 +89,12 @@
       "plan": {
         "title": "Build the outline",
         "text": "A manga is split into volumes, chapters and pages. The outline decides the reading order.",
-        "points": [
-          "Structure › Story outline: add a volume, then its chapters.",
-          "For a comic or a one-shot, keep only the levels you need."
-        ]
+        "points": ["Structure › Story outline: add a volume, then its chapters.", "For a comic or a one-shot, keep only the levels you need."]
       },
       "chapter": {
         "title": "Prepare a chapter",
         "text": "A chapter's sheet has its “Chapter script” card: what it must achieve, how many pages it aims for, and where it stands.",
-        "points": [
-          "Narrative goal, target pages and status.",
-          "“Add pages” creates several pages in one go."
-        ]
+        "points": ["Narrative goal, target pages and status.", "“Add pages” creates several pages in one go."]
       },
       "panels": {
         "title": "Write the page, panel by panel",
@@ -168,10 +156,7 @@
       "continuity": {
         "title": "Keep continuity",
         "text": "Pick a character: every panel they appear in, with their state, location and moment.",
-        "points": [
-          "See at a glance where their state changes.",
-          "Filter by location to check a specific scene."
-        ]
+        "points": ["See at a glance where their state changes.", "Filter by location to check a specific scene."]
       }
     }
   },
@@ -188,10 +173,7 @@
       "cast": {
         "title": "Create your characters",
         "text": "One sheet per character, from the simplest to the most detailed, then their relationships.",
-        "points": [
-          "Characters › Create a character, or Ctrl+N in the module.",
-          "The relationship graph shows who is linked to whom."
-        ]
+        "points": ["Characters › Create a character, or Ctrl+N in the module.", "The relationship graph shows who is linked to whom."]
       },
       "world": {
         "title": "Build your world",
@@ -201,26 +183,84 @@
       "plan": {
         "title": "Split up the story",
         "text": "For this type of project, the outline offers by default: {{levels}}. You can rename these levels in the settings.",
-        "points": [
-          "Structure › Story outline: add the items and arrange them.",
-          "Each item has its sheet: summary, text, characters, locations and documents."
-        ]
+        "points": ["Structure › Story outline: add the items and arrange them.", "Each item has its sheet: summary, text, characters, locations and documents."]
       },
       "plot": {
         "title": "Weave the plots",
         "text": "The board shows your plots in columns, time running downward, and their cause-and-effect links.",
-        "points": [
-          "Double-click in a column to place an event.",
-          "Attach an event to an outline item: it feeds the full read."
-        ]
+        "points": ["Double-click in a column to place an event.", "Attach an event to an outline item: it feeds the full read."]
       },
       "read": {
         "title": "Read the whole story",
         "text": "The full read compiles the story in outline order: summaries, texts and documents, or otherwise the plot's events.",
+        "points": ["The ▶ button in the title bar (F5) shows it in the whole space.", "It can be exported to Word, PDF or text."]
+      }
+    }
+  },
+  "film": {
+    "title": "Start a project: {{type}}",
+    "name": "{{type}}",
+    "intro": "The main steps to write your film, from the logline to the exported script.",
+    "steps": {
+      "start": {
+        "title": "Set up your story",
+        "text": "Start with a few lines: what is this film about, and in what tone?",
+        "points": ["Details › Project synopsis: summary, genres, subgenres and tone."]
+      },
+      "cast": {
+        "title": "Create your characters",
+        "text": "One sheet per character: they are the ones who will speak the lines.",
         "points": [
-          "The ▶ button in the title bar (F5) shows it in the whole space.",
-          "It can be exported to Word, PDF or text."
+          "Characters › Create a character, or Ctrl+N in the module.",
+          "Create your locations too: they are used in scene headings (INT. KITCHEN — NIGHT)."
         ]
+      },
+      "plan": {
+        "title": "Break down the film",
+        "text": "By default the outline offers: {{levels}}. You can rename these levels in the settings.",
+        "points": ["Outline › Story plan: add your acts, their sequences, then their scenes."]
+      },
+      "scene": {
+        "title": "Write the scenes",
+        "text": "Each scene sheet has its script: the heading, then actions, lines, transitions and shots, in standard format.",
+        "points": [
+          "Ctrl+Enter moves to the next element; after a line, the other character answers.",
+          "Runtime is estimated at one script page per minute.",
+          "A sequence sheet tracks its writing status and runtime."
+        ]
+      },
+      "progress": {
+        "title": "Track the film",
+        "text": "Film tracking gathers the film sheet and progress: estimated vs target runtime, runtime of each act, status of the sequences.",
+        "points": [
+          "Fill in the logline, target runtime and writer: they appear on the title page of the export.",
+          "Each act's share reveals an act that runs too long."
+        ]
+      },
+      "read": {
+        "title": "Read and export the script",
+        "text": "Script reading shows the whole film in screenplay format, scenes numbered.",
+        "points": ["The ▶ button in the title bar (F5) shows it full screen.", "Export to Word, PDF, text or Fountain (Final Draft, Highland, WriterDuet…)."]
+      },
+      "continuity": {
+        "title": "Check continuity",
+        "text": "Where each character appears, in which state, with their lines, scene by scene.",
+        "points": ["The presence chart shows who appears in which sequence."]
+      },
+      "board": {
+        "title": "Rearrange on the index cards",
+        "text": "One card per scene, in its act's colour: drag them between sequences to try another order.",
+        "points": ["Double-click a card to open the scene."]
+      },
+      "dossier": {
+        "title": "Prepare the film dossier",
+        "text": "In Film tracking, the film sheet holds the logline, pitch and statement of intent; “Export the dossier” adds the project synopsis, characters, step outline and treatment.",
+        "points": ["Nothing is written twice: the step outline and treatment come from the plan's summaries."]
+      },
+      "breakdown": {
+        "title": "Break it down for the shoot",
+        "text": "For each scene, what production must plan; the shooting schedule groups scenes by set and time of day.",
+        "points": ["Lock scene numbers and start a coloured revision in script reading as the shoot approaches."]
       }
     }
   },
@@ -350,18 +390,12 @@
       "enable": {
         "title": "Turn on the module",
         "text": "The Factions module is optional: it appears in the left bar only once turned on in the project settings.",
-        "points": [
-          "Then choose the useful categories: politics, army, religion, crime…",
-          "Turning it off later deletes nothing."
-        ]
+        "points": ["Then choose the useful categories: politics, army, religion, crime…", "Turning it off later deletes nothing."]
       },
       "create": {
         "title": "Create a faction",
         "text": "Choose its type: the sheet adapts. An army has its strength and equipment, a religion its dogmas and rites.",
-        "points": [
-          "Motto, emblem, goals and influence, from local to worldwide.",
-          "Ctrl+N in the module creates a faction."
-        ]
+        "points": ["Motto, emblem, goals and influence, from local to worldwide.", "Ctrl+N in the module creates a faction."]
       },
       "branches": {
         "title": "Organise its branches",
@@ -371,16 +405,12 @@
       "members": {
         "title": "Give it members",
         "text": "On the sheet, link characters to the faction: “leads”, “is a member of”, “founded”.",
-        "points": [
-          "The links also appear on each character's sheet."
-        ]
+        "points": ["The links also appear on each character's sheet."]
       },
       "relations": {
         "title": "Place it in the world",
         "text": "Allies and enemies, seat, territories and objects it controls: everything links from the links card.",
-        "points": [
-          "Give a story period when an alliance is made or broken."
-        ]
+        "points": ["Give a story period when an alliance is made or broken."]
       }
     }
   },
@@ -392,17 +422,12 @@
       "enable": {
         "title": "Turn on the module",
         "text": "The module is optional: it only appears in the left bar once turned on in the project settings.",
-        "points": [
-          "Then choose the useful categories: peoples, cultures, religions.",
-          "Turning it off later deletes nothing."
-        ]
+        "points": ["Then choose the useful categories: peoples, cultures, religions.", "Turning it off later deletes nothing."]
       },
       "create": {
         "title": "Create a sheet",
         "text": "Choose its type: the sheet adapts. A people has its appearance and customs, a language its writing, a deity its domains.",
-        "points": [
-          "Ctrl+N in the module creates a sheet."
-        ]
+        "points": ["Ctrl+N in the module creates a sheet."]
       },
       "branches": {
         "title": "Organise them",
@@ -412,9 +437,7 @@
       "links": {
         "title": "Link them to the world",
         "text": "On the sheet, link characters: “belongs to”, “practises”, “speaks”, “worships”. Record where a people lives, too.",
-        "points": [
-          "The “Who belongs” card groups them by role."
-        ]
+        "points": ["The “Who belongs” card groups them by role."]
       },
       "existing": {
         "title": "With factions",
@@ -431,17 +454,12 @@
       "enable": {
         "title": "Turn on the module",
         "text": "The module is optional: it only appears in the left bar once turned on in the project settings.",
-        "points": [
-          "Then choose the useful categories: systems, schools, techniques.",
-          "Turning it off later deletes nothing."
-        ]
+        "points": ["Then choose the useful categories: systems, schools, techniques.", "Turning it off later deletes nothing."]
       },
       "create": {
         "title": "Create a system",
         "text": "Magic, inner energy, superpowers… Record its source, rules, cost and limits: that's what makes a power believable.",
-        "points": [
-          "Ctrl+N in the module creates a sheet."
-        ]
+        "points": ["Ctrl+N in the module creates a sheet."]
       },
       "branches": {
         "title": "Add schools and techniques",
@@ -451,9 +469,7 @@
       "links": {
         "title": "Link it to the world",
         "text": "Link who masters or teaches it, what its source is (a place, an object, a deity) and who forbids it.",
-        "points": [
-          "The “Who masters it” card groups them by role."
-        ]
+        "points": ["The “Who masters it” card groups them by role."]
       },
       "existing": {
         "title": "With characters",
@@ -511,7 +527,7 @@
       },
       "reading": {
         "title": "Read in the reader's order",
-        "text": "Story reading shows the events in reading order, by default that of the outline.",
+        "text": "Plot reading shows the events in reading order, by default that of the outline.",
         "points": ["“Walk through” follows the story event by event, right on the board."]
       }
     }

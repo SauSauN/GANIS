@@ -38,7 +38,8 @@ describe("éditeur d'une note système", () => {
   it("correspond à ce que Rust accepte d'enregistrer", async () => {
     const { readFileSync } = await import("node:fs");
     const source = readFileSync("src-tauri/src/services/system_note_service.rs", "utf8");
-    const allowed = (name: string) => [...(source.match(new RegExp(`const ${name}[^=]*=\\s*\\[([^\\]]*)\\]`))?.[1] ?? "").matchAll(/"(\w+)"/g)].map((m) => m[1]);
+    const allowed = (name: string) =>
+      [...(source.match(new RegExp(`const ${name}[^=]*=\\s*\\[([^\\]]*)\\]`))?.[1] ?? "").matchAll(/"(\w+)"/g)].map((m) => m[1]);
 
     const nodes = [...allowed("WRITING_NODES"), "entityMention"];
     expect(Object.keys(system.nodes).filter((node) => !nodes.includes(node))).toEqual([]);

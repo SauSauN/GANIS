@@ -20,11 +20,7 @@ export function isEditable(element: Element | null): element is HTMLElement {
   if (element.isContentEditable) return true;
   if (element instanceof HTMLTextAreaElement) return !element.readOnly && !element.disabled;
   if (element instanceof HTMLInputElement) {
-    return (
-      !element.readOnly &&
-      !element.disabled &&
-      ["text", "search", "email", "url", "tel", "password", "number", ""].includes(element.type)
-    );
+    return !element.readOnly && !element.disabled && ["text", "search", "email", "url", "tel", "password", "number", ""].includes(element.type);
   }
   return false;
 }

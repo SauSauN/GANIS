@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Loader2, X } from "lucide-react";
+import { X } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { errorText, loadDocumentBlob } from "@/lib/documents";
@@ -98,13 +99,15 @@ export function ReadingView({ projectId, title, pages, onClose }: ReadingViewPro
   ];
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()} className="flex h-[calc(100vh-2rem)] max-w-[min(98vw,1600px)] flex-col overflow-hidden bg-neutral-950 p-0 text-neutral-100">
+    <Dialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      className="flex h-[calc(100vh-2rem)] max-w-[min(98vw,1600px)] flex-col overflow-hidden bg-neutral-950 p-0 text-neutral-100"
+    >
       <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-white/10 px-4 py-2">
         <div className="min-w-0 flex-1">
           <DialogTitle className="truncate text-base leading-6">{title}</DialogTitle>
-          <DialogDescription className="text-xs text-neutral-400">
-            {t("reading.page", { index: current + 1, count: pages.length })}
-          </DialogDescription>
+          <DialogDescription className="text-xs text-neutral-400">{t("reading.page", { index: current + 1, count: pages.length })}</DialogDescription>
         </div>
         <div className="flex rounded-lg bg-white/5 p-0.5" role="group" aria-label={t("reading.width.label")}>
           {widths.map((item) => (
@@ -135,13 +138,27 @@ export function ReadingView({ projectId, title, pages, onClose }: ReadingViewPro
           />
           {t("reading.joined")}
         </label>
-        <Button variant="ghost" size="icon" onClick={onClose} aria-label={t("viewer.close")} title={`${t("viewer.close")} (${t("keys.escape")})`} className="text-neutral-200 hover:bg-white/10 hover:text-white">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onClose}
+          aria-label={t("viewer.close")}
+          title={`${t("viewer.close")} (${t("keys.escape")})`}
+          className="text-neutral-200 hover:bg-white/10 hover:text-white"
+        >
           <X />
         </Button>
       </header>
 
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto" tabIndex={-1}>
-        <div className={cn("mx-auto flex flex-col items-center py-6", gap === "on" ? "gap-4" : "gap-0", width === "narrow" && "max-w-3xl", width === "wide" && "max-w-none px-4")}>
+      <div ref={scrollRef} className="screen-scroll min-h-0 flex-1 overflow-y-auto" tabIndex={-1}>
+        <div
+          className={cn(
+            "mx-auto flex flex-col items-center py-6",
+            gap === "on" ? "gap-4" : "gap-0",
+            width === "narrow" && "max-w-3xl",
+            width === "wide" && "max-w-none px-4",
+          )}
+        >
           {pages.map((page, index) => (
             <div
               key={page.id}
@@ -200,7 +217,7 @@ function LazyPage({ projectId, page, fitHeight, label }: { projectId: string; pa
         <img src={url} alt={label} className={cn(fitHeight ? "h-full w-auto object-contain" : "h-auto w-full")} />
       ) : (
         <div className="flex aspect-[2/3] w-full max-w-xl items-center justify-center bg-white/5 text-sm text-neutral-400">
-          {error ?? <Loader2 className="size-5 animate-spin" aria-label={label} />}
+          {error ?? <LoadingDots className="size-5" aria-label={label} />}
         </div>
       )}
     </div>

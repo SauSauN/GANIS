@@ -19,21 +19,8 @@ import {
 import { useInstalledThemes } from "@/components/packages/useInstalledThemes";
 import { cardClass, cardFooterClass, cardHeaderClass } from "@/components/settings/styles";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { api } from "@/lib/api";
 import { canDevelop } from "@/lib/roles";
 import { useAuthStore } from "@/stores/authStore";
@@ -52,7 +39,7 @@ const UPCOMING: { id: "iconPack" | "list" | "template" | "plugin"; icon: LucideI
  *
  * - Utilisateur : présentation du mode développeur et bouton
  *   « Devenir développeur » (le rôle est changé par Rust).
- * - Développeur ou administrateur : accès à la création de plugins.
+ * - Développeur : accès à la création de plugins.
  *   Pour l'instant, seul le plugin de thème est disponible.
  */
 export function DeveloperSection() {
@@ -105,7 +92,7 @@ function BecomeDeveloper() {
     <Card className={cardClass}>
       <CardHeader className={cardHeaderClass}>
         <CardTitle className="flex items-center gap-2">
-          <Code2 className="h-4 w-4 text-primary" />
+          <Code2 className="h-4 w-4 text-muted-foreground" />
           {t("developer.become.title")}
         </CardTitle>
         <CardDescription>{t("developer.become.description")}</CardDescription>
@@ -116,7 +103,7 @@ function BecomeDeveloper() {
           {perks.map(({ id, icon: Icon }) => (
             <li key={id} className="flex items-start gap-3">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border bg-background">
-                <Icon className="h-4 w-4 text-primary" />
+                <Icon className="h-4 w-4 text-muted-foreground" />
               </span>
               <p className="pt-1.5 text-sm leading-5">{t(`developer.become.perks.${id}`)}</p>
             </li>
@@ -139,12 +126,10 @@ function BecomeDeveloper() {
         </Button>
       </CardFooter>
 
-      <Dialog open={confirming} onOpenChange={(open) => !busy && setConfirming(open)}>
+      <Dialog role="alertdialog" open={confirming} onOpenChange={(open) => !busy && setConfirming(open)}>
         <DialogHeader>
           <DialogTitle>{t("developer.become.confirmTitle")}</DialogTitle>
-          <DialogDescription>
-            {t("developer.become.confirmText", { username: user?.username ?? "" })}
-          </DialogDescription>
+          <DialogDescription>{t("developer.become.confirmText", { username: user?.username ?? "" })}</DialogDescription>
         </DialogHeader>
         <DialogFooter className="mt-6 gap-2">
           <Button variant="outline" onClick={() => setConfirming(false)} disabled={busy}>
@@ -166,7 +151,6 @@ function BecomeDeveloper() {
 function DeveloperTools() {
   const { t } = useTranslation("settings");
   const navigate = useNavigate();
-  const user = useAuthStore((s) => s.user);
   const { mine, loaded } = useInstalledThemes();
 
   return (
@@ -176,11 +160,7 @@ function DeveloperTools() {
         <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-success" />
         <div>
           <h2 className="text-sm font-semibold">{t("developer.active.title")}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {user?.role === "admin"
-              ? t("developer.active.roleAdmin")
-              : t("developer.active.description")}
-          </p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("developer.active.description")}</p>
         </div>
       </section>
 
@@ -198,9 +178,7 @@ function DeveloperTools() {
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">{t("developer.tools.theme.title")}</p>
-              <p className="text-sm text-muted-foreground">
-                {t("developer.tools.theme.description")}
-              </p>
+              <p className="text-sm text-muted-foreground">{t("developer.tools.theme.description")}</p>
             </div>
             <Button onClick={() => navigate("/packages/themes/new")}>
               <Plus />
@@ -210,16 +188,10 @@ function DeveloperTools() {
 
           <ul className="grid gap-2 sm:grid-cols-2">
             {UPCOMING.map(({ id, icon: Icon }) => (
-              <li
-                key={id}
-                aria-disabled="true"
-                className="flex items-center gap-3 rounded-lg border border-dashed p-3 text-muted-foreground"
-              >
+              <li key={id} aria-disabled="true" className="flex items-center gap-3 rounded-lg border border-dashed p-3 text-muted-foreground">
                 <Icon className="h-4 w-4 shrink-0" />
                 <span className="flex-1 text-sm">{t(`developer.tools.others.${id}`)}</span>
-                <span className="rounded-full bg-muted px-2 py-0.5 text-[0.7rem]">
-                  {t("developer.tools.soon")}
-                </span>
+                <span className="rounded-full bg-muted px-2 py-0.5 text-[0.7rem]">{t("developer.tools.soon")}</span>
               </li>
             ))}
           </ul>
@@ -230,11 +202,7 @@ function DeveloperTools() {
       <Card className={cardClass}>
         <CardHeader className={cardHeaderClass}>
           <CardTitle>{t("developer.mine.title")}</CardTitle>
-          <CardDescription>
-            {loaded && mine.length === 0
-              ? t("developer.mine.none")
-              : t("developer.mine.description", { count: mine.length })}
-          </CardDescription>
+          <CardDescription>{loaded && mine.length === 0 ? t("developer.mine.none") : t("developer.mine.description", { count: mine.length })}</CardDescription>
         </CardHeader>
 
         <CardFooter className={cardFooterClass}>
@@ -245,8 +213,7 @@ function DeveloperTools() {
         </CardFooter>
       </Card>
 
-      {/* Un administrateur garde toujours les outils : rien à quitter. */}
-      {user?.role === "developer" && <LeaveDeveloper />}
+      <LeaveDeveloper />
     </div>
   );
 }
@@ -304,7 +271,7 @@ function LeaveDeveloper() {
         </Button>
       </CardFooter>
 
-      <Dialog open={confirming} onOpenChange={(open) => !busy && setConfirming(open)}>
+      <Dialog role="alertdialog" open={confirming} onOpenChange={(open) => !busy && setConfirming(open)}>
         <DialogHeader>
           <DialogTitle>{t("developer.leave.confirmTitle")}</DialogTitle>
           <DialogDescription>{t("developer.leave.confirmText")}</DialogDescription>

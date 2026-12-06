@@ -3,23 +3,12 @@ import { useTranslation } from "react-i18next";
 import { SheetDisplayCard } from "@/components/project-settings/SheetDisplayCard";
 import { Plus, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { LevelPicker } from "@/components/characters/LevelPicker";
 import { CATEGORY_ICONS, categoryTint } from "@/components/locations/locationStyle";
 import { useLocationLabels } from "@/components/locations/useLocationLabels";
-import {
-  cardClass,
-  cardContentClass,
-  cardHeaderClass,
-  fieldClass,
-} from "@/components/workspace/views/PageShell";
+import { cardClass, cardContentClass, cardHeaderClass, fieldClass } from "@/components/workspace/views/PageShell";
 import { LOCATION_CATEGORIES, statusValues, type LocationCategory } from "@/lib/locations";
 import { cn } from "@/lib/utils";
 import { useLocationStore, useProjectLocations } from "@/stores/locationStore";
@@ -122,17 +111,12 @@ export function LocationSettingsSection({ projectId }: { projectId: string }) {
 
                 return (
                   <li key={item.id} className="flex items-center gap-3 px-3 py-2">
-                    <span
-                      className="flex size-7 shrink-0 items-center justify-center rounded-md"
-                      style={categoryTint(itemCategory)}
-                    >
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-md" style={categoryTint(itemCategory)}>
                       {Icon && <Icon className="size-3.5" aria-hidden="true" />}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">{item.name}</span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {labels.category(itemCategory)}
-                      </span>
+                      <span className="block truncate text-xs text-muted-foreground">{labels.category(itemCategory)}</span>
                     </span>
                     <Button
                       type="button"
@@ -184,7 +168,6 @@ export function LocationSettingsSection({ projectId }: { projectId: string }) {
               {t("settings.types.add")}
             </Button>
           </div>
-
         </CardContent>
       </Card>
 
@@ -243,8 +226,7 @@ function StatusListCard({ projectId }: { projectId: string }) {
     <Card className={cardClass}>
       <CardHeader className={`${cardHeaderClass} flex flex-row items-start justify-between gap-4`}>
         <span className="min-w-0">
-          <CardTitle>{t("settings.statuses.title")}</CardTitle>
-          <CardDescription>{t("settings.statuses.description")}</CardDescription>
+          <TitleWithInfo info={t("settings.statuses.description")}>{t("settings.statuses.title")}</TitleWithInfo>
         </span>
         {customized && (
           <Button type="button" size="xs" variant="ghost" disabled={locked} onClick={() => void save(null)}>
@@ -257,10 +239,7 @@ function StatusListCard({ projectId }: { projectId: string }) {
       <CardContent className={`${cardContentClass} space-y-3`}>
         <div className="flex flex-wrap gap-1.5">
           {values.map((value) => (
-            <span
-              key={value}
-              className="inline-flex items-center gap-1 rounded-md border bg-muted/40 px-2 py-1 text-xs font-medium"
-            >
+            <span key={value} className="inline-flex items-center gap-1 rounded-md border bg-muted/40 px-2 py-1 text-xs font-medium">
               {labels.status(value)}
               <button
                 type="button"
@@ -294,7 +273,6 @@ function StatusListCard({ projectId }: { projectId: string }) {
             {t("settings.statuses.add")}
           </Button>
         </div>
-
       </CardContent>
     </Card>
   );

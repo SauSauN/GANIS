@@ -7,6 +7,7 @@ import { useProjectStructure } from "@/components/structure/useProjectStructure"
 import { buildStructureTree, flattenVisible, structureNodeTabId } from "@/lib/structure";
 import { activeGuide } from "@/lib/treeGuides";
 import { cn } from "@/lib/utils";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface SideBarStructureProps {
   projectId: string;
@@ -26,10 +27,7 @@ export function SideBarStructure({ projectId, activeTab, onOpenFeature }: SideBa
   const { structure, levels, headingOf, colorOf } = useProjectStructure(projectId);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
 
-  const rows = useMemo(
-    () => (structure ? flattenVisible(buildStructureTree(structure.nodes), collapsed) : []),
-    [structure, collapsed],
-  );
+  const rows = useMemo(() => (structure ? flattenVisible(buildStructureTree(structure.nodes), collapsed) : []), [structure, collapsed]);
   const guideOf = activeGuide(
     rows.map((node) => node.depth),
     rows.findIndex((node) => structureNodeTabId(node.id) === activeTab),
@@ -48,16 +46,13 @@ export function SideBarStructure({ projectId, activeTab, onOpenFeature }: SideBa
 
   return (
     <section aria-labelledby="sidebar-structure" className="mt-4 flex min-h-0 flex-1 flex-col">
-      <h3
-        id="sidebar-structure"
-        className="px-4 pb-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase"
-      >
+      <h3 id="sidebar-structure" className="px-4 pb-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
         {t("sidebar.title")}
         {total > 0 && ` (${total})`}
       </h3>
 
       {!structure ? (
-        <p className="px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
+        <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
       ) : total === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t("sidebar.empty")}</p>
       ) : (
@@ -98,7 +93,7 @@ export function SideBarStructure({ projectId, activeTab, onOpenFeature }: SideBa
                         node.children.length === 0 && "invisible",
                       )}
                     >
-                      {expanded ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+                      <IconSwap state={expanded}>{expanded ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}</IconSwap>
                     </button>
 
                     <button

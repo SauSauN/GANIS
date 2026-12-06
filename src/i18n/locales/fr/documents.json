@@ -4,7 +4,7 @@
   "loading": "Chargement des documents…",
   "empty": {
     "title": "Ajouter des fichiers",
-    "hint": "Ou déposez-les ici : tout votre chapitre (une image par page), le PDF, le scénario en Word… Ils sont chiffrés avec le projet."
+    "hint": "Ou déposez vos fichiers ici."
   },
   "dropHere": "Déposez pour ranger dans « {{name}} »",
   "dropHint": "Déposez des fichiers sur cette carte pour les ajouter. Entrée : ouvrir · F2 : renommer · Alt+↑/↓ : changer l'ordre.",
@@ -58,7 +58,8 @@
     "hint": "Chaque enregistrement y est repris ici (l'ancien contenu reste dans les versions). Cette copie de travail n'est pas chiffrée : cliquez « Terminer » quand vous avez fini.",
     "finish": "Terminer",
     "badge": "Ouvert ailleurs",
-    "synced": "« {{name}} » mis à jour depuis l'autre application."
+    "synced": "« {{name}} » mis à jour depuis l'autre application.",
+    "keptCopy": "Modifications non reprises : GANIS garde la copie, sa reprise vous sera proposée."
   },
   "reading": {
     "open_one": "Lire la page",
@@ -139,5 +140,22 @@
     "moving_other": "Déplacement de {{count}} documents…",
     "moved_one": "{{count}} document déplacé vers « {{target}} ».",
     "moved_other": "{{count}} documents déplacés vers « {{target}} »."
+  },
+  "received": {
+    "title": "Document reçu d'un projet importé",
+    "description": "« {{name}} » est arrivé avec un projet importé (.ganix). Un document venu d'ailleurs peut être piégé : ouvrez-le seulement si vous faites confiance à la personne qui vous l'a envoyé.\n\nWindows l'ouvrira comme un fichier téléchargé (Mode protégé d'Office, macros bloquées).",
+    "confirm": "Ouvrir quand même"
+  },
+  "pending": {
+    "title": "Modifications à reprendre",
+    "description": "Ces documents ont été modifiés dans une autre application, mais leurs modifications n'ont pas pu être enregistrées dans leur projet. Elles sont gardées à l'abri jusqu'à ce que vous choisissiez.",
+    "recover": "Reprendre",
+    "saveAs": "Enregistrer sous…",
+    "saveAsTitle": "Enregistrer le document modifié",
+    "discard": "Abandonner",
+    "discardConfirm": "Abandonner définitivement les modifications de « {{name}} » ? Elles ne pourront pas être récupérées.",
+    "later": "Plus tard",
+    "recovered": "« {{name}} » repris dans son projet.",
+    "saved": "« {{name}} » enregistré."
   }
 }

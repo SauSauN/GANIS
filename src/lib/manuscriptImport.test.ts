@@ -1,6 +1,16 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { buildPlan, cleanTitle, markdownForImport, planCounts, splitSections, textForImport } from "@/lib/manuscriptImport";
+import {
+  buildPlan,
+  cleanTitle,
+  markdownForImport,
+  MAX_MANUSCRIPT_IMPORT_BYTES,
+  planCounts,
+  readManuscriptFile,
+  splitSections,
+  textForImport,
+} from "@/lib/manuscriptImport";
+import { FileTooLargeError } from "@/lib/importFile";
 
 describe("cleanTitle", () => {
   it("retire le mot clé et le numéro", () => {
@@ -47,10 +57,7 @@ describe("splitSections", () => {
 });
 
 describe("buildPlan", () => {
-  const html =
-    "<p>Pour ma mère.</p>" +
-    "<p>Partie 1</p><p>Chapitre 1</p><p>Un deux.</p><p>***</p><p>Trois.</p>" +
-    "<p>Chapitre 2</p><p>Quatre.</p>";
+  const html = "<p>Pour ma mère.</p>" + "<p>Partie 1</p><p>Chapitre 1</p><p>Un deux.</p><p>***</p><p>Trois.</p>" + "<p>Chapitre 2</p><p>Quatre.</p>";
 
   it("crée parties, chapitres et scènes", () => {
     const plan = buildPlan(splitSections(html), 3, true, "Début");
@@ -61,7 +68,11 @@ describe("buildPlan", () => {
     expect(plan[0].children[0].content).toBe("<p>Pour ma mère.</p>");
     const chapters = plan[1].children;
     expect(chapters.map((c) => c.children.map((s) => s.content))).toEqual([["<p>Un deux.</p>", "<p>Trois.</p>"], ["<p>Quatre.</p>"]]);
-    expect([...planCounts(plan).entries()].sort()).toEqual([[0, 1], [1, 3], [2, 4]]);
+    expect([...planCounts(plan).entries()].sort()).toEqual([
+      [0, 1],
+      [1, 3],
+      [2, 4],
+    ]);
   });
 
   it("sans couper aux séparateurs, et un titre rendu au texte", () => {
@@ -82,5 +93,20 @@ describe("buildPlan", () => {
 describe("lecture", () => {
   it("texte : une ligne par paragraphe", () => {
     expect(textForImport("Chapitre 1\r\nIl <pleuvait>.\n\n")).toBe("<p>Chapitre 1</p><p>Il &lt;pleuvait&gt;.</p>");
+  });
+});
+
+describe("readManuscriptFile", () => {
+  it("refuse un fichier trop gros sans le lire", async () => {
+    const read = () => {
+      throw new Error("ne doit pas être lu");
+    };
+    const huge = { name: "roman.docx", size: MAX_MANUSCRIPT_IMPORT_BYTES + 1, text: read, arrayBuffer: read } as unknown as File;
+    await expect(readManuscriptFile(huge)).rejects.toBeInstanceOf(FileTooLargeError);
+  });
+
+  it("lit un fichier de taille normale", async () => {
+    const file = new File(["Il était une fois."], "roman.txt", { type: "text/plain" });
+    await expect(readManuscriptFile(file)).resolves.toBe("<p>Il était une fois.</p>");
   });
 });

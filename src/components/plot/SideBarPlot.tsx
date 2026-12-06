@@ -27,7 +27,7 @@ export function SideBarPlot({ projectId, activeTab, onOpenFeature }: SideBarPlot
         {data && ` (${data.lanes.length})`}
       </h3>
       {!data ? (
-        <p className="px-4 text-xs text-muted-foreground">{t("loading")}</p>
+        <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("loading")}</p>
       ) : (
         <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
           {data.lanes.map((lane) => {
@@ -45,10 +45,17 @@ export function SideBarPlot({ projectId, activeTab, onOpenFeature }: SideBarPlot
                       type="button"
                       aria-current={current ? "true" : undefined}
                       onClick={open}
-                      className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-sidebar-accent", current && "bg-sidebar-accent font-medium", lane.hidden && "opacity-60")}
+                      className={cn(
+                        "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-sidebar-accent",
+                        current && "bg-sidebar-accent font-medium",
+                        lane.hidden && "opacity-60",
+                      )}
                       title={lane.hidden ? t("sidebar.hidden") : undefined}
                     >
-                      <span className={cn("size-2.5 shrink-0 rounded-full", lane.main && "ring-2 ring-offset-1 ring-offset-sidebar")} style={{ backgroundColor: lane.color, ["--tw-ring-color" as string]: lane.color }} />
+                      <span
+                        className={cn("size-2.5 shrink-0 rounded-full", lane.main && "ring-2 ring-offset-1 ring-offset-sidebar")}
+                        style={{ backgroundColor: lane.color, ["--tw-ring-color" as string]: lane.color }}
+                      />
                       <span className="min-w-0 flex-1 truncate text-left">{lane.name}</span>
                       <span className="text-xs text-muted-foreground tabular-nums">{count}</span>
                     </button>
@@ -57,10 +64,12 @@ export function SideBarPlot({ projectId, activeTab, onOpenFeature }: SideBarPlot
               </LaneItemMenu>
             );
           })}
-          <li className="px-2 pt-2 text-xs text-muted-foreground">{t("sidebar.summary", {
-            events: t("sidebar.summaryEvents", { count: data.events.length }),
-            links: t("sidebar.summaryLinks", { count: data.links.length }),
-          })}</li>
+          <li className="px-2 pt-2 text-xs text-muted-foreground">
+            {t("sidebar.summary", {
+              events: t("sidebar.summaryEvents", { count: data.events.length }),
+              links: t("sidebar.summaryLinks", { count: data.links.length }),
+            })}
+          </li>
         </ul>
       )}
     </section>

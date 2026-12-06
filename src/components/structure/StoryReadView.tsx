@@ -1,7 +1,8 @@
 import { doubleClickHint } from "@/lib/doubleClick";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BookOpenText, FileText, ListTree, Loader2, PanelLeftClose, PanelLeftOpen, PenLine, RefreshCw, Waypoints } from "lucide-react";
+import { BookOpenText, FileText, ListTree, PanelLeftClose, PanelLeftOpen, PenLine, RefreshCw, Waypoints } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { ExportMenu } from "@/components/novel/ExportMenu";
 import { useManuscript } from "@/components/novel/useManuscript";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
@@ -21,6 +22,7 @@ import { useProjectLocations } from "@/stores/locationStore";
 import { useProjectPlot } from "@/stores/plotStore";
 import type { Project, StructureNode } from "@/types";
 import "@/components/novel/manuscript.css";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface StoryReadViewProps {
   project: Project;
@@ -121,7 +123,7 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
   if (!structure || !manuscript.ready) {
     return (
       <main className="flex min-h-0 flex-1 items-center justify-center text-sm text-muted-foreground" role="status">
-        <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
+        <LoadingDots className="mr-2 size-4" aria-hidden="true" />
         {t("reading.loading")}
       </main>
     );
@@ -136,12 +138,12 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
       {/* Barre de lecture */}
       <div className="flex flex-wrap items-center gap-3 border-b bg-card/60 px-3 py-2">
         <Button variant="ghost" size="icon-sm" onClick={toggleToc} aria-label={t("reading.toc")} aria-expanded={toc} title={t("reading.toc")}>
-          {toc ? <PanelLeftClose /> : <PanelLeftOpen />}
+          <IconSwap state={toc}>{toc ? <PanelLeftClose /> : <PanelLeftOpen />}</IconSwap>
         </Button>
         <div className="ml-auto flex items-center gap-2">
           {manuscript.loading && (
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
-              <Loader2 className="size-3.5 animate-spin" />
+              <LoadingDots className="size-3.5" />
               {t("reading.loadingDocuments")}
             </span>
           )}
@@ -174,7 +176,7 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
           </nav>
         )}
 
-        <div ref={scrollRef} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">
+        <div ref={scrollRef} className="screen-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">
           {empty ? (
             <div className="mx-auto flex max-w-md flex-col items-center px-6 py-20 text-center">
               <BookOpenText className="size-8 text-muted-foreground/60" aria-hidden="true" />

@@ -9,10 +9,10 @@
  "card": {
   "pitch": "Dans l'archipel d'Hanaori, Sora, sans-lune, hérite d'une carte des marées et part arracher sa sœur au Culte avant que sept lunes ne s'alignent.",
   "highlights": [
-   "Une histoire complète en 2 tomes, du prologue à l'épilogue, avec 23 personnages",
+   "Une histoire complète en 2 tomes, du prologue à l'épilogue, avec 29 personnages",
    "Chaque case écrite : cadrage, rythme, personnages, textes, continuité",
-   "Tous les modules : objets, faune et flore, factions, peuples et religions, magie",
-   "Trame, mystères, relations, documents, notes, versions, corbeille"
+   "11 espèces, 11 factions, 12 peuples, 11 magies ; galerie de références et model sheets",
+   "Frise chronologique de l'an 0 à 1025, datée au jour près ; 18 arcs de personnage ; 8 planches d'inspiration ; mystères, versions, corbeille"
   ]
  },
  "synopsis": {
@@ -70,6 +70,11 @@
     {
      "key": "astrolabe",
      "name": "Astrolabe",
+     "category": "tool"
+    },
+    {
+     "key": "compas",
+     "name": "Compas",
      "category": "tool"
     }
    ]
@@ -221,7 +226,7 @@
         "summary": "Recherchée par la Garde, Sora cherche un navire. Elle trouve des pirates, une mécanicienne, un prince rival, et un enfant repêché dans les filets.",
         "manga": {
          "narrativeGoal": "Réunir l'équipage par la comédie et la poursuite. Finir sur Noé.",
-         "pageGoal": 6,
+         "pageGoal": 7,
          "scriptStatus": "final"
         },
         "children": [
@@ -262,7 +267,7 @@
         "summary": "À la capitale, Oboro enseigne à Sora qu'elle lit les marées sans les plier. Jin découvre que son père finance le Culte.",
         "manga": {
          "narrativeGoal": "Montrer le pouvoir et sa corruption. Faire basculer Jin.",
-         "pageGoal": 6,
+         "pageGoal": 7,
          "scriptStatus": "review"
         }
        },
@@ -282,7 +287,7 @@
         "summary": "Sur l'Île blanche, la mère masquée est démasquée, le Mangeur de lunes s'éveille et Noé devient la septième lune.",
         "manga": {
          "narrativeGoal": "Payer chaque promesse : la mère, la prophétie, la faiblesse de Sora. Deux pages restent à écrire.",
-         "pageGoal": 9,
+         "pageGoal": 10,
          "scriptStatus": "progress"
         }
        },
@@ -798,7 +803,8 @@
     "innerConflict": "Chercher sa mère ou lui en vouloir.",
     "plannedArc": "De la sans-lune qui suit les autres à celle qui trace la route de tous.",
     "powers": "Aucune Lunéa. Elle lit les marées comme une carte et prévoit leurs changements.",
-    "powerLimits": "Ne peut rien plier ni déplacer. Mais le Mangeur de lunes ne peut pas la dévorer."
+    "powerLimits": "Ne peut rien plier ni déplacer. Mais le Mangeur de lunes ne peut pas la dévorer.",
+    "birthDate": "1008-04-12"
    },
    "portrait": {
     "kind": "portrait",
@@ -812,7 +818,24 @@
      127,
      168
     ]
-   }
+   },
+   "gallery": [
+    {
+     "image": {
+      "kind": "portrait",
+      "background": [
+       227,
+       179,
+       65
+      ],
+      "figure": [
+       47,
+       127,
+       168
+      ]
+     }
+    }
+   ]
   },
   {
    "key": "yuzu",
@@ -841,7 +864,8 @@
     ],
     "secret": "Elle porte le sang de la septième lune.",
     "powers": "Sang de la septième lune : la Lunéa de la lune disparue coule en elle.",
-    "powerLimits": "Ne la contrôle pas ; chaque éveil l'épuise."
+    "powerLimits": "Ne la contrôle pas ; chaque éveil l'épuise.",
+    "birthDate": "1016-09-03"
    },
    "portrait": {
     "kind": "portrait",
@@ -872,7 +896,8 @@
     "description": "Le grand-père de Sora, ancien cartographe royal. A passé sa vie à cartographier une marée que personne ne voit.",
     "mainGoal": "Achever la carte des marées.",
     "secret": "Savait où sa fille était partie, et pourquoi.",
-    "formativeEvent": "Le départ de sa fille Rei."
+    "formativeEvent": "Le départ de sa fille Rei.",
+    "birthDate": "0953-01-20"
    },
    "portrait": {
     "kind": "portrait",
@@ -911,7 +936,8 @@
      "#5b4fbf"
     ],
     "powers": "Marée d'argent : elle voit les marées à venir.",
-    "powerLimits": "Chaque vision lui coûte une nuit de sommeil."
+    "powerLimits": "Chaque vision lui coûte une nuit de sommeil.",
+    "birthDate": "0986-06-30"
    },
    "portrait": {
     "kind": "portrait",
@@ -957,7 +983,8 @@
     ],
     "fears": "Arriver une fois de trop trop tard.",
     "powers": "Marée d'argent : Pas de brume, déplacement instantané sur dix pas.",
-    "powerLimits": "Trois fois par nuit au plus, et jamais sous une lune rouge."
+    "powerLimits": "Trois fois par nuit au plus, et jamais sous une lune rouge.",
+    "birthDate": "0996-11-08"
    },
    "portrait": {
     "kind": "portrait",
@@ -991,7 +1018,8 @@
      "Scrupuleuse",
      "Anxieuse"
     ],
-    "plannedArc": "Prête serment au chapitre 5, après la mort d'Oboro."
+    "plannedArc": "Prête serment au chapitre 5, après la mort d'Oboro.",
+    "birthDate": "1009-02-14"
    },
    "portrait": {
     "kind": "portrait",
@@ -1035,7 +1063,8 @@
     "innerConflict": "Obéir à son père ou à ce qu'il voit.",
     "plannedArc": "Du rival au roi qui rend le pouvoir aux îles.",
     "powers": "Marée rouge : force décuplée pendant quelques secondes.",
-    "powerLimits": "Le laisse sans forces aussi longtemps."
+    "powerLimits": "Le laisse sans forces aussi longtemps.",
+    "birthDate": "1007-07-21"
    },
    "portrait": {
     "kind": "portrait",
@@ -1049,7 +1078,24 @@
      52,
      44
     ]
-   }
+   },
+   "gallery": [
+    {
+     "image": {
+      "kind": "portrait",
+      "background": [
+       235,
+       228,
+       240
+      ],
+      "figure": [
+       91,
+       79,
+       191
+      ]
+     }
+    }
+   ]
   },
   {
    "key": "masaru",
@@ -1070,7 +1116,8 @@
     "traits": [
      "Patient",
      "Implacable"
-    ]
+    ],
+    "birthDate": "0972-03-05"
    },
    "portrait": {
     "kind": "portrait",
@@ -1100,7 +1147,8 @@
     "description": "Colosse silencieux qui ne parle que par gestes. Suit Jin partout, même contre le Régent.",
     "height": "2,05 m",
     "build": "muscular",
-    "distinctiveTrait": "Ne dit pas un mot de toute la série."
+    "distinctiveTrait": "Ne dit pas un mot de toute la série.",
+    "birthDate": "0990-10-17"
    },
    "portrait": {
     "kind": "portrait",
@@ -1139,7 +1187,8 @@
     "traits": [
      "Vantard",
      "Généreux"
-    ]
+    ],
+    "birthDate": "0994-05-29"
    },
    "portrait": {
     "kind": "portrait",
@@ -1173,7 +1222,8 @@
      "Fiable"
     ],
     "powers": "Marée bleue : sent les courants à des milles.",
-    "powerLimits": "Malade sur la terre ferme."
+    "powerLimits": "Malade sur la terre ferme.",
+    "birthDate": "0998-12-02"
    },
    "portrait": {
     "kind": "portrait",
@@ -1224,7 +1274,8 @@
     "traits": [
      "Curieuse",
      "Maladroite en société"
-    ]
+    ],
+    "birthDate": "1007-08-09"
    },
    "portrait": {
     "kind": "portrait",
@@ -1253,7 +1304,8 @@
     "origin": "@loc:brume",
     "firstAppearance": "@node:c2p03",
     "description": "La grand-mère de Mika, qui a connu Haruo jeune et lui doit une dette.",
-    "secret": "A construit le premier astrolabe de remplacement pour Haruo."
+    "secret": "A construit le premier astrolabe de remplacement pour Haruo.",
+    "birthDate": "0950-04-01"
    },
    "portrait": {
     "kind": "portrait",
@@ -1287,7 +1339,8 @@
     "formativeEvent": "A vu le Miroir inversé tuer son maître.",
     "plannedArc": "Meurt au chapitre 5 en protégeant les sœurs.",
     "powers": "Maîtrise des sept marées, même de mémoire pour la septième.",
-    "powerLimits": "Son corps ne supporte plus qu'un seul grand sort."
+    "powerLimits": "Son corps ne supporte plus qu'un seul grand sort.",
+    "birthDate": "0935-02-11"
    },
    "portrait": {
     "kind": "portrait",
@@ -1328,7 +1381,8 @@
     ],
     "secret": "Elle ne sait pas que l'Oracle la trompe depuis huit ans.",
     "powers": "Miroir inversé : retourne la Lunéa d'un adversaire contre lui.",
-    "powerLimits": "Chaque usage nourrit le Mangeur de lunes."
+    "powerLimits": "Chaque usage nourrit le Mangeur de lunes.",
+    "birthDate": "0979-09-23"
    },
    "portrait": {
     "kind": "portrait",
@@ -1363,7 +1417,8 @@
      "Méthodique",
      "Juste, au fond"
     ],
-    "plannedArc": "Change de camp au chapitre 6 quand il comprend le Régent."
+    "plannedArc": "Change de camp au chapitre 6 quand il comprend le Régent.",
+    "birthDate": "0984-01-15"
    },
    "portrait": {
     "kind": "portrait",
@@ -1424,7 +1479,8 @@
     "traits": [
      "Excentrique",
      "Érudite"
-    ]
+    ],
+    "birthDate": "0900-06-21"
    },
    "portrait": {
     "kind": "portrait",
@@ -1453,7 +1509,8 @@
     "origin": "@loc:capitale",
     "firstAppearance": "@node:c4p03",
     "description": "Ancien docker, sans-lune comme Sora, qui organise les canaux de la capitale.",
-    "mainGoal": "Que les sans-lune aient le droit de voter."
+    "mainGoal": "Que les sans-lune aient le droit de voter.",
+    "birthDate": "1000-03-30"
    },
    "portrait": {
     "kind": "portrait",
@@ -1511,7 +1568,8 @@
     "occupation": "Guide des nomades",
     "origin": "@loc:dunes",
     "firstAppearance": "@node:c5p01",
-    "description": "Petite guide nomade qui lit le vent dans le sable et réclame un salaire en bonbons."
+    "description": "Petite guide nomade qui lit le vent dans le sable et réclame un salaire en bonbons.",
+    "birthDate": "1012-10-10"
    }
   },
   {
@@ -1540,6 +1598,326 @@
     "firstAppearance": "@node:c2p02",
     "description": "Mousse retiré du scénario : faisait doublon avec Bunta."
    }
+  },
+  {
+   "key": "kohaku",
+   "firstName": "Kohaku",
+   "lastName": "",
+   "role": "secondary",
+   "status": "alive",
+   "fields": {
+    "nickname": "Le novice",
+    "age": "15 ans",
+    "gender": "male",
+    "occupation": "Novice du Culte, geôlier de Yuzu",
+    "origin": "@loc:capitale",
+    "firstAppearance": "@node:i2",
+    "description": "Orphelin recueilli par le Temple, chargé de nourrir la captive. Il parle trop, chante faux, et fait briller une lanterne minuscule pour qu'elle n'ait pas peur du noir.",
+    "mainGoal": "Mériter le masque d'argent.",
+    "distinctiveTrait": "Compte les lunes sur ses doigts avant de répondre.",
+    "height": "1,62 m",
+    "build": "slim",
+    "hair": "Rasés, sauf une mèche ambrée",
+    "eyes": "Ambre",
+    "voice": "Aiguë, pressée, s'excuse à chaque phrase.",
+    "mainOutfit": "Robe grise de novice, demi-masque de bois",
+    "colorPalette": [
+     "#9a8f80",
+     "#d99a2b",
+     "#f3efe6"
+    ],
+    "psychology": "A appris à obéir pour avoir une place. Découvre avec Yuzu qu'on peut compter pour quelqu'un sans rien réciter.",
+    "traits": [
+     "Bavard",
+     "Loyal",
+     "Peureux"
+    ],
+    "strengths": [
+     "Connaît chaque couloir du Temple"
+    ],
+    "flaws": [
+     "Obéit trop vite"
+    ],
+    "deepDesire": "Une famille qui ne le rende pas.",
+    "fears": "Être renvoyé à la rue.",
+    "secret": "Il a lu dans le registre du Temple que l'Oracle avait deux filles.",
+    "innerConflict": "Le Culte qui l'a nourri ou l'enfant qu'il garde.",
+    "plannedArc": "Du novice qui récite au garçon qui choisit : la nuit de la Conjonction, il porte Yuzu à l'Oracle au lieu de la livrer à Aya.",
+    "powers": "Une Lunéa d'argent minuscule : il fait briller une lanterne, rien de plus.",
+    "powerLimits": "S'éteint dès qu'il a peur."
+   },
+   "portrait": {
+    "kind": "portrait",
+    "background": [
+     233,
+     226,
+     212
+    ],
+    "figure": [
+     154,
+     143,
+     128
+    ]
+   },
+   "gallery": [
+    {
+     "image": {
+      "kind": "portrait",
+      "background": [
+       217,
+       154,
+       43
+      ],
+      "figure": [
+       60,
+       50,
+       40
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "riku",
+   "firstName": "Riku",
+   "lastName": "Kanda",
+   "role": "secondary",
+   "status": "alive",
+   "fields": {
+    "age": "24 ans",
+    "gender": "male",
+    "occupation": "Lieutenant de la Garde impériale",
+    "origin": "@loc:brume",
+    "firstAppearance": "@node:c2p01",
+    "description": "L'adjoint de Sōma : carnet, règlement, et un sens de l'humour que personne ne remarque.",
+    "mainGoal": "Devenir inspecteur avant trente ans.",
+    "distinctiveTrait": "Cite l'article du règlement avant d'agir.",
+    "height": "1,78 m",
+    "build": "athletic",
+    "hair": "Courts, châtains",
+    "eyes": "Bruns",
+    "mainOutfit": "Uniforme bleu de la Garde, brassard de lieutenant",
+    "colorPalette": [
+     "#2b4a7a",
+     "#c9a227"
+    ],
+    "traits": [
+     "Méthodique",
+     "Fidèle"
+    ],
+    "flaws": [
+     "Rigide"
+    ],
+    "plannedArc": "Suit Sōma par devoir, puis par conviction : devant l'Île blanche, il retourne son navire avec lui."
+   },
+   "portrait": {
+    "kind": "portrait",
+    "background": [
+     214,
+     222,
+     236
+    ],
+    "figure": [
+     43,
+     74,
+     122
+    ]
+   }
+  },
+  {
+   "key": "sabi",
+   "firstName": "Sabi",
+   "lastName": "",
+   "role": "ally",
+   "status": "alive",
+   "fields": {
+    "nickname": "La Mère des dunes",
+    "age": "71 ans",
+    "gender": "female",
+    "occupation": "Doyenne des nomades de Sunashima",
+    "origin": "@loc:sunashima",
+    "firstAppearance": "@node:c5p01",
+    "description": "Grand-mère d'Ume. Aveugle, elle lit les dunes au son du vent et ne se trompe jamais de chemin.",
+    "mainGoal": "Que les nomades gardent les routes du sel.",
+    "distinctiveTrait": "Parle aux dunes comme à des chèvres têtues.",
+    "build": "slim",
+    "hair": "Blancs, tressés de sel",
+    "eyes": "Voilés",
+    "voice": "Grave, lente, rit en silence.",
+    "mainOutfit": "Voiles superposés, bâton de dune à clochettes",
+    "colorPalette": [
+     "#efe6d2",
+     "#b07a3f"
+    ],
+    "psychology": "Sans-lune elle aussi. Reconnaît en Sora une lectrice et le lui dit sans détour.",
+    "strengths": [
+     "Lecture des dunes",
+     "Patience"
+    ],
+    "beliefs": "Une route se lit, elle ne se plie pas."
+   },
+   "portrait": {
+    "kind": "portrait",
+    "background": [
+     239,
+     230,
+     210
+    ],
+    "figure": [
+     176,
+     122,
+     63
+    ]
+   }
+  },
+  {
+   "key": "genzo",
+   "firstName": "Genzō",
+   "lastName": "Ise",
+   "role": "extra",
+   "status": "alive",
+   "fields": {
+    "age": "80 ans",
+    "gender": "male",
+    "occupation": "Ancien archiviste en chef",
+    "origin": "@loc:archives",
+    "firstAppearance": "@node:c3p03",
+    "description": "Grand-père de Nanami. N'est plus remonté à la surface depuis trente ans ; parle aux registres.",
+    "distinctiveTrait": "Loupe vissée à l'œil, même pour manger.",
+    "build": "slim",
+    "secret": "C'est lui qui a recopié la prophétie, et oublié une ligne."
+   },
+   "portrait": {
+    "kind": "portrait",
+    "background": [
+     220,
+     226,
+     232
+    ],
+    "figure": [
+     90,
+     110,
+     130
+    ]
+   }
+  },
+  {
+   "key": "tetsu",
+   "firstName": "Tetsu",
+   "lastName": "Mizuno",
+   "role": "ally",
+   "status": "alive",
+   "fields": {
+    "nickname": "Le Rebouteux",
+    "age": "41 ans",
+    "gender": "male",
+    "occupation": "Médecin du Corbeau de sel",
+    "origin": "@loc:brume",
+    "firstAppearance": "@node:c2p06",
+    "description": "Ancien médecin du palais, chassé par le Régent après la mort de la reine. Recoud l'équipage et commente tout.",
+    "mainGoal": "Dire un jour à Jin comment sa mère est morte.",
+    "distinctiveTrait": "Juge chaque blessure à voix haute, comme un plat.",
+    "height": "1,70 m",
+    "build": "muscular",
+    "hair": "Crâne rasé, moustache tressée",
+    "mainOutfit": "Tablier de cuir rapiécé, trousse à aiguilles à la ceinture",
+    "colorPalette": [
+     "#7a4b2a",
+     "#e8e2d6"
+    ],
+    "traits": [
+     "Jovial",
+     "Râleur"
+    ],
+    "strengths": [
+     "Médecine",
+     "Moral de l'équipage"
+    ],
+    "plannedArc": "Revient au palais à l'épilogue, comme médecin du roi Jin.",
+    "secret": "Il sait que la reine n'est pas morte de fièvre, et que Masaru le sait aussi."
+   },
+   "portrait": {
+    "kind": "portrait",
+    "background": [
+     240,
+     226,
+     210
+    ],
+    "figure": [
+     122,
+     75,
+     42
+    ]
+   }
+  },
+  {
+   "key": "kenji",
+   "firstName": "Kenji",
+   "lastName": "Arata",
+   "role": "secondary",
+   "status": "alive",
+   "fields": {
+    "nickname": "Le second de l'atelier",
+    "age": "19 ans",
+    "gender": "male",
+    "occupation": "Cartographe renvoyé de l'École",
+    "origin": "@loc:capitale",
+    "firstAppearance": "@node:c2p02",
+    "description": "Ancien élève d'Haruo, brillant et jaloux. Vend des routes au plus offrant depuis son renvoi.",
+    "mainGoal": "Prouver qu'il est meilleur cartographe que Sora.",
+    "distinctiveTrait": "Corrige les cartes des autres à voix haute.",
+    "height": "1,75 m",
+    "build": "slim",
+    "hair": "Noirs, impeccables",
+    "eyes": "Noirs",
+    "mainOutfit": "Redingote de l'École sans insigne, compas à la ceinture",
+    "colorPalette": [
+     "#3a2f4f",
+     "#c9c3d6"
+    ],
+    "psychology": "Porteur d'une Lunéa d'argent, il n'a jamais compris pourquoi Haruo préférait une sans-lune.",
+    "traits": [
+     "Orgueilleux",
+     "Brillant"
+    ],
+    "flaws": [
+     "Jaloux",
+     "Vénal"
+    ],
+    "secret": "C'est lui qui a vendu au Culte la route des Dunes salées.",
+    "innerConflict": "Battre Sora ou reconnaître qu'elle lit ce qu'il ne voit pas.",
+    "plannedArc": "Du rival qui vend la route à l'élève qui demande à Sora de lui apprendre."
+   },
+   "portrait": {
+    "kind": "portrait",
+    "background": [
+     226,
+     222,
+     236
+    ],
+    "figure": [
+     58,
+     47,
+     79
+    ]
+   },
+   "gallery": [
+    {
+     "image": {
+      "kind": "portrait",
+      "background": [
+       201,
+       195,
+       214
+      ],
+      "figure": [
+       58,
+       47,
+       79
+      ]
+     }
+    }
+   ]
   }
  ],
  "items": [
@@ -1736,6 +2114,28 @@
     "use": "Yuzu la fait sonner pour dire oui.",
     "firstAppearance": "@node:pr01"
    }
+  },
+  {
+   "key": "compas",
+   "name": "Compas d'Arata",
+   "type": "@itype:compas",
+   "status": "worn",
+   "fields": {
+    "description": "Compas de laiton gravé aux armes de l'École. L'aiguille suit la lune d'argent, pas le nord.",
+    "use": "Tracer des routes de nuit.",
+    "firstAppearance": "@node:c2p02"
+   }
+  },
+  {
+   "key": "masque-novice",
+   "name": "Masque de novice",
+   "type": "mask",
+   "parentId": "@item:masque",
+   "status": "damaged",
+   "fields": {
+    "description": "Demi-masque de bois brut, sans trou de lune. Kohaku le fend en deux la nuit de la Conjonction.",
+    "firstAppearance": "@node:i2"
+   }
   }
  ],
  "species": [
@@ -1868,6 +2268,86 @@
     "toxicity": "none",
     "edible": "partly",
     "firstAppearance": "@node:c3p02"
+   }
+  },
+  {
+   "key": "tortue",
+   "name": "Tortue-île",
+   "type": "reptile",
+   "status": "legendary",
+   "fields": {
+    "description": "Tortue de mer si vieille qu'un village pousse sur sa carapace.",
+    "dangerLevel": "none",
+    "temperament": "docile",
+    "legends": "Elle a vu la septième lune."
+   }
+  },
+  {
+   "key": "raie",
+   "name": "Raie de lune",
+   "type": "fish",
+   "status": "rare",
+   "fields": {
+    "description": "Raie phosphorescente qui suit la lune d'argent.",
+    "diet": "carnivore"
+   }
+  },
+  {
+   "key": "corail",
+   "name": "Corail-miroir",
+   "type": "aquaticPlant",
+   "status": "rare",
+   "fields": {
+    "description": "Corail qui reflète la lune de celui qui le regarde.",
+    "properties": "Sert à fabriquer les miroirs interdits."
+   }
+  },
+  {
+   "key": "bambou",
+   "name": "Bambou des marées",
+   "type": "tree",
+   "status": "common",
+   "fields": {
+    "description": "Bambou qui pousse d'un pied à chaque marée haute.",
+    "uses": [
+     "Construction",
+     "Flûtes"
+    ]
+   }
+  },
+  {
+   "key": "chameau",
+   "name": "Chameau de sel",
+   "type": "mammal",
+   "status": "common",
+   "fields": {
+    "description": "Chameau à poil blanc qui boit l'eau de mer et en recrache le sel en cristaux.",
+    "size": "Celle d'un cheval",
+    "diet": "herbivore",
+    "temperament": "docile",
+    "abilities": [
+     "Boit l'eau de mer",
+     "Sent les dunes qui bougent"
+    ],
+    "habitat": "Dunes salées de Sunashima",
+    "firstAppearance": "@node:c5p01"
+   },
+   "portrait": {
+    "kind": "swatches",
+    "colors": [
+     [
+      240,
+      236,
+      226
+     ],
+     [
+      190,
+      160,
+      120
+     ]
+    ],
+    "width": 120,
+    "height": 120
    }
   }
  ],
@@ -2014,6 +2494,42 @@
     "goals": "L'égalité des sans-lune.",
     "membership": "Tout sans-lune qui le demande",
     "firstAppearance": "@node:c4p03"
+   }
+  },
+  {
+   "key": "pecheurs",
+   "name": "Confrérie des pêcheurs de Kazeshima",
+   "type": "guild",
+   "status": "active",
+   "fields": {
+    "description": "Les pêcheurs du village de Sora ; ils prêtent leurs barques sans poser de questions.",
+    "influence": "local"
+   }
+  },
+  {
+   "key": "ecole",
+   "name": "École des cartographes",
+   "type": "academy",
+   "status": "declining",
+   "fields": {
+    "description": "L'école où Haruo a appris à dessiner les marées.",
+    "influence": "regional"
+   }
+  },
+  {
+   "key": "novices",
+   "name": "Novices du Temple",
+   "type": "cult",
+   "parentId": "@faction:culte",
+   "status": "active",
+   "fields": {
+    "description": "Orphelins recueillis par le Culte, qui servent au Temple en attendant leur masque.",
+    "motto": "Obéir, c'est briller",
+    "emblem": "Un masque sans trou",
+    "influence": "local",
+    "territory": "Le Temple des Sept Lunes",
+    "strength": "Une quarantaine d'enfants",
+    "firstAppearance": "@node:i2"
    }
   }
  ],
@@ -2178,6 +2694,17 @@
     "fulfilment": "Ce n'est pas l'enfant du sang qui ferme le ciel, mais sa sœur, qui n'a pas de lune à donner.",
     "firstAppearance": "@node:c3p03"
    }
+  },
+  {
+   "key": "chant-dunes",
+   "name": "Chant des dunes",
+   "type": "tradition",
+   "parentId": "@people:nomades",
+   "status": "living",
+   "fields": {
+    "description": "Les nomades chantent la route pour que les dunes la répètent : on suit l'écho, jamais le soleil.",
+    "firstAppearance": "@node:c5p01"
+   }
   }
  ],
  "magic": [
@@ -2331,6 +2858,16 @@
     "rules": "Rien de vivant ne se transmute.",
     "whoCanUse": "Tout le monde, même les sans-lune",
     "firstAppearance": "@node:c2p03"
+   }
+  },
+  {
+   "key": "lecture-dunes",
+   "name": "Lecture des dunes",
+   "type": "technique",
+   "status": "rare",
+   "fields": {
+    "description": "Art sans Lunéa des nomades : lire le sel, le vent et l'écho pour trouver un chemin. Proche de ce que fait Sora avec les marées.",
+    "firstAppearance": "@node:c5p01"
    }
   }
  ],
@@ -2627,6 +3164,110 @@
    "directed": true,
    "intensity": 2,
    "sentiment": "positive"
+  },
+  {
+   "sourceId": "@char:kohaku",
+   "targetId": "@char:yuzu",
+   "type": "friendship",
+   "label": "Le geôlier et la captive",
+   "description": "Il la nourrit et lui allume une lanterne ; elle lui apprend à se taire devant Aya.",
+   "directed": false,
+   "intensity": 4,
+   "sentiment": "positive",
+   "sinceNode": "@node:i2"
+  },
+  {
+   "sourceId": "@char:aya",
+   "targetId": "@char:kohaku",
+   "type": "mentor",
+   "label": "Sa supérieure",
+   "description": "Elle le forme à obéir et le punit de ses doutes.",
+   "directed": true,
+   "intensity": 3,
+   "sentiment": "negative"
+  },
+  {
+   "sourceId": "@char:riku",
+   "targetId": "@char:soma",
+   "type": "professional",
+   "label": "Son lieutenant",
+   "description": "Le suit partout, jusque dans la désobéissance.",
+   "directed": true,
+   "intensity": 4,
+   "sentiment": "positive"
+  },
+  {
+   "sourceId": "@char:sabi",
+   "targetId": "@char:ume",
+   "type": "family",
+   "label": "Petite-fille",
+   "description": "Elle lui a appris à compter les dunes, pas les bonbons.",
+   "directed": true,
+   "intensity": 5,
+   "sentiment": "positive",
+   "familyLink": "grandparent"
+  },
+  {
+   "sourceId": "@char:genzo",
+   "targetId": "@char:nanami",
+   "type": "family",
+   "label": "Petite-fille",
+   "description": "Il lui a légué les Archives et ses manies.",
+   "directed": true,
+   "intensity": 4,
+   "sentiment": "positive",
+   "familyLink": "grandparent"
+  },
+  {
+   "sourceId": "@char:tetsu",
+   "targetId": "@char:daisuke",
+   "type": "friendship",
+   "label": "Le médecin du capitaine",
+   "description": "Le seul à pouvoir le contredire quand il saigne.",
+   "directed": false,
+   "intensity": 3,
+   "sentiment": "positive"
+  },
+  {
+   "sourceId": "@char:kenji",
+   "targetId": "@char:sora",
+   "type": "rivalry",
+   "label": "Rivaux de l'atelier",
+   "description": "Tous deux élèves d'Haruo ; il ne lui pardonne pas d'avoir hérité de la carte.",
+   "directed": false,
+   "intensity": 4,
+   "sentiment": "negative"
+  },
+  {
+   "sourceId": "@char:kenji",
+   "targetId": "@char:aya",
+   "type": "secret",
+   "label": "Indicateur du Culte",
+   "description": "Lui vend la route des Dunes salées.",
+   "directed": true,
+   "intensity": 2,
+   "sentiment": "neutral",
+   "untilNode": "@node:c5p04"
+  },
+  {
+   "sourceId": "@char:haruo",
+   "targetId": "@char:kenji",
+   "type": "mentor",
+   "label": "Ancien élève",
+   "description": "Renvoyé pour avoir vendu une carte de l'atelier.",
+   "directed": true,
+   "intensity": 2,
+   "sentiment": "negative"
+  },
+  {
+   "sourceId": "@char:tetsu",
+   "targetId": "@char:masaru",
+   "type": "enmity",
+   "label": "L'ancien médecin du palais",
+   "description": "Chassé pour s'être tu, puis pour avoir voulu parler.",
+   "directed": true,
+   "intensity": 3,
+   "sentiment": "negative"
   }
  ],
  "graph": [
@@ -2744,6 +3385,36 @@
    "characterId": "@char:goro",
    "x": 366,
    "y": -72
+  },
+  {
+   "characterId": "@char:kohaku",
+   "x": 470,
+   "y": 130
+  },
+  {
+   "characterId": "@char:riku",
+   "x": -200,
+   "y": -340
+  },
+  {
+   "characterId": "@char:sabi",
+   "x": 450,
+   "y": -200
+  },
+  {
+   "characterId": "@char:genzo",
+   "x": 120,
+   "y": -370
+  },
+  {
+   "characterId": "@char:tetsu",
+   "x": -420,
+   "y": 250
+  },
+  {
+   "characterId": "@char:kenji",
+   "x": 140,
+   "y": 140
   }
  ],
  "characterLocations": [
@@ -2864,6 +3535,75 @@
    "locationId": "@loc:fort",
    "type": "works",
    "label": "Bureau des inspecteurs"
+  },
+  {
+   "characterId": "@char:kohaku",
+   "locationId": "@loc:temple",
+   "type": "lives",
+   "label": "Dortoir des novices"
+  },
+  {
+   "characterId": "@char:kohaku",
+   "locationId": "@loc:ile-blanche",
+   "type": "guards",
+   "label": "Garde Yuzu au sanctuaire",
+   "sinceNode": "@node:ch6"
+  },
+  {
+   "characterId": "@char:riku",
+   "locationId": "@loc:fort",
+   "type": "works",
+   "label": "Bureau des lieutenants"
+  },
+  {
+   "characterId": "@char:sabi",
+   "locationId": "@loc:dunes",
+   "type": "lives",
+   "label": "Tente de la doyenne"
+  },
+  {
+   "characterId": "@char:sabi",
+   "locationId": "@loc:sunashima",
+   "type": "born",
+   "label": "Née sous les dunes"
+  },
+  {
+   "characterId": "@char:genzo",
+   "locationId": "@loc:archives",
+   "type": "lives",
+   "label": "Ne remonte plus à la surface"
+  },
+  {
+   "characterId": "@char:tetsu",
+   "locationId": "@loc:taverne",
+   "type": "frequents",
+   "label": "Y soigne les bagarreurs"
+  },
+  {
+   "characterId": "@char:tetsu",
+   "locationId": "@loc:palais",
+   "type": "works",
+   "label": "Médecin du roi",
+   "sinceNode": "@node:ep"
+  },
+  {
+   "characterId": "@char:kenji",
+   "locationId": "@loc:brume",
+   "type": "frequents",
+   "label": "Vend des routes sur les quais"
+  },
+  {
+   "characterId": "@char:kenji",
+   "locationId": "@loc:capitale",
+   "type": "born",
+   "label": "Fils d'un notable"
+  },
+  {
+   "characterId": "@char:kohaku",
+   "locationId": "@loc:atelier",
+   "type": "lives",
+   "label": "Apprenti de Sora",
+   "sinceNode": "@node:ep"
   }
  ],
  "worldLinks": [
@@ -3446,6 +4186,142 @@
    "targetId": "@magic:miroir",
    "type": "related",
    "label": "Chaque usage le nourrit"
+  },
+  {
+   "sourceKind": "character",
+   "sourceId": "@char:kohaku",
+   "targetKind": "faction",
+   "targetId": "@faction:novices",
+   "type": "memberOf",
+   "label": "Novice depuis ses six ans"
+  },
+  {
+   "sourceKind": "character",
+   "sourceId": "@char:kohaku",
+   "targetKind": "item",
+   "targetId": "@item:masque-novice",
+   "type": "owns",
+   "label": "Son seul bien"
+  },
+  {
+   "sourceKind": "character",
+   "sourceId": "@char:riku",
+   "targetKind": "faction",
+   "targetId": "@faction:garde",
+   "type": "memberOf",
+   "label": "Lieutenant"
+  },
+  {
+   "sourceKind": "character",
+   "sourceId": "@char:sabi",
+   "targetKind": "people",
+   "targetId": "@people:nomades",
+   "type": "belongsTo",
+   "label": "Doyenne"
+  },
+  {
+   "sourceKind": "character",
+   "sourceId": "@char:sabi",
+   "targetKind": "people",
+   "targetId": "@people:chant-dunes",
+   "type": "practices",
+   "label": "Chante la route"
+  },
+  {
+   "sourceKind": "character",
+   "sourceId": "@char:sabi",
+   "targetKind": "magic",
+   "targetId": "@magic:lecture-dunes",
+   "type": "masters",
+   "label": "Aveugle, elle lit au son"
+  },
+  {
+   "sourceKind": "character",
+   "sourceId": "@char:sabi",
+   "targetKind": "species",
+   "targetId": "@species:chameau",
+   "type": "companion",
+   "label": "Sa chamelle, Mochi"
+  },
+  {
+   "sourceKind": "character",
+   "sourceId": "@char:ume",
+   "targetKind": "magic",
+   "targetId": "@magic:lecture-dunes",
+   "type": "related",
+   "label": "Apprend avec sa grand-mère"
+  },
+  {
+   "sourceKind": "character",
+   "sourceId": "@char:genzo",
+   "targetKind": "item",
+   "targetId": "@item:partition",
+   "type": "seeks",
+   "label": "L'a recopiée avant le vol"
+  },
+  {
+   "sourceKind": "character",
+   "sourceId": "@char:tetsu",
+   "targetKind": "faction",
+   "targetId": "@faction:corbeaux",
+   "type": "memberOf",
+   "label": "Médecin de bord"
+  },
+  {
+   "sourceKind": "character",
+   "sourceId": "@char:kenji",
+   "targetKind": "item",
+   "targetId": "@item:compas",
+   "type": "owns",
+   "label": "Gardé après son renvoi"
+  },
+  {
+   "sourceKind": "character",
+   "sourceId": "@char:kenji",
+   "targetKind": "faction",
+   "targetId": "@faction:culte",
+   "type": "supports",
+   "label": "Leur vend des routes"
+  },
+  {
+   "sourceKind": "character",
+   "sourceId": "@char:kenji",
+   "targetKind": "magic",
+   "targetId": "@magic:argent",
+   "type": "masters",
+   "label": "Lunéa d'argent, faible"
+  },
+  {
+   "sourceKind": "faction",
+   "sourceId": "@faction:novices",
+   "targetKind": "location",
+   "targetId": "@loc:temple",
+   "type": "basedIn",
+   "label": "Dortoirs du Temple"
+  },
+  {
+   "sourceKind": "species",
+   "sourceId": "@species:chameau",
+   "targetKind": "location",
+   "targetId": "@loc:dunes",
+   "type": "livesIn",
+   "label": "Caravanes du sel"
+  },
+  {
+   "sourceKind": "people",
+   "sourceId": "@people:nomades",
+   "targetKind": "magic",
+   "targetId": "@magic:lecture-dunes",
+   "type": "grants",
+   "label": "Transmise de doyenne en doyenne"
+  },
+  {
+   "sourceKind": "item",
+   "sourceId": "@item:compas",
+   "targetKind": "magic",
+   "targetId": "@magic:argent",
+   "type": "grants",
+   "label": "Suit la lune d'argent"
   }
  ],
  "nodeLinks": [
@@ -3461,6 +4337,13 @@
    "locations": {
     "phare": "setting",
     "mer": "setting"
+   },
+   "states": {
+    "sora": "Huit ans, pieds nus",
+    "rei": "Manteau de voyage, sac de toile"
+   },
+   "entries": {
+    "@magic:septieme": "mentioned"
    }
   },
   {
@@ -3477,6 +4360,11 @@
    "locations": {
     "village": "setting",
     "atelier": "setting"
+   },
+   "entries": {
+    "@item:carte": "central",
+    "@magic:lunea": "present",
+    "@species:renard": "present"
    }
   },
   {
@@ -3489,12 +4377,20 @@
     "tamaki": "present",
     "jin": "present",
     "soma": "present",
-    "noe": "present"
+    "noe": "present",
+    "kenji": "present",
+    "riku": "present",
+    "tetsu": "present"
    },
    "locations": {
     "brume": "setting",
     "taverne": "setting",
     "guilde-atelier": "setting"
+   },
+   "entries": {
+    "@faction:corbeaux": "central",
+    "@item:corbeau": "present",
+    "@faction:guilde": "present"
    }
   },
   {
@@ -3511,6 +4407,11 @@
     "mer": "setting",
     "archives": "setting",
     "fosse": "mentioned"
+   },
+   "entries": {
+    "@item:carnet": "central",
+    "@magic:miroir": "mentioned",
+    "@species:corail": "mentioned"
    }
   },
   {
@@ -3528,6 +4429,11 @@
     "capitale": "setting",
     "temple": "setting",
     "palais": "setting"
+   },
+   "entries": {
+    "@faction:culte": "central",
+    "@people:voie": "central",
+    "@magic:rite": "present"
    }
   },
   {
@@ -3537,11 +4443,18 @@
     "ume": "present",
     "oboro": "present",
     "aya": "present",
-    "fumiko": "present"
+    "fumiko": "present",
+    "sabi": "present",
+    "kenji": "mentioned"
    },
    "locations": {
     "dunes": "setting",
     "ruines": "setting"
+   },
+   "entries": {
+    "@people:nomades": "central",
+    "@species:tortue": "mentioned",
+    "@species:chameau": "present"
    }
   },
   {
@@ -3555,11 +4468,18 @@
     "noe": "present",
     "jin": "present",
     "soma": "present",
-    "masaru": "present"
+    "masaru": "present",
+    "kohaku": "present",
+    "riku": "present"
    },
    "locations": {
     "ile-blanche": "setting",
     "fosse": "mentioned"
+   },
+   "entries": {
+    "@magic:septieme": "central",
+    "@people:prophetie": "central",
+    "@item:larme": "central"
    }
   },
   {
@@ -3574,6 +4494,91 @@
    "locations": {
     "kazeshima": "setting",
     "village": "setting"
+   },
+   "states": {
+    "sora": "Lunéa blanche"
+   },
+   "entries": {
+    "@species:bambou": "mentioned",
+    "@faction:ecole": "mentioned"
+   }
+  },
+  {
+   "node": "@node:c1p01",
+   "states": {
+    "sora": "Veste bleue, bandeau rouge"
+   },
+   "entries": {
+    "@item:carte": "central",
+    "@species:mouette": "present"
+   }
+  },
+  {
+   "node": "@node:c2p01",
+   "states": {
+    "sora": "Carte sous le bras, trempée"
+   },
+   "entries": {
+    "@faction:pecheurs": "present",
+    "@species:raie": "mentioned"
+   }
+  },
+  {
+   "node": "@node:i2",
+   "states": {
+    "yuzu": "Poignets liés, sans sa clochette",
+    "kohaku": "Masque de novice"
+   },
+   "entries": {
+    "@faction:novices": "present",
+    "@item:masque-novice": "present",
+    "@item:clochette": "mentioned"
+   }
+  },
+  {
+   "node": "@node:i4",
+   "states": {
+    "kenji": "Redingote sans insigne"
+   },
+   "entries": {
+    "@item:compas": "central",
+    "@faction:culte": "present",
+    "@people:nomades": "mentioned"
+   }
+  },
+  {
+   "node": "@node:c6k",
+   "states": {
+    "kohaku": "Masque fendu",
+    "yuzu": "Endormie"
+   },
+   "entries": {
+    "@item:masque-novice": "central",
+    "@magic:septieme": "present",
+    "@faction:novices": "mentioned"
+   }
+  },
+  {
+   "node": "@node:c5p01",
+   "states": {
+    "sabi": "Voiles de sel",
+    "ume": "Sac de bonbons"
+   },
+   "entries": {
+    "@species:chameau": "central",
+    "@people:chant-dunes": "present",
+    "@magic:lecture-dunes": "present"
+   }
+  },
+  {
+   "node": "@node:c6p02",
+   "states": {
+    "riku": "Brassard arraché",
+    "soma": "Imperméable trempé"
+   },
+   "entries": {
+    "@faction:garde": "central",
+    "@item:heron": "present"
    }
   }
  ],
@@ -3719,6 +4724,32 @@
      "id": "@people:soeurs"
     }
    ]
+  },
+  {
+   "term": "Tortue-île",
+   "category": "Faune",
+   "definition": "Tortue géante qui porte un village.",
+   "links": [
+    {
+     "kind": "species",
+     "id": "@species:tortue"
+    }
+   ]
+  },
+  {
+   "term": "Novice",
+   "category": "Culte",
+   "definition": "Enfant au service du Temple, qui porte un masque sans trou en attendant sa première lune.",
+   "links": [
+    {
+     "kind": "faction",
+     "id": "@faction:novices"
+    },
+    {
+     "kind": "character",
+     "id": "@char:kohaku"
+    }
+   ]
   }
  ],
  "extraPages": [
@@ -3822,7 +4853,8 @@
     "c3p01",
     "c3p02",
     "c3p03",
-    "c3p04"
+    "c3p04",
+    "i2"
    ]
   },
   {
@@ -3837,7 +4869,8 @@
    "pages": [
     "c4p01",
     "c4p02",
-    "c4p03"
+    "c4p03",
+    "i4"
    ]
   },
   {
@@ -3863,7 +4896,8 @@
     "c5p05",
     "c5p06",
     "c6p01",
-    "c6p02"
+    "c6p02",
+    "c6k"
    ]
   }
  ],
@@ -4146,6 +5180,21 @@
     "key": "brouillon-coupe",
     "title": "Brouillon sans suite",
     "folder": "serie"
+   },
+   {
+    "key": "lexique",
+    "title": "Lexique des marées",
+    "folder": "univers"
+   },
+   {
+    "key": "planning",
+    "title": "Planning du tome 2",
+    "folder": "production"
+   },
+   {
+    "key": "references",
+    "title": "Références visuelles",
+    "folder": "production"
    }
   ],
   "stickies": [
@@ -4184,6 +5233,30 @@
     "color": "green",
     "x": 600,
     "y": 240
+   },
+   {
+    "text": "La tortue-île : un chapitre bonus ?",
+    "color": "green",
+    "x": 820,
+    "y": 40
+   },
+   {
+    "text": "Raies de lune pendant la Conjonction",
+    "color": "blue",
+    "x": 820,
+    "y": 250
+   },
+   {
+    "text": "Yuzu doit sourire au moins une fois par chapitre",
+    "color": "pink",
+    "x": 820,
+    "y": 450
+   },
+   {
+    "text": "Couverture tome 2 : fond blanc cassé (7ᵉ lune)",
+    "color": "yellow",
+    "x": 560,
+    "y": 450
    }
   ],
   "systemNotes": true
@@ -4222,38 +5295,404 @@
     "main": false,
     "hidden": false,
     "characterId": "@char:jin"
+   },
+   {
+    "id": "equipage",
+    "name": "L'équipage",
+    "color": "#c27a2c",
+    "main": false,
+    "hidden": false,
+    "characterId": "@char:daisuke"
    }
   ],
   "events": [
    {
+    "id": "h0",
+    "laneId": "culte",
+    "row": -12,
+    "title": "Les Sept Sœurs allument le ciel",
+    "note": "Sept sœurs montent au ciel et deviennent les sept lunes ; chacune donne sa Lunéa à une marée.",
+    "pivot": false,
+    "status": "revised",
+    "tags": [
+     "mythe"
+    ],
+    "characterIds": [],
+    "povId": null,
+    "locationId": "@loc:hanaori",
+    "entries": [
+     {
+      "kind": "people",
+      "id": "@people:soeurs"
+     },
+     {
+      "kind": "people",
+      "id": "@people:tsukuyo"
+     },
+     {
+      "kind": "magic",
+      "id": "@magic:lunea"
+     }
+    ],
+    "nodeId": null,
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Aube du monde",
+    "words": 0,
+    "year": 0,
+    "yearEnd": null,
+    "yearDetail": null
+   },
+   {
     "id": "p1",
     "laneId": "culte",
-    "row": -2,
+    "row": -11,
     "title": "Le festin de Kagami",
-    "note": "Le Mangeur de lunes avale la septième lune ; l'observatoire s'effondre.",
+    "note": "Le Mangeur de lunes dévore la septième sœur. Ses éclats tombent dans l'écume ; l'observatoire d'Ōmikado s'effondre.",
     "pivot": true,
     "status": "revised",
     "tags": [
-     "passé",
-     "mythe"
+     "mythe",
+     "passé"
     ],
     "characterIds": [
      "@char:kagami"
     ],
     "povId": null,
     "locationId": "@loc:ruines",
+    "entries": [
+     {
+      "kind": "people",
+      "id": "@people:soeurs"
+     },
+     {
+      "kind": "magic",
+      "id": "@magic:septieme"
+     }
+    ],
     "nodeId": "@node:c5p03",
     "alsoNodeIds": [],
     "noteIds": [],
-    "date": "Il y a mille ans",
-    "words": 0
+    "date": "Nuit du solstice, an 24",
+    "words": 0,
+    "year": 24,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 6,
+     "day": 21,
+     "hour": 0
+    }
+   },
+   {
+    "id": "h1",
+    "laneId": "culte",
+    "row": -10,
+    "title": "Fondation de l'Ordre des Veilleurs",
+    "note": "Les survivants d'Ōmikado scellent Kagami au fond de la Fosse et jurent de ne jamais dormir quand la septième marée montera.",
+    "pivot": false,
+    "status": "revised",
+    "tags": [
+     "passé"
+    ],
+    "characterIds": [],
+    "povId": null,
+    "locationId": "@loc:fosse",
+    "entries": [
+     {
+      "kind": "faction",
+      "id": "@faction:veilleurs"
+     },
+     {
+      "kind": "magic",
+      "id": "@magic:sceau"
+     }
+    ],
+    "nodeId": null,
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "An 25",
+    "words": 0,
+    "year": 25,
+    "yearEnd": null,
+    "yearDetail": null
+   },
+   {
+    "id": "h2",
+    "laneId": "royaume",
+    "row": -9,
+    "title": "La Guerre des Marées",
+    "note": "Les îles s'affrontent à coups de marées pliées. Le traité de Tsukishiro met la Maison Hayabusa sur le trône.",
+    "pivot": false,
+    "status": "revised",
+    "tags": [
+     "passé",
+     "guerre"
+    ],
+    "characterIds": [],
+    "povId": null,
+    "locationId": "@loc:capitale",
+    "entries": [
+     {
+      "kind": "faction",
+      "id": "@faction:maison"
+     },
+     {
+      "kind": "magic",
+      "id": "@magic:argent"
+     },
+     {
+      "kind": "magic",
+      "id": "@magic:rouge"
+     }
+    ],
+    "nodeId": null,
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "An 312 à 318",
+    "words": 0,
+    "year": 312,
+    "yearEnd": 318,
+    "yearDetail": null
+   },
+   {
+    "id": "h3",
+    "laneId": "royaume",
+    "row": -8,
+    "title": "Le décret du Croissant",
+    "note": "Les sans-lune perdent le droit de vote : « qui ne plie pas la mer ne dirige pas l'archipel ».",
+    "pivot": true,
+    "status": "revised",
+    "tags": [
+     "passé",
+     "injustice"
+    ],
+    "characterIds": [],
+    "povId": null,
+    "locationId": "@loc:capitale",
+    "entries": [
+     {
+      "kind": "people",
+      "id": "@people:sans-lune"
+     },
+     {
+      "kind": "faction",
+      "id": "@faction:maison"
+     }
+    ],
+    "nodeId": null,
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Premier jour de l'an 640",
+    "words": 0,
+    "year": 640,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 1,
+     "day": 1,
+     "hour": null
+    }
+   },
+   {
+    "id": "h4",
+    "laneId": "sora",
+    "row": -7,
+    "title": "Fondation de l'École des cartographes",
+    "note": "Tsukishiro fonde l'École : on y enseigne à cartographier les marées pliées. Les marées qu'on ne plie pas n'y figurent pas.",
+    "pivot": false,
+    "status": "revised",
+    "tags": [
+     "passé"
+    ],
+    "characterIds": [],
+    "povId": null,
+    "locationId": "@loc:capitale",
+    "entries": [
+     {
+      "kind": "faction",
+      "id": "@faction:ecole"
+     }
+    ],
+    "nodeId": null,
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "An 871",
+    "words": 0,
+    "year": 871,
+    "yearEnd": null,
+    "yearDetail": null
+   },
+   {
+    "id": "h5",
+    "laneId": "royaume",
+    "row": -6,
+    "title": "Naissance du prince Jin",
+    "note": "Jin Hayabusa naît au palais, fils de la reine et de Masaru.",
+    "pivot": false,
+    "status": "revised",
+    "tags": [],
+    "characterIds": [
+     "@char:jin",
+     "@char:masaru"
+    ],
+    "povId": null,
+    "locationId": "@loc:palais",
+    "entries": [],
+    "nodeId": null,
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "21 juillet 1007",
+    "words": 0,
+    "year": 1007,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 7,
+     "day": 21,
+     "hour": null
+    }
+   },
+   {
+    "id": "h6",
+    "laneId": "sora",
+    "row": -5,
+    "title": "Naissance de Sora",
+    "note": "Sora naît à Kaze-no-Mura, sans Lunéa. Haruo dessine la marée de la nuit sur la première page de son carnet.",
+    "pivot": false,
+    "status": "revised",
+    "tags": [],
+    "characterIds": [
+     "@char:sora",
+     "@char:rei",
+     "@char:haruo"
+    ],
+    "povId": null,
+    "locationId": "@loc:village",
+    "entries": [],
+    "nodeId": null,
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "12 avril 1008",
+    "words": 0,
+    "year": 1008,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 4,
+     "day": 12,
+     "hour": null
+    }
+   },
+   {
+    "id": "h7",
+    "laneId": "royaume",
+    "row": -5,
+    "title": "Mort de la reine — début de la Régence",
+    "note": "La reine meurt d'une « fièvre ». Masaru devient régent jusqu'à la majorité de Jin. Tetsu, médecin du palais, est chassé.",
+    "pivot": true,
+    "status": "revised",
+    "tags": [
+     "secret"
+    ],
+    "characterIds": [
+     "@char:masaru",
+     "@char:jin",
+     "@char:tetsu"
+    ],
+    "povId": null,
+    "locationId": "@loc:palais",
+    "entries": [
+     {
+      "kind": "faction",
+      "id": "@faction:maison"
+     }
+    ],
+    "nodeId": null,
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Novembre 1008",
+    "words": 0,
+    "year": 1008,
+    "yearEnd": 1024,
+    "yearDetail": {
+     "month": 11,
+     "day": 2,
+     "hour": null
+    },
+    "yearEndDetail": {
+     "month": 10,
+     "day": 18,
+     "hour": null
+    }
+   },
+   {
+    "id": "h8",
+    "laneId": "culte",
+    "row": -4,
+    "title": "Kohaku recueilli par le Temple",
+    "note": "Orphelin des canaux de Tsukishiro, Kohaku, six ans, devient novice du Culte.",
+    "pivot": false,
+    "status": "revised",
+    "tags": [],
+    "characterIds": [
+     "@char:kohaku"
+    ],
+    "povId": null,
+    "locationId": "@loc:temple",
+    "entries": [
+     {
+      "kind": "faction",
+      "id": "@faction:novices"
+     }
+    ],
+    "nodeId": null,
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "An 1015",
+    "words": 0,
+    "year": 1015,
+    "yearEnd": null,
+    "yearDetail": null
+   },
+   {
+    "id": "h9",
+    "laneId": "famille",
+    "row": -4,
+    "title": "Naissance de Yuzu",
+    "note": "Yuzu naît sous six lunes. Sa nuque brille une seconde, et Rei est la seule à le voir.",
+    "pivot": false,
+    "status": "revised",
+    "tags": [
+     "Yuzu"
+    ],
+    "characterIds": [
+     "@char:yuzu",
+     "@char:rei"
+    ],
+    "povId": null,
+    "locationId": "@loc:village",
+    "entries": [
+     {
+      "kind": "magic",
+      "id": "@magic:septieme"
+     }
+    ],
+    "nodeId": null,
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "3 septembre 1016",
+    "words": 0,
+    "year": 1016,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 9,
+     "day": 3,
+     "hour": 4
+    }
    },
    {
     "id": "p2",
     "laneId": "famille",
-    "row": -1,
+    "row": -3,
     "title": "Rei part en mer",
-    "note": "Elle confie Yuzu à Haruo et rejoint le Culte pour le trahir de l'intérieur.",
+    "note": "Rei confie Yuzu à Haruo, attache la clochette à son poignet et descend vers la mer. Sora, huit ans, la regarde depuis le phare.",
     "pivot": true,
     "status": "revised",
     "tags": [
@@ -4262,17 +5701,763 @@
     "characterIds": [
      "@char:rei",
      "@char:haruo",
-     "@char:sora"
+     "@char:sora",
+     "@char:yuzu",
+     "@char:aya"
     ],
     "povId": "@char:sora",
     "locationId": "@loc:phare",
+    "entries": [
+     {
+      "kind": "item",
+      "id": "@item:clochette"
+     },
+     {
+      "kind": "item",
+      "id": "@item:masque"
+     }
+    ],
     "nodeId": "@node:pr01",
     "alsoNodeIds": [
+     "@node:pr02",
      "@node:pr03"
     ],
     "noteIds": [],
-    "date": "Il y a 8 ans",
-    "words": 0
+    "date": "Il y a huit ans",
+    "words": 0,
+    "year": 1016,
+    "yearEnd": 1024,
+    "yearDetail": {
+     "month": 9,
+     "day": 20,
+     "hour": 23
+    },
+    "yearEndDetail": {
+     "month": 4,
+     "day": 18,
+     "hour": 23
+    }
+   },
+   {
+    "id": "h10",
+    "laneId": "sora",
+    "row": -3,
+    "title": "La dernière bouteille d'Haruo",
+    "note": "Haruo écrit à Nanami, aux Archives englouties, pour la dernière fois. Elle attendra huit ans la suite.",
+    "pivot": false,
+    "status": "revised",
+    "tags": [],
+    "characterIds": [
+     "@char:haruo",
+     "@char:nanami"
+    ],
+    "povId": null,
+    "locationId": "@loc:archives",
+    "entries": [],
+    "nodeId": "@node:c3p02",
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Automne 1016",
+    "words": 0,
+    "year": 1016,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 10,
+     "day": 1,
+     "hour": null
+    }
+   },
+   {
+    "id": "h11",
+    "laneId": "sora",
+    "row": -2,
+    "title": "Kenji renvoyé de l'atelier",
+    "note": "Haruo renvoie son élève le plus doué, qui a vendu une carte de l'atelier.",
+    "pivot": false,
+    "status": "revised",
+    "tags": [],
+    "characterIds": [
+     "@char:kenji",
+     "@char:haruo"
+    ],
+    "povId": null,
+    "locationId": "@loc:atelier",
+    "entries": [],
+    "nodeId": null,
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Hiver 1019",
+    "words": 0,
+    "year": 1019,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 2,
+     "day": 9,
+     "hour": null
+    }
+   },
+   {
+    "id": "h12",
+    "laneId": "royaume",
+    "row": -2,
+    "title": "Taiga fonde le Mouvement des Sans-Lune",
+    "note": "Dans les canaux de Tsukishiro, Taiga réunit les sans-lune pour réclamer le droit de vote.",
+    "pivot": false,
+    "status": "revised",
+    "tags": [],
+    "characterIds": [
+     "@char:taiga"
+    ],
+    "povId": null,
+    "locationId": "@loc:capitale",
+    "entries": [
+     {
+      "kind": "faction",
+      "id": "@faction:mouvement"
+     },
+     {
+      "kind": "people",
+      "id": "@people:sans-lune"
+     }
+    ],
+    "nodeId": null,
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "An 1021",
+    "words": 0,
+    "year": 1021,
+    "yearEnd": null,
+    "yearDetail": null
+   },
+   {
+    "id": "h13",
+    "laneId": "culte",
+    "row": -1,
+    "title": "Le vol de la Partition des marées",
+    "note": "Le Culte arrache aux Archives la page de la Partition. Il ne reste que la prophétie.",
+    "pivot": false,
+    "status": "revised",
+    "tags": [
+     "Culte"
+    ],
+    "characterIds": [
+     "@char:aya"
+    ],
+    "povId": null,
+    "locationId": "@loc:archives",
+    "entries": [
+     {
+      "kind": "item",
+      "id": "@item:partition"
+     },
+     {
+      "kind": "faction",
+      "id": "@faction:culte"
+     }
+    ],
+    "nodeId": "@node:c3p03",
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Hiver 1023",
+    "words": 0,
+    "year": 1023,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 12,
+     "day": 1,
+     "hour": null
+    }
+   },
+   {
+    "id": "h14",
+    "laneId": "sora",
+    "row": -1,
+    "title": "Haruo tombe malade",
+    "note": "Haruo ne quitte plus l'atelier. Il passe ses nuits à finir la carte des marées.",
+    "pivot": false,
+    "status": "revised",
+    "tags": [],
+    "characterIds": [
+     "@char:haruo",
+     "@char:sora"
+    ],
+    "povId": null,
+    "locationId": "@loc:atelier",
+    "entries": [
+     {
+      "kind": "item",
+      "id": "@item:carte"
+     }
+    ],
+    "nodeId": null,
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Janvier 1024",
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 1,
+     "day": 15,
+     "hour": null
+    }
+   },
+   {
+    "id": "s1",
+    "laneId": "culte",
+    "row": 1,
+    "title": "Le Culte attaque Kaze-no-Mura",
+    "note": "Les masques fondent sur le village pour la carte. La nuque de Yuzu s'illumine : Aya reconnaît le sang de la septième.",
+    "pivot": true,
+    "status": "written",
+    "tags": [],
+    "characterIds": [
+     "@char:aya",
+     "@char:yuzu",
+     "@char:sora"
+    ],
+    "povId": "@char:sora",
+    "locationId": "@loc:village",
+    "entries": [
+     {
+      "kind": "faction",
+      "id": "@faction:culte"
+     },
+     {
+      "kind": "magic",
+      "id": "@magic:septieme"
+     },
+     {
+      "kind": "item",
+      "id": "@item:carte"
+     }
+    ],
+    "nodeId": "@node:c1p04",
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Jour 1, nuit",
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 1,
+     "hour": 21
+    }
+   },
+   {
+    "id": "s2",
+    "laneId": "equipage",
+    "row": 1,
+    "title": "Les Veilleurs arrivent",
+    "note": "Kaede et Fumiko repoussent les masques avec le Pas de brume, trop tard pour Yuzu.",
+    "pivot": false,
+    "status": "written",
+    "tags": [],
+    "characterIds": [
+     "@char:kaede",
+     "@char:fumiko"
+    ],
+    "povId": "@char:sora",
+    "locationId": "@loc:village",
+    "entries": [
+     {
+      "kind": "faction",
+      "id": "@faction:veilleurs"
+     },
+     {
+      "kind": "magic",
+      "id": "@magic:pas-de-brume"
+     }
+    ],
+    "nodeId": "@node:c1p05",
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Jour 1, nuit",
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 1,
+     "hour": 21
+    }
+   },
+   {
+    "id": "s3",
+    "laneId": "royaume",
+    "row": 2,
+    "title": "L'avis de recherche",
+    "note": "Sōma placarde à Port-Brume le portrait de Sora : « vol de carte royale ».",
+    "pivot": false,
+    "status": "written",
+    "tags": [],
+    "characterIds": [
+     "@char:soma",
+     "@char:riku",
+     "@char:goro"
+    ],
+    "povId": "@char:sora",
+    "locationId": "@loc:brume",
+    "entries": [
+     {
+      "kind": "faction",
+      "id": "@faction:garde"
+     }
+    ],
+    "nodeId": "@node:c2p01",
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Jour 4, matin",
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 4,
+     "hour": 8
+    }
+   },
+   {
+    "id": "s4",
+    "laneId": "equipage",
+    "row": 2,
+    "title": "Mika et le Héron",
+    "note": "Aux ateliers de la Guilde, Tamaki donne le Héron à Sora. Mika vient avec.",
+    "pivot": false,
+    "status": "written",
+    "tags": [],
+    "characterIds": [
+     "@char:mika",
+     "@char:tamaki",
+     "@char:sora"
+    ],
+    "povId": "@char:sora",
+    "locationId": "@loc:guilde-atelier",
+    "entries": [
+     {
+      "kind": "item",
+      "id": "@item:heron"
+     },
+     {
+      "kind": "faction",
+      "id": "@faction:guilde"
+     }
+    ],
+    "nodeId": "@node:c2p03",
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Jour 4, après-midi",
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 4,
+     "hour": 15
+    }
+   },
+   {
+    "id": "s5",
+    "laneId": "equipage",
+    "row": 3,
+    "title": "Noé repêché",
+    "note": "En relevant les filets à l'aube, l'équipage remonte un enfant d'écume qui ne se souvient que de son nom.",
+    "pivot": true,
+    "status": "written",
+    "tags": [],
+    "characterIds": [
+     "@char:noe",
+     "@char:bunta",
+     "@char:tetsu",
+     "@char:sora"
+    ],
+    "povId": "@char:sora",
+    "locationId": "@loc:mer",
+    "entries": [
+     {
+      "kind": "people",
+      "id": "@people:ecume"
+     }
+    ],
+    "nodeId": "@node:c2p06",
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Jour 5, aube",
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 5,
+     "hour": 5
+    }
+   },
+   {
+    "id": "s6",
+    "laneId": "equipage",
+    "row": 4,
+    "title": "Descente aux Archives",
+    "note": "Noé ouvre une bulle d'air ancienne. Nanami les attend, « en retard d'un siècle ».",
+    "pivot": false,
+    "status": "written",
+    "tags": [],
+    "characterIds": [
+     "@char:noe",
+     "@char:nanami",
+     "@char:sora",
+     "@char:akane"
+    ],
+    "povId": "@char:sora",
+    "locationId": "@loc:archives",
+    "entries": [],
+    "nodeId": "@node:c3p02",
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Jour 9, soir",
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 9,
+     "hour": 20
+    }
+   },
+   {
+    "id": "s7",
+    "laneId": "royaume",
+    "row": 5,
+    "title": "Jin rentre bredouille",
+    "note": "À la cérémonie des lunes, Masaru reproche à son fils d'avoir laissé une sans-lune lui prendre la carte.",
+    "pivot": false,
+    "status": "written",
+    "tags": [],
+    "characterIds": [
+     "@char:jin",
+     "@char:masaru",
+     "@char:kiyoshi"
+    ],
+    "povId": "@char:jin",
+    "locationId": "@loc:capitale",
+    "entries": [
+     {
+      "kind": "faction",
+      "id": "@faction:maison"
+     }
+    ],
+    "nodeId": "@node:c4p01",
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Jour 15, matin",
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 15,
+     "hour": 10
+    }
+   },
+   {
+    "id": "s8",
+    "laneId": "sora",
+    "row": 6,
+    "title": "Le Mouvement des Sans-Lune",
+    "note": "Dans les canaux, Taiga demande à Sora de dessiner un chemin pour les sans-lune. Elle n'en a qu'un : celui qui mène à sa sœur.",
+    "pivot": false,
+    "status": "written",
+    "tags": [],
+    "characterIds": [
+     "@char:taiga",
+     "@char:sora"
+    ],
+    "povId": "@char:sora",
+    "locationId": "@loc:capitale",
+    "entries": [
+     {
+      "kind": "faction",
+      "id": "@faction:mouvement"
+     },
+     {
+      "kind": "people",
+      "id": "@people:sans-lune"
+     }
+    ],
+    "nodeId": "@node:c4p03",
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Jour 15, soir",
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 15,
+     "hour": 21
+    }
+   },
+   {
+    "id": "s9",
+    "laneId": "equipage",
+    "row": 8,
+    "title": "La Larme sous le dôme",
+    "note": "Sous le dôme d'Ōmikado, l'astrolabe et la Larme. Daisuke n'a pas envie de la toucher.",
+    "pivot": false,
+    "status": "written",
+    "tags": [],
+    "characterIds": [
+     "@char:daisuke",
+     "@char:mika",
+     "@char:sora"
+    ],
+    "povId": "@char:sora",
+    "locationId": "@loc:ruines",
+    "entries": [
+     {
+      "kind": "item",
+      "id": "@item:astrolabe"
+     },
+     {
+      "kind": "item",
+      "id": "@item:larme"
+     }
+    ],
+    "nodeId": "@node:c5p02",
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Jour 29",
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 29,
+     "hour": 14
+    }
+   },
+   {
+    "id": "s10",
+    "laneId": "equipage",
+    "row": 10,
+    "title": "Le serment de Fumiko",
+    "note": "Sur le dos de la baleine, Fumiko jure de ne pas dormir quand la septième marée montera.",
+    "pivot": false,
+    "status": "written",
+    "tags": [],
+    "characterIds": [
+     "@char:fumiko",
+     "@char:kaede"
+    ],
+    "povId": "@char:sora",
+    "locationId": "@loc:mer",
+    "entries": [
+     {
+      "kind": "faction",
+      "id": "@faction:veilleurs"
+     },
+     {
+      "kind": "species",
+      "id": "@species:baleine"
+     }
+    ],
+    "nodeId": "@node:c5p06",
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Jour 30, nuit",
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 30,
+     "hour": 23
+    }
+   },
+   {
+    "id": "s11",
+    "laneId": "royaume",
+    "row": 11,
+    "title": "Sōma change de camp",
+    "note": "Le Régent ordonne de tirer sur une barque de sans-lune. Sōma jette son insigne et arrête le Régent ; Riku et d'autres navires le suivent.",
+    "pivot": true,
+    "status": "written",
+    "tags": [],
+    "characterIds": [
+     "@char:soma",
+     "@char:masaru",
+     "@char:riku"
+    ],
+    "povId": "@char:soma",
+    "locationId": "@loc:mer",
+    "entries": [
+     {
+      "kind": "faction",
+      "id": "@faction:garde"
+     },
+     {
+      "kind": "faction",
+      "id": "@faction:maison"
+     }
+    ],
+    "nodeId": "@node:c6p02",
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Jour 49, nuit",
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 4,
+     "day": 18,
+     "hour": 21
+    }
+   },
+   {
+    "id": "s12",
+    "laneId": "equipage",
+    "row": 11,
+    "title": "Kaede retient Aya",
+    "note": "Sans Pas de brume, Kaede tient Aya et scelle les fissures de la Fosse.",
+    "pivot": false,
+    "status": "written",
+    "tags": [],
+    "characterIds": [
+     "@char:kaede",
+     "@char:aya"
+    ],
+    "povId": "@char:sora",
+    "locationId": "@loc:ile-blanche",
+    "entries": [
+     {
+      "kind": "magic",
+      "id": "@magic:sceau"
+     },
+     {
+      "kind": "magic",
+      "id": "@magic:miroir"
+     }
+    ],
+    "nodeId": "@node:c6p03",
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Jour 49, nuit",
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 4,
+     "day": 18,
+     "hour": 22
+    }
+   },
+   {
+    "id": "s13",
+    "laneId": "famille",
+    "row": 14,
+    "title": "Une lettre par semaine",
+    "note": "Rei reste au phare et écrit chaque semaine. Sora n'en ouvre aucune.",
+    "pivot": false,
+    "status": "draft",
+    "tags": [],
+    "characterIds": [
+     "@char:rei",
+     "@char:yuzu"
+    ],
+    "povId": "@char:sora",
+    "locationId": "@loc:village",
+    "entries": [
+     {
+      "kind": "people",
+      "id": "@people:festival"
+     }
+    ],
+    "nodeId": "@node:ep01",
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Six mois plus tard",
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 10,
+     "day": 18,
+     "hour": 18
+    }
+   },
+   {
+    "id": "s14",
+    "laneId": "royaume",
+    "row": 14,
+    "title": "Jin, roi",
+    "note": "Jin abroge le décret du Croissant : sous sept lunes, chacun vote. Taiga siège au conseil ; Sōma dirige une Garde réformée.",
+    "pivot": true,
+    "status": "draft",
+    "tags": [],
+    "characterIds": [
+     "@char:jin",
+     "@char:taiga",
+     "@char:soma",
+     "@char:kiyoshi",
+     "@char:tetsu",
+     "@char:riku"
+    ],
+    "povId": "@char:sora",
+    "locationId": "@loc:capitale",
+    "entries": [
+     {
+      "kind": "faction",
+      "id": "@faction:maison"
+     },
+     {
+      "kind": "faction",
+      "id": "@faction:mouvement"
+     },
+     {
+      "kind": "people",
+      "id": "@people:sans-lune"
+     }
+    ],
+    "nodeId": "@node:ep02",
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Six mois plus tard",
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 10,
+     "day": 20,
+     "hour": null
+    }
+   },
+   {
+    "id": "s15",
+    "laneId": "culte",
+    "row": 15,
+    "title": "Le procès du Régent",
+    "note": "Masaru attend son procès. « Il ne parle plus que de lunes. »",
+    "pivot": false,
+    "status": "idea",
+    "tags": [],
+    "characterIds": [
+     "@char:masaru"
+    ],
+    "povId": null,
+    "locationId": "@loc:fort",
+    "entries": [],
+    "nodeId": null,
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "An 1025",
+    "words": 0,
+    "year": 1025,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 1,
+     "day": 10,
+     "hour": null
+    }
    },
    {
     "id": "e1",
@@ -4293,14 +6478,31 @@
     "alsoNodeIds": [],
     "noteIds": [],
     "date": "Jour 1 — soir",
-    "words": 0
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 1,
+     "hour": null
+    },
+    "entries": [
+     {
+      "kind": "item",
+      "id": "@item:carte"
+     },
+     {
+      "kind": "item",
+      "id": "@item:carnet"
+     }
+    ]
    },
    {
     "id": "e2",
     "laneId": "famille",
     "row": 1,
     "title": "Yuzu enlevée",
-    "note": "Le Culte attaque le village et emporte Yuzu.",
+    "note": "Pendant l'attaque du village, Aya emporte Yuzu. Sur le quai, il ne reste que la clochette.",
     "pivot": true,
     "status": "written",
     "tags": [],
@@ -4315,12 +6517,29 @@
     "alsoNodeIds": [],
     "noteIds": [],
     "date": "Jour 1 — nuit",
-    "words": 0
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 1,
+     "hour": 21
+    },
+    "entries": [
+     {
+      "kind": "faction",
+      "id": "@faction:culte"
+     },
+     {
+      "kind": "item",
+      "id": "@item:clochette"
+     }
+    ]
    },
    {
     "id": "e3",
     "laneId": "sora",
-    "row": 2,
+    "row": 3,
     "title": "L'équipage",
     "note": "Pirates, mécanicienne et Veilleuses s'embarquent sur le Corbeau.",
     "pivot": false,
@@ -4338,12 +6557,33 @@
     "alsoNodeIds": [],
     "noteIds": [],
     "date": "Jour 4",
-    "words": 0
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 4,
+     "hour": null
+    },
+    "entries": [
+     {
+      "kind": "faction",
+      "id": "@faction:corbeaux"
+     },
+     {
+      "kind": "item",
+      "id": "@item:corbeau"
+     },
+     {
+      "kind": "item",
+      "id": "@item:larme"
+     }
+    ]
    },
    {
     "id": "e4",
     "laneId": "royaume",
-    "row": 2,
+    "row": 3,
     "title": "Le prince rival",
     "note": "Jin tente de reprendre la carte, et perd.",
     "pivot": false,
@@ -4359,12 +6599,19 @@
     "alsoNodeIds": [],
     "noteIds": [],
     "date": "Jour 4",
-    "words": 0
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 4,
+     "hour": null
+    }
    },
    {
     "id": "e5",
     "laneId": "sora",
-    "row": 3,
+    "row": 4,
     "title": "La prophétie",
     "note": "Aux Archives, Sora apprend que Yuzu porte le sang de la septième lune.",
     "pivot": true,
@@ -4385,12 +6632,29 @@
      "@note:culte"
     ],
     "date": "Jour 9",
-    "words": 0
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 9,
+     "hour": null
+    },
+    "entries": [
+     {
+      "kind": "people",
+      "id": "@people:prophetie"
+     },
+     {
+      "kind": "item",
+      "id": "@item:partition"
+     }
+    ]
    },
    {
     "id": "e6",
     "laneId": "culte",
-    "row": 3,
+    "row": 4,
     "title": "L'ombre de Kagami",
     "note": "Le Mangeur de lunes frôle les Archives ; il ne voit pas Sora.",
     "pivot": false,
@@ -4406,12 +6670,19 @@
     "alsoNodeIds": [],
     "noteIds": [],
     "date": "Jour 9",
-    "words": 0
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 9,
+     "hour": null
+    }
    },
    {
     "id": "e7",
     "laneId": "sora",
-    "row": 4,
+    "row": 5,
     "title": "Lire sans plier",
     "note": "Oboro révèle à Sora qu'elle lit les marées.",
     "pivot": false,
@@ -4429,12 +6700,19 @@
      "@note:regles-lunea"
     ],
     "date": "Jour 15",
-    "words": 0
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 15,
+     "hour": null
+    }
    },
    {
     "id": "e8",
     "laneId": "royaume",
-    "row": 4,
+    "row": 6,
     "title": "La trahison du Régent",
     "note": "Jin surprend son père avec Aya.",
     "pivot": true,
@@ -4453,12 +6731,29 @@
     ],
     "noteIds": [],
     "date": "Jour 16",
-    "words": 0
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 16,
+     "hour": null
+    },
+    "entries": [
+     {
+      "kind": "faction",
+      "id": "@faction:maison"
+     },
+     {
+      "kind": "faction",
+      "id": "@faction:culte"
+     }
+    ]
    },
    {
     "id": "e9",
     "laneId": "royaume",
-    "row": 5,
+    "row": 7,
     "title": "Jin libère Sora",
     "note": "Il rompt avec son père ; Kiyoshi le suit.",
     "pivot": false,
@@ -4476,12 +6771,19 @@
     "alsoNodeIds": [],
     "noteIds": [],
     "date": "Jour 17",
-    "words": 0
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 17,
+     "hour": null
+    }
    },
    {
     "id": "e10",
     "laneId": "sora",
-    "row": 6,
+    "row": 9,
     "title": "La mort d'Oboro",
     "note": "À Ōmikado, Oboro meurt sous le Miroir inversé d'Aya.",
     "pivot": true,
@@ -4498,12 +6800,29 @@
     "alsoNodeIds": [],
     "noteIds": [],
     "date": "Jour 30",
-    "words": 0
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 30,
+     "hour": null
+    },
+    "entries": [
+     {
+      "kind": "magic",
+      "id": "@magic:miroir"
+     },
+     {
+      "kind": "faction",
+      "id": "@faction:veilleurs"
+     }
+    ]
    },
    {
     "id": "e11",
     "laneId": "sora",
-    "row": 7,
+    "row": 10,
     "title": "La Baleine lunaire",
     "note": "Sora lit la marée juste ; la baleine répond à la clochette.",
     "pivot": false,
@@ -4518,12 +6837,33 @@
     "alsoNodeIds": [],
     "noteIds": [],
     "date": "Jour 30 — nuit",
-    "words": 0
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 30,
+     "hour": 22
+    },
+    "entries": [
+     {
+      "kind": "species",
+      "id": "@species:baleine"
+     },
+     {
+      "kind": "magic",
+      "id": "@magic:appel"
+     },
+     {
+      "kind": "item",
+      "id": "@item:clochette"
+     }
+    ]
    },
    {
     "id": "e12",
     "laneId": "famille",
-    "row": 8,
+    "row": 12,
     "title": "L'Oracle démasquée",
     "note": "L'Oracle est Rei ; elle retardait le Rite depuis huit ans.",
     "pivot": true,
@@ -4540,12 +6880,19 @@
     "alsoNodeIds": [],
     "noteIds": [],
     "date": "Jour 49 — Conjonction",
-    "words": 0
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 4,
+     "day": 18,
+     "hour": null
+    }
    },
    {
     "id": "e13",
     "laneId": "culte",
-    "row": 9,
+    "row": 12,
     "title": "L'éveil de Kagami",
     "note": "Le Mangeur de lunes ouvre la bouche du ciel.",
     "pivot": false,
@@ -4561,12 +6908,19 @@
     "alsoNodeIds": [],
     "noteIds": [],
     "date": "Jour 49 — Conjonction",
-    "words": 0
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 4,
+     "day": 18,
+     "hour": null
+    }
    },
    {
     "id": "e14",
     "laneId": "sora",
-    "row": 10,
+    "row": 13,
     "title": "La sans-lune ferme le ciel",
     "note": "Kagami ne peut rien dévorer en Sora ; elle trace la marée qui le referme.",
     "pivot": true,
@@ -4582,12 +6936,29 @@
     "alsoNodeIds": [],
     "noteIds": [],
     "date": "Jour 49 — aube",
-    "words": 0
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 4,
+     "day": 18,
+     "hour": null
+    },
+    "entries": [
+     {
+      "kind": "magic",
+      "id": "@magic:rite"
+     },
+     {
+      "kind": "item",
+      "id": "@item:carte"
+     }
+    ]
    },
    {
     "id": "e15",
     "laneId": "famille",
-    "row": 10,
+    "row": 13,
     "title": "Noé devient la septième lune",
     "note": "",
     "pivot": false,
@@ -4603,16 +6974,33 @@
     "alsoNodeIds": [],
     "noteIds": [],
     "date": "Jour 49 — aube",
-    "words": 0
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 4,
+     "day": 18,
+     "hour": null
+    },
+    "entries": [
+     {
+      "kind": "people",
+      "id": "@people:ecume"
+     },
+     {
+      "kind": "magic",
+      "id": "@magic:septieme"
+     }
+    ]
    },
    {
     "id": "e16",
     "laneId": "sora",
-    "row": 11,
+    "row": 14,
     "title": "Sept lunes",
     "note": "Épilogue : la nouvelle carte.",
     "pivot": false,
-    "status": "idea",
+    "status": "draft",
     "tags": [],
     "characterIds": [
      "@char:sora",
@@ -4625,7 +7013,172 @@
     "alsoNodeIds": [],
     "noteIds": [],
     "date": "Six mois plus tard",
-    "words": 0
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 10,
+     "day": 18,
+     "hour": null
+    }
+   },
+   {
+    "id": "k1",
+    "laneId": "famille",
+    "row": 2,
+    "title": "Le novice et la captive",
+    "note": "Dans la cale du navire d'Aya, Kohaku nourrit Yuzu et lui allume une lanterne en cachette.",
+    "pivot": false,
+    "status": "written",
+    "tags": [
+     "Yuzu"
+    ],
+    "characterIds": [
+     "@char:yuzu",
+     "@char:kohaku",
+     "@char:aya"
+    ],
+    "povId": "@char:yuzu",
+    "locationId": "@loc:mer",
+    "nodeId": "@node:i2",
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Jour 4, nuit",
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 4,
+     "hour": 23
+    },
+    "entries": [
+     {
+      "kind": "faction",
+      "id": "@faction:novices"
+     },
+     {
+      "kind": "item",
+      "id": "@item:masque-novice"
+     }
+    ]
+   },
+   {
+    "id": "k2",
+    "laneId": "culte",
+    "row": 7,
+    "title": "Kenji vend la route",
+    "note": "Dans une maison de thé de Tsukishiro, Kenji vend à Aya la route des Dunes salées.",
+    "pivot": true,
+    "status": "written",
+    "tags": [
+     "trahison"
+    ],
+    "characterIds": [
+     "@char:kenji",
+     "@char:aya"
+    ],
+    "povId": "@char:kenji",
+    "locationId": "@loc:capitale",
+    "nodeId": "@node:i4",
+    "alsoNodeIds": [
+     "@node:c5p04"
+    ],
+    "noteIds": [],
+    "date": "Jour 17",
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 17,
+     "hour": 18
+    },
+    "entries": [
+     {
+      "kind": "item",
+      "id": "@item:compas"
+     }
+    ]
+   },
+   {
+    "id": "k3",
+    "laneId": "sora",
+    "row": 8,
+    "title": "La Mère des dunes",
+    "note": "Sabi, aveugle, guide la caravane au chant ; elle reconnaît en Sora une lectrice.",
+    "pivot": false,
+    "status": "revised",
+    "tags": [],
+    "characterIds": [
+     "@char:sora",
+     "@char:sabi",
+     "@char:ume"
+    ],
+    "povId": "@char:sora",
+    "locationId": "@loc:dunes",
+    "nodeId": "@node:c5p01",
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Jour 28",
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 3,
+     "day": 28,
+     "hour": 12
+    },
+    "entries": [
+     {
+      "kind": "magic",
+      "id": "@magic:lecture-dunes"
+     },
+     {
+      "kind": "species",
+      "id": "@species:chameau"
+     }
+    ]
+   },
+   {
+    "id": "k4",
+    "laneId": "famille",
+    "row": 11,
+    "title": "Kohaku fend son masque",
+    "note": "La nuit de la Conjonction, Kohaku porte Yuzu endormie à l'Oracle au lieu de la livrer à Aya.",
+    "pivot": true,
+    "status": "draft",
+    "tags": [
+     "Yuzu"
+    ],
+    "characterIds": [
+     "@char:kohaku",
+     "@char:yuzu"
+    ],
+    "povId": "@char:yuzu",
+    "locationId": "@loc:ile-blanche",
+    "nodeId": "@node:c6k",
+    "alsoNodeIds": [],
+    "noteIds": [],
+    "date": "Jour 49, nuit",
+    "words": 0,
+    "year": 1024,
+    "yearEnd": null,
+    "yearDetail": {
+     "month": 4,
+     "day": 18,
+     "hour": 23
+    },
+    "entries": [
+     {
+      "kind": "item",
+      "id": "@item:masque-novice"
+     },
+     {
+      "kind": "magic",
+      "id": "@magic:septieme"
+     }
+    ]
    }
   ],
   "links": [
@@ -4692,41 +7245,127 @@
     "kind": "meeting",
     "label": "Rei, Aya et Sora face à face",
     "note": ""
+   },
+   {
+    "id": "lk-kenji",
+    "from": "k2",
+    "to": "e10",
+    "kind": "impact",
+    "label": "La route vendue",
+    "note": "Aya attend l'équipage sous le dôme d'Ōmikado."
+   },
+   {
+    "id": "lk-kohaku",
+    "from": "k4",
+    "to": "e12",
+    "kind": "influence",
+    "label": "Yuzu portée à l'Oracle",
+    "note": "Sora trouve sa sœur sur l'autel de Rei, et non dans la bouche de Kagami."
+   },
+   {
+    "id": "lk-decret",
+    "from": "h3",
+    "to": "s14",
+    "kind": "impact",
+    "label": "Le décret abrogé",
+    "note": "Six siècles plus tard, Jin rend le vote aux sans-lune."
+   },
+   {
+    "id": "lk-festin",
+    "from": "p1",
+    "to": "e15",
+    "kind": "impact",
+    "label": "Les éclats de la septième lune",
+    "note": "Noé et le sang de Yuzu viennent du festin."
+   },
+   {
+    "id": "lk-regence",
+    "from": "h7",
+    "to": "s11",
+    "kind": "influence",
+    "label": "Seize ans de régence",
+    "note": "Le Régent ne veut pas rendre le trône."
+   },
+   {
+    "id": "lk-kenji-renvoi",
+    "from": "h11",
+    "to": "k2",
+    "kind": "influence",
+    "label": "La rancune",
+    "note": "Renvoyé par Haruo, il se venge sur son héritière."
+   },
+   {
+    "id": "lk-noe",
+    "from": "s5",
+    "to": "e15",
+    "kind": "meeting",
+    "label": "Repêché, puis rendu au ciel",
+    "note": ""
    }
   ],
   "rowLabels": {
-   "1": "Jour 1",
+   "-12": "Aube du monde",
+   "-11": "An 24",
+   "-10": "An 25",
+   "-9": "An 312 à 318",
+   "-8": "An 640",
+   "-7": "An 871",
+   "-6": "An 1007",
+   "-5": "An 1008",
+   "-4": "An 1015 et 1016",
+   "-3": "Il y a huit ans (1016)",
+   "-2": "An 1019 à 1021",
+   "-1": "Hiver 1023-1024",
+   "1": "Jour 1 — 1er mars",
    "2": "Jour 4",
-   "3": "Jour 9",
-   "4": "Jour 15",
-   "5": "Jour 17",
-   "6": "Jour 30",
-   "7": "Jour 30, nuit",
-   "8": "Jour 49",
-   "9": "Jour 49",
-   "10": "Aube",
-   "11": "Six mois plus tard",
-   "-2": "Il y a mille ans",
-   "-1": "Il y a 8 ans"
+   "3": "Jour 4, soir, et jour 5",
+   "4": "Jour 9",
+   "5": "Jour 15",
+   "6": "Jour 15, soir, et 16",
+   "7": "Jour 17",
+   "8": "Jour 28 et 29",
+   "9": "Jour 30",
+   "10": "Jour 30, nuit",
+   "11": "Jour 49, nuit",
+   "12": "Jour 49, minuit",
+   "13": "Aube du 19 avril",
+   "14": "Six mois plus tard",
+   "15": "An 1025"
   },
   "acts": {
+   "-12": "Légendes et histoire",
    "1": "Arc I — La carte des marées",
-   "4": "Arc II — La Conjonction"
+   "5": "Arc II — La Conjonction",
+   "14": "Épilogue"
   },
   "tension": {
-   "1": 6,
-   "2": 4,
-   "3": 7,
-   "4": 5,
-   "5": 7,
-   "6": 9,
-   "7": 6,
-   "8": 9,
-   "9": 10,
-   "10": 10,
-   "11": 2,
-   "-2": 8,
-   "-1": 5
+   "-12": 2,
+   "-11": 8,
+   "-10": 4,
+   "-9": 7,
+   "-8": 5,
+   "-7": 2,
+   "-6": 1,
+   "-5": 4,
+   "-4": 3,
+   "-3": 6,
+   "-2": 3,
+   "-1": 4,
+   "1": 8,
+   "2": 5,
+   "3": 6,
+   "4": 7,
+   "5": 4,
+   "6": 7,
+   "7": 8,
+   "8": 6,
+   "9": 9,
+   "10": 8,
+   "11": 9,
+   "12": 10,
+   "13": 10,
+   "14": 2,
+   "15": 1
   },
   "readingOrder": [],
   "readingFollowsStructure": true,
@@ -4739,9 +7378,9 @@
    },
    {
     "id": "q2",
-    "text": "Masaru survit-il à la Conjonction ?",
-    "done": false,
-    "eventId": "e13"
+    "text": "Masaru survit-il à la Conjonction ? (Oui : il attend son procès à l'épilogue.)",
+    "done": true,
+    "eventId": "s15"
    }
   ],
   "mysteries": [
@@ -4772,10 +7411,26 @@
    {
     "id": "y4",
     "question": "Qui est Noé ?",
+    "status": "solved",
+    "answer": "Un éclat de la septième lune, tombé dans l'écume la nuit du festin de Kagami.",
+    "payoff": "Il se souvient et monte au ciel (chapitre 6, page 7).",
+    "payoffEventId": "e15"
+   },
+   {
+    "id": "y5",
+    "question": "Qui a vendu au Culte la route des Dunes salées ?",
+    "status": "solved",
+    "answer": "Kenji Arata, l'ancien élève d'Haruo.",
+    "payoff": "Le lecteur le sait avant Sora (interlude du chapitre 4).",
+    "payoffEventId": "k2"
+   },
+   {
+    "id": "y6",
+    "question": "De quoi est vraiment morte la reine ?",
     "status": "open",
     "answer": "",
-    "payoff": "",
-    "payoffEventId": "e15"
+    "payoff": "Tetsu le sait ; il ne l'a dit à personne. Réservé à une suite.",
+    "payoffEventId": null
    }
   ],
   "clues": [
@@ -4808,6 +7463,30 @@
     "text": "Noé ouvre la bulle que seuls les éclats de lune ouvrent.",
     "eventId": "e5",
     "mysteryId": "y4"
+   },
+   {
+    "id": "cl-kenji",
+    "text": "À la taverne, Kenji reconnaît le tracé d'Haruo au premier coup d'œil.",
+    "eventId": "e3",
+    "mysteryId": "y5"
+   },
+   {
+    "id": "cl-noe1",
+    "text": "Noé ouvre sans hésiter une bulle d'air vieille de mille ans.",
+    "eventId": "s6",
+    "mysteryId": "y4"
+   },
+   {
+    "id": "cl-noe2",
+    "text": "Oboro : « Ta sœur et votre ami Noé sont la même lune. »",
+    "eventId": "e10",
+    "mysteryId": "y4"
+   },
+   {
+    "id": "cl-reine",
+    "text": "Tetsu a été chassé du palais le mois de la mort de la reine.",
+    "eventId": "h7",
+    "mysteryId": "y6"
    }
   ],
   "goal": 0,
@@ -4825,7 +7504,39 @@
     ]
    }
   ],
-  "sceneOrder": {}
+  "sceneOrder": {},
+  "yearLabel": "an",
+  "eras": [
+   {
+    "id": "era-sept",
+    "name": "L'âge des sept lunes",
+    "from": 0,
+    "to": 24,
+    "color": "#8e5bd6"
+   },
+   {
+    "id": "era-six",
+    "name": "Les siècles à six lunes",
+    "from": 24,
+    "to": 1008,
+    "color": "#2b7de9"
+   },
+   {
+    "id": "era-regence",
+    "name": "La Régence de Masaru",
+    "from": 1008,
+    "to": 1024,
+    "color": "#e3a21a"
+   },
+   {
+    "id": "era-conj",
+    "name": "La Conjonction",
+    "from": 1024,
+    "to": 1025,
+    "color": "#e0483d"
+   }
+  ],
+  "timePrecision": "day"
  },
  "versions": [
   {
@@ -4930,6 +7641,3398 @@
    "actions": 70,
    "minutes": 220,
    "words": 0
+  }
+ ],
+ "gallery": {
+  "logo": {
+   "kind": "swatches",
+   "colors": [
+    [
+     47,
+     127,
+     168
+    ],
+    [
+     233,
+     228,
+     216
+    ]
+   ],
+   "width": 200,
+   "height": 200
+  },
+  "folders": [
+   {
+    "key": "references",
+    "name": "Références"
+   },
+   {
+    "key": "couvertures",
+    "name": "Couvertures"
+   },
+   {
+    "key": "persos",
+    "name": "Personnages"
+   },
+   {
+    "key": "lunes",
+    "name": "Les sept lunes",
+    "parent": "references"
+   },
+   {
+    "key": "planches",
+    "name": "Planches de travail"
+   }
+  ],
+  "images": [
+   {
+    "key": "village",
+    "image": {
+     "kind": "landscape",
+     "sky": [
+      47,
+      127,
+      168
+     ],
+     "ground": [
+      233,
+      228,
+      216
+     ],
+     "width": 480,
+     "height": 320
+    },
+    "caption": "Village de pêcheurs",
+    "folder": "references"
+   },
+   {
+    "key": "phare",
+    "image": {
+     "kind": "landscape",
+     "sky": [
+      20,
+      40,
+      80
+     ],
+     "ground": [
+      200,
+      210,
+      220
+     ],
+     "width": 480,
+     "height": 320
+    },
+    "caption": "Le phare de Kazeshima",
+    "folder": "references"
+   },
+   {
+    "key": "charte",
+    "image": {
+     "kind": "swatches",
+     "colors": [
+      [
+       233,
+       228,
+       216
+      ],
+      [
+       47,
+       127,
+       168
+      ],
+      [
+       91,
+       79,
+       191
+      ],
+      [
+       179,
+       52,
+       44
+      ],
+      [
+       227,
+       179,
+       65
+      ],
+      [
+       125,
+       135,
+       148
+      ]
+     ],
+     "width": 480,
+     "height": 120
+    },
+    "caption": "Charte des lunes",
+    "folder": "lunes"
+   },
+   {
+    "key": "lune-argent",
+    "image": {
+     "kind": "swatches",
+     "colors": [
+      [
+       200,
+       205,
+       215
+      ]
+     ],
+     "width": 200,
+     "height": 200
+    },
+    "caption": "Lune d'argent",
+    "folder": "lunes"
+   },
+   {
+    "key": "lune-rouge",
+    "image": {
+     "kind": "swatches",
+     "colors": [
+      [
+       179,
+       52,
+       44
+      ]
+     ],
+     "width": 200,
+     "height": 200
+    },
+    "caption": "Lune rouge",
+    "folder": "lunes"
+   },
+   {
+    "key": "septieme",
+    "image": {
+     "kind": "swatches",
+     "colors": [
+      [
+       240,
+       238,
+       230
+      ]
+     ],
+     "width": 200,
+     "height": 200
+    },
+    "caption": "Septième lune",
+    "description": "Blanc cassé : la lune qu'on ne voit plus.",
+    "folder": "lunes"
+   },
+   {
+    "key": "couv1",
+    "image": {
+     "kind": "planche",
+     "panels": 4,
+     "seed": 11
+    },
+    "caption": "Couverture tome 1 — rough",
+    "folder": "couvertures"
+   },
+   {
+    "key": "couv2",
+    "image": {
+     "kind": "planche",
+     "panels": 3,
+     "seed": 23
+    },
+    "caption": "Couverture tome 2 — rough",
+    "folder": "couvertures"
+   },
+   {
+    "key": "sora-ms",
+    "image": {
+     "kind": "portrait",
+     "background": [
+      215,
+      220,
+      228
+     ],
+     "figure": [
+      61,
+      74,
+      92
+     ]
+    },
+    "caption": "Sora — model sheet",
+    "folder": "persos"
+   },
+   {
+    "key": "yuzu-ms",
+    "image": {
+     "kind": "portrait",
+     "background": [
+      240,
+      225,
+      210
+     ],
+     "figure": [
+      227,
+      179,
+      65
+     ]
+    },
+    "caption": "Yuzu — model sheet",
+    "folder": "persos"
+   },
+   {
+    "key": "aya-ms",
+    "image": {
+     "kind": "portrait",
+     "background": [
+      30,
+      30,
+      50
+     ],
+     "figure": [
+      91,
+      79,
+      191
+     ]
+    },
+    "caption": "Aya — model sheet",
+    "folder": "persos"
+   },
+   {
+    "key": "kohaku-ms",
+    "image": {
+     "kind": "portrait",
+     "background": [
+      233,
+      226,
+      212
+     ],
+     "figure": [
+      154,
+      143,
+      128
+     ]
+    },
+    "caption": "Kohaku — model sheet",
+    "folder": "persos"
+   },
+   {
+    "key": "kenji-ms",
+    "image": {
+     "kind": "portrait",
+     "background": [
+      226,
+      222,
+      236
+     ],
+     "figure": [
+      58,
+      47,
+      79
+     ]
+    },
+    "caption": "Kenji — model sheet",
+    "folder": "persos"
+   },
+   {
+    "key": "dunes",
+    "image": {
+     "kind": "landscape",
+     "sky": [
+      240,
+      200,
+      140
+     ],
+     "ground": [
+      240,
+      236,
+      226
+     ],
+     "width": 240,
+     "height": 160
+    },
+    "caption": "Les Dunes salées à midi",
+    "folder": "references"
+   },
+   {
+    "key": "jin-ms",
+    "image": {
+     "kind": "portrait",
+     "background": [
+      235,
+      222,
+      214
+     ],
+     "figure": [
+      179,
+      52,
+      44
+     ]
+    },
+    "caption": "Jin — model sheet",
+    "folder": "persos"
+   },
+   {
+    "key": "kaede-ms",
+    "image": {
+     "kind": "portrait",
+     "background": [
+      222,
+      226,
+      232
+     ],
+     "figure": [
+      125,
+      135,
+      148
+     ]
+    },
+    "caption": "Kaede — model sheet",
+    "folder": "persos"
+   },
+   {
+    "key": "daisuke-ms",
+    "image": {
+     "kind": "portrait",
+     "background": [
+      233,
+      228,
+      216
+     ],
+     "figure": [
+      29,
+      36,
+      48
+     ]
+    },
+    "caption": "Daisuke — model sheet",
+    "folder": "persos"
+   },
+   {
+    "key": "mika-ms",
+    "image": {
+     "kind": "portrait",
+     "background": [
+      240,
+      226,
+      205
+     ],
+     "figure": [
+      194,
+      122,
+      44
+     ]
+    },
+    "caption": "Mika — model sheet",
+    "folder": "persos"
+   },
+   {
+    "key": "noe-ms",
+    "image": {
+     "kind": "portrait",
+     "background": [
+      228,
+      240,
+      244
+     ],
+     "figure": [
+      170,
+      210,
+      225
+     ]
+    },
+    "caption": "Noé — model sheet",
+    "folder": "persos"
+   },
+   {
+    "key": "rei-ms",
+    "image": {
+     "kind": "portrait",
+     "background": [
+      235,
+      233,
+      240
+     ],
+     "figure": [
+      91,
+      79,
+      191
+     ]
+    },
+    "caption": "Rei, l'Oracle — model sheet",
+    "folder": "persos"
+   },
+   {
+    "key": "masaru-ms",
+    "image": {
+     "kind": "portrait",
+     "background": [
+      230,
+      222,
+      210
+     ],
+     "figure": [
+      120,
+      60,
+      40
+     ]
+    },
+    "caption": "Masaru, le Régent — model sheet",
+    "folder": "persos"
+   },
+   {
+    "key": "soma-ms",
+    "image": {
+     "kind": "portrait",
+     "background": [
+      222,
+      224,
+      228
+     ],
+     "figure": [
+      90,
+      95,
+      105
+     ]
+    },
+    "caption": "Sōma — model sheet",
+    "folder": "persos"
+   },
+   {
+    "key": "sabi-ms",
+    "image": {
+     "kind": "portrait",
+     "background": [
+      239,
+      230,
+      210
+     ],
+     "figure": [
+      176,
+      122,
+      63
+     ]
+    },
+    "caption": "Sabi — model sheet",
+    "folder": "persos"
+   },
+   {
+    "key": "brume",
+    "image": {
+     "kind": "landscape",
+     "sky": [
+      150,
+      160,
+      170
+     ],
+     "ground": [
+      70,
+      75,
+      85
+     ],
+     "width": 480,
+     "height": 320
+    },
+    "caption": "Port-Brume : quais en escalier et vapeur",
+    "folder": "references"
+   },
+   {
+    "key": "capitale",
+    "image": {
+     "kind": "landscape",
+     "sky": [
+      40,
+      50,
+      90
+     ],
+     "ground": [
+      200,
+      205,
+      215
+     ],
+     "width": 480,
+     "height": 320
+    },
+    "caption": "Tsukishiro : toits d'argent sur le lac",
+    "folder": "references"
+   },
+   {
+    "key": "temple",
+    "image": {
+     "kind": "landscape",
+     "sky": [
+      30,
+      30,
+      50
+     ],
+     "ground": [
+      60,
+      60,
+      70
+     ],
+     "width": 480,
+     "height": 320
+    },
+    "caption": "Temple des Sept Lunes : la septième pagode vide",
+    "folder": "references"
+   },
+   {
+    "key": "archives",
+    "image": {
+     "kind": "landscape",
+     "sky": [
+      20,
+      50,
+      80
+     ],
+     "ground": [
+      120,
+      150,
+      160
+     ],
+     "width": 480,
+     "height": 320
+    },
+    "caption": "Archives englouties sous leur bulle d'air",
+    "folder": "references"
+   },
+   {
+    "key": "mer",
+    "image": {
+     "kind": "landscape",
+     "sky": [
+      25,
+      35,
+      70
+     ],
+     "ground": [
+      40,
+      60,
+      110
+     ],
+     "width": 480,
+     "height": 320
+    },
+    "caption": "Mer des Reflets : les lunes deux fois",
+    "folder": "references"
+   },
+   {
+    "key": "ile-blanche",
+    "image": {
+     "kind": "landscape",
+     "sky": [
+      15,
+      15,
+      35
+     ],
+     "ground": [
+      245,
+      245,
+      250
+     ],
+     "width": 480,
+     "height": 320
+    },
+    "caption": "L'Île blanche, nuit de Conjonction",
+    "folder": "references"
+   },
+   {
+    "key": "pl-c1p04",
+    "image": {
+     "kind": "planche",
+     "panels": 5,
+     "seed": 14
+    },
+    "caption": "Chapitre 1, page 4 — attaque du Culte (crayonné)",
+    "folder": "planches"
+   },
+   {
+    "key": "pl-c5p05",
+    "image": {
+     "kind": "planche",
+     "panels": 4,
+     "seed": 55
+    },
+    "caption": "Chapitre 5, page 5 — la Baleine lunaire (storyboard)",
+    "folder": "planches"
+   },
+   {
+    "key": "pl-c6p06",
+    "image": {
+     "kind": "planche",
+     "panels": 3,
+     "seed": 66
+    },
+    "caption": "Chapitre 6, page 6 — la bouche de Kagami (storyboard)",
+    "folder": "planches"
+   }
+  ]
+ },
+ "arcs": [
+  {
+   "character": "@char:sora",
+   "type": "positive",
+   "lie": "« Sans Lunéa, je ne compte pour personne. »",
+   "truth": "« Je ne plie rien, mais je suis la seule à lire la route de tous. »",
+   "want": "Ramener Yuzu avant la Conjonction",
+   "need": "Croire qu'elle compte sans briller, et pardonner à sa mère",
+   "beats": [
+    {
+     "nodeId": "@node:pr01",
+     "value": -4,
+     "step": "Rester à quai",
+     "choice": "Regarde sa mère partir depuis le phare et se promet de dessiner le chemin du retour.",
+     "consequence": "Huit ans de cartes pour une mère qui n'écrit jamais."
+    },
+    {
+     "nodeId": "@node:c1p01",
+     "value": -4,
+     "step": "Compter au lieu de plier",
+     "choice": "Mesure la jetée au pas pendant que les autres plient les vagues, et encaisse « la sans-lune ».",
+     "consequence": "Seule Yuzu lui dit que ça « compte double »."
+    },
+    {
+     "nodeId": "@node:c1p02",
+     "value": -3,
+     "step": "Refuser l'héritage",
+     "choice": "Refuse la carte : « Tu vas guérir, et tu la finiras. »",
+     "consequence": "Haruo meurt ; la carte s'allume pour elle seule."
+    },
+    {
+     "nodeId": "@node:c1p06",
+     "value": -2,
+     "step": "Jurer",
+     "choice": "« Alors j'ai quarante-neuf jours. » Part avec Kaede au lieu d'attendre.",
+     "consequence": "Pour la première fois, elle n'attend personne : elle y va."
+    },
+    {
+     "nodeId": "@node:c2p04",
+     "value": -1,
+     "step": "J'ai compté",
+     "choice": "Saute des toits de Port-Brume en comptant la marée.",
+     "consequence": "Mika la suit ; on commence à compter sur elle."
+    },
+    {
+     "nodeId": "@node:c3p06",
+     "value": 0,
+     "step": "Invisible",
+     "choice": "Comprend que l'ombre de Kagami ne l'a pas vue.",
+     "consequence": "Son manque devient une arme, pas encore une fierté."
+    },
+    {
+     "nodeId": "@node:c4p02",
+     "value": 1,
+     "step": "Pas vide",
+     "choice": "Ose demander à Oboro : « Vous voulez dire que je ne suis pas vide ? »",
+     "consequence": "Elle accepte d'être la seule à lire la carte."
+    },
+    {
+     "nodeId": "@node:c4p03",
+     "value": 0,
+     "step": "Un seul chemin",
+     "choice": "Refuse de dessiner un chemin pour les sans-lune : le sien ne mène qu'à sa sœur.",
+     "consequence": "Le mensonge résiste : elle se croit encore seule."
+    },
+    {
+     "nodeId": "@node:c4p06",
+     "value": -1,
+     "step": "En cellule",
+     "choice": "Arrêtée, elle crie que la carte est celle de son grand-père.",
+     "consequence": "Jin la libère : elle doit accepter l'aide d'un prince."
+    },
+    {
+     "nodeId": "@node:c5p05",
+     "value": 3,
+     "step": "Appeler la baleine",
+     "choice": "Lit la marée et fait sonner la clochette de Yuzu à la seconde exacte.",
+     "consequence": "Une sans-lune appelle la Baleine lunaire ; tout l'équipage est sauvé."
+    },
+    {
+     "nodeId": "@node:c5p06",
+     "value": 3,
+     "step": "La promesse",
+     "choice": "« Je lirai bien la marée, Maître. »",
+     "consequence": "La mort d'Oboro devient une route à suivre, pas une faute."
+    },
+    {
+     "nodeId": "@node:c6p04",
+     "value": 2,
+     "step": "Face à Rei",
+     "choice": "Recule d'un pas au lieu de courir vers sa mère, et lui dit ses huit ans sans lettre.",
+     "consequence": "La colère sort enfin ; elle ne s'en va pas pour autant."
+    },
+    {
+     "nodeId": "@node:c6p06",
+     "value": 5,
+     "step": "Fermer le ciel",
+     "choice": "Entre dans la bouche de Kagami sans rien à donner et trace la marée qui le referme.",
+     "consequence": "Le ciel est fermé : ce qui lui manquait a sauvé tout le monde."
+    },
+    {
+     "nodeId": "@node:ep03",
+     "value": 5,
+     "step": "Une lettre",
+     "choice": "Achève la carte de l'archipel, puis ouvre une lettre de sa mère : « Une seule. Pour commencer. »",
+     "consequence": "Cartographe de tous, elle commence à pardonner."
+    }
+   ]
+  },
+  {
+   "character": "@char:yuzu",
+   "type": "flat",
+   "lie": "—",
+   "truth": "« Ma sœur trouve toujours le chemin. »",
+   "want": "Que Sora vienne la chercher",
+   "need": "Qu'on la voie comme une enfant, pas comme une lune",
+   "beats": [
+    {
+     "nodeId": "@node:c1p01",
+     "value": 3,
+     "step": "Compter double",
+     "choice": "Console Sora devant les moqueries : « Tu dessines mieux que lui plie. »",
+     "consequence": "Sora tient grâce à elle, sans le savoir."
+    },
+    {
+     "nodeId": "@node:c1p04",
+     "value": 2,
+     "step": "La nuque qui brûle",
+     "choice": "Appelle sa sœur malgré la douleur.",
+     "consequence": "Aya reconnaît le sang de la septième lune."
+    },
+    {
+     "nodeId": "@node:i2",
+     "value": 3,
+     "step": "Croire",
+     "choice": "Dit à son geôlier : « Ma sœur va venir. »",
+     "consequence": "Kohaku ment à Aya pour lui laisser une lumière."
+    },
+    {
+     "nodeId": "@node:c6p05",
+     "value": 4,
+     "step": "Maman… ?",
+     "choice": "Se réveille sous la Conjonction et reconnaît sa mère.",
+     "consequence": "Rei comprend ce que ses huit ans ont coûté."
+    },
+    {
+     "nodeId": "@node:ep01",
+     "value": 5,
+     "step": "Un ami là-haut",
+     "choice": "Dédie une lanterne à Noé, devenu la septième lune.",
+     "consequence": "La famille fête les marées sous sept lunes."
+    }
+   ]
+  },
+  {
+   "character": "@char:rei",
+   "type": "redemption",
+   "lie": "« Partir seule, c'est les protéger. »",
+   "truth": "« Les protéger, c'était revenir, ou au moins écrire. »",
+   "want": "Faire échouer le Rite de l'intérieur",
+   "need": "Être pardonnée par Sora, et le mériter",
+   "beats": [
+    {
+     "nodeId": "@node:pr01",
+     "value": -2,
+     "step": "Le départ",
+     "choice": "Confie Yuzu à Haruo et descend vers la mer, sans se retourner.",
+     "consequence": "Sora la regarde partir depuis le phare."
+    },
+    {
+     "nodeId": "@node:pr02",
+     "value": -3,
+     "step": "L'Oracle attendue",
+     "choice": "Monte dans la barque de lumière d'Aya.",
+     "consequence": "Le Culte croit avoir son Oracle."
+    },
+    {
+     "nodeId": "@node:pr03",
+     "value": -4,
+     "step": "Le masque",
+     "choice": "Pose le masque d'argent à sept trous.",
+     "consequence": "Huit ans de silence commencent."
+    },
+    {
+     "nodeId": "@node:c6p04",
+     "value": 1,
+     "step": "Le masque tombe",
+     "choice": "Révèle qu'elle a lu chaque nuit une fausse marée pour faire échouer le Rite.",
+     "consequence": "Sora recule : la vérité ne suffit pas à réparer."
+    },
+    {
+     "nodeId": "@node:c6p05",
+     "value": 2,
+     "step": "Maman ?",
+     "choice": "Tient Yuzu réveillée pendant que les lunes s'alignent.",
+     "consequence": "Elle choisit ses filles devant tout le Temple."
+    },
+    {
+     "nodeId": "@node:ep01",
+     "value": 4,
+     "step": "Une lettre par semaine",
+     "choice": "Reste au phare et écrit chaque semaine, sans attendre de réponse.",
+     "consequence": "Aucune lettre ouverte. Pas encore."
+    },
+    {
+     "nodeId": "@node:ep03",
+     "value": 5,
+     "step": "La première",
+     "choice": "—",
+     "consequence": "Sora ouvre enfin une de ses lettres."
+    }
+   ]
+  },
+  {
+   "character": "@char:jin",
+   "type": "redemption",
+   "lie": "« Un prince prouve sa valeur en obéissant à son père. »",
+   "truth": "« Un roi se tient debout avec ceux qu'il écoute. »",
+   "want": "Rapporter la carte au Régent",
+   "need": "Choisir lui-même son camp",
+   "beats": [
+    {
+     "nodeId": "@node:c2p05",
+     "value": -3,
+     "step": "Le prince rival",
+     "choice": "Barre la route : « Cette carte appartient à mon père. » Défie Kaede.",
+     "consequence": "La marée interrompt le duel ; il rentre bredouille."
+    },
+    {
+     "nodeId": "@node:c4p01",
+     "value": -4,
+     "step": "À la droite du Régent",
+     "choice": "Encaisse le reproche de son père sans répondre.",
+     "consequence": "Il pense : « Elle ne me l'a jamais donnée. » Le doute est planté."
+    },
+    {
+     "nodeId": "@node:c4p05",
+     "value": -2,
+     "step": "Dans les roseaux",
+     "choice": "Entend son père payer le Culte qu'il interdit ; Kiyoshi l'empêche de se jeter sur lui.",
+     "consequence": "« Une colère, ça dure dix secondes. Il me faut mieux que ça. »"
+    },
+    {
+     "nodeId": "@node:c4p06",
+     "value": 2,
+     "step": "Rompre",
+     "choice": "Libère Sora du Fort : « Je viens avec toi. Pas pour la carte. »",
+     "consequence": "Il perd son père et son rang ; il gagne un équipage."
+    },
+    {
+     "nodeId": "@node:ch5",
+     "value": 3,
+     "step": "Sans titre",
+     "choice": "Traverse les Dunes salées comme les autres, guidé par une enfant nomade.",
+     "consequence": "Les lys brillent près de lui : sa Lunéa sert enfin à quelqu'un."
+    },
+    {
+     "nodeId": "@node:ep02",
+     "value": 5,
+     "step": "Sous sept lunes",
+     "choice": "Devenu roi, abroge le décret du Croissant : chacun vote.",
+     "consequence": "Taiga siège au conseil ; son père attend son procès."
+    }
+   ]
+  },
+  {
+   "character": "@char:masaru",
+   "type": "corruption",
+   "lie": "« L'ordre, c'est moi. »",
+   "truth": "« Un royaume qui ne protège pas tous les siens n'a plus d'ordre. »",
+   "want": "Que la septième lune appartienne à la Maison Hayabusa",
+   "need": "Laisser régner son fils",
+   "beats": [
+    {
+     "nodeId": "@node:c4p01",
+     "value": -1,
+     "step": "Sous la lune, l'ordre",
+     "choice": "Interdit le Miroir inversé en public et humilie Jin.",
+     "consequence": "Son fils commence à douter de lui."
+    },
+    {
+     "nodeId": "@node:c4p04",
+     "value": -3,
+     "step": "Le double jeu",
+     "choice": "Paie le Culte qu'il vient d'interdire, pour que la septième lune soit à sa Maison.",
+     "consequence": "Aya prend son argent ; Jin a tout entendu."
+    },
+    {
+     "nodeId": "@node:c4p06",
+     "value": -3,
+     "step": "Perdre son fils",
+     "choice": "—",
+     "consequence": "Jin libère Sora et rompt avec lui."
+    },
+    {
+     "nodeId": "@node:c6p01",
+     "value": -4,
+     "step": "Personne ne débarque",
+     "choice": "Encercle l'Île blanche avec toute la flotte.",
+     "consequence": "La Garde obéit encore."
+    },
+    {
+     "nodeId": "@node:c6p02",
+     "value": -5,
+     "step": "Tirer sur les sans-lune",
+     "choice": "« Ils n'ont pas de lune ; ils n'ont pas de nom. »",
+     "consequence": "Sōma l'arrête pour trahison ; sa propre Garde se retourne."
+    },
+    {
+     "nodeId": "@node:ep02",
+     "value": -5,
+     "step": "Le procès",
+     "choice": "—",
+     "consequence": "Il attend son procès et ne parle plus que de lunes."
+    }
+   ]
+  },
+  {
+   "character": "@char:aya",
+   "type": "tragic",
+   "lie": "« Nourrir la faim rendra le ciel. »",
+   "truth": "« La faim ne rend rien. »",
+   "want": "Accomplir le Rite de la Conjonction",
+   "need": "Accepter que le ciel ne se rachète pas",
+   "beats": [
+    {
+     "nodeId": "@node:pr02",
+     "value": -1,
+     "step": "Accueillir l'Oracle",
+     "choice": "Attend Rei sur la Mer des Reflets.",
+     "consequence": "Le Culte a son Oracle, et ne sait pas qu'elle ment."
+    },
+    {
+     "nodeId": "@node:c1p04",
+     "value": -2,
+     "step": "Le sang de la septième",
+     "choice": "Attaque le village et reconnaît la nuque de Yuzu.",
+     "consequence": "Elle emporte l'enfant."
+    },
+    {
+     "nodeId": "@node:i2",
+     "value": -2,
+     "step": "Pas de lumière",
+     "choice": "Interdit toute lumière à la captive.",
+     "consequence": "Son novice commence à lui mentir."
+    },
+    {
+     "nodeId": "@node:c4p04",
+     "value": -3,
+     "step": "L'argent du Régent",
+     "choice": "« La septième lune n'appartient à personne. Mais votre argent, si. »",
+     "consequence": "Le Miroir inversé a faim : il lui faut des prisonniers."
+    },
+    {
+     "nodeId": "@node:i4",
+     "value": -3,
+     "step": "Acheter la route",
+     "choice": "Paie Kenji pour la route des Dunes salées.",
+     "consequence": "Elle attend l'équipage sous le dôme d'Ōmikado."
+    },
+    {
+     "nodeId": "@node:c5p04",
+     "value": -4,
+     "step": "Le Miroir inversé",
+     "choice": "Tue Oboro avec le Miroir inversé.",
+     "consequence": "L'équipage lui échappe sur le dos de la baleine."
+    },
+    {
+     "nodeId": "@node:c6k",
+     "value": -5,
+     "step": "La bouche a faim",
+     "choice": "Ordonne à Kohaku de porter Yuzu à la Fosse.",
+     "consequence": "Son novice lui désobéit."
+    },
+    {
+     "nodeId": "@node:c6p05",
+     "value": -5,
+     "step": "Rompre le sceau",
+     "choice": "« Mange, et rends-nous le ciel ! »",
+     "consequence": "Kagami ne rend rien : il a faim, c'est tout."
+    }
+   ]
+  },
+  {
+   "character": "@char:kaede",
+   "type": "flat",
+   "lie": "—",
+   "truth": "« Un Veilleur ne dort pas quand la marée monte. »",
+   "want": "Empêcher le Rite",
+   "need": "Transmettre l'Ordre à Fumiko",
+   "beats": [
+    {
+     "nodeId": "@node:c1p05",
+     "value": 3,
+     "step": "Les Veilleurs",
+     "choice": "Repousse les masques avec le Pas de brume.",
+     "consequence": "Trop tard pour Yuzu, mais Sora est vivante."
+    },
+    {
+     "nodeId": "@node:c1p06",
+     "value": 3,
+     "step": "Quarante-neuf jours",
+     "choice": "Annonce la Conjonction et emmène Sora.",
+     "consequence": "Sora a un délai, et une alliée."
+    },
+    {
+     "nodeId": "@node:c2p05",
+     "value": 2,
+     "step": "Belle colère",
+     "choice": "Affronte Jin sans le blesser.",
+     "consequence": "Elle voit en lui ce qu'il pourrait devenir."
+    },
+    {
+     "nodeId": "@node:c3p06",
+     "value": 3,
+     "step": "Ce qu'il peut manger",
+     "choice": "Explique à Sora que Kagami ne voit que ce qu'il peut manger.",
+     "consequence": "Sora comprend ce que son manque permet."
+    },
+    {
+     "nodeId": "@node:c5p06",
+     "value": 4,
+     "step": "Le serment",
+     "choice": "Reçoit le serment de Fumiko : « Alors tu es une Veilleuse. »",
+     "consequence": "L'Ordre a une héritière."
+    },
+    {
+     "nodeId": "@node:c6p03",
+     "value": 5,
+     "step": "Sans Pas de brume",
+     "choice": "Renonce à sa technique pour retenir Aya, et scelle la Fosse.",
+     "consequence": "Sora atteint le sanctuaire."
+    }
+   ]
+  },
+  {
+   "character": "@char:fumiko",
+   "type": "positive",
+   "lie": "« Un Veilleur, c'est quelqu'un qui connaît le règlement. »",
+   "truth": "« Un Veilleur, c'est quelqu'un qui reste éveillé pour les autres. »",
+   "want": "Être prise au sérieux par Kaede",
+   "need": "Choisir le serment pour de vrai",
+   "beats": [
+    {
+     "nodeId": "@node:c1p05",
+     "value": -2,
+     "step": "Article trois",
+     "choice": "Récite le règlement en tenant son arme à l'envers.",
+     "consequence": "Kaede la corrige devant tout le monde."
+    },
+    {
+     "nodeId": "@node:ch5",
+     "value": 1,
+     "step": "Voir tomber Oboro",
+     "choice": "Regarde un maître mourir pour les autres.",
+     "consequence": "Elle comprend ce que coûte un serment."
+    },
+    {
+     "nodeId": "@node:c5p06",
+     "value": 4,
+     "step": "Prêter serment",
+     "choice": "« Je ne dormirai pas quand la septième marée montera. »",
+     "consequence": "Kaede la reconnaît comme Veilleuse."
+    }
+   ]
+  },
+  {
+   "character": "@char:daisuke",
+   "type": "positive",
+   "lie": "« Tout a un prix. »",
+   "truth": "« Certaines choses, on ne les vend pas. »",
+   "want": "La Larme de la septième lune",
+   "need": "Un équipage qui compte plus qu'un trésor",
+   "beats": [
+    {
+     "nodeId": "@node:c2p02",
+     "value": -3,
+     "step": "Tout le monde a un trésor",
+     "choice": "Refuse le marché de Sora en riant.",
+     "consequence": "Akane, elle, a vu que la carte était juste."
+    },
+    {
+     "nodeId": "@node:c2p06",
+     "value": -2,
+     "step": "Marché conclu",
+     "choice": "Accepte de les emmener contre la Larme.",
+     "consequence": "L'équipage repêche Noé le jour même."
+    },
+    {
+     "nodeId": "@node:c5p02",
+     "value": 1,
+     "step": "Ne pas toucher",
+     "choice": "Devant la Larme, il n'a pas envie de la prendre.",
+     "consequence": "Le trésor ne vaut plus ce qu'il croyait."
+    },
+    {
+     "nodeId": "@node:c6p01",
+     "value": 3,
+     "step": "Le menu du soir",
+     "choice": "Mène le Corbeau de sel droit sur la flotte de la Garde.",
+     "consequence": "Il risque son navire pour une sans-lune."
+    }
+   ]
+  },
+  {
+   "character": "@char:noe",
+   "type": "positive",
+   "lie": "« Je ne suis rien : un enfant repêché. »",
+   "truth": "« Je suis un éclat du ciel, et ma place est là-haut. »",
+   "want": "Se souvenir",
+   "need": "Accepter de partir",
+   "beats": [
+    {
+     "nodeId": "@node:c2p06",
+     "value": -3,
+     "step": "Je crois",
+     "choice": "« Je m'appelle Noé. Je crois. »",
+     "consequence": "L'équipage l'adopte sans poser de questions."
+    },
+    {
+     "nodeId": "@node:c3p01",
+     "value": -2,
+     "step": "Le reflet",
+     "choice": "Trouve que son reflet « a l'air de savoir quelque chose ».",
+     "consequence": "Le mystère est posé."
+    },
+    {
+     "nodeId": "@node:c3p02",
+     "value": -1,
+     "step": "La bulle ancienne",
+     "choice": "Ouvre d'instinct une bulle d'air vieille de mille ans.",
+     "consequence": "Ils atteignent les Archives."
+    },
+    {
+     "nodeId": "@node:c3p05",
+     "value": 0,
+     "step": "Tenir la bulle",
+     "choice": "Retient l'eau le temps que tous remontent.",
+     "consequence": "Il sauve l'équipage sans savoir comment."
+    },
+    {
+     "nodeId": "@node:c5p03",
+     "value": 2,
+     "step": "La même lune",
+     "choice": "Apprend d'Oboro qu'il est un éclat, comme le sang de Yuzu.",
+     "consequence": "Il comprend qu'il devra choisir."
+    },
+    {
+     "nodeId": "@node:c6p07",
+     "value": 5,
+     "step": "Garder le ciel",
+     "choice": "« Je me souviens. » Il monte et devient la septième lune.",
+     "consequence": "Le ciel a de nouveau sept lunes."
+    }
+   ]
+  },
+  {
+   "character": "@char:soma",
+   "type": "positive",
+   "lie": "« La loi a toujours raison. »",
+   "truth": "« La loi sert ceux qu'elle protège. »",
+   "want": "Arrêter Sora",
+   "need": "Voir qui la loi protège vraiment",
+   "beats": [
+    {
+     "nodeId": "@node:c2p01",
+     "value": -2,
+     "step": "L'avis de recherche",
+     "choice": "Placarde le portrait de Sora : « vol de carte royale ».",
+     "consequence": "Sora devient une fugitive."
+    },
+    {
+     "nodeId": "@node:c2p04",
+     "value": -3,
+     "step": "Les toits finissent à la mer",
+     "choice": "Poursuit Sora sur les toits de Port-Brume.",
+     "consequence": "Elle saute en comptant la marée et lui échappe."
+    },
+    {
+     "nodeId": "@node:c4p06",
+     "value": -3,
+     "step": "L'arrestation",
+     "choice": "Enferme Sora au Fort de la Garde.",
+     "consequence": "Jin rompt avec son père pour la libérer."
+    },
+    {
+     "nodeId": "@node:c6p01",
+     "value": -4,
+     "step": "Ordre du Régent",
+     "choice": "Bloque l'Île blanche : « personne ne débarque ».",
+     "consequence": "Il obéit encore."
+    },
+    {
+     "nodeId": "@node:c6p02",
+     "value": 3,
+     "step": "J'ai arrêté la mauvaise personne",
+     "choice": "Jette son insigne et arrête le Régent pour trahison.",
+     "consequence": "Riku et d'autres navires le suivent."
+    },
+    {
+     "nodeId": "@node:ep02",
+     "value": 5,
+     "step": "Une autre Garde",
+     "choice": "Dirige une Garde réformée.",
+     "consequence": "Il annonce au roi le procès du Régent."
+    }
+   ]
+  },
+  {
+   "character": "@char:riku",
+   "type": "positive",
+   "lie": "« Le règlement pense à ma place. »",
+   "truth": "« Le premier article est le seul qui compte. »",
+   "want": "Devenir inspecteur",
+   "need": "Choisir l'article qu'il défend",
+   "beats": [
+    {
+     "nodeId": "@node:c2p01",
+     "value": -1,
+     "step": "Article douze",
+     "choice": "Rappelle à Sōma le règlement des affiches.",
+     "consequence": "Personne ne l'écoute."
+    },
+    {
+     "nodeId": "@node:c4p06",
+     "value": -2,
+     "step": "Article quatre",
+     "choice": "Aide à arrêter Sora.",
+     "consequence": "Il obéit sans regarder qui il arrête."
+    },
+    {
+     "nodeId": "@node:c6p02",
+     "value": 4,
+     "step": "Article un",
+     "choice": "Vire de bord derrière Sōma : « on protège les habitants de l'archipel. Tous. »",
+     "consequence": "D'autres navires suivent."
+    },
+    {
+     "nodeId": "@node:ep02",
+     "value": 5,
+     "step": "Inspecteur",
+     "choice": "Applaudit le nouveau roi, brassard d'inspecteur au bras.",
+     "consequence": "Il a eu son grade pour la bonne raison."
+    }
+   ]
+  },
+  {
+   "character": "@char:kohaku",
+   "type": "positive",
+   "lie": "« Si j'obéis, on me gardera. »",
+   "truth": "« On garde ceux qui choisissent. »",
+   "want": "Recevoir son masque d'argent",
+   "need": "Choisir quelqu'un plutôt qu'une règle",
+   "beats": [
+    {
+     "nodeId": "@node:i2",
+     "value": -2,
+     "step": "La lanterne",
+     "choice": "Allume sa minuscule lumière pour Yuzu, puis ment à Aya.",
+     "consequence": "Yuzu mange pour la première fois."
+    },
+    {
+     "nodeId": "@node:c6k",
+     "value": 3,
+     "step": "Plus de lunes",
+     "choice": "Fend son masque et porte Yuzu à l'Oracle au lieu de la Fosse.",
+     "consequence": "Sora trouve sa sœur sur l'autel de Rei."
+    },
+    {
+     "nodeId": "@node:ep03",
+     "value": 5,
+     "step": "Une place",
+     "choice": "Devient apprenti à l'atelier et balaie l'escalier du phare.",
+     "consequence": "Il accueille Kenji comme on l'a accueilli."
+    }
+   ]
+  },
+  {
+   "character": "@char:kenji",
+   "type": "redemption",
+   "lie": "« Une carte appartient à celui qui la vend. »",
+   "truth": "« Une carte appartient à ceux qui la suivent. »",
+   "want": "Battre Sora",
+   "need": "Reconnaître ce qu'il ne sait pas lire",
+   "beats": [
+    {
+     "nodeId": "@node:c2p02",
+     "value": -2,
+     "step": "Le rival",
+     "choice": "Reconnaît la carte d'Haruo à la taverne et se tait.",
+     "consequence": "Il la suivra plutôt que de la dénoncer."
+    },
+    {
+     "nodeId": "@node:i4",
+     "value": -4,
+     "step": "La vente",
+     "choice": "Vend à Aya la route des Dunes salées : « Parce qu'elle a eu la carte. Et pas moi. »",
+     "consequence": "Le Culte attend l'équipage ; Oboro y meurt."
+    },
+    {
+     "nodeId": "@node:ep03",
+     "value": 2,
+     "step": "Venir apprendre",
+     "choice": "Attend sur le seuil du phare : « Je viens apprendre. Pas corriger. »",
+     "consequence": "Kohaku lui tend un balai."
+    }
+   ]
+  },
+  {
+   "character": "@char:oboro",
+   "type": "flat",
+   "lie": "—",
+   "truth": "« Lis bien la marée. »",
+   "want": "Que Sora comprenne ce qu'elle est",
+   "need": "Transmettre avant de partir",
+   "beats": [
+    {
+     "nodeId": "@node:c4p02",
+     "value": 3,
+     "step": "Pas vide",
+     "choice": "Explique à Sora qu'elle lit la carte quand les autres la plient.",
+     "consequence": "Sora ose se dire cartographe."
+    },
+    {
+     "nodeId": "@node:c5p03",
+     "value": 4,
+     "step": "Le festin",
+     "choice": "Raconte Kagami et révèle que Yuzu et Noé sont la même lune.",
+     "consequence": "L'équipage sait ce qui l'attend."
+    },
+    {
+     "nodeId": "@node:c5p04",
+     "value": 5,
+     "step": "Retenir les masques",
+     "choice": "Reste seul face à Aya : « Moi, je me suis toujours perdu. »",
+     "consequence": "Il meurt ; tous les autres vivent."
+    }
+   ]
+  },
+  {
+   "character": "@char:nanami",
+   "type": "positive",
+   "lie": "« Le monde d'en haut ne m'intéresse plus. »",
+   "truth": "« Les archives servent ceux qui vivent. »",
+   "want": "Recevoir enfin la visite d'Haruo",
+   "need": "Remonter à la surface",
+   "beats": [
+    {
+     "nodeId": "@node:c3p02",
+     "value": -2,
+     "step": "En retard d'un siècle",
+     "choice": "Accueille l'équipage en reprochant à Haruo de ne pas être venu.",
+     "consequence": "Elle apprend sa mort."
+    },
+    {
+     "nodeId": "@node:c3p04",
+     "value": 1,
+     "step": "Le registre",
+     "choice": "Montre à Sora le nom de sa sœur et l'Oracle du Cercle.",
+     "consequence": "Sora comprend où est sa mère."
+    },
+    {
+     "nodeId": "@node:c3p06",
+     "value": 3,
+     "step": "Le soleil",
+     "choice": "Remonte avec eux : « C'est donc ça, le soleil. C'est surfait. »",
+     "consequence": "Elle rejoint l'équipage."
+    }
+   ]
+  },
+  {
+   "character": "@char:taiga",
+   "type": "flat",
+   "lie": "—",
+   "truth": "« On naît sans lune, pas sans voix. »",
+   "want": "Le droit de vote des sans-lune",
+   "need": "Être entendu sans être plié",
+   "beats": [
+    {
+     "nodeId": "@node:c4p03",
+     "value": 3,
+     "step": "Un sur vingt",
+     "choice": "Réunit le Mouvement et demande à Sora un chemin.",
+     "consequence": "Elle refuse ; il ne lui en veut pas."
+    },
+    {
+     "nodeId": "@node:ep02",
+     "value": 5,
+     "step": "Au conseil",
+     "choice": "Siège au premier rang quand Jin abroge le décret.",
+     "consequence": "Le Mouvement entre au gouvernement."
+    }
+   ]
+  },
+  {
+   "character": "@char:haruo",
+   "type": "flat",
+   "lie": "—",
+   "truth": "« Une marée qu'on ne voit pas existe quand même. »",
+   "want": "Finir la carte des marées",
+   "need": "La confier à Sora",
+   "beats": [
+    {
+     "nodeId": "@node:pr01",
+     "value": 2,
+     "step": "Garder Yuzu",
+     "choice": "Reçoit le bébé : « Il n'y a pas de septième marée, Rei. »",
+     "consequence": "Il passera huit ans à prouver le contraire."
+    },
+    {
+     "nodeId": "@node:c1p02",
+     "value": 4,
+     "step": "L'héritage",
+     "choice": "Donne la carte et le carnet : « Elle est à toi. »",
+     "consequence": "Sora la refuse d'abord."
+    },
+    {
+     "nodeId": "@node:c1p03",
+     "value": 5,
+     "step": "La septième marée",
+     "choice": "Meurt ; la carte s'allume sous les lunes.",
+     "consequence": "Sora sait que la septième marée existe."
+    }
+   ]
+  }
+ ],
+ "boards": [
+  {
+   "name": "Ton général — Hanaori",
+   "links": [
+    {
+     "kind": "location",
+     "id": "@loc:hanaori"
+    },
+    {
+     "kind": "location",
+     "id": "@loc:village"
+    },
+    {
+     "kind": "location",
+     "id": "@loc:phare"
+    },
+    {
+     "kind": "location",
+     "id": "@loc:brume"
+    },
+    {
+     "kind": "location",
+     "id": "@loc:ile-blanche"
+    },
+    {
+     "kind": "node",
+     "id": "@node:t1"
+    },
+    {
+     "kind": "node",
+     "id": "@node:t2"
+    },
+    {
+     "kind": "people",
+     "id": "@people:festival"
+    },
+    {
+     "kind": "note",
+     "id": "@note:references"
+    },
+    {
+     "kind": "note",
+     "id": "@note:charte"
+    }
+   ],
+   "items": [
+    {
+     "kind": "label",
+     "x": 40,
+     "y": 30,
+     "w": 360,
+     "z": 3,
+     "rot": 0,
+     "imageId": null,
+     "text": "Un archipel qui attend sa septième lune",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 40,
+     "y": 100,
+     "w": 300,
+     "z": 2,
+     "rot": -2,
+     "imageId": "@gimage:village",
+     "text": "Kaze-no-Mura, matin du Festival",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 370,
+     "y": 90,
+     "w": 240,
+     "z": 2,
+     "rot": 2,
+     "imageId": "@gimage:phare",
+     "text": "Le phare de Kazeshima : sept foyers, six allumés",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 640,
+     "y": 110,
+     "w": 280,
+     "z": 2,
+     "rot": -1,
+     "imageId": "@gimage:brume",
+     "text": "Port-Brume : vapeur, dirigeables, escaliers",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 950,
+     "y": 90,
+     "w": 260,
+     "z": 2,
+     "rot": 2,
+     "imageId": "@gimage:mer",
+     "text": "La Mer des Reflets",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 1240,
+     "y": 110,
+     "w": 280,
+     "z": 2,
+     "rot": -2,
+     "imageId": "@gimage:ile-blanche",
+     "text": "L'Île blanche, qui n'apparaît qu'une nuit",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "palette",
+     "x": 40,
+     "y": 420,
+     "w": 260,
+     "z": 2,
+     "rot": 0,
+     "imageId": null,
+     "text": "Tome 1 — sel, nuit et lanternes",
+     "by": "",
+     "colors": [
+      "#1d2430",
+      "#2f7fa8",
+      "#e3b341",
+      "#c2533b"
+     ]
+    },
+    {
+     "kind": "palette",
+     "x": 330,
+     "y": 420,
+     "w": 260,
+     "z": 2,
+     "rot": 0,
+     "imageId": null,
+     "text": "Tome 2 — argent, braise et ciel fermé",
+     "by": "",
+     "colors": [
+      "#2b2d3a",
+      "#8e5bd6",
+      "#e0483d",
+      "#f2c14e"
+     ]
+    },
+    {
+     "kind": "quote",
+     "x": 640,
+     "y": 430,
+     "w": 320,
+     "z": 4,
+     "rot": -1,
+     "imageId": null,
+     "text": "Dans l'archipel d'Hanaori, on dit que le ciel a perdu une sœur.",
+     "by": "Récitatif d'ouverture — prologue, page 1",
+     "colors": []
+    },
+    {
+     "kind": "quote",
+     "x": 990,
+     "y": 430,
+     "w": 300,
+     "z": 4,
+     "rot": 1,
+     "imageId": null,
+     "text": "Quand la septième marée montera, suis-la. Elle mène à ta mère.",
+     "by": "Haruo — chapitre 1, page 2",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 1320,
+     "y": 440,
+     "w": 280,
+     "z": 5,
+     "rot": 2,
+     "imageId": null,
+     "text": "Lumière : rasante le soir, jamais de midi plein sauf dans les Dunes (ch. 5). Les extérieurs de nuit montrent toujours les lunes : six jusqu'au chapitre 6, sept à l'épilogue.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "label",
+     "x": 40,
+     "y": 640,
+     "w": 260,
+     "z": 3,
+     "rot": 0,
+     "imageId": null,
+     "text": "Les deux tomes",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 40,
+     "y": 700,
+     "w": 220,
+     "z": 2,
+     "rot": -3,
+     "imageId": "@gimage:couv1",
+     "text": "Tome 1 — La sans-lune (rough)",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 290,
+     "y": 700,
+     "w": 220,
+     "z": 2,
+     "rot": 3,
+     "imageId": "@gimage:couv2",
+     "text": "Tome 2 — La septième lune (rough)",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 560,
+     "y": 720,
+     "w": 300,
+     "z": 5,
+     "rot": -1,
+     "imageId": null,
+     "text": "Tome 1 : la mer, l'horizontal, les cadrages larges. Tome 2 : le ciel, la verticale, les contre-plongées. La dernière case de la série reprend la première, vue de plus haut.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 900,
+     "y": 720,
+     "w": 280,
+     "z": 5,
+     "rot": 1,
+     "imageId": null,
+     "text": "Trames : sel = trame fine et claire ; Culte = aplats noirs ; Lunéa = blanc pur réservé, sans trame. Une sans-lune n'a jamais de halo.",
+     "by": "",
+     "colors": []
+    }
+   ]
+  },
+  {
+   "name": "Sora — la sans-lune",
+   "links": [
+    {
+     "kind": "character",
+     "id": "@char:sora"
+    },
+    {
+     "kind": "character",
+     "id": "@char:yuzu"
+    },
+    {
+     "kind": "character",
+     "id": "@char:haruo"
+    },
+    {
+     "kind": "character",
+     "id": "@char:rei"
+    },
+    {
+     "kind": "item",
+     "id": "@item:carte"
+    },
+    {
+     "kind": "item",
+     "id": "@item:carnet"
+    },
+    {
+     "kind": "item",
+     "id": "@item:clochette"
+    },
+    {
+     "kind": "location",
+     "id": "@loc:phare"
+    },
+    {
+     "kind": "location",
+     "id": "@loc:atelier"
+    },
+    {
+     "kind": "note",
+     "id": "@note:charte"
+    }
+   ],
+   "items": [
+    {
+     "kind": "label",
+     "x": 40,
+     "y": 30,
+     "w": 380,
+     "z": 3,
+     "rot": 0,
+     "imageId": null,
+     "text": "Sora Amane, 16 ans, apprentie cartographe",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 40,
+     "y": 100,
+     "w": 280,
+     "z": 2,
+     "rot": -1,
+     "imageId": "@gimage:sora-ms",
+     "text": "Model sheet : veste bleue, écharpe jaune, sacoche à rouleaux",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "palette",
+     "x": 360,
+     "y": 100,
+     "w": 260,
+     "z": 2,
+     "rot": 0,
+     "imageId": null,
+     "text": "Sa palette",
+     "by": "",
+     "colors": [
+      "#2f7fa8",
+      "#e3b341",
+      "#1d2430",
+      "#f4efe6"
+     ]
+    },
+    {
+     "kind": "note",
+     "x": 360,
+     "y": 260,
+     "w": 260,
+     "z": 5,
+     "rot": 2,
+     "imageId": null,
+     "text": "Gestes : compte ses pas à voix haute, crayon toujours derrière l'oreille (l'affiche de la Garde l'oublie : c'est pour ça qu'on ne la reconnaît pas).",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 660,
+     "y": 110,
+     "w": 240,
+     "z": 5,
+     "rot": -2,
+     "imageId": null,
+     "text": "Capuche relevée dans les villes où elle est recherchée (Port-Brume, Tsukishiro). Tête nue en mer et dans les Dunes.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "quote",
+     "x": 660,
+     "y": 300,
+     "w": 240,
+     "z": 4,
+     "rot": 0,
+     "imageId": null,
+     "text": "Non. J'ai compté.",
+     "by": "Sora — chapitre 2, page 4",
+     "colors": []
+    },
+    {
+     "kind": "quote",
+     "x": 940,
+     "y": 100,
+     "w": 260,
+     "z": 4,
+     "rot": 1,
+     "imageId": null,
+     "text": "Alors j'ai quarante-neuf jours.",
+     "by": "Sora — chapitre 1, page 6",
+     "colors": []
+    },
+    {
+     "kind": "quote",
+     "x": 940,
+     "y": 260,
+     "w": 280,
+     "z": 4,
+     "rot": -1,
+     "imageId": null,
+     "text": "Tu ne peux pas me manger. Je n'ai rien à te donner.",
+     "by": "Sora — chapitre 6, page 6",
+     "colors": []
+    },
+    {
+     "kind": "label",
+     "x": 40,
+     "y": 470,
+     "w": 300,
+     "z": 3,
+     "rot": 0,
+     "imageId": null,
+     "text": "Ce qu'elle porte avec elle",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 40,
+     "y": 530,
+     "w": 220,
+     "z": 5,
+     "rot": -1,
+     "imageId": null,
+     "text": "La carte des marées d'Haruo : invisible le jour, elle s'éclaire sous les lunes.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 290,
+     "y": 530,
+     "w": 220,
+     "z": 5,
+     "rot": 1,
+     "imageId": null,
+     "text": "Le carnet d'Haruo : quarante ans de relevés, et les lettres qu'elle n'a jamais envoyées.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 540,
+     "y": 530,
+     "w": 240,
+     "z": 5,
+     "rot": -2,
+     "imageId": null,
+     "text": "La clochette de Yuzu, ramassée dans la cendre (ch. 1) : elle la garde jusqu'à la Baleine lunaire (ch. 5).",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "label",
+     "x": 860,
+     "y": 470,
+     "w": 200,
+     "z": 3,
+     "rot": 0,
+     "imageId": null,
+     "text": "Sa famille",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 860,
+     "y": 530,
+     "w": 200,
+     "z": 2,
+     "rot": 2,
+     "imageId": "@gimage:yuzu-ms",
+     "text": "Yuzu, 8 ans : kimono jaune, clochette",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 1090,
+     "y": 530,
+     "w": 200,
+     "z": 2,
+     "rot": -2,
+     "imageId": "@gimage:rei-ms",
+     "text": "Rei, la mère partie il y a huit ans",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 1320,
+     "y": 520,
+     "w": 220,
+     "z": 2,
+     "rot": 1,
+     "imageId": "@gimage:phare",
+     "text": "Le phare, d'où elle a vu partir sa mère",
+     "by": "",
+     "colors": []
+    }
+   ]
+  },
+  {
+   "name": "Les sept lunes et la Lunéa",
+   "links": [
+    {
+     "kind": "magic",
+     "id": "@magic:lunea"
+    },
+    {
+     "kind": "magic",
+     "id": "@magic:argent"
+    },
+    {
+     "kind": "magic",
+     "id": "@magic:rouge"
+    },
+    {
+     "kind": "magic",
+     "id": "@magic:septieme"
+    },
+    {
+     "kind": "magic",
+     "id": "@magic:miroir"
+    },
+    {
+     "kind": "magic",
+     "id": "@magic:rite"
+    },
+    {
+     "kind": "people",
+     "id": "@people:soeurs"
+    },
+    {
+     "kind": "people",
+     "id": "@people:tsukuyo"
+    },
+    {
+     "kind": "people",
+     "id": "@people:prophetie"
+    },
+    {
+     "kind": "character",
+     "id": "@char:kagami"
+    },
+    {
+     "kind": "character",
+     "id": "@char:noe"
+    },
+    {
+     "kind": "node",
+     "id": "@node:ch6"
+    },
+    {
+     "kind": "note",
+     "id": "@note:regles-lunea"
+    }
+   ],
+   "items": [
+    {
+     "kind": "label",
+     "x": 40,
+     "y": 30,
+     "w": 260,
+     "z": 3,
+     "rot": 0,
+     "imageId": null,
+     "text": "Charte des lunes",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 40,
+     "y": 90,
+     "w": 320,
+     "z": 2,
+     "rot": 0,
+     "imageId": "@gimage:charte",
+     "text": "Les sept lunes et la Lunéa de chacune",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 400,
+     "y": 80,
+     "w": 200,
+     "z": 2,
+     "rot": -2,
+     "imageId": "@gimage:lune-argent",
+     "text": "Lune d'argent : la marée qui guérit",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 630,
+     "y": 90,
+     "w": 200,
+     "z": 2,
+     "rot": 2,
+     "imageId": "@gimage:lune-rouge",
+     "text": "Lune rouge : la marée qui brûle",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 860,
+     "y": 80,
+     "w": 220,
+     "z": 2,
+     "rot": -1,
+     "imageId": "@gimage:septieme",
+     "text": "La septième lune : une place vide depuis mille ans",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "palette",
+     "x": 40,
+     "y": 380,
+     "w": 260,
+     "z": 2,
+     "rot": 0,
+     "imageId": null,
+     "text": "Ce que Kagami a dévoré",
+     "by": "",
+     "colors": [
+      "#2b2d3a",
+      "#8e5bd6",
+      "#e0483d",
+      "#f2c14e"
+     ]
+    },
+    {
+     "kind": "palette",
+     "x": 330,
+     "y": 380,
+     "w": 260,
+     "z": 2,
+     "rot": 0,
+     "imageId": null,
+     "text": "Lunéa : argent et rouge",
+     "by": "",
+     "colors": [
+      "#c9cdd6",
+      "#e0483d",
+      "#1d2430",
+      "#f4efe6"
+     ]
+    },
+    {
+     "kind": "quote",
+     "x": 640,
+     "y": 360,
+     "w": 340,
+     "z": 4,
+     "rot": 0,
+     "imageId": null,
+     "text": "Quand les lunes ouvriront l'œil, l'enfant du sang nourrira la bouche ou fermera le ciel.",
+     "by": "La prophétie — chapitre 3, page 3",
+     "colors": []
+    },
+    {
+     "kind": "quote",
+     "x": 1020,
+     "y": 360,
+     "w": 300,
+     "z": 4,
+     "rot": 1,
+     "imageId": null,
+     "text": "La Lunéa, c'est une lune dans le cœur. Chacun a la sienne, qui tire sa marée à elle.",
+     "by": "Oboro — chapitre 4, page 2",
+     "colors": []
+    },
+    {
+     "kind": "quote",
+     "x": 1360,
+     "y": 360,
+     "w": 260,
+     "z": 4,
+     "rot": -1,
+     "imageId": null,
+     "text": "Le Mangeur de lunes ne voit que ce qu'il peut manger.",
+     "by": "Kaede — chapitre 3, page 6",
+     "colors": []
+    },
+    {
+     "kind": "label",
+     "x": 40,
+     "y": 600,
+     "w": 220,
+     "z": 3,
+     "rot": 0,
+     "imageId": null,
+     "text": "Règles à tenir",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 40,
+     "y": 660,
+     "w": 280,
+     "z": 5,
+     "rot": -1,
+     "imageId": null,
+     "text": "Une Lunéa plie la marée de sa lune. Une sans-lune ne plie rien, mais ne fait aucun bruit dans les marées : Kagami ne la voit pas, Oboro l'entend de loin.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 360,
+     "y": 660,
+     "w": 250,
+     "z": 5,
+     "rot": 2,
+     "imageId": null,
+     "text": "Le Miroir inversé retourne une marée contre celui qui la plie. Interdit par le Régent, payé par le Régent.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 640,
+     "y": 660,
+     "w": 260,
+     "z": 5,
+     "rot": -2,
+     "imageId": null,
+     "text": "Les éclats de la septième lune : un dans le sang de Yuzu (la nuque qui brille), un dans l'écume (Noé). Ce sont la même lune.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 940,
+     "y": 660,
+     "w": 270,
+     "z": 5,
+     "rot": 1,
+     "imageId": null,
+     "text": "Kagami : jamais montré en entier avant le chapitre 6. Au chapitre 3, seulement son ombre sur le dôme. Il ne parle qu'une fois : « J'AI FAIM. »",
+     "by": "",
+     "colors": []
+    }
+   ]
+  },
+  {
+   "name": "L'équipage du Corbeau de sel",
+   "links": [
+    {
+     "kind": "character",
+     "id": "@char:daisuke"
+    },
+    {
+     "kind": "character",
+     "id": "@char:akane"
+    },
+    {
+     "kind": "character",
+     "id": "@char:bunta"
+    },
+    {
+     "kind": "character",
+     "id": "@char:mika"
+    },
+    {
+     "kind": "character",
+     "id": "@char:tamaki"
+    },
+    {
+     "kind": "character",
+     "id": "@char:noe"
+    },
+    {
+     "kind": "character",
+     "id": "@char:tetsu"
+    },
+    {
+     "kind": "character",
+     "id": "@char:kaede"
+    },
+    {
+     "kind": "character",
+     "id": "@char:fumiko"
+    },
+    {
+     "kind": "item",
+     "id": "@item:corbeau"
+    },
+    {
+     "kind": "item",
+     "id": "@item:heron"
+    },
+    {
+     "kind": "item",
+     "id": "@item:larme"
+    },
+    {
+     "kind": "faction",
+     "id": "@faction:corbeaux"
+    },
+    {
+     "kind": "faction",
+     "id": "@faction:guilde"
+    },
+    {
+     "kind": "location",
+     "id": "@loc:taverne"
+    }
+   ],
+   "items": [
+    {
+     "kind": "label",
+     "x": 40,
+     "y": 30,
+     "w": 300,
+     "z": 3,
+     "rot": 0,
+     "imageId": null,
+     "text": "Qui embarque, et quand",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 40,
+     "y": 90,
+     "w": 230,
+     "z": 2,
+     "rot": -2,
+     "imageId": "@gimage:daisuke-ms",
+     "text": "Daisuke : tricorne noir à plume de mouette, pistolet à vapeur",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 300,
+     "y": 90,
+     "w": 230,
+     "z": 2,
+     "rot": 2,
+     "imageId": "@gimage:mika-ms",
+     "text": "Mika : salopette tachée, lunettes de soudure",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 560,
+     "y": 90,
+     "w": 230,
+     "z": 2,
+     "rot": -1,
+     "imageId": "@gimage:kaede-ms",
+     "text": "Kaede : manteau gris des Veilleurs, sabre Tsukikage",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 820,
+     "y": 90,
+     "w": 230,
+     "z": 2,
+     "rot": 1,
+     "imageId": "@gimage:noe-ms",
+     "text": "Noé : peau translucide, cheveux qui bougent comme de l'eau",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 1080,
+     "y": 100,
+     "w": 300,
+     "z": 5,
+     "rot": -1,
+     "imageId": null,
+     "text": "Ordre d'arrivée : Kaede et Fumiko (ch. 1, p. 5) ; Mika et le Héron (ch. 2, p. 3) ; Daisuke, Akane, Bunta et Tetsu (ch. 2, p. 6) ; Noé, repêché le même matin ; Nanami (ch. 3, p. 6) ; Jin et Kiyoshi (ch. 4, p. 6).",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "palette",
+     "x": 40,
+     "y": 420,
+     "w": 260,
+     "z": 2,
+     "rot": 0,
+     "imageId": null,
+     "text": "Le Corbeau : goudron, cuivre, voile rapiécée",
+     "by": "",
+     "colors": [
+      "#1d2430",
+      "#7a4b2a",
+      "#e9e4d8",
+      "#c27a2c"
+     ]
+    },
+    {
+     "kind": "palette",
+     "x": 330,
+     "y": 420,
+     "w": 260,
+     "z": 2,
+     "rot": 0,
+     "imageId": null,
+     "text": "Le Héron : bambou et ballon rapiécé",
+     "by": "",
+     "colors": [
+      "#c9a26b",
+      "#e3b341",
+      "#5a6b5e",
+      "#f2efe6"
+     ]
+    },
+    {
+     "kind": "quote",
+     "x": 640,
+     "y": 410,
+     "w": 300,
+     "z": 4,
+     "rot": 0,
+     "imageId": null,
+     "text": "Un trésor qui s'appelle la Larme de la septième lune ? Marché conclu !",
+     "by": "Daisuke — chapitre 2, page 6",
+     "colors": []
+    },
+    {
+     "kind": "quote",
+     "x": 980,
+     "y": 410,
+     "w": 240,
+     "z": 4,
+     "rot": 2,
+     "imageId": null,
+     "text": "Garde impériale à la sauce piquante.",
+     "by": "Bunta — chapitre 6, page 1",
+     "colors": []
+    },
+    {
+     "kind": "quote",
+     "x": 1260,
+     "y": 410,
+     "w": 280,
+     "z": 4,
+     "rot": -1,
+     "imageId": null,
+     "text": "Une sans-lune vient d'appeler une baleine ! Personne ne va me croire !",
+     "by": "Mika — chapitre 5, page 5",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 40,
+     "y": 640,
+     "w": 300,
+     "z": 5,
+     "rot": 1,
+     "imageId": null,
+     "text": "Silhouettes reconnaissables en ombre chinoise : le tricorne, les lunettes de soudure, le sabre au fourreau, le tablier de Tetsu. Sur le pont de nuit, on ne doit jamais hésiter sur qui parle.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 380,
+     "y": 650,
+     "w": 280,
+     "z": 5,
+     "rot": -2,
+     "imageId": null,
+     "text": "Running gag : Bunta annonce le « menu » avant chaque bataille. Tetsu juge chaque blessure comme un plat. Ne jamais les mettre dans la même case de dialogue.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 700,
+     "y": 640,
+     "w": 240,
+     "z": 2,
+     "rot": 2,
+     "imageId": "@gimage:brume",
+     "text": "Port-Brume, où tout commence",
+     "by": "",
+     "colors": []
+    }
+   ]
+  },
+  {
+   "name": "Le Culte et l'Île blanche",
+   "links": [
+    {
+     "kind": "character",
+     "id": "@char:aya"
+    },
+    {
+     "kind": "character",
+     "id": "@char:rei"
+    },
+    {
+     "kind": "character",
+     "id": "@char:kohaku"
+    },
+    {
+     "kind": "character",
+     "id": "@char:kagami"
+    },
+    {
+     "kind": "faction",
+     "id": "@faction:culte"
+    },
+    {
+     "kind": "faction",
+     "id": "@faction:cercle"
+    },
+    {
+     "kind": "faction",
+     "id": "@faction:novices"
+    },
+    {
+     "kind": "item",
+     "id": "@item:masque"
+    },
+    {
+     "kind": "item",
+     "id": "@item:masque-novice"
+    },
+    {
+     "kind": "location",
+     "id": "@loc:ile-blanche"
+    },
+    {
+     "kind": "location",
+     "id": "@loc:temple"
+    },
+    {
+     "kind": "location",
+     "id": "@loc:fosse"
+    },
+    {
+     "kind": "magic",
+     "id": "@magic:miroir"
+    },
+    {
+     "kind": "magic",
+     "id": "@magic:rite"
+    },
+    {
+     "kind": "node",
+     "id": "@node:c6k"
+    }
+   ],
+   "items": [
+    {
+     "kind": "label",
+     "x": 40,
+     "y": 30,
+     "w": 300,
+     "z": 3,
+     "rot": 0,
+     "imageId": null,
+     "text": "Le Culte des Sept Lunes",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 40,
+     "y": 90,
+     "w": 230,
+     "z": 2,
+     "rot": -1,
+     "imageId": "@gimage:aya-ms",
+     "text": "Aya : robe noire, masque d'argent lisse",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 300,
+     "y": 90,
+     "w": 230,
+     "z": 2,
+     "rot": 1,
+     "imageId": "@gimage:rei-ms",
+     "text": "L'Oracle : robe blanche, masque à sept trous",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 560,
+     "y": 90,
+     "w": 220,
+     "z": 2,
+     "rot": -2,
+     "imageId": "@gimage:kohaku-ms",
+     "text": "Kohaku : robe grise, demi-masque de bois",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "palette",
+     "x": 820,
+     "y": 90,
+     "w": 260,
+     "z": 2,
+     "rot": 0,
+     "imageId": null,
+     "text": "Masques : argent, cendre, sang",
+     "by": "",
+     "colors": [
+      "#c9cdd6",
+      "#1d2430",
+      "#9a8f80",
+      "#e0483d"
+     ]
+    },
+    {
+     "kind": "note",
+     "x": 820,
+     "y": 250,
+     "w": 280,
+     "z": 5,
+     "rot": 2,
+     "imageId": null,
+     "text": "Trois masques, trois rangs : lisse pour les prêtresses, sept trous pour l'Oracle, bois brut sans trou pour les novices. Le masque de Kohaku se fend au chapitre 6 ; les deux moitiés restent sur les marches.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "quote",
+     "x": 40,
+     "y": 420,
+     "w": 240,
+     "z": 4,
+     "rot": -1,
+     "imageId": null,
+     "text": "Mange, et rends-nous le ciel !",
+     "by": "Aya — chapitre 6, page 5",
+     "colors": []
+    },
+    {
+     "kind": "quote",
+     "x": 320,
+     "y": 420,
+     "w": 320,
+     "z": 4,
+     "rot": 0,
+     "imageId": null,
+     "text": "Je l'ai gardée endormie. Chaque nuit, j'ai lu une fausse marée pour que le Rite échoue.",
+     "by": "Rei — chapitre 6, page 4",
+     "colors": []
+    },
+    {
+     "kind": "quote",
+     "x": 680,
+     "y": 420,
+     "w": 240,
+     "z": 4,
+     "rot": 2,
+     "imageId": null,
+     "text": "Pardon, Maîtresse. Mais non.",
+     "by": "Kohaku — chapitre 6, page « Kohaku »",
+     "colors": []
+    },
+    {
+     "kind": "label",
+     "x": 40,
+     "y": 640,
+     "w": 220,
+     "z": 3,
+     "rot": 0,
+     "imageId": null,
+     "text": "L'Île blanche",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 40,
+     "y": 700,
+     "w": 280,
+     "z": 2,
+     "rot": -1,
+     "imageId": "@gimage:ile-blanche",
+     "text": "Île de sel pur, une seule nuit",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 350,
+     "y": 700,
+     "w": 260,
+     "z": 2,
+     "rot": 1,
+     "imageId": "@gimage:temple",
+     "text": "Le Temple : la septième pagode est vide",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 650,
+     "y": 710,
+     "w": 280,
+     "z": 5,
+     "rot": -2,
+     "imageId": null,
+     "text": "Au sanctuaire, deux escaliers : celui qui descend vers la Fosse (Aya), celui qui monte vers l'autel de l'Oracle (Rei). Kohaku choisit celui qui monte.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 970,
+     "y": 700,
+     "w": 260,
+     "z": 5,
+     "rot": 1,
+     "imageId": null,
+     "text": "Le Culte n'a jamais de lumière chaude : lanternes éteintes sur le navire d'Aya (ch. 2), seule la lueur de Kohaku éclaire la cale.",
+     "by": "",
+     "colors": []
+    }
+   ]
+  },
+  {
+   "name": "Tsukishiro — le palais et la Garde",
+   "links": [
+    {
+     "kind": "character",
+     "id": "@char:jin"
+    },
+    {
+     "kind": "character",
+     "id": "@char:masaru"
+    },
+    {
+     "kind": "character",
+     "id": "@char:kiyoshi"
+    },
+    {
+     "kind": "character",
+     "id": "@char:soma"
+    },
+    {
+     "kind": "character",
+     "id": "@char:riku"
+    },
+    {
+     "kind": "character",
+     "id": "@char:taiga"
+    },
+    {
+     "kind": "location",
+     "id": "@loc:capitale"
+    },
+    {
+     "kind": "location",
+     "id": "@loc:palais"
+    },
+    {
+     "kind": "location",
+     "id": "@loc:fort"
+    },
+    {
+     "kind": "faction",
+     "id": "@faction:maison"
+    },
+    {
+     "kind": "faction",
+     "id": "@faction:garde"
+    },
+    {
+     "kind": "faction",
+     "id": "@faction:mouvement"
+    },
+    {
+     "kind": "people",
+     "id": "@people:sans-lune"
+    },
+    {
+     "kind": "node",
+     "id": "@node:ch4"
+    }
+   ],
+   "items": [
+    {
+     "kind": "label",
+     "x": 40,
+     "y": 30,
+     "w": 400,
+     "z": 3,
+     "rot": 0,
+     "imageId": null,
+     "text": "Tsukishiro, la capitale aux toits d'argent",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 40,
+     "y": 90,
+     "w": 320,
+     "z": 2,
+     "rot": -1,
+     "imageId": "@gimage:capitale",
+     "text": "Le lac qui reflète les lunes",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 400,
+     "y": 90,
+     "w": 220,
+     "z": 2,
+     "rot": 2,
+     "imageId": "@gimage:jin-ms",
+     "text": "Jin : veste rouge brodée d'un faucon",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 650,
+     "y": 90,
+     "w": 220,
+     "z": 2,
+     "rot": -2,
+     "imageId": "@gimage:masaru-ms",
+     "text": "Masaru, le Régent",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 900,
+     "y": 90,
+     "w": 220,
+     "z": 2,
+     "rot": 1,
+     "imageId": "@gimage:soma-ms",
+     "text": "Sōma : imperméable gris, carnet",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "palette",
+     "x": 40,
+     "y": 420,
+     "w": 260,
+     "z": 2,
+     "rot": 0,
+     "imageId": null,
+     "text": "Maison Hayabusa",
+     "by": "",
+     "colors": [
+      "#b3342c",
+      "#d8b25a",
+      "#1d2430",
+      "#f4efe6"
+     ]
+    },
+    {
+     "kind": "palette",
+     "x": 330,
+     "y": 420,
+     "w": 260,
+     "z": 2,
+     "rot": 0,
+     "imageId": null,
+     "text": "Garde impériale",
+     "by": "",
+     "colors": [
+      "#2b4a7a",
+      "#c9a227",
+      "#e9e4d8",
+      "#5a6370"
+     ]
+    },
+    {
+     "kind": "quote",
+     "x": 640,
+     "y": 410,
+     "w": 220,
+     "z": 4,
+     "rot": 0,
+     "imageId": null,
+     "text": "Sous la lune, l'ordre.",
+     "by": "Masaru — chapitre 4, page 1",
+     "colors": []
+    },
+    {
+     "kind": "quote",
+     "x": 890,
+     "y": 410,
+     "w": 320,
+     "z": 4,
+     "rot": 1,
+     "imageId": null,
+     "text": "Un sur vingt ! On naît sans lune, on meurt sans terre, et entre les deux on porte leurs caisses !",
+     "by": "Taiga — chapitre 4, page 3",
+     "colors": []
+    },
+    {
+     "kind": "quote",
+     "x": 1240,
+     "y": 410,
+     "w": 240,
+     "z": 4,
+     "rot": -1,
+     "imageId": null,
+     "text": "Sous sept lunes, chacun vote.",
+     "by": "Jin — épilogue, page 2",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 40,
+     "y": 640,
+     "w": 280,
+     "z": 5,
+     "rot": -1,
+     "imageId": null,
+     "text": "Kiyoshi ne parle jamais : tout passe par la posture et le cadrage. Il est toujours derrière Jin, sauf au chapitre 4, page 5, où il le retient.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 360,
+     "y": 650,
+     "w": 280,
+     "z": 5,
+     "rot": 2,
+     "imageId": null,
+     "text": "Riku cite un article du règlement à chaque apparition : 12 (les affiches), 4 (les menottes), puis 1 (protéger tous les habitants), quand il change de camp.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 680,
+     "y": 640,
+     "w": 300,
+     "z": 5,
+     "rot": -2,
+     "imageId": null,
+     "text": "Le double jeu du Régent se lit dans le décor : la cérémonie du matin en plein jour (ch. 4, p. 1), le rendez-vous avec Aya dans les jardins, de nuit (ch. 4, p. 4).",
+     "by": "",
+     "colors": []
+    }
+   ]
+  },
+  {
+   "name": "Les Dunes salées",
+   "links": [
+    {
+     "kind": "character",
+     "id": "@char:sabi"
+    },
+    {
+     "kind": "character",
+     "id": "@char:ume"
+    },
+    {
+     "kind": "character",
+     "id": "@char:kenji"
+    },
+    {
+     "kind": "character",
+     "id": "@char:oboro"
+    },
+    {
+     "kind": "location",
+     "id": "@loc:sunashima"
+    },
+    {
+     "kind": "location",
+     "id": "@loc:dunes"
+    },
+    {
+     "kind": "location",
+     "id": "@loc:ruines"
+    },
+    {
+     "kind": "species",
+     "id": "@species:chameau"
+    },
+    {
+     "kind": "species",
+     "id": "@species:lys"
+    },
+    {
+     "kind": "people",
+     "id": "@people:nomades"
+    },
+    {
+     "kind": "people",
+     "id": "@people:chant-dunes"
+    },
+    {
+     "kind": "magic",
+     "id": "@magic:lecture-dunes"
+    },
+    {
+     "kind": "item",
+     "id": "@item:astrolabe"
+    },
+    {
+     "kind": "item",
+     "id": "@item:larme"
+    },
+    {
+     "kind": "item",
+     "id": "@item:compas"
+    },
+    {
+     "kind": "node",
+     "id": "@node:ch5"
+    }
+   ],
+   "items": [
+    {
+     "kind": "label",
+     "x": 40,
+     "y": 30,
+     "w": 360,
+     "z": 3,
+     "rot": 0,
+     "imageId": null,
+     "text": "Sunashima et les Dunes salées",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 40,
+     "y": 90,
+     "w": 320,
+     "z": 2,
+     "rot": -1,
+     "imageId": "@gimage:dunes",
+     "text": "Midi : sel blanc, soleil écrasant",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 400,
+     "y": 90,
+     "w": 220,
+     "z": 2,
+     "rot": 2,
+     "imageId": "@gimage:sabi-ms",
+     "text": "Sabi : voiles superposés, bâton à clochettes",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 650,
+     "y": 90,
+     "w": 220,
+     "z": 2,
+     "rot": -2,
+     "imageId": "@gimage:kenji-ms",
+     "text": "Kenji : redingote sans insigne, compas",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "palette",
+     "x": 900,
+     "y": 100,
+     "w": 260,
+     "z": 2,
+     "rot": 0,
+     "imageId": null,
+     "text": "Sel blanc, midi écrasant",
+     "by": "",
+     "colors": [
+      "#efe6d2",
+      "#f2c14e",
+      "#b07a3f",
+      "#5a4a3a"
+     ]
+    },
+    {
+     "kind": "quote",
+     "x": 40,
+     "y": 420,
+     "w": 280,
+     "z": 4,
+     "rot": 1,
+     "imageId": null,
+     "text": "Trois bonbons par dune. Les dunes qui chantent, c'est double.",
+     "by": "Ume — chapitre 5, page 1",
+     "colors": []
+    },
+    {
+     "kind": "quote",
+     "x": 360,
+     "y": 420,
+     "w": 240,
+     "z": 4,
+     "rot": -1,
+     "imageId": null,
+     "text": "Toi, tu comptes tes pas. Tu lis.",
+     "by": "Sabi — chapitre 5, page 1",
+     "colors": []
+    },
+    {
+     "kind": "quote",
+     "x": 640,
+     "y": 420,
+     "w": 280,
+     "z": 4,
+     "rot": 0,
+     "imageId": null,
+     "text": "Lis bien la marée, petite. Moi, je me suis toujours perdu.",
+     "by": "Oboro — chapitre 5, page 4",
+     "colors": []
+    },
+    {
+     "kind": "quote",
+     "x": 960,
+     "y": 420,
+     "w": 280,
+     "z": 4,
+     "rot": 2,
+     "imageId": null,
+     "text": "La fille de la carte ira chercher l'astrolabe. Elle passera par ici.",
+     "by": "Kenji — chapitre 4, interlude",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 40,
+     "y": 640,
+     "w": 260,
+     "z": 5,
+     "rot": -2,
+     "imageId": null,
+     "text": "Continuité : les lys des marées brillent près de Fumiko et de Jin (porteurs de Lunéa), jamais près de Sora.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 340,
+     "y": 650,
+     "w": 280,
+     "z": 5,
+     "rot": 1,
+     "imageId": null,
+     "text": "Le dôme d'Ōmikado : astrolabe de bronze à sept anneaux, dont un brisé ; la Larme brille en son cœur. Daisuke n'ose pas la toucher.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 660,
+     "y": 640,
+     "w": 280,
+     "z": 5,
+     "rot": -1,
+     "imageId": null,
+     "text": "Sabi et Sora se ressemblent sans se le dire : deux lectrices sans Lunéa. Les cadrer à la même hauteur, jamais l'une au-dessus de l'autre.",
+     "by": "",
+     "colors": []
+    }
+   ]
+  },
+  {
+   "name": "Chapitre 6 — La nuit de la Conjonction",
+   "links": [
+    {
+     "kind": "node",
+     "id": "@node:ch6"
+    },
+    {
+     "kind": "node",
+     "id": "@node:c6p01"
+    },
+    {
+     "kind": "node",
+     "id": "@node:c6p02"
+    },
+    {
+     "kind": "node",
+     "id": "@node:c6p03"
+    },
+    {
+     "kind": "node",
+     "id": "@node:c6k"
+    },
+    {
+     "kind": "node",
+     "id": "@node:c6p04"
+    },
+    {
+     "kind": "node",
+     "id": "@node:c6p05"
+    },
+    {
+     "kind": "node",
+     "id": "@node:c6p06"
+    },
+    {
+     "kind": "node",
+     "id": "@node:c6p07"
+    },
+    {
+     "kind": "character",
+     "id": "@char:sora"
+    },
+    {
+     "kind": "character",
+     "id": "@char:kagami"
+    },
+    {
+     "kind": "character",
+     "id": "@char:noe"
+    },
+    {
+     "kind": "character",
+     "id": "@char:rei"
+    },
+    {
+     "kind": "character",
+     "id": "@char:yuzu"
+    },
+    {
+     "kind": "character",
+     "id": "@char:kohaku"
+    },
+    {
+     "kind": "character",
+     "id": "@char:soma"
+    }
+   ],
+   "items": [
+    {
+     "kind": "label",
+     "x": 40,
+     "y": 30,
+     "w": 360,
+     "z": 3,
+     "rot": 0,
+     "imageId": null,
+     "text": "Mise en scène, page par page",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "palette",
+     "x": 40,
+     "y": 90,
+     "w": 260,
+     "z": 2,
+     "rot": 0,
+     "imageId": null,
+     "text": "Nuit de la Conjonction",
+     "by": "",
+     "colors": [
+      "#0f1020",
+      "#8e5bd6",
+      "#f4efe6",
+      "#e0483d"
+     ]
+    },
+    {
+     "kind": "note",
+     "x": 340,
+     "y": 90,
+     "w": 220,
+     "z": 5,
+     "rot": -1,
+     "imageId": null,
+     "text": "1. L'île surgit de la mer ; la flotte l'entoure déjà. Plan d'ensemble, silence.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 580,
+     "y": 90,
+     "w": 220,
+     "z": 5,
+     "rot": 1,
+     "imageId": null,
+     "text": "2. Bataille navale. Sōma jette son insigne ; Riku le suit.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 820,
+     "y": 90,
+     "w": 220,
+     "z": 5,
+     "rot": -1,
+     "imageId": null,
+     "text": "3. Kaede retient Aya sans Pas de brume. « Va, Sora ! »",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 1060,
+     "y": 90,
+     "w": 220,
+     "z": 5,
+     "rot": 2,
+     "imageId": null,
+     "text": "Interlude : Kohaku fend son masque et monte l'escalier.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 340,
+     "y": 280,
+     "w": 220,
+     "z": 5,
+     "rot": 1,
+     "imageId": null,
+     "text": "4. L'Oracle retire son masque : Rei. Sora recule au lieu d'avancer.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 580,
+     "y": 280,
+     "w": 230,
+     "z": 5,
+     "rot": -2,
+     "imageId": null,
+     "text": "5. Les six lunes s'alignent. « J'AI FAIM. » Yuzu se réveille : « Maman… ? »",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 830,
+     "y": 280,
+     "w": 230,
+     "z": 5,
+     "rot": 1,
+     "imageId": null,
+     "text": "6. Sora entre dans la bouche. Rien à donner : elle trace la marée qui referme le ciel.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 1080,
+     "y": 280,
+     "w": 220,
+     "z": 5,
+     "rot": -1,
+     "imageId": null,
+     "text": "7. Noé se souvient et monte : il devient la septième lune.",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 40,
+     "y": 480,
+     "w": 260,
+     "z": 2,
+     "rot": -2,
+     "imageId": "@gimage:pl-c6p06",
+     "text": "Storyboard de la page 6",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 330,
+     "y": 480,
+     "w": 240,
+     "z": 2,
+     "rot": 1,
+     "imageId": "@gimage:ile-blanche",
+     "text": "Décor : l'Île blanche",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "image",
+     "x": 600,
+     "y": 480,
+     "w": 220,
+     "z": 2,
+     "rot": -1,
+     "imageId": "@gimage:septieme",
+     "text": "La place vide, puis remplie",
+     "by": "",
+     "colors": []
+    },
+    {
+     "kind": "quote",
+     "x": 860,
+     "y": 480,
+     "w": 220,
+     "z": 4,
+     "rot": 2,
+     "imageId": null,
+     "text": "J'AI FAIM.",
+     "by": "Kagami — sa seule réplique de toute la série",
+     "colors": []
+    },
+    {
+     "kind": "quote",
+     "x": 1110,
+     "y": 480,
+     "w": 280,
+     "z": 4,
+     "rot": -1,
+     "imageId": null,
+     "text": "Garde le reste de moi dans ton sang. Je garderai le ciel.",
+     "by": "Noé — chapitre 6, page 7",
+     "colors": []
+    },
+    {
+     "kind": "note",
+     "x": 40,
+     "y": 780,
+     "w": 300,
+     "z": 5,
+     "rot": 1,
+     "imageId": null,
+     "text": "Rythme : quatre pages d'action (1 à 3, interlude), puis tout ralentit. Les pages 6 et 7 n'ont presque pas de texte.",
+     "by": "",
+     "colors": []
+    }
+   ]
   }
  ]
 }

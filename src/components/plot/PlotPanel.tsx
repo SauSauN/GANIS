@@ -3,6 +3,8 @@ import { ArrowLeft, ArrowLeftRight, ArrowRight, BookOpen, Copy, ExternalLink, Li
 import { addEvent, createLink, deleteEvent, deleteLane, deleteLink, duplicateEvent, duplicateLane, moveEvent } from "@/components/plot/actions";
 import { EventEntries } from "@/components/plot/EventEntries";
 import { KindIcon } from "@/components/plot/KindIcon";
+import { EventWhenFields } from "@/components/plot/EventWhenFields";
+import { NumberStepper } from "@/components/common/NumberStepper";
 import { area, Field, Fold, Head, input, useMutate, type PlotPanelProps } from "@/components/plot/panelParts";
 import { Button } from "@/components/ui/button";
 import { characterTabId } from "@/lib/characters";
@@ -21,6 +23,7 @@ import {
   rowFromMoment,
   STATUS_COLORS,
   STATUS_ORDER,
+  updateWhen,
   visibleLanes,
   type PlotEvent,
   type PlotLane,
@@ -78,9 +81,7 @@ function EventLinks({ projectId, data, event }: Pick<PlotPanelProps, "projectId"
   const groups = visibleLanes(data)
     .map((lane) => ({
       lane,
-      events: data.events
-        .filter((e) => e.laneId === lane.id && e.id !== event.id)
-        .sort((a, b) => a.row - b.row),
+      events: data.events.filter((e) => e.laneId === lane.id && e.id !== event.id).sort((a, b) => a.row - b.row),
     }))
     .filter((group) => group.events.length > 0);
 
@@ -171,7 +172,9 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
 
   const present = event.characterIds.map((id) => links.character(id)).filter(Boolean);
   const absent = links.characters.filter((c) => !event.characterIds.includes(c.id));
-  const projectSummary = [event.povId && links.characterName(event.povId), event.locationId && links.location(event.locationId)?.name].filter(Boolean).join(" · ");
+  const projectSummary = [event.povId && links.characterName(event.povId), event.locationId && links.location(event.locationId)?.name]
+    .filter(Boolean)
+    .join(" · ");
   const detailsSummary = [lane?.name, t("board.moment", { number: momentNumber(event.row) }).toLowerCase(), event.date].filter(Boolean).join(" · ");
   async function writeScene() {
     try {
@@ -194,7 +197,13 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
       <Head kind={t("panel.event")} color={lane?.color ?? "#888"} />
 
       <Field label={t("event.title")}>
-        <input value={event.title} maxLength={200} placeholder={t("common:placeholders.eventTitle")} onChange={(e) => set("title", e.target.value, `ev:${event.id}:title`)} className={cn(input, "h-9 text-base font-medium")} />
+        <input
+          value={event.title}
+          maxLength={200}
+          placeholder={t("common:placeholders.eventTitle")}
+          onChange={(e) => set("title", e.target.value, `ev:${event.id}:title`)}
+          className={cn(input, "h-9 text-base font-medium")}
+        />
       </Field>
       <div className="mb-3">
         <span className="mb-1 block text-xs font-semibold text-muted-foreground" id={`status-${event.id}`}>
@@ -225,7 +234,13 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
       </div>
 
       <Field label={t("event.note")}>
-        <textarea rows={3} value={event.note} placeholder={t("event.notePlaceholder")} onChange={(e) => set("note", e.target.value, `ev:${event.id}:note`)} className={area} />
+        <textarea
+          rows={3}
+          value={event.note}
+          placeholder={t("event.notePlaceholder")}
+          onChange={(e) => set("note", e.target.value, `ev:${event.id}:note`)}
+          className={area}
+        />
       </Field>
 
       {/* Liens avec les autres événements : au clavier comme à la souris. */}
@@ -244,7 +259,13 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
               ))}
             </select>
             {event.povId && links.character(event.povId) && (
-              <Button variant="ghost" size="icon-sm" onClick={() => onOpenFeature(characterTabId(event.povId!))} aria-label={t("event.openSheet")} title={t("event.openSheet")}>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => onOpenFeature(characterTabId(event.povId!))}
+                aria-label={t("event.openSheet")}
+                title={t("event.openSheet")}
+              >
                 <ExternalLink />
               </Button>
             )}
@@ -281,7 +302,12 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
             ))}
           </div>
           {absent.length > 0 ? (
-            <select aria-label={t("event.addCharacter")} value="" onChange={(e) => e.target.value && set("characterIds", [...event.characterIds, e.target.value])} className={cn(input, "mt-1.5")}>
+            <select
+              aria-label={t("event.addCharacter")}
+              value=""
+              onChange={(e) => e.target.value && set("characterIds", [...event.characterIds, e.target.value])}
+              className={cn(input, "mt-1.5")}
+            >
               <option value="">{t("event.addCharacter")}</option>
               {absent.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -309,11 +335,23 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
               ))}
             </select>
             {event.locationId && links.location(event.locationId) ? (
-              <Button variant="ghost" size="icon-sm" onClick={() => onOpenFeature(locationTabId(event.locationId!))} aria-label={t("event.openSheet")} title={t("event.openSheet")}>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => onOpenFeature(locationTabId(event.locationId!))}
+                aria-label={t("event.openSheet")}
+                title={t("event.openSheet")}
+              >
                 <MapPin />
               </Button>
             ) : (
-              <Button variant="ghost" size="icon-sm" onClick={() => onOpenFeature("locations.create")} aria-label={t("event.createLocation")} title={t("event.createLocation")}>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => onOpenFeature("locations.create")}
+                aria-label={t("event.createLocation")}
+                title={t("event.createLocation")}
+              >
                 <Plus />
               </Button>
             )}
@@ -339,12 +377,20 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
               ))}
             </select>
             {event.nodeId && links.node(event.nodeId) && (
-              <Button variant="ghost" size="icon-sm" onClick={() => onOpenFeature(structureNodeTabId(event.nodeId!))} aria-label={t("event.openSheet")} title={t("event.openSheet")}>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => onOpenFeature(structureNodeTabId(event.nodeId!))}
+                aria-label={t("event.openSheet")}
+                title={t("event.openSheet")}
+              >
                 <ListTree />
               </Button>
             )}
           </div>
-          {event.nodeId && links.nodes.some((n) => n.parentId === event.nodeId) && <span className="mt-1 block text-xs text-amber-700 dark:text-amber-400">{t("event.preferScene")}</span>}
+          {event.nodeId && links.nodes.some((n) => n.parentId === event.nodeId) && (
+            <span className="mt-1 block text-xs text-amber-700 dark:text-amber-400">{t("event.preferScene")}</span>
+          )}
         </Field>
 
         <div className="mb-3">
@@ -362,7 +408,12 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
                     type="button"
                     aria-label={t("event.removeAlsoNode", { name: links.nodeLabel(id) ?? "" })}
                     title={t("event.removeAlsoNode", { name: links.nodeLabel(id) ?? "" })}
-                    onClick={() => set("alsoNodeIds", event.alsoNodeIds.filter((x) => x !== id))}
+                    onClick={() =>
+                      set(
+                        "alsoNodeIds",
+                        event.alsoNodeIds.filter((x) => x !== id),
+                      )
+                    }
                     className="flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
                     <X className="size-3" />
@@ -398,8 +449,12 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
             if (!note) return null;
             return (
               <div key={id} className="mb-1 flex items-center gap-1.5">
-                <button type="button" onClick={() => onOpenFeature(noteTabId(id))} className="flex min-w-0 flex-1 items-center gap-1.5 truncate text-left text-sm hover:underline">
-                  <NotebookPen className="size-3.5 shrink-0 text-primary" />
+                <button
+                  type="button"
+                  onClick={() => onOpenFeature(noteTabId(id))}
+                  className="flex min-w-0 flex-1 items-center gap-1.5 truncate text-left text-sm hover:underline"
+                >
+                  <NotebookPen className="size-3.5 shrink-0 text-muted-foreground" />
                   {note.title || t("untitled")}
                 </button>
                 <Button
@@ -420,7 +475,12 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
             );
           })}
           <div className="mt-1 flex gap-1.5">
-            <select aria-label={t("event.addNote")} value="" onChange={(e) => e.target.value && set("noteIds", [...event.noteIds, e.target.value])} className={cn(input, "min-w-0 flex-1")}>
+            <select
+              aria-label={t("event.addNote")}
+              value=""
+              onChange={(e) => e.target.value && set("noteIds", [...event.noteIds, e.target.value])}
+              className={cn(input, "min-w-0 flex-1")}
+            >
               <option value="">{t("event.addNote")}</option>
               {links.notes
                 .filter((n) => !event.noteIds.includes(n.id))
@@ -451,22 +511,46 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
           </Field>
           <Field label={t("event.moment")}>
             {/* 1, 2… : histoire principale ; -1, -2… : passé narratif (0 n'existe pas). */}
-            <input
-              type="number"
+            <NumberStepper
               value={event.row >= 0 ? event.row + 1 : event.row}
               placeholder={t("common:placeholders.moment")}
               title={t("event.momentHint")}
-              onChange={(e) => {
-                const row = rowFromMoment(e.target.value);
+              aria-label={t("event.moment")}
+              onChange={(value) => {
+                if (value === null) return;
+                // Le moment 0 n'existe pas : de 1 on passe à -1 (passé narratif), et inversement.
+                const current = event.row >= 0 ? event.row + 1 : event.row;
+                const moment = Math.round(value) === 0 ? (current > 0 ? -1 : 1) : Math.round(value);
+                const row = rowFromMoment(String(moment));
                 if (row !== null && row !== event.row) moveEvent(projectId, event.id, event.laneId, row);
               }}
-              className={input}
+              size="sm"
+              valueClassName="w-full min-w-[2.5rem]"
+              className="flex w-full"
             />
           </Field>
         </div>
         <Field label={t("event.date")}>
-          <input value={event.date} maxLength={80} placeholder={t("event.datePlaceholder")} onChange={(e) => set("date", e.target.value, `ev:${event.id}:date`)} className={input} />
+          <input
+            value={event.date}
+            maxLength={80}
+            placeholder={t("event.datePlaceholder")}
+            onChange={(e) => set("date", e.target.value, `ev:${event.id}:date`)}
+            className={input}
+          />
         </Field>
+        {/* Quand : place l'événement sur la frise chronologique (mois, jour, heure selon le projet). */}
+        <EventWhenFields
+          event={event}
+          precision={data.timePrecision}
+          idPrefix={`board-${event.id}`}
+          onChange={(which, patch, key) =>
+            mutate((d) => {
+              const e = eventOf(d, event.id);
+              if (e) updateWhen(e, which, patch);
+            }, key)
+          }
+        />
       </Fold>
 
       <div className="mt-4 flex flex-wrap gap-1.5 border-t pt-3">
@@ -558,10 +642,22 @@ function LinkPanel({ projectId, data, link }: PlotPanelProps & { link: PlotLink 
       </div>
       <p className="mb-3 text-xs text-muted-foreground">{t(`kinds.${link.kind}.description`)}</p>
       <Field label={t("link.label")}>
-        <input value={link.label} maxLength={80} placeholder={t("link.labelPlaceholder")} onChange={(e) => set("label", e.target.value, `lk:${link.id}:label`)} className={input} />
+        <input
+          value={link.label}
+          maxLength={80}
+          placeholder={t("link.labelPlaceholder")}
+          onChange={(e) => set("label", e.target.value, `lk:${link.id}:label`)}
+          className={input}
+        />
       </Field>
       <Field label={t("link.note")}>
-        <textarea rows={3} value={link.note} placeholder={t("link.notePlaceholder")} onChange={(e) => set("note", e.target.value, `lk:${link.id}:note`)} className={area} />
+        <textarea
+          rows={3}
+          value={link.note}
+          placeholder={t("link.notePlaceholder")}
+          onChange={(e) => set("note", e.target.value, `lk:${link.id}:note`)}
+          className={area}
+        />
       </Field>
       <div className="mt-4 flex flex-wrap gap-1.5">
         <Button
@@ -613,7 +709,14 @@ function LanePanel({ projectId, data, links, onOpenFeature, onStartTour, lane }:
     <div className="p-4">
       <Head kind={lane.main ? t("board.mainLane") : t("board.parallelLane")} color={lane.color} />
       <Field label={t("lane.name")}>
-        <input data-lane-name={lane.id} value={lane.name} maxLength={80} placeholder={t("common:placeholders.laneName")} onChange={(e) => set("name", e.target.value, `ln:${lane.id}`)} className={input} />
+        <input
+          data-lane-name={lane.id}
+          value={lane.name}
+          maxLength={80}
+          placeholder={t("common:placeholders.laneName")}
+          onChange={(e) => set("name", e.target.value, `ln:${lane.id}`)}
+          className={input}
+        />
       </Field>
       <div className="mb-3 flex items-center gap-2 text-sm">
         <span className="size-5 rounded-full border shadow-sm" style={{ backgroundColor: lane.color }} />
@@ -632,9 +735,7 @@ function LanePanel({ projectId, data, links, onOpenFeature, onStartTour, lane }:
           ))}
         </select>
       </Field>
-      <p className="mb-3 text-xs text-muted-foreground">
-        {t("lane.count", { count: events.length })}
-      </p>
+      <p className="mb-3 text-xs text-muted-foreground">{t("lane.count", { count: events.length })}</p>
       <div className="mb-2 flex gap-1.5">
         <Button variant="outline" size="sm" className="flex-1" disabled={index === 0} onClick={() => swap(-1)}>
           <ArrowLeft />
@@ -724,7 +825,10 @@ function RowPanel({ projectId, data, row }: PlotPanelProps & { row: number }) {
   const tension = data.tension[row];
   return (
     <div className="p-4">
-      <Head kind={row < 0 ? t("board.pastMoment", { number: momentNumber(row) }) : t("board.moment", { number: momentNumber(row) })} color="var(--muted-foreground)" />
+      <Head
+        kind={row < 0 ? t("board.pastMoment", { number: momentNumber(row) }) : t("board.moment", { number: momentNumber(row) })}
+        color="var(--muted-foreground)"
+      />
       <Field label={t("row.label")}>
         <input
           value={data.rowLabels[row] ?? ""}
@@ -754,21 +858,26 @@ function RowPanel({ projectId, data, row }: PlotPanelProps & { row: number }) {
         />
       </Field>
       <div className="mb-3">
-        <span className="mb-1 block text-xs font-semibold text-muted-foreground">{tension !== undefined ? t("row.tension", { value: tension }) : t("row.tensionNone")}</span>
-        <input
-          type="range"
-          min={0}
-          max={10}
-          step={1}
-          value={tension ?? 5}
-          aria-label={t("board.tension")}
-          onChange={(e) =>
-            mutate((d) => {
-              d.tension[row] = Number.parseInt(e.target.value, 10) || 0;
-            }, `tn:${row}`)
-          }
-          className="w-full accent-primary"
-        />
+        <div className="flex items-center gap-2">
+          <span className="min-w-0 flex-1 text-xs font-semibold text-muted-foreground">
+            {tension !== undefined ? t("row.tension", { value: tension }) : t("row.tensionNone")}
+          </span>
+          <NumberStepper
+            value={tension ?? null}
+            min={0}
+            max={10}
+            placeholder="5"
+            aria-label={t("board.tension")}
+            onChange={(value) =>
+              value !== null &&
+              mutate((d) => {
+                d.tension[row] = Math.round(value);
+              }, `tn:${row}`)
+            }
+            size="sm"
+            valueClassName="w-10"
+          />
+        </div>
         {tension !== undefined && (
           <Button
             variant="ghost"

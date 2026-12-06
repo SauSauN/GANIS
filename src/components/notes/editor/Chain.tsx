@@ -1,11 +1,6 @@
 import { mergeAttributes, Node } from "@tiptap/core";
 import { TextSelection } from "@tiptap/pm/state";
-import {
-  NodeViewContent,
-  NodeViewWrapper,
-  ReactNodeViewRenderer,
-  type ReactNodeViewProps,
-} from "@tiptap/react";
+import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, type ReactNodeViewProps } from "@tiptap/react";
 import { useTranslation } from "react-i18next";
 import { Plus, X } from "lucide-react";
 
@@ -73,7 +68,11 @@ function ChainItemView({ editor, getPos, node, deleteNode }: ReactNodeViewProps)
 
     // Dernière case : toute la suite disparaît.
     const start = $pos.before($pos.depth);
-    editor.chain().deleteRange({ from: start, to: start + $pos.parent.nodeSize }).focus().run();
+    editor
+      .chain()
+      .deleteRange({ from: start, to: start + $pos.parent.nodeSize })
+      .focus()
+      .run();
   }
 
   return (

@@ -15,6 +15,11 @@ interface DialogProps {
    * perdre. Les boutons de la fenêtre (« Annuler »…) ferment sans question.
    */
   guardInput?: boolean;
+  /**
+   * `alertdialog` pour une confirmation (suppression, perte de données…) :
+   * les lecteurs d'écran l'annoncent comme une alerte qui attend une réponse.
+   */
+  role?: "dialog" | "alertdialog";
 }
 
 /** Identifiants du titre et de la description, pour `aria-labelledby`. */
@@ -32,18 +37,17 @@ function isTextEntry(target: EventTarget): boolean {
   return target instanceof HTMLElement && target.isContentEditable;
 }
 
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
  * Fenêtre modale accessible (§31) :
- * - `role="dialog"` + `aria-modal`, nommée par son `DialogTitle` ;
+ * - `role="dialog"` (ou `alertdialog` pour une confirmation) + `aria-modal`, nommée par son `DialogTitle` ;
  * - le focus entre dans la fenêtre à l'ouverture, y reste (Tab / Maj+Tab)
  *   et revient à l'élément d'origine à la fermeture ;
  * - Échap ou un clic sur le fond ferment la fenêtre ; si une saisie a été
  *   faite, une confirmation est demandée d'abord (`guardInput`).
  */
-function Dialog({ open, onOpenChange, children, className, guardInput = true }: DialogProps) {
+function Dialog({ open, onOpenChange, children, className, guardInput = true, role = "dialog" }: DialogProps) {
   const { t } = useTranslation("common");
   const panelRef = React.useRef<HTMLDivElement>(null);
   /** Une saisie a eu lieu depuis l'ouverture. */
@@ -92,10 +96,7 @@ function Dialog({ open, onOpenChange, children, className, guardInput = true }: 
 
     const panel = panelRef.current;
 
-    const focusables = () =>
-      panel
-        ? Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE))
-        : [];
+    const focusables = () => (panel ? Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)) : []);
 
     // Premier champ ou bouton (sauf si un champ a déjà le focus), sinon la
     // fenêtre elle-même.
@@ -142,21 +143,15 @@ function Dialog({ open, onOpenChange, children, className, guardInput = true }: 
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm"
-      onClick={() => requestCloseRef.current()}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm" onClick={() => requestCloseRef.current()}>
       <div
         ref={panelRef}
-        role="dialog"
+        role={role}
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         tabIndex={-1}
-        className={cn(
-          "max-h-[calc(100vh-2rem)] w-full max-w-lg overflow-y-auto rounded-lg border bg-card p-6 shadow-lg outline-none",
-          className,
-        )}
+        className={cn("max-h-[calc(100vh-2rem)] w-full max-w-lg overflow-y-auto rounded-lg border bg-card p-6 shadow-lg outline-none", className)}
         onClick={(e) => e.stopPropagation()}
         onInput={(e) => {
           // Seule une saisie de texte compte (pas une case cochée).
@@ -192,79 +187,33 @@ function Dialog({ open, onOpenChange, children, className, guardInput = true }: 
             </button>
           </div>
         )}
-        <DialogIdsContext.Provider value={{ titleId, descriptionId }}>
-          {children}
-        </DialogIdsContext.Provider>
+        <DialogIdsContext.Provider value={{ titleId, descriptionId }}>{children}</DialogIdsContext.Provider>
       </div>
     </div>
   );
 }
 
-function DialogHeader({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
-  return (
-    <div
-      className={cn("flex flex-col space-y-1.5 text-left", className)}
-      {...props}
-    />
-  );
+function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
+  return <div className={cn("flex flex-col space-y-1.5 text-left", className)} {...props} />;
 }
 
-function DialogTitle({
-  className,
-  ...props
-}: React.ComponentProps<"h2">) {
+function DialogTitle({ className, ...props }: React.ComponentProps<"h2">) {
   const ids = React.useContext(DialogIdsContext);
 
-  return (
-    <h2
-      id={ids?.titleId}
-      className={cn(
-        "text-lg font-semibold leading-none tracking-tight",
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <h2 id={ids?.titleId} className={cn("text-lg font-semibold leading-none tracking-tight", className)} {...props} />;
 }
 
-function DialogDescription({
-  className,
-  ...props
-}: React.ComponentProps<"p">) {
+function DialogDescription({ className, ...props }: React.ComponentProps<"p">) {
   const ids = React.useContext(DialogIdsContext);
 
-  return (
-    <p
-      id={ids?.descriptionId}
-      className={cn("text-sm text-muted-foreground", className)}
-      {...props}
-    />
-  );
+  return <p id={ids?.descriptionId} className={cn("text-sm text-muted-foreground", className)} {...props} />;
 }
 
-function DialogFooter({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
-  return (
-    <div
-      className={cn(
-        "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
-        className,
-      )}
-      {...props}
-    />
-  );
+function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
+  return <div className={cn("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className)} {...props} />;
 }
 
-function DialogContent({
-  className,
-  children,
-  ...props
-}: React.ComponentProps<"div">) {
+function DialogContent({ className, children, ...props }: React.ComponentProps<"div">) {
   return (
     <div className={cn(className)} {...props}>
       {children}
@@ -272,11 +221,4 @@ function DialogContent({
   );
 }
 
-export {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-};
+export { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle };

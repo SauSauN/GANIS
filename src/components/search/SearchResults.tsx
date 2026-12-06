@@ -41,7 +41,11 @@ export const SEARCH_ICONS: Record<SearchHit["kind"], LucideIcon> = {
 
 /** Met en évidence les mots cherchés (sans tenir compte des accents). */
 export function Highlight({ text, query }: { text: string; query: string }) {
-  const fold = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  const fold = (value: string) =>
+    value
+      .normalize("NFD")
+      .replace(/\p{Diacritic}/gu, "")
+      .toLowerCase();
   const words = fold(query).split(/\s+/).filter(Boolean);
   if (!words.length || !text) return <>{text}</>;
 
@@ -127,15 +131,15 @@ export function SearchResults({ hits, query, activeIndex = -1, onOpen, compact }
                       type="button"
                       data-active={active || undefined}
                       onClick={() => onOpen(hit)}
-                      className={cn(
-                        "flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent",
-                        active && "bg-accent",
-                      )}
+                      className={cn("flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent", active && "bg-accent")}
                     >
                       <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                       <span className="min-w-0 flex-1">
                         <span className={cn("block truncate", !hit.title && "text-muted-foreground italic")}>
-                          <Highlight text={hit.title || (kind === "structureNode" && findFeature(structureNodeTabId(hit.id))?.feature.label) || tt(`untitled.${kind}`)} query={query} />
+                          <Highlight
+                            text={hit.title || (kind === "structureNode" && findFeature(structureNodeTabId(hit.id))?.feature.label) || tt(`untitled.${kind}`)}
+                            query={query}
+                          />
                         </span>
                         {hit.snippet && (
                           <span className={cn("block text-xs text-muted-foreground", compact ? "truncate" : "line-clamp-2")}>

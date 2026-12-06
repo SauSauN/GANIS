@@ -15,9 +15,7 @@ describe("pistes de solution", () => {
   });
 
   it("pas de piste : message seul", () => {
-    expect(new ApiError("VALIDATION", "x", "note.titleTooLong", { max: 200 }).message).toBe(
-      "Le titre ne doit pas dépasser 200 caractères.",
-    );
+    expect(new ApiError("VALIDATION", "x", "note.titleTooLong", { max: 200 }).message).toBe("Le titre ne doit pas dépasser 200 caractères.");
   });
 
   it("vrais pluriels, sans « (s) »", () => {
@@ -25,11 +23,7 @@ describe("pistes de solution", () => {
     const many = new ApiError("VALIDATION", "x", "world.speciesHasMembers", { count: 3 }).message;
     expect(one).toBe("1 fiche appartient à cette espèce : elle ne peut pas devenir un individu.");
     expect(many).toBe("3 fiches appartiennent à cette espèce : elle ne peut pas devenir un individu.");
-    expect(
-      new ApiError("VALIDATION", "x", "structure.levelInUse", { count: 2 }).message.startsWith(
-        "Ce niveau contient encore 2 éléments",
-      ),
-    ).toBe(true);
+    expect(new ApiError("VALIDATION", "x", "structure.levelInUse", { count: 2 }).message.startsWith("Ce niveau contient encore 2 éléments")).toBe(true);
   });
 });
 

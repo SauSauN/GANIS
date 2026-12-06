@@ -4,20 +4,61 @@ import type { NodeCharacterLink, NodeLocationLink, StructureNode } from "@/types
 
 const at = "2026-11-15T00:00:00Z";
 const node = (id: string, parentId: string | null, level: number, position: number): StructureNode => ({
-  id, parentId, level, title: "", summary: "", position, numbered: true, number: null, contentWords: 0, wordGoal: null, writingStatus: null,
-  narrativePerson: null, narrativeTense: null, narrativeGoal: "", pageGoal: null, scriptStatus: null, rhythm: null, pageTurn: false, productionStage: null,
-  logline: "", runtimeGoal: null, episodeStatus: null, writer: "", scenePlace: null, sceneLocationId: null, sceneTime: null,
-  createdAt: at, updatedAt: at,
+  id,
+  parentId,
+  level,
+  title: "",
+  summary: "",
+  position,
+  numbered: true,
+  number: null,
+  contentWords: 0,
+  wordGoal: null,
+  writingStatus: null,
+  narrativePerson: null,
+  narrativeTense: null,
+  narrativeGoal: "",
+  pageGoal: null,
+  scriptStatus: null,
+  rhythm: null,
+  pageTurn: false,
+  productionStage: null,
+  logline: "",
+  runtimeGoal: null,
+  episodeStatus: null,
+  writer: "",
+  scenePlace: null,
+  sceneLocationId: null,
+  sceneTime: null,
+  createdAt: at,
+  updatedAt: at,
 });
-const who = (nodeId: string, characterId: string, role: NodeCharacterLink["role"] = "present", state = ""): NodeCharacterLink => ({ nodeId, characterId, role, state, createdAt: at });
-const where = (nodeId: string, locationId: string, role: NodeLocationLink["role"] = "setting"): NodeLocationLink => ({ nodeId, locationId, role, createdAt: at });
+const who = (nodeId: string, characterId: string, role: NodeCharacterLink["role"] = "present", state = ""): NodeCharacterLink => ({
+  nodeId,
+  characterId,
+  role,
+  state,
+  createdAt: at,
+});
+const where = (nodeId: string, locationId: string, role: NodeLocationLink["role"] = "setting"): NodeLocationLink => ({
+  nodeId,
+  locationId,
+  role,
+  createdAt: at,
+});
 
 // Partie 1 › Chapitre 1 (scènes 1, 2), Chapitre 2 (scène 3). Positions mélangées : l'ordre est celui du plan.
 const nodes = [node("s3", "c2", 2, 0), node("p1", null, 0, 0), node("c2", "p1", 1, 1), node("c1", "p1", 1, 0), node("s2", "c1", 2, 1), node("s1", "c1", 2, 0)];
 
 describe("continuité", () => {
   const links = {
-    characters: [who("s2", "lea", "pov", "bras en écharpe"), who("s1", "lea", "present", "indemne"), who("s3", "lea", "mentioned", "bras en écharpe"), who("s3", "marc"), who("p1", "orvel")],
+    characters: [
+      who("s2", "lea", "pov", "bras en écharpe"),
+      who("s1", "lea", "present", "indemne"),
+      who("s3", "lea", "mentioned", "bras en écharpe"),
+      who("s3", "marc"),
+      who("p1", "orvel"),
+    ],
     locations: [where("c1", "phare"), where("s3", "port"), where("s2", "lettre", "mentioned")],
   };
 
@@ -38,7 +79,10 @@ describe("continuité", () => {
     const rows = characterAppearances(nodes, links, "lea", {}, "port");
     expect(rows.map((r) => [r.node.id, r.changed])).toEqual([["s3", false]]);
     const inLighthouse = characterAppearances(nodes, links, "lea", {}, "phare");
-    expect(inLighthouse.map((r) => [r.node.id, r.changed])).toEqual([["s1", false], ["s2", true]]);
+    expect(inLighthouse.map((r) => [r.node.id, r.changed])).toEqual([
+      ["s1", false],
+      ["s2", true],
+    ]);
   });
 
   it("compte aussi les répliques et les lieux propres au type (série)", () => {
@@ -48,7 +92,13 @@ describe("continuité", () => {
       ["s1", null, 3, ["cuisine"]],
       ["s3", "present", 0, ["port"]],
     ]);
-    expect(appearanceCounts(links, extra)).toEqual(new Map([["lea", 3], ["marc", 2], ["orvel", 1]]));
+    expect(appearanceCounts(links, extra)).toEqual(
+      new Map([
+        ["lea", 3],
+        ["marc", 2],
+        ["orvel", 1],
+      ]),
+    );
   });
 
   it("manga : une page compte une fois par personnage, présent ou qui parle", () => {

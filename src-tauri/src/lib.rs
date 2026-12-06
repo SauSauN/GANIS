@@ -42,13 +42,94 @@ fn app_info() -> AppResult<AppInfo> {
     })
 }
 
+/// Étiquette de la petite fenêtre de démarrage (voir `src/startup`).
+const STARTUP_WINDOW: &str = "startup";
+
+/// Ouvre la fenêtre de démarrage ; à sa fermeture (fin du chargement ou de
+/// l'assistant, mais aussi Alt+F4 ou plantage de la page), la fenêtre
+/// principale s'affiche. `GANIS_SKIP_STARTUP` (tests de bout en bout) :
+/// la fenêtre principale s'affiche directement.
+fn open_startup_window(app: &mut tauri::App) -> tauri::Result<()> {
+    let handle = app.handle().clone();
+    let show_main = move || {
+        if let Some(main) = handle.get_webview_window("main") {
+            let _ = main.show();
+            let _ = main.set_focus();
+        }
+    };
+
+    if std::env::var_os("GANIS_SKIP_STARTUP").is_some_and(|v| !v.is_empty()) {
+        show_main();
+        return Ok(());
+    }
+
+    let startup = tauri::WebviewWindowBuilder::new(app, STARTUP_WINDOW, tauri::WebviewUrl::App("index.html".into()))
+        .title("GANIS")
+        .inner_size(525.0, 320.0)
+        .center()
+        .decorations(false)
+        .resizable(false)
+        .maximizable(false)
+        .shadow(true)
+        .build()?;
+
+    startup.on_window_event(move |event| {
+        if let tauri::WindowEvent::Destroyed = event {
+            show_main();
+        }
+    });
+
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        // Une seule fenêtre GANIS : un `.ganix` ouvert depuis Windows alors
+        // que GANIS tourne déjà est confié à la fenêtre existante (doit
+        // être le premier plugin enregistré).
+        .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
+            let cwd = std::path::Path::new(&cwd);
+            if let Some(path) = commands::ganixpkg::package_in_args(argv.clone(), Some(cwd)) {
+                app.state::<commands::ganixpkg::OpenedPackage>().set(path);
+                let _ = tauri::Emitter::emit(app, commands::ganixpkg::OPENED_EVENT, ());
+            }
+            if let Some(path) = commands::ganix::ganix_in_args(argv, Some(cwd)) {
+                app.state::<commands::ganix::OpenedGanix>().set(path);
+                let _ = tauri::Emitter::emit(app, commands::ganix::OPENED_EVENT, ());
+            }
+            // Pendant le chargement ou l'assistant du premier lancement, c'est
+            // la petite fenêtre de démarrage qui passe au premier plan.
+            if let Some(window) = app
+                .get_webview_window(STARTUP_WINDOW)
+                .or_else(|| app.get_webview_window("main"))
+            {
+                let _ = window.unminimize();
+                let _ = window.show();
+                let _ = window.set_focus();
+            }
+        }))
+        // `.ganix` ouvert par double-clic au lancement de GANIS.
+        .manage(commands::ganix::OpenedGanix(std::sync::Mutex::new(commands::ganix::ganix_in_args(
+            std::env::args(),
+            None,
+        ))))
+        // `.ganixpkg` ouvert par double-clic au lancement de GANIS.
+        .manage(commands::ganixpkg::OpenedPackage(std::sync::Mutex::new(
+            commands::ganixpkg::package_in_args(std::env::args(), None),
+        )))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .setup(|app| {
+            // -----------------------------------------------------------------
+            // 0. Fenêtre de démarrage
+            // -----------------------------------------------------------------
+            // Petite fenêtre au centre de l'écran : chargement, puis assistant
+            // du premier lancement. La fenêtre principale reste cachée jusqu'à
+            // sa fermeture.
+            open_startup_window(app)?;
+
             // -----------------------------------------------------------------
             // 1. Journalisation
             // -----------------------------------------------------------------
@@ -78,9 +159,21 @@ pub fn run() {
                 _ => app.path().app_data_dir()?,
             };
 
-            let app_db = tauri::async_runtime::block_on(async {
-                db::init_app_db(&data_dir).await
+            let opened = tauri::async_runtime::block_on(async {
+                db::app_db::open_app_db(&data_dir).await
             })?;
+
+            // Base chiffrée sans clé d'appareil utilisable (Windows
+            // réinstallé, dossier copié ailleurs) : l'interface ne propose
+            // que la restauration par clé de secours (`commands::device`).
+            let app_db = match opened {
+                db::app_db::AppDbOpen::Ready(pool) => pool,
+                db::app_db::AppDbOpen::Locked(issue) => {
+                    tracing::warn!(issue = issue.as_str(), "Données verrouillées : clé d'appareil indisponible");
+                    app.manage(commands::device::DeviceLock { data_dir, issue });
+                    return Ok(());
+                }
+            };
 
             // -----------------------------------------------------------------
             // 3. État partagé
@@ -88,8 +181,10 @@ pub fn run() {
             // Imports .ganix et exports interrompus par un arrêt brutal.
             services::ganix_service::clean_leftovers(&data_dir);
             // Copies de documents ouvertes dans une autre application lors
-            // d'une séance précédente (non chiffrées) : supprimées.
-            services::document_service::clean_open_copies(&data_dir);
+            // d'une séance précédente : supprimées si leur contenu est dans
+            // le projet ; sinon gardées, et leur reprise sera proposée à leur
+            // propriétaire.
+            services::document_service::prune_open_copies(&data_dir);
 
             let state = AppState::new(app_db, data_dir);
 
@@ -105,19 +200,27 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             app_info,
+            commands::device::device_status,
+            commands::device::restore_device_key,
+            commands::device::save_device_key_backup,
             commands::window::show_snap_layouts,
-            commands::auth::setup_admin,
+            commands::ganix::take_opened_ganix,
+            commands::ganixpkg::take_opened_package,
+            commands::ganixpkg::has_opened_package,
+            commands::auth::setup_first_account,
             commands::auth::has_any_user,
             commands::auth::register,
             commands::auth::login,
             commands::auth::logout,
+            commands::auth::session_open,
             commands::auth::recover_account,
             commands::auth::regenerate_recovery_key,
             commands::auth::save_recovery_key_file,
-            //commands::users::list_users,
-            //commands::users::create_user,
-            //commands::users::update_user_role,
-            //commands::users::delete_user,
+            commands::auth::enable_email_recovery,
+            commands::auth::confirm_email_recovery,
+            commands::auth::disable_email_recovery,
+            commands::auth::has_email_recovery,
+            commands::auth::recover_with_email,
             commands::users::update_profile,
             commands::users::update_author_profile,
             commands::users::change_password,
@@ -139,6 +242,8 @@ pub fn run() {
             commands::ganix::inspect_ganix,
             commands::ganix::confirm_ganix_import,
             commands::ganix::cancel_ganix_import,
+            commands::ganixpkg::export_package,
+            commands::ganixpkg::open_package,
             commands::synopsis::get_synopsis,
             commands::synopsis::update_synopsis,
             commands::project_images::get_project_logo,
@@ -148,6 +253,14 @@ pub fn run() {
             commands::project_images::get_project_gallery_image,
             commands::project_images::add_project_gallery_image,
             commands::project_images::set_project_gallery_caption,
+            commands::project_images::update_project_gallery_image,
+            commands::project_images::reorder_project_gallery,
+            commands::project_images::move_project_gallery_images,
+            commands::project_images::list_gallery_folders,
+            commands::project_images::create_gallery_folder,
+            commands::project_images::rename_gallery_folder,
+            commands::project_images::move_gallery_folder,
+            commands::project_images::delete_gallery_folder,
             commands::project_images::delete_project_gallery_image,
             commands::novel::get_structure_node_content,
             commands::novel::set_structure_node_content,
@@ -166,6 +279,11 @@ pub fn run() {
             commands::series::save_scene_script,
             commands::series::get_series_blocks,
             commands::series::set_series_episode,
+            commands::series::get_film_details,
+            commands::series::set_film_details,
+            commands::series::get_scene_breakdowns,
+            commands::series::set_scene_breakdown,
+            commands::series::place_structure_node,
             commands::manga::get_page_script,
             commands::manga::save_page_script,
             commands::manga::get_script_panels,
@@ -185,6 +303,7 @@ pub fn run() {
             commands::manga::get_manga_extra_art,
             commands::novel::update_editorial,
             commands::novel::save_export_file,
+            commands::exports::reveal_exported_file,
             commands::characters::get_character_settings,
             commands::characters::set_character_detail_level,
             commands::characters::set_character_list,
@@ -300,6 +419,15 @@ pub fn run() {
             commands::structure::delete_structure_node,
             commands::plot::get_plot,
             commands::plot::update_plot,
+            commands::arcs_boards::list_character_arcs,
+            commands::arcs_boards::save_character_arc,
+            commands::arcs_boards::list_boards,
+            commands::arcs_boards::create_board,
+            commands::arcs_boards::rename_board,
+            commands::arcs_boards::save_board_items,
+            commands::arcs_boards::delete_board,
+            commands::coherence::get_coherence_settings,
+            commands::coherence::save_coherence_settings,
             commands::sheets::get_sheet_display,
             commands::sheets::set_sheet_display,
             commands::sheets::set_panel_tree,
@@ -327,6 +455,10 @@ pub fn run() {
             commands::documents::open_structure_document_externally,
             commands::documents::sync_structure_document_external,
             commands::documents::close_structure_document_external,
+            commands::documents::list_pending_external_documents,
+            commands::documents::recover_external_document,
+            commands::documents::discard_external_document,
+            commands::documents::save_external_document_as,
             commands::packages::become_developer,
             commands::packages::leave_developer_mode,
             commands::packages::list_my_packages,
@@ -335,6 +467,32 @@ pub fn run() {
             commands::packages::delete_package,
             //commands::diagnostics::get_diagnostics,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while running tauri application")
+        .run(|app, event| {
+            if let tauri::RunEvent::Exit = event {
+                close_open_documents_on_exit(app);
+            }
+        });
+}
+
+/// Fermeture de GANIS : les documents ouverts dans une autre application
+/// sont repris une dernière fois (compte connecté et espace public), puis
+/// les copies de travail dont le contenu est dans le projet sont
+/// supprimées. Celles qui n'ont pas pu être reprises sont gardées (chiffrées
+/// pour un compte) et leur reprise sera proposée au prochain lancement.
+fn close_open_documents_on_exit(app: &tauri::AppHandle) {
+    let Some(state) = app.try_state::<AppState>() else {
+        return;
+    };
+
+    tauri::async_runtime::block_on(async {
+        if let Some(user) = state.current_user().await {
+            services::auth_service::reclaim_open_documents(&state, &user.id).await;
+        }
+        services::auth_service::reclaim_open_documents(&state, commands::documents::PUBLIC_OPEN_DIR).await;
+        // Copies du compte : supprimées ou chiffrées avec sa clé.
+        state.close_session().await;
+    });
+    services::document_service::prune_open_copies(&state.data_dir);
 }

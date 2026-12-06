@@ -16,5 +16,12 @@
     "detailsTitle": "Save failed",
     "detailsDescription": "The last change could not be saved. It is still shown; you can try again (Ctrl+S) once the problem is fixed.",
     "close": "Close"
+  },
+  "zoom": {
+    "label": "Zoom",
+    "in": "Zoom in",
+    "out": "Zoom out",
+    "slider": "Zoom level",
+    "fit": "Fit to view"
   }
 }

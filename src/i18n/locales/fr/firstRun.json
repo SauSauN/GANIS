@@ -1,0 +1,36 @@
+{
+  "loading": "Chargement de GANIS…",
+  "progress": "Étape {{current}} sur {{total}}",
+  "previous": "Précédent",
+  "next": "Suivant",
+  "finish": "Commencer",
+  "language": {
+    "title": "Bienvenue dans GANIS",
+    "description": "Quelques réglages avant de commencer. Vous pourrez les changer à tout moment dans les paramètres.",
+    "label": "Langue de l'interface"
+  },
+  "level": {
+    "title": "Quel est votre niveau ?",
+    "description": "GANIS adapte l'aide affichée d'office. Les tutoriels restent toujours disponibles dans le menu Aide.",
+    "options": {
+      "beginner": {
+        "label": "Je débute",
+        "description": "Premier projet d'écriture ou première fois dans GANIS : chaque tutoriel s'ouvre seul la première fois."
+      },
+      "intermediate": {
+        "label": "J'ai déjà écrit",
+        "description": "Vous connaissez les bases : seul le tutoriel de démarrage de chaque type de projet s'ouvre seul."
+      },
+      "expert": {
+        "label": "Je suis expérimenté",
+        "description": "Vous savez où vous allez : aucun tutoriel ne s'ouvre seul."
+      }
+    }
+  },
+  "ready": {
+    "title": "Tout est prêt",
+    "description": "Votre espace d'écriture est configuré. Bonne écriture !",
+    "language": "Langue",
+    "level": "Niveau"
+  }
+}

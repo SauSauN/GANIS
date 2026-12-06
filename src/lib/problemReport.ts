@@ -113,10 +113,7 @@ export interface ReportContext {
 export function buildReport(context: ReportContext, now: Date = new Date()): string {
   const { labels } = context;
   const nav = typeof navigator === "undefined" ? null : navigator;
-  const screenInfo =
-    typeof window === "undefined"
-      ? labels.unknown
-      : `${window.innerWidth}×${window.innerHeight}, ×${window.devicePixelRatio || 1}`;
+  const screenInfo = typeof window === "undefined" ? labels.unknown : `${window.innerWidth}×${window.innerHeight}, ×${window.devicePixelRatio || 1}`;
   const autoSave = getAutoSave();
   const c = labels.colon;
 

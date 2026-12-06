@@ -5,14 +5,7 @@ import { BookOpen, ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { PlotLinks } from "@/components/plot/usePlotLinks";
 import { Button } from "@/components/ui/button";
 import { fieldClass } from "@/components/workspace/views/PageShell";
-import {
-  eventOf,
-  laneOf,
-  momentNumber,
-  tourList,
-  type PlotData,
-  type TourMode,
-} from "@/lib/plot";
+import { eventOf, laneOf, momentNumber, tourList, type PlotData, type TourMode } from "@/lib/plot";
 import { cn } from "@/lib/utils";
 import { usePlotStore } from "@/stores/plotStore";
 
@@ -46,8 +39,16 @@ export function PlotTour({ data, links, state, onChange, onClose, onOpenFeature 
   const laneId = state.mode === "lane" ? (state.laneId ?? data.lanes.find((l) => l.main)?.id ?? data.lanes[0]?.id ?? null) : null;
   const list = useMemo(() => tourList(data, state.mode, laneId, links.structureOrder), [data, state.mode, laneId, links.structureOrder]);
 
-  const currentId = selection?.type === "event" && list.some((e) => e.id === selection.id) ? selection.id : (state.startId && list.some((e) => e.id === state.startId) ? state.startId : list[0]?.id);
-  const index = Math.max(0, list.findIndex((e) => e.id === currentId));
+  const currentId =
+    selection?.type === "event" && list.some((e) => e.id === selection.id)
+      ? selection.id
+      : state.startId && list.some((e) => e.id === state.startId)
+        ? state.startId
+        : list[0]?.id;
+  const index = Math.max(
+    0,
+    list.findIndex((e) => e.id === currentId),
+  );
   const event = list[index];
 
   useEffect(() => {

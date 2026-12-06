@@ -2,20 +2,13 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { enUS, fr } from "date-fns/locale";
-import {
-  Archive,
-  CalendarDays,
-  FileText,
-  Loader2,
-} from "lucide-react";
+import { Archive, CalendarDays, FileText } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SynopsisContent } from "@/components/workspace/SynopsisContent";
 import { ProjectLogo } from "@/components/workspace/ProjectVisuals";
-import {
-  useProjectSynopsis,
-  useSynopsisStore,
-} from "@/stores/synopsisStore";
+import { useProjectSynopsis, useSynopsisStore } from "@/stores/synopsisStore";
 import type { Project } from "@/types";
 
 /** Format des dates de date-fns pour chaque langue de l'interface. */
@@ -30,29 +23,18 @@ const DATE_LOCALES = { fr, en: enUS } as const;
  *
  * Le composant ne s'affiche pas lorsqu'aucune valeur n'est disponible.
  */
-function ReadonlyTagList({
-  label,
-  values,
-}: {
-  label: string;
-  values: string[];
-}) {
+function ReadonlyTagList({ label, values }: { label: string; values: string[] }) {
   if (values.length === 0) {
     return null;
   }
 
   return (
     <div className="space-y-2">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        {label}
-      </p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
 
       <div className="flex flex-wrap gap-2">
         {values.map((tag) => (
-          <span
-            key={tag}
-            className="inline-flex items-center rounded-md border bg-muted/40 px-2.5 py-1 text-xs font-medium"
-          >
+          <span key={tag} className="inline-flex items-center rounded-md border bg-muted/40 px-2.5 py-1 text-xs font-medium">
             {tag}
           </span>
         ))}
@@ -83,12 +65,7 @@ function SynopsisReadonly({ projectId }: { projectId: string }) {
     }
   }, [projectId, fetchSynopsis]);
 
-  const hasAnyContent =
-    synopsis &&
-    (synopsis.content.trim() !== "" ||
-      synopsis.genres.length > 0 ||
-      synopsis.subgenres.length > 0 ||
-      synopsis.tone.length > 0);
+  const hasAnyContent = synopsis && (synopsis.content.trim() !== "" || synopsis.genres.length > 0 || synopsis.subgenres.length > 0 || synopsis.tone.length > 0);
 
   return (
     <section className="mb-8">
@@ -103,9 +80,7 @@ function SynopsisReadonly({ projectId }: { projectId: string }) {
 
             <div>
               <CardTitle className="text-base">{t("synopsis.title")}</CardTitle>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                {t("synopsis.subtitle")}
-              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{t("synopsis.subtitle")}</p>
             </div>
           </div>
         </CardHeader>
@@ -113,16 +88,13 @@ function SynopsisReadonly({ projectId }: { projectId: string }) {
         <CardContent className="space-y-7 px-6 py-6">
           {loading && !synopsis && (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <LoadingDots className="h-4 w-4" />
               {t("synopsis.loading")}
             </p>
           )}
 
           {error && (
-            <p
-              role="alert"
-              className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
-            >
+            <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
               {error}
             </p>
           )}
@@ -131,9 +103,7 @@ function SynopsisReadonly({ projectId }: { projectId: string }) {
             <div className="rounded-lg border border-dashed p-6 text-center">
               <FileText className="mx-auto mb-3 h-8 w-8 text-muted-foreground/60" />
 
-              <p className="text-sm font-medium">
-                {t("synopsis.emptyTitle")}
-              </p>
+              <p className="text-sm font-medium">{t("synopsis.emptyTitle")}</p>
 
               <p className="mt-1 text-sm text-muted-foreground">
                 {/* Reprend les noms affichés dans la barre de gauche. */}
@@ -148,30 +118,17 @@ function SynopsisReadonly({ projectId }: { projectId: string }) {
           {hasAnyContent && (
             <>
               {/* Contenu principal du synopsis */}
-              {synopsis.content.trim() !== "" && (
-                <SynopsisContent html={synopsis.content} />
-              )}
+              {synopsis.content.trim() !== "" && <SynopsisContent html={synopsis.content} />}
 
               {/* Métadonnées narratives */}
-              {(synopsis.genres.length > 0 ||
-                synopsis.subgenres.length > 0 ||
-                synopsis.tone.length > 0) && (
+              {(synopsis.genres.length > 0 || synopsis.subgenres.length > 0 || synopsis.tone.length > 0) && (
                 <div className="border-t pt-6">
                   <div className="grid gap-6 sm:grid-cols-3">
-                    <ReadonlyTagList
-                      label={t("synopsis.genres")}
-                      values={synopsis.genres}
-                    />
+                    <ReadonlyTagList label={t("synopsis.genres")} values={synopsis.genres} />
 
-                    <ReadonlyTagList
-                      label={t("synopsis.subgenres")}
-                      values={synopsis.subgenres}
-                    />
+                    <ReadonlyTagList label={t("synopsis.subgenres")} values={synopsis.subgenres} />
 
-                    <ReadonlyTagList
-                      label={t("synopsis.tone")}
-                      values={synopsis.tone}
-                    />
+                    <ReadonlyTagList label={t("synopsis.tone")} values={synopsis.tone} />
                   </div>
                 </div>
               )}
@@ -200,38 +157,29 @@ function SynopsisReadonly({ projectId }: { projectId: string }) {
 export function WorkspaceHome({ project }: { project: Project }) {
   const { t, i18n } = useTranslation(["workspaceHome", "projects"]);
 
-  const dateLocale =
-    i18n.resolvedLanguage === "en" ? DATE_LOCALES.en : DATE_LOCALES.fr;
+  const dateLocale = i18n.resolvedLanguage === "en" ? DATE_LOCALES.en : DATE_LOCALES.fr;
 
-  const formatDate = (iso: string) =>
-    format(new Date(iso), "d MMMM yyyy", { locale: dateLocale });
+  const formatDate = (iso: string) => format(new Date(iso), "d MMMM yyyy", { locale: dateLocale });
 
   return (
-    <main className="flex min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
+    <main className="screen-scroll flex min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
       <div className="mx-auto w-full max-w-5xl 2xl:max-w-7xl min-[137.5rem]:max-w-[100rem] px-6 py-8 pb-24 lg:px-10">
         {/* ================================================================
             1. IDENTITÉ DU PROJET
             ================================================================ */}
 
         <header className="mb-8">
-
           {/* Nom à gauche, logo à droite, centrés l'un par rapport à l'autre ;
               le bord droit du logo s'aligne sur celui des cartes en dessous. */}
           <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
             <div className="min-w-0 flex-1">
-              <h1 className="break-words text-3xl font-semibold tracking-tight">
-                {project.name}
-              </h1>
+              <h1 className="break-words text-3xl font-semibold tracking-tight">{project.name}</h1>
 
               {/* Type + statut */}
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="rounded-md border bg-muted/40 px-2.5 py-1 text-xs font-medium">
-                  {t(`projects:types.${project.type}`)}
-                </span>
+                <span className="rounded-md border bg-muted/40 px-2.5 py-1 text-xs font-medium">{t(`projects:types.${project.type}`)}</span>
 
-                <span className="rounded-md border bg-muted/40 px-2.5 py-1 text-xs font-medium">
-                  {t(`projects:statuses.${project.status}`)}
-                </span>
+                <span className="rounded-md border bg-muted/40 px-2.5 py-1 text-xs font-medium">{t(`projects:statuses.${project.status}`)}</span>
 
                 {project.isArchived && (
                   <span className="inline-flex items-center gap-1 rounded-md border bg-muted/40 px-2.5 py-1 text-xs font-medium">
@@ -253,13 +201,9 @@ export function WorkspaceHome({ project }: { project: Project }) {
         {project.description && (
           <section className="mb-8">
             <div className="rounded-xl border bg-card p-6 shadow-sm">
-              <h2 className="mb-3 text-sm font-semibold">
-                {t("description")}
-              </h2>
+              <h2 className="mb-3 text-sm font-semibold">{t("description")}</h2>
 
-              <p className="whitespace-pre-wrap break-words text-sm leading-7 text-muted-foreground">
-                {project.description}
-              </p>
+              <p className="whitespace-pre-wrap break-words text-sm leading-7 text-muted-foreground">{project.description}</p>
             </div>
           </section>
         )}
@@ -277,9 +221,7 @@ export function WorkspaceHome({ project }: { project: Project }) {
         <section className="mb-8">
           <div className="rounded-xl border bg-card shadow-sm">
             <div className="border-b px-6 py-4">
-              <h2 className="text-sm font-semibold">
-                {t("info.title")}
-              </h2>
+              <h2 className="text-sm font-semibold">{t("info.title")}</h2>
             </div>
 
             <div className="grid sm:grid-cols-2">
@@ -288,13 +230,9 @@ export function WorkspaceHome({ project }: { project: Project }) {
                 <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
 
                 <div className="min-w-0">
-                  <p className="text-xs text-muted-foreground">
-                    {t("info.createdAt")}
-                  </p>
+                  <p className="text-xs text-muted-foreground">{t("info.createdAt")}</p>
 
-                  <p className="mt-1 break-words text-sm font-medium">
-                    {formatDate(project.createdAt)}
-                  </p>
+                  <p className="mt-1 break-words text-sm font-medium">{formatDate(project.createdAt)}</p>
                 </div>
               </div>
 
@@ -303,13 +241,9 @@ export function WorkspaceHome({ project }: { project: Project }) {
                 <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
 
                 <div className="min-w-0">
-                  <p className="text-xs text-muted-foreground">
-                    {t("info.updatedAt")}
-                  </p>
+                  <p className="text-xs text-muted-foreground">{t("info.updatedAt")}</p>
 
-                  <p className="mt-1 break-words text-sm font-medium">
-                    {formatDate(project.updatedAt)}
-                  </p>
+                  <p className="mt-1 break-words text-sm font-medium">{formatDate(project.updatedAt)}</p>
                 </div>
               </div>
             </div>

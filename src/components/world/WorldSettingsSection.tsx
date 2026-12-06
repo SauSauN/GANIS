@@ -1,9 +1,10 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SheetDisplayCard } from "@/components/project-settings/SheetDisplayCard";
-import { Loader2, Plus, RotateCcw, X } from "lucide-react";
+import { Plus, RotateCcw, X } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { LevelPicker } from "@/components/characters/LevelPicker";
 import { cardClass, cardContentClass, cardHeaderClass, fieldClass } from "@/components/workspace/views/PageShell";
@@ -56,9 +57,7 @@ export function WorldSettingsSection({ projectId, module }: { projectId: string;
   }
 
   function toggleCategory(category: string) {
-    const next = settings.categories.includes(category)
-      ? settings.categories.filter((item) => item !== category)
-      : [...settings.categories, category];
+    const next = settings.categories.includes(category) ? settings.categories.filter((item) => item !== category) : [...settings.categories, category];
     if (next.length === 0) return;
     void run("categories", () => setCategories(projectId, module, next));
   }
@@ -91,7 +90,7 @@ export function WorldSettingsSection({ projectId, module }: { projectId: string;
                 {tutorialText("button")}
               </Button>
             </div>
-            {busy === "enabled" && <Loader2 className="mt-1 size-4 animate-spin text-muted-foreground" aria-hidden="true" />}
+            {busy === "enabled" && <LoadingDots className="mt-1 size-4 text-muted-foreground" aria-hidden="true" />}
             <button
               type="button"
               role="switch"
@@ -296,7 +295,6 @@ function CustomTypesCard({ projectId, module }: { projectId: string; module: Wor
             {t("settings.types.add")}
           </Button>
         </div>
-
       </CardContent>
     </Card>
   );
@@ -349,8 +347,7 @@ function StatusListCard({ projectId, module }: { projectId: string; module: Worl
     <Card className={cardClass}>
       <CardHeader className={`${cardHeaderClass} flex flex-row items-start justify-between gap-4`}>
         <span className="min-w-0">
-          <CardTitle>{t("settings.statuses.title")}</CardTitle>
-          <CardDescription>{t("settings.statuses.description")}</CardDescription>
+          <TitleWithInfo info={t("settings.statuses.description")}>{t("settings.statuses.title")}</TitleWithInfo>
         </span>
         {customized && (
           <Button type="button" size="xs" variant="ghost" disabled={locked} onClick={() => void save(null)}>

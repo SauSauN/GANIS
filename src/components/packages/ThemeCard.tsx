@@ -26,54 +26,30 @@ export interface ThemeCardProps {
   onDelete?: () => void;
 }
 
-const badgeClass =
-  "inline-flex items-center rounded-full border px-2 py-0.5 text-[0.7rem] font-medium leading-4";
+const badgeClass = "inline-flex items-center rounded-full border px-2 py-0.5 text-[0.7rem] font-medium leading-4";
 
 /**
  * Carte d'un thème dans la page Packages : aperçu clair et sombre,
  * informations, et actions (utiliser, modifier, supprimer).
  */
-export function ThemeCard({
-  name,
-  description,
-  theme,
-  origin,
-  author,
-  version,
-  active,
-  onUse,
-  onEdit,
-  onCustomize,
-  onDelete,
-}: ThemeCardProps) {
+export function ThemeCard({ name, description, theme, origin, author, version, active, onUse, onEdit, onCustomize, onDelete }: ThemeCardProps) {
   const { t } = useTranslation(["packages", "relations"]);
 
   return (
     <article
       aria-label={name}
-      className={cn(
-        "flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-colors",
-        active && "border-primary ring-1 ring-primary",
-      )}
+      className={cn("flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-colors", active && "border-primary ring-1 ring-primary")}
     >
       {/* Aperçus clair et sombre */}
-      <div
-        role="img"
-        aria-label={t("card.previewLabel", { name })}
-        className="grid grid-cols-2 gap-2 border-b bg-muted/40 p-3"
-      >
+      <div role="img" aria-label={t("card.previewLabel", { name })} className="grid grid-cols-2 gap-2 border-b bg-muted/40 p-3">
         <figure className="space-y-1">
           <ThemeSwatch palette={theme.light} />
-          <figcaption className="text-[0.7rem] text-muted-foreground">
-            {t("card.light")}
-          </figcaption>
+          <figcaption className="text-[0.7rem] text-muted-foreground">{t("card.light")}</figcaption>
         </figure>
 
         <figure className="space-y-1">
           <ThemeSwatch palette={theme.dark} />
-          <figcaption className="text-[0.7rem] text-muted-foreground">
-            {t("card.dark")}
-          </figcaption>
+          <figcaption className="text-[0.7rem] text-muted-foreground">{t("card.dark")}</figcaption>
         </figure>
 
         {/* Couleurs des relations entre personnages */}
@@ -100,9 +76,7 @@ export function ThemeCard({
             <span
               className={cn(
                 badgeClass,
-                origin === "system"
-                  ? "border-border bg-secondary text-secondary-foreground"
-                  : "border-primary/30 bg-primary/10 text-primary",
+                origin === "system" ? "border-border bg-secondary text-secondary-foreground" : "border-primary/30 bg-primary/10 text-primary",
               )}
             >
               {t(origin === "system" ? "badges.system" : "badges.mine")}
@@ -117,25 +91,14 @@ export function ThemeCard({
           </div>
 
           <p className="mt-1 text-xs text-muted-foreground">
-            {t("card.by", { author })} · {t("badges.version", { version })} ·{" "}
-            {t("categories.theme")}
+            {t("card.by", { author })} · {t("badges.version", { version })} · {t("categories.theme")}
           </p>
 
-          {description && (
-            <p className="mt-2 line-clamp-2 text-sm leading-5 text-muted-foreground">
-              {description}
-            </p>
-          )}
+          {description && <p className="mt-2 line-clamp-2 text-sm leading-5 text-muted-foreground">{description}</p>}
         </div>
 
         <div className="mt-auto flex flex-wrap items-center gap-2">
-          <Button
-            size="sm"
-            variant={active ? "secondary" : "default"}
-            disabled={active}
-            onClick={onUse}
-            aria-pressed={active}
-          >
+          <Button size="sm" variant={active ? "secondary" : "default"} disabled={active} onClick={onUse} aria-pressed={active}>
             {active && <Check />}
             {t(active ? "card.inUse" : "card.use")}
           </Button>

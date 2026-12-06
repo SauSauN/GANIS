@@ -55,7 +55,7 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
   const again = eventsRetoldIn(data, nodeId);
   const hasChildren = (structure?.nodes ?? []).some((n) => n.parentId === nodeId);
   const lanes = visibleLanes(data);
-  const chosenLane = laneId && lanes.some((l) => l.id === laneId) ? laneId : (lanes.find((l) => l.main) ?? lanes[0])?.id ?? "";
+  const chosenLane = laneId && lanes.some((l) => l.id === laneId) ? laneId : ((lanes.find((l) => l.main) ?? lanes[0])?.id ?? "");
   const others = planOrder(data).filter((e) => e.nodeId !== nodeId && !e.alsoNodeIds.includes(nodeId));
 
   const show = (id: string, feature: "plot.board" | "plot.reading") => {
@@ -99,7 +99,9 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
           style={{ borderLeftColor: lane?.color }}
           title={t("scene.showOnBoard")}
         >
-          <span className="w-6 shrink-0 pt-0.5 text-xs font-semibold text-muted-foreground tabular-nums">{kind === "main" ? index + 1 : <Repeat2 className="size-3.5" aria-label={t("scene.retold")} />}</span>
+          <span className="w-6 shrink-0 pt-0.5 text-xs font-semibold text-muted-foreground tabular-nums">
+            {kind === "main" ? index + 1 : <Repeat2 className="size-3.5" aria-label={t("scene.retold")} />}
+          </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium">{event.title || t("untitled")}</span>
             <span className="block truncate text-xs text-muted-foreground">
@@ -112,10 +114,24 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
         <span className="flex shrink-0 items-center gap-0.5 opacity-60 group-hover/ev:opacity-100 focus-within:opacity-100">
           {kind === "main" && (
             <>
-              <Button variant="ghost" size="icon-sm" disabled={index === 0} onClick={() => mutate(projectId, (d) => moveInScene(d, nodeId, event.id, -1))} aria-label={t("scene.up", { title: event.title })} title={t("scene.upHint")}>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                disabled={index === 0}
+                onClick={() => mutate(projectId, (d) => moveInScene(d, nodeId, event.id, -1))}
+                aria-label={t("scene.up", { title: event.title })}
+                title={t("scene.upHint")}
+              >
                 <ArrowUp />
               </Button>
-              <Button variant="ghost" size="icon-sm" disabled={index === events.length - 1} onClick={() => mutate(projectId, (d) => moveInScene(d, nodeId, event.id, 1))} aria-label={t("scene.down", { title: event.title })} title={t("scene.downHint")}>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                disabled={index === events.length - 1}
+                onClick={() => mutate(projectId, (d) => moveInScene(d, nodeId, event.id, 1))}
+                aria-label={t("scene.down", { title: event.title })}
+                title={t("scene.downHint")}
+              >
                 <ArrowDown />
               </Button>
             </>

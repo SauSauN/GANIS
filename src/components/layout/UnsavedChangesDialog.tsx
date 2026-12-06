@@ -1,12 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { UnsavedQueueQuestion } from "@/components/layout/useUnsavedQueue";
 
 interface UnsavedChangesDialogProps {
@@ -33,15 +27,7 @@ interface UnsavedChangesDialogProps {
  * - Ne pas enregistrer (ses modifications sont perdues, puis élément suivant) ;
  * - Annuler (on s'arrête là : les éléments suivants ne sont pas touchés).
  */
-export function UnsavedChangesDialog({
-  reason,
-  question,
-  busy,
-  failed,
-  onSave,
-  onDiscard,
-  onCancel,
-}: UnsavedChangesDialogProps) {
+export function UnsavedChangesDialog({ reason, question, busy, failed, onSave, onDiscard, onCancel }: UnsavedChangesDialogProps) {
   const { t } = useTranslation("unsaved");
 
   if (!question) {
@@ -55,12 +41,10 @@ export function UnsavedChangesDialog({
   const step = question.hasNext ? "closeTabs" : reason;
 
   return (
-    <Dialog open onOpenChange={(next) => !next && !busy && onCancel()}>
+    <Dialog role="alertdialog" open onOpenChange={(next) => !next && !busy && onCancel()}>
       <DialogHeader>
         {question.total > 1 && (
-          <p className="text-xs font-medium text-muted-foreground">
-            {t("progress", { current: question.current, total: question.total })}
-          </p>
+          <p className="text-xs font-medium text-muted-foreground">{t("progress", { current: question.current, total: question.total })}</p>
         )}
 
         <DialogTitle>{t("title.one", { name: question.label })}</DialogTitle>
@@ -68,11 +52,7 @@ export function UnsavedChangesDialog({
         <DialogDescription>{t(`description.${reason}`)}</DialogDescription>
       </DialogHeader>
 
-      {remaining > 0 && (
-        <p className="mt-3 text-sm text-muted-foreground">
-          {t("remaining", { count: remaining })}
-        </p>
-      )}
+      {remaining > 0 && <p className="mt-3 text-sm text-muted-foreground">{t("remaining", { count: remaining })}</p>}
 
       {failed && (
         <p role="alert" className="mt-4 text-sm text-destructive">

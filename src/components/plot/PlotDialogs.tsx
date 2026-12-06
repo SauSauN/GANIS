@@ -1,3 +1,4 @@
+import { NumberStepper } from "@/components/common/NumberStepper";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { blankEvent } from "@/components/plot/actions";
@@ -73,7 +74,8 @@ export function PlotTemplatesDialog({ open, projectId, data, onClose }: { open: 
     });
   }
 
-  const card = "flex h-full w-full flex-col items-start rounded-lg border p-3 text-left transition-colors hover:border-primary hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+  const card =
+    "flex h-full w-full flex-col items-start rounded-lg border p-3 text-left transition-colors hover:border-primary hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
   const draftSteps = draft ? parseSteps(draft.steps) : [];
 
   return (
@@ -86,7 +88,15 @@ export function PlotTemplatesDialog({ open, projectId, data, onClose }: { open: 
       <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
         <label className="flex items-center gap-2">
           {t("templates.rows")}
-          <input type="number" min={4} value={rows} placeholder={t("common:placeholders.rows")} onChange={(e) => setRows(Math.max(4, Number.parseInt(e.target.value, 10) || 4))} className={cn(fieldClass, "h-8 w-20")} />
+          <NumberStepper
+            value={rows}
+            min={4}
+            placeholder={t("common:placeholders.rows")}
+            aria-label={t("templates.rows")}
+            onChange={(value) => value !== null && setRows(Math.max(4, Math.round(value)))}
+            size="sm"
+            valueClassName="w-12"
+          />
         </label>
         <label className="flex items-center gap-2">
           <input type="checkbox" className="size-4 accent-primary" checked={replace} onChange={(e) => setReplace(e.target.checked)} />
@@ -118,11 +128,24 @@ export function PlotTemplatesDialog({ open, projectId, data, onClose }: { open: 
             <div className="mb-3 rounded-lg border bg-muted/30 p-3">
               <label className="block text-xs font-semibold text-muted-foreground">
                 {t("templates.name")}
-                <input autoFocus value={draft.name} maxLength={80} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder={t("templates.namePlaceholder")} className={cn(fieldClass, "mt-1 h-8")} />
+                <input
+                  autoFocus
+                  value={draft.name}
+                  maxLength={80}
+                  onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                  placeholder={t("templates.namePlaceholder")}
+                  className={cn(fieldClass, "mt-1 h-8")}
+                />
               </label>
               <label className="mt-3 block text-xs font-semibold text-muted-foreground">
                 {t("templates.stepsLabel")}
-                <textarea rows={6} value={draft.steps} onChange={(e) => setDraft({ ...draft, steps: e.target.value })} placeholder={t("templates.stepsPlaceholder")} className={cn(fieldClass, "mt-1 resize-y py-2 leading-6 font-normal")} />
+                <textarea
+                  rows={6}
+                  value={draft.steps}
+                  onChange={(e) => setDraft({ ...draft, steps: e.target.value })}
+                  placeholder={t("templates.stepsPlaceholder")}
+                  className={cn(fieldClass, "mt-1 resize-y py-2 leading-6 font-normal")}
+                />
               </label>
               <p className="mt-1 text-xs text-muted-foreground">{t("templates.stepsHint", { count: draftSteps.length })}</p>
               <div className="mt-3 flex justify-end gap-2">
@@ -150,10 +173,23 @@ export function PlotTemplatesDialog({ open, projectId, data, onClose }: { open: 
                     <span className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">{tpl.steps.join(" · ")}</span>
                   </button>
                   <span className="absolute top-2 right-2 flex gap-0.5 opacity-0 group-hover/tpl:opacity-100 focus-within:opacity-100">
-                    <Button variant="ghost" size="icon-xs" aria-label={t("templates.edit", { name: tpl.name })} title={t("templates.edit", { name: tpl.name })} onClick={() => setDraft({ id: tpl.id, name: tpl.name, steps: tpl.steps.join("\n") })}>
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      aria-label={t("templates.edit", { name: tpl.name })}
+                      title={t("templates.edit", { name: tpl.name })}
+                      onClick={() => setDraft({ id: tpl.id, name: tpl.name, steps: tpl.steps.join("\n") })}
+                    >
                       <Pencil />
                     </Button>
-                    <Button variant="ghost" size="icon-xs" className="hover:text-destructive" aria-label={t("templates.remove", { name: tpl.name })} title={t("templates.remove", { name: tpl.name })} onClick={() => removeTemplate(tpl.id)}>
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      className="hover:text-destructive"
+                      aria-label={t("templates.remove", { name: tpl.name })}
+                      title={t("templates.remove", { name: tpl.name })}
+                      onClick={() => removeTemplate(tpl.id)}
+                    >
                       <Trash2 />
                     </Button>
                   </span>
@@ -196,7 +232,19 @@ export function PlotTemplatesDialog({ open, projectId, data, onClose }: { open: 
   );
 }
 
-export function PlotStructureImportDialog({ open, projectId, data, links, onClose }: { open: boolean; projectId: string; data: PlotData; links: PlotLinks; onClose: () => void }) {
+export function PlotStructureImportDialog({
+  open,
+  projectId,
+  data,
+  links,
+  onClose,
+}: {
+  open: boolean;
+  projectId: string;
+  data: PlotData;
+  links: PlotLinks;
+  onClose: () => void;
+}) {
   const { t } = useTranslation(["plot", "common"]);
   const { levels } = useProjectStructure(projectId);
   const mutate = usePlotStore((s) => s.mutate);
@@ -208,7 +256,14 @@ export function PlotStructureImportDialog({ open, projectId, data, links, onClos
     if (!open) return;
     const counts = levels.map((_, i) => links.nodes.filter((n) => n.level === i).length);
     // Par défaut : le deuxième niveau (chapitres, séquences…) s'il existe.
-    setLevel(counts[1] ? 1 : Math.max(0, counts.findIndex((c) => c > 0)));
+    setLevel(
+      counts[1]
+        ? 1
+        : Math.max(
+            0,
+            counts.findIndex((c) => c > 0),
+          ),
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 

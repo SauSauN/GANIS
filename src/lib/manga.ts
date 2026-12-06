@@ -250,7 +250,18 @@ export const PRODUCTION_STAGE_COLORS: Record<ProductionStage | "none", string> =
 
 /** Sortes de pages hors récit, dans l'ordre où on les propose. */
 export const EXTRA_PAGE_KINDS: readonly ExtraPageKind[] = [
-  "cover", "title", "toc", "credits", "cast", "foreword", "bonus", "afterword", "preview", "blank", "backCover", "other",
+  "cover",
+  "title",
+  "toc",
+  "credits",
+  "cast",
+  "foreword",
+  "bonus",
+  "afterword",
+  "preview",
+  "blank",
+  "backCover",
+  "other",
 ];
 
 /** Couvertures : hors des pages intérieures, sans folio. */
@@ -284,9 +295,7 @@ export interface VolumeExtras {
 }
 
 export function extrasOfVolume(extras: readonly MangaExtraPage[], volumeId: string | null): VolumeExtras {
-  const mine = extras
-    .filter((extra) => extra.volumeId === volumeId)
-    .sort((a, b) => a.position - b.position || a.createdAt.localeCompare(b.createdAt));
+  const mine = extras.filter((extra) => extra.volumeId === volumeId).sort((a, b) => a.position - b.position || a.createdAt.localeCompare(b.createdAt));
   return {
     cover: mine.find((extra) => extra.kind === "cover") ?? null,
     backCover: mine.find((extra) => extra.kind === "backCover") ?? null,
@@ -590,24 +599,32 @@ export function buildScriptExport(input: ScriptExportInput): ExportDocument {
       if (entry.chapter) {
         blocks.push({ type: "heading", level: 1, text: input.labelOf(entry.chapter), pageBreakBefore: blocks.length > 0 });
         if (entry.chapter.summary.trim()) blocks.push({ type: "paragraph", runs: [{ text: entry.chapter.summary.trim(), italics: true }] });
-        if (entry.chapter.narrativeGoal.trim()) blocks.push({ type: "paragraph", runs: [{ text: `${labels.goal} `, bold: true }, { text: entry.chapter.narrativeGoal.trim() }] });
+        if (entry.chapter.narrativeGoal.trim())
+          blocks.push({ type: "paragraph", runs: [{ text: `${labels.goal} `, bold: true }, { text: entry.chapter.narrativeGoal.trim() }] });
       }
     }
 
     const panels = input.panels.get(entry.page.id) ?? [];
     const pageLabel = withFolio && labels.folio ? labels.folio(entry.folio, input.labelOf(entry.page)) : input.labelOf(entry.page);
     blocks.push({ type: "heading", level: 2, text: labels.pageHeading(pageLabel, panels.length) });
-    const pageNotes = [entry.page.rhythm ? labels.rhythm(labels.rhythmName(entry.page.rhythm)) : "", entry.page.pageTurn ? labels.pageTurn : ""].filter(Boolean);
+    const pageNotes = [entry.page.rhythm ? labels.rhythm(labels.rhythmName(entry.page.rhythm)) : "", entry.page.pageTurn ? labels.pageTurn : ""].filter(
+      Boolean,
+    );
     if (pageNotes.length) blocks.push({ type: "paragraph", runs: [{ text: pageNotes.join(" · "), italics: true }] });
     if (entry.page.summary.trim()) blocks.push(plain(entry.page.summary.trim()));
     if (!panels.length) blocks.push({ type: "paragraph", runs: [{ text: labels.noPanels, italics: true }] });
 
     panels.forEach((panel, index) => {
       const framing = panel.framing ? labels.framing(panel.framing) : "";
-      blocks.push({ type: "heading", level: 3, text: labels.panelHeading(index + 1, [framing, panel.rhythm ? labels.rhythmName(panel.rhythm) : ""].filter(Boolean).join(" · ")) });
+      blocks.push({
+        type: "heading",
+        level: 3,
+        text: labels.panelHeading(index + 1, [framing, panel.rhythm ? labels.rhythmName(panel.rhythm) : ""].filter(Boolean).join(" · ")),
+      });
       if (panel.action.trim()) blocks.push(plain(panel.action.trim()));
-      const field = (label: string, value: string) => value.trim() && blocks.push({ type: "paragraph", runs: [{ text: `${label} `, bold: true }, { text: value.trim() }], inset: 1 });
-      const place = panel.locationId ? locationById.get(panel.locationId)?.name ?? "" : "";
+      const field = (label: string, value: string) =>
+        value.trim() && blocks.push({ type: "paragraph", runs: [{ text: `${label} `, bold: true }, { text: value.trim() }], inset: 1 });
+      const place = panel.locationId ? (locationById.get(panel.locationId)?.name ?? "") : "";
       field(labels.place, [place, panel.moment].filter((v) => v.trim()).join(" — "));
       field(labels.setting, panel.setting);
       field(
@@ -626,7 +643,10 @@ export function buildScriptExport(input: ScriptExportInput): ExportDocument {
         if (!text.content.trim()) continue;
         blocks.push({
           type: "paragraph",
-          runs: [{ text: `${labels.textLabel(text.kind, speaker(text.characterId))} `, bold: true }, { text: text.content.trim(), italics: text.kind === "thought" }],
+          runs: [
+            { text: `${labels.textLabel(text.kind, speaker(text.characterId))} `, bold: true },
+            { text: text.content.trim(), italics: text.kind === "thought" },
+          ],
           inset: 2,
         });
       }

@@ -1,3 +1,4 @@
+import { NumberStepper } from "@/components/common/NumberStepper";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Flame, PenLine, RotateCcw } from "lucide-react";
@@ -30,10 +31,7 @@ export function WritingTodayStatus() {
   const words = Math.max(0, stats.wordsToday);
   const reached = stats.dailyGoal !== null && words >= stats.dailyGoal;
   return (
-    <span
-      className={cn("flex items-center gap-1 tabular-nums", reached && "text-success")}
-      title={t("today.sessionHint", { count: session })}
-    >
+    <span className={cn("flex items-center gap-1 tabular-nums", reached && "text-success")} title={t("today.sessionHint", { count: session })}>
       <PenLine className="h-3 w-3" aria-hidden="true" />
       {stats.dailyGoal
         ? t("today.statusGoal", { words: words.toLocaleString(), goal: stats.dailyGoal.toLocaleString() })
@@ -84,8 +82,8 @@ export function WritingTodayCard({ projectId }: { projectId: string }) {
   const percent = goalPercent(words, goal);
   const max = Math.max(goal ?? 0, ...stats.days.map((d) => d.words), 1);
 
-  async function commit() {
-    const value = draft.trim() === "" ? null : Number.parseInt(draft, 10);
+  async function commit(text = draft) {
+    const value = text.trim() === "" ? null : Number.parseInt(text, 10);
     if (value !== null && (!Number.isFinite(value) || value < 0)) {
       setDraft(goal ? String(goal) : "");
       return;
@@ -115,16 +113,19 @@ export function WritingTodayCard({ projectId }: { projectId: string }) {
           </div>
           <label className="flex flex-col gap-1.5 text-sm font-medium sm:items-end">
             {t("today.goal")}
-            <input
-              type="number"
+            <NumberStepper
+              value={goal ?? null}
               min={0}
               step={100}
-              value={draft}
+              allowEmpty
               placeholder={t("today.goalPlaceholder")}
-              onChange={(e) => setDraft(e.target.value)}
-              onBlur={() => void commit()}
-              onKeyDown={(e) => e.key === "Enter" && void commit()}
-              className="h-9 w-32 rounded-md border border-input bg-background px-3 text-right text-sm font-normal tabular-nums outline-none focus:ring-2 focus:ring-ring"
+              aria-label={t("today.goal")}
+              onChange={(value) => {
+                const text = value === null ? "" : String(Math.round(value));
+                setDraft(text);
+                void commit(text);
+              }}
+              valueClassName="w-20"
             />
           </label>
         </div>
@@ -160,17 +161,17 @@ export function WritingTodayCard({ projectId }: { projectId: string }) {
         <figcaption className="mb-2 text-sm text-muted-foreground">{t("today.recent")}</figcaption>
         <div className="relative flex h-28 items-end gap-[3px]" role="img" aria-label={t("today.recent")}>
           {goal ? (
-            <div className="pointer-events-none absolute inset-x-0 border-t border-dashed border-muted-foreground/40" style={{ bottom: `${(goal / max) * 100}%` }} aria-hidden="true" />
+            <div
+              className="pointer-events-none absolute inset-x-0 border-t border-dashed border-muted-foreground/40"
+              style={{ bottom: `${(goal / max) * 100}%` }}
+              aria-hidden="true"
+            />
           ) : null}
           {stats.days.map((day) => {
             const value = Math.max(0, day.words);
             const met = goal !== null && value >= goal;
             return (
-              <div
-                key={day.day}
-                className="group relative flex h-full flex-1 items-end"
-                title={`${dayLabel(day.day)} · ${t("words", { count: value })}`}
-              >
+              <div key={day.day} className="group relative flex h-full flex-1 items-end" title={`${dayLabel(day.day)} · ${t("words", { count: value })}`}>
                 <div
                   className={cn(
                     "w-full rounded-t-sm",

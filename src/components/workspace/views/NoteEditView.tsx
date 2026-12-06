@@ -29,7 +29,6 @@ interface NoteEditViewProps {
   onOpenFeature?: (featureId: string) => void;
 }
 
-
 /**
  * Une note ouverte dans son onglet : titre, dossier, épingle et éditeur.
  *
@@ -108,7 +107,6 @@ export function NoteEditView({ projectId, noteId, onClose, onOpenFeature }: Note
     i18n.on("languageChanged", onChange);
     return () => i18n.off("languageChanged", onChange);
   }, []);
-
 
   // --- Enregistrement ----------------------------------------------------------
 
@@ -194,11 +192,7 @@ export function NoteEditView({ projectId, noteId, onClose, onOpenFeature }: Note
   // --- Affichage -----------------------------------------------------------------
 
   if (notFound) {
-    return (
-      <main className="flex flex-1 items-center justify-center p-8 text-sm text-muted-foreground">
-        {t("edit.notFound")}
-      </main>
-    );
+    return <main className="flex flex-1 items-center justify-center p-8 text-sm text-muted-foreground">{t("edit.notFound")}</main>;
   }
 
   if (!note) {
@@ -215,20 +209,20 @@ export function NoteEditView({ projectId, noteId, onClose, onOpenFeature }: Note
             </Button>
           </>
         ) : (
-          <p>{t("edit.loading")}</p>
+          <p className="loading-delayed">{t("edit.loading")}</p>
         )}
       </main>
     );
   }
 
   return (
-    <main className="relative flex min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
+    <main className="screen-scroll relative flex min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
       <div className="mx-auto w-full max-w-5xl px-6 py-6 pb-24 lg:px-10">
         {/* En-tête dans une carte de la même couleur que la zone d'écriture (voir NoteEditor). */}
         <header className="mb-4 space-y-3 rounded-xl border bg-card px-6 py-4 shadow-sm sm:px-10">
           {note.system && (
             <p className="flex items-start gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
-              <FolderLock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+              <FolderLock className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span>{t("system.banner")}</span>
             </p>
           )}
@@ -258,9 +252,7 @@ export function NoteEditView({ projectId, noteId, onClose, onOpenFeature }: Note
             </label>
 
             <Separator />
-            <span className="min-w-0 truncate px-1 tabular-nums">
-              {t("edit.updated", { date: formatNoteDate(note.updatedAt, i18n.language) })}
-            </span>
+            <span className="min-w-0 truncate px-1 tabular-nums">{t("edit.updated", { date: formatNoteDate(note.updatedAt, i18n.language) })}</span>
 
             <div className="ml-auto flex shrink-0 items-center gap-0.5">
               {/* Annuler / Rétablir à gauche des autres actions, séparés par un trait. */}
@@ -315,7 +307,6 @@ export function NoteEditView({ projectId, noteId, onClose, onOpenFeature }: Note
               />
             </div>
           </div>
-
         </header>
 
         <NoteEditor

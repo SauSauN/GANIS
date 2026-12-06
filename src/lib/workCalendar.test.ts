@@ -28,9 +28,12 @@ describe("calendrier de travail", () => {
   it("séries, pauses, mois et rythme", () => {
     const today = new Date(2026, 2, 10); // 10 mars
     const data = [
-      d("2026-01-05", 60), d("2026-01-06", 30), d("2026-01-07", 90),
+      d("2026-01-05", 60),
+      d("2026-01-06", 30),
+      d("2026-01-07", 90),
       d("2026-02-20", 120),
-      d("2026-03-09", 20), d("2026-03-10", 40),
+      d("2026-03-09", 20),
+      d("2026-03-10", 40),
       d("2026-04-01", 999), // futur : ignoré
     ];
     const s = summarize(2026, data, today);

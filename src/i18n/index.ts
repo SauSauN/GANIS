@@ -6,12 +6,14 @@ import enCharacters from "./locales/en/characters.json";
 import enCommon from "./locales/en/common.json";
 import enDashboard from "./locales/en/dashboard.json";
 import enErrors from "./locales/en/errors.json";
+import enFirstRun from "./locales/en/firstRun.json";
 import enLocations from "./locales/en/locations.json";
 import enLogin from "./locales/en/login.json";
 import enModules from "./locales/en/modules.json";
 import enWorkCalendar from "./locales/en/workCalendar.json";
 import enDocuments from "./locales/en/documents.json";
 import enPlot from "./locales/en/plot.json";
+import enCoherence from "./locales/en/coherence.json";
 import enGlossary from "./locales/en/glossary.json";
 import enSearch from "./locales/en/search.json";
 import enHistory from "./locales/en/history.json";
@@ -50,12 +52,14 @@ import frCharacters from "./locales/fr/characters.json";
 import frCommon from "./locales/fr/common.json";
 import frDashboard from "./locales/fr/dashboard.json";
 import frErrors from "./locales/fr/errors.json";
+import frFirstRun from "./locales/fr/firstRun.json";
 import frLocations from "./locales/fr/locations.json";
 import frLogin from "./locales/fr/login.json";
 import frModules from "./locales/fr/modules.json";
 import frWorkCalendar from "./locales/fr/workCalendar.json";
 import frDocuments from "./locales/fr/documents.json";
 import frPlot from "./locales/fr/plot.json";
+import frCoherence from "./locales/fr/coherence.json";
 import frGlossary from "./locales/fr/glossary.json";
 import frSearch from "./locales/fr/search.json";
 import frHistory from "./locales/fr/history.json";
@@ -138,11 +142,13 @@ export const resources = {
     common: frCommon,
     dashboard: frDashboard,
     errors: frErrors,
+    firstRun: frFirstRun,
     login: frLogin,
     modules: frModules,
     workCalendar: frWorkCalendar,
     documents: frDocuments,
     plot: frPlot,
+    coherence: frCoherence,
     glossary: frGlossary,
     search: frSearch,
     history: frHistory,
@@ -184,11 +190,13 @@ export const resources = {
     common: enCommon,
     dashboard: enDashboard,
     errors: enErrors,
+    firstRun: enFirstRun,
     login: enLogin,
     modules: enModules,
     workCalendar: enWorkCalendar,
     documents: enDocuments,
     plot: enPlot,
+    coherence: enCoherence,
     glossary: enGlossary,
     search: enSearch,
     history: enHistory,
@@ -279,6 +287,7 @@ void i18n.use(initReactI18next).init({
     "common",
     "dashboard",
     "errors",
+    "firstRun",
     "login",
     "modules",
     "workCalendar",

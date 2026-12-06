@@ -1,6 +1,8 @@
+import { NumberStepper } from "@/components/common/NumberStepper";
 import { useEffect, useMemo, useState, type ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
-import { BetweenHorizontalEnd, BetweenHorizontalStart, Loader2, Trash2 } from "lucide-react";
+import { BetweenHorizontalEnd, BetweenHorizontalStart, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,10 +24,10 @@ import { cn } from "@/lib/utils";
 import type { Structure, StructureNumbering } from "@/types";
 import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
+import { IconSwap } from "@/components/common/IconSwap";
 
 const fieldClass =
   "w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
-
 
 /** Niveau en cours de modification. */
 interface DraftLevel {
@@ -64,9 +66,7 @@ function toDraft(levels: ResolvedLevel[], counts: number[]): DraftLevel[] {
 
 /** Les champs comparés pour savoir s'il y a des modifications. */
 const signature = (levels: DraftLevel[]) =>
-  JSON.stringify(
-    levels.map(({ id, one, other, numbering, start, digits, color }) => [id, one, other, numbering, start, digits, color]),
-  );
+  JSON.stringify(levels.map(({ id, one, other, numbering, start, digits, color }) => [id, one, other, numbering, start, digits, color]));
 
 interface StructureLevelsEditorProps {
   projectId: string;
@@ -77,12 +77,8 @@ interface StructureLevelsEditorProps {
   onSaved: () => Promise<unknown> | void;
   /** Bouton « Annuler » (facultatif) : ferme l'éditeur. */
   onCancel?: () => void;
-  /**
-   * Couleurs des niveaux modifiables ici (paramètres du projet). Sinon, un
-   * lien `onOpenColorSettings` mène aux paramètres.
-   */
+  /** Couleurs des niveaux modifiables ici (paramètres du projet). */
   showColors?: boolean;
-  onOpenColorSettings?: () => void;
 }
 
 /**
@@ -94,15 +90,7 @@ interface StructureLevelsEditorProps {
  * éléments suivent leur niveau : insérer « Arc » entre « Tome » et
  * « Chapitre » ne change rien aux chapitres existants.
  */
-export function StructureLevelsEditor({
-  projectId,
-  structure,
-  levels,
-  onSaved,
-  onCancel,
-  showColors = false,
-  onOpenColorSettings,
-}: StructureLevelsEditorProps) {
+export function StructureLevelsEditor({ projectId, structure, levels, onSaved, onCancel, showColors = false }: StructureLevelsEditorProps) {
   const { t } = useTranslation(["structure", "common"]);
 
   const counts = useMemo(() => countByLevel(structure.nodes, levels.length), [structure.nodes, levels.length]);
@@ -115,6 +103,16 @@ export function StructureLevelsEditor({
   useEffect(() => {
     setDraft(initial);
   }, [initial]);
+
+  /** Niveaux dont la numérotation (mode, premier numéro, format) est affichée (« Voir plus »). */
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  const toggleMore = (key: string) =>
+    setExpanded((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
 
   const dirty = signature(draft) !== signature(initial);
   const valid = draft.every((level) => level.one.trim() !== "");
@@ -171,9 +169,7 @@ export function StructureLevelsEditor({
     }
   }
 
-  const example = levelsExample(
-    draft.map((level) => ({ ...level, one: level.one.trim() || "…" })),
-  );
+  const example = levelsExample(draft.map((level) => ({ ...level, one: level.one.trim() || "…" })));
 
   return (
     <div className="space-y-4">
@@ -185,13 +181,8 @@ export function StructureLevelsEditor({
           return (
             <li key={level.key} className="rounded-lg border bg-background p-3">
               <div className="mb-3 flex items-center gap-2">
-                <span
-                  className="h-2.5 w-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: level.color ?? defaultLevelColor(index) }}
-                />
-                <span className="text-xs font-medium text-muted-foreground">
-                  {t("levels.position", { number: index + 1 })}
-                </span>
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: level.color ?? defaultLevelColor(index) }} />
+                <span className="text-xs font-medium text-muted-foreground">{t("levels.position", { number: index + 1 })}</span>
                 {level.count > 0 && (
                   <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground tabular-nums">
                     {t("levels.count", { count: level.count })}
@@ -199,18 +190,10 @@ export function StructureLevelsEditor({
                 )}
 
                 <span className="ml-auto flex items-center gap-0.5">
-                  <IconAction
-                    label={t("levels.insertAbove")}
-                    disabled={saving || draft.length >= MAX_LEVELS}
-                    onClick={() => insert(index)}
-                  >
+                  <IconAction label={t("levels.insertAbove")} disabled={saving || draft.length >= MAX_LEVELS} onClick={() => insert(index)}>
                     <BetweenHorizontalStart className="h-4 w-4" />
                   </IconAction>
-                  <IconAction
-                    label={t("levels.insertBelow")}
-                    disabled={saving || draft.length >= MAX_LEVELS}
-                    onClick={() => insert(index + 1)}
-                  >
+                  <IconAction label={t("levels.insertBelow")} disabled={saving || draft.length >= MAX_LEVELS} onClick={() => insert(index + 1)}>
                     <BetweenHorizontalEnd className="h-4 w-4" />
                   </IconAction>
                   <IconAction
@@ -224,7 +207,7 @@ export function StructureLevelsEditor({
                 </span>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.4fr]">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor={`${prefix}-one`}>{t("levels.one")}</Label>
                   <Input
@@ -249,121 +232,118 @@ export function StructureLevelsEditor({
                     onChange={(e) => update(level.key, { other: e.target.value })}
                   />
                 </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor={`${prefix}-numbering`}>{t("levels.numbering")}</Label>
-                  <select
-                    id={`${prefix}-numbering`}
-                    value={level.numbering}
-                    disabled={saving}
-                    onChange={(e) => update(level.key, { numbering: e.target.value as StructureNumbering })}
-                    className={cn(fieldClass, "h-9")}
-                  >
-                    {NUMBERINGS.map((numbering) => (
-                      <option key={numbering} value={numbering}>
-                        {numbering === "perParent"
-                          ? parent
-                            ? t("levels.numberings.perParent", { parent: parent.one.trim() || "…" })
-                            : t("levels.numberings.perParentRoot")
-                          : t(`levels.numberings.${numbering}`)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
               </div>
 
-              {/* En bas : « Commencer à », format et couleur, sur une ligne. */}
-              <div className="mt-3 flex flex-wrap items-end gap-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor={`${prefix}-start`}>{t("levels.start")}</Label>
-                  <Input
-                    id={`${prefix}-start`}
-                    type="number"
-                    min={0}
-                    max={MAX_START}
-                    value={level.start}
-                    placeholder={t("common:placeholders.startNumber")}
-                    disabled={saving || level.numbering === "none"}
-                    onChange={(e) =>
-                      update(level.key, {
-                        start: Math.min(MAX_START, Math.max(0, Math.trunc(Number(e.target.value) || 0))),
-                      })
-                    }
-                    className="w-24"
+              {/* Derrière « Voir plus », sur la même grille que les noms : la numérotation
+                  sous le nom (même largeur), « Commencer à » et le format sous le pluriel. */}
+              {expanded.has(level.key) && (
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor={`${prefix}-numbering`}>{t("levels.numbering")}</Label>
+                    <select
+                      id={`${prefix}-numbering`}
+                      value={level.numbering}
+                      disabled={saving}
+                      onChange={(e) => update(level.key, { numbering: e.target.value as StructureNumbering })}
+                      className={cn(fieldClass, "h-9")}
+                    >
+                      {NUMBERINGS.map((numbering) => (
+                        <option key={numbering} value={numbering}>
+                          {numbering === "perParent"
+                            ? parent
+                              ? t("levels.numberings.perParent", { parent: parent.one.trim() || "…" })
+                              : t("levels.numberings.perParentRoot")
+                            : t(`levels.numberings.${numbering}`)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex flex-wrap items-end gap-3">
+                    <div className="space-y-1.5">
+                      <Label htmlFor={`${prefix}-start`}>{t("levels.start")}</Label>
+                      <NumberStepper
+                        id={`${prefix}-start`}
+                        value={level.start}
+                        min={0}
+                        max={MAX_START}
+                        placeholder={t("common:placeholders.startNumber")}
+                        disabled={saving || level.numbering === "none"}
+                        onChange={(value) =>
+                          value !== null &&
+                          update(level.key, {
+                            start: Math.min(MAX_START, Math.max(0, Math.trunc(value))),
+                          })
+                        }
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label htmlFor={`${prefix}-digits`}>{t("levels.digits")}</Label>
+                      <select
+                        id={`${prefix}-digits`}
+                        value={level.digits}
+                        disabled={saving || level.numbering === "none"}
+                        onChange={(e) => update(level.key, { digits: Number(e.target.value) })}
+                        className={cn(fieldClass, "h-9 w-24")}
+                      >
+                        {Array.from({ length: MAX_DIGITS }, (_, i) => i + 1).map((digits) => (
+                          <option key={digits} value={digits}>
+                            {formatNumber(Math.max(level.start, 1), digits)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Couleur du niveau (paramètres du projet). */}
+              {showColors && (
+                <div className="mt-3 space-y-1.5">
+                  <p className="text-sm leading-none font-medium">{t("colors.level")}</p>
+                  <ColorSwatches
+                    label={`${t("colors.level")} : ${level.one || t("levels.position", { number: index + 1 })}`}
+                    value={level.color}
+                    fallback={defaultLevelColor(index)}
+                    resetLabel={t("colors.useDefault")}
+                    disabled={saving}
+                    onChange={(color) => update(level.key, { color })}
                   />
                 </div>
+              )}
 
-                <div className="space-y-1.5">
-                  <Label htmlFor={`${prefix}-digits`}>{t("levels.digits")}</Label>
-                  <select
-                    id={`${prefix}-digits`}
-                    value={level.digits}
-                    disabled={saving || level.numbering === "none"}
-                    onChange={(e) => update(level.key, { digits: Number(e.target.value) })}
-                    className={cn(fieldClass, "h-9 w-24")}
-                  >
-                    {Array.from({ length: MAX_DIGITS }, (_, i) => i + 1).map((digits) => (
-                      <option key={digits} value={digits}>
-                        {formatNumber(Math.max(level.start, 1), digits)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {showColors && (
-                  <div className="space-y-1.5">
-                    <p className="text-sm leading-none font-medium">{t("colors.level")}</p>
-                    <ColorSwatches
-                      label={`${t("colors.level")} : ${level.one || t("levels.position", { number: index + 1 })}`}
-                      value={level.color}
-                      fallback={defaultLevelColor(index)}
-                      resetLabel={t("colors.useDefault")}
-                      disabled={saving}
-                      onChange={(color) => update(level.key, { color })}
-                    />
-                  </div>
-                )}
-              </div>
+              <button
+                type="button"
+                aria-expanded={expanded.has(level.key)}
+                onClick={() => toggleMore(level.key)}
+                className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                <IconSwap state={expanded.has(level.key)}>
+                  {expanded.has(level.key) ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
+                </IconSwap>
+                {expanded.has(level.key) ? t("levels.showLess") : t("levels.showMore")}
+              </button>
             </li>
           );
         })}
       </ol>
 
-      {!showColors && onOpenColorSettings && (
-        <p className="text-xs text-muted-foreground">
-          {t("colors.inSettings")}{" "}
-          <button
-            type="button"
-            onClick={onOpenColorSettings}
-            className="font-medium text-primary underline-offset-4 hover:underline"
-          >
-            {t("colors.openSettings")}
-          </button>
-        </p>
-      )}
-
-      {draft.length >= MAX_LEVELS && (
-        <p className="text-xs text-muted-foreground">{t("levels.max", { max: MAX_LEVELS })}</p>
-      )}
+      {draft.length >= MAX_LEVELS && <p className="text-xs text-muted-foreground">{t("levels.max", { max: MAX_LEVELS })}</p>}
 
       <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 rounded-md bg-muted/50 px-3 py-2 text-sm">
         <span className="text-muted-foreground">{t("levels.example")} :</span>
         {example.split(" › ").map((part, index) => (
           <span key={index} className="inline-flex items-center gap-1.5 font-medium">
             {index > 0 && <span className="text-muted-foreground">›</span>}
-            <span
-              className="size-2 rounded-full"
-              style={{ backgroundColor: draft[index]?.color ?? defaultLevelColor(index) }}
-            />
+            <span className="size-2 rounded-full" style={{ backgroundColor: draft[index]?.color ?? defaultLevelColor(index) }} />
             {part}
           </span>
         ))}
       </p>
 
-
       <div className="flex flex-wrap gap-2">
         <Button type="button" size="sm" disabled={!dirty || !valid || saving} onClick={() => void save()}>
-          {saving && <Loader2 className="mr-1.5 size-3.5 animate-spin" aria-hidden="true" />}
+          {saving && <LoadingDots className="mr-1.5 size-3.5" aria-hidden="true" />}
           {t("levels.save")}
         </Button>
         {dirty && (
@@ -381,11 +361,7 @@ export function StructureLevelsEditor({
   );
 }
 
-function IconAction({
-  label,
-  className,
-  ...props
-}: ComponentProps<"button"> & { label: string }) {
+function IconAction({ label, className, ...props }: ComponentProps<"button"> & { label: string }) {
   return (
     <button
       type="button"

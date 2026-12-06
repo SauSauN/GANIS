@@ -1,33 +1,15 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Loader2, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
+import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-} from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { CharacterSheet } from "@/components/characters/CharacterForm";
 import { PendingGallery, type PendingImage } from "@/components/characters/fields/GalleryField";
 import { LevelPicker } from "@/components/characters/LevelPicker";
-import {
-  PageShell,
-  cardClass,
-  cardContentClass,
-  cardFooterClass,
-  cardHeaderClass,
-} from "@/components/workspace/views/PageShell";
+import { PageShell, cardClass, cardContentClass, cardFooterClass, cardHeaderClass } from "@/components/workspace/views/PageShell";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
-import {
-  MAX_NAME_LENGTH,
-  characterTabId,
-  emptyDraft,
-  isBlankDraft,
-  nameError,
-  toInput,
-  type CharacterDraft,
-} from "@/lib/characters";
+import { MAX_NAME_LENGTH, characterTabId, emptyDraft, isBlankDraft, nameError, toInput, type CharacterDraft } from "@/lib/characters";
 import { PortraitError, preparePortrait } from "@/lib/portraitImage";
 import { useUnsavedChanges } from "@/lib/unsavedChanges";
 import { api } from "@/lib/api";
@@ -36,6 +18,7 @@ import type { CharacterDetailLevel } from "@/types";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
+import { IconSwap } from "@/components/common/IconSwap";
 
 interface CharacterCreateViewProps {
   projectId: string;
@@ -152,9 +135,7 @@ export function CharacterCreateView({ projectId, feature, onOpenFeature }: Chara
       const { data, mime } = await preparePortrait(file);
       setPortraitDraft({ data, url: `data:${mime};base64,${data}` });
     } catch (e) {
-      setPortraitError(
-        t(`portrait.errors.${e instanceof PortraitError ? e.code : "unreadable"}`),
-      );
+      setPortraitError(t(`portrait.errors.${e instanceof PortraitError ? e.code : "unreadable"}`));
     } finally {
       setPortraitBusy(false);
     }
@@ -196,7 +177,7 @@ export function CharacterCreateView({ projectId, feature, onOpenFeature }: Chara
           </div>
         ) : (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <LoadingDots className="size-4" aria-hidden="true" />
             {t("list.loading")}
           </p>
         )}
@@ -222,10 +203,9 @@ export function CharacterCreateView({ projectId, feature, onOpenFeature }: Chara
 
           <CardFooter className={`${cardFooterClass} gap-4`}>
             <Button onClick={() => void confirmLevel()} disabled={levelSaving}>
-              {levelSaving && <Loader2 className="animate-spin" />}
+              {levelSaving && <LoadingDots />}
               {t("levels.continue")}
             </Button>
-
           </CardFooter>
         </Card>
       </PageShell>
@@ -245,9 +225,7 @@ export function CharacterCreateView({ projectId, feature, onOpenFeature }: Chara
           onChange={setDraft}
           level={detailLevel}
           disabled={saving}
-          nameError={
-            showNameError && nameProblem ? t(`errors.${nameProblem}`, { max: MAX_NAME_LENGTH }) : null
-          }
+          nameError={showNameError && nameProblem ? t(`errors.${nameProblem}`, { max: MAX_NAME_LENGTH }) : null}
           portrait={{
             colorKey: DRAFT_COLOR_KEY,
             url: portrait?.url ?? null,
@@ -256,19 +234,12 @@ export function CharacterCreateView({ projectId, feature, onOpenFeature }: Chara
             onPick: (file) => void pickPortrait(file),
             onRemove: () => setPortraitDraft(null),
           }}
-          gallery={
-            <PendingGallery
-              label={t("fields.gallery")}
-              images={gallery}
-              onChange={setGallery}
-              disabled={saving}
-            />
-          }
+          gallery={<PendingGallery label={t("fields.gallery")} images={gallery} onChange={setGallery} disabled={saving} />}
           galleryCount={gallery.length}
           footer={
             <div className="flex min-h-10 flex-wrap items-center gap-4">
               <Button type="submit" disabled={saving || portraitBusy}>
-                {saving ? <Loader2 className="animate-spin" /> : <Plus />}
+                <IconSwap state={saving}>{saving ? <LoadingDots /> : <Plus />}</IconSwap>
                 {saving ? t("create.saving") : t("create.save")}
               </Button>
 
@@ -277,7 +248,6 @@ export function CharacterCreateView({ projectId, feature, onOpenFeature }: Chara
                   {t("create.reset")}
                 </Button>
               )}
-
             </div>
           }
         />

@@ -79,12 +79,8 @@ describe("liens personnage ↔ lieu", () => {
     const characters = [character("mira", { origin: "valona" }), character("aldric", { origin: "Un village" })];
     const locations = [place("valona", { ruler: "aldric" }), place("aube")];
 
-    expect(charactersCitingLocation(characters, "valona").map((m) => [m.item.id, m.field])).toEqual([
-      ["mira", "origin"],
-    ]);
-    expect(locationsCitingCharacter(locations, "aldric").map((m) => [m.item.id, m.field])).toEqual([
-      ["valona", "ruler"],
-    ]);
+    expect(charactersCitingLocation(characters, "valona").map((m) => [m.item.id, m.field])).toEqual([["mira", "origin"]]);
+    expect(locationsCitingCharacter(locations, "aldric").map((m) => [m.item.id, m.field])).toEqual([["valona", "ruler"]]);
     // Origine en texte libre : pas de lieu.
     expect(locationsOfCharacterFields(characters[1], locations)).toEqual([]);
     expect(locationsOfCharacterFields(characters[0], locations).map((m) => m.item.id)).toEqual(["valona"]);

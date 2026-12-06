@@ -27,6 +27,11 @@ export interface Toast {
   action?: ToastAction;
   /** Seconde action, plus discrète (ex. « Ouvrir le manuscrit »). */
   secondary?: ToastAction;
+  /**
+   * Chemin d'un fichier exporté : un petit bouton dossier ouvre
+   * l'explorateur de fichiers sur son dossier.
+   */
+  reveal?: string;
   /** Durée d'affichage (ms). */
   duration: number;
   /** Source du message : un nouveau message de même clé remplace l'ancien. */

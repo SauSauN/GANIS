@@ -45,8 +45,7 @@ function place(id: string, name: string, parentId: string | null = null, type = 
 }
 
 type Dict = Record<string, unknown>;
-const get = (dict: Dict, path: string): unknown =>
-  path.split(".").reduce<unknown>((node, key) => (node as Dict | undefined)?.[key], dict);
+const get = (dict: Dict, path: string): unknown => path.split(".").reduce<unknown>((node, key) => (node as Dict | undefined)?.[key], dict);
 
 describe("catalogue des lieux", () => {
   it("a six catégories, chacune avec des types", () => {

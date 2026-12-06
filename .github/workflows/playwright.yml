@@ -1,22 +1,54 @@
-name: Playwright Tests
+name: Tests
 on:
   push:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
 jobs:
-  test:
-    timeout-minutes: 60
+  # Vérifications rapides de l'interface : types et tests unitaires (Vitest).
+  ui:
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4
       with:
         node-version: lts/*
+        cache: npm
     - name: Install dependencies
       run: npm ci
-    - name: Install Playwright Browsers
-      run: npx playwright install --with-deps
+    - name: Type check
+      run: npx tsc --noEmit
+    - name: Unit tests
+      run: npm test
+
+  # Parcours de bureau : la vraie application (Rust + WebView2), donc
+  # Windows. GANIS est compilé, puis Playwright pilote ganis.exe par le port
+  # de débogage de WebView2 (voir tests/ganis-app.ts). WebView2 est déjà
+  # installé sur les machines Windows de GitHub.
+  desktop:
+    timeout-minutes: 90
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: lts/*
+        cache: npm
+    - uses: dtolnay/rust-toolchain@stable
+    - uses: Swatinem/rust-cache@v2
+      with:
+        workspaces: src-tauri
+    - name: Install dependencies
+      run: npm ci
+    - name: Install Playwright
+      run: npx playwright install chromium
+    - name: Rust tests
+      working-directory: src-tauri
+      run: cargo test --lib
+    - name: Build GANIS
+      working-directory: src-tauri
+      run: cargo build
     - name: Run Playwright tests
       run: npx playwright test
     - uses: actions/upload-artifact@v4

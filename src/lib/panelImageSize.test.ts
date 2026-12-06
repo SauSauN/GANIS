@@ -1,13 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import {
-  PANEL_IMAGE_DEFAULT,
-  PANEL_IMAGE_MAX,
-  PANEL_IMAGE_MIN,
-  clampPanelImageSize,
-  getPanelImageSize,
-  setPanelImageSize,
-} from "./preferences";
+import { PANEL_IMAGE_DEFAULT, PANEL_IMAGE_MAX, PANEL_IMAGE_MIN, clampPanelImageSize, getPanelImageSize, setPanelImageSize } from "./preferences";
 
 describe("taille des images du panneau du milieu", () => {
   it("reste dans ses bornes, sur un multiple du pas", () => {

@@ -19,6 +19,7 @@ pub(super) struct DataExport {
 
 /// Écrit le `.ganix` d'un projet à `target`. `source` : base du projet
 /// (déjà ouverte), `work_dir` : dossier de travail vide, supprimé ensuite.
+#[cfg(test)]
 pub async fn write_ganix(
     source: &SqlitePool,
     project: &Project,

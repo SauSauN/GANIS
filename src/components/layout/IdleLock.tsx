@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
 import { useIdleLock } from "@/lib/preferences";
+import { forgetSessionCaches } from "@/lib/sessionCache";
 import { saveEntries, useUnsavedStore } from "@/lib/unsavedChanges";
 import { useAuthStore } from "@/stores/authStore";
 import { usePlotStore } from "@/stores/plotStore";
@@ -95,6 +96,25 @@ export function IdleLock() {
     if (!user) setLocked(null);
   }, [user]);
 
+  /** Ferme la session du moteur et vérifie qu'elle l'est (deux essais). */
+  async function closeEngineSession(): Promise<boolean> {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        await api.logout();
+      } catch {
+        /* la clé est effacée même si la table des sessions résiste : vérifié ci-dessous */
+      }
+
+      try {
+        if (!(await api.sessionOpen())) return true;
+      } catch {
+        /* état inconnu : nouvel essai, puis avertissement */
+      }
+    }
+
+    return false;
+  }
+
   async function lock(username: string) {
     locking.current = true;
 
@@ -106,14 +126,16 @@ export function IdleLock() {
       /* elles restent en mémoire et repartiront après le déverrouillage */
     }
 
-    try {
-      await api.logout();
-    } catch {
-      /* la session est fermée côté interface dans tous les cas */
-    }
+    // Le moteur confirme la fermeture : l'écran ne promet pas une clé
+    // effacée qui serait encore en mémoire.
+    const closed = await closeEngineSession();
+
+    // Images déchiffrées gardées en cache : oubliées (les vues affichées
+    // gardent leur propre copie et redemandent le reste après déverrouillage).
+    forgetSessionCaches("lock");
 
     setPassword("");
-    setError(null);
+    setError(closed ? null : t("lock.notClosed"));
     setLocked(username);
     locking.current = false;
   }
@@ -160,10 +182,7 @@ export function IdleLock() {
       aria-describedby="idle-lock-description"
       className="fixed inset-0 z-[100] flex items-center justify-center bg-background/95 p-4 backdrop-blur-md"
     >
-      <form
-        onSubmit={(event) => void unlock(event)}
-        className="w-full max-w-sm space-y-5 rounded-xl border bg-card p-6 shadow-xl"
-      >
+      <form onSubmit={(event) => void unlock(event)} className="w-full max-w-sm space-y-5 rounded-xl border bg-card p-6 shadow-xl">
         <div className="flex items-center gap-3">
           <span className="flex size-10 items-center justify-center rounded-full bg-secondary">
             <Lock className="size-5" aria-hidden="true" />
