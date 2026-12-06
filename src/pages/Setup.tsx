@@ -129,7 +129,7 @@ export default function Setup() {
       <Card className="w-full max-w-md">
         <form onSubmit={onSubmit} noValidate>
           <CardHeader>
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
               <Feather className="h-6 w-6" />
             </div>
 

@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { useStructureStore } from "@/stores/structureStore";
 import { EPISODE_STATUSES, type EpisodeFields, type StructureNode } from "@/types";
 
-const input = "h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring";
+const input = "h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring";
 
 interface EpisodeCardProps {
   projectId: string;
@@ -112,7 +112,7 @@ export function EpisodeCard({ projectId, node, scenes, writtenScenes, minutes, f
               placeholder={t("episode.loglinePlaceholder")}
               onChange={(e) => setLogline(e.target.value)}
               onBlur={() => logline !== node.logline && void save({ logline })}
-              className="w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm leading-6 outline-none focus:ring-2 focus:ring-ring"
+              className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm leading-6 outline-none focus:ring-2 focus:ring-ring"
             />
           </label>
 

@@ -164,7 +164,7 @@ function StickyCard({
           aria-label={t("wall.delete")}
           onPointerDown={(event) => event.stopPropagation()}
           onClick={onDelete}
-          className="ml-auto flex size-6 items-center justify-center rounded opacity-0 group-hover/sticky:opacity-70 group-focus-within/sticky:opacity-70 hover:!opacity-100 hover:bg-black/10 focus-visible:opacity-100"
+          className="ml-auto flex size-6 items-center justify-center rounded-md opacity-0 group-hover/sticky:opacity-70 group-focus-within/sticky:opacity-70 hover:!opacity-100 hover:bg-black/10 focus-visible:opacity-100"
         >
           <X className="size-3.5" />
         </button>

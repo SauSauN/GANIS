@@ -14,7 +14,7 @@ use tauri::State;
 ///
 /// `recovery_key` est `null` tant que les clés de récupération ne sont pas
 /// activées (`keyring_service::RECOVERY_KEY_ON_SIGNUP`).
-#[derive(Debug, Serialize)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountCreatedResponse {
     pub user: UserPublic,
@@ -35,7 +35,7 @@ impl From<CreatedAccount> for AccountCreatedResponse {
 /// `recovery_key` n'est présente que si le compte vient d'être chiffré à
 /// cette connexion (compte antérieur au chiffrement) : elle doit être
 /// montrée une seule fois.
-#[derive(Debug, Serialize)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LoginResponse {
     pub user: UserPublic,
@@ -154,7 +154,7 @@ pub async fn regenerate_recovery_key(
 }
 
 /// Secret de récupération par e-mail, à envoyer au serveur puis à oublier.
-#[derive(Debug, Serialize)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct EmailRecoverySecretResponse {
     pub user_id: String,
@@ -187,7 +187,7 @@ pub async fn confirm_email_recovery(
     auth_service::confirm_email_recovery(&state, &input.user_id, &input.secret).await
 }
 
-#[derive(Debug, serde::Deserialize)]
+#[derive(serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ConfirmEmailRecoveryInput {
     pub user_id: String,
@@ -221,20 +221,20 @@ pub async fn recover_with_email(
 // Types d'entrée pour les commandes
 // ----------------------------------------------------------------------------
 
-#[derive(Debug, serde::Deserialize)]
+#[derive(serde::Deserialize)]
 pub struct RegisterInput {
     pub username: String,
     pub password: String,
     pub email: Option<String>,
 }
 
-#[derive(Debug, serde::Deserialize)]
+#[derive(serde::Deserialize)]
 pub struct LoginInput {
     pub username: String,
     pub password: String,
 }
 
-#[derive(Debug, serde::Deserialize)]
+#[derive(serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RecoverAccountInput {
     pub username: String,
@@ -242,7 +242,7 @@ pub struct RecoverAccountInput {
     pub new_password: String,
 }
 
-#[derive(Debug, serde::Deserialize)]
+#[derive(serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RecoverWithEmailInput {
     pub username: String,
@@ -250,7 +250,7 @@ pub struct RecoverWithEmailInput {
     pub new_password: String,
 }
 
-#[derive(Debug, serde::Deserialize)]
+#[derive(serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RegenerateRecoveryKeyInput {
     pub current_password: String,
@@ -260,7 +260,7 @@ pub struct RegenerateRecoveryKeyInput {
 // Fichier de la clé de récupération
 // ----------------------------------------------------------------------------
 
-#[derive(Debug, serde::Deserialize)]
+#[derive(serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SaveRecoveryKeyInput {
     pub recovery_key: String,

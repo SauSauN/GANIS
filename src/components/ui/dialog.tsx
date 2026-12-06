@@ -186,7 +186,7 @@ function Dialog({ open, onOpenChange, children, className, guardInput = true, ro
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         tabIndex={-1}
-        className={cn("max-h-[calc(100vh-2rem)] w-full max-w-lg overflow-y-auto rounded-lg border bg-card p-6 shadow-lg outline-none", className)}
+        className={cn("max-h-[calc(100vh-2rem)] w-full max-w-lg overflow-y-auto rounded-xl border bg-card p-6 shadow-lg outline-none", className)}
         onClick={(e) => e.stopPropagation()}
         onInput={(e) => {
           // Seule une saisie de texte compte (pas une case cochée).

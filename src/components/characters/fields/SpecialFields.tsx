@@ -198,7 +198,7 @@ export function TagsField({ id, value, onChange, placeholder, disabled }: TagsFi
   return (
     <div
       className={cn(
-        "flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-input bg-background px-2 py-1.5",
+        "flex min-h-9 flex-wrap items-center gap-1.5 rounded-lg border border-input bg-background px-2 py-1.5",
         "focus-within:ring-2 focus-within:ring-ring",
         disabled && "opacity-50",
       )}

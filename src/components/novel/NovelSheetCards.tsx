@@ -23,7 +23,7 @@ import { NARRATIVE_PERSONS, NARRATIVE_TENSES, WRITING_STATUSES, type Character, 
 import { InfoTip } from "@/components/common/InfoTip";
 import { TabLoading } from "@/components/common/TabLoading";
 
-const fieldClass = "h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:opacity-50";
+const fieldClass = "h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:opacity-50";
 
 // ----------------------------------------------------------------------------
 // Texte de l'élément

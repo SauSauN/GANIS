@@ -152,6 +152,11 @@
     "description": "\"{{name}}\" came with an imported project (.ganix). A document from someone else may be booby-trapped: only open it if you trust the person who sent it.\n\nWindows will open it like a downloaded file (Office Protected View, macros blocked).",
     "confirm": "Open anyway"
   },
+  "activeContent": {
+    "title": "Document that may contain macros",
+    "description": "\"{{name}}\" is in an older Office or RTF format, which can contain macros or embedded objects. Only open it if you know where it comes from.\n\nWindows will open it like a downloaded file (Office Protected View, macros blocked).",
+    "confirm": "Open anyway"
+  },
   "pending": {
     "title": "Changes to recover",
     "description": "These documents were edited in another app, but their changes couldn't be saved in their project. They're kept safe until you decide.",

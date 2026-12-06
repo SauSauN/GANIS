@@ -975,7 +975,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
                 // (le bouton « Autre disposition » est avec les étiquettes, à côté).
                 <PageLayoutPreview projectId={projectId} pageId={nodeId} framings={script.draft.panels.map((panel) => panel.framing)} switcher={false} />
               ) : (
-                <span className="flex size-24 items-center justify-center rounded-2xl" style={{ backgroundColor: `${color}1f`, color }} aria-hidden="true">
+                <span className="flex size-24 items-center justify-center rounded-xl" style={{ backgroundColor: `${color}1f`, color }} aria-hidden="true">
                   {heading.number !== null ? <span className="text-3xl font-semibold tabular-nums">{heading.number}</span> : <ListTree className="size-10" />}
                 </span>
               )}
@@ -1057,7 +1057,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
                 // Pas encore de dessin : le modèle de page selon le nombre de cases.
                 <PageLayoutPreview projectId={projectId} pageId={nodeId} framings={script.draft.panels.map((panel) => panel.framing)} />
               ) : (
-                <span className="flex size-24 items-center justify-center rounded-2xl" style={{ backgroundColor: `${color}1f`, color }} aria-hidden="true">
+                <span className="flex size-24 items-center justify-center rounded-xl" style={{ backgroundColor: `${color}1f`, color }} aria-hidden="true">
                   {heading.number !== null ? <span className="text-3xl font-semibold tabular-nums">{heading.number}</span> : <ListTree className="size-10" />}
                 </span>
               )}

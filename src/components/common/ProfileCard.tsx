@@ -39,7 +39,7 @@ export function ProfileCard({
         type="button"
         onClick={onOpen}
         className={cn(
-          "group flex h-full w-full flex-col overflow-hidden rounded-2xl border bg-card text-left shadow-sm transition-all",
+          "group flex h-full w-full flex-col overflow-hidden rounded-xl border bg-card text-left shadow-sm transition-all",
           "hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
         )}
@@ -57,7 +57,7 @@ export function ProfileCard({
         <span className="-mt-10 flex flex-1 flex-col gap-3 px-5 pb-5">
           <span
             className={cn(
-              "relative z-10 flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl text-white",
+              "relative z-10 flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl text-white",
               // Sa propre palette : sa première couleur remplace le cadre blanc.
               palette.length > 0 ? "border-4 shadow-sm" : "profile-frame profile-frame-card",
             )}

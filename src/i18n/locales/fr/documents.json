@@ -152,6 +152,11 @@
     "description": "« {{name}} » est arrivé avec un projet importé (.ganix). Un document venu d'ailleurs peut être piégé : ouvrez-le seulement si vous faites confiance à la personne qui vous l'a envoyé.\n\nWindows l'ouvrira comme un fichier téléchargé (Mode protégé d'Office, macros bloquées).",
     "confirm": "Ouvrir quand même"
   },
+  "activeContent": {
+    "title": "Document qui peut contenir des macros",
+    "description": "« {{name}} » est dans un ancien format Office ou RTF, qui peut contenir des macros ou des objets incorporés. Ouvrez-le seulement si vous savez d'où il vient.\n\nWindows l'ouvrira comme un fichier téléchargé (Mode protégé d'Office, macros bloquées).",
+    "confirm": "Ouvrir quand même"
+  },
   "pending": {
     "title": "Modifications à reprendre",
     "description": "Ces documents ont été modifiés dans une autre application, mais leurs modifications n'ont pas pu être enregistrées dans leur projet. Elles sont gardées à l'abri jusqu'à ce que vous choisissiez.",

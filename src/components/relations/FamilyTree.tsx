@@ -64,7 +64,7 @@ const CanvasNode = memo(function CanvasNode({ data }: NodeProps<CanvasNodeType>)
       {rows.map((y, g) => (
         <div
           key={g}
-          className={cn("absolute right-0 left-0 rounded-2xl", g % 2 === 0 ? "bg-muted/40" : "bg-transparent")}
+          className={cn("absolute right-0 left-0 rounded-xl", g % 2 === 0 ? "bg-muted/40" : "bg-transparent")}
           style={{ top: y - 24, height: CARD_H + 48 }}
         >
           <span className="absolute top-1/2 left-5 -translate-y-1/2 text-[0.7rem] font-semibold tracking-wider whitespace-nowrap text-muted-foreground uppercase">
@@ -394,7 +394,7 @@ function FamilyTreeCanvas({ projectId, characters, relations, rootId, fitKey, on
     <div className="absolute inset-0">
       {alone ? (
         <div className="flex h-full items-center justify-center p-6">
-          <div className="max-w-sm rounded-2xl border bg-card/95 px-8 py-7 text-center shadow-lg">
+          <div className="max-w-sm rounded-xl border bg-card/95 px-8 py-7 text-center shadow-lg">
             <GitFork className="mx-auto mb-3 size-8 text-muted-foreground opacity-50" aria-hidden="true" />
             <p className="text-lg font-semibold">{t("tree.emptyFor", { name: nameOf(rootId) })}</p>
             <p className="mt-2 text-sm text-muted-foreground">{t("tree.emptyHint")}</p>
@@ -495,7 +495,7 @@ function FamilyTreeCanvas({ projectId, characters, relations, rootId, fitKey, on
               {t("tree.toSpecify", { count: others.length })}
             </Button>
             {othersOpen && (
-              <div className="absolute top-full left-0 z-20 mt-2 w-80 rounded-xl border bg-popover p-2 shadow-lg">
+              <div className="absolute top-full left-0 z-20 mt-2 w-80 rounded-lg border bg-popover p-2 shadow-lg">
                 <p className="px-2 pt-1 pb-2 text-xs text-muted-foreground">{t("tree.othersHint")}</p>
                 <ul className="max-h-72 space-y-1 overflow-y-auto">
                   {others.map((r) => (

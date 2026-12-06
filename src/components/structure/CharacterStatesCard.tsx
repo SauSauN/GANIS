@@ -149,7 +149,7 @@ function StateRow({
           onChange={(e) => setValue(e.target.value)}
           onBlur={() => void commit()}
           onKeyDown={(e) => e.key === "Enter" && void commit()}
-          className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+          className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
         />
         {previous && <p className="text-xs text-muted-foreground">{t("continuity.sheet.previous", { state: previous })}</p>}
       </div>

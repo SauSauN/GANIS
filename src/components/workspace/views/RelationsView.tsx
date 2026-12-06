@@ -450,7 +450,7 @@ export function RelationsView({ projectId, feature, onOpenFeature }: RelationsVi
             <>
               {prefs.layout !== "tree" && relations.length === 0 && (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <div className="pointer-events-auto max-w-sm rounded-2xl border bg-card/95 px-8 py-7 text-center shadow-lg">
+                  <div className="pointer-events-auto max-w-sm rounded-xl border bg-card/95 px-8 py-7 text-center shadow-lg">
                     <p className="text-lg font-semibold">{t("view.noRelations")}</p>
                     <p className="mt-2 text-sm text-muted-foreground">{t("view.noRelationsHint")}</p>
                     <Button className="mt-5" size="lg" onClick={() => openCreate()}>
@@ -732,7 +732,7 @@ function DetailsPanel({
   const relationColors = useRelationColors();
 
   return (
-    <aside className="absolute top-4 right-4 bottom-4 z-10 flex w-80 flex-col rounded-2xl border bg-card shadow-xl">
+    <aside className="absolute top-4 right-4 bottom-4 z-10 flex w-80 flex-col rounded-xl border bg-card shadow-xl">
       <div className="flex items-start gap-3 border-b p-4">
         <CharacterAvatar projectId={projectId} character={character} size="lg" />
         <div className="min-w-0 flex-1 pt-1">

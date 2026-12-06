@@ -242,7 +242,7 @@ export function SeriesReadView({ project, feature, onOpenFeature }: SeriesReadVi
         ) : !structure || script.loading ? (
           <TabLoading label={t("read.loading")} />
         ) : entries.length === 0 ? (
-          <p className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
+          <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
             {actor ? t("sides.none") : film ? t("film.empty") : t("read.empty")}
           </p>
         ) : (
@@ -304,7 +304,7 @@ export function SeriesReadView({ project, feature, onOpenFeature }: SeriesReadVi
                     <span className="w-12 shrink-0 text-right tabular-nums">{numbers.get(entry.scene.id)}</span>
                     <button
                       type="button"
-                      className="rounded p-1 font-sans text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground focus:opacity-100 group-hover:opacity-100"
+                      className="rounded-md p-1 font-sans text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground focus:opacity-100 group-hover:opacity-100"
                       aria-label={t("read.openScene")}
                       title={t("read.openScene")}
                       onClick={() => onOpenFeature(structureNodeTabId(entry.scene.id))}

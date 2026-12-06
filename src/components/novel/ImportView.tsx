@@ -33,7 +33,7 @@ interface ImportViewProps {
   onOpenFeature: (featureId: string) => void;
 }
 
-const fieldClass = "h-8 rounded-md border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring disabled:opacity-50";
+const fieldClass = "h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring disabled:opacity-50";
 
 /**
  * Import d'un manuscrit existant (roman) : le fichier est lu sur

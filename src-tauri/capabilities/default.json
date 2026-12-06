@@ -14,7 +14,10 @@
     "core:window:allow-set-title",
     "core:window:allow-set-size",
     "core:window:allow-center",
-    "opener:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://github.com/SauSauN/GANIS/releases*" }]
+    },
     "clipboard-manager:allow-read-text",
     "clipboard-manager:allow-write-text"
   ]

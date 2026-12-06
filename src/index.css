@@ -774,7 +774,8 @@
     height: 1rem;
     margin: 0;
     border: 1px solid var(--input);
-    border-radius: 4px;
+    /* Petit arrondi, qui suit le réglage « Arrondi des coins » du thème (carré à 0). */
+    border-radius: calc(var(--radius) * 0.4);
     background-color: var(--background);
     cursor: pointer;
     transition:

@@ -338,7 +338,7 @@ function TreeRow({
         disabled={!hasChildren || !onToggle}
         onClick={onToggle}
         aria-label={expanded ? t("list.collapse") : t("list.expand")}
-        className={cn("flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-secondary", !hasChildren && "invisible")}
+        className={cn("flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary", !hasChildren && "invisible")}
       >
         <IconSwap state={expanded}>{expanded ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}</IconSwap>
       </button>

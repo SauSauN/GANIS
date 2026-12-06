@@ -271,19 +271,27 @@ function isIdleLockDelay(value: number): value is IdleLockDelay {
   return (IDLE_LOCK_DELAYS as readonly number[]).includes(value);
 }
 
-/** Délai avant verrouillage (minutes), 0 si désactivé (par défaut). */
+/**
+ * Délai par défaut : 15 minutes. Un poste laissé ouvert ne doit pas
+ * laisser les projets privés accessibles (sécurité par défaut) ; « Jamais »
+ * reste un choix possible dans les paramètres.
+ */
+export const DEFAULT_IDLE_LOCK: IdleLockDelay = 15;
+
+/** Délai avant verrouillage (minutes), 0 si désactivé. */
 export function getIdleLock(): IdleLockDelay {
   try {
-    const saved = Number(localStorage.getItem(IDLE_LOCK_KEY));
+    const raw = localStorage.getItem(IDLE_LOCK_KEY);
+    const saved = raw === null ? Number.NaN : Number(raw);
 
     if (isIdleLockDelay(saved)) {
       return saved;
     }
   } catch {
-    /* stockage indisponible : désactivé */
+    /* stockage indisponible : délai par défaut */
   }
 
-  return 0;
+  return DEFAULT_IDLE_LOCK;
 }
 
 /** Enregistre le délai avant verrouillage. */

@@ -25,7 +25,7 @@ interface StoryContinuityViewProps {
   onOpenFeature: (featureId: string) => void;
 }
 
-const select = "h-8 rounded-md border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring";
+const select = "h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring";
 
 /**
  * Continuité (tous les types de projet sauf le manga, qui a la sienne case
@@ -182,7 +182,7 @@ export function StoryContinuityView({ project, feature, onOpenFeature }: StoryCo
                       <button
                         type="button"
                         onClick={() => onOpenFeature(structureNodeTabId(row.node.id))}
-                        className="w-full rounded-2xl border bg-card px-5 py-4 text-left shadow-sm transition-colors hover:border-primary/40 hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        className="w-full rounded-xl border bg-card px-5 py-4 text-left shadow-sm transition-colors hover:border-primary/40 hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                       >
                         {/* En-tête : où se trouve l'élément ; à droite, les répliques et l'état modifié. */}
                         {header && (

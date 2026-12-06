@@ -235,7 +235,7 @@ export function GanixPackageExportDialog({ project, onClose }: GanixPackageExpor
                         <ul className="mt-2 grid max-h-48 gap-0.5 overflow-y-auto sm:grid-cols-2">
                           {sources.glossary.map((term) => (
                             <li key={term.id}>
-                              <label className="flex cursor-pointer items-center gap-2 rounded px-1 py-0.5 text-sm hover:bg-accent/40">
+                              <label className="flex cursor-pointer items-center gap-2 rounded-md px-1 py-0.5 text-sm hover:bg-accent/40">
                                 <input
                                   type="checkbox"
                                   className="size-3.5 accent-primary"

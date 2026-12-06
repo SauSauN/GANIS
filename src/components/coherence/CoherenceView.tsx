@@ -31,7 +31,7 @@ const TABS: Array<{ id: Tab; icon: LucideIcon }> = [
   { id: "settings", icon: ListChecks },
 ];
 
-const select = "h-8 rounded-md border border-input bg-background px-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring";
+const select = "h-8 rounded-lg border border-input bg-background px-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring";
 
 /**
  * Cohérence : les contradictions entre les fiches, leurs liens, le découpage

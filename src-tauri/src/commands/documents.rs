@@ -442,9 +442,11 @@ async fn open_dir(state: &AppState, project_id: &str, document_id: &str) -> AppR
 /// (liste blanche) ; la copie porte la marque « venu d'Internet » de
 /// Windows (Mode protégé d'Office, SmartScreen, macros bloquées).
 ///
-/// Un document reçu avec un projet importé n'est ouvert qu'avec
-/// `confirmed` : sinon l'erreur `documents.confirmReceived` demande à
-/// l'interface de faire confirmer l'utilisateur.
+/// Un document reçu avec un projet importé, ou d'un format qui peut porter
+/// des macros (`.doc`, `.xls`, `.ppt`, `.rtf`), n'est ouvert qu'avec
+/// `confirmed` : sinon l'erreur `documents.confirmReceived` (ou
+/// `documents.confirmActiveContent`) demande à l'interface de faire
+/// confirmer l'utilisateur.
 #[tauri::command(rename_all = "camelCase")]
 pub async fn open_structure_document_externally(
     state: State<'_, AppState>,
@@ -465,6 +467,15 @@ pub async fn open_structure_document_externally(
             "Ce document vient d'un projet importé : confirmez avant de l'ouvrir dans une autre application.",
         )
         .with_key("documents.confirmReceived"));
+    }
+
+    // Ancien format Office ou RTF (macros, objets incorporés) : toujours
+    // confirmé, quelle que soit l'origine du document.
+    if !received && documents::may_hold_active_content(&document.name) && confirmed != Some(true) {
+        return Err(AppError::validation(
+            "Ce type de document peut contenir des macros : confirmez avant de l'ouvrir dans une autre application.",
+        )
+        .with_key("documents.confirmActiveContent"));
     }
 
     let dir = open_dir(&state, &project_id, &document_id).await?;

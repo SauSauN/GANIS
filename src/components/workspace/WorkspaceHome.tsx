@@ -95,7 +95,7 @@ function SynopsisReadonly({ projectId }: { projectId: string }) {
           )}
 
           {!loading && !error && !hasAnyContent && (
-            <div className="rounded-lg border border-dashed p-6 text-center">
+            <div className="rounded-xl border border-dashed p-6 text-center">
               <FileText className="mx-auto mb-3 h-8 w-8 text-muted-foreground/60" />
 
               <p className="text-sm font-medium">{t("synopsis.emptyTitle")}</p>

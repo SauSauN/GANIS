@@ -69,7 +69,7 @@ export function ThemePreview({ palette, radius, modeLabel }: { palette: ThemePal
 
           <div className="space-y-2 rounded-lg border border-border bg-card p-2.5 text-card-foreground">
             <p className="text-[0.65rem] font-medium">{t("editor.preview.field")}</p>
-            <div className="flex h-6 items-center rounded-md border border-input bg-background px-2 text-[0.7rem] ring-2 ring-ring/40">
+            <div className="flex h-6 items-center rounded-lg border border-input bg-background px-2 text-[0.7rem] ring-2 ring-ring/40">
               {t("editor.preview.fieldValue")}
             </div>
 

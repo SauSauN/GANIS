@@ -53,6 +53,7 @@ fn open_startup_window(app: &mut tauri::App) -> tauri::Result<()> {
     let handle = app.handle().clone();
     let show_main = move || {
         if let Some(main) = handle.get_webview_window("main") {
+            let _ = main.maximize();
             let _ = main.show();
             let _ = main.set_focus();
         }
@@ -80,6 +81,39 @@ fn open_startup_window(app: &mut tauri::App) -> tauri::Result<()> {
     });
 
     Ok(())
+}
+
+/// Adresse de l'interface de GANIS (et non d'un site extérieur).
+///
+/// Production : `tauri://localhost` (macOS, Linux) ou
+/// `http(s)://tauri.localhost` (Windows). Développement : serveur Vite
+/// local. `blob:` et `about:` servent aux cadres internes (aperçu PDF).
+fn is_app_url(url: &tauri::Url) -> bool {
+    match url.scheme() {
+        "tauri" | "blob" | "about" => true,
+        "http" | "https" => match url.host_str() {
+            Some("tauri.localhost") => true,
+            Some("localhost" | "127.0.0.1") => cfg!(debug_assertions),
+            _ => false,
+        },
+        _ => false,
+    }
+}
+
+/// Garde de navigation : les fenêtres de GANIS n'affichent jamais une page
+/// extérieure (elle hériterait d'une fenêtre de confiance, sans barre
+/// d'adresse). Les liens vers Internet passent par le navigateur
+/// (`plugin-opener`).
+fn navigation_guard<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
+    tauri::plugin::Builder::new("navigation-guard")
+        .on_navigation(|_, url| {
+            let allowed = is_app_url(url);
+            if !allowed {
+                tracing::warn!(scheme = url.scheme(), "Navigation hors de l'application refusée");
+            }
+            allowed
+        })
+        .build()
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -118,6 +152,7 @@ pub fn run() {
         .manage(commands::ganixpkg::OpenedPackage(std::sync::Mutex::new(
             commands::ganixpkg::package_in_args(std::env::args(), None),
         )))
+        .plugin(navigation_guard())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
@@ -495,4 +530,26 @@ fn close_open_documents_on_exit(app: &tauri::AppHandle) {
         state.close_session().await;
     });
     services::document_service::prune_open_copies(&state.data_dir);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_app_url;
+
+    fn url(text: &str) -> tauri::Url {
+        text.parse().unwrap()
+    }
+
+    #[test]
+    fn only_the_application_can_be_shown() {
+        assert!(is_app_url(&url("http://tauri.localhost/index.html")));
+        assert!(is_app_url(&url("https://tauri.localhost/")));
+        assert!(is_app_url(&url("tauri://localhost/")));
+        assert!(is_app_url(&url("about:blank")));
+
+        assert!(!is_app_url(&url("https://example.org/")));
+        assert!(!is_app_url(&url("https://tauri.localhost.example.org/")));
+        assert!(!is_app_url(&url("file:///C:/Windows/win.ini")));
+        assert!(!is_app_url(&url("javascript:alert(1)")));
+    }
 }

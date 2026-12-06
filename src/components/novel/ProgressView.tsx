@@ -259,7 +259,7 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
                             <button
                               type="button"
                               onClick={() => toggle(node.id)}
-                              className="rounded p-0.5 text-muted-foreground hover:bg-muted"
+                              className="rounded-md p-0.5 text-muted-foreground hover:bg-muted"
                               aria-expanded={!collapsed.has(node.id)}
                             >
                               <IconSwap state={collapsed.has(node.id)}>
@@ -305,7 +305,7 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
                               aria-label={`${t("progress.statusColumn")} — ${labelOf(node)}`}
                               value={statusOf(node)}
                               onChange={(e) => void saveFields(node, { writingStatus: e.target.value as WritingStatus })}
-                              className="h-8 rounded-md border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+                              className="h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring"
                             >
                               {WRITING_STATUSES.map((status) => (
                                 <option key={status} value={status}>

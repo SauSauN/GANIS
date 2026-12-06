@@ -313,7 +313,7 @@ export function WorldListView({
                   onClick={() => toggle(entry.id)}
                   aria-label={open ? t("list.collapse") : t("list.expand")}
                   className={cn(
-                    "flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted",
+                    "flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted",
                     (children.length === 0 || filtering) && "invisible",
                   )}
                 >

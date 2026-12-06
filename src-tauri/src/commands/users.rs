@@ -14,7 +14,7 @@ pub struct UpdateProfileInput {
 }
 
 /// Données de changement de mot de passe.
-#[derive(Debug, Deserialize)]
+#[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ChangePasswordInput {
     pub current_password: String,
@@ -83,7 +83,7 @@ pub async fn change_password(
         .await
 }
 
-#[derive(Debug, serde::Deserialize)]
+#[derive(serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DeleteAccountInput {
     pub password: String,

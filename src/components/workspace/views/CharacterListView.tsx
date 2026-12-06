@@ -335,7 +335,7 @@ function CharacterCard({
       type="button"
       onClick={onOpen}
       className={cn(
-        "group flex h-full w-full flex-col overflow-hidden rounded-2xl border bg-card text-left shadow-sm transition-all",
+        "group flex h-full w-full flex-col overflow-hidden rounded-xl border bg-card text-left shadow-sm transition-all",
         "hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md",
         "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
       )}
@@ -432,7 +432,7 @@ function CharacterTable({
   const listLabel = useListLabel();
 
   return (
-    <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+    <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
       <table className="w-full text-sm">
         <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
           <tr>

@@ -103,7 +103,7 @@ export function FilmBoardView({ project, feature, onOpenFeature }: FilmBoardView
       {loading ? (
         <TabLoading label={t("read.loading")} />
       ) : columns.length === 0 ? (
-        <p className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("film.progressEmpty")}</p>
+        <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("film.progressEmpty")}</p>
       ) : (
         <div className={cn("flex gap-4 overflow-x-auto pb-4", busy && "pointer-events-none opacity-70")} data-testid="scene-board">
           {columns.map((col) => {

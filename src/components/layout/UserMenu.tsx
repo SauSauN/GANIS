@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { useUnsavedStore } from "@/lib/unsavedChanges";
 import { useAuthStore } from "@/stores/authStore";
 
-const itemClass = "flex h-8 w-full items-center gap-2 rounded-sm px-2 text-left text-sm hover:bg-accent";
+const itemClass = "flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-accent";
 
 /**
  * Langue de l'interface, sous forme de ligne du menu : « Langue · Français ».
@@ -55,7 +55,7 @@ function LanguageItem() {
                   setOpen(false);
                 }}
                 className={cn(
-                  "flex h-7 w-full items-center gap-2 rounded-sm px-2 text-left text-sm hover:bg-accent",
+                  "flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-accent",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                   selected && "font-medium",
                 )}
@@ -128,13 +128,13 @@ export function UserMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className={cn("flex h-7 items-center gap-2 rounded px-2 text-sm hover:bg-sidebar-accent", open && "bg-sidebar-accent")}
+        className={cn("flex h-7 items-center gap-2 rounded-md px-2 text-sm hover:bg-sidebar-accent", open && "bg-sidebar-accent")}
         aria-label={t("label")}
         title={t("label")}
       >
         <UserIcon className="h-4 w-4" />
 
-        <span className="hidden max-w-32 truncate sm:inline">{user ? user.username : t("guest")}</span>
+        <span className="hidden max-w-32 truncate @5xl:inline">{user ? user.username : t("guest")}</span>
       </button>
 
       {open && (
@@ -144,7 +144,7 @@ export function UserMenu() {
             // Un choix ferme le menu (pas la langue, qui reste visible).
             if ((event.target as HTMLElement).closest("[data-close]")) setOpen(false);
           }}
-          className="absolute right-0 top-full z-50 mt-1 flex w-56 flex-col rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+          className="absolute right-0 top-full z-50 mt-1 flex w-56 flex-col rounded-lg border bg-popover p-1 text-popover-foreground shadow-md"
         >
           <button type="button" data-close onClick={() => navigate("/settings")} className={itemClass}>
             <Settings className="h-4 w-4" />

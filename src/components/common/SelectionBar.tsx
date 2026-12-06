@@ -57,7 +57,7 @@ export function SelectionBar({ selection, children, idle, disabled, inHeader, cl
           type="button"
           onClick={selection.clear}
           disabled={disabled}
-          className="flex h-7 items-center gap-1 rounded px-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="flex h-7 items-center gap-1 rounded-md px-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
         >
           <X className="size-3.5" />
           {t("selection.clear")}

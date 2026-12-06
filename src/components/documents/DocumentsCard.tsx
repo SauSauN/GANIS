@@ -443,7 +443,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions }: Document
       >
         <div {...dropHandlers} className="relative space-y-3">
           {dragging && (
-            <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-lg border-2 border-dashed border-primary bg-primary/5 text-sm font-medium text-primary">
+            <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-xl border-2 border-dashed border-primary bg-primary/5 text-sm font-medium text-primary">
               {t("dropHere", { name })}
             </div>
           )}

@@ -43,7 +43,7 @@ export function ColorField({
           onChange={(e) => onChange(e.target.value.toUpperCase())}
           tabIndex={-1}
           aria-hidden="true"
-          className="h-8 w-10 shrink-0 cursor-pointer rounded-md border border-input bg-transparent p-0.5"
+          className="h-8 w-10 shrink-0 cursor-pointer rounded-lg border border-input bg-transparent p-0.5"
         />
         <Input
           id={id}

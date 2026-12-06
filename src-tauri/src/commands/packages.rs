@@ -42,7 +42,7 @@ pub async fn become_developer(state: State<'_, AppState>) -> AppResult<UserPubli
     // Garde la session en mémoire synchronisée avec la base.
     let updated = state.refresh_current_user(stored).await?;
 
-    tracing::info!(user = %updated.username, "Mode développeur activé");
+    tracing::info!("Mode développeur activé");
 
     Ok(UserPublic::from(updated))
 }
@@ -64,7 +64,7 @@ pub async fn leave_developer_mode(state: State<'_, AppState>) -> AppResult<UserP
 
     let updated = state.refresh_current_user(stored).await?;
 
-    tracing::info!(user = %updated.username, "Mode développeur désactivé");
+    tracing::info!("Mode développeur désactivé");
 
     Ok(UserPublic::from(updated))
 }

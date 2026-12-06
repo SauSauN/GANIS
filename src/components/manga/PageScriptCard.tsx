@@ -756,7 +756,7 @@ function Fold({
 /** Groupe vide : un cadre avec une icône et un texte, sans bouton (le bouton est au-dessus, à droite). */
 function FoldEmpty({ icon: Icon, text }: { icon: LucideIcon; text: string }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
+    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
       <Icon className="size-5 opacity-60" aria-hidden="true" />
       {text}
     </div>

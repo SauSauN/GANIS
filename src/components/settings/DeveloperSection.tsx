@@ -188,7 +188,7 @@ function DeveloperTools() {
 
           <ul className="grid gap-2 sm:grid-cols-2">
             {UPCOMING.map(({ id, icon: Icon }) => (
-              <li key={id} aria-disabled="true" className="flex items-center gap-3 rounded-lg border border-dashed p-3 text-muted-foreground">
+              <li key={id} aria-disabled="true" className="flex items-center gap-3 rounded-xl border border-dashed p-3 text-muted-foreground">
                 <Icon className="h-4 w-4 shrink-0" />
                 <span className="flex-1 text-sm">{t(`developer.tools.others.${id}`)}</span>
                 <span className="rounded-full bg-muted px-2 py-0.5 text-[0.7rem]">{t("developer.tools.soon")}</span>

@@ -145,7 +145,7 @@ export function FilmBreakdownView({ project, feature, onOpenFeature }: FilmBreak
       {loading || !breakdowns ? (
         <TabLoading label={t("read.loading")} />
       ) : scenes.length === 0 ? (
-        <p className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("film.empty")}</p>
+        <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("film.empty")}</p>
       ) : (
         <div className="space-y-5">
           {tab === "scenes" ? (
@@ -261,7 +261,7 @@ function BreakdownEditor({ scene, onSave, onOpen }: { scene: BreakdownScene; onS
               placeholder={t(`breakdown.placeholders.${field}`)}
               onChange={(e) => setDraft((d) => ({ ...d, [field]: e.target.value }))}
               onBlur={() => void commit(field)}
-              className="w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+              className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
             />
           </label>
         ))}

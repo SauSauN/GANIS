@@ -325,6 +325,7 @@
     "unsafeType": "Ce type de fichier ne s'ouvre pas depuis GANIS, par sécurité.",
     "openFailed": "Aucune application n'a pu ouvrir ce document.",
     "confirmReceived": "Ce document vient d'un projet importé : confirmez avant de l'ouvrir dans une autre application.",
+    "confirmActiveContent": "Ce type de document peut contenir des macros : confirmez avant de l'ouvrir dans une autre application.",
     "openElsewhere": "Ce document est déjà ouvert depuis un autre projet (projet dupliqué). Terminez d'abord cette modification.",
     "pendingRecovery": "Des modifications de ce document faites dans une autre application n'ont pas été reprises : reprenez-les ou abandonnez-les d'abord.",
     "pendingLocked": "Connectez-vous pour reprendre ce document.",

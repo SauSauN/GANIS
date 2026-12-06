@@ -37,7 +37,7 @@ import { TabLoading } from "@/components/common/TabLoading";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 
 const fieldClass =
-  "w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 
 interface StructurePlanViewProps {
   project: Project;
@@ -458,7 +458,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
           PLAN
           ===================================================================== */}
       {rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-10 text-center">
+        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed p-10 text-center">
           <ListTree className="h-8 w-8 text-muted-foreground/50" />
           <p className="text-sm font-medium">{t("plan.empty.title")}</p>
           <p className="max-w-md text-sm text-muted-foreground">{t("plan.empty.description")}</p>
@@ -507,7 +507,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
                       onClick={() => toggle(node.id)}
                       title={isCollapsed ? t("plan.toggle.expand") : t("plan.toggle.collapse")}
                       aria-label={isCollapsed ? t("plan.toggle.expand") : t("plan.toggle.collapse")}
-                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
                     >
                       <IconSwap state={isCollapsed}>{isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}</IconSwap>
                     </button>
@@ -784,7 +784,7 @@ function IconButton({ label, className, ...props }: ComponentProps<"button"> & {
       title={label}
       aria-label={label}
       className={cn(
-        "flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-30",
+        "flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-30",
         className,
       )}
       {...props}

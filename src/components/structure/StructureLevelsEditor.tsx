@@ -27,7 +27,7 @@ import { notifyError, notifySaved } from "@/lib/notify";
 import { IconSwap } from "@/components/common/IconSwap";
 
 const fieldClass =
-  "w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 
 /** Niveau en cours de modification. */
 interface DraftLevel {
@@ -368,7 +368,7 @@ function IconAction({ label, className, ...props }: ComponentProps<"button"> & {
       title={label}
       aria-label={label}
       className={cn(
-        "flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-30",
+        "flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-30",
         className,
       )}
       {...props}

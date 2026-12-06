@@ -49,7 +49,7 @@ const KIND_ICONS: Record<ScreenplayKind, LucideIcon> = {
   note: StickyNote,
 };
 
-const field = "rounded-md border border-input bg-background px-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
+const field = "rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
 const select = cn(field, "h-8 pr-7");
 /** Zone de texte qui grandit avec son contenu (police du scénario). */
 const area =
@@ -274,7 +274,7 @@ export function SceneScriptCard({ draft, failed, onChange: apply, characters, lo
 
           {/* La page du scénario, avec sa barre d'ajout en haut (comme les notes) */}
           <div
-            className={cn(expanded ? "fixed inset-0 z-40 flex flex-col bg-background" : "rounded-lg border bg-muted/20")}
+            className={cn(expanded ? "fixed inset-0 z-40 flex flex-col bg-background" : "rounded-xl border bg-muted/20")}
             role={expanded ? "dialog" : undefined}
             aria-modal={expanded || undefined}
             aria-label={expanded ? t("scene.title") : undefined}
@@ -285,7 +285,7 @@ export function SceneScriptCard({ draft, failed, onChange: apply, characters, lo
               aria-label={t("scene.addBar")}
               className={cn(
                 "sticky top-0 z-20 flex flex-wrap items-center gap-0.5 border-b bg-card/95 px-2 py-2 backdrop-blur",
-                expanded ? "shrink-0 px-4" : "rounded-t-lg",
+                expanded ? "shrink-0 px-4" : "rounded-t-xl",
               )}
             >
               {SCREENPLAY_KINDS.map((kind) => {
@@ -300,7 +300,7 @@ export function SceneScriptCard({ draft, failed, onChange: apply, characters, lo
                     // Garder l'élément en cours : le nouveau s'ajoute juste après lui.
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => addKind(kind)}
-                    className="flex h-7 shrink-0 items-center gap-1.5 rounded px-2 text-sm text-foreground/80 hover:bg-accent hover:text-foreground"
+                    className="flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-sm text-foreground/80 hover:bg-accent hover:text-foreground"
                   >
                     <Icon className="size-4" />
                     {t(`kind.${kind}`)}
@@ -324,7 +324,7 @@ export function SceneScriptCard({ draft, failed, onChange: apply, characters, lo
                     disabled={!enabled}
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={run}
-                    className="flex size-7 shrink-0 items-center justify-center rounded text-foreground/80 hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
+                    className="flex size-7 shrink-0 items-center justify-center rounded-md text-foreground/80 hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
                   >
                     <Icon className="size-4" />
                   </button>
@@ -340,7 +340,7 @@ export function SceneScriptCard({ draft, failed, onChange: apply, characters, lo
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => void save()}
                       className={cn(
-                        "flex size-7 shrink-0 items-center justify-center rounded hover:bg-accent disabled:pointer-events-none disabled:opacity-40",
+                        "flex size-7 shrink-0 items-center justify-center rounded-md hover:bg-accent disabled:pointer-events-none disabled:opacity-40",
                         dirty ? "text-primary" : "text-foreground/80",
                       )}
                     >
@@ -360,7 +360,7 @@ export function SceneScriptCard({ draft, failed, onChange: apply, characters, lo
                     title={t("scene.expand")}
                     aria-label={t("scene.expand")}
                     onClick={() => setExpanded(true)}
-                    className="flex size-7 shrink-0 items-center justify-center rounded text-foreground/80 hover:bg-accent hover:text-foreground"
+                    className="flex size-7 shrink-0 items-center justify-center rounded-md text-foreground/80 hover:bg-accent hover:text-foreground"
                   >
                     <Maximize2 className="size-4" />
                   </button>
@@ -369,7 +369,7 @@ export function SceneScriptCard({ draft, failed, onChange: apply, characters, lo
             </div>
             {/* Mêmes éléments dans les deux modes : rien n'est recréé, le curseur reste. */}
             <div className={cn(expanded && "min-h-0 flex-1 overflow-y-auto px-4 [scrollbar-gutter:stable]")}>
-              <div className={cn("mx-auto max-w-[46rem] px-4 py-5 sm:px-8", expanded && "my-6 rounded-lg border bg-muted/20")}>
+              <div className={cn("mx-auto max-w-[46rem] px-4 py-5 sm:px-8", expanded && "my-6 rounded-xl border bg-muted/20")}>
                 <p className="mb-4 font-mono text-sm font-bold tracking-wide" data-testid="scene-heading">
                   {heading || <span className="font-normal text-muted-foreground">{t("scene.headingPlaceholder")}</span>}
                 </p>
@@ -395,7 +395,7 @@ export function SceneScriptCard({ draft, failed, onChange: apply, characters, lo
                               aria-label={t("scene.character")}
                               value={block.characterId && characters.some((c) => c.id === block.characterId) ? block.characterId : ""}
                               onChange={(e) => update(index, (b) => ({ ...b, characterId: e.target.value || null }))}
-                              className="screenplay-character -ml-1 h-7 max-w-full rounded border-transparent bg-transparent px-1 font-mono text-sm font-bold uppercase outline-none hover:border-input focus:ring-2 focus:ring-ring"
+                              className="screenplay-character -ml-1 h-7 max-w-full rounded-lg border-transparent bg-transparent px-1 font-mono text-sm font-bold uppercase outline-none hover:border-input focus:ring-2 focus:ring-ring"
                             >
                               <option value="">{t("scene.chooseCharacter")}</option>
                               {characters.map((c) => (
@@ -496,7 +496,7 @@ function BlockTools({ kind, first, last, onKind, onMove, onDelete }: BlockToolsP
       </select>
       <button
         type="button"
-        className="rounded p-0.5 hover:bg-muted disabled:opacity-30"
+        className="rounded-md p-0.5 hover:bg-muted disabled:opacity-30"
         disabled={first}
         aria-label={t("scene.moveUp")}
         onClick={() => onMove(-1)}
@@ -505,14 +505,14 @@ function BlockTools({ kind, first, last, onKind, onMove, onDelete }: BlockToolsP
       </button>
       <button
         type="button"
-        className="rounded p-0.5 hover:bg-muted disabled:opacity-30"
+        className="rounded-md p-0.5 hover:bg-muted disabled:opacity-30"
         disabled={last}
         aria-label={t("scene.moveDown")}
         onClick={() => onMove(1)}
       >
         <ArrowDown className="size-3.5" />
       </button>
-      <button type="button" className="rounded p-0.5 text-destructive hover:bg-muted" aria-label={t("scene.remove")} onClick={onDelete}>
+      <button type="button" className="rounded-md p-0.5 text-destructive hover:bg-muted" aria-label={t("scene.remove")} onClick={onDelete}>
         <Trash2 className="size-3.5" />
       </button>
     </div>
