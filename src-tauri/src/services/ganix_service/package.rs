@@ -890,10 +890,10 @@ pub fn read_package(path: &Path) -> AppResult<PackageFile> {
     let mut names = BTreeSet::new();
     for index in 0..archive.len() {
         let entry = archive.by_index(index).map_err(|e| package_damaged(format!("ZIP_INVALID : {e}")))?;
+        let name = entry.name().map_err(|e| unsafe_archive(format!("FILE_UNEXPECTED : {e}")))?.into_owned();
         if entry.is_dir() || entry.is_symlink() {
-            return Err(unsafe_archive(format!("FILE_UNEXPECTED : {}", entry.name())));
+            return Err(unsafe_archive(format!("FILE_UNEXPECTED : {name}")));
         }
-        let name = entry.name().to_owned();
         if !matches!(name.as_str(), MANIFEST | CHECKSUMS | PACKAGE_DATA) || !names.insert(name.clone()) {
             return Err(unsafe_archive(format!("FILE_UNEXPECTED : {name}")));
         }
@@ -1050,7 +1050,7 @@ mod package_tests {
             let mut entry = archive.by_index(i).unwrap();
             let mut bytes = Vec::new();
             entry.read_to_end(&mut bytes).unwrap();
-            files.push((entry.name().to_owned(), bytes));
+            files.push((entry.name().unwrap().into_owned(), bytes));
         }
         drop(archive);
         let mut zip = zip::ZipWriter::new(File::create(&path).unwrap());

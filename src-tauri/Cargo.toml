@@ -74,7 +74,7 @@ base64 = "0.22"
 
 # --- Format .ganix (projet portable) ---
 # Archive ZIP : manifeste, empreintes, données et images du projet (§23).
-zip = { version = "2", default-features = false, features = ["deflate"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }
 # Contenu du .ganix écrit en XML (manifeste, empreintes, données du projet).
 quick-xml = "0.42"
 # Lecture ligne par ligne des tables à l'export.

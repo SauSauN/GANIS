@@ -49,7 +49,8 @@ pub(super) fn read_index(archive: &mut zip::ZipArchive<BufReader<File>>) -> AppR
 
     for index in 0..archive.len() {
         let entry = archive.by_index(index).map_err(|e| damaged(format!("ZIP_INVALID : {e}")))?;
-        let name = entry.name().to_owned();
+        // Un nom illisible (UTF-8 invalide) est refusé comme un chemin dangereux.
+        let name = entry.name().map_err(|e| unsafe_archive(format!("ZIP_UNSAFE_PATH : {e}")))?.into_owned();
 
         if entry.is_dir() {
             continue;
