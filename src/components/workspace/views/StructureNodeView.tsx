@@ -43,6 +43,7 @@ import { characterTabId, fullName } from "@/lib/characters";
 import { locationTabId } from "@/lib/locations";
 import { buildStructureTree, descendantIdsOf, flattenVisible, levelOf, MAX_NUMBER, nodeLinks, structureNodeTabId } from "@/lib/structure";
 import { useUnsavedChanges } from "@/lib/unsavedChanges";
+import { draftAfterSave } from "@/lib/drafts";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { useDocumentsOf, useNodeDocuments } from "@/lib/documents";
 import { canHoldText, chapterLevel, countWords, isNovelProject, sceneLevel, wordTotals } from "@/lib/novel";
@@ -224,7 +225,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
       applyNode(projectId, savedNode);
       refreshWriting(projectId);
       // Modifié pendant l'enregistrement : reste à enregistrer.
-      if (textDraft.current === html) setTextDirty(false);
+      if (draftAfterSave(textDraft.current, html) === null) setTextDirty(false);
       return true;
     } catch (e) {
       setError(errorText(e));
@@ -363,7 +364,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
       const next = await reload();
       const fresh = next?.nodes.find((item) => item.id === nodeId);
       // Un nouveau brouillon peut avoir été saisi pendant l'écriture ou la relecture.
-      setDraft((current) => (current === draft ? null : current));
+      setDraft((current) => draftAfterSave(current, draft));
       if (fresh) notifySaved(t("node.saved"), `node:${nodeId}`);
       return true;
     } catch (e) {

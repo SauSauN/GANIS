@@ -991,6 +991,36 @@ async fn projects_older_than_thirty_days_in_trash_are_purged() {
     assert!(!db_path(&env, &public_id).exists());
 }
 
+/// Régression (audit du 26/11, point 3.2) : un projet expiré mais restauré
+/// juste avant la purge n'est pas effacé, et son dossier reste en place.
+/// Seuls les identifiants réellement supprimés par la requête (`RETURNING`)
+/// voient leur dossier supprimé.
+#[tokio::test]
+async fn project_restored_before_the_purge_keeps_its_folder() {
+    let env = env().await;
+    let id = create_public_project_with_text(&env, "Sauvé", "Texte à garder").await;
+    let guest = env.state.viewer().await;
+    let db = &env.state.app_db;
+
+    project_service::trash_for_viewer(db, &id, &guest).await.unwrap();
+    let old = (chrono::Utc::now() - chrono::Duration::days(31))
+        .to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+    sqlx::query("UPDATE projects SET deleted_at = ? WHERE id = ?")
+        .bind(&old)
+        .bind(&id)
+        .execute(db)
+        .await
+        .unwrap();
+
+    // Restauré entre l'expiration et la purge.
+    project_service::restore_for_viewer(db, &id, &guest).await.unwrap();
+    crate::commands::projects::purge_expired_projects(&env.state).await;
+
+    let projects = project_service::list_for_viewer(db, &guest).await.unwrap();
+    assert!(projects.iter().any(|p| p.id == id));
+    assert!(db_path(&env, &id).exists());
+}
+
 #[tokio::test]
 async fn user_can_delete_own_account_with_projects() {
     let env = env().await;
