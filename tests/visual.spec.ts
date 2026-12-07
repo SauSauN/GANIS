@@ -23,6 +23,11 @@ let page: Page;
 
 test.describe.configure({ mode: "serial" });
 
+// Les images de référence sont propres à l'ordinateur qui les a produites :
+// sur les machines de GitHub (autres polices, autre mise à l'échelle), la
+// comparaison échouerait à chaque fois. Ces tests ne tournent donc qu'en local.
+test.skip(!!process.env.CI, "Captures de référence : comparées seulement en local");
+
 test.beforeAll(async () => {
   app = await launchGanis();
   page = app.page;

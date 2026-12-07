@@ -500,7 +500,8 @@ test.describe("Personnages", () => {
     const niveaux = view().getByRole("radiogroup", { name: "Niveau de détail des fiches" });
     await expect(niveaux).toBeVisible();
     await expect(niveaux.getByRole("radio")).toHaveCount(3);
-    await niveaux.getByRole("radio").first().check();
+    // « Moyen » : Identité + Apparence (la fiche de Mira vérifie plus bas un sous-onglet « Apparence » vide).
+    await niveaux.getByRole("radio", { name: /Moyen/ }).check();
     await view().getByRole("button", { name: "Continuer" }).click();
     await expect(field(view(), "Prénom")).toBeVisible();
   });
@@ -663,7 +664,7 @@ test.describe("Lieux", () => {
     await expect(sections.getByRole("tab", { name: "Identité" })).toHaveAttribute("aria-selected", "true");
     await expect(sections.getByRole("tab", { name: "Liens avec l'univers" })).toBeVisible();
     // L'inspecteur ne montre que la section affichée : ici, l'identité.
-    await expect(field(view().getByTestId("sheet-inspector"), "Nom")).toHaveValue("Port-Brume");
+    await expect(field(view().getByTestId("sheet-inspector"), "Nom du lieu")).toHaveValue("Port-Brume");
     if (process.env.GANIS_E2E_SHOTS) await page.screenshot({ path: `${process.env.GANIS_E2E_SHOTS}/apercu-lieu.png` });
     await bouton.click();
     await expect(apercu).toHaveCount(0);
@@ -1209,11 +1210,11 @@ test.describe("Série", () => {
     await view().getByLabel("Moment").selectOption({ label: "Nuit" });
     await expect(view().getByTestId("scene-heading")).toHaveText("EXT. — NUIT");
 
-    await view().getByRole("button", { name: "Action", exact: true }).click();
+    await view().getByRole("button", { name: "Ajouter : Action", exact: true }).click();
     await view().getByLabel("Action", { exact: true }).last().fill("La pluie fouette le phare.");
     await page.keyboard.press("Control+Enter");
     await view().getByLabel("Action", { exact: true }).last().fill("Une silhouette approche.");
-    await view().getByRole("button", { name: "Réplique", exact: true }).click();
+    await view().getByRole("button", { name: "Ajouter : Réplique", exact: true }).click();
     await view().getByLabel("Réplique", { exact: true }).last().fill("Qui va là ?");
     await save();
     await expect(view()).toContainText(/≈/);
@@ -1225,8 +1226,9 @@ test.describe("Série", () => {
     await view().getByLabel("Logline").fill("Le gardien du phare reçoit une visite.");
     await view().getByLabel("Durée visée (minutes)").fill("52");
     await view().getByLabel("Durée visée (minutes)").press("Enter");
-    await view().getByRole("radio", { name: "1re version" }).click();
-    await expect(view().getByRole("radio", { name: "1re version" })).toHaveAttribute("aria-checked", "true");
+    // Statut d'écriture : une liste déroulante.
+    await view().getByRole("combobox", { name: "Statut", exact: true }).selectOption({ label: "1re version" });
+    await expect(view().getByRole("combobox", { name: "Statut", exact: true })).toHaveValue("draft");
     await expect(view()).toContainText("1 scène écrite sur 1.");
   });
 
@@ -1320,7 +1322,7 @@ test.describe("Film", () => {
     await view().getByLabel("Int. / Ext.").selectOption({ label: "Int." });
     await view().getByLabel("Moment").selectOption({ label: "Jour" });
     await expect(view().getByTestId("scene-heading")).toHaveText("INT. — JOUR");
-    await view().getByRole("button", { name: "Action", exact: true }).click();
+    await view().getByRole("button", { name: "Ajouter : Action", exact: true }).click();
     await view().getByLabel("Action", { exact: true }).last().fill("La cuisine s'éveille avant l'aube.");
     await save();
 
@@ -1329,8 +1331,9 @@ test.describe("Film", () => {
     await expect(view()).toContainText("Avancement de la séquence");
     // Logline et scénariste sont ceux du film entier, pas de la séquence.
     await expect(view().getByLabel("Logline")).toHaveCount(0);
-    await view().getByRole("radio", { name: "1re version" }).click();
-    await expect(view().getByRole("radio", { name: "1re version" })).toHaveAttribute("aria-checked", "true");
+    // Statut d'écriture : une liste déroulante.
+    await view().getByRole("combobox", { name: "Statut", exact: true }).selectOption({ label: "1re version" });
+    await expect(view().getByRole("combobox", { name: "Statut", exact: true })).toHaveValue("draft");
     await expect(view()).toContainText("1 scène écrite sur 1.");
   });
 
