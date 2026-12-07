@@ -191,12 +191,12 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
             <table className="w-full min-w-[44rem] text-sm">
               <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-2 font-medium">{t("progress.chapter")}</th>
-                  <th className="px-3 py-2 text-right font-medium">{t("progress.pages")}</th>
-                  <th className="w-32 px-3 py-2 font-medium" />
-                  <th className="px-3 py-2 text-right font-medium">{t("progress.panels")}</th>
-                  <th className="px-3 py-2 text-right font-medium">{t("progress.words")}</th>
-                  <th className="px-3 py-2 font-medium">{t("progress.status")}</th>
+                  <th className="px-4 py-4 font-medium">{t("progress.chapter")}</th>
+                  <th className="px-3 py-4 text-right font-medium">{t("progress.pages")}</th>
+                  <th className="w-32 px-3 py-4 font-medium" />
+                  <th className="px-3 py-4 text-right font-medium">{t("progress.panels")}</th>
+                  <th className="px-3 py-4 text-right font-medium">{t("progress.words")}</th>
+                  <th className="px-3 py-4 font-medium">{t("progress.status")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y">

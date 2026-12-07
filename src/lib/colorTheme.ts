@@ -152,12 +152,13 @@ const declarations = (vars: Record<string, string>) =>
     .map(([name, value]) => `  ${name}: ${value};`)
     .join("\n");
 
-/** Feuille de style complète d'un thème (modes clair et sombre). */
+/**
+ * Feuille de style complète d'un thème (modes clair et sombre).
+ * Sans l'arrondi : il suit le réglage « Arrondi » (`preferences.ts`),
+ * quel que soit le thème de couleurs.
+ */
 export function themeToCss(theme: ThemeData): string {
-  return [
-    `:root {\n${declarations(paletteToVars(theme.light))}\n  --radius: ${theme.radius}rem;\n}`,
-    `.dark {\n${declarations(paletteToVars(theme.dark))}\n}`,
-  ].join("\n\n");
+  return [`:root {\n${declarations(paletteToVars(theme.light))}\n}`, `.dark {\n${declarations(paletteToVars(theme.dark))}\n}`].join("\n\n");
 }
 
 // ----------------------------------------------------------------------------
@@ -341,6 +342,41 @@ export const BUILTIN_THEMES: BuiltinTheme[] = [
         destructive: "#FF6B6B",
         success: "#4ADE80",
         warning: "#FACC15",
+      },
+    },
+  },
+  {
+    // Couleurs sobres d'un éditeur de code : gris neutres, accent bleu.
+    id: "ganis.editeur",
+    theme: {
+      radius: 0.25,
+      light: {
+        background: "#FFFFFF",
+        foreground: "#3B3B3B",
+        card: "#FFFFFF",
+        sidebar: "#F8F8F8",
+        primary: "#005FB8",
+        primaryForeground: "#FFFFFF",
+        secondary: "#EDEDED",
+        mutedForeground: "#616161",
+        border: "#E5E5E5",
+        destructive: "#C72E0F",
+        success: "#2E7D32",
+        warning: "#8A6100",
+      },
+      dark: {
+        background: "#1F1F1F",
+        foreground: "#CCCCCC",
+        card: "#181818",
+        sidebar: "#181818",
+        primary: "#0078D4",
+        primaryForeground: "#FFFFFF",
+        secondary: "#313131",
+        mutedForeground: "#9D9D9D",
+        border: "#2B2B2B",
+        destructive: "#F85149",
+        success: "#2EA043",
+        warning: "#CCA700",
       },
     },
   },

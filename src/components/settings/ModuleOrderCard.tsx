@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowUp, Clapperboard, History, RotateCcw } from "lucide-react";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
-import { cardClass, cardHeaderClass } from "@/components/settings/styles";
+import { cardClass, cardHeaderActionClass, cardHeaderClass } from "@/components/settings/styles";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardHeader } from "@/components/ui/card";
 import { PREVIOUS_MODULE_ORDER, getModule, normalizeModuleOrder, type ModuleOrderKey } from "@/components/workspace/modules";
 import { setModuleOrder, useModuleOrder } from "@/lib/preferences";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
@@ -38,9 +38,31 @@ export function ModuleOrderCard() {
     <Card className={cardClass}>
       <CardHeader className={cardHeaderClass}>
         <TitleWithInfo info={t("appearance.moduleOrder.description")}>{t("appearance.moduleOrder.title")}</TitleWithInfo>
+
+        {/* Ordre par défaut et ancien ordre : seulement après une modification. */}
+        {saved !== null && (
+          <CardAction className={cardHeaderActionClass}>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setModuleOrder(null)}>
+              <RotateCcw />
+              {t("appearance.moduleOrder.reset")}
+            </Button>
+            {!isPrevious && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                title={t("appearance.moduleOrder.previousHint")}
+                onClick={() => setModuleOrder([...PREVIOUS_MODULE_ORDER])}
+              >
+                <History />
+                {t("appearance.moduleOrder.previous")}
+              </Button>
+            )}
+          </CardAction>
+        )}
       </CardHeader>
 
-      <CardContent className="space-y-4 px-6 py-6">
+      <CardContent className="px-6 py-6">
         <ol ref={listRef} className="max-w-md divide-y rounded-lg border">
           {order.map((key, index) => {
             const Icon = iconOf(key);
@@ -76,24 +98,6 @@ export function ModuleOrderCard() {
             );
           })}
         </ol>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="ghost" size="sm" disabled={saved === null} onClick={() => setModuleOrder(null)}>
-            <RotateCcw />
-            {t("appearance.moduleOrder.reset")}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={isPrevious}
-            title={t("appearance.moduleOrder.previousHint")}
-            onClick={() => setModuleOrder([...PREVIOUS_MODULE_ORDER])}
-          >
-            <History />
-            {t("appearance.moduleOrder.previous")}
-          </Button>
-        </div>
       </CardContent>
     </Card>
   );

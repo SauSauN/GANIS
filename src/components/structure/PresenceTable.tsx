@@ -31,16 +31,18 @@ export function PresenceTable({ table, labelOf, characterName, onOpenFeature, on
         // Traits portés par les cellules (et non par les rangées) : la colonne des noms,
         // collée à gauche pendant le défilement, garde les siens et ne coupe pas ceux des autres.
         // Le tableau prend toute la largeur du cadre : les traits vont d'un bord à l'autre.
-        <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
+        // Il défile dans son cadre, haut au plus comme la fenêtre : l'en-tête reste collé
+        // en haut (un cadre qui défile en largeur empêche de le coller à la page).
+        <div className="max-h-[calc(100dvh-16rem)] min-h-48 overflow-auto rounded-xl border bg-card shadow-sm">
           <table
             className="w-full border-separate border-spacing-0 text-sm [&_tbody_tr:not(:last-child)>*]:border-b [&_thead_th]:border-b"
             data-testid="presence-table"
           >
             <thead>
               <tr>
-                <th className="sticky left-0 z-10 border-r bg-card px-4 py-2 text-left font-medium" />
+                <th className="sticky top-0 left-0 z-30 border-r bg-card px-4 py-4 text-left font-medium" />
                 {table.columns.map(({ node }) => (
-                  <th key={node.id} className="px-1 py-2 align-bottom text-xs font-normal text-muted-foreground">
+                  <th key={node.id} className="sticky top-0 z-20 bg-card px-1 py-4 align-bottom text-xs font-normal text-muted-foreground">
                     <button
                       type="button"
                       className="max-w-24 truncate hover:text-foreground hover:underline"

@@ -103,7 +103,7 @@ export function SavingSection() {
           </div>
 
           <div className="space-y-2 text-sm leading-6">
-            <h2 className="font-semibold">{t("saving.note.title")}</h2>
+            <h2 className="text-base font-medium">{t("saving.note.title")}</h2>
             <p className="flex items-center gap-2 text-muted-foreground">
               <span className="inline-flex h-5 items-center gap-1.5 rounded border bg-background px-1.5 text-xs text-foreground">
                 {t("saving.note.tabExample")}

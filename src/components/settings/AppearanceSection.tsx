@@ -5,12 +5,16 @@ import { Blocks, Check, Info, MapPin, Monitor, Moon, Package, RotateCcw, Sun, ty
 import { ThemeSwatch } from "@/components/packages/ThemeSwatch";
 import { useInstalledThemes } from "@/components/packages/useInstalledThemes";
 import { ModuleOrderCard } from "@/components/settings/ModuleOrderCard";
-import { cardClass, cardHeaderClass } from "@/components/settings/styles";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { cardClass, cardHeaderActionClass, cardHeaderClass } from "@/components/settings/styles";
+import { Card, CardAction, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { setActiveColorTheme, useActiveColorThemeId } from "@/lib/colorTheme";
 import { cn } from "@/lib/utils";
 import {
+  CORNER_STYLES,
+  cornerRadius,
+  setCornerStyle,
+  useCornerStyle,
   PANEL_IMAGE_DEFAULT,
   PANEL_IMAGE_MAX,
   PANEL_IMAGE_MIN,
@@ -63,7 +67,7 @@ const tileClass = (selected: boolean) =>
   );
 
 /**
- * Section « Apparence » : thème et taille du texte.
+ * Section « Apparence » : thème, arrondi, taille du texte et affichage.
  *
  * Les changements sont appliqués immédiatement et enregistrés sur
  * cet appareil. Ils n'affectent jamais les données des projets.
@@ -81,9 +85,7 @@ export function AppearanceSection() {
 
       <Card className={cardClass}>
         <CardHeader className={cardHeaderClass}>
-          <CardTitle>{t("appearance.theme.title")}</CardTitle>
-
-          <CardDescription>{t("appearance.theme.description")}</CardDescription>
+          <TitleWithInfo info={t("appearance.theme.description")}>{t("appearance.theme.title")}</TitleWithInfo>
         </CardHeader>
 
         <CardContent className="px-6 py-6">
@@ -133,14 +135,18 @@ export function AppearanceSection() {
       <ColorThemeCard />
 
       {/* ==================================================================
+          ARRONDI DES COINS (indépendant du thème de couleurs)
+          ================================================================== */}
+
+      <CornerStyleCard />
+
+      {/* ==================================================================
           TAILLE DU TEXTE
           ================================================================== */}
 
       <Card className={cardClass}>
         <CardHeader className={cardHeaderClass}>
-          <CardTitle>{t("appearance.textSize.title")}</CardTitle>
-
-          <CardDescription>{t("appearance.textSize.description")}</CardDescription>
+          <TitleWithInfo info={t("appearance.textSize.description")}>{t("appearance.textSize.title")}</TitleWithInfo>
         </CardHeader>
 
         <CardContent className="space-y-6 px-6 py-6">
@@ -220,7 +226,7 @@ export function AppearanceSection() {
           </div>
 
           <div>
-            <h2 className="text-sm font-semibold">{t("appearance.note.title")}</h2>
+            <h2 className="text-base font-medium">{t("appearance.note.title")}</h2>
 
             <p className="mt-1 text-sm leading-6 text-muted-foreground">{t("appearance.note.text")}</p>
           </div>
@@ -245,9 +251,7 @@ function ColorThemeCard() {
   return (
     <Card className={cardClass}>
       <CardHeader className={cardHeaderClass}>
-        <CardTitle>{t("appearance.colorTheme.title")}</CardTitle>
-
-        <CardDescription>{t("appearance.colorTheme.description")}</CardDescription>
+        <TitleWithInfo info={t("appearance.colorTheme.description")}>{t("appearance.colorTheme.title")}</TitleWithInfo>
       </CardHeader>
 
       <CardContent className="space-y-4 px-6 py-6">
@@ -283,6 +287,65 @@ function ColorThemeCard() {
     </Card>
   );
 }
+/**
+ * Arrondi des coins de l'interface : léger (par défaut de GANIS, à gauche),
+ * prononcé, ou aucun. S'applique quel que soit le thème de couleurs.
+ */
+function CornerStyleCard() {
+  const { t } = useTranslation("settings");
+  const current = useCornerStyle();
+
+  return (
+    <Card className={cardClass}>
+      <CardHeader className={cardHeaderClass}>
+        <TitleWithInfo info={t("appearance.corners.description")}>{t("appearance.corners.title")}</TitleWithInfo>
+      </CardHeader>
+
+      <CardContent className="px-6 py-6">
+        <div role="radiogroup" aria-label={t("appearance.corners.title")} className="grid gap-3 sm:grid-cols-3">
+          {CORNER_STYLES.map((style) => {
+            const selected = current === style;
+            const label = t(`appearance.corners.options.${style}.label`);
+            const radius = cornerRadius(style);
+
+            return (
+              <button
+                key={style}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                aria-label={label}
+                aria-describedby={`corners-${style}-description`}
+                onClick={() => setCornerStyle(style)}
+                className={tileClass(selected)}
+              >
+                <span className="flex w-full items-center justify-between">
+                  {/* Aperçu : un coin avec l'arrondi de ce choix, quel que soit l'arrondi actif. */}
+                  <span
+                    aria-hidden="true"
+                    className="block h-9 w-12 border-2 border-b-0 border-r-0 border-primary bg-primary/10"
+                    style={{ borderTopLeftRadius: `${radius * 1.4}rem` }}
+                  />
+
+                  {selected && <Check className="h-4 w-4 text-primary" />}
+                </span>
+
+                <span>
+                  <span className="block text-sm font-medium">{label}</span>
+
+                  <span id={`corners-${style}-description`} className="mt-1 block text-xs leading-5 text-muted-foreground">
+                    {t(`appearance.corners.options.${style}.description`)}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 /**
  * Menu clic droit des éléments du panneau du milieu (ouvrir, renommer,
  * ajouter dedans, dupliquer, supprimer) : activé par défaut.
@@ -338,6 +401,16 @@ function ProfileFrameCard() {
     <Card className={cardClass}>
       <CardHeader className={cardHeaderClass}>
         <TitleWithInfo info={t("appearance.profileFrame.description")}>{t("appearance.profileFrame.title")}</TitleWithInfo>
+
+        {/* Retour au cadre par défaut : seulement après une modification. */}
+        {changed && (
+          <CardAction className={cardHeaderActionClass}>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setProfileFrame(DEFAULT_PROFILE_FRAME)}>
+              <RotateCcw />
+              {t("appearance.profileFrame.reset")}
+            </Button>
+          </CardAction>
+        )}
       </CardHeader>
 
       <CardContent className="space-y-6 px-6 py-6">
@@ -393,12 +466,6 @@ function ProfileFrameCard() {
               ))}
             </div>
           </div>
-
-          {/* Retour au cadre par défaut, juste à droite de l'épaisseur. */}
-          <Button type="button" variant="ghost" size="sm" className="h-9" disabled={!changed} onClick={() => setProfileFrame(DEFAULT_PROFILE_FRAME)}>
-            <RotateCcw />
-            {t("appearance.profileFrame.reset")}
-          </Button>
 
           {/* Aperçu : une photo fictive dans le cadre choisi. */}
           <div className="ml-auto flex items-end gap-3" aria-hidden="true">
@@ -521,6 +588,16 @@ function PanelImageCard() {
     <Card className={cardClass}>
       <CardHeader className={cardHeaderClass}>
         <TitleWithInfo info={t("appearance.panelImage.description")}>{t("appearance.panelImage.title")}</TitleWithInfo>
+
+        {/* Retour à la taille par défaut : seulement après une modification. */}
+        {size !== PANEL_IMAGE_DEFAULT && (
+          <CardAction className={cardHeaderActionClass}>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setPanelImageSize(PANEL_IMAGE_DEFAULT)}>
+              <RotateCcw />
+              {t("appearance.panelImage.reset")}
+            </Button>
+          </CardAction>
+        )}
       </CardHeader>
 
       <CardContent className="grid gap-6 px-6 py-6 sm:grid-cols-[1fr_14rem]">
@@ -537,17 +614,11 @@ function PanelImageCard() {
             onChange={(value) => value !== null && setPanelImageSize(value)}
             valueClassName="w-24"
           />
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <span className="text-muted-foreground">
-              {t("appearance.panelImage.value", { size })}
-              {" · "}
-              {t("appearance.panelImage.range", { min: PANEL_IMAGE_MIN, max: PANEL_IMAGE_MAX })}
-            </span>
-            <Button type="button" variant="ghost" size="sm" disabled={size === PANEL_IMAGE_DEFAULT} onClick={() => setPanelImageSize(PANEL_IMAGE_DEFAULT)}>
-              <RotateCcw />
-              {t("appearance.panelImage.reset")}
-            </Button>
-          </div>
+          <p className="text-sm text-muted-foreground">
+            {t("appearance.panelImage.value", { size })}
+            {" · "}
+            {t("appearance.panelImage.range", { min: PANEL_IMAGE_MIN, max: PANEL_IMAGE_MAX })}
+          </p>
         </div>
 
         {/* Aperçu : trois lignes comme dans le panneau du milieu. */}

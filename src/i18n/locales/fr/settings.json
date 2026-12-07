@@ -168,6 +168,24 @@
       "description": "Palette utilisée en mode clair et en mode sombre.",
       "manage": "Gérer les packages"
     },
+    "corners": {
+      "title": "Arrondi",
+      "description": "Forme des coins des cartes, boutons et champs. S'applique quel que soit le thème de couleurs.",
+      "options": {
+        "subtle": {
+          "label": "Arrondi léger",
+          "description": "Coins légèrement arrondis. Réglage par défaut de GANIS."
+        },
+        "rounded": {
+          "label": "Arrondi prononcé",
+          "description": "Coins bien arrondis, pour une interface plus douce."
+        },
+        "square": {
+          "label": "Angles droits",
+          "description": "Coins carrés pour les cartes, boutons et champs ; avatars et pastilles restent ronds."
+        }
+      }
+    },
     "panelImage": {
       "title": "Images du panneau du milieu",
       "description": "Taille des images dans les listes des personnages, lieux, objets, faune et flore. Le même réglage s'applique à toutes.",

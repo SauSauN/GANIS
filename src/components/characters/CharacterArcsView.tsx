@@ -481,54 +481,62 @@ export function CharacterArcsView({ projectId, feature, onOpenFeature }: Charact
                             aria-label={t("arcs.stepNumber", { number: index + 1 })}
                             className={cn("min-w-0 flex-1 overflow-hidden rounded-xl border bg-card shadow-sm transition-colors", on && "border-primary")}
                           >
-                            {/* Une seule ligne : titre, chapitre ou scène, état intérieur (et son changement), suppression ; largeurs fixes pour que tout reste à la même place d'une étape à l'autre. */}
-                            <div className={cn("flex flex-wrap items-center gap-2 border-b px-4 py-3 transition-colors", on ? "bg-primary/5" : "bg-muted/40")}>
+                            {/* Même grille que le contenu : le titre a la largeur de « Choix » ; chapitre ou scène, état intérieur
+                                (et son changement) et suppression occupent la colonne de droite, à la même place d'une étape à l'autre. */}
+                            <div
+                              className={cn(
+                                "grid items-center gap-x-4 gap-y-2 border-b px-4 py-3 transition-colors md:grid-cols-2",
+                                on ? "bg-primary/5" : "bg-muted/40",
+                              )}
+                            >
                               <Input
                                 value={beat.step}
                                 maxLength={300}
                                 placeholder={t("arcs.placeholders.step")}
                                 aria-label={t("arcs.step")}
                                 onChange={(e) => editBeat(beat.id, (b) => void (b.step = e.target.value))}
-                                className="min-w-48 flex-1 bg-card font-semibold dark:bg-card"
+                                className="min-w-0 bg-card font-semibold dark:bg-card"
                               />
-                              <select
-                                value={beat.nodeId ?? ""}
-                                aria-label={t("arcs.node")}
-                                title={t("arcs.node")}
-                                onChange={(e) => editBeat(beat.id, (b) => void (b.nodeId = e.target.value || null))}
-                                className={cn(fieldClass, "h-9 w-56 shrink-0")}
-                              >
-                                <option value="">{t("arcs.noNode")}</option>
-                                {links.nodes.map((node) => (
-                                  <option key={node.id} value={node.id}>
-                                    {`${"  ".repeat(node.depth)}${links.nodeLabel(node.id) ?? ""}`}
-                                  </option>
-                                ))}
-                              </select>
-                              <span className="flex shrink-0 items-center gap-2">
-                                <NumberStepper
-                                  value={beat.value}
-                                  min={ARC_MIN}
-                                  max={ARC_MAX}
-                                  format={signed}
-                                  aria-label={t("arcs.state")}
-                                  title={`${t("arcs.state")} : ${t("arcs.stateHint")}`}
-                                  onChange={(v) => v !== null && editBeat(beat.id, (b) => void (b.value = Math.round(v)))}
-                                  valueClassName="w-12"
-                                />
-                                {/* Place toujours réservée (même vide à la 1re étape) : les boutons restent alignés d'une étape à l'autre. */}
-                                <span className="flex w-20 shrink-0 justify-center">{delta !== null && <DeltaBadge delta={delta} />}</span>
-                              </span>
-                              <Button
-                                variant="ghost"
-                                size="icon-lg"
-                                aria-label={t("arcs.deleteBeat")}
-                                title={t("arcs.deleteBeat")}
-                                onClick={() => void deleteBeat(beat)}
-                                className="text-muted-foreground hover:text-destructive"
-                              >
-                                <Trash2 />
-                              </Button>
+                              <div className="flex min-w-0 items-center gap-2">
+                                <select
+                                  value={beat.nodeId ?? ""}
+                                  aria-label={t("arcs.node")}
+                                  title={t("arcs.node")}
+                                  onChange={(e) => editBeat(beat.id, (b) => void (b.nodeId = e.target.value || null))}
+                                  className={cn(fieldClass, "h-9 min-w-0 flex-1")}
+                                >
+                                  <option value="">{t("arcs.noNode")}</option>
+                                  {links.nodes.map((node) => (
+                                    <option key={node.id} value={node.id}>
+                                      {`${"  ".repeat(node.depth)}${links.nodeLabel(node.id) ?? ""}`}
+                                    </option>
+                                  ))}
+                                </select>
+                                <span className="flex shrink-0 items-center gap-2">
+                                  <NumberStepper
+                                    value={beat.value}
+                                    min={ARC_MIN}
+                                    max={ARC_MAX}
+                                    format={signed}
+                                    aria-label={t("arcs.state")}
+                                    title={`${t("arcs.state")} : ${t("arcs.stateHint")}`}
+                                    onChange={(v) => v !== null && editBeat(beat.id, (b) => void (b.value = Math.round(v)))}
+                                    valueClassName="w-12"
+                                  />
+                                  {/* Place toujours réservée (même vide à la 1re étape) : les boutons restent alignés d'une étape à l'autre. */}
+                                  <span className="flex w-20 shrink-0 justify-center">{delta !== null && <DeltaBadge delta={delta} />}</span>
+                                </span>
+                                <Button
+                                  variant="ghost"
+                                  size="icon-lg"
+                                  aria-label={t("arcs.deleteBeat")}
+                                  title={t("arcs.deleteBeat")}
+                                  onClick={() => void deleteBeat(beat)}
+                                  className="text-muted-foreground hover:text-destructive"
+                                >
+                                  <Trash2 />
+                                </Button>
+                              </div>
                             </div>
 
                             {/* Contenu de l'étape : ce qu'il choisit, et ce que ça entraîne. */}

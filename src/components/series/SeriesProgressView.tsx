@@ -173,13 +173,13 @@ export function SeriesProgressView({ project, feature, onOpenFeature }: SeriesPr
                       <table className="w-full text-sm">
                         <thead className="text-left text-xs text-muted-foreground">
                           <tr className="border-b">
-                            <th className="px-5 py-2 font-medium">{film ? t("film.sequence") : t("progress.columns.episode")}</th>
-                            <th className="px-3 py-2 font-medium">{t("progress.columns.status")}</th>
-                            {!film && <th className="px-3 py-2 font-medium">{t("progress.columns.writer")}</th>}
-                            <th className="px-3 py-2 text-right font-medium">{t("progress.columns.scenes")}</th>
-                            <th className={film ? "px-5 py-2 text-right font-medium" : "px-3 py-2 text-right font-medium"}>{t("progress.columns.duration")}</th>
-                            {!film && <th className="px-3 py-2 text-right font-medium">{t("progress.columns.goal")}</th>}
-                            {!film && <th className="px-5 py-2 text-right font-medium">{t("progress.columns.due")}</th>}
+                            <th className="px-5 py-4 font-medium">{film ? t("film.sequence") : t("progress.columns.episode")}</th>
+                            <th className="px-3 py-4 font-medium">{t("progress.columns.status")}</th>
+                            {!film && <th className="px-3 py-4 font-medium">{t("progress.columns.writer")}</th>}
+                            <th className="px-3 py-4 text-right font-medium">{t("progress.columns.scenes")}</th>
+                            <th className={film ? "px-5 py-4 text-right font-medium" : "px-3 py-4 text-right font-medium"}>{t("progress.columns.duration")}</th>
+                            {!film && <th className="px-3 py-4 text-right font-medium">{t("progress.columns.goal")}</th>}
+                            {!film && <th className="px-5 py-4 text-right font-medium">{t("progress.columns.due")}</th>}
                           </tr>
                         </thead>
                         <tbody>

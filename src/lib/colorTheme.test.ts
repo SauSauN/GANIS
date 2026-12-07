@@ -77,11 +77,11 @@ describe("feuille de style", () => {
     expect(Object.keys(vars)).toContain("--chart-5");
   });
 
-  it("produit :root et .dark avec l'arrondi", () => {
+  it("produit :root et .dark, sans imposer l'arrondi", () => {
     const css = themeToCss(sample);
     expect(css).toContain(":root {");
     expect(css).toContain(".dark {");
-    expect(css).toContain("--radius: 0.5rem;");
+    expect(css).not.toContain("--radius");
   });
 });
 
@@ -100,6 +100,13 @@ describe("thème actif", () => {
     styleTag()?.remove();
     initColorTheme();
     expect(styleTag()?.textContent).toContain("#2F7D4F");
+  });
+
+  it("applique le thème Éditeur (couleurs d'un éditeur de code)", () => {
+    setActiveColorTheme("ganis.editeur");
+    expect(getActiveColorThemeId()).toBe("ganis.editeur");
+    expect(styleTag()?.textContent).toContain("--primary: #005FB8;");
+    expect(styleTag()?.textContent).toContain("--background: #1F1F1F;");
   });
 
   it("met en cache un thème utilisateur et revient au défaut", () => {

@@ -168,6 +168,24 @@
       "description": "Palette used in both light and dark modes.",
       "manage": "Manage packages"
     },
+    "corners": {
+      "title": "Corners",
+      "description": "Shape of the corners of cards, buttons and fields. Applies whatever the color theme.",
+      "options": {
+        "subtle": {
+          "label": "Subtle corners",
+          "description": "Slightly rounded corners. The GANIS default."
+        },
+        "rounded": {
+          "label": "Rounded corners",
+          "description": "Well-rounded corners, for a softer interface."
+        },
+        "square": {
+          "label": "Square corners",
+          "description": "Square corners for cards, buttons and fields; avatars and badges stay round."
+        }
+      }
+    },
     "panelImage": {
       "title": "Middle panel images",
       "description": "Size of the images in the character, location, object, fauna and flora lists. The same setting applies to all of them.",
