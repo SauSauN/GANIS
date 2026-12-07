@@ -16,6 +16,7 @@
     "seed:serie": "cd src-tauri && cargo test --lib seed_demo_serie -- --ignored --nocapture",
     "seed:webtoon": "cd src-tauri && cargo test --lib seed_demo_webtoon -- --ignored --nocapture",
     "seed:all": "cd src-tauri && cargo test --lib seed_demo_ -- --ignored --nocapture --test-threads=1",
+    "types": "cd src-tauri && cargo test --lib export_bindings && cd .. && prettier --write src/types/generated",
     "lint": "eslint .",
     "format": "prettier --write src tests",
     "format:check": "prettier --check src tests"

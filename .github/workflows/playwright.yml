@@ -82,6 +82,14 @@ jobs:
     - name: Rust tests
       working-directory: src-tauri
       run: cargo test --lib
+    # `cargo test` régénère les types TypeScript des modèles Rust (ts-rs) :
+    # ils doivent être identiques à ceux du dépôt (sinon : `npm run types`).
+    - name: Generated types are up to date
+      shell: bash
+      run: |
+        npx prettier --write src/types/generated
+        git status --porcelain src/types/generated
+        test -z "$(git status --porcelain src/types/generated)"
     - name: Build GANIS
       working-directory: src-tauri
       run: cargo build

@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 /// Rôle d'un utilisateur dans l'application.
 ///
 /// Le rôle détermine les privilèges et les actions autorisées.
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(
     Debug,
     Clone,
@@ -47,6 +48,7 @@ impl Role {
 ///
 /// Stocké chiffré (JSON) dans `users.profile_sealed`, déchiffré dans la
 /// session. Un champ vide n'est pas renseigné.
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct AuthorProfile {
@@ -131,6 +133,7 @@ pub struct User {
 ///
 /// Cette structure est utilisée lorsque le backend doit explicitement
 /// exposer uniquement les informations publiques d'un utilisateur.
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UserPublic {
     pub id: String,
