@@ -71,7 +71,7 @@ export function StructureTemplatePicker({
         value={current}
         disabled={disabled}
         onChange={(e) => choose(e.target.value)}
-        className="h-9 w-full max-w-xs rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+        className="h-9 w-full max-w-xs rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
       >
         {structure.levelsCustom && (
           <option value="" disabled>

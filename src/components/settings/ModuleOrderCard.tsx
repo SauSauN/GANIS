@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { PREVIOUS_MODULE_ORDER, getModule, normalizeModuleOrder, type ModuleOrderKey } from "@/components/workspace/modules";
 import { setModuleOrder, useModuleOrder } from "@/lib/preferences";
+import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 
 /**
  * Ordre des modules de la barre de gauche, propre à l'appareil. Les modules
@@ -21,10 +22,14 @@ export function ModuleOrderCard() {
   const labelOf = (key: ModuleOrderKey) => (key === "projectType" ? t("appearance.moduleOrder.projectType") : getModule(key).label);
   const iconOf = (key: ModuleOrderKey) => (key === "projectType" ? Clapperboard : getModule(key).icon);
 
+  // Déplacement d'un module : on le suit des yeux (voir useMoveAnimation).
+  const { ref: listRef, capture } = useMoveAnimation<HTMLOListElement>(order.join("|"));
+
   function move(index: number, step: -1 | 1) {
     const next = [...order];
     const target = index + step;
     if (target < 0 || target >= next.length) return;
+    capture(order[index]);
     [next[index], next[target]] = [next[target], next[index]];
     setModuleOrder(next);
   }
@@ -36,12 +41,12 @@ export function ModuleOrderCard() {
       </CardHeader>
 
       <CardContent className="space-y-4 px-6 py-6">
-        <ol className="max-w-md divide-y rounded-lg border">
+        <ol ref={listRef} className="max-w-md divide-y rounded-lg border">
           {order.map((key, index) => {
             const Icon = iconOf(key);
             const label = labelOf(key);
             return (
-              <li key={key} className="flex items-center gap-3 py-1.5 pr-1.5 pl-3 text-sm hover:bg-muted/40">
+              <li key={key} {...moveKey(key)} className="flex items-center gap-3 py-1.5 pr-1.5 pl-3 text-sm hover:bg-muted/40">
                 <span className="w-5 text-right text-xs text-muted-foreground tabular-nums">{index + 1}</span>
                 <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span className="min-w-0 flex-1 truncate">{label}</span>

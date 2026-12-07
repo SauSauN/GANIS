@@ -34,6 +34,23 @@
         }
       }
     },
+    "webtoon": {
+      "name": "Webtoon",
+      "levels": {
+        "0": {
+          "one": "Saison",
+          "other": "Saisons"
+        },
+        "1": {
+          "one": "Épisode",
+          "other": "Épisodes"
+        },
+        "2": {
+          "one": "Séquence",
+          "other": "Séquences"
+        }
+      }
+    },
     "film": {
       "name": "Film",
       "levels": {
@@ -324,6 +341,11 @@
     "firstAppearance": "Première apparition",
     "link": "Lier à un élément du plan",
     "editLink": "Modifier le lien",
+    "inside": "Dans {{where}}",
+    "insideMore_one": "Dans {{where}} et {{count}} autre",
+    "insideMore_other": "Dans {{where}} et {{count}} autres",
+    "insideCount_one": "{{count}} endroit",
+    "insideCount_other": "{{count}} endroits",
     "entryDescription": "Les éléments du plan (chapitres, scènes…) où cette fiche est au cœur de l'action, présente ou citée.",
     "entryEmpty": "Pas encore liée au plan.",
     "dialog": {
@@ -390,7 +412,8 @@
       "placeholder": "Ex. bras en écharpe, porte la clé",
       "empty": "Aucun personnage lié.",
       "previous": "Avant : {{state}}",
-      "stateOf": "État de {{name}}"
+      "stateOf": "État de {{name}}",
+      "notSet": "Non noté"
     },
     "noRows": "Aucun personnage n'apparaît dans ces éléments.",
     "presenceHintManga": "Chaque case compte les pages où le personnage apparaît (présent dans une case ou qui parle). Cliquez sur un nom pour voir sa continuité case par case.",

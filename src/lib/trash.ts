@@ -202,7 +202,8 @@ async function refreshAfterRestore(projectId: string, kind: TrashKind) {
   if (glossary.projectId === projectId && kind === "glossaryTerm") tasks.push(glossary.fetchTerms(projectId));
 
   // Scénario de manga : les pages ouvertes et les vues du scénario se relisent.
-  if (kind === "mangaPanel" || kind === "structureNode" || kind === "character" || kind === "location") notifyMangaScriptChanged(projectId);
+  if (kind === "mangaPanel" || kind === "mangaPanelText" || kind === "structureNode" || kind === "character" || kind === "location")
+    notifyMangaScriptChanged(projectId);
   // Scénario de série : une scène restaurée ramène son scénario, un personnage ses répliques.
   if (kind === "structureNode" || kind === "character" || kind === "location") notifySeriesScriptChanged(projectId);
 

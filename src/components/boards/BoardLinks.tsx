@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { Check, Link2, Search } from "lucide-react";
+import { Check, GitMerge, Search } from "lucide-react";
 import { BOARD_LINK_ICONS, type LinkTarget, useLinkTargets } from "@/components/boards/useLinkTargets";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -42,7 +42,7 @@ export function BoardLinks({ inline = false, projectId, links, onChange }: Board
     <div className={cn("flex flex-wrap items-center gap-1.5", inline ? "" : "border-b bg-card/30 px-3 py-1.5")}>
       {/* Comme « Image », « Couleurs »… : un bouton qui ouvre le choix. */}
       <Button variant="outline" size="sm" onClick={() => setPicking(true)} title={t("boards.links.pickTitle")}>
-        <Link2 />
+        <GitMerge />
         {t("boards.links.button")}
         {/* Nombre d'éléments liés (ils se voient dans la fenêtre, en tête de liste). */}
         {/* Toujours affiché (même 0), sur une largeur fixe de trois chiffres : le bouton ne bouge pas quand le nombre grandit. */}

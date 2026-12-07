@@ -688,6 +688,20 @@ pub const OPENABLE_EXTENSIONS: &[&str] = &[
     "mp3", "wav", "ogg", "flac", "m4a", "aac", "mp4", "mov", "webm", "mkv", "avi", "m4v",
 ];
 
+/// Formats de la liste blanche qui peuvent porter du contenu actif : macros
+/// VBA (anciens formats binaires d'Office `.doc`, `.xls`, `.ppt`) ou objets
+/// OLE incorporés (`.rtf`). Leur ouverture dans une autre application est
+/// toujours confirmée par l'utilisateur.
+///
+/// Garder en accord avec `ACTIVE_CONTENT_EXTENSIONS` (src/lib/documents.ts).
+pub const ACTIVE_CONTENT_EXTENSIONS: &[&str] = &["doc", "xls", "ppt", "rtf"];
+
+/// Vrai si le document peut contenir des macros ou des objets incorporés.
+pub fn may_hold_active_content(name: &str) -> bool {
+    let (_, ext) = split_extension(name);
+    ACTIVE_CONTENT_EXTENSIONS.contains(&ext.to_ascii_lowercase().as_str())
+}
+
 /// Vrai si le document peut être ouvert avec l'application associée.
 pub fn can_open_externally(name: &str) -> bool {
     let (_, ext) = split_extension(name);
@@ -1058,6 +1072,17 @@ mod tests {
         let long = format!("{}.pdf", "x".repeat(400));
         let cleaned = clean_name(&long);
         assert!(cleaned.chars().count() <= MAX_NAME_CHARS && cleaned.ends_with(".pdf"));
+    }
+
+    #[test]
+    fn macro_capable_formats_need_confirmation() {
+        for name in ["vieux.doc", "TABLEAU.XLS", "diapo.ppt", "lettre.rtf"] {
+            assert!(can_open_externally(name), "{name}");
+            assert!(may_hold_active_content(name), "{name}");
+        }
+        for name in ["Chapitre 1.docx", "table.xlsx", "notes.txt", "page.pdf", "sans-extension"] {
+            assert!(!may_hold_active_content(name), "{name}");
+        }
     }
 
     #[test]

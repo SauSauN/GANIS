@@ -83,10 +83,10 @@ function Field({ label, wide, hint, children }: { label: string; wide?: boolean;
   const id = useId();
   const compact = useCompactFields();
 
-  // Inspecteur : l'intitulé à gauche, le champ à droite (les champs larges dessous).
+  // Inspecteur : l'intitulé au-dessus du champ (panneau étroit).
   if (compact) {
     return (
-      <div className={cn(wide ? "space-y-1.5" : "grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] items-center gap-3")}>
+      <div className="space-y-1.5">
         <div className="flex min-w-0 items-center gap-1">
           <Label htmlFor={id} className="min-w-0 text-[0.8rem] font-normal text-muted-foreground [overflow-wrap:anywhere]">
             {label}
@@ -303,7 +303,7 @@ export function WorldSheet({
 
       <Field label={t("form.type")}>
         {(id) => (
-          <div className="flex h-9 items-center justify-between gap-2 rounded-md border border-input bg-background pr-1 pl-2">
+          <div className="flex h-9 items-center justify-between gap-2 rounded-lg border border-input bg-background pr-1 pl-2">
             <span id={id} className="inline-flex min-w-0 items-center gap-2 text-sm">
               <TypeIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span className="truncate">{labels.type(draft.type)}</span>
@@ -354,7 +354,7 @@ export function WorldSheet({
   const hiddenNotes = (
     <>
       {hidden.length > 0 && (
-        <div className="flex gap-3 rounded-lg border border-dashed bg-muted/30 px-4 py-3 text-sm">
+        <div className="flex gap-3 rounded-xl border border-dashed bg-muted/30 px-4 py-3 text-sm">
           <EyeOff className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <div className="space-y-1">
             <p className="font-medium">{t("sections.hidden.title")}</p>
@@ -365,7 +365,7 @@ export function WorldSheet({
       )}
 
       {hiddenByLevel.length > 0 && (
-        <div className="flex gap-3 rounded-lg border border-dashed bg-muted/30 px-4 py-3 text-sm">
+        <div className="flex gap-3 rounded-xl border border-dashed bg-muted/30 px-4 py-3 text-sm">
           <EyeOff className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <div className="space-y-1">
             <p className="font-medium">{t("sections.hiddenByLevel.title")}</p>

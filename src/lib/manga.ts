@@ -20,6 +20,7 @@ import {
   type Rhythm,
   type StructureDocument,
   type StructureNode,
+  usesMangaTools,
 } from "@/types";
 
 /*
@@ -27,8 +28,17 @@ import {
  * de volume, ordre des pages et export pour le dessinateur.
  */
 
+/** Projet en cases : manga / BD ou webtoon (même module Scénario). */
 export function isMangaProject(project: Pick<Project, "type"> | null | undefined): boolean {
-  return project?.type === "manga";
+  return usesMangaTools(project?.type);
+}
+
+/**
+ * Webtoon : lecture verticale, par épisodes. Ni vis-à-vis, ni tourné de
+ * page, ni sens de lecture : le chemin de fer est une bande continue.
+ */
+export function isWebtoonProject(project: Pick<Project, "type"> | null | undefined): boolean {
+  return project?.type === "webtoon";
 }
 
 /** Niveaux du découpage : chapitres et pages (Tome › Chapitre › Page). */

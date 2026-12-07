@@ -73,6 +73,13 @@
     "next": "Autre disposition ({{current}}/{{total}})"
   },
   "panel": {
+    "deleteTitle": "Supprimer la case {{number}} ?",
+    "textDeleteTitle": "Supprimer ce texte ?",
+    "deleteBody": "Il ira dans la corbeille à l'enregistrement de la fiche ; vous pourrez l'y restaurer pendant 30 jours.",
+    "deleteConfirm": "Mettre à la corbeille",
+    "textKind": "Sorte de texte",
+    "noAction": "Action non décrite.",
+    "editInInspector": "Modifier cette case dans l'inspecteur",
     "title": "Case {{number}}",
     "action": "Action",
     "actionPlaceholder": "Ex. Kaito saute du toit et atterrit devant le garde.",
@@ -84,6 +91,8 @@
     "moment": "Moment",
     "momentPlaceholder": "Aube, le lendemain…",
     "characters": "Personnages",
+    "noCharacters": "Aucun personnage dans cette case.",
+    "noTexts": "Aucun texte dans cette case.",
     "addCharacter": "Ajouter…",
     "statePlaceholder": "Ex. Blessé au bras",
     "notes": "Pour le dessinateur",
@@ -125,6 +134,8 @@
     "description": "Objectif, pages visées et statut.",
     "goal": "Objectif narratif",
     "goalPlaceholder": "Ex. Kaito découvre que son maître l'a trahi.",
+    "goalEmpty": "Aucun objectif pour l'instant.",
+    "keyInfo": "Informations clés",
     "pageGoal": "Pages visées",
     "pageGoalPlaceholder": "Aucun",
     "pages": "{{written}} / {{goal}} pages",
@@ -143,6 +154,11 @@
     "openPlan": "Ouvrir le découpage"
   },
   "flatplan": {
+    "webtoon": {
+      "volume": "Saison",
+      "noVolume": "Sans saison",
+      "strip": "Épisodes de la saison, en défilement vertical"
+    },
     "volume": "Tome",
     "noVolume": "Sans tome",
     "direction": "Sens de lecture",

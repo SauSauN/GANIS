@@ -58,8 +58,8 @@ export function RelationTypeSelect({ id, value, onChange, disabled = false }: Re
 
   useEffect(() => {
     if (!open) return;
-    listRef.current?.querySelector<HTMLElement>(`[id="${CSS.escape(optionId(active))}"]`)?.scrollIntoView({ block: "nearest" });
-  }, [open, active]);
+    listRef.current?.querySelector<HTMLElement>(`[id="${CSS.escape(`${baseId}-${active}`)}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [open, active, baseId]);
 
   // Un clic en dehors ferme la liste.
   useEffect(() => {
@@ -139,7 +139,7 @@ export function RelationTypeSelect({ id, value, onChange, disabled = false }: Re
         onClick={() => (open ? close() : openList())}
         onKeyDown={onButtonKeyDown}
         className={cn(
-          "flex h-9 w-full items-center gap-2.5 rounded-md border border-input bg-background px-3 text-left text-sm transition-colors",
+          "flex h-9 w-full items-center gap-2.5 rounded-lg border border-input bg-background px-3 text-left text-sm transition-colors",
           "hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
           "disabled:cursor-not-allowed disabled:opacity-50",
           open && "ring-2 ring-ring",

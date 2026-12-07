@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Route } from "lucide-react";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
@@ -8,6 +9,10 @@ import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { useStructureStore } from "@/stores/structureStore";
 import type { Character, NodeCharacterLink, StructureLinks, StructureNode } from "@/types";
+import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
+import { SheetReading } from "@/components/common/SheetReading";
+import { useInspectorSlot } from "@/components/ui/inspectorSlot";
+import { cn } from "@/lib/utils";
 
 interface CharacterStatesCardProps {
   projectId: string;
@@ -47,6 +52,29 @@ export function CharacterStatesCard({ projectId, node, nodes, links, characters 
     return map;
   }, [links, mine, nodes, node.id]);
 
+  // Second affichage (fiche avec inspecteur) : le sous-onglet montre la lecture ;
+  // « Modifier » ouvre les champs dans l'inspecteur (chaque état s'enregistre à la sortie du champ).
+  const slot = useInspectorSlot();
+  const inDock = slot !== null;
+  const [editing, setEditing] = useState(false);
+  const nameOf = (id: string) => fullName(characters.find((c) => c.id === id)!) || "—";
+  const roleOf = (link: NodeCharacterLink) => t(`node.roles.character.${link.role}`);
+
+  const form = (
+    <ul className={inDock ? "space-y-4" : "space-y-3"}>
+      {mine.map((link) => (
+        <StateRow
+          key={link.characterId}
+          projectId={projectId}
+          link={link}
+          name={nameOf(link.characterId)}
+          previous={previous.get(link.characterId) ?? ""}
+          stacked={inDock}
+        />
+      ))}
+    </ul>
+  );
+
   return (
     <CollapsibleCard
       open={open}
@@ -57,25 +85,41 @@ export function CharacterStatesCard({ projectId, node, nodes, links, characters 
       count={mine.length}
     >
       {mine.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("continuity.sheet.empty")}</p>
+        <SheetTabEmpty icon={Route} text={t("continuity.sheet.empty")} />
+      ) : inDock ? (
+        <SheetReading
+          rows={mine.map((link) => ({
+            key: link.characterId,
+            label: `${nameOf(link.characterId)} · ${roleOf(link)}`,
+            value: link.state.trim() || t("continuity.sheet.notSet"),
+          }))}
+          onEdit={() => {
+            setEditing(true);
+            slot.open();
+          }}
+        />
       ) : (
-        <ul className="space-y-3">
-          {mine.map((link) => (
-            <StateRow
-              key={link.characterId}
-              projectId={projectId}
-              link={link}
-              name={fullName(characters.find((c) => c.id === link.characterId)!) || "—"}
-              previous={previous.get(link.characterId) ?? ""}
-            />
-          ))}
-        </ul>
+        form
       )}
+      {inDock && editing && mine.length > 0 && slot.element && createPortal(<div className="px-4 py-4">{form}</div>, slot.element)}
     </CollapsibleCard>
   );
 }
 
-function StateRow({ projectId, link, name, previous }: { projectId: string; link: NodeCharacterLink; name: string; previous: string }) {
+function StateRow({
+  projectId,
+  link,
+  name,
+  previous,
+  stacked,
+}: {
+  projectId: string;
+  link: NodeCharacterLink;
+  name: string;
+  previous: string;
+  /** Dans l'inspecteur : le nom au-dessus du champ. */
+  stacked?: boolean;
+}) {
   const { t } = useTranslation("structure");
   const setCharacterState = useStructureStore((s) => s.setCharacterState);
   const [value, setValue] = useState(link.state);
@@ -92,8 +136,8 @@ function StateRow({ projectId, link, name, previous }: { projectId: string; link
   }
 
   return (
-    <li className="grid gap-1.5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:items-start">
-      <span className="pt-2 text-sm font-medium">
+    <li className={cn("grid gap-1.5", !stacked && "sm:grid-cols-[12rem_minmax(0,1fr)] sm:items-start")}>
+      <span className={cn("text-sm font-medium", !stacked && "pt-2")}>
         {name} <span className="font-normal text-muted-foreground">· {t(`node.roles.character.${link.role}`)}</span>
       </span>
       <div className="space-y-1">
@@ -105,7 +149,7 @@ function StateRow({ projectId, link, name, previous }: { projectId: string; link
           onChange={(e) => setValue(e.target.value)}
           onBlur={() => void commit()}
           onKeyDown={(e) => e.key === "Enter" && void commit()}
-          className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+          className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
         />
         {previous && <p className="text-xs text-muted-foreground">{t("continuity.sheet.previous", { state: previous })}</p>}
       </div>

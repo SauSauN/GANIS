@@ -183,6 +183,73 @@
     color: var(--muted-foreground);
   }
   /*
+   * Liste qui s'ouvre, arrondie et aux couleurs du thème. Le moteur de la
+   * fenêtre (WebView2, Chromium) sait la dessiner lui-même avec
+   * `appearance: base-select` ; ailleurs, la liste native reste en place.
+   */
+  @supports (appearance: base-select) {
+    select:not([multiple]):not([size]),
+    select:not([multiple]):not([size])::picker(select) {
+      appearance: base-select;
+    }
+    select:not([multiple]):not([size]) {
+      align-items: center;
+      gap: 0.5rem;
+      /* Un choix long reste sur une ligne (coupé) au lieu d'agrandir le champ. */
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    select::picker-icon {
+      color: var(--muted-foreground);
+      transition: rotate 0.15s;
+    }
+    select:open::picker-icon {
+      rotate: 180deg;
+    }
+    /* Nom du personnage d'une réplique (scénario) : la flèche n'apparaît qu'au survol. */
+    select.screenplay-character::picker-icon {
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    select.screenplay-character:hover::picker-icon,
+    select.screenplay-character:focus-visible::picker-icon,
+    select.screenplay-character:open::picker-icon {
+      opacity: 1;
+    }
+    select::picker(select) {
+      margin-block: 0.25rem;
+      padding: 0.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background-color: var(--popover);
+      color: var(--popover-foreground);
+      box-shadow:
+        0 10px 30px -10px rgb(0 0 0 / 0.35),
+        0 4px 10px -4px rgb(0 0 0 / 0.2);
+    }
+    select option {
+      padding: 0.375rem 0.625rem;
+      border-radius: var(--radius-md);
+      background-color: transparent;
+      cursor: pointer;
+    }
+    select option:hover,
+    select option:focus-visible {
+      background-color: var(--accent);
+      color: var(--accent-foreground);
+      outline: none;
+    }
+    select option:checked {
+      font-weight: 500;
+    }
+    select option::checkmark {
+      color: var(--primary);
+    }
+    select optgroup {
+      background-color: transparent;
+    }
+  }
+  /*
    * Application de bureau : seules les zones prévues défilent (contenu des
    * pages, panneaux). La fenêtre elle-même ne défile jamais, même si un
    * élément dépasse, et le défilement ne « rebondit » pas.
@@ -634,6 +701,24 @@
   animation: confirm-pulse 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Élément qu'on vient de déplacer dans une liste : un contour bleu qui
+   s'efface (voir `useMoveAnimation`). */
+@keyframes moved-flash {
+  0%,
+  45% {
+    outline-color: color-mix(in oklab, var(--primary) 75%, transparent);
+    background-color: color-mix(in oklab, var(--primary) 8%, transparent);
+  }
+  100% {
+    outline-color: transparent;
+  }
+}
+[data-moved] {
+  outline: 2px solid transparent;
+  outline-offset: -1px;
+  animation: moved-flash 1200ms ease-out;
+}
+
 /* Changement d'icône : la nouvelle icône apparaît depuis un flou
    (voir `IconSwap`). */
 @keyframes icon-swap {
@@ -671,4 +756,70 @@
    remplacer. Hors couche Tailwind : l'emporte sur `p-8`, `pb-8`… */
 .screen-scroll {
   padding-bottom: calc(var(--screen-scroll-pad, 0px) + 80px);
+}
+
+/* ============================================================
+   GANIS — CASE À COCHER
+   Une seule apparence partout (listes, sélections, réglages, listes
+   déroulantes à choix multiples : voir `CheckListSelect`, qui dessine
+   la même case). La taille vient des classes (`size-4`…).
+   ============================================================ */
+@layer base {
+  input[type="checkbox"] {
+    appearance: none;
+    display: inline-grid;
+    flex-shrink: 0;
+    place-content: center;
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    border: 1px solid var(--input);
+    /* Petit arrondi, qui suit le réglage « Arrondi des coins » du thème (carré à 0). */
+    border-radius: calc(var(--radius) * 0.4);
+    background-color: var(--background);
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+  input[type="checkbox"]::before {
+    content: "";
+    width: 0.65em;
+    height: 0.65em;
+    font-size: inherit;
+    background-color: var(--primary-foreground);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    transform: scale(0);
+    transition: transform 0.12s ease-out;
+  }
+  input[type="checkbox"]:hover:not(:disabled) {
+    border-color: var(--primary);
+  }
+  input[type="checkbox"]:checked,
+  input[type="checkbox"]:indeterminate {
+    border-color: var(--primary);
+    background-color: var(--primary);
+  }
+  input[type="checkbox"]:checked::before {
+    transform: scale(1);
+  }
+  /* « En partie » (tout sélectionner, quand une partie l'est) : un trait. */
+  input[type="checkbox"]:indeterminate::before {
+    height: 2px;
+    border-radius: 1px;
+    -webkit-mask: none;
+    mask: none;
+    transform: scale(1);
+  }
+  input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  input[type="checkbox"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
 }

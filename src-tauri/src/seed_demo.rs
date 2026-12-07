@@ -13,7 +13,8 @@
 //! npm run seed:manga
 //! npm run seed:film
 //! npm run seed:serie
-//! npm run seed:all      (les quatre)
+//! npm run seed:webtoon
+//! npm run seed:all      (les cinq)
 //! ```
 //!
 //! (ou, dans `src-tauri` : `cargo test --lib seed_demo_roman -- --ignored --nocapture`).
@@ -95,4 +96,10 @@ async fn seed_demo_film() {
 #[ignore = "crée un projet dans le dossier de données de GANIS ; à lancer à la main"]
 async fn seed_demo_serie() {
     seed("serie").await;
+}
+
+#[tokio::test(flavor = "current_thread")]
+#[ignore = "crée un projet dans le dossier de données de GANIS ; à lancer à la main"]
+async fn seed_demo_webtoon() {
+    seed("webtoon").await;
 }

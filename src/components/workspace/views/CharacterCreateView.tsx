@@ -19,6 +19,7 @@ import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
 import { IconSwap } from "@/components/common/IconSwap";
+import { TabLoading } from "@/components/common/TabLoading";
 
 interface CharacterCreateViewProps {
   projectId: string;
@@ -176,10 +177,7 @@ export function CharacterCreateView({ projectId, feature, onOpenFeature }: Chara
             </Button>
           </div>
         ) : (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <LoadingDots className="size-4" aria-hidden="true" />
-            {t("list.loading")}
-          </p>
+          <TabLoading label={t("list.loading")} />
         )}
       </PageShell>
     );

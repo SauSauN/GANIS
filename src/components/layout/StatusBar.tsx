@@ -103,7 +103,7 @@ export function StatusBar() {
           <button
             type="button"
             onClick={() => setDetailsOpen(true)}
-            className="flex h-5 items-center gap-1 rounded px-2 font-medium text-foreground hover:bg-sidebar-accent"
+            className="flex h-5 items-center gap-1 rounded-md px-2 font-medium text-foreground hover:bg-sidebar-accent"
           >
             <Info className="h-3 w-3" />
             {t("save.details")}
@@ -116,7 +116,7 @@ export function StatusBar() {
             onClick={dismissError}
             title={t("save.dismiss")}
             aria-label={t("save.dismiss")}
-            className="flex size-5 items-center justify-center rounded hover:bg-sidebar-accent hover:text-foreground"
+            className="flex size-5 items-center justify-center rounded-md hover:bg-sidebar-accent hover:text-foreground"
           >
             <X className="h-3 w-3" />
           </button>
@@ -128,7 +128,7 @@ export function StatusBar() {
             disabled={savingAll}
             onClick={() => void saveAll()}
             title={t("save.saveAllHint")}
-            className="flex h-5 items-center gap-1 rounded px-2 font-medium text-foreground hover:bg-sidebar-accent disabled:opacity-50"
+            className="flex h-5 items-center gap-1 rounded-md px-2 font-medium text-foreground hover:bg-sidebar-accent disabled:opacity-50"
           >
             <Save className="h-3 w-3" />
             {t("save.saveAll")}

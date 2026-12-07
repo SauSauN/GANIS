@@ -490,7 +490,7 @@
       "other": "Autre"
     },
     "dialog": {
-      "newTitle": "Nouveau lien entre un personnage et un lieu",
+      "newTitle": "Nouveau lien",
       "editTitle": "Modifier le lien",
       "description": "Le lien apparaîtra sur la fiche du personnage et sur celle du lieu.",
       "character": "Personnage",

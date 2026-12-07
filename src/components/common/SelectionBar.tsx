@@ -6,24 +6,35 @@ import { cn } from "@/lib/utils";
 
 interface SelectionBarProps {
   selection: Selection;
-  /** Actions groupées, montrées quand au moins un élément est choisi. */
-  children: ReactNode;
+  /** Actions groupées, montrées quand au moins un élément est choisi (facultatif). */
+  children?: ReactNode;
   /** Actions montrées quand rien n'est choisi (facultatif). */
   idle?: ReactNode;
   disabled?: boolean;
+  /**
+   * Dans l'en-tête de la page, à gauche du bouton principal (liste des notes,
+   * corbeille, suivi de fabrication) : sans cadre ni fond, hors du flux, pour
+   * que l'en-tête et la liste ne bougent pas quand elle apparaît. Le parent
+   * est en `relative`.
+   */
+  inHeader?: boolean;
   className?: string;
 }
+
+/** Barre posée dans l'en-tête (voir `inHeader`) : à gauche du parent, centrée en hauteur. */
+const IN_HEADER =
+  "absolute top-1/2 right-full mr-3 min-h-9 -translate-y-1/2 flex-nowrap rounded-none border-0 bg-background p-0 whitespace-nowrap [&>div]:flex-nowrap";
 
 /**
  * Barre de sélection multiple : case « Tout sélectionner », nombre
  * d'éléments choisis et actions groupées (restaurer, supprimer, déplacer…).
  */
-export function SelectionBar({ selection, children, idle, disabled, className }: SelectionBarProps) {
+export function SelectionBar({ selection, children, idle, disabled, inHeader, className }: SelectionBarProps) {
   const { t } = useTranslation("common");
 
   return (
     <div
-      className={cn("flex min-h-11 flex-wrap items-center gap-3 rounded-lg border bg-card px-3 py-1.5", className)}
+      className={cn("flex min-h-11 flex-wrap items-center gap-3 rounded-lg border bg-card px-3 py-1.5", inHeader && IN_HEADER, className)}
       role="group"
       aria-label={t("selection.label")}
     >
@@ -46,7 +57,7 @@ export function SelectionBar({ selection, children, idle, disabled, className }:
           type="button"
           onClick={selection.clear}
           disabled={disabled}
-          className="flex h-7 items-center gap-1 rounded px-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="flex h-7 items-center gap-1 rounded-md px-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
         >
           <X className="size-3.5" />
           {t("selection.clear")}

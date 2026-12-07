@@ -17,7 +17,6 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CharacterAvatar } from "@/components/characters/CharacterAvatar";
@@ -50,6 +49,7 @@ import { cn } from "@/lib/utils";
 import { useProjectCharacters } from "@/stores/characterStore";
 import { useProjectRelations } from "@/stores/relationStore";
 import type { Character, Relation, RelationInput, RelationType } from "@/types";
+import { TabLoading } from "@/components/common/TabLoading";
 
 type ViewMode = "graph" | "matrix" | "list";
 
@@ -400,10 +400,7 @@ export function RelationsView({ projectId, feature, onOpenFeature }: RelationsVi
               </Button>
             </div>
           ) : (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <LoadingDots className="size-4" />
-              {t("view.loading")}
-            </p>
+            <TabLoading label={t("view.loading")} />
           )}
         </div>
       ) : characters.length < 2 ? (
@@ -453,7 +450,7 @@ export function RelationsView({ projectId, feature, onOpenFeature }: RelationsVi
             <>
               {prefs.layout !== "tree" && relations.length === 0 && (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <div className="pointer-events-auto max-w-sm rounded-2xl border bg-card/95 px-8 py-7 text-center shadow-lg">
+                  <div className="pointer-events-auto max-w-sm rounded-xl border bg-card/95 px-8 py-7 text-center shadow-lg">
                     <p className="text-lg font-semibold">{t("view.noRelations")}</p>
                     <p className="mt-2 text-sm text-muted-foreground">{t("view.noRelationsHint")}</p>
                     <Button className="mt-5" size="lg" onClick={() => openCreate()}>
@@ -633,25 +630,14 @@ function FiltersPanel({
       {usedTypes.length > 0 && (
         <div className="space-y-2">
           <p className="text-sm font-medium">{t("view.types")}</p>
-          <div className="flex flex-wrap gap-1.5">
-            {usedTypes.map((type) => {
-              const hidden = hiddenTypes.has(type);
-              return (
-                <button
-                  key={type}
-                  type="button"
-                  aria-pressed={!hidden}
-                  onClick={() => onToggleType(type)}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-opacity",
-                    hidden ? "opacity-40 line-through" : "bg-background",
-                  )}
-                >
-                  <span className="size-2.5 rounded-full" style={{ backgroundColor: relationColors[type] }} />
-                  {t(`types.${type}`)}
-                </button>
-              );
-            })}
+          {/* Liste à cocher, sur deux colonnes : une case par type, avec sa couleur. */}
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+            {usedTypes.map((type) => (
+              <Toggle key={type} checked={!hiddenTypes.has(type)} onChange={() => onToggleType(type)}>
+                <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: relationColors[type] }} aria-hidden="true" />
+                <span className="min-w-0 truncate">{t(`types.${type}`)}</span>
+              </Toggle>
+            ))}
           </div>
         </div>
       )}
@@ -665,10 +651,13 @@ function FiltersPanel({
         </Toggle>
       </div>
 
-      <Button variant="ghost" size="sm" onClick={onReset}>
-        <RotateCcw />
-        {t("view.resetFilters")}
-      </Button>
+      {/* Réinitialiser, à part : sous un trait, sur toute la largeur du panneau. */}
+      <div className="-mx-5 border-t px-5 pt-4">
+        <Button variant="ghost" size="sm" onClick={onReset}>
+          <RotateCcw />
+          {t("view.resetFilters")}
+        </Button>
+      </div>
     </div>
   );
 }
@@ -743,7 +732,7 @@ function DetailsPanel({
   const relationColors = useRelationColors();
 
   return (
-    <aside className="absolute top-4 right-4 bottom-4 z-10 flex w-80 flex-col rounded-2xl border bg-card shadow-xl">
+    <aside className="absolute top-4 right-4 bottom-4 z-10 flex w-80 flex-col rounded-xl border bg-card shadow-xl">
       <div className="flex items-start gap-3 border-b p-4">
         <CharacterAvatar projectId={projectId} character={character} size="lg" />
         <div className="min-w-0 flex-1 pt-1">
@@ -873,7 +862,7 @@ function RelationMatrix({
                       className="group flex size-12 flex-wrap items-center justify-center gap-0.5 p-1 hover:bg-muted"
                     >
                       {items.length === 0 ? (
-                        <Plus className="size-3.5 text-muted-foreground opacity-0 group-hover:opacity-100" />
+                        <Plus className="size-3.5 text-primary opacity-0 group-hover:opacity-100" />
                       ) : (
                         items.slice(0, 4).map((r) => (
                           <span

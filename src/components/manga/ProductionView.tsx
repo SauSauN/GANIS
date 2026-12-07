@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ListTree, ScrollText } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { SelectionBar, SelectionCheckbox } from "@/components/common/SelectionBar";
 import { StageLegend, StageSelect, useExtraName } from "@/components/manga/ProductionParts";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
@@ -26,6 +25,7 @@ import { useSelection } from "@/lib/useSelection";
 import { cn } from "@/lib/utils";
 import { useExtraPages, useMangaStore } from "@/stores/mangaStore";
 import type { MangaExtraPage, ProductionStage, Project, StructureNode } from "@/types";
+import { TabLoading } from "@/components/common/TabLoading";
 
 interface ProductionViewProps {
   project: Project;
@@ -126,7 +126,7 @@ export function ProductionView({ project, feature, onOpenFeature }: ProductionVi
         aria-label={t("flatplan.volume")}
         value={groupVolumeId ?? ""}
         onChange={(e) => setVolumeId(e.target.value)}
-        className={cn(fieldClass, "h-9 max-w-72")}
+        className={cn(fieldClass, "h-8 w-56")}
       >
         {groups.map((g) => (
           <option key={g.volume?.id ?? ""} value={g.volume?.id ?? ""}>
@@ -134,18 +134,51 @@ export function ProductionView({ project, feature, onOpenFeature }: ProductionVi
           </option>
         ))}
       </select>
+    ) : null;
+
+  // En haut à droite : le choix du tome, et « Passer à… » dès qu'une page est cochée.
+  const headerActions =
+    volumeSelect || selection.count > 0 ? (
+      // Sur une seule ligne, comme la liste des notes : la sélection (« Tout sélectionner »,
+      // nombre, « Passer à… ») hors du flux, à gauche du choix du tome : l'en-tête et la liste
+      // ne bougent pas quand elle apparaît.
+      <div className="relative flex min-h-8 items-center gap-2">
+        {selection.count > 0 && (
+          <SelectionBar
+            selection={selection}
+            disabled={busy}
+            inHeader
+            // Sans choix du tome, rien à sa droite : la barre s'aligne sur le bord droit.
+            className={volumeSelect ? undefined : "right-0 mr-0"}
+          >
+            <StageSelect
+              value={null}
+              label={t("production.setSelected")}
+              disabled={busy}
+              className="w-48"
+              onChange={(stage) =>
+                void apply(
+                  rows.filter((row) => selection.isSelected(row.id)),
+                  stage,
+                )
+              }
+            />
+          </SelectionBar>
+        )}
+        {volumeSelect}
+      </div>
     ) : undefined;
 
   if (!structure || (extras === null && !extrasError)) {
     return (
-      <main className="flex min-h-0 flex-1 items-center justify-center text-muted-foreground" role="status">
-        <LoadingDots className="size-4" aria-hidden="true" />
+      <main className="flex min-h-0 flex-1 items-center justify-center text-muted-foreground">
+        <TabLoading />
       </main>
     );
   }
 
   return (
-    <PageShell title={feature.label} info={t("production.info")} actions={volumeSelect}>
+    <PageShell title={feature.label} info={t("production.info")} actions={headerActions}>
       {(error || extrasError) && (
         <p role="alert" className="mb-4 text-sm text-destructive">
           {error ?? extrasError}
@@ -179,21 +212,6 @@ export function ProductionView({ project, feature, onOpenFeature }: ProductionVi
             <StageLegend counts={counts} />
           </section>
 
-          <SelectionBar selection={selection} disabled={busy} className="sticky top-0 z-10 mb-4">
-            <StageSelect
-              value={null}
-              label={t("production.setSelected")}
-              disabled={busy}
-              className="w-48"
-              onChange={(stage) =>
-                void apply(
-                  rows.filter((row) => selection.isSelected(row.id)),
-                  stage,
-                )
-              }
-            />
-          </SelectionBar>
-
           <div className="space-y-6">
             {sections.map((section) => {
               const sectionStages = section.rows.map((row) => row.stage);
@@ -205,7 +223,7 @@ export function ProductionView({ project, feature, onOpenFeature }: ProductionVi
                       {t("production.percent", { percent: productionPercent(sectionStages) })}
                     </span>
                   </h2>
-                  <ul className="divide-y rounded-lg border bg-card">
+                  <ul className="divide-y overflow-hidden rounded-lg border bg-card">
                     {section.rows.map((row) => (
                       <li key={row.id} className={cn("flex items-center gap-3 px-3 py-1.5", selection.isSelected(row.id) && "bg-accent/60")}>
                         <SelectionCheckbox selection={selection} id={row.id} label={t("production.select", { name: row.name })} disabled={busy} />

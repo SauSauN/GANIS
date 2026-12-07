@@ -490,7 +490,7 @@
       "other": "Other"
     },
     "dialog": {
-      "newTitle": "New link between a character and a place",
+      "newTitle": "New link",
       "editTitle": "Edit link",
       "description": "The link will appear on both the character's and the place's sheet.",
       "character": "Character",

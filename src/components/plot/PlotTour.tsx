@@ -90,7 +90,7 @@ export function PlotTour({ data, links, state, onChange, onClose, onOpenFeature 
     <div
       role="region"
       aria-label={t("tour.label")}
-      className="absolute bottom-4 left-1/2 z-40 max-h-[46vh] w-[min(580px,calc(100%-24px))] -translate-x-1/2 overflow-y-auto rounded-xl border bg-popover p-4 text-sm shadow-2xl"
+      className="absolute bottom-4 left-1/2 z-40 max-h-[46vh] w-[min(580px,calc(100%-24px))] -translate-x-1/2 overflow-y-auto rounded-lg border bg-popover p-4 text-sm shadow-2xl"
     >
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <div className={SEGMENTED_GROUP} role="tablist" aria-label={t("tour.order")}>

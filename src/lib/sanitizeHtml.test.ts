@@ -21,7 +21,11 @@ describe("sanitizeHtml", () => {
     const out = sanitizeHtml(
       '<p><img src="data:image/png;base64,iVBORw0K" alt="planche"><a href="#footnote-1" id="footnote-ref-1">[1]</a></p><p><img src="data:text/html;base64,PHNjcmlwdD4="></p>',
     );
-    expect(out).toBe('<p><img src="data:image/png;base64,iVBORw0K" alt="planche"><a href="#footnote-1" id="footnote-ref-1">[1]</a></p><p></p>');
+    expect(out).toBe('<p><img src="data:image/png;base64,iVBORw0K" alt="planche"><a href="#doc-footnote-1" id="doc-footnote-ref-1">[1]</a></p><p></p>');
+  });
+
+  it("prefixes ids so a document cannot take the place of an interface element", () => {
+    expect(sanitizeHtml('<p id="root">x</p><li id="note-1">y</li>')).toBe('<p id="doc-root">x</p><li id="doc-note-1">y</li>');
   });
 
   it("unwraps unknown tags but keeps their text", () => {

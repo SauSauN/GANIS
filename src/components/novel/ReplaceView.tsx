@@ -26,7 +26,7 @@ interface ReplaceViewProps {
   onOpenFeature: (featureId: string) => void;
 }
 
-const fieldClass = "h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring";
+const fieldClass = "h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring";
 
 /**
  * Rechercher et remplacer dans le texte de toutes les scènes (roman).

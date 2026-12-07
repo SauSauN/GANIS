@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { ShieldCheck } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { SheetFillButton, SheetReading, type ReadingRow } from "@/components/common/SheetReading";
 import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
+import { useInspectorSlot } from "@/components/ui/inspectorSlot";
 import { CollapsibleCard, useBareCards, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
 import { setFacts } from "@/lib/coherence/settings";
 import { ITEM_GONE, PLACE_GONE } from "@/lib/coherence/rulesWorld";
@@ -18,7 +20,7 @@ type Analysis = ReturnType<typeof useCoherenceAnalysis>;
 type Sheet = { kind: "character" | "location" | WorldModule; id: string };
 type LooseT = (key: string, options?: Record<string, unknown>) => string;
 
-const field = "h-8 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring";
+const field = "h-8 w-full min-w-0 rounded-lg border border-input bg-background px-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring";
 
 interface CoherenceFactsCardProps {
   projectId: string;
@@ -63,47 +65,98 @@ export function CoherenceFactsCard({ projectId, target, onOpenFeature }: Coheren
   /** Rien à remplir pour cette fiche (ni dates, ni état, ni « unique ») et rien à signaler. */
   const empty = !loading && mine.length === 0 && target.kind !== "character" && target.kind !== "item" && !gone;
 
+  // Second affichage (fiche avec inspecteur) : le sous-onglet montre la lecture ;
+  // « Modifier » ouvre les repères dans l'inspecteur (chaque choix s'enregistre aussitôt).
+  const slot = useInspectorSlot();
+  const inDock = slot !== null;
+  const [editing, setEditing] = useState(false);
+
   // Sous-onglet du second affichage : le même cadre vide que les autres, sans bouton.
   if (bare && empty) return <SheetTabEmpty icon={ShieldCheck} text={t("facts.noIssues")} />;
 
+  /** Un moment en clair : événement · scène · année. */
+  const momentText = (moment: MomentRef | undefined): string => {
+    if (!moment) return "";
+    const event = moment.eventId ? analysis.plot?.events.find((e) => e.id === moment.eventId) : undefined;
+    const node = moment.nodeId ? analysis.structure?.nodes.find((n) => n.id === moment.nodeId) : undefined;
+    return [
+      event ? event.title.trim() || analysis.snapshot.untitled : null,
+      node ? analysis.labelOf(node) : null,
+      moment.year !== null ? t("facts.yearValue", { year: moment.year }) : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  };
+  const rows: ReadingRow[] = [];
+  if (target.kind === "character") {
+    const birth = momentText(facts.birth) || (parsedBirth !== null ? t("facts.yearValue", { year: parsedBirth }) : "");
+    if (birth) rows.push({ key: "birth", label: t("facts.birth"), value: birth });
+    const death = momentText(facts.death);
+    if (death) rows.push({ key: "death", label: t("facts.death"), value: death });
+  }
+  if (gone && facts.statusSince) rows.push({ key: "since", label: t("facts.statusSince", { status: statusLabel }), value: momentText(facts.statusSince) });
+  if (target.kind === "item" && facts.unique) rows.push({ key: "unique", label: t("facts.unique"), value: t("facts.yes") });
+
+  const form = (
+    <div className="space-y-4">
+      {target.kind === "character" && (
+        <div className="space-y-4">
+          <MomentPicker stacked={inDock} label={t("facts.birth")} value={facts.birth} analysis={analysis} onChange={(birth) => update({ birth })} />
+          {!facts.birth && parsedBirth !== null && <p className="-mt-2 text-xs text-muted-foreground">{t("facts.birthFromText", { year: parsedBirth })}</p>}
+          <MomentPicker stacked={inDock} label={t("facts.death")} value={facts.death} analysis={analysis} onChange={(death) => update({ death })} />
+        </div>
+      )}
+
+      {gone && (
+        <div className="space-y-1">
+          <MomentPicker
+            stacked={inDock}
+            label={t("facts.statusSince", { status: statusLabel })}
+            value={facts.statusSince}
+            analysis={analysis}
+            onChange={(statusSince) => update({ statusSince })}
+          />
+          <p className="text-xs text-muted-foreground">{t("facts.statusSinceHint", { status: statusLabel })}</p>
+        </div>
+      )}
+
+      {target.kind === "item" && (
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={Boolean(facts.unique)}
+            onChange={(e) => update({ unique: e.target.checked || undefined })}
+            className="mt-0.5 size-4 accent-primary"
+          />
+          <span>
+            {t("facts.unique")}
+            <span className="block text-xs text-muted-foreground">{t("facts.uniqueHint")}</span>
+          </span>
+        </label>
+      )}
+    </div>
+  );
+  const editable = target.kind === "character" || target.kind === "item" || gone;
+  const edit = () => {
+    setEditing(true);
+    slot?.open();
+  };
+  // Rien de noté : « Remplir » prend la place des boutons de la carte (comme dans les autres sous-onglets).
+  const fillInActions = inDock && editable && rows.length === 0;
+
   return (
-    <CollapsibleCard open={open} onOpenChange={setOpen} icon={ShieldCheck} title={t("facts.title")} description={t("facts.description")} count={mine.length}>
+    <CollapsibleCard
+      open={open}
+      onOpenChange={setOpen}
+      icon={ShieldCheck}
+      title={t("facts.title")}
+      description={t("facts.description")}
+      count={mine.length}
+      actions={fillInActions ? <SheetFillButton onEdit={edit} /> : undefined}
+    >
       <div className="space-y-4">
-        {target.kind === "character" && (
-          <div className="space-y-4">
-            <MomentPicker label={t("facts.birth")} value={facts.birth} analysis={analysis} onChange={(birth) => update({ birth })} />
-            {!facts.birth && parsedBirth !== null && <p className="-mt-2 text-xs text-muted-foreground">{t("facts.birthFromText", { year: parsedBirth })}</p>}
-            <MomentPicker label={t("facts.death")} value={facts.death} analysis={analysis} onChange={(death) => update({ death })} />
-            <p className="text-xs text-muted-foreground">{t("facts.momentHint")}</p>
-          </div>
-        )}
-
-        {gone && (
-          <div className="space-y-1">
-            <MomentPicker
-              label={t("facts.statusSince", { status: statusLabel })}
-              value={facts.statusSince}
-              analysis={analysis}
-              onChange={(statusSince) => update({ statusSince })}
-            />
-            <p className="text-xs text-muted-foreground">{t("facts.statusSinceHint", { status: statusLabel })}</p>
-          </div>
-        )}
-
-        {target.kind === "item" && (
-          <label className="flex items-start gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={Boolean(facts.unique)}
-              onChange={(e) => update({ unique: e.target.checked || undefined })}
-              className="mt-0.5 size-4 accent-primary"
-            />
-            <span>
-              {t("facts.unique")}
-              <span className="block text-xs text-muted-foreground">{t("facts.uniqueHint")}</span>
-            </span>
-          </label>
-        )}
+        {editable && (inDock ? <SheetReading rows={rows} onEdit={edit} fillInActions={fillInActions} /> : form)}
+        {inDock && editing && editable && slot.element && createPortal(<div className="px-4 py-4">{form}</div>, slot.element)}
 
         {!loading && (
           <div className="space-y-2 border-t pt-4">
@@ -118,9 +171,6 @@ export function CoherenceFactsCard({ projectId, target, onOpenFeature }: Coheren
                 ))}
               </ul>
             )}
-            <Button type="button" size="sm" variant="ghost" onClick={() => onOpenFeature("plot.coherence")}>
-              {t("facts.openAll")}
-            </Button>
           </div>
         )}
       </div>
@@ -130,13 +180,15 @@ export function CoherenceFactsCard({ projectId, target, onOpenFeature }: Coheren
 
 interface MomentPickerProps {
   label: string;
+  /** Un champ sous l'autre (inspecteur, étroit). */
+  stacked?: boolean;
   value: MomentRef | undefined;
   analysis: Analysis;
   onChange: (value: MomentRef | undefined) => void;
 }
 
 /** Moment de l'histoire : un événement de la trame, sinon une scène, sinon une année. */
-function MomentPicker({ label, value, analysis, onChange }: MomentPickerProps) {
+function MomentPicker({ label, stacked = false, value, analysis, onChange }: MomentPickerProps) {
   const { t } = useTranslation("coherence");
   const { plot, structure, labelOf, snapshot } = analysis;
   const current: MomentRef = value ?? { eventId: null, nodeId: null, year: null };
@@ -159,7 +211,7 @@ function MomentPicker({ label, value, analysis, onChange }: MomentPickerProps) {
   return (
     <fieldset className="space-y-1.5">
       <legend className="text-sm font-medium">{label}</legend>
-      <div className="grid gap-2 sm:grid-cols-[1fr_1fr_7rem]">
+      <div className={stacked ? "grid gap-2" : "grid gap-2 sm:grid-cols-[1fr_1fr_7rem]"}>
         <Field label={t("facts.event")}>
           {(id) => (
             <select id={id} value={current.eventId ?? ""} onChange={(e) => emit({ eventId: e.target.value || null })} className={field}>

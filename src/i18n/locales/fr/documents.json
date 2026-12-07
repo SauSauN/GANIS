@@ -3,8 +3,7 @@
   "description": "Les fichiers de « {{name}} » : pages, PDF, Word, images, sons…",
   "loading": "Chargement des documents…",
   "empty": {
-    "title": "Ajouter des fichiers",
-    "hint": "Ou déposez vos fichiers ici."
+    "title": "Ajouter des fichiers"
   },
   "dropHere": "Déposez pour ranger dans « {{name}} »",
   "dropHint": "Déposez des fichiers sur cette carte pour les ajouter. Entrée : ouvrir · F2 : renommer · Alt+↑/↓ : changer l'ordre.",
@@ -17,6 +16,13 @@
   "moved": "« {{name}} » rangé dans « {{target}} ».",
   "kinds": {
     "other": "Fichier"
+  },
+  "confirmDelete": {
+    "title": "Supprimer « {{name}} » ?",
+    "titleMany_one": "Supprimer {{count}} document ?",
+    "titleMany_other": "Supprimer {{count}} documents ?",
+    "body": "Il ira dans la corbeille ; vous pourrez l'y restaurer pendant 30 jours.",
+    "confirm": "Mettre à la corbeille"
   },
   "actions": {
     "open": "Ouvrir",
@@ -144,6 +150,11 @@
   "received": {
     "title": "Document reçu d'un projet importé",
     "description": "« {{name}} » est arrivé avec un projet importé (.ganix). Un document venu d'ailleurs peut être piégé : ouvrez-le seulement si vous faites confiance à la personne qui vous l'a envoyé.\n\nWindows l'ouvrira comme un fichier téléchargé (Mode protégé d'Office, macros bloquées).",
+    "confirm": "Ouvrir quand même"
+  },
+  "activeContent": {
+    "title": "Document qui peut contenir des macros",
+    "description": "« {{name}} » est dans un ancien format Office ou RTF, qui peut contenir des macros ou des objets incorporés. Ouvrez-le seulement si vous savez d'où il vient.\n\nWindows l'ouvrira comme un fichier téléchargé (Mode protégé d'Office, macros bloquées).",
     "confirm": "Ouvrir quand même"
   },
   "pending": {

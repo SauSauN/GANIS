@@ -1,7 +1,8 @@
 import { useId, useMemo, useState, type ReactNode } from "react";
+import { useInspectorSave } from "@/components/ui/inspectorSlot";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { BookOpen, Flag, Link2, Trash2 } from "lucide-react";
+import { BookOpen, Flag, GitMerge, Trash2 } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { ReferenceField } from "@/components/characters/fields/SpecialFields";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
@@ -115,7 +116,7 @@ export function StoryLinksCard({ projectId, side, id, firstAppearance, onOpenFea
         isEntry ? (
           <Button
             type="button"
-            size="sm"
+
             variant="outline"
             disabled={!structure?.nodes.length}
             title={t("story.link")}
@@ -125,22 +126,14 @@ export function StoryLinksCard({ projectId, side, id, firstAppearance, onOpenFea
               setEditing({ nodeId: "", role: "present" });
             }}
           >
-            <Link2 />
+            <GitMerge />
             <span className="hidden sm:inline">{t("story.link")}</span>
           </Button>
         ) : undefined
       }
     >
       {!first && rows.length === 0 && bare ? (
-        <SheetTabEmpty
-          icon={BookOpen}
-          text={isEntry ? t("story.entryEmpty") : t("story.empty")}
-          action={
-            isEntry
-              ? { label: t("story.link"), icon: Link2, disabled: !structure?.nodes.length, run: () => setEditing({ nodeId: "", role: "present" }) }
-              : undefined
-          }
-        />
+        <SheetTabEmpty icon={BookOpen} text={isEntry ? t("story.entryEmpty") : t("story.empty")} />
       ) : !first && rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">{isEntry ? t("story.entryEmpty") : t("story.empty")}</p>
       ) : (
@@ -196,9 +189,18 @@ function EntryLinkDialog({
     }
   }
 
+  // Dans l'inspecteur : « Enregistrer » de la fiche valide (pas de boutons ici).
+  const inPanel = useInspectorSave(
+    true,
+    () => {
+      if (nodeId) void run(() => linkEntry(projectId, nodeId, kind, entryId, role));
+    },
+    busy,
+  );
+
   // Rendue hors de la fiche (portail) : la fiche est elle-même un formulaire.
   return createPortal(
-    <Dialog open onOpenChange={(value) => !value && !busy && onClose()} className="max-w-lg">
+    <Dialog inspector open onOpenChange={(value) => !value && !busy && onClose()} className="max-w-lg">
       <DialogHeader>
         <DialogTitle>{editingExisting ? t("story.dialog.editTitle") : t("story.dialog.newTitle")}</DialogTitle>
         <DialogDescription>{t("story.dialog.description")}</DialogDescription>
@@ -221,7 +223,7 @@ function EntryLinkDialog({
         </div>
       </div>
 
-      <DialogFooter className="mt-6 gap-2">
+      <DialogFooter className={cn("mt-6 gap-2", inPanel && !editingExisting && "hidden")}>
         {editingExisting && (
           <Button
             type="button"
@@ -234,13 +236,17 @@ function EntryLinkDialog({
             {t("story.dialog.remove")}
           </Button>
         )}
-        <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
-          {t("common:actions.cancel")}
-        </Button>
-        <Button type="button" disabled={busy || !nodeId} onClick={() => void run(() => linkEntry(projectId, nodeId, kind, entryId, role))}>
-          {busy && <LoadingDots />}
-          {t("common:actions.save")}
-        </Button>
+        {!inPanel && (
+          <>
+            <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
+              {t("common:actions.cancel")}
+            </Button>
+            <Button type="button" disabled={busy || !nodeId} onClick={() => void run(() => linkEntry(projectId, nodeId, kind, entryId, role))}>
+              {busy && <LoadingDots />}
+              {t("common:actions.save")}
+            </Button>
+          </>
+        )}
       </DialogFooter>
     </Dialog>,
     document.body,

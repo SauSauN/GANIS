@@ -249,7 +249,7 @@ export function WorkCalendarCard({ projects, expanded = false }: WorkCalendarCar
                     <div
                       role="tooltip"
                       className={cn(
-                        "pointer-events-none absolute z-10 w-max max-w-60 -translate-x-1/2 rounded-md border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-md",
+                        "pointer-events-none absolute z-10 w-max max-w-60 -translate-x-1/2 rounded-lg border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-md",
                         // Lignes du haut : sous la case (sinon coupé par le bord).
                         hovered.weekday >= 3 && "-translate-y-full",
                       )}

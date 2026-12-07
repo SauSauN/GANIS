@@ -7,12 +7,12 @@
   "empty": "Nothing in the history yet.",
   "restore": "Restore",
   "actions": {
-    "created": "Created:",
-    "updated": "Edited:",
-    "deleted": "Deleted:",
-    "restored": "Restored:",
-    "versionRestored": "Version restored:",
-    "moved": "Moved:"
+    "created": "Created",
+    "updated": "Edited",
+    "deleted": "Deleted",
+    "restored": "Restored",
+    "versionRestored": "Version restored",
+    "moved": "Moved"
   },
   "kinds": {
     "character": "Character",
@@ -28,6 +28,7 @@
     "plot": "Plot",
     "editorial": "Editorial pack",
     "mangaPanel": "Manga panel",
+    "mangaPanelText": "Panel text",
     "item": "Object",
     "species": "Fauna and flora",
     "faction": "Faction",

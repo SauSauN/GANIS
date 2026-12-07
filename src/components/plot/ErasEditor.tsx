@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DEFAULT_YEAR, newId, PLOT_PALETTE, type PlotData, type PlotEra } from "@/lib/plot";
 import { cn } from "@/lib/utils";
+import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 
 interface ErasEditorProps {
   data: PlotData;
@@ -48,6 +49,8 @@ export function ErasEditor({ data, mutate, yearText, openId, onOpenChange, onSho
     createdRef.current = id;
     onOpenChange(id);
   };
+  // Époque ajoutée : l'écran défile jusqu'à elle (voir useMoveAnimation).
+  const { ref: listRef } = useMoveAnimation<HTMLUListElement>(data.eras.map((era) => era.id).join("|"));
 
   return (
     <div className="space-y-4">
@@ -67,9 +70,9 @@ export function ErasEditor({ data, mutate, yearText, openId, onOpenChange, onSho
         </div>
       ) : (
         <>
-          <ul className="space-y-2">
+          <ul ref={listRef} className="space-y-2">
             {data.eras.map((era) => (
-              <li key={era.id}>
+              <li key={era.id} {...moveKey(era.id)} className="rounded-xl">
                 <EraCard
                   era={era}
                   open={openId === era.id}
@@ -83,7 +86,7 @@ export function ErasEditor({ data, mutate, yearText, openId, onOpenChange, onSho
               </li>
             ))}
           </ul>
-          <Button variant="outline" className="w-full" onClick={add}>
+          <Button className="w-full" onClick={add}>
             <Plus />
             {t("timeline.addEra")}
           </Button>

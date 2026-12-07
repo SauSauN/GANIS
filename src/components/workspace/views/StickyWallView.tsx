@@ -10,6 +10,8 @@ import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { InfoTip } from "@/components/common/InfoTip";
 import { ColorMenu } from "@/components/common/ColorMenu";
+import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
+import { TabLoading } from "@/components/common/TabLoading";
 
 interface StickyWallViewProps {
   projectId: string;
@@ -162,7 +164,7 @@ function StickyCard({
           aria-label={t("wall.delete")}
           onPointerDown={(event) => event.stopPropagation()}
           onClick={onDelete}
-          className="ml-auto flex size-6 items-center justify-center rounded opacity-0 group-hover/sticky:opacity-70 group-focus-within/sticky:opacity-70 hover:!opacity-100 hover:bg-black/10 focus-visible:opacity-100"
+          className="ml-auto flex size-6 items-center justify-center rounded-md opacity-0 group-hover/sticky:opacity-70 group-focus-within/sticky:opacity-70 hover:!opacity-100 hover:bg-black/10 focus-visible:opacity-100"
         >
           <X className="size-3.5" />
         </button>
@@ -209,6 +211,8 @@ export function StickyWallView({ projectId, feature }: StickyWallViewProps) {
   const updateSticky = useNoteStore((state) => state.updateSticky);
   const raiseSticky = useNoteStore((state) => state.raiseSticky);
   const deleteSticky = useNoteStore((state) => state.deleteSticky);
+  /** Post-it dont on demande la suppression (fenêtre de confirmation). */
+  const [deleting, setDeleting] = useState<StickyNote | null>(null);
 
   // Erreurs d'action en notification : le mur ne bouge pas.
   const setMessage = (text: string | null) => {
@@ -284,7 +288,7 @@ export function StickyWallView({ projectId, feature }: StickyWallViewProps) {
           backgroundSize: "22px 22px",
         }}
       >
-        {!loaded && !error && <p className="loading-delayed p-6 text-sm text-muted-foreground">{t("wall.loading")}</p>}
+        {!loaded && !error && <TabLoading label={t("wall.loading")} />}
 
         {loaded && stickies.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center p-6">
@@ -299,12 +303,25 @@ export function StickyWallView({ projectId, feature }: StickyWallViewProps) {
               sticky={sticky}
               onChange={(input) => updateSticky(projectId, sticky.id, input)}
               onRaise={() => void raiseSticky(projectId, sticky.id).catch(report)}
-              onDelete={() => void deleteSticky(projectId, sticky.id).catch(report)}
+              onDelete={() => setDeleting(sticky)}
               onError={setMessage}
             />
           ))}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title={t("wall.deleteTitle")}
+        description={deleting?.text.trim() ? t("wall.deleteDescription", { text: deleting.text.trim().slice(0, 80) }) : t("wall.deleteDescriptionEmpty")}
+        confirmLabel={t("wall.deleteConfirm")}
+        onCancel={() => setDeleting(null)}
+        onConfirm={async () => {
+          if (!deleting) return;
+          await deleteSticky(projectId, deleting.id);
+          setDeleting(null);
+        }}
+      />
     </main>
   );
 }

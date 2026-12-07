@@ -102,7 +102,7 @@ function TagList({ id, label, placeholder, values, disabled, onChange }: TagList
                 title={t("tags.remove")}
                 disabled={disabled}
                 onClick={() => removeTag(tag)}
-                className="flex h-4 w-4 items-center justify-center rounded hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-4 w-4 items-center justify-center rounded-md hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -122,7 +122,7 @@ function TagList({ id, label, placeholder, values, disabled, onChange }: TagList
           onKeyDown={handleKeyDown}
         />
 
-        <Button type="button" variant="outline" onClick={addTag} disabled={disabled || full || !draft.trim()}>
+        <Button type="button" onClick={addTag} disabled={disabled || full || !draft.trim()}>
           <Plus />
           {t("tags.add")}
         </Button>

@@ -1,11 +1,29 @@
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ArrowLeftRight, ArrowRight, BookOpen, Copy, ExternalLink, ListTree, MapPin, NotebookPen, Palette, Plus, Trash2, X } from "lucide-react";
+import {
+  ArrowLeft,
+  EyeOff,
+  Route,
+  ScanEye,
+  Star,
+  ArrowLeftRight,
+  ArrowRight,
+  BookOpen,
+  Copy,
+  ExternalLink,
+  ListTree,
+  MapPin,
+  NotebookPen,
+  Plus,
+  Trash2,
+  X,
+} from "lucide-react";
 import { addEvent, createLink, deleteEvent, deleteLane, deleteLink, duplicateEvent, duplicateLane, moveEvent } from "@/components/plot/actions";
 import { EventEntries } from "@/components/plot/EventEntries";
 import { KindIcon } from "@/components/plot/KindIcon";
 import { EventWhenFields } from "@/components/plot/EventWhenFields";
 import { NumberStepper } from "@/components/common/NumberStepper";
-import { area, Field, Fold, Head, input, useMutate, type PlotPanelProps } from "@/components/plot/panelParts";
+import { area, Field, Fold, input, Inspector, labelClass, PanelCloseContext, useMutate, type PlotPanelProps } from "@/components/plot/panelParts";
+import { ColorSwatches } from "@/components/structure/ColorSwatches";
 import { Button } from "@/components/ui/button";
 import { characterTabId } from "@/lib/characters";
 import { locationTabId } from "@/lib/locations";
@@ -29,16 +47,24 @@ import {
   type PlotLane,
   type PlotLink,
   type PlotStatus,
+  PLOT_PALETTE,
 } from "@/lib/plot";
 import { structureNodeTabId } from "@/lib/structure";
 import { cn } from "@/lib/utils";
-import { useNoteStore } from "@/stores/noteStore";
 import { usePlotStore } from "@/stores/plotStore";
 import { toast } from "@/stores/toastStore";
-import { errorText } from "@/lib/errors";
+import { CheckListSelect } from "@/components/common/CheckListSelect";
 
 /** Panneau de droite du plateau : ce qui est choisi, sinon le projet. */
 export function PlotPanel(props: PlotPanelProps) {
+  return (
+    <PanelCloseContext.Provider value={props.onClose}>
+      <PanelContent {...props} />
+    </PanelCloseContext.Provider>
+  );
+}
+
+function PanelContent(props: PlotPanelProps) {
   const { data } = props;
   const selection = usePlotStore((s) => s.selection);
 
@@ -85,18 +111,17 @@ function EventLinks({ projectId, data, event }: Pick<PlotPanelProps, "projectId"
     }))
     .filter((group) => group.events.length > 0);
 
-  function options(exclude: Set<string>) {
-    return groups.map(({ lane, events }) => (
-      <optgroup key={lane.id} label={lane.name}>
-        {events
-          .filter((e) => !exclude.has(e.id))
-          .map((e) => (
-            <option key={e.id} value={e.id}>
-              {t("board.moment", { number: momentNumber(e.row) })} · {e.title || t("untitled")}
-            </option>
-          ))}
-      </optgroup>
-    ));
+  // Tous les autres événements, cochés quand le lien existe déjà.
+  const options = groups.flatMap(({ lane, events }) =>
+    events.map((e) => ({ value: e.id, label: `${t("board.moment", { number: momentNumber(e.row) })} · ${e.title || t("untitled")}`, group: lane.name })),
+  );
+  /** Cocher crée le lien (sans quitter l'événement) ; décocher le retire. */
+  function toggleLink(from: string, to: string, checked: boolean) {
+    if (checked) createLink(projectId, from, to, false);
+    else {
+      const link = data.links.find((l) => l.from === from && l.to === to);
+      if (link) deleteLink(projectId, link.id);
+    }
   }
 
   const linkRow = (link: PlotLink, other: string, direction: "to" | "from") => (
@@ -104,7 +129,7 @@ function EventLinks({ projectId, data, event }: Pick<PlotPanelProps, "projectId"
       <button
         type="button"
         onClick={() => select({ type: "link", id: link.id })}
-        className="flex w-full min-w-0 items-center gap-1.5 rounded px-1 py-0.5 text-left text-sm hover:bg-muted"
+        className="flex w-full min-w-0 items-center gap-1.5 rounded-md px-1 py-0.5 text-left text-sm hover:bg-muted"
         title={t("event.links.open")}
       >
         {direction === "to" ? (
@@ -121,8 +146,8 @@ function EventLinks({ projectId, data, event }: Pick<PlotPanelProps, "projectId"
   if (groups.length === 0 && outgoing.length === 0 && incoming.length === 0) return null;
 
   return (
-    <div className="mb-3">
-      <span className="mb-1 block text-xs font-semibold text-muted-foreground">{t("event.links.title")}</span>
+    <div>
+      <span className={labelClass}>{t("event.links.title")}</span>
       {(outgoing.length > 0 || incoming.length > 0) && (
         <ul className="mb-1.5 space-y-0.5">
           {outgoing.map((l) => linkRow(l, l.to, "to"))}
@@ -131,24 +156,20 @@ function EventLinks({ projectId, data, event }: Pick<PlotPanelProps, "projectId"
       )}
       {groups.length > 0 && (
         <div className="grid gap-1.5">
-          <select
-            aria-label={t("event.links.linkTo")}
-            value=""
-            onChange={(e) => e.target.value && createLink(projectId, event.id, e.target.value)}
+          <CheckListSelect
+            label={t("event.links.linkTo")}
+            options={options}
+            selected={outgoing.map((l) => l.to)}
+            onToggle={(id, checked) => toggleLink(event.id, id, checked)}
             className={input}
-          >
-            <option value="">{t("event.links.linkTo")}</option>
-            {options(new Set(outgoing.map((l) => l.to)))}
-          </select>
-          <select
-            aria-label={t("event.links.linkFrom")}
-            value=""
-            onChange={(e) => e.target.value && createLink(projectId, e.target.value, event.id)}
+          />
+          <CheckListSelect
+            label={t("event.links.linkFrom")}
+            options={options}
+            selected={incoming.map((l) => l.from)}
+            onToggle={(id, checked) => toggleLink(id, event.id, checked)}
             className={input}
-          >
-            <option value="">{t("event.links.linkFrom")}</option>
-            {options(new Set(incoming.map((l) => l.from)))}
-          </select>
+          />
         </div>
       )}
     </div>
@@ -158,11 +179,10 @@ function EventLinks({ projectId, data, event }: Pick<PlotPanelProps, "projectId"
 // Événement
 // ----------------------------------------------------------------------------
 
-function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpen }: PlotPanelProps & { event: PlotEvent }) {
+function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = false }: PlotPanelProps & { event: PlotEvent }) {
   const { t } = useTranslation(["plot", "common"]);
   const mutate = useMutate(projectId);
   const requestFocus = usePlotStore((s) => s.requestFocus);
-  const createNote = useNoteStore((s) => s.createNote);
   const lane = laneOf(data, event.laneId);
   const set = <K extends keyof PlotEvent>(field: K, value: PlotEvent[K], key?: string) =>
     mutate((d) => {
@@ -171,31 +191,33 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
     }, key);
 
   const present = event.characterIds.map((id) => links.character(id)).filter(Boolean);
-  const absent = links.characters.filter((c) => !event.characterIds.includes(c.id));
-  const projectSummary = [event.povId && links.characterName(event.povId), event.locationId && links.location(event.locationId)?.name]
-    .filter(Boolean)
-    .join(" · ");
-  const detailsSummary = [lane?.name, t("board.moment", { number: momentNumber(event.row) }).toLowerCase(), event.date].filter(Boolean).join(" · ");
-  async function writeScene() {
-    try {
-      const note = await createNote(projectId, null, event.title || t("untitled"));
-      mutate((d) => {
-        const e = eventOf(d, event.id);
-        if (e && !e.noteIds.includes(note.id)) e.noteIds.push(note.id);
-      });
-      onOpenFeature(noteTabId(note.id));
-    } catch (error) {
-      toast({
-        message: errorText(error),
-        tone: "error",
-      });
-    }
-  }
-
   return (
-    <div className="p-4">
-      <Head kind={t("panel.event")} color={lane?.color ?? "#888"} />
-
+    <Inspector
+      kind={t("panel.event")}
+      color={lane?.color ?? "#888"}
+      actions={
+        <>
+          {!inReading && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                requestFocus(event.id);
+                onOpenFeature("plot.reading");
+              }}
+            >
+              <BookOpen />
+              {t("event.readFromHere")}
+            </Button>
+          )}
+          <Button variant="outline" size="sm" onClick={() => duplicateEvent(projectId, event.id)}>
+            <Copy />
+            {t("event.duplicate")}
+          </Button>
+          <DeleteButton label={t("event.delete")} onClick={() => deleteEvent(projectId, event.id)} />
+        </>
+      }
+    >
       <Field label={t("event.title")}>
         <input
           value={event.title}
@@ -205,8 +227,8 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
           className={cn(input, "h-9 text-base font-medium")}
         />
       </Field>
-      <div className="mb-3">
-        <span className="mb-1 block text-xs font-semibold text-muted-foreground" id={`status-${event.id}`}>
+      <div>
+        <span className={labelClass} id={`status-${event.id}`}>
           {t("event.status")}
         </span>
         <div className="flex gap-0.5 rounded-lg bg-muted p-0.5" role="radiogroup" aria-labelledby={`status-${event.id}`}>
@@ -227,7 +249,7 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
             </button>
           ))}
         </div>
-        <label className="mt-2 flex items-center gap-2 text-sm">
+        <label className="mt-3 flex items-center gap-2 text-sm">
           <input type="checkbox" className="size-4 accent-primary" checked={event.pivot} onChange={(e) => set("pivot", e.target.checked)} />
           {t("event.pivot")}
         </label>
@@ -247,7 +269,7 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
       <EventLinks projectId={projectId} data={data} event={event} />
 
       {/* Liens avec le reste du projet */}
-      <Fold title={t("event.project")} summary={projectSummary} defaultOpen>
+      <Fold title={t("event.project")}>
         <Field label={t("event.pov")}>
           <div className="flex gap-1.5">
             <select value={event.povId ?? ""} onChange={(e) => set("povId", e.target.value || null)} className={cn(input, "min-w-0 flex-1")}>
@@ -272,8 +294,8 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
           </div>
         </Field>
 
-        <div className="mb-3">
-          <span className="mb-1 block text-xs font-semibold text-muted-foreground">{t("event.characters")}</span>
+        <div>
+          <span className={labelClass}>{t("event.characters")}</span>
           <div className="flex flex-wrap gap-1.5">
             {present.map((c) => (
               <span key={c!.id} className="inline-flex min-h-7 items-center gap-1 rounded-full border bg-card pr-1 pl-2.5 text-xs">
@@ -301,20 +323,14 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
               </span>
             ))}
           </div>
-          {absent.length > 0 ? (
-            <select
-              aria-label={t("event.addCharacter")}
-              value=""
-              onChange={(e) => e.target.value && set("characterIds", [...event.characterIds, e.target.value])}
+          {links.characters.length > 0 ? (
+            <CheckListSelect
+              label={t("event.addCharacter")}
+              options={links.characters.map((c) => ({ value: c.id, label: links.characterName(c.id) ?? "—" }))}
+              selected={event.characterIds}
+              onToggle={(id, checked) => set("characterIds", checked ? [...event.characterIds, id] : event.characterIds.filter((other) => other !== id))}
               className={cn(input, "mt-1.5")}
-            >
-              <option value="">{t("event.addCharacter")}</option>
-              {absent.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {links.characterName(c.id)}
-                </option>
-              ))}
-            </select>
+            />
           ) : (
             !links.characters.length && (
               <button type="button" className="mt-1 text-xs text-primary hover:underline" onClick={() => onOpenFeature("characters.create")}>
@@ -345,13 +361,7 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
                 <MapPin />
               </Button>
             ) : (
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={() => onOpenFeature("locations.create")}
-                aria-label={t("event.createLocation")}
-                title={t("event.createLocation")}
-              >
+              <Button size="icon-sm" onClick={() => onOpenFeature("locations.create")} aria-label={t("event.createLocation")} title={t("event.createLocation")}>
                 <Plus />
               </Button>
             )}
@@ -393,8 +403,8 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
           )}
         </Field>
 
-        <div className="mb-3">
-          <span className="mb-1 block text-xs font-semibold text-muted-foreground" title={t("event.alsoNodesHint")}>
+        <div>
+          <span className={labelClass} title={t("event.alsoNodesHint")}>
             {t("event.alsoNodes")}
           </span>
           {event.alsoNodeIds.length > 0 && (
@@ -422,84 +432,66 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
               ))}
             </div>
           )}
-          <select
-            aria-label={t("event.addAlsoNode")}
-            value=""
+          <CheckListSelect
+            label={event.nodeId ? t("event.addAlsoNode") : t("event.alsoNodesNeedMain")}
             disabled={!event.nodeId}
             title={event.nodeId ? undefined : t("event.alsoNodesNeedMain")}
-            onChange={(e) => e.target.value && set("alsoNodeIds", [...event.alsoNodeIds, e.target.value])}
+            options={links.nodes.filter((n) => n.id !== event.nodeId).map((n) => ({ value: n.id, label: links.nodeLabel(n.id) ?? "—", depth: n.depth }))}
+            selected={event.alsoNodeIds}
+            onToggle={(id, checked) => set("alsoNodeIds", checked ? [...event.alsoNodeIds, id] : event.alsoNodeIds.filter((other) => other !== id))}
             className={input}
-          >
-            <option value="">{event.nodeId ? t("event.addAlsoNode") : t("event.alsoNodesNeedMain")}</option>
-            {links.nodes
-              .filter((n) => n.id !== event.nodeId && !event.alsoNodeIds.includes(n.id))
-              .map((n) => (
-                <option key={n.id} value={n.id}>
-                  {"  ".repeat(n.depth)}
-                  {links.nodeLabel(n.id)}
-                </option>
-              ))}
-          </select>
+          />
         </div>
 
-        <div className="mb-3">
-          <span className="mb-1 block text-xs font-semibold text-muted-foreground">{t("event.notes")}</span>
-          {event.noteIds.map((id) => {
-            const note = links.note(id);
-            if (!note) return null;
-            return (
-              <div key={id} className="mb-1 flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => onOpenFeature(noteTabId(id))}
-                  className="flex min-w-0 flex-1 items-center gap-1.5 truncate text-left text-sm hover:underline"
-                >
-                  <NotebookPen className="size-3.5 shrink-0 text-muted-foreground" />
-                  {note.title || t("untitled")}
-                </button>
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  aria-label={t("event.removeNote")}
-                  title={t("event.removeNote")}
-                  onClick={() =>
-                    set(
-                      "noteIds",
-                      event.noteIds.filter((x) => x !== id),
-                    )
-                  }
-                >
-                  <X />
-                </Button>
-              </div>
-            );
-          })}
-          <div className="mt-1 flex gap-1.5">
-            <select
-              aria-label={t("event.addNote")}
-              value=""
-              onChange={(e) => e.target.value && set("noteIds", [...event.noteIds, e.target.value])}
-              className={cn(input, "min-w-0 flex-1")}
-            >
-              <option value="">{t("event.addNote")}</option>
-              {links.notes
-                .filter((n) => !event.noteIds.includes(n.id))
-                .map((n) => (
-                  <option key={n.id} value={n.id}>
-                    {n.title || t("untitled")}
-                  </option>
-                ))}
-            </select>
-            <Button variant="outline" size="sm" onClick={() => void writeScene()} title={t("event.writeSceneHint")}>
-              <NotebookPen />
-              {t("event.writeScene")}
-            </Button>
+        {/* Notes : on relie une note existante ; elle se crée dans le module Notes. */}
+        {
+          <div>
+            <span className={labelClass}>{t("event.notes")}</span>
+            {event.noteIds.map((id) => {
+              const note = links.note(id);
+              if (!note) return null;
+              return (
+                <div key={id} className="mb-1 flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => onOpenFeature(noteTabId(id))}
+                    className="flex min-w-0 flex-1 items-center gap-1.5 truncate text-left text-sm hover:underline"
+                  >
+                    <NotebookPen className="size-3.5 shrink-0 text-muted-foreground" />
+                    {note.title || t("untitled")}
+                  </button>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={t("event.removeNote")}
+                    title={t("event.removeNote")}
+                    onClick={() =>
+                      set(
+                        "noteIds",
+                        event.noteIds.filter((x) => x !== id),
+                      )
+                    }
+                  >
+                    <X />
+                  </Button>
+                </div>
+              );
+            })}
+            <div className="mt-1">
+              <CheckListSelect
+                label={t("event.addNote")}
+                options={links.notes.map((n) => ({ value: n.id, label: n.title || t("untitled") }))}
+                selected={event.noteIds}
+                onToggle={(id, checked) => set("noteIds", checked ? [...event.noteIds, id] : event.noteIds.filter((other) => other !== id))}
+                className={input}
+              />
+            </div>
           </div>
-        </div>
+        }
       </Fold>
 
-      <Fold title={t("event.details")} summary={detailsSummary} defaultOpen={placementOpen}>
-        <div className="grid grid-cols-[1fr_5rem] gap-2">
+      <Fold title={t("event.details")}>
+        <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] items-end gap-x-2">
           <Field label={t("event.lane")}>
             <select value={event.laneId} onChange={(e) => moveEvent(projectId, event.id, e.target.value, event.row)} className={input}>
               {visibleLanes(data).map((l) => (
@@ -524,9 +516,10 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
                 const row = rowFromMoment(String(moment));
                 if (row !== null && row !== event.row) moveEvent(projectId, event.id, event.laneId, row);
               }}
-              size="sm"
+              size="md"
               valueClassName="w-full min-w-[2.5rem]"
-              className="flex w-full"
+              // Même hauteur que la liste « Trame » à côté (32 px).
+              className="flex h-8 w-full"
             />
           </Field>
         </div>
@@ -552,29 +545,7 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, placementOpe
           }
         />
       </Fold>
-
-      <div className="mt-4 flex flex-wrap gap-1.5 border-t pt-3">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            requestFocus(event.id);
-            onOpenFeature("plot.reading");
-          }}
-        >
-          <BookOpen />
-          {t("event.readFromHere")}
-        </Button>
-        <Button variant="outline" size="sm" onClick={() => duplicateEvent(projectId, event.id)}>
-          <Copy />
-          {t("event.duplicate")}
-        </Button>
-        <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => deleteEvent(projectId, event.id)}>
-          <Trash2 />
-          {t("event.delete")}
-        </Button>
-      </div>
-    </div>
+    </Inspector>
   );
 }
 
@@ -602,7 +573,7 @@ function LinkPanel({ projectId, data, link }: PlotPanelProps & { link: PlotLink 
     <button
       type="button"
       onClick={() => select({ type: "event", id: event.id })}
-      className="mb-1.5 flex w-full items-center gap-2 rounded-md border bg-card px-2 py-1.5 text-left hover:border-foreground/30"
+      className="flex w-full items-center gap-2 rounded-md border bg-card px-2 py-1.5 text-left hover:border-foreground/30"
     >
       <span className="size-3.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
       <span className="min-w-0">
@@ -616,12 +587,32 @@ function LinkPanel({ projectId, data, link }: PlotPanelProps & { link: PlotLink 
   );
 
   return (
-    <div className="p-4">
-      <Head kind={t("panel.link")} color={la?.color ?? "#888"} />
+    <Inspector
+      kind={t("panel.link")}
+      color={la?.color ?? "#888"}
+      actions={
+        <>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              mutate((d) => {
+                const k = linkOf(d, link.id);
+                if (k) [k.from, k.to] = [k.to, k.from];
+              })
+            }
+          >
+            <ArrowLeftRight />
+            {t("link.swap")}
+          </Button>
+          <DeleteButton label={t("link.delete")} onClick={() => deleteLink(projectId, link.id)} />
+        </>
+      }
+    >
       {end(a, t("link.from"), la?.color)}
       {end(b, t("link.to"), lb?.color)}
-      {back && <p className="my-2 rounded-r-md border-l-[3px] border-amber-500 bg-amber-500/10 px-2.5 py-2 text-xs">{t("link.backInTime")}</p>}
-      <div className="my-3 grid grid-cols-3 gap-1.5" role="radiogroup" aria-label={t("link.kind")}>
+      {back && <p className="rounded-r-md border-l-[3px] border-amber-500 bg-amber-500/10 px-2.5 py-2 text-xs">{t("link.backInTime")}</p>}
+      <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label={t("link.kind")}>
         {LINK_KINDS.map((kind) => (
           <button
             key={kind}
@@ -640,7 +631,7 @@ function LinkPanel({ projectId, data, link }: PlotPanelProps & { link: PlotLink 
           </button>
         ))}
       </div>
-      <p className="mb-3 text-xs text-muted-foreground">{t(`kinds.${link.kind}.description`)}</p>
+      <p className="-mt-2 text-xs text-muted-foreground">{t(`kinds.${link.kind}.description`)}</p>
       <Field label={t("link.label")}>
         <input
           value={link.label}
@@ -659,32 +650,16 @@ function LinkPanel({ projectId, data, link }: PlotPanelProps & { link: PlotLink 
           className={area}
         />
       </Field>
-      <div className="mt-4 flex flex-wrap gap-1.5">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() =>
-            mutate((d) => {
-              const k = linkOf(d, link.id);
-              if (k) [k.from, k.to] = [k.to, k.from];
-            })
-          }
-        >
-          <ArrowLeftRight />
-          {t("link.swap")}
-        </Button>
-        <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => deleteLink(projectId, link.id)}>
-          <Trash2 />
-          {t("link.delete")}
-        </Button>
-      </div>
-    </div>
+    </Inspector>
   );
 }
 
 // ----------------------------------------------------------------------------
 // Trame
 // ----------------------------------------------------------------------------
+
+/** Bouton d'action du panneau : pleine largeur, icône et texte alignés à gauche. */
+const ACTION = "w-full justify-start gap-2.5 font-normal";
 
 function LanePanel({ projectId, data, links, onOpenFeature, onStartTour, lane }: PlotPanelProps & { lane: PlotLane }) {
   const { t } = useTranslation(["plot", "common"]);
@@ -706,8 +681,11 @@ function LanePanel({ projectId, data, links, onOpenFeature, onStartTour, lane }:
     });
 
   return (
-    <div className="p-4">
-      <Head kind={lane.main ? t("board.mainLane") : t("board.parallelLane")} color={lane.color} />
+    <Inspector
+      kind={lane.main ? t("board.mainLane") : t("board.parallelLane")}
+      color={lane.color}
+      actions={<DeleteButton label={t("lane.delete")} onClick={() => deleteLane(projectId, lane.id)} />}
+    >
       <Field label={t("lane.name")}>
         <input
           data-lane-name={lane.id}
@@ -718,13 +696,18 @@ function LanePanel({ projectId, data, links, onOpenFeature, onStartTour, lane }:
           className={input}
         />
       </Field>
-      <div className="mb-3 flex items-center gap-2 text-sm">
-        <span className="size-5 rounded-full border shadow-sm" style={{ backgroundColor: lane.color }} />
-        <button type="button" className="inline-flex items-center gap-1 text-xs text-primary hover:underline" onClick={() => onOpenFeature("settings:plot")}>
-          <Palette className="size-3.5" />
-          {t("lane.colorInSettings")}
-        </button>
-      </div>
+      {/* Couleur : la même palette que les personnages (et que les paramètres de la trame). */}
+      <Field label={t("lane.color")}>
+        <div className="flex items-center gap-3">
+          <ColorSwatches
+            label={t("settings.colorOf", { name: lane.name })}
+            value={lane.color}
+            fallback={PLOT_PALETTE[Math.max(0, index) % PLOT_PALETTE.length]}
+            onChange={(color) => set("color", color ?? PLOT_PALETTE[Math.max(0, index) % PLOT_PALETTE.length])}
+          />
+          <span className="font-mono text-xs text-muted-foreground uppercase tabular-nums">{lane.color}</span>
+        </div>
+      </Field>
       <Field label={t("lane.character")}>
         <select value={lane.characterId ?? ""} onChange={(e) => set("characterId", e.target.value || null)} className={input}>
           <option value="">{t("event.none")}</option>
@@ -735,8 +718,8 @@ function LanePanel({ projectId, data, links, onOpenFeature, onStartTour, lane }:
           ))}
         </select>
       </Field>
-      <p className="mb-3 text-xs text-muted-foreground">{t("lane.count", { count: events.length })}</p>
-      <div className="mb-2 flex gap-1.5">
+      <p className="text-xs text-muted-foreground">{t("lane.count", { count: events.length })}</p>
+      <div className="flex gap-1.5">
         <Button variant="outline" size="sm" className="flex-1" disabled={index === 0} onClick={() => swap(-1)}>
           <ArrowLeft />
           {t("lane.left")}
@@ -746,30 +729,42 @@ function LanePanel({ projectId, data, links, onOpenFeature, onStartTour, lane }:
           <ArrowRight />
         </Button>
       </div>
+      <Button size="sm" className="w-full" onClick={() => addEvent(projectId, lane.id)}>
+        <Plus />
+        {t("lane.addEvent")}
+      </Button>
+      {/* Actions en liste, icône à gauche, regroupées : trame / affichage / fiche liée. */}
       <div className="grid gap-1.5">
-        <Button variant="outline" size="sm" onClick={() => addEvent(projectId, lane.id)}>
-          <Plus />
-          {t("lane.addEvent")}
-        </Button>
-        <Button variant="outline" size="sm" disabled={!events.length} onClick={() => onStartTour("lane", lane.id)}>
+        <Button variant="outline" size="sm" className={ACTION} disabled={!events.length} onClick={() => onStartTour("lane", lane.id)}>
+          <Route />
           {t("lane.tour")}
         </Button>
         {!lane.main && (
           <Button
             variant="outline"
             size="sm"
+            className={ACTION}
             onClick={() =>
               mutate((d) => {
                 for (const l of d.lanes) l.main = l.id === lane.id;
               })
             }
           >
+            <Star />
             {t("lane.makeMain")}
           </Button>
         )}
+        <Button variant="outline" size="sm" className={ACTION} onClick={() => duplicateLane(projectId, lane.id)}>
+          <Copy />
+          {t("lane.duplicate")}
+        </Button>
+      </div>
+      <div className="border-t" aria-hidden="true" />
+      <div className="grid gap-1.5">
         <Button
           variant="outline"
           size="sm"
+          className={ACTION}
           disabled={visibleLanes(data).length <= 1}
           onClick={() => {
             mutate((d) => {
@@ -780,11 +775,13 @@ function LanePanel({ projectId, data, links, onOpenFeature, onStartTour, lane }:
             toast({ message: t("toasts.laneHidden") });
           }}
         >
+          <EyeOff />
           {t("lane.hide")}
         </Button>
         <Button
           variant="outline"
           size="sm"
+          className={ACTION}
           disabled={data.lanes.length <= 1}
           onClick={() =>
             mutate((d) => {
@@ -792,24 +789,20 @@ function LanePanel({ projectId, data, links, onOpenFeature, onStartTour, lane }:
             })
           }
         >
+          <ScanEye />
           {t("lane.solo")}
         </Button>
-        <Button variant="outline" size="sm" onClick={() => duplicateLane(projectId, lane.id)}>
-          <Copy />
-          {t("lane.duplicate")}
-        </Button>
-        {lane.characterId && links.character(lane.characterId) && (
-          <Button variant="outline" size="sm" onClick={() => onOpenFeature(characterTabId(lane.characterId!))}>
+      </div>
+      {lane.characterId && links.character(lane.characterId) && (
+        <>
+          <div className="border-t" aria-hidden="true" />
+          <Button variant="outline" size="sm" className={ACTION} onClick={() => onOpenFeature(characterTabId(lane.characterId!))}>
             <ExternalLink />
             {t("lane.openCharacter")}
           </Button>
-        )}
-        <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => deleteLane(projectId, lane.id)}>
-          <Trash2 />
-          {t("lane.delete")}
-        </Button>
-      </div>
-    </div>
+        </>
+      )}
+    </Inspector>
   );
 }
 
@@ -824,11 +817,23 @@ function RowPanel({ projectId, data, row }: PlotPanelProps & { row: number }) {
   const count = data.events.filter((e) => e.row === row).length;
   const tension = data.tension[row];
   return (
-    <div className="p-4">
-      <Head
-        kind={row < 0 ? t("board.pastMoment", { number: momentNumber(row) }) : t("board.moment", { number: momentNumber(row) })}
-        color="var(--muted-foreground)"
-      />
+    <Inspector
+      kind={row < 0 ? t("board.pastMoment", { number: momentNumber(row) }) : t("board.moment", { number: momentNumber(row) })}
+      color="var(--muted-foreground)"
+      actions={
+        <DeleteButton
+          label={t("row.delete")}
+          disabled={count > 0}
+          title={count ? t("row.deleteBlocked") : undefined}
+          onClick={() => {
+            mutate((d) => {
+              removeMoment(d, row);
+            });
+            select(null);
+          }}
+        />
+      }
+    >
       <Field label={t("row.label")}>
         <input
           value={data.rowLabels[row] ?? ""}
@@ -857,11 +862,10 @@ function RowPanel({ projectId, data, row }: PlotPanelProps & { row: number }) {
           className={input}
         />
       </Field>
-      <div className="mb-3">
+      {/* Comme les autres champs : le titre au-dessus, la valeur et « Effacer » en dessous. */}
+      <div>
+        <p className={labelClass}>{tension !== undefined ? t("row.tension", { value: tension }) : t("row.tensionNone")}</p>
         <div className="flex items-center gap-2">
-          <span className="min-w-0 flex-1 text-xs font-semibold text-muted-foreground">
-            {tension !== undefined ? t("row.tension", { value: tension }) : t("row.tensionNone")}
-          </span>
           <NumberStepper
             value={tension ?? null}
             min={0}
@@ -877,24 +881,24 @@ function RowPanel({ projectId, data, row }: PlotPanelProps & { row: number }) {
             size="sm"
             valueClassName="w-10"
           />
+          {tension !== undefined && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground"
+              onClick={() =>
+                mutate((d) => {
+                  delete d.tension[row];
+                })
+              }
+            >
+              {t("row.tensionClear")}
+            </Button>
+          )}
         </div>
-        {tension !== undefined && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="mt-1"
-            onClick={() =>
-              mutate((d) => {
-                delete d.tension[row];
-              })
-            }
-          >
-            {t("row.tensionClear")}
-          </Button>
-        )}
       </div>
       {count > 0 && <p className="text-xs text-muted-foreground">{t("row.count", { count })}</p>}
-      <div className="mt-4 grid gap-1.5">
+      <div className="grid gap-1.5">
         <Button
           variant="outline"
           size="sm"
@@ -921,23 +925,28 @@ function RowPanel({ projectId, data, row }: PlotPanelProps & { row: number }) {
         >
           {t("row.insertAfter")}
         </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="text-destructive hover:text-destructive"
-          disabled={count > 0}
-          title={count ? t("row.deleteBlocked") : undefined}
-          onClick={() => {
-            mutate((d) => {
-              removeMoment(d, row);
-            });
-            select(null);
-          }}
-        >
-          <Trash2 />
-          {t("row.delete")}
-        </Button>
       </div>
-    </div>
+    </Inspector>
+  );
+}
+
+/**
+ * Supprimer, dans le pied du panneau : une icône rouge à droite, comme dans
+ * l'inspecteur des fiches (le libellé est dans l'infobulle et pour les lecteurs d'écran).
+ */
+function DeleteButton({ label, title, disabled, onClick }: { label: string; title?: string; disabled?: boolean; onClick: () => void }) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      className="ml-auto text-destructive hover:text-destructive"
+      title={title ?? label}
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <Trash2 />
+    </Button>
   );
 }

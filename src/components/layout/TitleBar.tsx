@@ -19,7 +19,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { useProjectStore } from "@/stores/projectStore";
 import { IconSwap } from "@/components/common/IconSwap";
 
-const iconButton = "flex h-7 w-7 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground";
+const iconButton = "flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground";
 
 /**
  * Barre de titre unique de l'application.
@@ -102,7 +102,7 @@ export function TitleBar() {
   };
 
   return (
-    <header className="flex h-9 shrink-0 select-none items-center border-b border-sidebar-border bg-sidebar pl-2 text-sm">
+    <header className="@container flex h-9 shrink-0 select-none items-center border-b border-sidebar-border bg-sidebar pl-2 text-sm">
       {/* ------------------------------------------------------------------ */}
       {/* Logo + navigation                                                   */}
       {/* ------------------------------------------------------------------ */}
@@ -114,7 +114,7 @@ export function TitleBar() {
           // Le nom accessible commence par le texte visible (WCAG 2.5.3).
           aria-label={`GANIS – ${t("home")}`}
           onClick={() => navigate(inApp ? "/dashboard" : "/")}
-          className="flex h-7 items-center gap-2 rounded px-2 font-semibold hover:bg-sidebar-accent"
+          className="flex h-7 items-center gap-2 rounded-md px-2 font-semibold hover:bg-sidebar-accent"
         >
           <img src={ganisLogo} alt="" aria-hidden="true" className="h-6 w-6 shrink-0 object-contain" />
 
@@ -129,7 +129,8 @@ export function TitleBar() {
       {/* Zone centrale draggable                                             */}
       {/* ------------------------------------------------------------------ */}
 
-      <div data-tauri-drag-region className="flex h-full min-w-0 flex-1 items-center justify-center px-3">
+      {/* Le nom du projet garde sa place : les textes des boutons de droite s'effacent avant lui. */}
+      <div data-tauri-drag-region className="flex h-full min-w-24 flex-1 items-center justify-center px-3">
         <span className="pointer-events-none truncate text-xs text-muted-foreground">{projectName ?? ""}</span>
       </div>
 
@@ -199,9 +200,10 @@ export function TitleBar() {
 
         {/* Sans compte : connexion */}
         {!user && guest && (
-          <button type="button" onClick={() => navigate("/login")} className="flex h-7 items-center gap-1.5 rounded px-2 text-sm hover:bg-sidebar-accent">
+          <button type="button" onClick={() => navigate("/login")} className="flex h-7 items-center gap-1.5 rounded-md px-2 text-sm hover:bg-sidebar-accent">
             <LogIn className="h-4 w-4" />
-            <span className="hidden sm:inline">{t("guest.signIn")}</span>
+            {/* Le texte seulement quand la barre a la place : le nom du projet passe avant. */}
+            <span className="hidden @5xl:inline">{t("guest.signIn")}</span>
           </button>
         )}
 

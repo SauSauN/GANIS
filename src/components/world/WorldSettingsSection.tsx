@@ -290,7 +290,7 @@ function CustomTypesCard({ projectId, module }: { projectId: string; module: Wor
               </option>
             ))}
           </select>
-          <Button type="button" variant="outline" disabled={locked || !name.trim()} onClick={() => void add()}>
+          <Button type="button" disabled={locked || !name.trim()} onClick={() => void add()}>
             <Plus />
             {t("settings.types.add")}
           </Button>
@@ -387,7 +387,7 @@ function StatusListCard({ projectId, module }: { projectId: string; module: Worl
               }
             }}
           />
-          <Button type="button" variant="outline" disabled={locked || !draft.trim()} onClick={() => void add()}>
+          <Button type="button" disabled={locked || !draft.trim()} onClick={() => void add()}>
             <Plus />
             {t("settings.statuses.add")}
           </Button>

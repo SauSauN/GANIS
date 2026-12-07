@@ -5,6 +5,8 @@ import { type PlotView } from "@/components/plot/PlotViewMenu";
 // v2 : la colonne de tension est désormais cachée par défaut.
 const VIEW_KEY = "ganis.plot.view.v2";
 export const PANEL_KEY = "ganis.plot.panel";
+/** Barre d'infos du bas du plateau (types de liens, avancement) : masquée par défaut. */
+export const INFO_KEY = "ganis.plot.info";
 
 const DEFAULT_VIEW: PlotView = {
   zoom: 1,

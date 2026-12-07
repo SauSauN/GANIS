@@ -18,6 +18,7 @@ import type { ExportDocument } from "@/lib/novelExport";
 import { cn } from "@/lib/utils";
 import { useMangaStore } from "@/stores/mangaStore";
 import type { ExtraPageKind, ExtraPagePlacement, MangaExtraPage, ProductionStage } from "@/types";
+import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 
 /*
  * Briques de la fabrication d'un manga, partagées par le chemin de fer et le
@@ -76,11 +77,15 @@ export function StageSelect({
   );
 }
 
-/** Légende des couleurs des étapes. */
+/**
+ * Légende des couleurs des étapes, alignée à gauche : les pastilles
+ * l'une sous l'autre. Dans l'infobulle, une seule colonne (comme la légende
+ * du script) ; sur la page Production, des colonnes de même largeur.
+ */
 export function StageLegend({ counts }: { counts?: Record<ProductionStage | "none", number> }) {
   const { t } = useTranslation("manga");
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+    <ul className={cn("grid gap-x-5 gap-y-1.5 text-xs text-muted-foreground", counts ? "grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]" : "grid-cols-1")}>
       {(["none", ...PRODUCTION_STAGES] as const).map((stage) => (
         <li key={stage} className="flex items-center gap-1.5">
           <StageDot stage={stage === "none" ? null : stage} />
@@ -342,6 +347,7 @@ export function ExtrasManager({ projectId, volumeId, extras }: { projectId: stri
     const target = index + step;
     if (target < 0 || target >= ids.length) return;
     [ids[index], ids[target]] = [ids[target], ids[index]];
+    capture(group[index].id);
     void run(() => reorderExtras(projectId, volumeId, group[0].placement, ids));
   };
 
@@ -356,6 +362,8 @@ export function ExtrasManager({ projectId, volumeId, extras }: { projectId: stri
     { key: "back", title: t("extras.placement.back"), items: extras.back, movable: true },
   ];
   const empty = groups.every((group) => group.items.length === 0);
+  // Déplacement d'une page annexe : on la suit des yeux (voir useMoveAnimation).
+  const { ref: listRef, capture } = useMoveAnimation<HTMLDivElement>(groups.map((group) => group.items.map((item) => item.id).join(",")).join("|"));
 
   return (
     <div className="space-y-3">
@@ -367,7 +375,7 @@ export function ExtrasManager({ projectId, volumeId, extras }: { projectId: stri
       {empty ? (
         <p className="text-sm text-muted-foreground">{t("extras.none")}</p>
       ) : (
-        <div className="grid gap-4 md:grid-cols-3">
+        <div ref={listRef} className="grid gap-4 md:grid-cols-3">
           {groups.map((group) => (
             <div key={group.key} className="min-w-0">
               <h3 className="mb-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{group.title}</h3>
@@ -378,7 +386,7 @@ export function ExtrasManager({ projectId, volumeId, extras }: { projectId: stri
                   {group.items.map((extra, index) => {
                     const name = nameOf(extra);
                     return (
-                      <li key={extra.id} className="group flex items-center gap-1 py-1 pr-1 pl-3 text-sm">
+                      <li key={extra.id} {...moveKey(extra.id)} className="group flex items-center gap-1 py-1 pr-1 pl-3 text-sm">
                         <StageDot stage={extra.productionStage} />
                         <span className="min-w-0 flex-1 truncate" title={extra.title ? `${t(`extras.kinds.${extra.kind}`)} — ${extra.title}` : name}>
                           {name}
@@ -438,7 +446,7 @@ export function ExtrasManager({ projectId, volumeId, extras }: { projectId: stri
           ))}
         </div>
       )}
-      <Button type="button" variant="outline" size="sm" onClick={() => setEditing(null)}>
+      <Button type="button" size="sm" onClick={() => setEditing(null)}>
         <Plus />
         {t("extras.add")}
       </Button>

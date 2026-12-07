@@ -483,7 +483,19 @@ pub async fn save_page_script(pool: &SqlitePool, page_id: &str, input: &PageScri
                 }
             }
         }
+        // Textes retirés d'une case gardée : à la corbeille, un par un (on peut les restaurer).
         for gone in existing_texts.difference(&kept_texts) {
+            let content: String =
+                sqlx::query_scalar("SELECT content FROM manga_panel_texts WHERE id = ?").bind(gone).fetch_one(&mut *tx).await?;
+            let mut snapshot = Snapshot::new();
+            snapshot.capture(&mut tx, "manga_panel_texts", "id", gone).await?;
+            let excerpt: String = content.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(60).collect();
+            let label = [input.page_label.trim().to_owned(), format!("#{}", position + 1), excerpt]
+                .into_iter()
+                .filter(|part| !part.is_empty())
+                .collect::<Vec<_>>()
+                .join(" · ");
+            snapshot.store(&mut tx, "mangaPanelText", gone, &label).await?;
             sqlx::query("DELETE FROM manga_panel_texts WHERE id = ?").bind(gone).execute(&mut *tx).await?;
         }
     }
@@ -748,10 +760,16 @@ mod tests {
         assert_eq!(saved.panels[0].texts[0].id, a.texts[0].id);
         assert_eq!(saved.panels[0].texts[0].kind, "thought");
         let trash = trash_service::list(&pool).await.unwrap();
-        assert_eq!(trash.len(), 1);
-        assert_eq!(trash[0].kind, "mangaPanel");
-        assert!(trash[0].label.starts_with("Page 1 · #2"));
-        trash_service::restore(&pool, &trash[0].id).await.unwrap();
+        assert_eq!(trash.len(), 2);
+        let removed = trash.iter().find(|item| item.kind == "mangaPanel").unwrap();
+        assert!(removed.label.starts_with("Page 1 · #2"));
+        // L'onomatopée retirée de la case gardée va aussi à la corbeille, et revient.
+        let text = trash.iter().find(|item| item.kind == "mangaPanelText").unwrap();
+        assert_eq!(text.label, "Page 1 · #1 · GRIIIN");
+        trash_service::restore(&pool, &text.id).await.unwrap();
+        let back = page_script(&pool, &page.id).await.unwrap();
+        assert!(back.panels[0].texts.iter().any(|x| x.content == "GRIIIN"));
+        trash_service::restore(&pool, &removed.id).await.unwrap();
         let back = page_script(&pool, &page.id).await.unwrap();
         assert!(back.panels.iter().any(|p| p.id == b.id));
 
@@ -766,7 +784,7 @@ mod tests {
         assert_eq!(script_panels(&pool).await.unwrap().len(), 1);
         trash_service::restore(&pool, &trash_id).await.unwrap();
         let restored = page_script(&pool, &page.id).await.unwrap();
-        assert_eq!(restored.panels[0].texts.len(), 1);
+        assert_eq!(restored.panels[0].texts.len(), 2);
         assert_eq!(restored.panels[0].characters.len(), 1);
     }
 

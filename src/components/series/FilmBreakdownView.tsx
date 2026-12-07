@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CalendarRange, ChevronDown, ChevronRight, ExternalLink, ListChecks } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { SEGMENTED_GROUP, SEGMENTED_ITEM, SEGMENTED_ON } from "@/components/common/segmented";
 import { ExportMenu } from "@/components/novel/ExportMenu";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
@@ -16,6 +15,7 @@ import { useWorldEntries } from "@/stores/worldStore";
 import { BREAKDOWN_FIELDS, type BreakdownField, type Project, type SceneBreakdown, type ScenePlace } from "@/types";
 import { useFilmScript } from "./useFilmScript";
 import { IconSwap } from "@/components/common/IconSwap";
+import { TabLoading } from "@/components/common/TabLoading";
 
 const EMPTY: SceneBreakdown = { extras: "", props: "", costumes: "", makeup: "", vehicles: "", effects: "", sound: "", notes: "" };
 
@@ -143,12 +143,9 @@ export function FilmBreakdownView({ project, feature, onOpenFeature }: FilmBreak
   return (
     <PageShell title={feature.label} toolbar={toolbar}>
       {loading || !breakdowns ? (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <LoadingDots className="size-4" aria-hidden="true" />
-          {t("read.loading")}
-        </p>
+        <TabLoading label={t("read.loading")} />
       ) : scenes.length === 0 ? (
-        <p className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("film.empty")}</p>
+        <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("film.empty")}</p>
       ) : (
         <div className="space-y-5">
           {tab === "scenes" ? (
@@ -264,7 +261,7 @@ function BreakdownEditor({ scene, onSave, onOpen }: { scene: BreakdownScene; onS
               placeholder={t(`breakdown.placeholders.${field}`)}
               onChange={(e) => setDraft((d) => ({ ...d, [field]: e.target.value }))}
               onBlur={() => void commit(field)}
-              className="w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+              className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
             />
           </label>
         ))}

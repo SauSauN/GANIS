@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { History } from "lucide-react";
+import { Activity, ChevronRight, History, MapPin, MessageSquare, UserRound } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { ContinuityLevelSelect, ContinuityModeSwitch, type ContinuityMode } from "@/components/structure/ContinuityControls";
 import { PresenceTable } from "@/components/structure/PresenceTable";
@@ -25,7 +25,7 @@ interface StoryContinuityViewProps {
   onOpenFeature: (featureId: string) => void;
 }
 
-const select = "h-8 rounded-md border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring";
+const select = "h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring";
 
 /**
  * Continuité (tous les types de projet sauf le manga, qui a la sienne case
@@ -81,7 +81,6 @@ export function StoryContinuityView({ project, feature, onOpenFeature }: StoryCo
   const table = useMemo(() => (structure && links ? presenceTable(structure.nodes, links, columnLevel, extra) : null), [structure, links, columnLevel, extra]);
 
   const locationName = (id: string) => locations.find((l) => l.id === id)?.name ?? "";
-  const whereOf = (row: (typeof rows)[number]) => [...row.path.map(labelOf), labelOf(row.node)].join(" › ");
   const characterName = (id: string) => {
     const c = characters.find((item) => item.id === id);
     return c ? fullName(c) || "—" : "—";
@@ -164,14 +163,18 @@ export function StoryContinuityView({ project, feature, onOpenFeature }: StoryCo
             ) : rows.length === 0 ? (
               <p className="rounded-xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">{t("continuity.none")}</p>
             ) : (
-              <ol className="relative space-y-2 border-l pl-5" data-testid="continuity-path">
+              <ol className="relative space-y-3 border-l pl-5" data-testid="continuity-path">
                 {rows.map((row) => {
                   const places = row.places.map(locationName).filter(Boolean).join(", ");
+                  const summary = row.node.summary.trim();
+                  const header = row.path.length > 0 || row.lines > 0 || row.changed;
                   return (
                     <li key={row.node.id} className="relative">
+                      {/* Repère sur la ligne du temps, à la hauteur de la première ligne de la carte. */}
                       <span
                         className={cn(
-                          "absolute top-3 -left-[25px] size-2.5 rounded-full border-2 border-background",
+                          "absolute -left-[25px] size-2.5 rounded-full border-2 border-background",
+                          header ? "top-[1.2rem]" : "top-[1.45rem]",
                           row.changed ? "bg-warning" : row.role === "mentioned" ? "bg-muted-foreground/40" : "bg-primary/60",
                         )}
                         aria-hidden="true"
@@ -179,29 +182,60 @@ export function StoryContinuityView({ project, feature, onOpenFeature }: StoryCo
                       <button
                         type="button"
                         onClick={() => onOpenFeature(structureNodeTabId(row.node.id))}
-                        className="w-full rounded-lg border bg-card px-4 py-2.5 text-left shadow-sm transition-colors hover:bg-muted/40"
+                        className="w-full rounded-xl border bg-card px-5 py-4 text-left shadow-sm transition-colors hover:border-primary/40 hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                       >
-                        <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
-                          <span className="font-medium">{whereOf(row)}</span>
-                          <span className="text-muted-foreground">· {row.role ? t(`node.roles.character.${row.role}`) : t("continuity.speaksOnly")}</span>
-                          {places && <span className="text-muted-foreground">· {places}</span>}
-                          {row.lines > 0 && (
-                            <span className="ml-auto text-xs text-muted-foreground tabular-nums">{t("continuity.speaks", { count: row.lines })}</span>
-                          )}
-                        </p>
-                        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm">
-                          <span className="text-xs font-medium text-muted-foreground">{t("continuity.state")}</span>
-                          <span className={cn(!row.state && "text-muted-foreground", row.changed && "font-medium text-warning")}>
-                            {row.state || t("continuity.noState")}
+                        {/* En-tête : où se trouve l'élément ; à droite, les répliques et l'état modifié. */}
+                        {header && (
+                          <div className="mb-3 flex items-center gap-3">
+                            <p className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-muted-foreground">
+                              {row.path.map((node, index) => (
+                                <span key={node.id} className="flex min-w-0 items-center gap-1.5">
+                                  {index > 0 && <ChevronRight className="size-3.5 shrink-0 opacity-60" aria-hidden="true" />}
+                                  <span className="truncate">{labelOf(node)}</span>
+                                </span>
+                              ))}
+                            </p>
+                            {row.lines > 0 && (
+                              <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums">
+                                <MessageSquare className="size-3.5" aria-hidden="true" />
+                                {t("continuity.speaks", { count: row.lines })}
+                              </span>
+                            )}
+                            {row.changed && (
+                              <span
+                                className="flex shrink-0 items-center gap-1 text-xs font-medium text-warning"
+                                title={t("continuity.was", { state: row.previousState })}
+                              >
+                                <History className="size-3.5" aria-hidden="true" />
+                                {t("continuity.changed")}
+                              </span>
+                            )}
+                          </div>
+                        )}
+
+                        <p className="text-base font-semibold">{labelOf(row.node)}</p>
+                        {summary && <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-foreground/90">{summary}</p>}
+
+                        {/* Pied : rôle et lieu à gauche, état du personnage à droite. */}
+                        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t pt-3 text-xs text-muted-foreground">
+                          <span className="flex items-center gap-1.5">
+                            <UserRound className="size-3.5" aria-hidden="true" />
+                            {row.role ? t(`node.roles.character.${row.role}`) : t("continuity.speaksOnly")}
                           </span>
-                          {row.changed && (
-                            <span className="flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-xs text-warning">
-                              <History className="size-3" aria-hidden="true" />
-                              {t("continuity.changed")} · {t("continuity.was", { state: row.previousState })}
+                          {places && (
+                            <span className="flex items-center gap-1.5">
+                              <MapPin className="size-3.5" aria-hidden="true" />
+                              {places}
                             </span>
                           )}
-                        </p>
-                        {row.node.summary.trim() && <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{row.node.summary.trim()}</p>}
+                          <span
+                            className={cn("ml-auto flex items-center gap-1.5", row.changed && "font-medium text-warning", !row.state && "opacity-70")}
+                            title={t("continuity.state")}
+                          >
+                            <Activity className="size-3.5" aria-hidden="true" />
+                            {row.state || t("continuity.noState")}
+                          </span>
+                        </div>
                       </button>
                     </li>
                   );

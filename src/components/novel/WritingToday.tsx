@@ -114,7 +114,7 @@ export function WritingTodayCard({ projectId }: { projectId: string }) {
           <label className="flex flex-col gap-1.5 text-sm font-medium sm:items-end">
             {t("today.goal")}
             <NumberStepper
-              value={goal ?? null}
+              value={goal ?? 0}
               min={0}
               step={100}
               allowEmpty

@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { SETTINGS_MODULE, WORKSPACE_MODULES, type ModuleId, type WorkspaceModule } from "@/components/workspace/modules";
-import { useTextSize } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 import { IconSwap } from "@/components/common/IconSwap";
 
@@ -39,10 +38,6 @@ interface ActivityBarProps {
  */
 export function ActivityBar({ active, linked = null, panelOpen, expanded, onToggleExpanded, onSelect, modules = WORKSPACE_MODULES }: ActivityBarProps) {
   const { t } = useTranslation("activitybar");
-  // Texte en grand : la liste des modules peut dépasser la fenêtre (tous les
-  // modules facultatifs activés) ; elle défile alors. En petit et en moyen,
-  // elle tient : pas de défilement.
-  const scrollable = useTextSize() === "large";
 
   const renderModule = (module: WorkspaceModule) => {
     const selected = panelOpen && active === module.id;
@@ -87,8 +82,9 @@ export function ActivityBar({ active, linked = null, panelOpen, expanded, onTogg
         expanded ? "w-48" : "w-12",
       )}
     >
-      {/* En grand, les modules défilent s'ils ne tiennent pas ; les paramètres restent en bas. */}
-      <div className={cn(scrollable && "min-h-0 flex-1 overflow-x-hidden overflow-y-auto")}>
+      {/* Les modules défilent s'ils ne tiennent pas (fenêtre basse, écran partagé, texte en grand) :
+          la barre ne dépasse jamais la fenêtre ; les paramètres restent en bas. */}
+      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
         {/* Pas de séparation sous ce bouton : il s'enchaîne directement avec les modules. */}
         {onToggleExpanded && (
           <button

@@ -4,7 +4,33 @@ on:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
+
+# Jeton GitHub en lecture seule : aucune étape n'a besoin d'écrire dans le
+# dépôt (moindre privilège).
+permissions:
+  contents: read
+
 jobs:
+  # Avis de sécurité connus des dépendances (npm et Rust) : le workflow
+  # échoue sur un avis haut ou critique.
+  audit:
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: lts/*
+        cache: npm
+    - name: npm audit
+      run: npm audit --audit-level=high
+    - uses: dtolnay/rust-toolchain@stable
+    - name: cargo audit
+      run: |
+        cargo install cargo-audit --locked
+        cargo audit --file src-tauri/Cargo.lock
+
+
   # Vérifications rapides de l'interface : types et tests unitaires (Vitest).
   ui:
     timeout-minutes: 20

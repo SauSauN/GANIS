@@ -40,6 +40,7 @@ export const SHORTCUTS: Shortcut[] = [
     ],
     inFields: true,
   },
+  { action: "reopenTab", combos: [{ ctrl: true, shift: true, key: "t" }], inFields: true },
   {
     action: "nextTab",
     combos: [

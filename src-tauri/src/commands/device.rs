@@ -35,6 +35,24 @@ pub fn device_status(app: tauri::AppHandle) -> DeviceStatus {
     }
 }
 
+/// Vrai si `path` (fichier pas forcément créé) est rangé dans `dir`.
+///
+/// Les chemins sont d'abord résolus (liens, jonctions, noms courts 8.3) ;
+/// sous Windows, la casse est ignorée. Sans résolution possible, la
+/// comparaison se fait sur les chemins tels quels.
+fn is_inside(path: &std::path::Path, dir: &std::path::Path) -> bool {
+    let resolve = |p: &std::path::Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    let parent = path.parent().map(resolve).unwrap_or_default();
+    let dir = resolve(dir);
+
+    if cfg!(windows) {
+        let lower = |p: &std::path::Path| PathBuf::from(p.to_string_lossy().to_lowercase());
+        lower(&parent).starts_with(lower(&dir))
+    } else {
+        parent.starts_with(&dir)
+    }
+}
+
 fn dialog_title(title: &str) -> String {
     title.chars().take(100).collect()
 }
@@ -142,7 +160,7 @@ pub async fn save_device_key_backup(
 
     // Jamais dans le dossier de données : la clé à côté des données
     // chiffrées ne protégerait plus rien.
-    if path.starts_with(&state.data_dir) {
+    if is_inside(&path, &state.data_dir) {
         return Err(AppError::validation(
             "Enregistrez la clé de secours hors du dossier de données de GANIS (clé USB, autre dossier).",
         )
@@ -158,4 +176,26 @@ pub async fn save_device_key_backup(
     tracing::info!("Clé de secours de l'appareil enregistrée");
 
     Ok(path.file_name().map(|name| name.to_string_lossy().into_owned()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_inside;
+
+    #[test]
+    fn backup_inside_the_data_folder_is_detected() {
+        let data = std::env::temp_dir().join(format!("ganis-device-inside-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(data.join("sous-dossier")).unwrap();
+
+        assert!(is_inside(&data.join("cle.txt"), &data));
+        assert!(is_inside(&data.join("sous-dossier").join("cle.txt"), &data));
+        // Détour par `..` : résolu avant la comparaison.
+        assert!(is_inside(&data.join("sous-dossier").join("..").join("cle.txt"), &data));
+        #[cfg(windows)]
+        assert!(is_inside(&std::path::PathBuf::from(data.to_string_lossy().to_uppercase()).join("cle.txt"), &data));
+
+        assert!(!is_inside(&std::env::temp_dir().join("cle.txt"), &data));
+
+        let _ = std::fs::remove_dir_all(&data);
+    }
 }

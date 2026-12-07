@@ -205,7 +205,7 @@ export function FilmImportView({ project, feature, onOpenFeature }: FilmImportVi
                 <select
                   value={parent}
                   onChange={(e) => setTarget(e.target.value)}
-                  className="h-8 rounded-md border border-input bg-background px-2.5 pr-7 text-sm outline-none focus:ring-2 focus:ring-ring"
+                  className="h-8 rounded-lg border border-input bg-background px-2.5 pr-7 text-sm outline-none focus:ring-2 focus:ring-ring"
                 >
                   {sequences.map((s) => (
                     <option key={s.id} value={s.id}>

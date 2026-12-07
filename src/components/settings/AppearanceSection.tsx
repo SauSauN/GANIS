@@ -23,6 +23,9 @@ import {
   usePanelMenuEnabled,
   usePreviewTabsEnabled,
   useSheetPreviewEach,
+  SHEET_DEFAULT_VIEWS,
+  setSheetDefaultView,
+  useSheetDefaultView,
   setSheetPreviewEach,
   setPreviewTabsEnabled,
   DEFAULT_PROFILE_FRAME,
@@ -35,6 +38,8 @@ import {
 import { setThemeMode, useResolvedTheme, useThemeMode, type ThemeMode } from "@/lib/theme";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
 import { ColorMenu } from "@/components/common/ColorMenu";
+import { Switch } from "@/components/ui/switch";
+import { resetSheetPreviews } from "@/stores/sheetPreviewStore";
 
 /** Thèmes proposés (libellés dans `settings.json`). */
 const THEME_OPTIONS: { id: ThemeMode; icon: LucideIcon }[] = [
@@ -301,19 +306,7 @@ function PanelMenuCard() {
             <p className="text-sm text-muted-foreground">{enabled ? t("appearance.panelMenu.on") : t("appearance.panelMenu.off")}</p>
           </div>
 
-          <button
-            type="button"
-            role="switch"
-            aria-checked={enabled}
-            aria-labelledby="panel-menu-label"
-            onClick={() => setPanelMenuEnabled(!enabled)}
-            className={cn(
-              "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-              enabled ? "bg-primary" : "bg-input",
-            )}
-          >
-            <span className={cn("inline-block h-5 w-5 rounded-full bg-background shadow transition-transform", enabled ? "translate-x-5" : "translate-x-0")} />
-          </button>
+          <Switch checked={enabled} labelledBy="panel-menu-label" onClick={() => setPanelMenuEnabled(!enabled)} />
         </div>
       </CardContent>
     </Card>
@@ -356,21 +349,7 @@ function ProfileFrameCard() {
             <p className="text-sm text-muted-foreground">{frame.enabled ? t("appearance.profileFrame.on") : t("appearance.profileFrame.off")}</p>
           </div>
 
-          <button
-            type="button"
-            role="switch"
-            aria-checked={frame.enabled}
-            aria-labelledby="profile-frame-label"
-            onClick={() => setProfileFrame({ enabled: !frame.enabled })}
-            className={cn(
-              "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-              frame.enabled ? "bg-primary" : "bg-input",
-            )}
-          >
-            <span
-              className={cn("inline-block h-5 w-5 rounded-full bg-background shadow transition-transform", frame.enabled ? "translate-x-5" : "translate-x-0")}
-            />
-          </button>
+          <Switch checked={frame.enabled} labelledBy="profile-frame-label" onClick={() => setProfileFrame({ enabled: !frame.enabled })} />
         </div>
 
         <div className={cn("flex flex-wrap items-end gap-6 border-t pt-6", !frame.enabled && "opacity-50")}>
@@ -456,19 +435,7 @@ function PreviewTabsCard() {
             <p className="text-sm text-muted-foreground">{enabled ? t("appearance.previewTabs.on") : t("appearance.previewTabs.off")}</p>
           </div>
 
-          <button
-            type="button"
-            role="switch"
-            aria-checked={enabled}
-            aria-labelledby="preview-tabs-label"
-            onClick={() => setPreviewTabsEnabled(!enabled)}
-            className={cn(
-              "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-              enabled ? "bg-primary" : "bg-input",
-            )}
-          >
-            <span className={cn("inline-block h-5 w-5 rounded-full bg-background shadow transition-transform", enabled ? "translate-x-5" : "translate-x-0")} />
-          </button>
+          <Switch checked={enabled} labelledBy="preview-tabs-label" onClick={() => setPreviewTabsEnabled(!enabled)} />
         </div>
       </CardContent>
     </Card>
@@ -482,6 +449,7 @@ function PreviewTabsCard() {
 function SheetPreviewCard() {
   const { t } = useTranslation("settings");
   const each = useSheetPreviewEach();
+  const view = useSheetDefaultView();
 
   return (
     <Card className={cardClass}>
@@ -489,7 +457,38 @@ function SheetPreviewCard() {
         <TitleWithInfo info={t("appearance.sheetPreview.description")}>{t("appearance.sheetPreview.title")}</TitleWithInfo>
       </CardHeader>
 
-      <CardContent className="px-6 py-6">
+      <CardContent className="space-y-6 px-6 py-6">
+        {/* Affichage à l'ouverture d'une fiche */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p id="sheet-default-view-label" className="text-sm font-medium">
+              {t("appearance.sheetPreview.defaultView")}
+            </p>
+            <p className="text-sm text-muted-foreground">{t(`appearance.sheetPreview.views.${view}Hint`)}</p>
+          </div>
+          <div role="radiogroup" aria-labelledby="sheet-default-view-label" className="inline-flex rounded-md border p-0.5">
+            {SHEET_DEFAULT_VIEWS.map((option) => (
+              <button
+                key={option}
+                type="button"
+                role="radio"
+                aria-checked={view === option}
+                onClick={() => {
+                  if (option === view) return;
+                  setSheetDefaultView(option);
+                  resetSheetPreviews();
+                }}
+                className={cn(
+                  "h-8 rounded px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  view === option ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+                )}
+              >
+                {t(`appearance.sheetPreview.views.${option}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="flex items-center justify-between gap-4">
           <div>
             <p id="sheet-preview-label" className="text-sm font-medium">
@@ -498,19 +497,7 @@ function SheetPreviewCard() {
             <p className="text-sm text-muted-foreground">{each ? t("appearance.sheetPreview.on") : t("appearance.sheetPreview.off")}</p>
           </div>
 
-          <button
-            type="button"
-            role="switch"
-            aria-checked={each}
-            aria-labelledby="sheet-preview-label"
-            onClick={() => setSheetPreviewEach(!each)}
-            className={cn(
-              "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-              each ? "bg-primary" : "bg-input",
-            )}
-          >
-            <span className={cn("inline-block h-5 w-5 rounded-full bg-background shadow transition-transform", each ? "translate-x-5" : "translate-x-0")} />
-          </button>
+          <Switch checked={each} labelledBy="sheet-preview-label" onClick={() => setSheetPreviewEach(!each)} />
         </div>
       </CardContent>
     </Card>

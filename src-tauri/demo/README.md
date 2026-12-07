@@ -1,6 +1,6 @@
 # Données des projets d'exemple
 
-Ce dossier contient le **contenu** des quatre projets d'exemple de GANIS. Le
+Ce dossier contient le **contenu** des cinq projets d'exemple de GANIS. Le
 code qui les construit est dans `src/services/demo_service/` ; il ne contient
 aucun texte d'exemple.
 
@@ -10,6 +10,7 @@ aucun texte d'exemple.
 | `manga/` | *Hanaori — L'Archipel des sept lunes* (manga) | `projet.json`, `scenario.md`, `notes.md`, `documents.md` |
 | `film/` | *Le Sel des Veilleuses* (film) | `projet.json`, `scenes.md`, `notes.md`, `documents.md` |
 | `serie/` | *Les Traboules de minuit* (série) | `projet.json`, `scenes.md`, `notes.md`, `documents.md` |
+| `webtoon/` | *Mon reflet a démissionné* (webtoon) | `projet.json`, `scenario.md`, `notes.md`, `documents.md` |
 
 Chaque exemple remplit **tous les modules** avec au moins dix éléments
 (personnages, lieux, objets, faune et flore, factions, peuples, magie,
@@ -17,7 +18,7 @@ découpage, notes, post-it, trame, glossaire, documents, galerie, relations) :
 `cargo test --lib demo` le vérifie.
 
 Pour les créer dans GANIS (fermé), depuis la racine du dépôt :
-`npm run seed:roman`, `seed:manga`, `seed:film`, `seed:serie`, ou `seed:all`.
+`npm run seed:roman`, `seed:manga`, `seed:film`, `seed:serie`, `seed:webtoon`, ou `seed:all`.
 
 Les fichiers sont intégrés au binaire à la compilation (`include_str!`) : une
 modification est prise en compte au prochain `cargo build`. Pour ajouter un
@@ -181,7 +182,7 @@ Texte de l'encadré (couleurs des post-it : yellow, pink, green, blue, purple, o
 :::
 ```
 
-## Scénario du manga (`scenario.md`)
+## Scénario du manga et du webtoon (`scenario.md`)
 
 Une page par bloc, une case par `--- case` :
 

@@ -202,7 +202,7 @@ function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void
       id: "general",
       rows: [
         ...commands
-          .filter((c) => !["closeTab", "nextTab", "previousTab"].includes(c.action))
+          .filter((c) => !["closeTab", "reopenTab", "nextTab", "previousTab"].includes(c.action))
           .map((c) => ({ label: tt(`shortcuts.actions.${c.action}`), keys: c.keys })),
         ...REFERENCE.filter((r) => r.group === "general").map((r) => ({ label: tt(`shortcuts.reference.${r.id}`), keys: format(r.keys) })),
       ],
@@ -211,7 +211,7 @@ function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void
       id: "tabs",
       rows: [
         ...commands
-          .filter((c) => ["closeTab", "nextTab", "previousTab"].includes(c.action))
+          .filter((c) => ["closeTab", "reopenTab", "nextTab", "previousTab"].includes(c.action))
           .map((c) => ({ label: tt(`shortcuts.actions.${c.action}`), keys: c.keys })),
         ...REFERENCE.filter((r) => r.group === "tabs").map((r) => ({ label: tt(`shortcuts.reference.${r.id}`), keys: format(r.keys) })),
       ],
@@ -382,7 +382,7 @@ function AboutDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
 }
 
 /** Types de projets présentés dans « À propos ». */
-const ABOUT_TYPES = ["novel", "manga", "film", "series", "game", "rpg", "custom"] as const;
+const ABOUT_TYPES = ["novel", "manga", "webtoon", "film", "series", "game", "rpg", "custom"] as const;
 
 // ----------------------------------------------------------------------------
 // Aide intégrée (une rubrique par module + questions fréquentes)
@@ -479,7 +479,7 @@ function HelpCenterDialog({ open, onClose }: { open: boolean; onClose: () => voi
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("center.search")}
             aria-label={t("center.search")}
-            className="h-8 rounded-md border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+            className="h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring"
           />
           <ul className="min-h-0 flex-1 overflow-y-auto">
             {visible.map((id) => (
@@ -682,7 +682,7 @@ function ReportDialog({ open, onClose }: { open: boolean; onClose: () => void })
             onChange={(event) => setDescription(event.target.value)}
             placeholder={t("report.whatPlaceholder")}
             rows={8}
-            className="w-full flex-1 resize-none rounded-md border border-input bg-background px-3 py-2 text-sm leading-6 outline-none focus:ring-2 focus:ring-ring"
+            className="w-full flex-1 resize-none rounded-lg border border-input bg-background px-3 py-2 text-sm leading-6 outline-none focus:ring-2 focus:ring-ring"
           />
           <p className="text-sm text-muted-foreground">{t("report.howToSend")}</p>
         </div>
@@ -697,7 +697,7 @@ function ReportDialog({ open, onClose }: { open: boolean; onClose: () => void })
             value={report}
             rows={11}
             aria-describedby="report-privacy"
-            className="w-full resize-none rounded-md border border-input bg-muted/40 px-3 py-2 text-xs leading-5 outline-none focus:ring-2 focus:ring-ring"
+            className="w-full resize-none rounded-lg border border-input bg-muted/40 px-3 py-2 text-xs leading-5 outline-none focus:ring-2 focus:ring-ring"
           />
           <p id="report-privacy" className="text-xs text-muted-foreground">
             {t("report.privacy")}

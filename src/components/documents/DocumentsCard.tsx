@@ -1,10 +1,10 @@
 import { fileNameOf } from "@/lib/notify";
+import { useInspectorSave } from "@/components/ui/inspectorSlot";
 import { useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ArrowDown,
   ArrowUp,
-  BookOpen,
   Download,
   ExternalLink,
   Eye,
@@ -18,14 +18,13 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { SelectionBar, SelectionCheckbox } from "@/components/common/SelectionBar";
 import { ActionMenu, type MenuItem } from "@/components/documents/ActionMenu";
 import { DocumentIcon } from "@/components/documents/DocumentIcon";
 import { DocumentVersionsDialog } from "@/components/documents/DocumentVersionsDialog";
 import { DocumentViewer } from "@/components/documents/DocumentViewer";
 import { InfoTip } from "@/components/common/InfoTip";
-import { ReadingView } from "@/components/documents/ReadingView";
+import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
@@ -34,14 +33,11 @@ import { api } from "@/lib/api";
 import {
   canOpenExternally,
   errorText,
-  extensionOf,
   finishExternal,
   externalKey,
-  formatSize,
   MAX_DOCUMENT_BYTES,
   moveInList,
   openExternally,
-  readingPages,
   stemOf,
   useDocumentStore,
   useNodeDocuments,
@@ -51,6 +47,8 @@ import { useSelection } from "@/lib/useSelection";
 import { cn } from "@/lib/utils";
 import { toast } from "@/stores/toastStore";
 import type { StructureDocument } from "@/types";
+import { TabLoading } from "@/components/common/TabLoading";
+import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 
 export interface NodeOption {
   id: string;
@@ -65,8 +63,6 @@ interface DocumentsCardProps {
   name: string;
   /** Éléments du découpage, dans l'ordre du plan (« Ranger dans… »). */
   nodeOptions: NodeOption[];
-  /** Pages du lecteur, si elles dépassent cet élément (chapitre de manga). */
-  readingOrder?: StructureDocument[];
 }
 
 /**
@@ -75,7 +71,7 @@ interface DocumentsCardProps {
  * Word, des repères sonores… On les ajoute (bouton ou glisser-déposer), on
  * les lit dans GANIS, on les modifie dans l'application de son choix.
  */
-export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrder }: DocumentsCardProps) {
+export function DocumentsCard({ projectId, nodeId, name, nodeOptions }: DocumentsCardProps) {
   const { t, i18n } = useTranslation(["documents", "common"]);
   const [open, setOpen] = useCollapsible("ganis.nodeSheet.documents.collapsed");
   const { documents } = useNodeDocuments(projectId, nodeId);
@@ -88,25 +84,15 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
   const [dragging, setDragging] = useState(false);
   const dragDepth = useRef(0);
   const [viewing, setViewing] = useState<string | null>(null);
-  const [reading, setReading] = useState(false);
   const [versionsOf, setVersionsOf] = useState<StructureDocument | null>(null);
   const [renaming, setRenaming] = useState<{ id: string; value: string } | null>(null);
   const [noteOf, setNoteOf] = useState<{ document: StructureDocument; value: string } | null>(null);
   const [moving, setMoving] = useState<{ document: StructureDocument; target: string } | null>(null);
-  const listRef = useRef<HTMLUListElement>(null);
 
   const list = documents ?? [];
+  // Déplacement d'un document : on le suit des yeux (voir useMoveAnimation).
+  const { ref: listRef, capture } = useMoveAnimation<HTMLUListElement>(list.map((document) => document.id).join("|"));
   const selection = useSelection(list.map((document) => document.id));
-  const pages = readingOrder ?? readingPages(list);
-  const readingButton = pages.length > 1 && (
-    <div className="flex flex-wrap items-center gap-2">
-      <Button size="sm" variant="secondary" onClick={() => setReading(true)}>
-        <BookOpen />
-        {t("reading.open", { count: pages.length })}
-      </Button>
-      <InfoTip>{t("reading.hint")}</InfoTip>
-    </div>
-  );
   const openHere = list.filter((document) => external[externalKey(projectId, document.id)]);
 
   const date = (iso: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" }).format(new Date(iso));
@@ -202,6 +188,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
     run(async () => {
       const next = moveInList(list, index, delta);
       if (next === list) return;
+      capture(list[index].id);
       setNode(
         projectId,
         nodeId,
@@ -227,6 +214,9 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
       removeDocument(projectId, document.id);
       announceDeletion(projectId, trashId, "document", document.name);
     });
+
+  // Suppression : on demande toujours d'abord (un document ou la sélection), puis corbeille.
+  const [confirming, setConfirming] = useState<StructureDocument | "selection" | null>(null);
 
   /** Sélection multiple : documents mis à la corbeille ensemble (un seul « Annuler »). */
   async function removeSelected() {
@@ -353,7 +343,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
       },
       { id: "up", label: t("actions.up"), icon: ArrowUp, hint: "Alt+↑", disabled: index === 0, run: () => void reorder(index, -1) },
       { id: "down", label: t("actions.down"), icon: ArrowDown, hint: "Alt+↓", disabled: index === list.length - 1, run: () => void reorder(index, 1) },
-      { id: "delete", label: t("actions.delete"), icon: Trash2, hint: t("keys.delete"), danger: true, separated: true, run: () => void remove(document) },
+      { id: "delete", label: t("actions.delete"), icon: Trash2, hint: t("keys.delete"), danger: true, separated: true, run: () => setConfirming(document) },
     ];
   }
 
@@ -367,7 +357,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
       setRenaming({ id: document.id, value: document.name });
     } else if (event.key === "Delete") {
       event.preventDefault();
-      void remove(document);
+      setConfirming(document);
     } else if (event.altKey && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
       event.preventDefault();
       void reorder(index, event.key === "ArrowUp" ? -1 : 1);
@@ -377,6 +367,16 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
       rows?.[index + (event.key === "ArrowDown" ? 1 : -1)]?.focus();
     }
   }
+
+  // Dans l'inspecteur : « Enregistrer » de la fiche valide la note ou le déplacement (pas de boutons ici).
+  const noteInPanel = useInspectorSave(noteOf !== null, () => void commitNote(), false);
+  const moveInPanel = useInspectorSave(
+    moving !== null,
+    () => {
+      if (moving && moving.target !== moving.document.nodeId) void commitMove();
+    },
+    false,
+  );
 
   return (
     <>
@@ -388,10 +388,45 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
         description={t("description", { name })}
         count={documents ? list.length : undefined}
         actions={
-          <div className="flex items-center gap-1">
+          <div className="flex flex-1 items-center justify-end gap-1">
+            {/* Documents cochés : la sélection et ses actions sur la même ligne que « Ajouter des fichiers ».
+                Sinon, le mode d'emploi de la liste (déposer, raccourcis) en haut à gauche. */}
+            {list.length > 1 && selection.count > 0 ? (
+              <SelectionBar
+                selection={selection}
+                disabled={busy !== null}
+                className="mr-auto min-h-8 flex-nowrap rounded-none border-0 bg-transparent p-0 whitespace-nowrap"
+              >
+                {nodeOptions.length > 1 && (
+                  <select
+                    aria-label={t("selection.moveTo")}
+                    value=""
+                    disabled={busy !== null}
+                    onChange={(event) => event.target.value && void moveSelected(event.target.value)}
+                    className={cn(fieldClass, "h-8 w-52")}
+                  >
+                    <option value="">{t("selection.moveTo")}</option>
+                    {nodeOptions
+                      .filter((option) => option.id !== nodeId)
+                      .map((option) => (
+                        <option key={option.id} value={option.id}>
+                          {"  ".repeat(option.depth)}
+                          {option.label}
+                        </option>
+                      ))}
+                  </select>
+                )}
+                <Button size="sm" variant="destructive" disabled={busy !== null} onClick={() => setConfirming("selection")}>
+                  <Trash2 />
+                  {t("selection.delete")}
+                </Button>
+              </SelectionBar>
+            ) : (
+              list.length > 0 && <InfoTip className="mr-auto">{t("dropHint")}</InfoTip>
+            )}
             <Button
               type="button"
-              size="icon-sm"
+              size="icon"
               variant="ghost"
               onClick={() => void newText()}
               aria-label={t("actions.newText")}
@@ -399,7 +434,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
             >
               <FilePlus2 />
             </Button>
-            <Button type="button" size="sm" variant="outline" disabled={busy !== null} onClick={() => void pick()}>
+            <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void pick()}>
               <Upload />
               <span className="hidden sm:inline">{t("actions.add")}</span>
             </Button>
@@ -408,17 +443,13 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
       >
         <div {...dropHandlers} className="relative space-y-3">
           {dragging && (
-            <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-lg border-2 border-dashed border-primary bg-primary/5 text-sm font-medium text-primary">
+            <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-xl border-2 border-dashed border-primary bg-primary/5 text-sm font-medium text-primary">
               {t("dropHere", { name })}
             </div>
           )}
 
-          {busy && (
-            <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-              <LoadingDots className="size-4" />
-              <span className="truncate">{busy}</span>
-            </p>
-          )}
+          {/* Ajout ou ouverture en cours : en bas à droite de l'onglet, comme tout chargement. */}
+          {busy && <TabLoading label={busy} />}
 
           {openHere.map((document) => (
             <div
@@ -438,66 +469,35 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
           ))}
 
           {documents === null ? (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-              <LoadingDots className="size-4" />
-              {t("loading")}
-            </p>
+            <TabLoading label={t("loading")} />
           ) : list.length === 0 ? (
             <>
-              {readingButton}
-              <button
-                type="button"
-                onClick={() => void pick()}
-                className="flex w-full flex-col items-center gap-1.5 rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-muted/40"
-              >
-                <Upload className="size-5" />
+              {/* Zone de dépôt : un cadre sans bouton (« Ajouter des fichiers » est au-dessus, à droite). */}
+              <div className="flex w-full flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">
+                <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Upload className="size-6" aria-hidden="true" />
+                </span>
                 <span className="font-medium text-foreground">{t("empty.title")}</span>
-                <span className="max-w-md text-xs">{t("empty.hint")}</span>
-              </button>
+              </div>
             </>
           ) : (
             <>
-              {readingButton}
+              {/* Barre de sélection : seulement une fois un document coché (case de chaque ligne). */}
 
-              {list.length > 1 && (
-                <SelectionBar selection={selection} disabled={busy !== null}>
-                  {nodeOptions.length > 1 && (
-                    <select
-                      aria-label={t("selection.moveTo")}
-                      value=""
-                      disabled={busy !== null}
-                      onChange={(event) => event.target.value && void moveSelected(event.target.value)}
-                      className={cn(fieldClass, "h-8 w-52")}
-                    >
-                      <option value="">{t("selection.moveTo")}</option>
-                      {nodeOptions
-                        .filter((option) => option.id !== nodeId)
-                        .map((option) => (
-                          <option key={option.id} value={option.id}>
-                            {"  ".repeat(option.depth)}
-                            {option.label}
-                          </option>
-                        ))}
-                    </select>
-                  )}
-                  <Button size="sm" variant="destructive" disabled={busy !== null} onClick={() => void removeSelected()}>
-                    <Trash2 />
-                    {t("selection.delete")}
-                  </Button>
-                </SelectionBar>
-              )}
-
-              <ul ref={listRef} className="divide-y rounded-lg border" aria-label={t("title")}>
+              {/* Même présentation que « Liens avec l'univers » et « Contenu » : pas de cadre
+                  par document, de fins traits entre les lignes, la ligne entière au survol. */}
+              <ul ref={listRef} className="divide-y divide-border/60 border-b border-border/60" aria-label={t("title")}>
                 {list.map((document, index) => (
                   <li
                     key={document.id}
+                    {...moveKey(document.id)}
                     data-row
                     tabIndex={0}
                     onKeyDown={(event) => onRowKeyDown(event, document, index)}
                     onDoubleClick={() => setViewing(document.id)}
                     aria-label={document.name}
                     className={cn(
-                      "group flex items-center gap-3 px-3 py-2 outline-none focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                      "group flex items-center gap-3 py-3 outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring",
                       selection.isSelected(document.id) && "bg-accent/60",
                     )}
                   >
@@ -538,31 +538,20 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
                           type="button"
                           onClick={() => setViewing(document.id)}
                           className="block max-w-full truncate text-left text-sm font-medium hover:text-primary hover:underline"
-                          title={t("actions.openNamed", { name: document.name })}
+                          // Liste épurée : le nom seul ; la note reste lisible au survol (et dans « … »).
+                          title={[t("actions.openNamed", { name: document.name }), document.note].filter(Boolean).join("\n")}
                         >
                           {document.name}
                         </button>
                       )}
-                      <p className="truncate text-xs text-muted-foreground">
-                        {[
-                          extensionOf(document.name) || t("kinds.other"),
-                          formatSize(document.size),
-                          t("updatedOn", { date: date(document.updatedAt) }),
-                          document.versions ? t("versionsShort", { count: document.versions }) : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                      {document.note && (
-                        <button
-                          type="button"
-                          onClick={() => setNoteOf({ document, value: document.note })}
-                          className="mt-0.5 line-clamp-2 text-left text-xs text-foreground/80 italic hover:text-primary"
-                        >
-                          {document.note}
-                        </button>
-                      )}
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">{t("updatedOn", { date: date(document.updatedAt) })}</p>
                     </div>
+                    {/* Pastille à droite, comme « 12 pages » ou « 6 endroits » : le nombre de versions. */}
+                    {document.versions > 1 && (
+                      <span className="hidden max-w-40 shrink-0 truncate rounded-full border px-2 py-0.5 text-xs text-muted-foreground sm:inline">
+                        {t("versionsShort", { count: document.versions })}
+                      </span>
+                    )}
                     {external[externalKey(projectId, document.id)] && (
                       <span className="hidden rounded-full bg-primary/10 px-2 py-0.5 text-[0.7rem] text-primary sm:inline">{t("external.badge")}</span>
                     )}
@@ -592,11 +581,26 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
                   </li>
                 ))}
               </ul>
-              <InfoTip>{t("dropHint")}</InfoTip>
             </>
           )}
         </div>
       </CollapsibleCard>
+
+      <ConfirmDialog
+        open={confirming !== null}
+        title={
+          confirming === "selection" ? t("confirmDelete.titleMany", { count: selection.count }) : t("confirmDelete.title", { name: confirming?.name ?? "" })
+        }
+        description={t("confirmDelete.body")}
+        confirmLabel={t("confirmDelete.confirm")}
+        onCancel={() => setConfirming(null)}
+        onConfirm={async () => {
+          const what = confirming;
+          setConfirming(null);
+          if (what === "selection") await removeSelected();
+          else if (what) await remove(what);
+        }}
+      />
 
       <DocumentViewer
         projectId={projectId}
@@ -607,11 +611,9 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
         onSaveAs={(document) => void saveAs(document)}
       />
 
-      {reading && <ReadingView projectId={projectId} title={name} pages={pages} onClose={() => setReading(false)} />}
-
       <DocumentVersionsDialog projectId={projectId} document={versionsOf} onClose={() => setVersionsOf(null)} />
 
-      <Dialog open={noteOf !== null} onOpenChange={(value) => !value && setNoteOf(null)}>
+      <Dialog inspector open={noteOf !== null} onOpenChange={(value) => !value && setNoteOf(null)}>
         <DialogHeader>
           <DialogTitle>{t("note.title", { name: noteOf?.document.name ?? "" })}</DialogTitle>
           <DialogDescription>{t("note.description")}</DialogDescription>
@@ -624,15 +626,17 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
           placeholder={t("note.placeholder")}
           className={cn(fieldClass, "mt-4 resize-y py-2 leading-6")}
         />
-        <DialogFooter className="mt-4 gap-2">
-          <Button variant="ghost" onClick={() => setNoteOf(null)}>
-            {t("common:actions.cancel")}
-          </Button>
-          <Button onClick={() => void commitNote()}>{t("common:actions.save")}</Button>
-        </DialogFooter>
+        {!noteInPanel && (
+          <DialogFooter className="mt-4 gap-2">
+            <Button variant="ghost" onClick={() => setNoteOf(null)}>
+              {t("common:actions.cancel")}
+            </Button>
+            <Button onClick={() => void commitNote()}>{t("common:actions.save")}</Button>
+          </DialogFooter>
+        )}
       </Dialog>
 
-      <Dialog open={moving !== null} onOpenChange={(value) => !value && setMoving(null)}>
+      <Dialog inspector open={moving !== null} onOpenChange={(value) => !value && setMoving(null)}>
         <DialogHeader>
           <DialogTitle>{t("move.title", { name: moving?.document.name ?? "" })}</DialogTitle>
           <DialogDescription>{t("move.description")}</DialogDescription>
@@ -651,14 +655,16 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions, readingOrd
             </option>
           ))}
         </select>
-        <DialogFooter className="mt-4 gap-2">
-          <Button variant="ghost" onClick={() => setMoving(null)}>
-            {t("common:actions.cancel")}
-          </Button>
-          <Button disabled={!moving || moving.target === moving.document.nodeId} onClick={() => void commitMove()}>
-            {t("move.confirm")}
-          </Button>
-        </DialogFooter>
+        {!moveInPanel && (
+          <DialogFooter className="mt-4 gap-2">
+            <Button variant="ghost" onClick={() => setMoving(null)}>
+              {t("common:actions.cancel")}
+            </Button>
+            <Button disabled={!moving || moving.target === moving.document.nodeId} onClick={() => void commitMove()}>
+              {t("move.confirm")}
+            </Button>
+          </DialogFooter>
+        )}
       </Dialog>
     </>
   );

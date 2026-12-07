@@ -26,6 +26,7 @@ import {
   Waypoints,
   Zap,
   type LucideIcon,
+  MessageSquare,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
@@ -37,6 +38,7 @@ import { cn } from "@/lib/utils";
 import { useTrashStore } from "@/stores/trashStore";
 import type { Activity, HistoryKind } from "@/types";
 import { errorText } from "@/lib/errors";
+import { TabLoading } from "@/components/common/TabLoading";
 
 const ICONS: Record<HistoryKind, LucideIcon> = {
   character: UserRound,
@@ -55,6 +57,7 @@ const ICONS: Record<HistoryKind, LucideIcon> = {
   magic: Zap,
   worldLink: Link2,
   mangaPanel: LayoutPanelTop,
+  mangaPanelText: MessageSquare,
   synopsis: FileText,
   plot: Waypoints,
   editorial: Megaphone,
@@ -70,9 +73,9 @@ interface HistoryViewProps {
   onOpenFeature: (featureId: string) => void;
 }
 
-/** Jour (« lundi 12 octobre ») et heure (« 14:32 ») dans la langue de l'interface. */
+/** Jour (« 12 octobre 2026 ») et heure (« 14:32 ») dans la langue de l'interface. */
 function dayOf(iso: string, language: string) {
-  return new Intl.DateTimeFormat(language, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
+  return new Intl.DateTimeFormat(language, { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
 }
 function timeOf(iso: string, language: string) {
   return new Intl.DateTimeFormat(language, { hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
@@ -148,7 +151,7 @@ export function HistoryView({ projectId, feature, onOpenFeature }: HistoryViewPr
             aria-label={t("filter")}
             value={kind}
             onChange={(event) => setKind(event.target.value as HistoryKind | "")}
-            className={cn(fieldClass, "h-9 w-52")}
+            className={cn(fieldClass, "h-8 w-52")}
           >
             <option value="">{t("all")}</option>
             {KINDS.map((value) => (
@@ -170,7 +173,7 @@ export function HistoryView({ projectId, feature, onOpenFeature }: HistoryViewPr
       )}
 
       {items === null && !error ? (
-        <p className="loading-delayed text-sm text-muted-foreground">{t("loading")}</p>
+        <TabLoading label={t("loading")} />
       ) : days.length === 0 ? (
         <div className="rounded-xl border border-dashed px-6 py-14 text-center text-sm text-muted-foreground">{t("empty")}</div>
       ) : (
@@ -190,20 +193,24 @@ export function HistoryView({ projectId, feature, onOpenFeature }: HistoryViewPr
                       // Double-clic sur l'entrée : ouvre l'élément, s'il existe encore.
                       onDoubleClick={tab ? onRowDoubleClick(() => onOpenFeature(tab)) : undefined}
                       title={tab ? doubleClickHint("openItem") : undefined}
-                      className="flex items-center gap-3 px-4 py-2.5"
+                      className="flex items-center gap-3 px-4 py-3"
                     >
-                      <span className="w-12 shrink-0 text-xs tabular-nums text-muted-foreground">{timeOf(item.at, i18n.language)}</span>
-                      <Icon className="size-4 shrink-0 text-muted-foreground" />
-                      <p className="min-w-0 flex-1 text-sm">
-                        <span className="text-muted-foreground">{tt(`actions.${item.action}`)} </span>
+                      {/* Heure, type (icône) et nom à gauche ; type en clair et action à droite.
+                          Mêmes dimensions que les lignes de la corbeille (pastille d'icône, marges, texte). */}
+                      <span className="w-11 shrink-0 text-xs text-muted-foreground tabular-nums">{timeOf(item.at, i18n.language)}</span>
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
+                        <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
+                      </span>
+                      <p className="min-w-0 flex-1 truncate font-medium">
                         {tab ? (
-                          <button type="button" onClick={() => onOpenFeature(tab)} className="font-medium hover:text-primary hover:underline">
+                          <button type="button" onClick={() => onOpenFeature(tab)} className="hover:text-primary hover:underline">
                             {name(item)}
                           </button>
                         ) : (
-                          <span className="font-medium">{name(item)}</span>
+                          <span className={cn(item.action === "deleted" && "text-muted-foreground line-through decoration-muted-foreground/50")}>
+                            {name(item)}
+                          </span>
                         )}
-                        <span className="text-muted-foreground"> · {tt(`kinds.${item.kind}`)}</span>
                       </p>
                       {inTrash(item) && (
                         <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void restore(item)}>
@@ -211,6 +218,12 @@ export function HistoryView({ projectId, feature, onOpenFeature }: HistoryViewPr
                           {t("restore")}
                         </Button>
                       )}
+                      <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">{tt(`kinds.${item.kind}`)}</span>
+                      <span
+                        className={cn("w-28 shrink-0 text-right text-xs font-medium", item.action === "deleted" ? "text-destructive" : "text-foreground/85")}
+                      >
+                        {tt(`actions.${item.action}`)}
+                      </span>
                     </li>
                   );
                 })}

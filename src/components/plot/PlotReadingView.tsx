@@ -17,14 +17,12 @@ import {
   Pencil,
   PanelLeftClose,
   PanelLeftOpen,
-  PenLine,
   Repeat2,
   Plus,
   Rows3,
   StepForward,
   Users,
 } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { CharacterAvatar } from "@/components/characters/CharacterAvatar";
 import { DocumentIcon } from "@/components/documents/DocumentIcon";
 import { DocumentViewer } from "@/components/documents/DocumentViewer";
@@ -39,20 +37,19 @@ import { characterTabId } from "@/lib/characters";
 import { errorText, useNodeDocuments } from "@/lib/documents";
 import { locationTabId } from "@/lib/locations";
 import { noteTabId } from "@/lib/notes";
-import { eventOf, laneOf, momentNumber, STATUS_COLORS, tourList, type PlotData, type PlotEvent, type TourMode, EMPTY_FILTER } from "@/lib/plot";
+import { eventOf, laneOf, momentNumber, tourList, type PlotData, type PlotEvent, type TourMode, EMPTY_FILTER } from "@/lib/plot";
 import { ancestorsOf, structureNodeTabId } from "@/lib/structure";
 import { cn } from "@/lib/utils";
 import { useProjectLocations } from "@/stores/locationStore";
-import { useNoteStore } from "@/stores/noteStore";
 import { usePlotStore, useProjectPlot } from "@/stores/plotStore";
 import { PlotPanel } from "@/components/plot/PlotPanel";
 import { addEventSmart } from "@/components/plot/actions";
-import { useProjectRelations } from "@/stores/relationStore";
 import { useStructureStore } from "@/stores/structureStore";
 import type { StructureNode } from "@/types";
 import { toast } from "@/stores/toastStore";
 import { ActionMenu } from "@/components/documents/ActionMenu";
 import { IconSwap } from "@/components/common/IconSwap";
+import { TabLoading } from "@/components/common/TabLoading";
 
 const TOC_KEY = "ganis.plot.reading.toc";
 const MODE_KEY = "ganis.plot.reading.mode";
@@ -225,10 +222,7 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
             {error}
           </p>
         ) : (
-          <span className="inline-flex items-center gap-2" role="status">
-            <LoadingDots className="size-4" />
-            {t("loading")}
-          </span>
+          <TabLoading label={t("loading")} />
         )}
       </main>
     );
@@ -449,35 +443,14 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
             <div className="mx-auto max-w-3xl px-6 py-8">
               {list.map((event, i) => (
                 <div key={event.id} data-reading={event.id} className={cn("scroll-mt-4", i > 0 && "mt-10 border-t pt-10")}>
-                  <EventReading
-                    projectId={projectId}
-                    data={data}
-                    links={links}
-                    event={event}
-                    position={i + 1}
-                    total={list.length}
-                    onGo={go}
-                    onOpenFeature={onOpenFeature}
-                    editing={editing}
-                    compact
-                  />
+                  <EventReading projectId={projectId} data={data} links={links} event={event} onGo={go} onOpenFeature={onOpenFeature} compact />
                 </div>
               ))}
             </div>
           ) : (
             current && (
               <div className="mx-auto max-w-3xl px-6 py-8">
-                <EventReading
-                  projectId={projectId}
-                  data={data}
-                  links={links}
-                  event={current}
-                  position={index + 1}
-                  total={list.length}
-                  onGo={go}
-                  onOpenFeature={onOpenFeature}
-                  editing={editing}
-                />
+                <EventReading projectId={projectId} data={data} links={links} event={current} onGo={go} onOpenFeature={onOpenFeature} />
               </div>
             )
           )}
@@ -485,7 +458,7 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
 
         {/* Modifier l'événement lu : trame, moment, date, statut, personnages… */}
         {editing && current && selection?.type === "event" && (
-          <aside className="w-[320px] shrink-0 overflow-y-auto border-l bg-card/40" aria-label={t("reading.editPanel")}>
+          <aside className="flex w-[320px] shrink-0 flex-col border-l bg-card" aria-label={t("reading.editPanel")}>
             <PlotPanel
               projectId={projectId}
               data={data}
@@ -494,7 +467,9 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
               onStartTour={() => onOpenFeature("plot.board")}
               filter={EMPTY_FILTER}
               onFilter={() => {}}
-              placementOpen
+              inReading
+              // La croix ferme l'édition : le bouton « Modifier » se relâche aussi.
+              onClose={() => setEditing(false)}
             />
           </aside>
         )}
@@ -512,12 +487,8 @@ interface EventReadingProps {
   data: PlotData;
   links: PlotLinks;
   event: PlotEvent;
-  position: number;
-  total: number;
   onGo: (id: string) => void;
   onOpenFeature: (featureId: string) => void;
-  /** Mode « Modifier » : les actions qui ajoutent quelque chose (écrire la scène) s'affichent. */
-  editing?: boolean;
   compact?: boolean;
 }
 
@@ -561,7 +532,7 @@ function Block({ id, icon: Icon, title, summary, children }: { id: string; icon:
         aria-expanded={open}
         aria-controls={bodyId}
         onClick={toggle}
-        className="flex min-h-11 w-full items-center gap-2.5 rounded-xl px-4 py-2 text-left hover:bg-muted/50"
+        className="flex min-h-11 w-full items-center gap-2.5 rounded-xl px-4 py-2.5 text-left hover:bg-muted/50"
       >
         <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <span className="shrink-0 text-sm font-semibold">{title}</span>
@@ -569,7 +540,8 @@ function Block({ id, icon: Icon, title, summary, children }: { id: string; icon:
         <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", !open && "-rotate-90")} aria-hidden="true" />
       </button>
       {open && (
-        <div id={bodyId} className="min-w-0 border-t px-4 py-3">
+        // Séparé du titre par un trait ; le contenu prend toute la largeur de la carte.
+        <div id={bodyId} className="min-w-0 border-t p-4">
           {children}
         </div>
       )}
@@ -577,22 +549,16 @@ function Block({ id, icon: Icon, title, summary, children }: { id: string; icon:
   );
 }
 
-function EventReading({ projectId, data, links, event, position, total, onGo, onOpenFeature, editing = false, compact }: EventReadingProps) {
-  const { t } = useTranslation(["plot", "relations"]);
-  const tt = t as unknown as (key: string, options?: Record<string, unknown>) => string;
-  const { relations } = useProjectRelations(projectId);
+function EventReading({ projectId, data, links, event, onGo, onOpenFeature, compact }: EventReadingProps) {
+  const { t } = useTranslation("plot");
   const { settings } = useProjectLocations(projectId);
   const structureNodes = useStructureStore((s) => (s.projectId === projectId ? (s.structure?.nodes ?? NO_NODES) : NO_NODES));
-  const createNote = useNoteStore((s) => s.createNote);
-  const mutate = usePlotStore((s) => s.mutate);
 
   const lane = laneOf(data, event.laneId);
   const act = actAt(data, event.row);
   const pov = links.character(event.povId);
   const present = event.characterIds.map((id) => links.character(id)).filter((c): c is NonNullable<typeof c> => Boolean(c));
   const others = present.filter((c) => c.id !== pov?.id);
-  const cast = new Set([...(pov ? [pov.id] : []), ...present.map((c) => c.id)]);
-  const castRelations = relations.filter((r) => cast.has(r.sourceId) && cast.has(r.targetId));
   const place = links.location(event.locationId);
   const placeParents: string[] = [];
   for (
@@ -613,32 +579,17 @@ function EventReading({ projectId, data, links, event, position, total, onGo, on
   const outs = data.links.filter((k) => k.from === event.id);
   const clues = data.clues.filter((c) => c.eventId === event.id);
   const revealed = data.mysteries.filter((m) => m.payoffEventId === event.id);
-  const tension = data.tension[event.row];
   const castNames = [pov, ...others]
     .filter(Boolean)
     .map((c) => links.characterName(c!.id))
     .join(", ");
 
-  async function writeScene() {
-    try {
-      const note = await createNote(projectId, null, event.title || t("untitled"));
-      mutate(projectId, (d) => {
-        const e = eventOf(d, event.id);
-        if (e && !e.noteIds.includes(note.id)) e.noteIds.push(note.id);
-      });
-      onOpenFeature(noteTabId(note.id));
-    } catch (error) {
-      toast({ message: errorText(error), tone: "error" });
-    }
-  }
-
   const chip = "inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border bg-card px-2.5 py-0.5 text-xs";
 
   return (
     <article aria-label={event.title || t("untitled")} className="min-w-0 [overflow-wrap:anywhere]">
-      {/* Repères */}
+      {/* Repères : acte, trame et moment (la position est dans la barre du haut). */}
       <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-        <span className="tabular-nums">{t("reading.position", { index: position, count: total })}</span>
         {act && <span className="max-w-full truncate rounded bg-foreground px-2 py-0.5 font-semibold text-background">{act}</span>}
         <span className={chip}>
           <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: lane?.color }} />
@@ -650,23 +601,6 @@ function EventReading({ projectId, data, links, event, position, total, onGo, on
             {data.rowLabels[event.row] ? ` · ${data.rowLabels[event.row]}` : ""}
           </span>
         </span>
-        <span className={chip}>
-          <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: STATUS_COLORS[event.status] }} />
-          {t(`status.${event.status}`)}
-        </span>
-        {event.date && (
-          <span className={chip}>
-            <span className="truncate">{event.date}</span>
-          </span>
-        )}
-        {tension !== undefined && (
-          <span className={chip} title={t("row.tension", { value: tension })}>
-            {t("board.tension")}
-            <span className="h-1.5 w-12 overflow-hidden rounded-full bg-muted">
-              <span className="block h-full rounded-full bg-foreground/70" style={{ width: `${tension * 10}%` }} />
-            </span>
-          </span>
-        )}
       </div>
 
       <h2 className={cn("mt-3 leading-tight font-semibold text-balance", compact ? "text-2xl" : "text-3xl")}>
@@ -692,12 +626,12 @@ function EventReading({ projectId, data, links, event, position, total, onGo, on
       <div className="mt-8 space-y-2.5">
         {(pov || present.length > 0) && (
           <Block id="cast" icon={Users} title={t("reading.cast")} summary={castNames}>
-            <div className="flex flex-wrap gap-2">
+            <div className="space-y-1.5">
               {pov && (
                 <button
                   type="button"
                   onClick={() => onOpenFeature(characterTabId(pov.id))}
-                  className="flex max-w-full min-w-0 items-center gap-2 rounded-lg border border-primary/40 bg-primary/5 py-1.5 pr-3 pl-1.5 text-left hover:border-primary"
+                  className="flex w-full min-w-0 items-center gap-2 rounded-lg border border-primary/40 bg-primary/5 py-1.5 pr-3 pl-1.5 text-left hover:border-primary"
                 >
                   <CharacterAvatar projectId={projectId} character={pov} size="sm" />
                   <span className="min-w-0">
@@ -711,28 +645,13 @@ function EventReading({ projectId, data, links, event, position, total, onGo, on
                   key={c.id}
                   type="button"
                   onClick={() => onOpenFeature(characterTabId(c.id))}
-                  className="flex max-w-full min-w-0 items-center gap-2 rounded-lg border bg-card py-1.5 pr-3 pl-1.5 text-left hover:border-foreground/30"
+                  className="flex w-full min-w-0 items-center gap-2 rounded-lg border bg-card py-1.5 pr-3 pl-1.5 text-left hover:border-foreground/30"
                 >
                   <CharacterAvatar projectId={projectId} character={c} size="sm" />
                   <span className="truncate text-sm font-medium">{links.characterName(c.id)}</span>
                 </button>
               ))}
             </div>
-            {castRelations.length > 0 && (
-              <ul className="mt-3 space-y-1 border-t pt-3 text-sm">
-                {castRelations.map((r) => (
-                  <li key={r.id} className="flex flex-wrap items-center gap-x-1.5">
-                    <span className="font-medium">{links.characterName(r.sourceId)}</span>
-                    <span className="text-muted-foreground">{r.directed ? "→" : "–"}</span>
-                    <span className="font-medium">{links.characterName(r.targetId)}</span>
-                    <span className="text-muted-foreground">
-                      · {tt(`relations:types.${r.type}`)}
-                      {r.label ? ` (${r.label})` : ""}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
           </Block>
         )}
 
@@ -741,16 +660,26 @@ function EventReading({ projectId, data, links, event, position, total, onGo, on
             <button
               type="button"
               onClick={() => onOpenFeature(locationTabId(place.id))}
-              className="flex w-full min-w-0 items-start gap-3 rounded-lg p-1 text-left hover:bg-muted/60"
+              className="flex w-full min-w-0 items-start gap-4 rounded-xl border bg-card p-3 text-left hover:border-foreground/30"
             >
-              <LocationThumb projectId={projectId} location={place} customTypes={settings.customTypes} size="md" />
-              <span className="min-w-0 flex-1">
-                <span className="block font-medium">{place.name}</span>
+              {/* Comme la carte d'un lieu : grande vignette, le lieu parent au-dessus du nom, puis la description. */}
+              <LocationThumb
+                projectId={projectId}
+                location={place}
+                customTypes={settings.customTypes}
+                size="md"
+                className="size-28 rounded-lg [&>svg]:size-10"
+              />
+              <span className="min-w-0 flex-1 py-1">
                 {placeParents.length > 0 && (
-                  <span className="block text-xs text-muted-foreground">{t("reading.inside", { places: placeParents.join(", ") })}</span>
+                  <span className="mb-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{placeParents.join(", ")}</span>
+                  </span>
                 )}
+                <span className="block font-semibold">{place.name}</span>
                 {place.fields.description && (
-                  <span className="mt-1 line-clamp-3 block text-sm leading-6 text-muted-foreground">{place.fields.description}</span>
+                  <span className="mt-1.5 line-clamp-3 block text-sm leading-6 text-muted-foreground">{place.fields.description}</span>
                 )}
               </span>
             </button>
@@ -787,11 +716,11 @@ function EventReading({ projectId, data, links, event, position, total, onGo, on
           </Block>
         )}
 
-        {/* Notes : en lecture, seulement s'il y en a ; « Écrire la scène » en mode « Modifier ». */}
-        {(notes.length > 0 || editing) && (
+        {/* Notes : seulement s'il y en a (on les relie dans « Modifier », on les crée dans le module Notes). */}
+        {notes.length > 0 && (
           <Block id="notes" icon={NotebookPen} title={t("reading.notes")} summary={notes.length ? t("reading.notesCount", { count: notes.length }) : undefined}>
             {notes.length > 0 && (
-              <ul className="mb-3 space-y-1.5">
+              <ul className="space-y-1.5">
                 {notes.map((n) => (
                   <li key={n.id}>
                     <button
@@ -806,40 +735,35 @@ function EventReading({ projectId, data, links, event, position, total, onGo, on
                 ))}
               </ul>
             )}
-            {editing && (
-              <Button variant="outline" size="sm" onClick={() => void writeScene()}>
-                <PenLine />
-                {t("event.writeScene")}
-              </Button>
-            )}
           </Block>
         )}
 
         {(ins.length > 0 || outs.length > 0) && (
           <Block id="chain" icon={ArrowRight} title={t("reading.chain")} summary={`${ins.length} ← · ${outs.length} →`}>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="min-w-0">
-                <p className="mb-1.5 text-xs text-muted-foreground">{t("tour.causedBy")}</p>
-                {ins.length ? (
-                  ins.map((k) => {
-                    const other = eventOf(data, k.from);
-                    return other ? <ChainItem key={k.id} data={data} event={other} kind={k.kind} label={k.label} note={k.note} onGo={onGo} /> : null;
-                  })
-                ) : (
-                  <p className="text-xs text-muted-foreground">—</p>
-                )}
-              </div>
-              <div className="min-w-0">
-                <p className="mb-1.5 text-xs text-muted-foreground">{t("tour.triggers")}</p>
-                {outs.length ? (
-                  outs.map((k) => {
-                    const other = eventOf(data, k.to);
-                    return other ? <ChainItem key={k.id} data={data} event={other} kind={k.kind} label={k.label} note={k.note} onGo={onGo} /> : null;
-                  })
-                ) : (
-                  <p className="text-xs text-muted-foreground">—</p>
-                )}
-              </div>
+            {/* Seulement les côtés qui ont des liens ; un événement par ligne. */}
+            <div className="space-y-4">
+              {ins.length > 0 && (
+                <div className="min-w-0">
+                  <p className="mb-2 text-xs font-medium text-muted-foreground">{t("tour.causedBy")}</p>
+                  <div className="space-y-1.5">
+                    {ins.map((k) => {
+                      const other = eventOf(data, k.from);
+                      return other ? <ChainItem key={k.id} data={data} event={other} kind={k.kind} label={k.label} note={k.note} onGo={onGo} /> : null;
+                    })}
+                  </div>
+                </div>
+              )}
+              {outs.length > 0 && (
+                <div className="min-w-0">
+                  <p className="mb-2 text-xs font-medium text-muted-foreground">{t("tour.triggers")}</p>
+                  <div className="space-y-1.5">
+                    {outs.map((k) => {
+                      const other = eventOf(data, k.to);
+                      return other ? <ChainItem key={k.id} data={data} event={other} kind={k.kind} label={k.label} note={k.note} onGo={onGo} /> : null;
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </Block>
         )}
@@ -850,8 +774,8 @@ function EventReading({ projectId, data, links, event, position, total, onGo, on
               {clues.map((c) => {
                 const mystery = data.mysteries.find((m) => m.id === c.mysteryId);
                 return (
-                  <li key={c.id} className="rounded-r-md border-l-[3px] border-l-sky-500 bg-card px-3 py-1.5">
-                    <span className="text-xs text-muted-foreground">{t("reading.cluePlanted")}</span> {c.text}
+                  <li key={c.id} className="rounded-lg border bg-card px-3 py-2">
+                    <span className="text-xs font-medium text-sky-600 dark:text-sky-400">{t("reading.cluePlanted")}</span> {c.text}
                     {mystery?.question && (
                       <span className="block text-xs text-muted-foreground">{t("reading.forMystery", { question: mystery.question })}</span>
                     )}
@@ -859,8 +783,8 @@ function EventReading({ projectId, data, links, event, position, total, onGo, on
                 );
               })}
               {revealed.map((m) => (
-                <li key={m.id} className="rounded-r-md border-l-[3px] border-l-emerald-500 bg-card px-3 py-1.5">
-                  <span className="text-xs text-muted-foreground">{t("reading.revealed")}</span> {m.question || t("untitled")}
+                <li key={m.id} className="rounded-lg border bg-card px-3 py-2">
+                  <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">{t("reading.revealed")}</span> {m.question || t("untitled")}
                   {m.answer && <span className="block text-xs">{m.answer}</span>}
                 </li>
               ))}
@@ -893,8 +817,7 @@ function ChainItem({
     <button
       type="button"
       onClick={() => onGo(event.id)}
-      className="mb-1.5 flex w-full min-w-0 items-start gap-2 rounded-lg border border-l-4 bg-card px-2.5 py-1.5 text-left hover:border-foreground/30"
-      style={{ borderLeftColor: lane?.color }}
+      className="flex w-full min-w-0 items-start gap-2.5 rounded-lg border bg-card px-3 py-2 text-left hover:border-foreground/30"
     >
       <span className="mt-1" style={{ color: lane?.color }}>
         <KindIcon kind={kind} />
@@ -939,13 +862,25 @@ function NodeBlock({
       <button
         type="button"
         onClick={() => onOpenFeature(structureNodeTabId(nodeId))}
-        className="flex max-w-full min-w-0 items-center gap-2 text-left hover:underline"
+        className="block w-full min-w-0 rounded-xl border bg-card px-4 py-3 text-left hover:border-foreground/30"
       >
-        <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: color ?? undefined }} />
-        <span className="truncate font-medium">{label}</span>
+        {/* Comme une carte de continuité : le chemin en haut, le nom, puis le résumé. */}
+        {path.length > 0 && (
+          <span className="mb-2 flex min-w-0 flex-wrap items-center gap-1 text-xs text-muted-foreground">
+            {path.map((part, index) => (
+              <span key={index} className="flex min-w-0 items-center gap-1">
+                {index > 0 && <ChevronRight className="size-3 shrink-0" aria-hidden="true" />}
+                <span className="truncate">{part}</span>
+              </span>
+            ))}
+          </span>
+        )}
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="size-2.5 shrink-0 rounded-full bg-muted-foreground" style={color ? { backgroundColor: color } : undefined} />
+          <span className="truncate font-semibold">{label}</span>
+        </span>
+        {summary && <span className="mt-1.5 block text-sm leading-6 whitespace-pre-line text-muted-foreground">{summary}</span>}
       </button>
-      {path.length > 0 && <p className="mt-0.5 text-xs text-muted-foreground">{path.join(" › ")}</p>}
-      {summary && <p className="mt-2 text-sm leading-6 whitespace-pre-line text-muted-foreground">{summary}</p>}
       {list.length > 0 && (
         <div className="mt-3 border-t pt-2">
           <button
@@ -959,7 +894,7 @@ function NodeBlock({
             {t("plot:reading.documents", { count: list.length })}
           </button>
           {showDocs && (
-            <ul className="mt-1.5 grid gap-1.5 sm:grid-cols-2">
+            <ul className="mt-1.5 space-y-1.5">
               {list.map((doc) => (
                 <li key={doc.id} className="min-w-0">
                   <button

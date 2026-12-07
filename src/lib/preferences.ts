@@ -271,19 +271,27 @@ function isIdleLockDelay(value: number): value is IdleLockDelay {
   return (IDLE_LOCK_DELAYS as readonly number[]).includes(value);
 }
 
-/** Délai avant verrouillage (minutes), 0 si désactivé (par défaut). */
+/**
+ * Délai par défaut : 15 minutes. Un poste laissé ouvert ne doit pas
+ * laisser les projets privés accessibles (sécurité par défaut) ; « Jamais »
+ * reste un choix possible dans les paramètres.
+ */
+export const DEFAULT_IDLE_LOCK: IdleLockDelay = 15;
+
+/** Délai avant verrouillage (minutes), 0 si désactivé. */
 export function getIdleLock(): IdleLockDelay {
   try {
-    const saved = Number(localStorage.getItem(IDLE_LOCK_KEY));
+    const raw = localStorage.getItem(IDLE_LOCK_KEY);
+    const saved = raw === null ? Number.NaN : Number(raw);
 
     if (isIdleLockDelay(saved)) {
       return saved;
     }
   } catch {
-    /* stockage indisponible : désactivé */
+    /* stockage indisponible : délai par défaut */
   }
 
-  return 0;
+  return DEFAULT_IDLE_LOCK;
 }
 
 /** Enregistre le délai avant verrouillage. */
@@ -462,6 +470,46 @@ export function setSheetPreviewEach(each: boolean) {
 /** Réglage de l'aperçu des fiches, mis à jour dès qu'il change. */
 export function useSheetPreviewEach(): boolean {
   return useSyncExternalStore(subscribeTo(SHEET_PREVIEW_EACH_EVENT), getSheetPreviewEach);
+}
+
+// ----------------------------------------------------------------------------
+// Affichage des fiches à l'ouverture (formulaire ou lecture + inspecteur)
+// ----------------------------------------------------------------------------
+
+export type SheetDefaultView = "form" | "reading";
+
+export const SHEET_DEFAULT_VIEWS: SheetDefaultView[] = ["form", "reading"];
+
+const SHEET_DEFAULT_VIEW_KEY = "ganis-sheet-default-view";
+const SHEET_DEFAULT_VIEW_EVENT = "ganis:sheet-default-view-change";
+
+/**
+ * Affichage des fiches quand on les ouvre : le formulaire (par défaut) ou
+ * la lecture avec l'inspecteur. Le bouton de la barre d'onglets bascule
+ * toujours de l'un à l'autre.
+ */
+export function getSheetDefaultView(): SheetDefaultView {
+  try {
+    return localStorage.getItem(SHEET_DEFAULT_VIEW_KEY) === "reading" ? "reading" : "form";
+  } catch {
+    return "form";
+  }
+}
+
+/** Choisit l'affichage des fiches à l'ouverture. */
+export function setSheetDefaultView(view: SheetDefaultView) {
+  try {
+    localStorage.setItem(SHEET_DEFAULT_VIEW_KEY, view);
+  } catch {
+    /* ignoré */
+  }
+
+  window.dispatchEvent(new Event(SHEET_DEFAULT_VIEW_EVENT));
+}
+
+/** Affichage des fiches à l'ouverture, mis à jour dès qu'il change. */
+export function useSheetDefaultView(): SheetDefaultView {
+  return useSyncExternalStore(subscribeTo(SHEET_DEFAULT_VIEW_EVENT), getSheetDefaultView);
 }
 
 // ----------------------------------------------------------------------------

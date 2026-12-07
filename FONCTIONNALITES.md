@@ -76,6 +76,7 @@ Le type décide du découpage proposé et des outils d'écriture affichés dans 
 |---|---|---|
 | **Roman** | Parties › chapitres › scènes | Module **Manuscrit** ([§10](#10-module-roman-manuscrit)) |
 | **Manga / BD** | Tomes › chapitres › pages › cases | Module **Scénario manga** ([§11](#11-module-scénario--manga--bd)) |
+| **Webtoon** | Saisons › épisodes › séquences › cases | Module **Scénario manga** ([§11](#11-module-scénario--manga--bd)), chemin de fer en défilement vertical (sans vis-à-vis, tourné de page ni sens de lecture) |
 | **Film** | Actes › séquences › scènes | Module **Scénario film** ([§12](#12-module-scénario--film)) |
 | **Série** | Saisons › épisodes › scènes | Module **Scénario série** ([§13](#13-module-scénario--série)) |
 | **Jeu vidéo** | Actes › quêtes › missions | Modules communs |
@@ -461,7 +462,7 @@ Mêmes outils que le film, adaptés aux épisodes :
 | **Bilingue** | Interface FR / EN, pluriels gérés correctement. |
 | **Correction orthographique** | Dictionnaires Hunspell français et anglais. |
 | **Double-clic partout** | Sur une ligne du plan, de l'avancement, de l'historique ou du sommaire de lecture : ouvre la fiche. |
-| **Projets de démo** | Scripts `seed:roman`, `seed:manga`, `seed:film`, `seed:serie`, `seed:all` pour générer des projets d'exemple. |
+| **Projets de démo** | Scripts `seed:roman`, `seed:manga`, `seed:film`, `seed:serie`, `seed:webtoon`, `seed:all` pour générer des projets d'exemple. |
 | **Diagnostics et journalisation** | Collecte des erreurs récentes pour le rapport de problème. |
 
 ---

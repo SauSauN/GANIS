@@ -70,7 +70,7 @@ export function FilmProgressExtras({ project }: { project: Project }) {
                   value={r.sceneId ?? ""}
                   disabled={!details}
                   onChange={(e) => void setBeat(FILM_BEATS[index], e.target.value)}
-                  className="h-8 min-w-0 rounded-md border border-input bg-background px-2 pr-7 text-sm outline-none focus:ring-2 focus:ring-ring"
+                  className="h-8 min-w-0 rounded-lg border border-input bg-background px-2 pr-7 text-sm outline-none focus:ring-2 focus:ring-ring"
                 >
                   <option value="">{t("beats.choose")}</option>
                   {entries.map((e) => (

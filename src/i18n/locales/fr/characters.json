@@ -177,7 +177,7 @@
     "add": "Ajouter",
     "remove": "Retirer l'image",
     "open": "Voir l'image en grand",
-    "hint": "{{count}} / {{max}} images · vous pouvez aussi les glisser ici.",
+    "hint": "{{count}} / {{max}} images",
     "close": "Fermer",
     "previous": "Image précédente",
     "next": "Image suivante",
@@ -354,6 +354,7 @@
     "subtitle": "Propriétés de {{name}}",
     "open": "Inspecteur",
     "close": "Fermer l'inspecteur",
+    "resize": "Redimensionner l'inspecteur (double-clic : taille par défaut)",
     "edit": "Modifier",
     "linksHint": "Les liens se modifient directement dans ce sous-onglet."
   },
@@ -362,6 +363,6 @@
     "description": "Description",
     "keyInfo": "Informations clés",
     "empty": "Rien dans cette section pour l'instant.",
-    "fill": "Remplir dans l'inspecteur"
+    "fill": "Remplir"
   }
 }

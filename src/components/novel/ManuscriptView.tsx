@@ -17,6 +17,7 @@ import { useAuthStore } from "@/stores/authStore";
 import type { Project, StructureNode } from "@/types";
 import "@/components/novel/manuscript.css";
 import { IconSwap } from "@/components/common/IconSwap";
+import { TabLoading } from "@/components/common/TabLoading";
 
 interface ManuscriptViewProps {
   project: Project;
@@ -94,9 +95,8 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
 
   if (!structure || !manuscript.ready) {
     return (
-      <main className="flex min-h-0 flex-1 items-center justify-center text-sm text-muted-foreground" role="status">
-        <LoadingDots className="mr-2 size-4" aria-hidden="true" />
-        {t("text.loading")}
+      <main className="flex min-h-0 flex-1 items-center justify-center text-sm text-muted-foreground">
+        <TabLoading label={t("text.loading")} />
       </main>
     );
   }

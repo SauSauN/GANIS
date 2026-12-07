@@ -75,16 +75,39 @@ function labelLines(label: string): string[] {
   return [label.slice(0, cut), label.slice(cut + 1)];
 }
 
-/**
- * Modèle de page sur la fiche d'une page sans dessin : il suit le nombre de
- * cases, et un bouton passe aux autres modèles de ce nombre.
- */
-export function PageLayoutPreview({ projectId, pageId, framings }: { projectId: string; pageId: string; framings: Array<Panel["framing"]> }) {
+/** Bouton « Autre disposition (2/3) » : passe au modèle de page suivant pour ce nombre de cases. */
+export function PageLayoutSwitch({ pageId, panels, className }: { pageId: string; panels: number; className?: string }) {
   const { t } = useTranslation("manga");
   const variants = useLayoutPrefs((state) => state.variants);
   const setVariant = useLayoutPrefs((state) => state.setVariant);
-  const available = layoutsFor(framings.length).length;
+  const available = layoutsFor(panels).length;
   const variant = layoutVariant(variants, pageId, available);
+  if (available <= 1) return null;
+  return (
+    <Button variant="outline" size="sm" className={className} onClick={() => setVariant(pageId, (variant + 1) % available)}>
+      <Shuffle aria-hidden="true" />
+      {t("layout.next", { current: variant + 1, total: available })}
+    </Button>
+  );
+}
+
+/**
+ * Modèle de page sur la fiche d'une page sans dessin : il suit le nombre de
+ * cases, et un bouton passe aux autres modèles de ce nombre (sans bouton avec
+ * `switcher={false}` : il est alors placé ailleurs, voir `PageLayoutSwitch`).
+ */
+export function PageLayoutPreview({
+  projectId,
+  pageId,
+  framings,
+  switcher = true,
+}: {
+  projectId: string;
+  pageId: string;
+  framings: Array<Panel["framing"]>;
+  switcher?: boolean;
+}) {
+  const { t } = useTranslation("manga");
 
   return (
     <div className="flex w-full flex-col items-center gap-2">
@@ -95,12 +118,7 @@ export function PageLayoutPreview({ projectId, pageId, framings }: { projectId: 
       >
         <PageLayoutCells projectId={projectId} pageId={pageId} framings={framings} />
       </div>
-      {available > 1 && (
-        <Button variant="outline" size="sm" onClick={() => setVariant(pageId, (variant + 1) % available)}>
-          <Shuffle aria-hidden="true" />
-          {t("layout.next", { current: variant + 1, total: available })}
-        </Button>
-      )}
+      {switcher && <PageLayoutSwitch pageId={pageId} panels={framings.length} />}
     </div>
   );
 }

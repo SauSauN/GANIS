@@ -62,7 +62,7 @@ export function FirstRunWizard({
       <Card className={inWindow ? "flex-1 rounded-none border-0 shadow-none ring-0" : "w-full max-w-lg"}>
         <CardHeader>
           <div className="mb-3 flex items-center justify-between">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
               <StepIcon className="h-6 w-6" />
             </div>
 

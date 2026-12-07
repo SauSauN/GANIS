@@ -63,7 +63,7 @@ function ToolButton({ icon: Icon, label, active, disabled, onClick }: ToolButton
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
       className={cn(
-        "flex size-7 shrink-0 items-center justify-center rounded text-foreground/80 hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-40",
+        "flex size-7 shrink-0 items-center justify-center rounded-md text-foreground/80 hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-40",
         active && "bg-primary/15 text-primary hover:bg-primary/20 hover:text-primary",
       )}
     >
@@ -176,7 +176,7 @@ function ToolMenu({
           setOpen((value) => !value);
         }}
         className={cn(
-          "flex h-7 shrink-0 items-center gap-0.5 rounded px-1 text-foreground/80 hover:bg-accent hover:text-foreground",
+          "flex h-7 shrink-0 items-center gap-0.5 rounded-md px-1 text-foreground/80 hover:bg-accent hover:text-foreground",
           (active || open) && "bg-primary/15 text-primary",
         )}
       >
@@ -215,7 +215,7 @@ function MenuItem({ label, onClick, danger, disabled }: { label: string; onClick
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
       className={cn(
-        "flex w-full rounded px-2 py-1.5 text-left text-sm hover:bg-accent disabled:pointer-events-none disabled:opacity-40",
+        "flex w-full rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent disabled:pointer-events-none disabled:opacity-40",
         danger && "text-destructive",
       )}
     >
@@ -245,7 +245,7 @@ function Swatches({ colors, onPick, onClear, clearLabel }: { colors: string[]; o
         type="button"
         onMouseDown={(event) => event.preventDefault()}
         onClick={onClear}
-        className="w-full rounded px-2 py-1 text-left text-xs text-muted-foreground hover:bg-accent"
+        className="w-full rounded-md px-2 py-1 text-left text-xs text-muted-foreground hover:bg-accent"
       >
         {clearLabel}
       </button>
@@ -253,7 +253,7 @@ function Swatches({ colors, onPick, onClear, clearLabel }: { colors: string[]; o
   );
 }
 
-const selectClass = "h-7 shrink-0 rounded border border-input bg-background px-1.5 text-xs outline-none focus:ring-2 focus:ring-ring";
+const selectClass = "h-7 shrink-0 rounded-lg border border-input bg-background px-1.5 text-xs outline-none focus:ring-2 focus:ring-ring";
 
 // ----------------------------------------------------------------------------
 // Barre d'outils
@@ -382,7 +382,7 @@ export function NoteToolbar({ editor, system = false, history = true }: { editor
         onFocus={(event) => setLinkDraft(event.target.value)}
         placeholder="https://…"
         aria-label={t("editor.link.url")}
-        className="h-8 rounded border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+        className="h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring"
       />
       <div className="flex justify-end gap-2">
         {state.link && (
@@ -392,13 +392,13 @@ export function NoteToolbar({ editor, system = false, history = true }: { editor
               chain().extendMarkRange("link").unsetLink().run();
               close();
             }}
-            className="flex items-center gap-1 rounded px-2 py-1 text-xs text-muted-foreground hover:bg-accent"
+            className="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent"
           >
             <Unlink className="size-3.5" />
             {t("editor.link.remove")}
           </button>
         )}
-        <button type="submit" className="rounded bg-primary px-3 py-1 text-xs text-primary-foreground hover:bg-primary/90">
+        <button type="submit" className="rounded-md bg-primary px-3 py-1 text-xs text-primary-foreground hover:bg-primary/90">
           {t("editor.link.apply")}
         </button>
       </div>
@@ -409,7 +409,10 @@ export function NoteToolbar({ editor, system = false, history = true }: { editor
     <div
       role="toolbar"
       aria-label={t("editor.toolbar")}
-      className="sticky top-0 z-30 flex flex-wrap items-center gap-0.5 border-b bg-card/95 px-2 py-1.5 backdrop-blur"
+      // Elle recouvre exactement le bord du cadre de la note (-mx-px -mt-px) et dessine
+      // elle-même son trait, avec le même arrondi (rounded-t-xl) : le trait suit la
+      // courbe des coins, et reste entier quand la barre est collée en haut au défilement.
+      className="sticky top-0 z-30 -mx-px -mt-px flex flex-wrap items-center gap-0.5 rounded-t-xl border bg-card/95 px-2 py-3 backdrop-blur"
     >
       {/* Sans `history`, Annuler / Rétablir sont posés ailleurs (en-tête de la note). */}
       {history && (
@@ -611,7 +614,7 @@ export function NoteToolbar({ editor, system = false, history = true }: { editor
                       action();
                       close();
                     }}
-                    className={cn("flex h-8 w-full items-center gap-2 rounded px-2 text-left text-sm hover:bg-accent", active && "text-primary")}
+                    className={cn("flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-accent", active && "text-primary")}
                   >
                     <Icon className="size-4" />
                     <span className="flex-1">{label}</span>
@@ -631,7 +634,7 @@ export function NoteToolbar({ editor, system = false, history = true }: { editor
                     aria-haspopup="dialog"
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => setLinkOpen(true)}
-                    className={cn("flex h-8 w-full items-center gap-2 rounded px-2 text-left text-sm hover:bg-accent", state.link && "text-primary")}
+                    className={cn("flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-accent", state.link && "text-primary")}
                   >
                     <Link2 className="size-4" />
                     <span className="flex-1">{t("editor.link.label")}</span>

@@ -196,6 +196,7 @@
       "save": "Save tab",
       "saveAll": "Save all",
       "closeTab": "Close tab",
+      "reopenTab": "Reopen closed tab",
       "nextTab": "Next tab",
       "previousTab": "Previous tab",
       "guide": "Getting started",

@@ -10,7 +10,7 @@ import { isLanguage, setLanguage } from "@/i18n";
 import { isTauri } from "@/lib/api";
 import { STARTUP_DONE_EVENT, STARTUP_WINDOW, StartupApp } from "@/components/startup/StartupApp";
 import { initColorTheme } from "@/lib/colorTheme";
-import { initNativeGuards } from "@/lib/nativeGuards";
+import { initNativeGuards, initNoAutofill } from "@/lib/nativeGuards";
 import { initPanelImageSize, initProfileFrame, initTextSize } from "@/lib/preferences";
 import { initAutoHideScrollbars } from "@/lib/scrollbars";
 import { initErrorLog } from "@/lib/problemReport";
@@ -34,6 +34,9 @@ initAutoHideScrollbars();
 // Pas de menu contextuel natif ni de raccourcis de navigation du
 // navigateur (Actualiser, Retour, Imprimer…) dans l'application.
 initNativeGuards();
+
+// Pas de propositions de textes déjà tapés sous les champs.
+initNoAutofill();
 
 // Petite fenêtre de démarrage (chargement, assistant du premier lancement) :
 // même page, autre contenu. Voir `open_startup_window` côté Rust.

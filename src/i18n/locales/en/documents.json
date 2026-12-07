@@ -3,8 +3,7 @@
   "description": "The files of “{{name}}”: pages, PDFs, Word files, images, sounds…",
   "loading": "Loading documents…",
   "empty": {
-    "title": "Add files",
-    "hint": "Or drop your files here."
+    "title": "Add files"
   },
   "dropHere": "Drop to file in “{{name}}”",
   "dropHint": "Drop files on this card to add them. Enter: open · F2: rename · Alt+↑/↓: reorder.",
@@ -17,6 +16,13 @@
   "moved": "“{{name}}” filed in “{{target}}”.",
   "kinds": {
     "other": "File"
+  },
+  "confirmDelete": {
+    "title": "Delete “{{name}}”?",
+    "titleMany_one": "Delete {{count}} document?",
+    "titleMany_other": "Delete {{count}} documents?",
+    "body": "It will go to the trash; you can restore it from there for 30 days.",
+    "confirm": "Move to trash"
   },
   "actions": {
     "open": "Open",
@@ -144,6 +150,11 @@
   "received": {
     "title": "Document from an imported project",
     "description": "\"{{name}}\" came with an imported project (.ganix). A document from someone else may be booby-trapped: only open it if you trust the person who sent it.\n\nWindows will open it like a downloaded file (Office Protected View, macros blocked).",
+    "confirm": "Open anyway"
+  },
+  "activeContent": {
+    "title": "Document that may contain macros",
+    "description": "\"{{name}}\" is in an older Office or RTF format, which can contain macros or embedded objects. Only open it if you know where it comes from.\n\nWindows will open it like a downloaded file (Office Protected View, macros blocked).",
     "confirm": "Open anyway"
   },
   "pending": {

@@ -3,13 +3,13 @@ import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { enUS, fr } from "date-fns/locale";
 import { Archive, CalendarDays, FileText } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SynopsisContent } from "@/components/workspace/SynopsisContent";
 import { ProjectLogo } from "@/components/workspace/ProjectVisuals";
 import { useProjectSynopsis, useSynopsisStore } from "@/stores/synopsisStore";
 import type { Project } from "@/types";
+import { TabLoading } from "@/components/common/TabLoading";
 
 /** Format des dates de date-fns pour chaque langue de l'interface. */
 const DATE_LOCALES = { fr, en: enUS } as const;
@@ -86,12 +86,7 @@ function SynopsisReadonly({ projectId }: { projectId: string }) {
         </CardHeader>
 
         <CardContent className="space-y-7 px-6 py-6">
-          {loading && !synopsis && (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <LoadingDots className="h-4 w-4" />
-              {t("synopsis.loading")}
-            </p>
-          )}
+          {loading && !synopsis && <TabLoading label={t("synopsis.loading")} />}
 
           {error && (
             <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
@@ -100,7 +95,7 @@ function SynopsisReadonly({ projectId }: { projectId: string }) {
           )}
 
           {!loading && !error && !hasAnyContent && (
-            <div className="rounded-lg border border-dashed p-6 text-center">
+            <div className="rounded-xl border border-dashed p-6 text-center">
               <FileText className="mx-auto mb-3 h-8 w-8 text-muted-foreground/60" />
 
               <p className="text-sm font-medium">{t("synopsis.emptyTitle")}</p>

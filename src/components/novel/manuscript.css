@@ -128,6 +128,17 @@
   line-height: 1.7;
 }
 
+/* Dans la fiche : le cadre de l'éditeur a une hauteur minimale ; un clic sous le texte y place le curseur. */
+.novel-scene-text:not(.novel-scene-text-expanded) > .note-editor {
+  display: flex;
+  min-height: 18rem;
+  flex-direction: column;
+}
+
+.novel-scene-text:not(.novel-scene-text-expanded) > .note-editor > :last-child {
+  flex: 1;
+}
+
 /* Texte agrandi : page plus haute, police un peu plus grande. */
 .novel-scene-text-expanded {
   display: flex;

@@ -31,7 +31,7 @@ const MAX_DESCRIPTION_LENGTH = 5000;
  */
 type FormError = { key: "nameRequired" | "nameTooLong" | "descriptionTooLong" | "failed" } | { text: string };
 
-const fieldClass = "w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring";
+const fieldClass = "w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring";
 
 interface ProjectFormDialogProps {
   open: boolean;

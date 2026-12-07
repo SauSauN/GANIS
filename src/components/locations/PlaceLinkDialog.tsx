@@ -1,12 +1,14 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Trash2 } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
+import { InfoTip } from "@/components/common/InfoTip";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useInspectorSave } from "@/components/ui/inspectorSlot";
 import { ReferenceField } from "@/components/characters/fields/SpecialFields";
 import { CharacterSelect, LocationSelect } from "@/components/locations/LocationFields";
 import { fieldClass } from "@/components/workspace/views/PageShell";
@@ -76,16 +78,25 @@ export function PlaceLinkDialog({ projectId, linkId, initial, fixed, onClose }: 
 
   const save = () => run(() => (linkId ? updateLink(projectId, linkId, draft) : createLink(projectId, draft)));
 
+  // Dans l'inspecteur : « Enregistrer » de la fiche crée le lien (pas de boutons ici).
+  const formRef = useRef<HTMLFormElement>(null);
+  const inPanel = useInspectorSave(true, () => formRef.current?.requestSubmit(), busy);
+
   // Rendue hors de la fiche (portail) : la fiche est elle-même un
   // formulaire, et un formulaire ne doit pas en contenir un autre.
   return createPortal(
-    <Dialog open onOpenChange={(open) => !open && !busy && onClose()} className="max-w-2xl">
+    <Dialog inspector open onOpenChange={(open) => !open && !busy && onClose()} className="max-w-2xl">
       <DialogHeader>
-        <DialogTitle>{linkId ? t("links.dialog.editTitle") : t("links.dialog.newTitle")}</DialogTitle>
-        <DialogDescription>{t("links.dialog.description")}</DialogDescription>
+        {/* Titre court ; l'explication est derrière le « i ». */}
+        <div className="flex items-center gap-1.5">
+          <DialogTitle>{linkId ? t("links.dialog.editTitle") : t("links.dialog.newTitle")}</DialogTitle>
+          <InfoTip>{t("links.dialog.description")}</InfoTip>
+        </div>
+        <DialogDescription className="sr-only">{t("links.dialog.description")}</DialogDescription>
       </DialogHeader>
 
       <form
+        ref={formRef}
         className="mt-5 space-y-5"
         onSubmit={(event) => {
           event.preventDefault();
@@ -122,28 +133,23 @@ export function PlaceLinkDialog({ projectId, linkId, initial, fixed, onClose }: 
           </Field>
         )}
 
-        <div className="space-y-2">
-          <p className="text-sm font-medium">{t("links.dialog.type")}</p>
-          <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t("links.dialog.type")}>
-            {PLACE_LINK_TYPES.map((type) => (
-              <button
-                key={type}
-                type="button"
-                role="radio"
-                aria-checked={draft.type === type}
-                disabled={busy}
-                onClick={() => set("type", type)}
-                className={cn(
-                  "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
-                  "hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                  draft.type === type && "border-primary bg-primary text-primary-foreground",
-                )}
-              >
-                {t(`links.types.${type}`)}
-              </button>
-            ))}
-          </div>
-        </div>
+        <Field label={t("links.dialog.type")}>
+          {(id) => (
+            <select
+              id={id}
+              value={draft.type}
+              disabled={busy}
+              onChange={(e) => set("type", e.target.value as CharacterLocationInput["type"])}
+              className={cn(fieldClass, "h-9")}
+            >
+              {PLACE_LINK_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {t(`links.types.${type}`)}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
 
         <Field label={t("links.dialog.label")}>
           {(id) => (
@@ -173,7 +179,7 @@ export function PlaceLinkDialog({ projectId, linkId, initial, fixed, onClose }: 
           )}
         </Field>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-5">
           <Field label={t("links.dialog.since")}>
             {(id) => (
               <ReferenceField
@@ -204,7 +210,8 @@ export function PlaceLinkDialog({ projectId, linkId, initial, fixed, onClose }: 
           </p>
         )}
 
-        <DialogFooter className="gap-2 pt-1">
+        {/* Dans l'inspecteur, seulement « Supprimer » (lien existant) : « Enregistrer » de la fiche suffit. */}
+        <DialogFooter className={cn("gap-2 pt-1", inPanel && !linkId && "hidden")}>
           {linkId && (
             <Button
               type="button"
@@ -217,13 +224,17 @@ export function PlaceLinkDialog({ projectId, linkId, initial, fixed, onClose }: 
               {t("links.dialog.delete")}
             </Button>
           )}
-          <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
-            {t("links.dialog.cancel")}
-          </Button>
-          <Button type="submit" disabled={busy || !ready}>
-            {busy && <LoadingDots />}
-            {linkId ? t("links.dialog.save") : t("links.dialog.create")}
-          </Button>
+          {!inPanel && (
+            <>
+              <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
+                {t("links.dialog.cancel")}
+              </Button>
+              <Button type="submit" disabled={busy || !ready}>
+                {busy && <LoadingDots />}
+                {linkId ? t("links.dialog.save") : t("links.dialog.create")}
+              </Button>
+            </>
+          )}
         </DialogFooter>
       </form>
     </Dialog>,

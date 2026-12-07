@@ -87,7 +87,7 @@ function FolderNameInput({
       onKeyDown={onKeyDown}
       onBlur={() => void submit()}
       onFocus={(event) => event.target.select()}
-      className="h-6 min-w-0 flex-1 rounded border border-input bg-background px-1.5 text-sm outline-none focus:ring-2 focus:ring-ring"
+      className="h-6 min-w-0 flex-1 rounded-lg border border-input bg-background px-1.5 text-sm outline-none focus:ring-2 focus:ring-ring"
     />
   );
 }
@@ -260,7 +260,7 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
         event.stopPropagation();
         onClick();
       }}
-      className="flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
+      className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
     >
       {icon}
     </button>
@@ -361,7 +361,7 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
                     onClick={() => toggle(folder.id)}
                     aria-label={open ? t("sidebar.collapse") : t("sidebar.expand")}
                     className={cn(
-                      "flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-sidebar-accent",
+                      "flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-sidebar-accent",
                       !hasContent && "invisible",
                     )}
                   >

@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RotateCcw, Trash2 } from "lucide-react";
+import { InfoTip } from "@/components/common/InfoTip";
 import { SelectionBar, SelectionCheckbox } from "@/components/common/SelectionBar";
 import { TypedConfirmation, confirmationMatches } from "@/components/common/TypedConfirmation";
 import { Button } from "@/components/ui/button";
@@ -67,7 +68,21 @@ export function ProjectTrashList({ projects, loading }: ProjectTrashListProps) {
     setConfirming(ids);
   }
 
-  const dateFormat = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
+  const timeFormat = new Intl.DateTimeFormat(i18n.language, { hour: "2-digit", minute: "2-digit" });
+
+  // Une section par jour de suppression, du plus récent au plus ancien (comme l'historique).
+  const days = useMemo(() => {
+    const format = new Intl.DateTimeFormat(i18n.language, { day: "numeric", month: "long", year: "numeric" });
+    const groups: Array<{ day: string; projects: Project[] }> = [];
+    const sorted = [...projects].sort((a, b) => (b.deletedAt ?? "").localeCompare(a.deletedAt ?? ""));
+    for (const project of sorted) {
+      const day = project.deletedAt ? format.format(new Date(project.deletedAt)) : "";
+      const last = groups[groups.length - 1];
+      if (last && last.day === day) last.projects.push(project);
+      else groups.push({ day, projects: [project] });
+    }
+    return groups;
+  }, [projects, i18n.language]);
 
   async function restore(ids: string[]) {
     setBusy(true);
@@ -120,75 +135,84 @@ export function ProjectTrashList({ projects, loading }: ProjectTrashListProps) {
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">{t("trash.intro")}</p>
+      {/* Même hauteur dans les deux états : la liste ne bouge pas quand on coche. */}
+      <div className="flex min-h-9 items-center gap-3">
+        {selection.count > 0 ? (
+          // Barre de sélection : seulement une fois la sélection commencée, sans cadre,
+          // la case alignée sur celles des projets.
+          <SelectionBar selection={selection} disabled={busy} className="min-h-9 flex-1 rounded-none border-0 bg-transparent px-[13px] py-0">
+            <Button size="sm" variant="outline" disabled={busy} onClick={() => void restore(selection.selected)}>
+              <RotateCcw className="mr-1.5 size-3.5" />
+              {t("trash.restoreSelected")}
+            </Button>
+            <Button size="sm" variant="destructive" disabled={busy} onClick={() => askPurge(selection.selected)}>
+              <Trash2 className="mr-1.5 size-3.5" />
+              {t("trash.purgeSelected")}
+            </Button>
+          </SelectionBar>
+        ) : (
+          <>
+            <InfoTip>{t("trash.intro")}</InfoTip>
+            <Button className="ml-auto" size="sm" variant="destructive" disabled={busy} onClick={() => askPurge(projects.map((project) => project.id))}>
+              <Trash2 className="mr-1.5 size-3.5" />
+              {t("trash.empty")}
+            </Button>
+          </>
+        )}
+      </div>
 
-      {/* Barre de sélection : actions groupées */}
-      <SelectionBar
-        selection={selection}
-        disabled={busy}
-        idle={
-          <Button size="sm" variant="destructive" disabled={busy} onClick={() => askPurge(projects.map((project) => project.id))}>
-            <Trash2 className="mr-1.5 size-3.5" />
-            {t("trash.empty")}
-          </Button>
-        }
-      >
-        <Button size="sm" variant="outline" disabled={busy} onClick={() => void restore(selection.selected)}>
-          <RotateCcw className="mr-1.5 size-3.5" />
-          {t("trash.restoreSelected")}
-        </Button>
-        <Button size="sm" variant="destructive" disabled={busy} onClick={() => askPurge(selection.selected)}>
-          <Trash2 className="mr-1.5 size-3.5" />
-          {t("trash.purgeSelected")}
-        </Button>
-      </SelectionBar>
+      <div className="space-y-6" aria-label={t("list.title.trash")}>
+        {days.map((group) => (
+          <section key={group.day}>
+            {group.day && <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase first-letter:uppercase">{group.day}</h2>}
+            <ul className="divide-y overflow-hidden rounded-lg border bg-card">
+              {group.projects.map((project) => {
+                const left = project.deletedAt ? daysLeft(project.deletedAt) : PROJECT_TRASH_DAYS;
+                const checked = selection.isSelected(project.id);
 
-      <ul className="divide-y rounded-lg border bg-card" aria-label={t("list.title.trash")}>
-        {projects.map((project) => {
-          const left = project.deletedAt ? daysLeft(project.deletedAt) : PROJECT_TRASH_DAYS;
-          const checked = selection.isSelected(project.id);
+                return (
+                  <li key={project.id} className={cn("flex flex-wrap items-center gap-3 px-3 py-2.5", checked && "bg-accent/60")}>
+                    <SelectionCheckbox selection={selection} id={project.id} label={t("trash.select", { name: project.name })} disabled={busy} />
 
-          return (
-            <li key={project.id} className={cn("flex flex-wrap items-center gap-3 px-3 py-2.5", checked && "bg-accent/60")}>
-              <SelectionCheckbox selection={selection} id={project.id} label={t("trash.select", { name: project.name })} disabled={busy} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium">{project.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {project.deletedAt && `${timeFormat.format(new Date(project.deletedAt))} · `}
+                        <span className={cn(left <= 3 && "font-medium text-destructive")}>
+                          {left === 0 ? t("trash.expiresToday") : t("trash.expiresIn", { count: left })}
+                        </span>
+                      </p>
+                    </div>
 
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">{project.name}</p>
-                <p className="text-xs text-muted-foreground">
-                  {project.deletedAt && t("trash.deletedOn", { date: dateFormat.format(new Date(project.deletedAt)) })}
-                  {" · "}
-                  <span className={cn(left <= 3 && "font-medium text-destructive")}>
-                    {left === 0 ? t("trash.expiresToday") : t("trash.expiresIn", { count: left })}
-                  </span>
-                </p>
-              </div>
-
-              <div className="flex shrink-0 gap-1.5">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={busy}
-                  onClick={() => void restore([project.id])}
-                  aria-label={t("trash.restoreNamed", { name: project.name })}
-                >
-                  <RotateCcw className="mr-1.5 size-3.5" />
-                  {t("trash.restore")}
-                </Button>
-                <Button
-                  size="icon-sm"
-                  variant="ghost"
-                  disabled={busy}
-                  onClick={() => askPurge([project.id])}
-                  aria-label={t("trash.purgeNamed", { name: project.name })}
-                  title={t("trash.purge")}
-                >
-                  <Trash2 />
-                </Button>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+                    <div className="flex shrink-0 gap-1.5">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={busy}
+                        onClick={() => void restore([project.id])}
+                        aria-label={t("trash.restoreNamed", { name: project.name })}
+                      >
+                        <RotateCcw className="mr-1.5 size-3.5" />
+                        {t("trash.restore")}
+                      </Button>
+                      <Button
+                        size="icon-sm"
+                        variant="ghost"
+                        disabled={busy}
+                        onClick={() => askPurge([project.id])}
+                        aria-label={t("trash.purgeNamed", { name: project.name })}
+                        title={t("trash.purge")}
+                      >
+                        <Trash2 />
+                      </Button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
 
       {/* Confirmation de la suppression définitive */}
       <Dialog

@@ -36,14 +36,14 @@ export function EventWhenFields({ event, precision, onChange, idPrefix }: EventW
 
   if (precision === "year") {
     return (
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 items-end gap-2">
         <FieldBlock id={`${idPrefix}-year`} label={t("event.year")}>
           <YearInput
             id={`${idPrefix}-year`}
             value={event.year}
             placeholder={t("event.yearPlaceholder")}
             onChange={(year) => onChange("start", { year }, `ev:${event.id}:year`)}
-            className="flex w-full"
+            className="flex h-8 w-full"
           />
         </FieldBlock>
         <FieldBlock id={`${idPrefix}-year-end`} label={t("event.yearEnd")}>
@@ -51,7 +51,7 @@ export function EventWhenFields({ event, precision, onChange, idPrefix }: EventW
             id={`${idPrefix}-year-end`}
             value={event.yearEnd}
             onChange={(year) => onChange("end", { year }, `ev:${event.id}:yearEnd`)}
-            className="flex w-full"
+            className="flex h-8 w-full"
           />
         </FieldBlock>
       </div>
@@ -59,7 +59,7 @@ export function EventWhenFields({ event, precision, onChange, idPrefix }: EventW
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <DateFields
         legend={t("when.start")}
         idPrefix={`${idPrefix}-start`}
@@ -71,7 +71,6 @@ export function EventWhenFields({ event, precision, onChange, idPrefix }: EventW
       />
       <DateFields
         legend={t("when.end")}
-        hint={t("when.endHint")}
         idPrefix={`${idPrefix}-end`}
         year={event.yearEnd}
         detail={event.yearEndDetail}
@@ -111,21 +110,22 @@ function DateFields({
   const day = detail?.day ?? null;
   // Le mois de fin peut se choisir sans année de fin (même année que le début).
   const monthDisabled = disabled;
-  const dayDisabled = disabled || month === null;
-  const hourDisabled = disabled || day === null;
+  // Le jour n'apparaît qu'une fois le mois choisi, l'heure qu'une fois le jour choisi.
+  const showDay = precisionAllows(precision, "day") && month !== null;
+  const showHour = precisionAllows(precision, "hour") && showDay && day !== null;
   const maxDay = month !== null ? daysInMonth(year ?? 2001, month) : 31;
 
   return (
-    <fieldset className="space-y-2" disabled={disabled}>
+    <fieldset className="space-y-3" disabled={disabled}>
       <legend className="text-xs font-medium text-muted-foreground">{legend}</legend>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 items-end gap-x-2 gap-y-4">
         <FieldBlock id={`${idPrefix}-year`} label={t("when.year")}>
           <YearInput
             id={`${idPrefix}-year`}
             value={year}
             placeholder={yearPlaceholder}
             onChange={(value) => onChange({ year: value }, "year")}
-            className="flex w-full"
+            className="flex h-8 w-full"
           />
         </FieldBlock>
         <FieldBlock id={`${idPrefix}-month`} label={t("when.month")}>
@@ -134,7 +134,7 @@ function DateFields({
             value={month ?? ""}
             disabled={monthDisabled}
             onChange={(e) => onChange({ month: e.target.value === "" ? null : Number(e.target.value) }, "month")}
-            className={cn(fieldClass, "h-7 px-2")}
+            className={cn(fieldClass, "h-8 px-2")}
           >
             <option value="">—</option>
             {months.map((name, index) => (
@@ -144,7 +144,7 @@ function DateFields({
             ))}
           </select>
         </FieldBlock>
-        {precisionAllows(precision, "day") && (
+        {showDay && (
           <FieldBlock id={`${idPrefix}-day`} label={t("when.day")}>
             <NumberStepper
               id={`${idPrefix}-day`}
@@ -152,16 +152,15 @@ function DateFields({
               min={1}
               max={maxDay}
               allowEmpty
-              disabled={dayDisabled}
-              title={dayDisabled ? t("when.needMonth") : undefined}
+              disabled={disabled}
               onChange={(value) => onChange({ day: value === null ? null : Math.round(value) }, "day")}
               size="sm"
               valueClassName="w-full min-w-[2.5rem]"
-              className="flex w-full"
+              className="flex h-8 w-full"
             />
           </FieldBlock>
         )}
-        {precisionAllows(precision, "hour") && (
+        {showHour && (
           <FieldBlock id={`${idPrefix}-hour`} label={t("when.hour")}>
             <NumberStepper
               id={`${idPrefix}-hour`}
@@ -169,13 +168,12 @@ function DateFields({
               min={0}
               max={23}
               allowEmpty
-              disabled={hourDisabled}
-              title={hourDisabled ? t("when.needDay") : undefined}
+              disabled={disabled}
               format={(value) => t("when.hourValue", { hour: value })}
               onChange={(value) => onChange({ hour: value === null ? null : Math.round(value) }, "hour")}
               size="sm"
               valueClassName="w-full min-w-[2.5rem]"
-              className="flex w-full"
+              className="flex h-8 w-full"
             />
           </FieldBlock>
         )}
@@ -188,7 +186,7 @@ function DateFields({
 function FieldBlock({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
     <div className="min-w-0 space-y-1.5">
-      <Label htmlFor={id} className="text-xs font-normal text-muted-foreground">
+      <Label htmlFor={id} className="text-[0.8rem] font-normal text-muted-foreground [overflow-wrap:anywhere]">
         {label}
       </Label>
       {children}

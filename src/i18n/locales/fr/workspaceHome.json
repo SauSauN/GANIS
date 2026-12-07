@@ -61,6 +61,8 @@
     "hideDetails": "Masquer",
     "total_one": "{{count}} image",
     "total_other": "{{count}} images",
+    "folderTotal_one": "{{count}} dossier",
+    "folderTotal_other": "{{count}} dossiers",
     "folderCount": "{{count}} / {{max}} images",
     "folderFull": "plein",
     "folderPlaceholder": "Ex. Cartes, Ambiances, Personnages…",
@@ -102,7 +104,7 @@
     "hint": "Faites glisser les éléments pour les disposer ; cliquez sur un élément pour le modifier.",
     "emptyBoard": "Planche vide.",
     "pickImage": "Choisir une image de la galerie",
-    "noImages": "La galerie du projet est vide : ajoutez-y des images (Détails › Galerie).",
+    "noImages": "La galerie du projet est vide : ajoutez une image depuis l'ordinateur, ou ouvrez la galerie.",
     "openGallery": "Ouvrir la galerie",
     "imageMissing": "Image supprimée de la galerie",
     "edit": "Modifier l'élément",
@@ -111,8 +113,8 @@
     "caption": "Légende",
     "color": "Couleur {{number}}",
     "width": "Largeur",
-    "bringFront": "Mettre au premier plan",
-    "deleteItem": "Retirer de la planche",
+    "bringFront": "Premier plan",
+    "deleteItem": "Retirer",
     "defaults": {
       "quote": "Une phrase qui donne le ton.",
       "note": "Sons, odeurs, lumière…",
@@ -168,7 +170,8 @@
       "cardTitle": "Planches d'inspiration",
       "cardDescription": "Les planches liées à « {{name}} ».",
       "sheetEmpty": "Aucune planche.",
-      "createLinked": "Créer une planche",
+      "link": "Relier une planche",
+      "pick": "Relier une planche…",
       "button": "Lien",
       "pickTitle": "Lier la planche",
       "pickDescription": "Cliquez sur un élément pour le lier à la planche ; un second clic retire le lien.",
@@ -194,6 +197,8 @@
       "linked_one": "Liée à {{count}} fiche",
       "linked_other": "Liée à {{count}} fiches",
       "linkedNone": "Liée à aucune fiche"
-    }
+    },
+    "fromComputer": "Depuis l'ordinateur",
+    "galleryFull": "La galerie est pleine ({{max}} images à la racine)."
   }
 }

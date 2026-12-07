@@ -19,6 +19,9 @@ import { useProjectGlossary, useGlossaryStore } from "@/stores/glossaryStore";
 import { useProjectLocations } from "@/stores/locationStore";
 import { useWorldEntries } from "@/stores/worldStore";
 import type { GlossaryInput, GlossaryLink, GlossaryLinkKind, GlossaryTerm } from "@/types";
+import { TabLoading } from "@/components/common/TabLoading";
+import { CheckListSelect } from "@/components/common/CheckListSelect";
+import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 
 /** Limites appliquées aussi côté Rust (voir `glossary_service.rs`). */
 const MAX_TERM = 200;
@@ -104,6 +107,8 @@ export function GlossaryView({ projectId, feature, onOpenFeature }: GlossaryView
   const filter = category === NO_CATEGORY ? "" : category;
   const visible = useMemo(() => filterTerms(terms, query, filter), [terms, query, filter]);
   const groups = useMemo(() => groupByLetter(visible), [visible]);
+  // Terme ajouté : l'écran défile jusqu'à lui (voir useMoveAnimation).
+  const { ref: termsRef } = useMoveAnimation<HTMLDivElement>(visible.map((term) => term.id).join("|"));
 
   /** Nom d'une fiche liée ; `null` si elle n'existe plus (supprimée depuis). */
   const sheetName = (link: GlossaryLink) => sheets[link.kind].find((sheet) => sheet.id === link.id)?.name ?? null;
@@ -142,10 +147,7 @@ export function GlossaryView({ projectId, feature, onOpenFeature }: GlossaryView
       )}
 
       {!loaded && error ? null : !loaded ? (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <LoadingDots className="size-4" aria-hidden="true" />
-          {t("loading")}
-        </p>
+        <TabLoading label={t("loading")} />
       ) : loaded && terms.length === 0 ? (
         <div className="flex flex-col items-center rounded-xl border border-dashed px-6 py-16 text-center">
           <span className="mb-4 flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground">
@@ -220,7 +222,7 @@ export function GlossaryView({ projectId, feature, onOpenFeature }: GlossaryView
           {visible.length === 0 ? (
             <p className="rounded-xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">{t("noMatch")}</p>
           ) : (
-            <div className="flex flex-col gap-8">
+            <div ref={termsRef} className="flex flex-col gap-8">
               {groups.map((group) => (
                 <section
                   key={group.letter}
@@ -236,7 +238,7 @@ export function GlossaryView({ projectId, feature, onOpenFeature }: GlossaryView
                   </h2>
                   <dl className="flex flex-col divide-y">
                     {group.terms.map((term) => (
-                      <div key={term.id} className="group flex gap-3 py-3">
+                      <div key={term.id} {...moveKey(term.id)} className="group flex gap-3 rounded-md py-3">
                         <div className="min-w-0 flex-1">
                           <dt className="flex flex-wrap items-baseline gap-2">
                             <span className="font-semibold">{term.term}</span>
@@ -336,7 +338,7 @@ function TermDialog({ projectId, term, categories, sheets, onClose }: TermDialog
 
   const linked = new Set(links.map(sheetKey));
   const nameOf = (link: GlossaryLink) => sheets[link.kind].find((sheet) => sheet.id === link.id)?.name ?? "?";
-  const available = KINDS.filter((kind) => sheets[kind].some((sheet) => !linked.has(sheetKey(sheet))));
+  const available = KINDS.filter((kind) => sheets[kind].length > 0);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -441,30 +443,20 @@ function TermDialog({ projectId, term, categories, sheets, onClose }: TermDialog
                 })}
               </ul>
             )}
-            {available.length > 0 && links.length < MAX_LINKS ? (
-              <select
+            {available.length > 0 ? (
+              <CheckListSelect
                 id="glossary-link"
-                value=""
-                onChange={(e) => {
-                  const [kind, ...rest] = e.target.value.split(":");
+                label={t("form.addLink")}
+                options={available.flatMap((kind) => sheets[kind].map((sheet) => ({ value: sheetKey(sheet), label: sheet.name, group: t(`kinds.${kind}`) })))}
+                selected={[...linked]}
+                max={MAX_LINKS}
+                onToggle={(value, checked) => {
+                  const [kind, ...rest] = value.split(":");
                   const id = rest.join(":");
-                  if (kind && id) setLinks((list) => [...list, { kind: kind as GlossaryLinkKind, id }]);
+                  setLinks((list) => (checked ? [...list, { kind: kind as GlossaryLinkKind, id }] : list.filter((item) => sheetKey(item) !== value)));
                 }}
                 className={cn(fieldClass, "h-9")}
-              >
-                <option value="">{t("form.addLink")}</option>
-                {available.map((kind) => (
-                  <optgroup key={kind} label={t(`kinds.${kind}`)}>
-                    {sheets[kind]
-                      .filter((sheet) => !linked.has(sheetKey(sheet)))
-                      .map((sheet) => (
-                        <option key={sheet.id} value={sheetKey(sheet)}>
-                          {sheet.name}
-                        </option>
-                      ))}
-                  </optgroup>
-                ))}
-              </select>
+              />
             ) : (
               links.length === 0 && <p className="text-sm text-muted-foreground">{t("form.noSheets")}</p>
             )}

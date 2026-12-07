@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { worldTabId } from "@/lib/world";
 import { useEnabledWorldModules, useWorldEntries } from "@/stores/worldStore";
 import type { WorldModule } from "@/types";
+import { CheckListSelect } from "@/components/common/CheckListSelect";
 
 const MODULES: WorldModule[] = ["item", "species", "faction", "people", "magic"];
 
@@ -71,31 +72,20 @@ export function EventEntries({
           );
         })}
       </div>
-      {modules.some((module) => slices[module].some((entry) => !taken.has(`${module}:${entry.id}`))) && (
-        <select
-          aria-label={t("event.addEntry")}
-          value=""
-          onChange={(e) => {
-            const [kind, ...rest] = e.target.value.split(":");
+      {modules.some((module) => slices[module].length > 0) && (
+        <CheckListSelect
+          label={t("event.addEntry")}
+          options={modules.flatMap((module) =>
+            slices[module].map((entry) => ({ value: `${module}:${entry.id}`, label: entry.name, group: t(`world:links.kinds.${module}`) })),
+          )}
+          selected={[...taken]}
+          onToggle={(value, checked) => {
+            const [kind, ...rest] = value.split(":");
             const id = rest.join(":");
-            if (kind && id) onChange([...event.entries, { kind: kind as WorldModule, id }]);
+            onChange(checked ? [...event.entries, { kind: kind as WorldModule, id }] : event.entries.filter((item) => !(item.kind === kind && item.id === id)));
           }}
           className={cn(input, "mt-1.5")}
-        >
-          <option value="">{t("event.addEntry")}</option>
-          {modules.map((module) => {
-            const free = slices[module].filter((entry) => !taken.has(`${module}:${entry.id}`));
-            return free.length ? (
-              <optgroup key={module} label={t(`world:links.kinds.${module}`)}>
-                {free.map((entry) => (
-                  <option key={entry.id} value={`${module}:${entry.id}`}>
-                    {entry.name}
-                  </option>
-                ))}
-              </optgroup>
-            ) : null;
-          })}
-        </select>
+        />
       )}
     </div>
   );

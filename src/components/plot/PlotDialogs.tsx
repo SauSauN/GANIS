@@ -116,7 +116,7 @@ export function PlotTemplatesDialog({ open, projectId, data, onClose }: { open: 
                     {t("templates.fromActs")}
                   </Button>
                 )}
-                <Button variant="outline" size="sm" onClick={() => setDraft({ id: "", name: "", steps: "" })}>
+                <Button size="sm" onClick={() => setDraft({ id: "", name: "", steps: "" })}>
                   <Plus />
                   {t("templates.create")}
                 </Button>

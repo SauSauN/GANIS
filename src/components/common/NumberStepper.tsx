@@ -41,7 +41,7 @@ export function stepperButtonClass(size: "sm" | "md" = "md") {
 
 /** Cadre du choix « − valeur + ». */
 export function stepperFrameClass(size: "sm" | "md" = "md") {
-  return cn("inline-flex shrink-0 items-stretch overflow-hidden rounded-lg border border-input bg-background", size === "sm" ? "h-7" : "h-9");
+  return cn("inline-flex shrink-0 items-stretch overflow-hidden rounded-lg border border-input bg-background select-none", size === "sm" ? "h-7" : "h-9");
 }
 
 /**
@@ -190,7 +190,7 @@ export function NumberStepper({
           }
         }}
         className={cn(
-          "order-2 min-w-0 border-x border-input bg-transparent text-center font-mono text-sm tabular-nums outline-none placeholder:text-muted-foreground focus:bg-secondary/40",
+          "order-2 min-w-0 border-x border-input bg-transparent text-center font-mono text-sm tabular-nums outline-none placeholder:font-sans placeholder:text-muted-foreground focus:bg-secondary/40",
           valueClassName,
         )}
       />

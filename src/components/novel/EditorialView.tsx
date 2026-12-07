@@ -17,6 +17,7 @@ import { useUnsavedChanges } from "@/lib/unsavedChanges";
 import { cn } from "@/lib/utils";
 import type { Editorial, Project } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
+import { TabLoading } from "@/components/common/TabLoading";
 
 interface EditorialViewProps {
   project: Project;
@@ -129,10 +130,7 @@ export function EditorialView({ project, feature }: EditorialViewProps) {
             {error}
           </p>
         ) : (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <LoadingDots className="size-4" aria-hidden="true" />
-            {t("text.loading")}
-          </p>
+          <TabLoading label={t("text.loading")} />
         )}
       </PageShell>
     );
@@ -175,7 +173,7 @@ export function EditorialView({ project, feature }: EditorialViewProps) {
             placeholder={t(`editorial.${key}Placeholder`)}
             onChange={(e) => setDraft({ ...draft, [field]: e.target.value })}
             className={cn(
-              "w-full resize-y rounded-md border border-input bg-background px-3 py-2 leading-7 outline-none focus:ring-2 focus:ring-ring",
+              "w-full resize-y rounded-lg border border-input bg-background px-3 py-2 leading-7 outline-none focus:ring-2 focus:ring-ring",
               field === "pitch" && "text-lg",
             )}
           />

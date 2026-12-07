@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import { portraitFrameKey } from "@/lib/imageFrame";
 import { useImageFrame } from "@/stores/imageFrameStore";
 import { ChevronDown, ChevronRight, LayoutGrid, ListTree, Plus, Search, Settings2, UserRound } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { ProfileCard } from "@/components/common/ProfileCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +21,7 @@ import { buildWorldTree, catalogOf, createFeatureOf, defaultStatus, findType, fl
 import { useWorldEntries, useWorldImageUrl, useWorldStore } from "@/stores/worldStore";
 import type { CustomLocationType, SpeciesNature, WorldEntry, WorldModule } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
+import { TabLoading } from "@/components/common/TabLoading";
 
 type Layout = "tree" | "grid";
 
@@ -186,10 +186,7 @@ export function WorldListView({
             </Button>
           </div>
         ) : (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <LoadingDots className="size-4" aria-hidden="true" />
-            {t("list.loading")}
-          </p>
+          <TabLoading label={t("list.loading")} />
         )}
       </PageShell>
     );
@@ -316,7 +313,7 @@ export function WorldListView({
                   onClick={() => toggle(entry.id)}
                   aria-label={open ? t("list.collapse") : t("list.expand")}
                   className={cn(
-                    "flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted",
+                    "flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted",
                     (children.length === 0 || filtering) && "invisible",
                   )}
                 >
@@ -347,7 +344,6 @@ export function WorldListView({
                   <Button
                     type="button"
                     size="icon-sm"
-                    variant="ghost"
                     className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                     onClick={() => addInside(entry)}
                     aria-label={labels.text("list.addInside", { name: entry.name })}

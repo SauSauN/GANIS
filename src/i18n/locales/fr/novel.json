@@ -45,7 +45,7 @@
     "title": "Écriture",
     "description": "Objectif, état de rédaction et narration.",
     "goal": "Objectif de mots",
-    "goalPlaceholder": "Aucun",
+    "goalPlaceholder": "0",
     "goalHint": "Un repère, pas une limite : dépasser l'objectif est permis.",
     "words": "Mots écrits",
     "wordsHint": "Éléments contenus compris.",
@@ -84,7 +84,7 @@
   "progress": {
     "manuscript": "Manuscrit",
     "goal": "Objectif du roman",
-    "goalPlaceholder": "Aucun",
+    "goalPlaceholder": "0",
     "remaining": "{{value}} mots restants",
     "reached": "Objectif atteint",
     "noGoal": "Fixez un objectif pour suivre votre progression.",
@@ -140,7 +140,7 @@
   "today": {
     "title": "Aujourd'hui",
     "goal": "Objectif par jour",
-    "goalPlaceholder": "Aucun",
+    "goalPlaceholder": "0",
     "reached": "Objectif du jour atteint",
     "remaining": "Encore {{value}} mots",
     "session_one": "Séance : {{words}} mot",

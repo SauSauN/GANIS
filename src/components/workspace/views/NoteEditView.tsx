@@ -19,6 +19,7 @@ import type { Note } from "@/types";
 import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { SaveButton } from "@/components/common/SaveButton";
+import { TabLoading } from "@/components/common/TabLoading";
 
 interface NoteEditViewProps {
   projectId: string;
@@ -106,7 +107,7 @@ export function NoteEditView({ projectId, noteId, onClose, onOpenFeature }: Note
     const onChange = (language: string) => languageReload.current(language);
     i18n.on("languageChanged", onChange);
     return () => i18n.off("languageChanged", onChange);
-  }, []);
+  }, [i18n]);
 
   // --- Enregistrement ----------------------------------------------------------
 
@@ -209,7 +210,7 @@ export function NoteEditView({ projectId, noteId, onClose, onOpenFeature }: Note
             </Button>
           </>
         ) : (
-          <p className="loading-delayed">{t("edit.loading")}</p>
+          <TabLoading label={t("edit.loading")} />
         )}
       </main>
     );

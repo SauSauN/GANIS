@@ -9,25 +9,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ArrowRight,
-  Activity,
-  BookOpen,
-  Columns3,
-  LayoutTemplate,
-  ListTree,
-  MoreHorizontal,
-  Eye,
-  EyeOff,
-  Footprints,
-  PanelRightClose,
-  PanelRightOpen,
-  Plus,
-  Redo2,
-  SlidersHorizontal,
-  Undo2,
-} from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
+import { ArrowRight, Columns3, Eye, ListX, Plus } from "lucide-react";
 import {
   addEvent,
   addEventSmart,
@@ -55,10 +37,10 @@ import {
   slotAt,
   TENSION_W,
 } from "@/components/plot/geometry";
-import { KindIcon } from "@/components/plot/KindIcon";
+import { PlotBoardToolbar } from "@/components/plot/PlotBoardToolbar";
+import { PlotBoardFooter } from "@/components/plot/PlotBoardFooter";
 import { PlotPanel } from "@/components/plot/PlotPanel";
 import { PlotStructureImportDialog, PlotTemplatesDialog } from "@/components/plot/PlotDialogs";
-import { ActionMenu } from "@/components/documents/ActionMenu";
 import { PlotTour, type TourState } from "@/components/plot/PlotTour";
 import { PlotViewMenu, type PlotView } from "@/components/plot/PlotViewMenu";
 import { usePlotLinks } from "@/components/plot/usePlotLinks";
@@ -69,6 +51,7 @@ import {
   computeFocus,
   EMPTY_FILTER,
   eventOf,
+  firstPlotEvent,
   filterActive,
   matchesFilter,
   momentNumber,
@@ -86,9 +69,9 @@ import { useStatusZoom } from "@/stores/zoomStore";
 import { BoardSvg } from "@/components/plot/BoardSvg";
 import { InlineTitle } from "@/components/plot/InlineTitle";
 import { doubleClickHint } from "@/lib/doubleClick";
-import { PANEL_KEY, readView, writeView } from "@/components/plot/plotViewPrefs";
+import { INFO_KEY, PANEL_KEY, readView, writeView } from "@/components/plot/plotViewPrefs";
 import { TensionCurve } from "@/components/plot/TensionCurve";
-import { IconSwap } from "@/components/common/IconSwap";
+import { TabLoading } from "@/components/common/TabLoading";
 
 type Drag =
   | { type: "move"; id: string; left: number; top: number; column: number; row: number; moved: boolean }
@@ -132,6 +115,13 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
       return true;
     }
   });
+  const [infoOpen, setInfoOpen] = useState(() => {
+    try {
+      return localStorage.getItem(INFO_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
   const [menuOpen, setMenuOpen] = useState(false);
   const [tour, setTour] = useState<TourState | null>(null);
   const [drag, setDrag] = useState<Drag>(null);
@@ -139,6 +129,8 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
 
   const rootRef = useRef<HTMLElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
+  /** Hauteur visible du plateau : les moments la remplissent jusqu'en bas. */
+  const [viewportHeight, setViewportHeight] = useState(0);
   const stageRef = useRef<HTMLDivElement>(null);
   const viewButtonRef = useRef<HTMLButtonElement>(null);
   const tensionPainting = useRef(false);
@@ -159,9 +151,10 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
     writeView(next);
   }, []);
 
-  const lanes = data ? visibleLanes(data) : [];
+  const lanes = useMemo(() => (data ? visibleLanes(data) : []), [data]);
   /** Moments de l'histoire principale (à partir du début). */
-  const rows = data ? rowsCount(data) : 10;
+  // Au moins assez de moments pour remplir l'écran (lignes jusqu'en bas, même vides).
+  const rows = data ? Math.max(rowsCount(data), Math.ceil((viewportHeight - HEAD) / m.row)) : 10;
   /** Lignes affichées : passé narratif + histoire principale. */
   const total = past + rows;
   const width = lanes.length * m.lane;
@@ -183,6 +176,11 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
   );
 
   const focus = data ? computeFocus(data, selection) : null;
+  /**
+   * Panneau réellement affiché (le bouton du haut suit cet état) : ouvert, et
+   * quelque chose de choisi, ou aucun événement du tout (panneau vide).
+   */
+  const panelShown = panelOpen && !clean && !!data && (selection !== null || data.events.length === 0);
   const active = filterActive(filter);
   const dimmed = useCallback(
     (event: PlotEvent) => Boolean((focus && !focus.nodes.has(event.id)) || (active && !matchesFilter(event, filter, linkedText(event)))),
@@ -529,6 +527,8 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
     if (target !== event.currentTarget && !target.closest("svg")) return;
     if (target.closest("[data-link]")) return;
     const rect = stageRef.current!.getBoundingClientRect();
+    // À droite des trames (zone vide) : rien à créer.
+    if (event.clientX - rect.left > width) return;
     const slot = slotAt(m, event.clientX - rect.left, event.clientY - rect.top, lanes.length, total);
     const lane = lanes[slot.column];
     if (lane) openOrCreateAt(projectId, lane.id, slot.row);
@@ -567,7 +567,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
     }
     if (mod && key === "b") {
       event.preventDefault();
-      togglePanel();
+      onPanelButton();
       return;
     }
     if (event.key === "Escape") {
@@ -620,7 +620,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
    */
   function renameLane(laneId: string) {
     select({ type: "lane", id: laneId });
-    if (!panelOpen) togglePanel();
+    setPanel(true);
     window.setTimeout(() => {
       const input = document.querySelector<HTMLInputElement>(`[data-lane-name="${CSS.escape(laneId)}"]`);
       input?.focus();
@@ -628,16 +628,53 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
     }, 50);
   }
 
-  function togglePanel() {
-    setPanelOpen((open) => {
+  /**
+   * Bouton du panneau (et Ctrl+B) : rien n'est choisi au moment de l'ouvrir ?
+   * On montre le premier événement de la trame principale, sinon d'une autre
+   * piste ; sans aucun événement, le panneau s'ouvre quand même, vide.
+   */
+  function onPanelButton() {
+    if (panelShown) {
+      setPanel(false);
+      return;
+    }
+    if (data && !selection) {
+      const first = firstPlotEvent(data);
+      if (first) select({ type: "event", id: first.id });
+    }
+    setPanel(true);
+  }
+
+  /** Ouvre ou ferme le panneau (choix mémorisé sur l'appareil). */
+  function setPanel(open: boolean) {
+    setPanelOpen(open);
+    try {
+      localStorage.setItem(PANEL_KEY, open ? "1" : "0");
+    } catch {
+      // Préférence gardée pour cette séance.
+    }
+  }
+
+  function toggleInfo() {
+    setInfoOpen((open) => {
       try {
-        localStorage.setItem(PANEL_KEY, open ? "0" : "1");
+        localStorage.setItem(INFO_KEY, open ? "0" : "1");
       } catch {
         // Préférence gardée pour cette séance.
       }
       return !open;
     });
   }
+
+  // Hauteur visible du plateau, suivie quand la fenêtre change de taille.
+  const hasData = Boolean(data);
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const observer = new ResizeObserver(() => setViewportHeight(scroller.clientHeight));
+    observer.observe(scroller);
+    return () => observer.disconnect();
+  }, [hasData]);
 
   // Choix fait ailleurs (panneau, parcours) : la carte reste visible.
   useLayoutEffect(() => {
@@ -653,7 +690,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
   const lastPast = useRef(past);
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
-    if (!scroller || !data) return;
+    if (!scroller || !hasData) return;
     if (!positioned.current) {
       positioned.current = true;
       lastPast.current = past;
@@ -668,7 +705,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
       scroller.scrollTop += (past - lastPast.current) * m.row;
       lastPast.current = past;
     }
-  }, [Boolean(data), past, m.row]);
+  }, [hasData, past, m.row]);
 
   // --- Rendu ---------------------------------------------------------------
 
@@ -692,7 +729,6 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
         m={m}
         lanes={lanes}
         rows={total}
-        width={width}
         height={height}
         view={view}
         selection={selection}
@@ -701,7 +737,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
         dimmed={dimmed}
       />
     );
-  }, [data, m, lanes, total, width, height, view, selection, focus, geometryOf, dimmed]);
+  }, [data, m, lanes, total, height, view, selection, focus, geometryOf, dimmed]);
 
   if (loading || !data) {
     return (
@@ -711,10 +747,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
             {error}
           </p>
         ) : (
-          <span className="inline-flex items-center gap-2" role="status">
-            <LoadingDots className="size-4" />
-            {t("loading")}
-          </span>
+          <TabLoading label={t("loading")} />
         )}
       </main>
     );
@@ -730,72 +763,25 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
 
       {/* Barre d'outils : l'essentiel visible, le reste dans « Plus » */}
       {!clean && (
-        <div className="flex items-center gap-2 border-b bg-card/60 px-3 py-2">
-          <Button variant="ghost" size="icon" disabled={!canUndo} onClick={undo} aria-label={t("toolbar.undo")} title={`${t("toolbar.undo")} (Ctrl+Z)`}>
-            <Undo2 />
-          </Button>
-          <Button variant="ghost" size="icon" disabled={!canRedo} onClick={redo} aria-label={t("toolbar.redo")} title={`${t("toolbar.redo")} (Ctrl+Y)`}>
-            <Redo2 />
-          </Button>
-
-          <span className="h-5 w-px bg-border" aria-hidden="true" />
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-pressed={view.tension}
-            onClick={() => setView({ ...view, tension: !view.tension })}
-            aria-label={t("board.tension")}
-            title={view.tension ? t("toolbar.tensionHide") : t("toolbar.tensionShow")}
-            className={cn(view.tension && "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary")}
-          >
-            <Activity />
-          </Button>
-
-          <div className="ml-auto flex items-center gap-1.5">
-            <Button onClick={() => addEventSmart(projectId)} title={`${t("toolbar.newEvent")} (Ctrl+N)`}>
-              <Plus />
-              {t("toolbar.newEvent")}
-            </Button>
-            <Button onClick={() => void addLane(projectId)} title={t("toolbar.newLaneHint")}>
-              <Plus />
-              {t("toolbar.newLaneShort")}
-            </Button>
-            <Button
-              ref={viewButtonRef}
-              variant="ghost"
-              size="icon"
-              aria-expanded={menuOpen}
-              aria-haspopup="dialog"
-              onClick={() => setMenuOpen((o) => !o)}
-              aria-label={t("toolbar.view")}
-              title={t("toolbar.view")}
-              className={cn(active && "text-primary")}
-            >
-              <SlidersHorizontal />
-            </Button>
-            <ActionMenu
-              label={t("toolbar.more")}
-              trigger={<MoreHorizontal className="size-4" />}
-              items={[
-                { id: "reading", label: t("toolbar.reading"), icon: BookOpen, run: () => onOpenFeature("plot.reading") },
-                { id: "tour", label: t("toolbar.tour"), icon: Footprints, disabled: !data.events.length, run: () => startTour() },
-                { id: "import", label: t("project.fromStructure"), icon: ListTree, separated: true, run: () => setDialog("import") },
-                { id: "templates", label: t("project.templates"), icon: LayoutTemplate, run: () => setDialog("templates") },
-                { id: "clean", label: t("toolbar.clean"), icon: EyeOff, separated: true, run: () => setClean(true) },
-              ]}
-            />
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={togglePanel}
-              aria-label={t("toolbar.panel")}
-              aria-expanded={panelOpen}
-              title={`${t("toolbar.panel")} (Ctrl+B)`}
-            >
-              <IconSwap state={panelOpen}>{panelOpen ? <PanelRightClose /> : <PanelRightOpen />}</IconSwap>
-            </Button>
-          </div>
-        </div>
+        <PlotBoardToolbar
+          projectId={projectId}
+          canUndo={canUndo}
+          canRedo={canRedo}
+          onUndo={undo}
+          onRedo={redo}
+          view={view}
+          onView={setView}
+          infoOpen={infoOpen}
+          onToggleInfo={toggleInfo}
+          viewButtonRef={viewButtonRef}
+          menuOpen={menuOpen}
+          onToggleMenu={() => setMenuOpen((o) => !o)}
+          filterActive={active}
+          onDialog={setDialog}
+          onClean={() => setClean(true)}
+          panelShown={panelShown}
+          onPanelButton={onPanelButton}
+        />
       )}
 
       <div className="relative flex min-h-0 flex-1">
@@ -816,7 +802,9 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
               </div>
             </div>
           )}
-          <div ref={scrollerRef} className="screen-scroll absolute inset-0 overflow-auto overscroll-contain bg-muted/30 [scrollbar-gutter:stable]">
+          {/* Sans l'espace vide du bas des écrans : le quadrillage va jusqu'en bas
+              (les deux derniers moments, vides, servent de marge). */}
+          <div ref={scrollerRef} className="absolute inset-0 overflow-auto overscroll-contain bg-muted/30 [scrollbar-gutter:stable]">
             {/* En-têtes des trames */}
             <div className="sticky top-0 z-20 flex w-max min-w-full border-b bg-background" style={{ height: HEAD }}>
               <div
@@ -883,7 +871,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
                       style={{ zIndex: 1 }}
                       aria-label={t("board.addTo", { name: lane.name })}
                       title={t("board.addTo", { name: lane.name })}
-                      className="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full border bg-card text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 hover:border-[var(--lane)] hover:text-[var(--lane)] focus-visible:opacity-100"
+                      className="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground hover:bg-primary/80 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
                     >
                       <Plus className="size-3.5" />
                     </button>
@@ -938,8 +926,9 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
               {/* Scène */}
               <div
                 ref={stageRef}
-                className="relative isolate shrink-0"
-                style={{ width, height }}
+                // Toute la largeur restante : les lignes des moments vont jusqu'au bord droit.
+                className="relative isolate flex-1"
+                style={{ minWidth: width, height }}
                 onDoubleClick={onStageDoubleClick}
                 onClick={(e) => {
                   if (tensionPainting.current || justDragged.current) return;
@@ -1185,11 +1174,11 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
                   <span
                     role="img"
                     aria-label={t("board.storyStart")}
-                    className="pointer-events-auto absolute left-1 z-[3] flex size-5 -translate-y-1/2 items-center justify-center rounded-full border border-primary/40 bg-background text-primary shadow-sm select-none"
+                    className="pointer-events-auto absolute left-0 z-[3] flex size-5 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm select-none"
                     style={{ top: past * m.row }}
                     title={`${t("board.storyStart")} — ${t("board.storyStartHint")}`}
                   >
-                    <ArrowRight className="size-3" aria-hidden="true" />
+                    <ArrowRight className="size-3" strokeWidth={3} aria-hidden="true" />
                   </span>
                   {Object.entries(data.acts).map(([row, act]) => (
                     <button
@@ -1213,15 +1202,21 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
                 )}
               </div>
             </div>
-            <div className="h-10" />
           </div>
 
           {tour && <PlotTour data={data} links={links} state={tour} onChange={setTour} onClose={() => setTour(null)} onOpenFeature={onOpenFeature} />}
         </div>
 
         {/* Panneau */}
+        {/* Panneau vide : aucun événement dans la trame (icône et texte, sans bouton). */}
+        {panelOpen && !clean && !selection && data.events.length === 0 && (
+          <aside className="flex w-[320px] shrink-0 flex-col items-center justify-center gap-3 border-l bg-card p-6 text-center" aria-label={t("panel.label")}>
+            <ListX className="size-8 text-muted-foreground opacity-40" aria-hidden="true" />
+            <p className="text-sm text-muted-foreground">{t("panel.noEvent")}</p>
+          </aside>
+        )}
         {panelOpen && !clean && selection && (
-          <aside className="w-[320px] shrink-0 overflow-y-auto border-l bg-card/40" aria-label={t("panel.label")}>
+          <aside className="flex w-[320px] shrink-0 flex-col border-l bg-card" aria-label={t("panel.label")}>
             <PlotPanel
               projectId={projectId}
               data={data}
@@ -1230,50 +1225,14 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
               onStartTour={startTour}
               filter={filter}
               onFilter={setFilter}
+              onClose={() => setPanel(false)}
             />
           </aside>
         )}
       </div>
 
       {/* Pied : types de liens et avancement */}
-      {!clean && (
-        <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t bg-card/60 px-3 py-1.5 text-xs text-muted-foreground">
-          {(["impact", "influence", "meeting"] as const).map((kind) => (
-            <span key={kind} className="inline-flex items-center gap-1.5">
-              <KindIcon kind={kind} className="text-foreground" />
-              {t(`kinds.${kind}.name`)}
-            </span>
-          ))}
-          <span className="flex-1" />
-          {unplaced > 0 && (
-            <button
-              type="button"
-              aria-pressed={!!filter.unplaced}
-              onClick={() => setFilter({ ...filter, unplaced: !filter.unplaced })}
-              title={t("board.unplacedHint")}
-              className={cn(
-                "inline-flex h-6 items-center gap-1.5 rounded-full border px-2 hover:border-foreground/40",
-                filter.unplaced ? "border-amber-500 bg-amber-500/15 text-foreground" : "border-amber-500/40",
-              )}
-            >
-              <span className="size-1.5 rounded-full bg-amber-500" aria-hidden="true" />
-              {t("board.unplaced", { count: unplaced })}
-            </button>
-          )}
-          <span className="inline-flex items-center gap-2" title={t("board.writtenHint")}>
-            {t("board.written")}
-            <span className="h-2 w-20 overflow-hidden rounded-full bg-muted">
-              <span
-                className="block h-full rounded-full bg-success"
-                style={{ width: `${data.events.length ? Math.round((written / data.events.length) * 100) : 0}%` }}
-              />
-            </span>
-            <span className="tabular-nums">
-              {written} / {data.events.length}
-            </span>
-          </span>
-        </footer>
-      )}
+      {!clean && infoOpen && <PlotBoardFooter unplaced={unplaced} filter={filter} onFilter={setFilter} written={written} total={data.events.length} />}
 
       <PlotTemplatesDialog open={dialog === "templates"} projectId={projectId} data={data} onClose={() => setDialog(null)} />
       <PlotStructureImportDialog open={dialog === "import"} projectId={projectId} data={data} links={links} onClose={() => setDialog(null)} />

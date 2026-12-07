@@ -1,7 +1,22 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowUpToLine, Heading, ImageOff, ImagePlus, Lightbulb, Link2, Palette, Plus, Quote, Search, StickyNote, Trash2, X } from "lucide-react";
+import {
+  ArrowUpToLine,
+  HardDriveUpload,
+  Heading,
+  ImageOff,
+  ImagePlus,
+  Lightbulb,
+  Link2,
+  Palette,
+  Plus,
+  Quote,
+  Search,
+  StickyNote,
+  Trash2,
+  X,
+} from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { NumberStepper } from "@/components/common/NumberStepper";
 import { BoardLinks } from "@/components/boards/BoardLinks";
@@ -32,10 +47,14 @@ import {
 } from "@/lib/boards";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
+import i18n from "@/i18n";
 import { sessionMap } from "@/lib/sessionCache";
+import { GALLERY_MAX_SIDE, PORTRAIT_ACCEPT, preparePortrait } from "@/lib/portraitImage";
+import { MAX_PER_FOLDER } from "@/components/gallery/ProjectGalleryBoard";
 import { cn } from "@/lib/utils";
 import { useBoardStore, useProjectBoards, type BoardEntry } from "@/stores/boardStore";
 import type { ProjectImage } from "@/types";
+import { TabLoading } from "@/components/common/TabLoading";
 
 /** Images de la galerie déjà chargées (copies en clair : vidées en fin de session). */
 const urlCache = sessionMap<string, string>();
@@ -76,7 +95,24 @@ function useGallery(projectId: string) {
       .catch(() => urlCache.delete(id));
   };
 
-  return { images, urls, want };
+  /**
+   * Image prise sur l'ordinateur : ajoutée à la galerie du projet (à la
+   * racine, nommée d'après le fichier), puis renvoyée pour la planche.
+   */
+  const addFile = async (file: File): Promise<ProjectImage> => {
+    const atRoot = (images ?? []).filter((image) => !image.folderId).length;
+    if (atRoot >= MAX_PER_FOLDER) throw new Error(i18n.t("workspaceHome:boards.galleryFull", { max: MAX_PER_FOLDER }));
+    const { data, mime } = await preparePortrait(file, GALLERY_MAX_SIDE);
+    const name = file.name.replace(/\.[^.]+$/, "").slice(0, 120) || null;
+    const image = await api.addProjectGalleryImage(projectId, data, name, null);
+    const url = `data:${mime};base64,${data}`;
+    urlCache.set(image.id, url);
+    setUrls((current) => ({ ...current, [image.id]: url }));
+    setImages((current) => [...(current ?? []), image]);
+    return image;
+  };
+
+  return { images, urls, want, addFile };
 }
 
 interface InspirationBoardViewProps {
@@ -106,6 +142,24 @@ export function InspirationBoardView({ projectId, boardId, feature, onOpenFeatur
 
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  /** Images choisies sur l'ordinateur : dans la galerie, puis sur la planche. */
+  async function importFiles(files: File[]) {
+    setImporting(true);
+    try {
+      for (const file of files.filter((f) => f.type.startsWith("image/"))) {
+        const image = await gallery.addFile(file);
+        add("image", { imageId: image.id, text: image.caption ?? "" });
+      }
+      setPicking(false);
+    } catch (e) {
+      notifyError(errorText(e), `board-import:${projectId}`);
+    } finally {
+      setImporting(false);
+    }
+  }
   const [confirmDelete, setConfirmDelete] = useState<BoardEntry | null>(null);
   const [drag, setDrag] = useState<{ id: string; dx: number; dy: number } | null>(null);
   const dragStart = useRef<{ id: string; x: number; y: number; moved: boolean } | null>(null);
@@ -186,10 +240,7 @@ export function InspirationBoardView({ projectId, boardId, feature, onOpenFeatur
             {error}
           </p>
         ) : (
-          <span className="inline-flex items-center gap-2" role="status">
-            <LoadingDots className="size-4" />
-            {t("boards.loading")}
-          </span>
+          <TabLoading label={t("boards.loading")} />
         )}
       </main>
     );
@@ -241,39 +292,42 @@ export function InspirationBoardView({ projectId, boardId, feature, onOpenFeatur
                 onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
                 className={cn(fieldClass, "h-8 w-56 font-semibold")}
               />
-              <span className="flex-1" />
-              <Button variant="outline" size="sm" onClick={() => setPicking(true)}>
-                <ImagePlus />
-                {t("boards.addImage")}
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => add("palette", { text: "" })}>
-                <Palette />
-                {t("boards.addPalette")}
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => add("quote", { text: t("boards.defaults.quote") })}>
-                <Quote />
-                {t("boards.addQuote")}
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => add("note", { text: t("boards.defaults.note") })}>
-                <StickyNote />
-                {t("boards.addNote")}
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => add("label", { text: t("boards.defaults.label") })}>
-                <Heading />
-                {t("boards.addLabel")}
-              </Button>{" "}
-              {/* Éléments du projet liés à la planche : à droite, après les ajouts. */}
-              <BoardLinks inline projectId={projectId} links={board.data.links} onChange={(links) => edit((data) => void (data.links = links))} />
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={() => setConfirmDelete(board)}
-                aria-label={t("boards.delete")}
-                title={t("boards.delete")}
-                className="text-muted-foreground hover:text-destructive"
-              >
-                <Trash2 />
-              </Button>
+              {/* Boutons groupés et alignés à droite : quand la place manque,
+                  ceux qui passent à la ligne restent sous les autres. */}
+              <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2">
+                <Button variant="outline" size="sm" onClick={() => setPicking(true)}>
+                  <ImagePlus />
+                  {t("boards.addImage")}
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => add("palette", { text: "" })}>
+                  <Palette />
+                  {t("boards.addPalette")}
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => add("quote", { text: t("boards.defaults.quote") })}>
+                  <Quote />
+                  {t("boards.addQuote")}
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => add("note", { text: t("boards.defaults.note") })}>
+                  <StickyNote />
+                  {t("boards.addNote")}
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => add("label", { text: t("boards.defaults.label") })}>
+                  <Heading />
+                  {t("boards.addLabel")}
+                </Button>{" "}
+                {/* Éléments du projet liés à la planche : à droite, après les ajouts. */}
+                <BoardLinks inline projectId={projectId} links={board.data.links} onChange={(links) => edit((data) => void (data.links = links))} />
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => setConfirmDelete(board)}
+                  aria-label={t("boards.delete")}
+                  title={t("boards.delete")}
+                  className="text-muted-foreground hover:text-destructive"
+                >
+                  <Trash2 />
+                </Button>
+              </div>
             </div>
 
             <div className={cn("grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]", item && "xl:grid-cols-[minmax(0,1fr)_17rem]")}>
@@ -343,7 +397,7 @@ export function InspirationBoardView({ projectId, boardId, feature, onOpenFeatur
 
               {/* Élément choisi : le panneau n'apparaît que pendant qu'on modifie un élément. */}
               {item && (
-                <aside className="scrollbar-visible max-h-[50vh] min-h-0 min-w-0 space-y-3 border-t bg-card/40 p-4 xl:max-h-none xl:border-t-0 xl:border-l">
+                <aside className="scrollbar-visible flex max-h-[50vh] min-h-0 min-w-0 flex-col border-t bg-card/40 p-4 xl:max-h-none xl:border-t-0 xl:border-l">
                   <ItemEditor
                     key={item.id}
                     item={item}
@@ -367,11 +421,30 @@ export function InspirationBoardView({ projectId, boardId, feature, onOpenFeatur
 
       {picking &&
         createPortal(
-          <Dialog open onOpenChange={(open) => !open && setPicking(false)} className="w-[min(94vw,44rem)]">
-            <DialogHeader>
+          <Dialog open onOpenChange={(open) => !open && setPicking(false)} className="w-[min(94vw,64rem)] max-w-[min(94vw,64rem)]">
+            <DialogHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
               <DialogTitle>{t("boards.pickImage")}</DialogTitle>
+              {/* Ou une image de l'ordinateur : elle rejoint aussi la galerie du projet. */}
+              <Button variant="outline" disabled={importing} onClick={() => fileRef.current?.click()}>
+                {importing ? <LoadingDots className="size-4" /> : <HardDriveUpload />}
+                {t("boards.fromComputer")}
+              </Button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept={PORTRAIT_ACCEPT}
+                multiple
+                className="hidden"
+                tabIndex={-1}
+                aria-hidden="true"
+                onChange={(event) => {
+                  const files = [...(event.target.files ?? [])];
+                  event.target.value = "";
+                  if (files.length) void importFiles(files);
+                }}
+              />
             </DialogHeader>
-            <div className="mt-4 max-h-[60vh] overflow-y-auto">
+            <div className="mt-4 max-h-[70vh] overflow-y-auto">
               {gallery.images === null ? (
                 <p className="flex items-center gap-2 py-8 text-sm text-muted-foreground" role="status">
                   <LoadingDots className="size-4" />
@@ -391,7 +464,7 @@ export function InspirationBoardView({ projectId, boardId, feature, onOpenFeatur
                   </Button>
                 </div>
               ) : (
-                <ul className="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-3">
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3">
                   {gallery.images.map((image) => (
                     <GalleryChoice
                       key={image.id}
@@ -670,7 +743,8 @@ function ItemEditor({
   const setTilt = (rot: number) => onChange((it) => void (it.rot = Math.round(Math.min(6, Math.max(-6, rot)) * 10) / 10));
 
   return (
-    <div className="space-y-5">
+    // Colonne pleine hauteur : les actions de l'élément restent tout en bas du panneau.
+    <div className="flex flex-1 flex-col gap-5">
       {/* En-tête : sorte d'élément, fermer */}
       <div className="flex items-center gap-2">
         <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -749,7 +823,7 @@ function ItemEditor({
                 onSelect={(color) => color && !item.colors.includes(color) && onChange((it) => void it.colors.push(color))}
                 custom={{ label: tst("colors.custom") }}
                 trigger={
-                  <span className="flex size-9 items-center justify-center rounded-full border border-dashed text-muted-foreground transition-colors hover:border-primary hover:text-primary">
+                  <span className="flex size-9 items-center justify-center rounded-full border border-dashed border-primary text-primary transition-colors hover:bg-primary/10">
                     <Plus className="size-4" />
                   </span>
                 }
@@ -763,8 +837,9 @@ function ItemEditor({
       {/* Disposition */}
       <section className="space-y-3">
         <p className="text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">{t("boards.layout")}</p>
-        <div className="flex items-center gap-2">
-          <span className="flex-1 text-xs font-medium">{t("boards.width")}</span>
+        {/* Libellé au-dessus du champ, comme « Texte ». */}
+        <div className="space-y-1.5">
+          <p className="text-xs font-medium">{t("boards.width")}</p>
           <NumberStepper
             value={item.w}
             min={MIN_ITEM_WIDTH}
@@ -779,8 +854,9 @@ function ItemEditor({
             valueClassName="w-16"
           />
         </div>
-        <div className="flex items-center gap-2">
-          <span className="flex-1 text-xs font-medium">{t("boards.rotation")}</span>
+        {/* Libellé au-dessus du champ, comme « Texte ». */}
+        <div className="space-y-1.5">
+          <p className="text-xs font-medium">{t("boards.rotation")}</p>
           <NumberStepper
             value={item.rot}
             min={-6}
@@ -795,16 +871,19 @@ function ItemEditor({
             valueClassName="w-16"
           />
         </div>
-        <Button variant="outline" size="sm" className="w-full" onClick={onFront}>
+      </section>
+
+      {/* Actions de l'élément, côte à côte en bas */}
+      <div className="mt-auto flex flex-wrap gap-2 border-t pt-4">
+        <Button variant="outline" size="sm" className="min-w-0 flex-1" onClick={onFront}>
           <ArrowUpToLine />
           {t("boards.bringFront")}
         </Button>
-      </section>
-
-      <Button variant="ghost" size="sm" onClick={onDelete} className="w-full text-destructive hover:bg-destructive/10 hover:text-destructive">
-        <Trash2 />
-        {t("boards.deleteItem")}
-      </Button>
+        <Button variant="ghost" size="sm" onClick={onDelete} className="min-w-0 flex-1 text-destructive hover:bg-destructive/10 hover:text-destructive">
+          <Trash2 />
+          {t("boards.deleteItem")}
+        </Button>
+      </div>
     </div>
   );
 }

@@ -28,11 +28,17 @@ export function PresenceTable({ table, labelOf, characterName, onOpenFeature, on
       ) : table.rows.length === 0 ? (
         <p className="rounded-xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">{t("continuity.noRows")}</p>
       ) : (
+        // Traits portés par les cellules (et non par les rangées) : la colonne des noms,
+        // collée à gauche pendant le défilement, garde les siens et ne coupe pas ceux des autres.
+        // Le tableau prend toute la largeur du cadre : les traits vont d'un bord à l'autre.
         <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
-          <table className="text-sm" data-testid="presence-table">
+          <table
+            className="w-full border-separate border-spacing-0 text-sm [&_tbody_tr:not(:last-child)>*]:border-b [&_thead_th]:border-b"
+            data-testid="presence-table"
+          >
             <thead>
-              <tr className="border-b">
-                <th className="sticky left-0 z-10 bg-card px-4 py-2 text-left font-medium" />
+              <tr>
+                <th className="sticky left-0 z-10 border-r bg-card px-4 py-2 text-left font-medium" />
                 {table.columns.map(({ node }) => (
                   <th key={node.id} className="px-1 py-2 align-bottom text-xs font-normal text-muted-foreground">
                     <button
@@ -49,8 +55,8 @@ export function PresenceTable({ table, labelOf, characterName, onOpenFeature, on
             </thead>
             <tbody>
               {table.rows.map((row) => (
-                <tr key={row.characterId} className="border-b last:border-0">
-                  <th scope="row" className="sticky left-0 z-10 bg-card px-4 py-1.5 text-left font-normal">
+                <tr key={row.characterId}>
+                  <th scope="row" className="sticky left-0 z-10 border-r bg-card px-4 py-1.5 text-left font-normal">
                     <button type="button" className="max-w-48 truncate hover:underline" onClick={() => onCharacter(row.characterId)}>
                       {characterName(row.characterId)}
                     </button>

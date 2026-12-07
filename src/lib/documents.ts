@@ -329,14 +329,21 @@ export async function openExternally(projectId: string, document: StructureDocum
     try {
       await api.openStructureDocumentExternally(projectId, document.id);
     } catch (error) {
-      // Document arrivé avec un projet importé : confirmation d'abord.
-      if (!(error instanceof ApiError) || error.key !== "documents.confirmReceived") throw error;
+      // Document arrivé avec un projet importé, ou format qui peut porter
+      // des macros (.doc, .xls, .ppt, .rtf) : confirmation d'abord.
+      const reason =
+        error instanceof ApiError && error.key === "documents.confirmReceived"
+          ? "received"
+          : error instanceof ApiError && error.key === "documents.confirmActiveContent"
+            ? "activeContent"
+            : null;
+      if (!reason) throw error;
 
       const t = i18n.t.bind(i18n) as unknown as (key: string, options?: Record<string, unknown>) => string;
       const confirmed = await askConfirm({
-        title: t("documents:received.title"),
-        description: t("documents:received.description", { name: document.name }),
-        confirmLabel: t("documents:received.confirm"),
+        title: t(`documents:${reason}.title`),
+        description: t(`documents:${reason}.description`, { name: document.name }),
+        confirmLabel: t(`documents:${reason}.confirm`),
         tone: "danger",
       });
       if (!confirmed) return false;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   BookA,
@@ -23,12 +23,12 @@ import {
   UserRound,
   Zap,
   type LucideIcon,
+  MessageSquare,
 } from "lucide-react";
 import { CoherenceTrashSection } from "@/components/coherence/CoherenceTrashSection";
 import { useCoherenceAnalysis } from "@/components/coherence/useCoherenceAnalysis";
 import { SelectionBar, SelectionCheckbox } from "@/components/common/SelectionBar";
 import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
-import { formatNoteDate } from "@/components/notes/FolderSelect";
 import { Button } from "@/components/ui/button";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { PageShell } from "@/components/workspace/views/PageShell";
@@ -37,6 +37,7 @@ import { useSelection } from "@/lib/useSelection";
 import { cn } from "@/lib/utils";
 import { useTrashStore } from "@/stores/trashStore";
 import type { TrashItem, TrashKind } from "@/types";
+import { TabLoading } from "@/components/common/TabLoading";
 
 const NO_ITEMS: TrashItem[] = [];
 
@@ -57,9 +58,18 @@ const KIND_ICONS: Record<TrashKind, LucideIcon> = {
   magic: Zap,
   worldLink: Link2,
   mangaPanel: LayoutPanelTop,
+  mangaPanelText: MessageSquare,
   glossaryTerm: BookA,
   mangaExtraPage: BookImage,
 };
+
+/** Jour (« 12 octobre 2026 ») et heure (« 14:32 ») dans la langue de l'interface. */
+function dayOf(iso: string, language: string) {
+  return new Intl.DateTimeFormat(language, { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
+}
+function timeOf(iso: string, language: string) {
+  return new Intl.DateTimeFormat(language, { hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+}
 
 interface TrashViewProps {
   projectId: string;
@@ -94,6 +104,19 @@ export function TrashView({ projectId, feature }: TrashViewProps) {
     void fetchTrash(projectId);
   }, [fetchTrash, projectId]);
 
+  // Une section par jour de suppression, du plus récent au plus ancien (comme l'historique).
+  const days = useMemo(() => {
+    const groups: Array<{ day: string; items: TrashItem[] }> = [];
+    const sorted = [...items].sort((a, b) => b.deletedAt.localeCompare(a.deletedAt));
+    for (const item of sorted) {
+      const day = dayOf(item.deletedAt, i18n.language);
+      const last = groups[groups.length - 1];
+      if (last && last.day === day) last.items.push(item);
+      else groups.push({ day, items: [item] });
+    }
+    return groups;
+  }, [items, i18n.language]);
+
   async function restoreSelected() {
     const ids = selection.selected;
     setBusy("selection");
@@ -119,10 +142,26 @@ export function TrashView({ projectId, feature }: TrashViewProps) {
       info={t("view.description")}
       actions={
         items.length > 0 ? (
-          <Button variant="destructive" onClick={() => setConfirmEmpty(true)}>
-            <Trash2 className="mr-1.5 size-4" />
-            {t("view.empty")}
-          </Button>
+          <div className="relative flex items-center">
+            {/* Sélection : seulement quand un élément est coché, à côté de « Vider la corbeille »
+                (comme la liste des notes). Hors du flux : l'en-tête et la liste ne bougent pas. */}
+            {selection.count > 0 && (
+              <SelectionBar selection={selection} disabled={busy !== null} inHeader>
+                <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void restoreSelected()}>
+                  <RotateCcw className="mr-1.5 size-3.5" />
+                  {busy === "selection" ? t("view.restoring") : t("view.restoreSelected")}
+                </Button>
+                <Button variant="destructive" size="sm" disabled={busy !== null} onClick={() => setConfirmPurgeSelected(true)}>
+                  <Trash2 className="mr-1.5 size-3.5" />
+                  {t("view.purgeSelected")}
+                </Button>
+              </SelectionBar>
+            )}
+            <Button variant="destructive" onClick={() => setConfirmEmpty(true)}>
+              <Trash2 className="mr-1.5 size-4" />
+              {t("view.empty")}
+            </Button>
+          </div>
         ) : undefined
       }
     >
@@ -137,7 +176,7 @@ export function TrashView({ projectId, feature }: TrashViewProps) {
       )}
 
       {!loaded && !error ? (
-        <p className="loading-delayed text-sm text-muted-foreground">{t("view.loading")}</p>
+        <TabLoading label={t("view.loading")} />
       ) : items.length === 0 ? (
         // Rien de supprimé mais des signalements ignorés : seule leur liste s'affiche.
         hasDismissed ? null : (
@@ -148,55 +187,52 @@ export function TrashView({ projectId, feature }: TrashViewProps) {
         )
       ) : (
         <>
-          <SelectionBar selection={selection} disabled={busy !== null} className="mb-3">
-            <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void restoreSelected()}>
-              <RotateCcw className="mr-1.5 size-3.5" />
-              {busy === "selection" ? t("view.restoring") : t("view.restoreSelected")}
-            </Button>
-            <Button variant="destructive" size="sm" disabled={busy !== null} onClick={() => setConfirmPurgeSelected(true)}>
-              <Trash2 className="mr-1.5 size-3.5" />
-              {t("view.purgeSelected")}
-            </Button>
-          </SelectionBar>
-          <ul className="divide-y rounded-xl border bg-card shadow-sm">
-            {items.map((item) => {
-              const Icon = KIND_ICONS[item.kind] ?? Trash2;
-              return (
-                <li key={item.id} className={cn("flex flex-wrap items-center gap-3 px-4 py-3", selection.isSelected(item.id) && "bg-accent/60")}>
-                  <SelectionCheckbox
-                    selection={selection}
-                    id={item.id}
-                    label={t("view.select", { name: trashLabel(item.kind, item.label) })}
-                    disabled={busy !== null}
-                  />
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-                    <Icon className="size-4 text-muted-foreground" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">{trashLabel(item.kind, item.label)}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {t(`kinds.${item.kind}`)} · {t("view.deletedOn", { date: formatNoteDate(item.deletedAt, i18n.language) })}
-                    </p>
-                  </div>
-                  <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void restore(item)}>
-                    <RotateCcw className="mr-1.5 size-3.5" />
-                    {busy === item.id ? t("view.restoring") : t("view.restore")}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    disabled={busy !== null}
-                    title={t("view.purge")}
-                    aria-label={t("view.purgeNamed", { name: trashLabel(item.kind, item.label) })}
-                    onClick={() => setToPurge(item)}
-                    className="text-muted-foreground hover:text-destructive"
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="space-y-6">
+            {days.map((group) => (
+              <section key={group.day}>
+                <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase first-letter:uppercase">{group.day}</h2>
+                <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-sm">
+                  {group.items.map((item) => {
+                    const Icon = KIND_ICONS[item.kind] ?? Trash2;
+                    return (
+                      <li key={item.id} className={cn("flex flex-wrap items-center gap-3 px-4 py-3", selection.isSelected(item.id) && "bg-accent/60")}>
+                        <SelectionCheckbox
+                          selection={selection}
+                          id={item.id}
+                          label={t("view.select", { name: trashLabel(item.kind, item.label) })}
+                          disabled={busy !== null}
+                        />
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
+                          <Icon className="size-4 text-muted-foreground" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-medium">{trashLabel(item.kind, item.label)}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {t(`kinds.${item.kind}`)} · {timeOf(item.deletedAt, i18n.language)}
+                          </p>
+                        </div>
+                        <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void restore(item)}>
+                          <RotateCcw className="mr-1.5 size-3.5" />
+                          {busy === item.id ? t("view.restoring") : t("view.restore")}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          disabled={busy !== null}
+                          title={t("view.purge")}
+                          aria-label={t("view.purgeNamed", { name: trashLabel(item.kind, item.label) })}
+                          onClick={() => setToPurge(item)}
+                          className="text-muted-foreground hover:text-destructive"
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
         </>
       )}
 

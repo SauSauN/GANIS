@@ -1,0 +1,4514 @@
+{
+  "format": 1,
+  "project": {
+    "name": "Mon reflet a démissionné",
+    "description": "Projet d'exemple — webtoon complet. À Valmont, Ines, livreuse de nuit, découvre que son reflet a quitté le miroir en laissant un post-it. Visite guidée : Notes › « À lire d'abord ».",
+    "type": "webtoon",
+    "status": "in_progress"
+  },
+  "card": {
+    "pitch": "Un matin, le miroir d'Ines est vide. Son reflet a démissionné. Sans lui, elle s'efface des photos, puis des mémoires : il lui reste trente nuits pour le retrouver de l'autre côté des vitres.",
+    "highlights": [
+      "Une saison complète de 6 épisodes et un teaser, plus la saison 2 en préparation",
+      "Chaque séquence écrite case par case, pensée pour le défilement vertical",
+      "13 personnages, 12 lieux, 10 fiches dans chaque module du monde",
+      "Trame sur trente nuits, mystères et indices, arcs de personnage, planches d'inspiration"
+    ]
+  },
+  "synopsis": {
+    "text": "synopsis",
+    "genres": [
+      "Fantastique",
+      "Comédie"
+    ],
+    "subgenres": [
+      "Fantasy urbaine",
+      "Tranche de vie"
+    ],
+    "tones": [
+      "Drôle",
+      "Mélancolique"
+    ]
+  },
+  "characterSettings": {
+    "detailLevel": "advanced",
+    "powersEnabled": true
+  },
+  "locationSettings": {
+    "detailLevel": "advanced",
+    "customTypes": [
+      {
+        "key": "boutique",
+        "name": "Boutique",
+        "category": "built"
+      },
+      {
+        "key": "appartement",
+        "name": "Appartement",
+        "category": "built"
+      },
+      {
+        "key": "tour",
+        "name": "Tour de bureaux",
+        "category": "built"
+      },
+      {
+        "key": "pont",
+        "name": "Pont",
+        "category": "built"
+      },
+      {
+        "key": "commissariat",
+        "name": "Commissariat",
+        "category": "built"
+      }
+    ]
+  },
+  "world": {
+    "item": {
+      "enabled": true,
+      "categories": [
+        "document",
+        "tool",
+        "magic",
+        "vehicle",
+        "clothing"
+      ],
+      "detailLevel": "advanced",
+      "customTypes": [
+        {
+          "key": "vitre",
+          "name": "Vitre",
+          "category": "magic"
+        }
+      ]
+    },
+    "species": {
+      "enabled": true,
+      "categories": [
+        "fauna",
+        "flora"
+      ],
+      "detailLevel": "advanced",
+      "customTypes": [
+        {
+          "key": "reflet",
+          "name": "Reflet sauvage",
+          "category": "fauna"
+        }
+      ]
+    },
+    "faction": {
+      "enabled": true,
+      "categories": [
+        "political",
+        "religious",
+        "economic",
+        "criminal",
+        "secret",
+        "social"
+      ],
+      "detailLevel": "advanced",
+      "customTypes": [
+        {
+          "key": "syndicat",
+          "name": "Syndicat",
+          "category": "social"
+        }
+      ]
+    },
+    "people": {
+      "enabled": true,
+      "categories": [
+        "people",
+        "culture",
+        "religion"
+      ],
+      "detailLevel": "advanced",
+      "customTypes": [
+        {
+          "key": "argot",
+          "name": "Argot",
+          "category": "culture"
+        }
+      ]
+    },
+    "magic": {
+      "enabled": true,
+      "categories": [
+        "system",
+        "branch",
+        "technique"
+      ],
+      "detailLevel": "advanced",
+      "customTypes": [
+        {
+          "key": "clause",
+          "name": "Clause",
+          "category": "technique"
+        }
+      ]
+    }
+  },
+  "mangaSettings": {
+    "panelWordsMax": 25,
+    "pageWordsMax": 80
+  },
+  "structure": {
+    "levels": [
+      {
+        "one": "Saison",
+        "other": "Saisons",
+        "numbering": "continuous",
+        "start": 1,
+        "digits": 1,
+        "color": "#3d5afe"
+      },
+      {
+        "one": "Épisode",
+        "other": "Épisodes",
+        "numbering": "continuous",
+        "start": 1,
+        "digits": 2,
+        "color": "#e8505b"
+      },
+      {
+        "one": "Séquence",
+        "other": "Séquences",
+        "numbering": "perParent",
+        "start": 1,
+        "digits": 1,
+        "color": "#8a97a5"
+      }
+    ],
+    "autoNumbering": true,
+    "nodes": [
+      {
+        "key": "s1",
+        "title": "Démission",
+        "summary": "Trente nuits pour qu'Ines retrouve son reflet, Sei, de l'autre côté des vitres, et découvre pourquoi il est parti.",
+        "children": [
+          {
+            "key": "ep0",
+            "title": "Teaser — Préavis",
+            "summary": "Dans un miroir de salle de bains, un reflet écrit une lettre de démission à l'envers.",
+            "manga": {
+              "narrativeGoal": "Accrocher en une séquence muette : le reflet a une vie à lui.",
+              "pageGoal": 1,
+              "scriptStatus": "final"
+            },
+            "children": [],
+            "numbered": false
+          },
+          {
+            "key": "ep1",
+            "title": "Mon reflet a démissionné",
+            "summary": "Ines se réveille sans reflet, livre une commande à la miroiterie Fournier et trouve le post-it de Sei. Sa sœur ne la reconnaît pas, une seconde.",
+            "manga": {
+              "narrativeGoal": "Poser la règle (sans reflet, on s'efface) et l'urgence. Finir sur Capucine qui hésite.",
+              "pageGoal": 3,
+              "scriptStatus": "final"
+            },
+            "children": []
+          },
+          {
+            "key": "ep2",
+            "title": "La miroiterie Fournier",
+            "summary": "Odile Fournier explique l'Envers. Malo, son apprenti, montre à Ines la Traversée. Ines passe de l'autre côté.",
+            "manga": {
+              "narrativeGoal": "Donner le mentor, l'allié, les règles de la Traversée ; ouvrir le monde.",
+              "pageGoal": 3,
+              "scriptStatus": "final"
+            },
+            "children": []
+          },
+          {
+            "key": "ep3",
+            "title": "L'Envers de Valmont",
+            "summary": "La ville à l'envers, le syndicat du Tain, et Sei, qui refuse de revenir.",
+            "manga": {
+              "narrativeGoal": "Montrer l'Envers en grand format vertical ; humaniser Sei ; fermer sur son refus.",
+              "pageGoal": 3,
+              "scriptStatus": "final"
+            },
+            "children": []
+          },
+          {
+            "key": "ep4",
+            "title": "Clarté",
+            "summary": "L'influenceuse Yun mène Ines à la tour Clarté, dont les vitres boivent les reflets. Véra Quint n'a plus de reflet depuis dix ans.",
+            "manga": {
+              "narrativeGoal": "Révéler l'antagoniste et le vrai danger : Clarté capture les reflets.",
+              "pageGoal": 3,
+              "scriptStatus": "review"
+            },
+            "children": []
+          },
+          {
+            "key": "ep5",
+            "title": "Vingt nuits",
+            "summary": "Ines s'efface : sa mère l'oublie au petit-déjeuner. L'inspectrice Morel enquête. Ines et le Tain s'allient.",
+            "manga": {
+              "narrativeGoal": "Le creux émotionnel de la saison ; retourner le Tain en allié.",
+              "pageGoal": 3,
+              "scriptStatus": "progress"
+            },
+            "children": []
+          },
+          {
+            "key": "ep6",
+            "title": "Contrat à durée indéterminée",
+            "summary": "Assaut de la tour par l'Envers, la Galerie des glaces, et un contrat signé des deux côtés du miroir.",
+            "manga": {
+              "narrativeGoal": "Payer les mystères de la saison ; finir sur un accord, pas une victoire.",
+              "pageGoal": 3,
+              "scriptStatus": "progress"
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "key": "s2",
+        "title": "Préavis de grève",
+        "summary": "Les reflets de toute la ville réclament à leur tour un contrat. Lazare Quint, lui, cherche le sien.",
+        "children": [
+          {
+            "key": "ep7",
+            "title": "Heures sup",
+            "summary": "Sei fait des heures supplémentaires dans le miroir d'un ascenseur ; les reflets de Valmont s'organisent.",
+            "manga": {
+              "narrativeGoal": "Relancer : un contrat pour un reflet, c'est un précédent pour tous.",
+              "pageGoal": 3,
+              "scriptStatus": "todo"
+            },
+            "children": []
+          },
+          {
+            "key": "ep8",
+            "title": "Le reflet de Lazare",
+            "summary": "Où est passé le reflet de Lazare Quint ?",
+            "manga": {
+              "narrativeGoal": "À écrire.",
+              "pageGoal": 3,
+              "scriptStatus": "todo"
+            },
+            "children": []
+          }
+        ]
+      }
+    ]
+  },
+  "locations": [
+    {
+      "key": "valmont",
+      "name": "Valmont",
+      "type": "city",
+      "status": "existing",
+      "fields": {
+        "description": "Ville moyenne au bord du fleuve, célèbre pour ses verreries depuis le XVIIᵉ siècle. Il y a plus de vitres que d'habitants.",
+        "atmosphere": "Néons, pluie fine, vitrines qui ne s'éteignent jamais.",
+        "population": "180 000 habitants",
+        "colorPalette": [
+          "#1b1f3b",
+          "#3d5afe",
+          "#e8505b"
+        ],
+        "history": "Les maîtres verriers y ont soufflé les premiers miroirs d'étain du pays.",
+        "firstAppearance": "@node:e1s1"
+      },
+      "portrait": {
+        "kind": "landscape",
+        "sky": [
+          27,
+          31,
+          59
+        ],
+        "ground": [
+          61,
+          90,
+          254
+        ],
+        "width": 240,
+        "height": 160
+      },
+      "gallery": [
+        {
+          "image": {
+            "kind": "landscape",
+            "sky": [
+              20,
+              22,
+              45
+            ],
+            "ground": [
+              232,
+              80,
+              91
+            ],
+            "width": 240,
+            "height": 160
+          },
+          "caption": "Valmont la nuit"
+        }
+      ]
+    },
+    {
+      "key": "verriers",
+      "name": "Quartier des Verriers",
+      "type": "district",
+      "parentId": "@loc:valmont",
+      "status": "existing",
+      "fields": {
+        "description": "Vieux quartier de ruelles pavées, d'ateliers et de boutiques de vitriers.",
+        "atmosphere": "Odeur de mastic, carillons de verre aux portes.",
+        "purpose": "Artisanat du verre",
+        "firstAppearance": "@node:e1s2"
+      },
+      "portrait": {
+        "kind": "landscape",
+        "sky": [
+          60,
+          70,
+          110
+        ],
+        "ground": [
+          180,
+          160,
+          130
+        ],
+        "width": 240,
+        "height": 160
+      }
+    },
+    {
+      "key": "miroiterie",
+      "name": "Miroiterie Fournier & Fille",
+      "type": "@ltype:boutique",
+      "parentId": "@loc:verriers",
+      "status": "existing",
+      "fields": {
+        "description": "Boutique étroite aux murs couverts de miroirs anciens. Celui du fond, piqué et tordu, est une porte.",
+        "owner": "Odile Fournier",
+        "history": "Ouverte en 1891 par l'arrière-grand-mère d'Odile.",
+        "builtOn": "1891",
+        "purpose": "Vente et réparation de miroirs ; passage vers l'Envers",
+        "firstAppearance": "@node:e1s2"
+      },
+      "portrait": {
+        "kind": "landscape",
+        "sky": [
+          90,
+          70,
+          50
+        ],
+        "ground": [
+          200,
+          190,
+          170
+        ],
+        "width": 240,
+        "height": 160
+      },
+      "gallery": [
+        {
+          "image": {
+            "kind": "swatches",
+            "colors": [
+              [
+                90,
+                70,
+                50
+              ],
+              [
+                200,
+                190,
+                170
+              ],
+              [
+                61,
+                90,
+                254
+              ]
+            ],
+            "width": 240,
+            "height": 100
+          },
+          "caption": "Palette de la boutique"
+        }
+      ]
+    },
+    {
+      "key": "appart",
+      "name": "Appartement des Varga",
+      "type": "@ltype:appartement",
+      "parentId": "@loc:valmont",
+      "status": "existing",
+      "fields": {
+        "description": "Trois pièces au sixième sans ascenseur. Un seul miroir, dans la salle de bains, au-dessus du lavabo qui fuit.",
+        "owner": "Nadia Varga (locataire)",
+        "atmosphere": "Linge qui sèche, post-it partout sur le frigo.",
+        "firstAppearance": "@node:pr01"
+      },
+      "portrait": {
+        "kind": "landscape",
+        "sky": [
+          200,
+          190,
+          220
+        ],
+        "ground": [
+          120,
+          100,
+          140
+        ],
+        "width": 240,
+        "height": 160
+      }
+    },
+    {
+      "key": "tour",
+      "name": "Tour Clarté",
+      "type": "@ltype:tour",
+      "parentId": "@loc:valmont",
+      "status": "existing",
+      "fields": {
+        "description": "Tour de quarante étages entièrement vitrée, siège de Clarté. Ses vitres ne renvoient aucun reflet.",
+        "owner": "Clarté",
+        "builtOn": "Il y a dix ans",
+        "purpose": "Siège social ; réserve de reflets",
+        "accessSecurity": "Badges, vigiles, et des vitres qui avalent tout ce qui s'y regarde",
+        "firstAppearance": "@node:e4s2"
+      },
+      "portrait": {
+        "kind": "landscape",
+        "sky": [
+          10,
+          15,
+          30
+        ],
+        "ground": [
+          120,
+          200,
+          230
+        ],
+        "width": 240,
+        "height": 160
+      },
+      "gallery": [
+        {
+          "image": {
+            "kind": "landscape",
+            "sky": [
+              5,
+              8,
+              20
+            ],
+            "ground": [
+              140,
+              220,
+              240
+            ],
+            "width": 240,
+            "height": 160
+          },
+          "caption": "La tour qui ne reflète rien"
+        }
+      ]
+    },
+    {
+      "key": "envers",
+      "name": "L'Envers",
+      "type": "forbiddenZone",
+      "status": "hidden",
+      "fields": {
+        "description": "Le monde des reflets, de l'autre côté de chaque vitre : Valmont à l'envers, écrite de droite à gauche, sans couleur rouge.",
+        "dangers": "Y rester plus d'une heure : on oublie de quel côté on vient.",
+        "nature": "Monde miroir",
+        "rules": "On entre par un miroir qui vous a déjà vu. On en sort par le même.",
+        "forbiddenBy": "La guilde des Miroitiers",
+        "forbiddenReason": "Trop de vivants y sont restés.",
+        "accessConditions": "Avoir un reflet, ou être accompagné d'un reflet",
+        "firstAppearance": "@node:e2s3"
+      },
+      "portrait": {
+        "kind": "landscape",
+        "sky": [
+          40,
+          40,
+          60
+        ],
+        "ground": [
+          150,
+          160,
+          200
+        ],
+        "width": 240,
+        "height": 160
+      },
+      "gallery": [
+        {
+          "image": {
+            "kind": "landscape",
+            "sky": [
+              150,
+              160,
+              200
+            ],
+            "ground": [
+              40,
+              40,
+              60
+            ],
+            "width": 240,
+            "height": 160
+          },
+          "caption": "Valmont vue de l'Envers"
+        }
+      ]
+    },
+    {
+      "key": "envers-place",
+      "name": "Place de l'Horloge inversée",
+      "type": "district",
+      "parentId": "@loc:envers",
+      "status": "existing",
+      "fields": {
+        "description": "Place centrale de l'Envers, où l'horloge tourne à l'envers. Les reflets fugueurs y tiennent marché.",
+        "purpose": "Marché et lieu d'assemblée du Tain",
+        "firstAppearance": "@node:e3s1"
+      }
+    },
+    {
+      "key": "fleuve",
+      "name": "La Lisse",
+      "type": "river",
+      "parentId": "@loc:valmont",
+      "status": "existing",
+      "fields": {
+        "description": "Le fleuve de Valmont, si calme qu'on l'appelle « le grand miroir ».",
+        "waterType": "fresh",
+        "firstAppearance": "@node:e1s1"
+      },
+      "portrait": {
+        "kind": "landscape",
+        "sky": [
+          70,
+          100,
+          140
+        ],
+        "ground": [
+          40,
+          60,
+          90
+        ],
+        "width": 240,
+        "height": 160
+      }
+    },
+    {
+      "key": "pont",
+      "name": "Pont des Lunettes",
+      "type": "@ltype:pont",
+      "parentId": "@loc:valmont",
+      "status": "existing",
+      "fields": {
+        "description": "Pont de pierre à deux arches qui, reflétées dans la Lisse, dessinent une paire de lunettes.",
+        "legends": "Celui qui s'y embrasse à minuit voit son reflet rougir.",
+        "firstAppearance": "@node:e1s3"
+      }
+    },
+    {
+      "key": "chez-rami",
+      "name": "Chez Rami",
+      "type": "@ltype:boutique",
+      "parentId": "@loc:verriers",
+      "status": "existing",
+      "fields": {
+        "description": "Snack ouvert toute la nuit, base des livreurs à vélo.",
+        "owner": "Rami Haddad",
+        "atmosphere": "Friteuse, radio, cartons qui s'empilent.",
+        "firstAppearance": "@node:e1s2"
+      }
+    },
+    {
+      "key": "galerie",
+      "name": "La Galerie des glaces",
+      "type": "ruins",
+      "parentId": "@loc:valmont",
+      "status": "abandoned",
+      "fields": {
+        "description": "Ancien palais des glaces de la fête foraine, fermé depuis quarante ans. Il ne reste que des miroirs déformants.",
+        "formerly": "Attraction de la Foire du fleuve",
+        "destructionCause": "Fermée après la disparition de trois enfants en 1985.",
+        "condition": "ruined",
+        "firstAppearance": "@node:e6s2"
+      },
+      "portrait": {
+        "kind": "landscape",
+        "sky": [
+          80,
+          50,
+          90
+        ],
+        "ground": [
+          200,
+          180,
+          210
+        ],
+        "width": 240,
+        "height": 160
+      }
+    },
+    {
+      "key": "commissariat",
+      "name": "Commissariat central",
+      "type": "@ltype:commissariat",
+      "parentId": "@loc:valmont",
+      "status": "existing",
+      "fields": {
+        "description": "Bâtiment années 70 ; au sous-sol, le bureau des Affaires réfléchies, une seule pièce sans fenêtre.",
+        "purpose": "Police ; enquêtes sur les disparitions de reflets",
+        "firstAppearance": "@node:e5s2"
+      }
+    }
+  ],
+  "characters": [
+    {
+      "key": "ines",
+      "firstName": "Ines",
+      "lastName": "Varga",
+      "role": "main",
+      "status": "alive",
+      "fields": {
+        "nickname": "La Fusée",
+        "age": "19 ans",
+        "gender": "female",
+        "occupation": "Livreuse à vélo de nuit",
+        "origin": "@loc:valmont",
+        "firstAppearance": "@node:e1s1",
+        "description": "Toujours en retard, toujours en mouvement. Livre la nuit pour payer le loyer et les études de sa sœur.",
+        "mainGoal": "Récupérer son reflet avant de s'effacer complètement.",
+        "distinctiveTrait": "Parle à son vélo. Ne se regarde jamais dans les miroirs.",
+        "height": "1,65 m",
+        "build": "athletic",
+        "hair": "Courts, décolorés en rose aux pointes",
+        "eyes": "Marron",
+        "mainOutfit": "Coupe-vent jaune fluo, sac isotherme, casque autocollé",
+        "colorPalette": [
+          "#f5c518",
+          "#e8505b",
+          "#1b1f3b"
+        ],
+        "voice": "Rapide, sarcastique, se casse quand elle est émue.",
+        "psychology": "S'occupe de tout le monde pour ne pas avoir à s'occuper d'elle.",
+        "traits": [
+          "Débrouillarde",
+          "Sarcastique",
+          "Loyale"
+        ],
+        "strengths": [
+          "Connaît chaque rue de Valmont",
+          "Ne lâche rien"
+        ],
+        "flaws": [
+          "Refuse l'aide",
+          "Fuit les sentiments"
+        ],
+        "deepDesire": "Qu'on prenne soin d'elle, pour une fois.",
+        "fears": "Devenir invisible pour ceux qu'elle aime.",
+        "formativeEvent": "Le départ de son père, quand elle avait douze ans.",
+        "innerConflict": "Elle demande à son reflet de revenir, mais ne lui a jamais demandé comment il allait.",
+        "plannedArc": "De celle qui porte tout seule à celle qui négocie, partage et se laisse aider.",
+        "powers": "Aucun pouvoir propre ; elle voit l'Envers depuis que son reflet est parti.",
+        "powerLimits": "Chaque nuit sans reflet, elle s'efface un peu plus."
+      },
+      "portrait": {
+        "kind": "portrait",
+        "background": [
+          245,
+          197,
+          24
+        ],
+        "figure": [
+          27,
+          31,
+          59
+        ]
+      },
+      "gallery": [
+        {
+          "image": {
+            "kind": "portrait",
+            "background": [
+              232,
+              80,
+              91
+            ],
+            "figure": [
+              245,
+              197,
+              24
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "sei",
+      "firstName": "Sei",
+      "lastName": "",
+      "role": "main",
+      "status": "alive",
+      "fields": {
+        "nickname": "Le reflet d'Ines",
+        "age": "19 ans (comme Ines)",
+        "gender": "female",
+        "occupation": "Reflet démissionnaire",
+        "origin": "@loc:envers",
+        "firstAppearance": "@node:pr01",
+        "description": "Le reflet d'Ines, qui a passé dix-neuf ans à copier ses gestes et a fini par écrire sa démission.",
+        "mainGoal": "Vivre une vie à elle — et protéger Ines de Clarté.",
+        "distinctiveTrait": "Écrit tout à l'envers. Porte les mêmes habits qu'Ines, en couleurs inversées.",
+        "height": "1,65 m",
+        "build": "athletic",
+        "hair": "Courts, pointes bleues",
+        "eyes": "Marron",
+        "mainOutfit": "Coupe-vent bleu nuit, le même qu'Ines en négatif",
+        "colorPalette": [
+          "#0a3ae7",
+          "#17afa4",
+          "#e4e0c4"
+        ],
+        "voice": "Calme, posée, l'exact contraire d'Ines.",
+        "psychology": "A tout vu d'Ines, y compris ce qu'Ines ne regarde pas.",
+        "traits": [
+          "Patiente",
+          "Ironique",
+          "Secrète"
+        ],
+        "strengths": [
+          "Traverse n'importe quelle vitre",
+          "Connaît Ines par cœur"
+        ],
+        "flaws": [
+          "Ne dit jamais toute la vérité",
+          "Rancunière"
+        ],
+        "deepDesire": "Qu'Ines la regarde vraiment, une fois.",
+        "fears": "Finir dans une vitre de Clarté.",
+        "secret": "Elle est partie parce que Clarté traquait les reflets des livreurs de nuit.",
+        "plannedArc": "De la fugueuse au partenaire : elle obtient un contrat, pas un retour.",
+        "powers": "Traversée des vitres, vue de tous les miroirs de la ville.",
+        "powerLimits": "Ne peut pas toucher le monde des vivants sans passer par Ines."
+      },
+      "portrait": {
+        "kind": "portrait",
+        "background": [
+          10,
+          58,
+          231
+        ],
+        "figure": [
+          228,
+          224,
+          196
+        ]
+      }
+    },
+    {
+      "key": "malo",
+      "firstName": "Malo",
+      "lastName": "Bénard",
+      "role": "ally",
+      "status": "alive",
+      "fields": {
+        "age": "21 ans",
+        "gender": "male",
+        "occupation": "Apprenti miroitier",
+        "origin": "@loc:verriers",
+        "firstAppearance": "@node:e1s2",
+        "description": "Grand, maladroit, poli à l'excès. Il voit les reflets depuis l'enfance et a appris à ne pas en parler.",
+        "mainGoal": "Devenir maître miroitier et garder la boutique d'Odile ouverte.",
+        "distinctiveTrait": "S'excuse auprès des objets qu'il fait tomber.",
+        "build": "slim",
+        "hair": "Bruns, bouclés, plein de poussière de verre",
+        "eyes": "Verts, derrière des lunettes rafistolées",
+        "mainOutfit": "Tablier de cuir, gants coupés",
+        "colorPalette": [
+          "#6b8f71",
+          "#8a6a4a",
+          "#f2efe9"
+        ],
+        "traits": [
+          "Doux",
+          "Têtu en silence",
+          "Précis"
+        ],
+        "fears": "Que quelqu'un d'autre disparaisse comme son frère.",
+        "secret": "Son frère aîné est entré dans la Galerie des glaces à dix ans et n'est jamais ressorti.",
+        "powers": "Sait tailler une Traversée dans n'importe quel miroir."
+      },
+      "portrait": {
+        "kind": "portrait",
+        "background": [
+          107,
+          143,
+          113
+        ],
+        "figure": [
+          242,
+          239,
+          233
+        ]
+      }
+    },
+    {
+      "key": "odile",
+      "firstName": "Odile",
+      "lastName": "Fournier",
+      "role": "mentor",
+      "status": "alive",
+      "fields": {
+        "age": "74 ans",
+        "gender": "female",
+        "occupation": "Maîtresse miroitière",
+        "origin": "@loc:verriers",
+        "firstAppearance": "@node:e2s1",
+        "description": "Petite, sèche, fume la pipe devant la boutique. Dernière maîtresse de l'Ordre de l'Étain.",
+        "mainGoal": "Transmettre le métier avant que Clarté ne rachète tout le quartier.",
+        "distinctiveTrait": "Vérifie le reflet de chaque client avant de lui répondre.",
+        "colorPalette": [
+          "#5a4632",
+          "#c8b28a",
+          "#2c2c2c"
+        ],
+        "traits": [
+          "Bourrue",
+          "Juste",
+          "Drôle à froid"
+        ],
+        "secret": "Elle a signé, jeune, un pacte avec son propre reflet : il vit dans le grand miroir du fond.",
+        "powers": "Lit l'âge d'un reflet ; ouvre et ferme les Traversées."
+      },
+      "portrait": {
+        "kind": "portrait",
+        "background": [
+          200,
+          178,
+          138
+        ],
+        "figure": [
+          90,
+          70,
+          50
+        ]
+      }
+    },
+    {
+      "key": "capucine",
+      "firstName": "Capucine",
+      "lastName": "Varga",
+      "role": "secondary",
+      "status": "alive",
+      "fields": {
+        "nickname": "Capu",
+        "age": "15 ans",
+        "gender": "female",
+        "occupation": "Lycéenne",
+        "origin": "@loc:valmont",
+        "firstAppearance": "@node:e1s1",
+        "description": "Petite sœur d'Ines, brillante et insolente, qui veut faire médecine.",
+        "mainGoal": "Avoir son bac avec mention, et que sa sœur dorme enfin.",
+        "traits": [
+          "Insolente",
+          "Lucide",
+          "Tendre en cachette"
+        ],
+        "colorPalette": [
+          "#c85bd6",
+          "#f2efe9"
+        ]
+      },
+      "portrait": {
+        "kind": "portrait",
+        "background": [
+          200,
+          91,
+          214
+        ],
+        "figure": [
+          242,
+          239,
+          233
+        ]
+      }
+    },
+    {
+      "key": "nadia",
+      "firstName": "Nadia",
+      "lastName": "Varga",
+      "role": "secondary",
+      "status": "alive",
+      "fields": {
+        "age": "46 ans",
+        "gender": "female",
+        "occupation": "Infirmière de nuit",
+        "firstAppearance": "@node:e1s1",
+        "description": "Mère d'Ines et de Capucine. Travaille de nuit, dort le jour ; on se croise au petit-déjeuner.",
+        "traits": [
+          "Épuisée",
+          "Drôle",
+          "Protectrice"
+        ],
+        "fears": "Que ses filles grandissent sans elle."
+      },
+      "portrait": {
+        "kind": "portrait",
+        "background": [
+          230,
+          200,
+          190
+        ],
+        "figure": [
+          120,
+          80,
+          70
+        ]
+      }
+    },
+    {
+      "key": "lazare",
+      "firstName": "Lazare",
+      "lastName": "Quint",
+      "role": "antagonist",
+      "status": "alive",
+      "fields": {
+        "age": "52 ans",
+        "gender": "male",
+        "occupation": "Fondateur et PDG de Clarté",
+        "firstAppearance": "@node:e4s2",
+        "description": "Élégant, souriant, d'une politesse parfaite. Il n'a aucun reflet et ne s'en cache pas.",
+        "mainGoal": "Rendre son reflet à sa fille Véra — quel qu'en soit le prix pour les autres.",
+        "distinctiveTrait": "Ne cligne jamais des yeux devant une vitre.",
+        "colorPalette": [
+          "#e8f4f8",
+          "#78c8e6",
+          "#0a0f1e"
+        ],
+        "traits": [
+          "Charmant",
+          "Méthodique",
+          "Désespéré"
+        ],
+        "secret": "Il a lui-même vendu son reflet, il y a vingt ans, pour fonder Clarté.",
+        "motivations": "Sa fille.",
+        "powers": "Ses vitres boivent les reflets qui s'y attardent."
+      },
+      "portrait": {
+        "kind": "portrait",
+        "background": [
+          232,
+          244,
+          248
+        ],
+        "figure": [
+          10,
+          15,
+          30
+        ]
+      }
+    },
+    {
+      "key": "vera",
+      "firstName": "Véra",
+      "lastName": "Quint",
+      "role": "secondary",
+      "status": "alive",
+      "fields": {
+        "age": "17 ans (en paraît 7)",
+        "gender": "female",
+        "occupation": "Fille de Lazare",
+        "firstAppearance": "@node:e4s3",
+        "description": "Enfant pâle qui ne vieillit plus depuis que son reflet a été pris dans la Galerie des glaces.",
+        "traits": [
+          "Grave",
+          "Curieuse",
+          "Seule"
+        ],
+        "mainGoal": "Sortir de la tour."
+      },
+      "portrait": {
+        "kind": "portrait",
+        "background": [
+          240,
+          240,
+          250
+        ],
+        "figure": [
+          200,
+          200,
+          220
+        ]
+      }
+    },
+    {
+      "key": "yun",
+      "firstName": "Yun",
+      "lastName": "Desrosiers",
+      "role": "ally",
+      "status": "alive",
+      "fields": {
+        "nickname": "@yun.lumiere",
+        "age": "22 ans",
+        "gender": "female",
+        "occupation": "Influenceuse beauté",
+        "firstAppearance": "@node:e4s1",
+        "description": "Un million d'abonnés, ring light dans le sac. Son reflet est de plus en plus pâle à force de filtres.",
+        "traits": [
+          "Bavarde",
+          "Courageuse",
+          "Vaniteuse et le sait"
+        ],
+        "mainGoal": "Comprendre pourquoi ses vidéos ne montrent plus son visage.",
+        "colorPalette": [
+          "#ffb3c7",
+          "#ffffff"
+        ]
+      },
+      "portrait": {
+        "kind": "portrait",
+        "background": [
+          255,
+          179,
+          199
+        ],
+        "figure": [
+          60,
+          30,
+          40
+        ]
+      }
+    },
+    {
+      "key": "agathe",
+      "firstName": "Agathe",
+      "lastName": "Morel",
+      "role": "secondary",
+      "status": "alive",
+      "fields": {
+        "age": "38 ans",
+        "gender": "female",
+        "occupation": "Inspectrice, bureau des Affaires réfléchies",
+        "firstAppearance": "@node:e5s2",
+        "description": "Seule membre d'un service que tout le monde croit supprimé. Imper, café froid, dossiers en carton.",
+        "traits": [
+          "Obstinée",
+          "Méfiante",
+          "Intègre"
+        ],
+        "mainGoal": "Prouver que Clarté fait disparaître des gens."
+      },
+      "portrait": {
+        "kind": "portrait",
+        "background": [
+          120,
+          120,
+          110
+        ],
+        "figure": [
+          40,
+          40,
+          40
+        ]
+      }
+    },
+    {
+      "key": "tain",
+      "firstName": "Le Tain",
+      "lastName": "",
+      "role": "antagonist",
+      "status": "alive",
+      "fields": {
+        "gender": "other",
+        "occupation": "Porte-parole du syndicat des reflets fugueurs",
+        "firstAppearance": "@node:e3s2",
+        "description": "Le reflet d'un miroir brisé il y a un siècle : mille éclats qui parlent d'une seule voix.",
+        "traits": [
+          "Solennel",
+          "Rancunier",
+          "Juste"
+        ],
+        "mainGoal": "Qu'aucun reflet ne soit plus jamais obligé de copier.",
+        "powers": "Se recompose dans n'importe quel éclat."
+      },
+      "portrait": {
+        "kind": "portrait",
+        "background": [
+          150,
+          160,
+          200
+        ],
+        "figure": [
+          230,
+          230,
+          240
+        ]
+      }
+    },
+    {
+      "key": "rami",
+      "firstName": "Rami",
+      "lastName": "Haddad",
+      "role": "extra",
+      "status": "alive",
+      "fields": {
+        "age": "55 ans",
+        "gender": "male",
+        "occupation": "Patron de Chez Rami",
+        "firstAppearance": "@node:e1s2",
+        "description": "Nourrit tous les livreurs de Valmont à crédit et répète qu'il va fermer."
+      }
+    },
+    {
+      "key": "gaspard",
+      "firstName": "Gaspard",
+      "lastName": "",
+      "role": "extra",
+      "status": "alive",
+      "fields": {
+        "gender": "male",
+        "occupation": "Chat de la miroiterie",
+        "firstAppearance": "@node:e2s1",
+        "description": "Gros chat roux qui n'a jamais eu de reflet et ne s'en porte pas plus mal."
+      }
+    }
+  ],
+  "items": [
+    {
+      "key": "velo",
+      "name": "Fusée, le vélo cargo",
+      "type": "tool",
+      "status": "worn",
+      "fields": {
+        "description": "Vélo cargo jaune d'Ines, recollé de partout. Elle lui parle.",
+        "material": "Acier, scotch et autocollants",
+        "use": "Livraisons ; fuite",
+        "firstAppearance": "@node:e1s1"
+      },
+      "portrait": {
+        "kind": "swatches",
+        "colors": [
+          [
+            245,
+            197,
+            24
+          ],
+          [
+            27,
+            31,
+            59
+          ]
+        ],
+        "width": 120,
+        "height": 120
+      }
+    },
+    {
+      "key": "postit",
+      "name": "Le post-it de démission",
+      "type": "letter",
+      "status": "intact",
+      "fields": {
+        "description": "Post-it jaune collé à l'intérieur du miroir, écrit à l'envers.",
+        "author": "Sei",
+        "recipient": "Ines",
+        "content": "« Je démissionne. Ne me cherche pas. — S. »",
+        "writtenOn": "Nuit 0",
+        "firstAppearance": "@node:e1s3"
+      },
+      "portrait": {
+        "kind": "swatches",
+        "colors": [
+          [
+            255,
+            230,
+            80
+          ]
+        ],
+        "width": 120,
+        "height": 120
+      }
+    },
+    {
+      "key": "diamant",
+      "name": "Le diamant d'Odile",
+      "type": "tool",
+      "status": "intact",
+      "fields": {
+        "description": "Coupe-verre à pointe de diamant transmis de mère en fille chez les Fournier. Taille les Traversées.",
+        "material": "Diamant, manche en buis",
+        "rarity": "unique",
+        "history": "Quatre générations de Fournier.",
+        "firstAppearance": "@node:e2s2"
+      }
+    },
+    {
+      "key": "miroir-poche",
+      "name": "Le miroir de poche",
+      "type": "artifact",
+      "status": "intact",
+      "fields": {
+        "description": "Petit miroir rond qu'Odile prête à Ines : Sei peut y apparaître quand elle le veut bien.",
+        "powers": "Garde un lien avec un reflet en fuite.",
+        "rarity": "rare",
+        "firstAppearance": "@node:e2s3"
+      }
+    },
+    {
+      "key": "carnet-odile",
+      "name": "Le registre de l'Étain",
+      "type": "book",
+      "status": "worn",
+      "fields": {
+        "description": "Registre où l'Ordre de l'Étain note depuis 1700 chaque reflet disparu de Valmont.",
+        "author": "L'Ordre de l'Étain",
+        "content": "1 412 noms ; les 212 derniers datent de moins de dix ans.",
+        "firstAppearance": "@node:e2s1"
+      }
+    },
+    {
+      "key": "badge",
+      "name": "Le badge Clarté",
+      "type": "key",
+      "status": "stolen",
+      "fields": {
+        "description": "Badge d'accès volé par Yun lors d'un tournage dans la tour.",
+        "opens": "Les étages 1 à 39 de la tour Clarté",
+        "firstAppearance": "@node:e4s2"
+      }
+    },
+    {
+      "key": "vitre-clarte",
+      "name": "Vitre Clarté modèle V",
+      "type": "@itype:vitre",
+      "status": "intact",
+      "fields": {
+        "description": "Vitrage « intelligent » posé dans toute la ville. Il affiche des publicités et absorbe les reflets qui s'y attardent.",
+        "creator": "Clarté",
+        "powers": "Capture les reflets",
+        "firstAppearance": "@node:e4s1"
+      },
+      "portrait": {
+        "kind": "swatches",
+        "colors": [
+          [
+            120,
+            200,
+            230
+          ],
+          [
+            10,
+            15,
+            30
+          ]
+        ],
+        "width": 120,
+        "height": 120
+      }
+    },
+    {
+      "key": "contrat",
+      "name": "Le contrat d'Ines et Sei",
+      "type": "contract",
+      "status": "intact",
+      "fields": {
+        "description": "Contrat écrit à l'endroit sur une face, à l'envers sur l'autre, signé sur une vitre.",
+        "writtenOn": "Nuit 30",
+        "firstAppearance": "@node:e6s3"
+      }
+    },
+    {
+      "key": "photo",
+      "name": "La photo de famille",
+      "type": "photo",
+      "status": "damaged",
+      "fields": {
+        "description": "Photo des Varga sur le frigo, où Ines pâlit de jour en jour.",
+        "firstAppearance": "@node:e1s1",
+        "content": "Nadia, Capucine et Ines au Pont des Lunettes."
+      }
+    },
+    {
+      "key": "ring-light",
+      "name": "La ring light de Yun",
+      "type": "lamp",
+      "status": "intact",
+      "fields": {
+        "description": "Anneau lumineux de Yun. Sa lumière froide fait apparaître les reflets fugueurs.",
+        "powers": "Révèle les reflets",
+        "firstAppearance": "@node:e4s1"
+      }
+    },
+    {
+      "key": "sac",
+      "name": "Le sac isotherme",
+      "type": "container",
+      "status": "worn",
+      "fields": {
+        "description": "Grand cube isotherme d'Ines. Sei s'y cache dans la doublure argentée.",
+        "contents": "Commandes, gants, un livre de bio de Capucine",
+        "firstAppearance": "@node:e1s2"
+      }
+    }
+  ],
+  "species": [
+    {
+      "key": "pigeon",
+      "name": "Pigeon double",
+      "type": "bird",
+      "status": "common",
+      "fields": {
+        "description": "Pigeon dont le reflet vole toujours une seconde en retard.",
+        "diet": "omnivore",
+        "temperament": "docile",
+        "dangerLevel": "none",
+        "habitat": "Toits et vitrines",
+        "firstAppearance": "@node:e1s1"
+      }
+    },
+    {
+      "key": "eclat",
+      "name": "Éclat errant",
+      "type": "@stype:reflet",
+      "status": "common",
+      "fields": {
+        "description": "Fragment de reflet sans propriétaire, qui erre dans les vitres en imitant les passants.",
+        "size": "De la taille d'une main",
+        "diet": "other",
+        "temperament": "unpredictable",
+        "dangerLevel": "low",
+        "abilities": [
+          "Imite les gestes",
+          "Se fond dans les vitres"
+        ],
+        "habitat": "L'Envers",
+        "firstAppearance": "@node:e3s1"
+      },
+      "portrait": {
+        "kind": "swatches",
+        "colors": [
+          [
+            200,
+            210,
+            230
+          ],
+          [
+            150,
+            160,
+            200
+          ]
+        ],
+        "width": 120,
+        "height": 120
+      }
+    },
+    {
+      "key": "glouton",
+      "name": "Glouton de vitre",
+      "type": "@stype:reflet",
+      "status": "rare",
+      "fields": {
+        "description": "Reflet sauvage né dans les vitres Clarté : une ombre sans visage qui dévore les éclats.",
+        "diet": "carnivore",
+        "temperament": "aggressive",
+        "dangerLevel": "high",
+        "abilities": [
+          "Avale les reflets",
+          "Traverse le verre"
+        ],
+        "habitat": "Tour Clarté",
+        "firstAppearance": "@node:e4s3"
+      }
+    },
+    {
+      "key": "lierre",
+      "name": "Lierre d'étain",
+      "type": "magicPlant",
+      "status": "rare",
+      "fields": {
+        "description": "Lierre argenté qui pousse sur le dos des vieux miroirs et garde la mémoire de ce qu'ils ont vu.",
+        "height": "Jusqu'à 2 m",
+        "toxicity": "none",
+        "edible": "no",
+        "uses": [
+          "Lire le passé d'un miroir"
+        ],
+        "firstAppearance": "@node:e2s1"
+      }
+    },
+    {
+      "key": "mouette",
+      "name": "Mouette de la Lisse",
+      "type": "bird",
+      "status": "common",
+      "fields": {
+        "description": "Mouette du fleuve qui vole la nourriture des livreurs.",
+        "diet": "omnivore",
+        "temperament": "aggressive",
+        "dangerLevel": "low",
+        "habitat": "Quais de la Lisse",
+        "firstAppearance": "@node:e1s3"
+      }
+    },
+    {
+      "key": "luciole",
+      "name": "Luciole de néon",
+      "type": "insect",
+      "status": "common",
+      "fields": {
+        "description": "Insecte de l'Envers attiré par les enseignes : il éclaire les ruelles inversées.",
+        "abilities": [
+          "Lumière froide"
+        ],
+        "firstAppearance": "@node:e3s1"
+      }
+    },
+    {
+      "key": "buee",
+      "name": "Mousse de buée",
+      "type": "mushroom",
+      "status": "common",
+      "fields": {
+        "description": "Moisissure qui pousse dans les salles de bains et écrit des mots sur les miroirs embués.",
+        "properties": "Transmet des messages courts entre reflets",
+        "edible": "no",
+        "firstAppearance": "@node:pr01"
+      }
+    },
+    {
+      "key": "silure",
+      "name": "Silure du grand miroir",
+      "type": "fish",
+      "status": "legendary",
+      "fields": {
+        "description": "Poisson géant de la Lisse, dont le reflet nage dans l'Envers sous le Pont des Lunettes.",
+        "diet": "omnivore"
+      }
+    },
+    {
+      "key": "tilleul",
+      "name": "Tilleul des quais",
+      "type": "tree",
+      "status": "common",
+      "fields": {
+        "description": "Tilleuls des quais de Valmont ; leurs feuilles sont les seules vertes dans l'Envers.",
+        "uses": [
+          "Repère dans l'Envers",
+          "Tisane"
+        ]
+      }
+    },
+    {
+      "key": "rat",
+      "name": "Rat de vitrine",
+      "type": "mammal",
+      "status": "common",
+      "fields": {
+        "description": "Rat qui vit derrière les vitrines et se nourrit de reflets de nourriture.",
+        "diet": "omnivore",
+        "temperament": "wary",
+        "dangerLevel": "none",
+        "habitat": "Boutiques du quartier des Verriers"
+      }
+    }
+  ],
+  "factions": [
+    {
+      "key": "clarte",
+      "name": "Clarté",
+      "type": "company",
+      "status": "rising",
+      "fields": {
+        "description": "Entreprise de vitrages intelligents qui équipe la ville. Ses vitres absorbent les reflets.",
+        "goals": "Équiper chaque fenêtre de Valmont avant la fin de l'année.",
+        "influence": "national",
+        "founded": "Il y a vingt ans",
+        "firstAppearance": "@node:e4s1"
+      },
+      "portrait": {
+        "kind": "swatches",
+        "colors": [
+          [
+            120,
+            200,
+            230
+          ],
+          [
+            232,
+            244,
+            248
+          ]
+        ],
+        "width": 120,
+        "height": 120
+      }
+    },
+    {
+      "key": "tain-synd",
+      "name": "Syndicat du Tain",
+      "type": "@ftype:syndicat",
+      "status": "underground",
+      "fields": {
+        "description": "Syndicat clandestin des reflets fugueurs de l'Envers.",
+        "motto": "Nous ne copions plus.",
+        "membership": "Environ trois cents reflets",
+        "goals": "Un contrat pour chaque reflet.",
+        "firstAppearance": "@node:e3s2"
+      }
+    },
+    {
+      "key": "etain",
+      "name": "Ordre de l'Étain",
+      "type": "brotherhood",
+      "status": "declining",
+      "fields": {
+        "description": "Confrérie des maîtres miroitiers qui surveillent les Traversées depuis 1700.",
+        "history": "Ils étaient quarante en 1900 ; il ne reste qu'Odile.",
+        "firstAppearance": "@node:e2s1"
+      }
+    },
+    {
+      "key": "miroitiers",
+      "name": "Guilde des Miroitiers de Valmont",
+      "type": "guild",
+      "status": "declining",
+      "fields": {
+        "description": "Association professionnelle des vitriers du quartier, rachetée peu à peu par Clarté.",
+        "trade": [
+          "Vitres",
+          "Miroirs",
+          "Encadrements"
+        ],
+        "influence": "local",
+        "firstAppearance": "@node:e2s1"
+      }
+    },
+    {
+      "key": "pedaleurs",
+      "name": "Les Pédaleurs de minuit",
+      "type": "club",
+      "status": "active",
+      "fields": {
+        "description": "Bande de livreurs de nuit qui se retrouvent Chez Rami. Ils connaissent toutes les rues.",
+        "activities": [
+          "Livraisons",
+          "Courses sur les quais",
+          "Entraide"
+        ],
+        "influence": "local",
+        "firstAppearance": "@node:e1s2"
+      }
+    },
+    {
+      "key": "affaires",
+      "name": "Bureau des Affaires réfléchies",
+      "type": "guard",
+      "status": "active",
+      "fields": {
+        "description": "Service de police chargé des disparitions inexpliquées ; officiellement supprimé en 1986.",
+        "strength": "Une inspectrice",
+        "secrets": "Il n'a jamais été supprimé : on l'a oublié.",
+        "firstAppearance": "@node:e5s2"
+      }
+    },
+    {
+      "key": "lucioles",
+      "name": "Les Lucioles",
+      "type": "movement",
+      "status": "rising",
+      "fields": {
+        "description": "La communauté d'abonnés de Yun, qui finit par chercher les reflets disparus dans toute la ville.",
+        "goals": "Retrouver le visage de Yun.",
+        "firstAppearance": "@node:e4s1"
+      }
+    },
+    {
+      "key": "conseil",
+      "name": "Conseil municipal de Valmont",
+      "type": "council",
+      "status": "active",
+      "fields": {
+        "description": "Le conseil qui a signé le contrat « Valmont Ville Claire » avec Clarté.",
+        "influence": "local"
+      }
+    },
+    {
+      "key": "quint",
+      "name": "Famille Quint",
+      "type": "nobleHouse",
+      "status": "declining",
+      "fields": {
+        "description": "Vieille famille de verriers ruinée, relevée par Lazare.",
+        "lineage": "Verriers depuis 1720",
+        "firstAppearance": "@node:e4s2"
+      }
+    },
+    {
+      "key": "contrebande",
+      "name": "Les Passeurs de verre",
+      "type": "smugglers",
+      "status": "underground",
+      "fields": {
+        "description": "Contrebandiers qui revendent des éclats de reflets comme filtres de beauté.",
+        "activities": [
+          "Trafic d'éclats",
+          "Faux filtres de beauté"
+        ]
+      }
+    }
+  ],
+  "peoples": [
+    {
+      "key": "reflets",
+      "name": "Les Reflets",
+      "type": "spiritBeings",
+      "status": "living",
+      "fields": {
+        "description": "Les doubles qui vivent dans chaque surface réfléchissante et copient les vivants.",
+        "appearance": "Comme leur vivant, couleurs inversées",
+        "lifespan": "Celle de leur vivant",
+        "temperament": "Patients, ironiques",
+        "spread": "worldwide",
+        "firstAppearance": "@node:pr01"
+      },
+      "portrait": {
+        "kind": "swatches",
+        "colors": [
+          [
+            150,
+            160,
+            200
+          ],
+          [
+            228,
+            224,
+            196
+          ]
+        ],
+        "width": 120,
+        "height": 120
+      }
+    },
+    {
+      "key": "valmontais",
+      "name": "Valmontais",
+      "type": "ethnicGroup",
+      "status": "living",
+      "fields": {
+        "description": "Les habitants de Valmont, fiers de leurs verreries.",
+        "population": "180 000",
+        "customs": "On toque deux fois sur une vitre avant de la nettoyer.",
+        "spread": "local",
+        "firstAppearance": "@node:e1s1"
+      }
+    },
+    {
+      "key": "sans-reflet",
+      "name": "Les Sans-Reflet",
+      "type": "socialClass",
+      "status": "growing",
+      "fields": {
+        "description": "Les gens dont le reflet a disparu ; on les oublie peu à peu.",
+        "privileges": "Aucun ; ils ne sont même plus sur les listes",
+        "society": "Se retrouvent la nuit, là où personne ne regarde",
+        "firstAppearance": "@node:e5s1"
+      }
+    },
+    {
+      "key": "envers-langue",
+      "name": "Le Rebours",
+      "type": "language",
+      "status": "living",
+      "fields": {
+        "description": "La langue des reflets : du français écrit et parlé à l'envers.",
+        "writingSystem": "Alphabet latin, de droite à gauche",
+        "firstAppearance": "@node:e3s1"
+      }
+    },
+    {
+      "key": "argot",
+      "name": "L'argot des livreurs",
+      "type": "@ptype:argot",
+      "status": "living",
+      "fields": {
+        "description": "« Une fusée » : une livraison urgente. « Un fantôme » : un client qui ne répond pas.",
+        "firstAppearance": "@node:e1s2"
+      }
+    },
+    {
+      "key": "fete",
+      "name": "La Nuit des Miroirs",
+      "type": "tradition",
+      "status": "declining",
+      "fields": {
+        "description": "Le 21 décembre, on voile tous les miroirs de Valmont pour laisser les reflets se reposer.",
+        "occasion": "Solstice d'hiver",
+        "firstAppearance": "@node:e6s3"
+      }
+    },
+    {
+      "key": "dame",
+      "name": "La Dame d'Étain",
+      "type": "deity",
+      "status": "legendary",
+      "fields": {
+        "description": "Figure de légende des verriers : le premier reflet, qui a choisi de rester dans le verre.",
+        "domains": [
+          "Miroirs",
+          "Mémoire",
+          "Accords"
+        ]
+      }
+    },
+    {
+      "key": "culte-tain",
+      "name": "La foi du Tain",
+      "type": "religion",
+      "status": "living",
+      "fields": {
+        "description": "Croyance des reflets : un jour, chacun pourra choisir de copier ou non.",
+        "beliefs": "Le Grand Accord viendra.",
+        "firstAppearance": "@node:e3s2"
+      }
+    },
+    {
+      "key": "legende",
+      "name": "La légende du Premier Reflet",
+      "type": "mythology",
+      "status": "legendary",
+      "fields": {
+        "description": "Le mythe fondateur de l'Envers.",
+        "myths": "Le premier verrier de Valmont a vu son reflet lui sourire avant lui."
+      }
+    },
+    {
+      "key": "double-pas",
+      "name": "Le Double Pas",
+      "type": "philosophy",
+      "status": "living",
+      "fields": {
+        "description": "La philosophie d'Odile : on ne commande pas à son reflet, on marche avec lui.",
+        "principles": "Un pas pour toi, un pas pour lui."
+      }
+    }
+  ],
+  "magic": [
+    {
+      "key": "reflexion",
+      "name": "La Réflexion",
+      "type": "magicSystem",
+      "status": "secret",
+      "fields": {
+        "aliases": "Le métier de l'Étain",
+        "description": "Les lois qui lient chaque vivant à son reflet.",
+        "rules": "Un vivant sans reflet s'efface en trente nuits. Un reflet sans vivant pâlit.",
+        "cost": "Un peu de soi à chaque Traversée",
+        "limits": "Rien sans surface qui renvoie la lumière",
+        "whoCanUse": "Ceux qui voient l'Envers",
+        "rarity": "rare",
+        "firstAppearance": "@node:e2s1"
+      }
+    },
+    {
+      "key": "traversee",
+      "name": "La Traversée",
+      "type": "technique",
+      "status": "secret",
+      "fields": {
+        "description": "Passer de l'autre côté d'un miroir qui vous a déjà vu.",
+        "activation": "Toquer deux fois, souffler sur la vitre, entrer dans la buée",
+        "risks": "Oublier de quel côté on vient après une heure",
+        "firstAppearance": "@node:e2s2"
+      }
+    },
+    {
+      "key": "rappel",
+      "name": "Le Rappel",
+      "type": "technique",
+      "status": "rare",
+      "fields": {
+        "description": "Appeler son reflet par son vrai nom dans un miroir de poche.",
+        "requirements": "Connaître le nom que le reflet s'est choisi",
+        "firstAppearance": "@node:e3s3"
+      }
+    },
+    {
+      "key": "capture",
+      "name": "La Capture",
+      "type": "forbiddenArt",
+      "status": "forbidden",
+      "fields": {
+        "description": "Piéger un reflet dans un verre traité. La technique secrète de Clarté.",
+        "effects": "Le vivant s'efface ; le reflet alimente les écrans.",
+        "risks": "Le verre se fêle s'il garde plus de mille reflets",
+        "firstAppearance": "@node:e4s2"
+      }
+    },
+    {
+      "key": "etamage",
+      "name": "L'Étamage vivant",
+      "type": "alchemy",
+      "status": "forgotten",
+      "fields": {
+        "description": "Fabriquer un miroir avec de l'étain et un souvenir.",
+        "materials": "Étain, mercure, un souvenir heureux",
+        "firstAppearance": "@node:e2s1"
+      }
+    },
+    {
+      "key": "lignee",
+      "name": "La lignée Fournier",
+      "type": "bloodline",
+      "status": "rare",
+      "fields": {
+        "description": "Les femmes Fournier naissent en voyant l'Envers.",
+        "inheritance": "De mère en fille, sauf Odile qui n'a pas d'enfant"
+      }
+    },
+    {
+      "key": "buee-parlante",
+      "name": "La buée parlante",
+      "type": "spell",
+      "status": "active",
+      "fields": {
+        "description": "Écrire dans la buée d'un miroir pour laisser un message à son reflet.",
+        "duration": "Jusqu'à ce que la buée sèche",
+        "firstAppearance": "@node:pr01"
+      }
+    },
+    {
+      "key": "eclats",
+      "name": "L'Appel des éclats",
+      "type": "summoning",
+      "status": "rare",
+      "fields": {
+        "description": "Le Tain appelle à lui tous les éclats de la ville.",
+        "summoned": "Des centaines de fragments de reflets",
+        "risks": "Les éclats n'aiment pas repartir",
+        "firstAppearance": "@node:e6s1"
+      }
+    },
+    {
+      "key": "accord",
+      "name": "Le Grand Accord",
+      "type": "@mtype:clause",
+      "status": "legendary",
+      "fields": {
+        "description": "Clause légendaire : un contrat signé des deux côtés d'une vitre lie un vivant et son reflet à égalité.",
+        "firstAppearance": "@node:e6s3"
+      }
+    },
+    {
+      "key": "voile",
+      "name": "Le Voile",
+      "type": "ritual",
+      "status": "active",
+      "fields": {
+        "description": "Couvrir un miroir d'un drap pour qu'un reflet s'y repose.",
+        "materials": "Un drap blanc",
+        "duration": "Une nuit",
+        "firstAppearance": "@node:e5s3"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "sourceId": "@char:ines",
+      "targetId": "@char:sei",
+      "type": "other",
+      "label": "Vivante et reflet",
+      "description": "Dix-neuf ans de vie commune sans un mot.",
+      "directed": false,
+      "intensity": 5,
+      "sentiment": "neutral"
+    },
+    {
+      "sourceId": "@char:ines",
+      "targetId": "@char:capucine",
+      "type": "family",
+      "label": "Sœurs",
+      "description": "Ines paie les livres de Capu ; Capu lui fait réviser la bio.",
+      "directed": false,
+      "intensity": 5,
+      "sentiment": "positive",
+      "familyLink": "sibling"
+    },
+    {
+      "sourceId": "@char:nadia",
+      "targetId": "@char:ines",
+      "type": "family",
+      "label": "Mère et fille",
+      "description": "",
+      "directed": true,
+      "intensity": 4,
+      "sentiment": "positive",
+      "familyLink": "parent"
+    },
+    {
+      "sourceId": "@char:nadia",
+      "targetId": "@char:capucine",
+      "type": "family",
+      "label": "Mère et fille",
+      "description": "",
+      "directed": true,
+      "intensity": 4,
+      "sentiment": "positive",
+      "familyLink": "parent"
+    },
+    {
+      "sourceId": "@char:odile",
+      "targetId": "@char:malo",
+      "type": "mentor",
+      "label": "Maîtresse et apprenti",
+      "description": "",
+      "directed": true,
+      "intensity": 4,
+      "sentiment": "positive"
+    },
+    {
+      "sourceId": "@char:odile",
+      "targetId": "@char:ines",
+      "type": "mentor",
+      "label": "Lui apprend l'Envers",
+      "description": "",
+      "directed": true,
+      "intensity": 3,
+      "sentiment": "positive"
+    },
+    {
+      "sourceId": "@char:ines",
+      "targetId": "@char:malo",
+      "type": "love",
+      "label": "Ça commence",
+      "description": "Elle le trouve lent ; il la trouve trop rapide. Ils ont tous les deux raison.",
+      "directed": false,
+      "intensity": 2,
+      "sentiment": "positive"
+    },
+    {
+      "sourceId": "@char:lazare",
+      "targetId": "@char:vera",
+      "type": "family",
+      "label": "Père et fille",
+      "description": "",
+      "directed": true,
+      "intensity": 5,
+      "sentiment": "positive",
+      "familyLink": "parent"
+    },
+    {
+      "sourceId": "@char:ines",
+      "targetId": "@char:lazare",
+      "type": "enmity",
+      "label": "Adversaires",
+      "description": "",
+      "directed": false,
+      "intensity": 4,
+      "sentiment": "negative"
+    },
+    {
+      "sourceId": "@char:sei",
+      "targetId": "@char:tain",
+      "type": "alliance",
+      "label": "Membre du syndicat",
+      "description": "",
+      "directed": false,
+      "intensity": 3,
+      "sentiment": "neutral"
+    },
+    {
+      "sourceId": "@char:ines",
+      "targetId": "@char:yun",
+      "type": "rivalry",
+      "label": "Agaçante alliée",
+      "description": "Yun filme tout ; Ines déteste qu'on la filme.",
+      "directed": false,
+      "intensity": 3,
+      "sentiment": "neutral"
+    },
+    {
+      "sourceId": "@char:agathe",
+      "targetId": "@char:lazare",
+      "type": "enmity",
+      "label": "Enquête sur lui",
+      "description": "",
+      "directed": true,
+      "intensity": 3,
+      "sentiment": "negative"
+    },
+    {
+      "sourceId": "@char:ines",
+      "targetId": "@char:rami",
+      "type": "professional",
+      "label": "Son patron de nuit",
+      "description": "",
+      "directed": false,
+      "intensity": 3,
+      "sentiment": "positive"
+    },
+    {
+      "sourceId": "@char:malo",
+      "targetId": "@char:tain",
+      "type": "secret",
+      "label": "Le Tain sait où est son frère",
+      "description": "",
+      "directed": true,
+      "intensity": 3,
+      "sentiment": "neutral"
+    },
+    {
+      "sourceId": "@char:sei",
+      "targetId": "@char:vera",
+      "type": "friendship",
+      "label": "Se parlent à travers les vitres",
+      "description": "",
+      "directed": false,
+      "intensity": 3,
+      "sentiment": "positive"
+    }
+  ],
+  "graph": [
+    {
+      "characterId": "@char:ines",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "characterId": "@char:sei",
+      "x": 200,
+      "y": 0
+    },
+    {
+      "characterId": "@char:malo",
+      "x": 400,
+      "y": 0
+    },
+    {
+      "characterId": "@char:odile",
+      "x": 600,
+      "y": 0
+    },
+    {
+      "characterId": "@char:capucine",
+      "x": 800,
+      "y": 0
+    },
+    {
+      "characterId": "@char:nadia",
+      "x": 0,
+      "y": 180
+    },
+    {
+      "characterId": "@char:lazare",
+      "x": 200,
+      "y": 180
+    },
+    {
+      "characterId": "@char:vera",
+      "x": 400,
+      "y": 180
+    },
+    {
+      "characterId": "@char:yun",
+      "x": 600,
+      "y": 180
+    },
+    {
+      "characterId": "@char:agathe",
+      "x": 800,
+      "y": 180
+    },
+    {
+      "characterId": "@char:tain",
+      "x": 0,
+      "y": 360
+    },
+    {
+      "characterId": "@char:rami",
+      "x": 200,
+      "y": 360
+    },
+    {
+      "characterId": "@char:gaspard",
+      "x": 400,
+      "y": 360
+    }
+  ],
+  "characterLocations": [
+    {
+      "characterId": "@char:ines",
+      "locationId": "@loc:appart",
+      "type": "lives",
+      "label": "Sixième sans ascenseur"
+    },
+    {
+      "characterId": "@char:capucine",
+      "locationId": "@loc:appart",
+      "type": "lives",
+      "label": ""
+    },
+    {
+      "characterId": "@char:nadia",
+      "locationId": "@loc:appart",
+      "type": "lives",
+      "label": ""
+    },
+    {
+      "characterId": "@char:sei",
+      "locationId": "@loc:envers",
+      "type": "lives",
+      "label": "Depuis la démission"
+    },
+    {
+      "characterId": "@char:odile",
+      "locationId": "@loc:miroiterie",
+      "type": "owns",
+      "label": "Quatrième génération"
+    },
+    {
+      "characterId": "@char:malo",
+      "locationId": "@loc:miroiterie",
+      "type": "works",
+      "label": "Apprenti"
+    },
+    {
+      "characterId": "@char:lazare",
+      "locationId": "@loc:tour",
+      "type": "rules",
+      "label": "Dernier étage"
+    },
+    {
+      "characterId": "@char:vera",
+      "locationId": "@loc:tour",
+      "type": "imprisoned",
+      "label": "N'en sort jamais"
+    },
+    {
+      "characterId": "@char:tain",
+      "locationId": "@loc:envers-place",
+      "type": "frequents",
+      "label": "Tient assemblée"
+    },
+    {
+      "characterId": "@char:rami",
+      "locationId": "@loc:chez-rami",
+      "type": "owns",
+      "label": ""
+    },
+    {
+      "characterId": "@char:agathe",
+      "locationId": "@loc:commissariat",
+      "type": "works",
+      "label": "Sous-sol"
+    },
+    {
+      "characterId": "@char:ines",
+      "locationId": "@loc:chez-rami",
+      "type": "frequents",
+      "label": "Pause de 2 h"
+    },
+    {
+      "characterId": "@char:gaspard",
+      "locationId": "@loc:miroiterie",
+      "type": "lives",
+      "label": "Sur le comptoir"
+    }
+  ],
+  "worldLinks": [
+    {
+      "sourceKind": "character",
+      "sourceId": "@char:ines",
+      "targetKind": "item",
+      "targetId": "@item:velo",
+      "type": "owns",
+      "label": "Fusée"
+    },
+    {
+      "sourceKind": "character",
+      "sourceId": "@char:ines",
+      "targetKind": "item",
+      "targetId": "@item:sac",
+      "type": "owns",
+      "label": ""
+    },
+    {
+      "sourceKind": "character",
+      "sourceId": "@char:ines",
+      "targetKind": "item",
+      "targetId": "@item:miroir-poche",
+      "type": "uses",
+      "label": "Prêté par Odile"
+    },
+    {
+      "sourceKind": "character",
+      "sourceId": "@char:odile",
+      "targetKind": "item",
+      "targetId": "@item:diamant",
+      "type": "owns",
+      "label": "Héritage"
+    },
+    {
+      "sourceKind": "character",
+      "sourceId": "@char:malo",
+      "targetKind": "item",
+      "targetId": "@item:diamant",
+      "type": "uses",
+      "label": ""
+    },
+    {
+      "sourceKind": "character",
+      "sourceId": "@char:yun",
+      "targetKind": "item",
+      "targetId": "@item:ring-light",
+      "type": "owns",
+      "label": ""
+    },
+    {
+      "sourceKind": "character",
+      "sourceId": "@char:yun",
+      "targetKind": "item",
+      "targetId": "@item:badge",
+      "type": "owns",
+      "label": "Volé"
+    },
+    {
+      "sourceKind": "character",
+      "sourceId": "@char:odile",
+      "targetKind": "faction",
+      "targetId": "@faction:etain",
+      "type": "memberOf",
+      "label": "Dernière maîtresse"
+    },
+    {
+      "sourceKind": "character",
+      "sourceId": "@char:lazare",
+      "targetKind": "faction",
+      "targetId": "@faction:clarte",
+      "type": "founded",
+      "label": ""
+    },
+    {
+      "sourceKind": "character",
+      "sourceId": "@char:tain",
+      "targetKind": "faction",
+      "targetId": "@faction:tain-synd",
+      "type": "leads",
+      "label": ""
+    },
+    {
+      "sourceKind": "character",
+      "sourceId": "@char:sei",
+      "targetKind": "faction",
+      "targetId": "@faction:tain-synd",
+      "type": "memberOf",
+      "label": ""
+    },
+    {
+      "sourceKind": "character",
+      "sourceId": "@char:ines",
+      "targetKind": "faction",
+      "targetId": "@faction:pedaleurs",
+      "type": "memberOf",
+      "label": ""
+    },
+    {
+      "sourceKind": "character",
+      "sourceId": "@char:agathe",
+      "targetKind": "faction",
+      "targetId": "@faction:affaires",
+      "type": "leads",
+      "label": ""
+    },
+    {
+      "sourceKind": "character",
+      "sourceId": "@char:yun",
+      "targetKind": "faction",
+      "targetId": "@faction:lucioles",
+      "type": "leads",
+      "label": ""
+    },
+    {
+      "sourceKind": "character",
+      "sourceId": "@char:sei",
+      "targetKind": "people",
+      "targetId": "@people:reflets",
+      "type": "belongsTo",
+      "label": ""
+    },
+    {
+      "sourceKind": "character",
+      "sourceId": "@char:tain",
+      "targetKind": "people",
+      "targetId": "@people:envers-langue",
+      "type": "speaks",
+      "label": ""
+    },
+    {
+      "sourceKind": "character",
+      "sourceId": "@char:odile",
+      "targetKind": "magic",
+      "targetId": "@magic:traversee",
+      "type": "masters",
+      "label": ""
+    },
+    {
+      "sourceKind": "character",
+      "sourceId": "@char:odile",
+      "targetKind": "magic",
+      "targetId": "@magic:traversee",
+      "type": "teaches",
+      "label": ""
+    },
+    {
+      "sourceKind": "character",
+      "sourceId": "@char:lazare",
+      "targetKind": "magic",
+      "targetId": "@magic:capture",
+      "type": "masters",
+      "label": ""
+    },
+    {
+      "sourceKind": "faction",
+      "sourceId": "@faction:clarte",
+      "targetKind": "location",
+      "targetId": "@loc:tour",
+      "type": "basedIn",
+      "label": ""
+    },
+    {
+      "sourceKind": "faction",
+      "sourceId": "@faction:tain-synd",
+      "targetKind": "location",
+      "targetId": "@loc:envers-place",
+      "type": "basedIn",
+      "label": ""
+    },
+    {
+      "sourceKind": "faction",
+      "sourceId": "@faction:pedaleurs",
+      "targetKind": "location",
+      "targetId": "@loc:chez-rami",
+      "type": "basedIn",
+      "label": ""
+    },
+    {
+      "sourceKind": "faction",
+      "sourceId": "@faction:etain",
+      "targetKind": "magic",
+      "targetId": "@magic:capture",
+      "type": "forbids",
+      "label": ""
+    },
+    {
+      "sourceKind": "faction",
+      "sourceId": "@faction:clarte",
+      "targetKind": "faction",
+      "targetId": "@faction:tain-synd",
+      "type": "enemyOf",
+      "label": ""
+    },
+    {
+      "sourceKind": "faction",
+      "sourceId": "@faction:clarte",
+      "targetKind": "item",
+      "targetId": "@item:vitre-clarte",
+      "type": "controls",
+      "label": ""
+    },
+    {
+      "sourceKind": "species",
+      "sourceId": "@species:eclat",
+      "targetKind": "location",
+      "targetId": "@loc:envers",
+      "type": "livesIn",
+      "label": ""
+    },
+    {
+      "sourceKind": "species",
+      "sourceId": "@species:glouton",
+      "targetKind": "location",
+      "targetId": "@loc:tour",
+      "type": "livesIn",
+      "label": ""
+    },
+    {
+      "sourceKind": "item",
+      "sourceId": "@item:vitre-clarte",
+      "targetKind": "magic",
+      "targetId": "@magic:capture",
+      "type": "grants",
+      "label": ""
+    },
+    {
+      "sourceKind": "people",
+      "sourceId": "@people:reflets",
+      "targetKind": "location",
+      "targetId": "@loc:envers",
+      "type": "livesIn",
+      "label": ""
+    },
+    {
+      "sourceKind": "location",
+      "sourceId": "@loc:miroiterie",
+      "targetKind": "magic",
+      "targetId": "@magic:traversee",
+      "type": "sourceOf",
+      "label": ""
+    }
+  ],
+  "nodeLinks": [
+    {
+      "node": "@node:ep1",
+      "characters": {
+        "ines": "pov",
+        "capucine": "present",
+        "nadia": "present",
+        "malo": "present",
+        "rami": "present",
+        "sei": "mentioned"
+      },
+      "locations": {
+        "appart": "setting",
+        "miroiterie": "setting"
+      },
+      "states": {
+        "ines": "Coupe-vent jaune, cernes",
+        "capucine": "Pyjama, livre de bio"
+      },
+      "entries": {
+        "@item:postit": "central",
+        "@item:velo": "present",
+        "@magic:reflexion": "mentioned"
+      }
+    },
+    {
+      "node": "@node:ep2",
+      "characters": {
+        "ines": "pov",
+        "odile": "present",
+        "malo": "present",
+        "gaspard": "present"
+      },
+      "locations": {
+        "miroiterie": "setting",
+        "envers": "setting"
+      },
+      "entries": {
+        "@magic:traversee": "central",
+        "@item:diamant": "central",
+        "@faction:etain": "mentioned"
+      }
+    },
+    {
+      "node": "@node:ep3",
+      "characters": {
+        "ines": "pov",
+        "sei": "present",
+        "tain": "present",
+        "malo": "present"
+      },
+      "locations": {
+        "envers": "setting",
+        "envers-place": "setting"
+      },
+      "states": {
+        "ines": "Trempée, couleurs inversées",
+        "sei": "Coupe-vent bleu nuit"
+      },
+      "entries": {
+        "@faction:tain-synd": "central",
+        "@people:envers-langue": "present",
+        "@species:eclat": "present"
+      }
+    },
+    {
+      "node": "@node:ep4",
+      "characters": {
+        "ines": "pov",
+        "yun": "present",
+        "lazare": "present",
+        "vera": "present"
+      },
+      "locations": {
+        "tour": "setting"
+      },
+      "entries": {
+        "@faction:clarte": "central",
+        "@item:vitre-clarte": "central",
+        "@magic:capture": "present"
+      }
+    },
+    {
+      "node": "@node:ep5",
+      "characters": {
+        "ines": "pov",
+        "nadia": "present",
+        "agathe": "present",
+        "tain": "present",
+        "sei": "present"
+      },
+      "locations": {
+        "appart": "setting",
+        "commissariat": "setting"
+      },
+      "states": {
+        "ines": "Pâle, presque transparente"
+      },
+      "entries": {
+        "@people:sans-reflet": "central",
+        "@magic:voile": "present"
+      }
+    },
+    {
+      "node": "@node:ep6",
+      "characters": {
+        "ines": "pov",
+        "sei": "present",
+        "lazare": "present",
+        "vera": "present",
+        "malo": "present",
+        "tain": "present"
+      },
+      "locations": {
+        "tour": "setting",
+        "galerie": "setting"
+      },
+      "entries": {
+        "@magic:accord": "central",
+        "@item:contrat": "central",
+        "@magic:eclats": "present"
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Reflet",
+      "category": "Monde",
+      "definition": "Le double qui vit dans chaque surface réfléchissante et copie son vivant.",
+      "links": [
+        {
+          "kind": "people",
+          "id": "@people:reflets"
+        }
+      ]
+    },
+    {
+      "term": "L'Envers",
+      "category": "Lieux",
+      "definition": "Le monde des reflets, de l'autre côté des vitres.",
+      "links": [
+        {
+          "kind": "location",
+          "id": "@loc:envers"
+        }
+      ]
+    },
+    {
+      "term": "Traversée",
+      "category": "Magie",
+      "definition": "Passer de l'autre côté d'un miroir qui vous a déjà vu.",
+      "links": [
+        {
+          "kind": "magic",
+          "id": "@magic:traversee"
+        }
+      ]
+    },
+    {
+      "term": "S'effacer",
+      "category": "Monde",
+      "definition": "Ce qui arrive à un vivant sans reflet : il pâlit sur les photos, puis dans les mémoires. Trente nuits.",
+      "links": [
+        {
+          "kind": "magic",
+          "id": "@magic:reflexion"
+        }
+      ]
+    },
+    {
+      "term": "Le Tain",
+      "category": "Factions",
+      "definition": "Le syndicat des reflets fugueurs ; aussi le nom de son porte-parole. Au sens propre : la couche d'étain derrière un miroir.",
+      "links": [
+        {
+          "kind": "faction",
+          "id": "@faction:tain-synd"
+        },
+        {
+          "kind": "character",
+          "id": "@char:tain"
+        }
+      ]
+    },
+    {
+      "term": "Capture",
+      "category": "Magie",
+      "definition": "Piéger un reflet dans un verre traité. Interdit par l'Ordre de l'Étain.",
+      "links": [
+        {
+          "kind": "magic",
+          "id": "@magic:capture"
+        }
+      ]
+    },
+    {
+      "term": "Rebours",
+      "category": "Langues",
+      "definition": "La langue des reflets, à l'envers.",
+      "links": [
+        {
+          "kind": "people",
+          "id": "@people:envers-langue"
+        }
+      ]
+    },
+    {
+      "term": "Une fusée",
+      "category": "Argot",
+      "definition": "Livraison urgente, en argot des livreurs. Le surnom d'Ines.",
+      "links": [
+        {
+          "kind": "people",
+          "id": "@people:argot"
+        },
+        {
+          "kind": "character",
+          "id": "@char:ines"
+        }
+      ]
+    },
+    {
+      "term": "Un fantôme",
+      "category": "Argot",
+      "definition": "Client qui ne répond pas. Puis : une personne qui s'efface.",
+      "links": [
+        {
+          "kind": "people",
+          "id": "@people:argot"
+        }
+      ]
+    },
+    {
+      "term": "Le Voile",
+      "category": "Magie",
+      "definition": "Couvrir un miroir pour qu'un reflet s'y repose.",
+      "links": [
+        {
+          "kind": "magic",
+          "id": "@magic:voile"
+        }
+      ]
+    },
+    {
+      "term": "Éclat",
+      "category": "Faune",
+      "definition": "Fragment de reflet sans propriétaire.",
+      "links": [
+        {
+          "kind": "species",
+          "id": "@species:eclat"
+        }
+      ]
+    },
+    {
+      "term": "Grand Accord",
+      "category": "Magie",
+      "definition": "Contrat signé des deux côtés d'une vitre, qui lie vivant et reflet à égalité.",
+      "links": [
+        {
+          "kind": "magic",
+          "id": "@magic:accord"
+        },
+        {
+          "kind": "item",
+          "id": "@item:contrat"
+        }
+      ]
+    }
+  ],
+  "production": [
+    {
+      "stage": "done",
+      "pages": [
+        "pr01",
+        "e1s1",
+        "e1s2",
+        "e1s3",
+        "e2s1",
+        "e2s2",
+        "e2s3"
+      ]
+    },
+    {
+      "stage": "lettering",
+      "pages": [
+        "e3s1",
+        "e3s2",
+        "e3s3"
+      ]
+    },
+    {
+      "stage": "inks",
+      "pages": [
+        "e4s1",
+        "e4s2"
+      ]
+    },
+    {
+      "stage": "pencils",
+      "pages": [
+        "e4s3",
+        "e5s1"
+      ]
+    },
+    {
+      "stage": "storyboard",
+      "pages": [
+        "e5s2",
+        "e5s3",
+        "e6s1",
+        "e6s2",
+        "e6s3"
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "node": "@node:s1",
+      "name": "Bible de la série.docx",
+      "text": "doc:bible",
+      "note": "Envoyée à la plateforme avec le pilote."
+    },
+    {
+      "node": "@node:s1",
+      "name": "Calendrier de publication.md",
+      "text": "doc:calendrier",
+      "earlier": "doc:calendrier-v1",
+      "note": "La première version reste dans l'historique du document."
+    },
+    {
+      "node": "@node:s1",
+      "name": "Charte couleurs.png",
+      "image": {
+        "kind": "swatches",
+        "colors": [
+          [
+            27,
+            31,
+            59
+          ],
+          [
+            61,
+            90,
+            254
+          ],
+          [
+            232,
+            80,
+            91
+          ],
+          [
+            245,
+            197,
+            24
+          ],
+          [
+            10,
+            58,
+            231
+          ],
+          [
+            228,
+            224,
+            196
+          ]
+        ],
+        "width": 500,
+        "height": 120
+      },
+      "note": "Monde réel : chaud. Envers : froid, sans rouge."
+    },
+    {
+      "node": "@node:s1",
+      "name": "Gabarit vertical 800x1280.png",
+      "image": {
+        "kind": "swatches",
+        "colors": [
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            220,
+            220,
+            220
+          ]
+        ],
+        "width": 160,
+        "height": 256
+      },
+      "note": "Largeur 800 px ; découper les bandes à 1 280 px."
+    },
+    {
+      "node": "@node:ep0",
+      "name": "Retours de l'éditrice - teaser.md",
+      "text": "doc:retours-teaser"
+    },
+    {
+      "node": "@node:ep1",
+      "name": "Ambiance - salle de bains.png",
+      "image": {
+        "kind": "landscape",
+        "sky": [
+          200,
+          190,
+          220
+        ],
+        "ground": [
+          120,
+          100,
+          140
+        ],
+        "width": 480,
+        "height": 300
+      },
+      "note": "Lumière de 6 h du matin, néon qui grésille."
+    },
+    {
+      "node": "@node:ep1",
+      "name": "Feuille de lettrage ép. 1.txt",
+      "text": "doc:lettrage-ep1"
+    },
+    {
+      "node": "@node:ep2",
+      "name": "Plan de la miroiterie.png",
+      "image": {
+        "kind": "landscape",
+        "sky": [
+          90,
+          70,
+          50
+        ],
+        "ground": [
+          200,
+          190,
+          170
+        ],
+        "width": 480,
+        "height": 300
+      }
+    },
+    {
+      "node": "@node:ep3",
+      "name": "Rebours - aide-mémoire.md",
+      "text": "doc:rebours"
+    },
+    {
+      "node": "@node:ep3",
+      "name": "Scroll de l'Envers - storyboard.png",
+      "image": {
+        "kind": "planche",
+        "panels": 3,
+        "seed": 31
+      },
+      "note": "Le grand plongeon : une bande de 6 000 px."
+    },
+    {
+      "node": "@node:ep4",
+      "name": "Dossier Clarté.docx",
+      "text": "doc:clarte"
+    },
+    {
+      "node": "@node:ep5",
+      "name": "Rapport de l'inspectrice Morel.txt",
+      "text": "doc:rapport-morel"
+    },
+    {
+      "node": "@node:ep6",
+      "name": "Le contrat.md",
+      "text": "doc:contrat"
+    }
+  ],
+  "notes": {
+    "folders": [
+      {
+        "key": "serie",
+        "name": "Série"
+      },
+      {
+        "key": "univers",
+        "name": "Univers"
+      },
+      {
+        "key": "regles",
+        "name": "Règles",
+        "parent": "univers"
+      },
+      {
+        "key": "production",
+        "name": "Production"
+      }
+    ],
+    "notes": [
+      {
+        "key": "mode-emploi",
+        "title": "À lire d'abord : ce projet d'exemple",
+        "pinned": true
+      },
+      {
+        "key": "fiche-serie",
+        "title": "Fiche de la série",
+        "folder": "serie",
+        "pinned": true
+      },
+      {
+        "key": "regles-reflets",
+        "title": "Règles des reflets",
+        "folder": "regles"
+      },
+      {
+        "key": "regles-envers",
+        "title": "Règles de l'Envers",
+        "folder": "regles"
+      },
+      {
+        "key": "clarte",
+        "title": "Clarté : ce que sait le lecteur, épisode par épisode",
+        "folder": "univers"
+      },
+      {
+        "key": "valmont",
+        "title": "Repères de Valmont",
+        "folder": "univers"
+      },
+      {
+        "key": "vertical",
+        "title": "Écrire pour le défilement vertical",
+        "folder": "production"
+      },
+      {
+        "key": "continuite",
+        "title": "Continuité à surveiller",
+        "folder": "production"
+      },
+      {
+        "key": "planning",
+        "title": "Planning de la saison 2",
+        "folder": "production"
+      },
+      {
+        "key": "idees",
+        "title": "Idées écartées",
+        "folder": "serie"
+      },
+      {
+        "key": "brouillon",
+        "title": "Brouillon sans suite",
+        "folder": "serie"
+      },
+      {
+        "key": "commentaires",
+        "title": "Commentaires des lecteurs à garder",
+        "folder": "serie"
+      }
+    ],
+    "stickies": [
+      {
+        "text": "Sei écrit TOUJOURS à l'envers. Vérifier chaque bulle.",
+        "color": "pink",
+        "x": 40,
+        "y": 40
+      },
+      {
+        "text": "Pas de rouge dans l'Envers !",
+        "color": "orange",
+        "x": 320,
+        "y": 40
+      },
+      {
+        "text": "Ép. 5 : il manque le storyboard de la séquence 3",
+        "color": "yellow",
+        "x": 600,
+        "y": 40
+      },
+      {
+        "text": "Compter les nuits : ép. 6 = nuit 30",
+        "color": "blue",
+        "x": 880,
+        "y": 40
+      },
+      {
+        "text": "Malo : lunettes scotchées à GAUCHE",
+        "color": "green",
+        "x": 40,
+        "y": 240
+      },
+      {
+        "text": "Cliffhanger en bas de chaque épisode",
+        "color": "purple",
+        "x": 320,
+        "y": 240
+      },
+      {
+        "text": "Miniature ép. 4 : la tour sans reflet",
+        "color": "blue",
+        "x": 600,
+        "y": 240
+      },
+      {
+        "text": "Envoyer l'ép. 6 à la plateforme le 15",
+        "color": "pink",
+        "x": 880,
+        "y": 240
+      },
+      {
+        "text": "Gaspard n'a pas de reflet : ne jamais le dessiner devant un miroir… sauf ép. 2",
+        "color": "yellow",
+        "x": 40,
+        "y": 440
+      },
+      {
+        "text": "Yun : trouver son tic de langage",
+        "color": "green",
+        "x": 320,
+        "y": 440
+      }
+    ],
+    "systemNotes": true
+  },
+  "plot": {
+    "version": 1,
+    "lanes": [
+      {
+        "id": "ines",
+        "name": "Ines et son effacement",
+        "color": "#f5c518",
+        "main": true,
+        "hidden": false,
+        "characterId": "@char:ines"
+      },
+      {
+        "id": "sei",
+        "name": "Sei et le Tain",
+        "color": "#0a3ae7",
+        "main": false,
+        "hidden": false,
+        "characterId": "@char:sei"
+      },
+      {
+        "id": "clarte",
+        "name": "Clarté et les Quint",
+        "color": "#78c8e6",
+        "main": false,
+        "hidden": false,
+        "characterId": "@char:lazare"
+      },
+      {
+        "id": "miroiterie",
+        "name": "La miroiterie",
+        "color": "#8a6a4a",
+        "main": false,
+        "hidden": false,
+        "characterId": "@char:odile"
+      }
+    ],
+    "events": [
+      {
+        "id": "h1",
+        "laneId": "miroiterie",
+        "row": -3,
+        "title": "Disparition dans la Galerie des glaces",
+        "note": "Trois enfants entrent dans le palais des glaces de la foire. Aucun ne ressort ; parmi eux, le grand frère de Malo.",
+        "pivot": false,
+        "status": "revised",
+        "tags": [
+          "passé"
+        ],
+        "characterIds": [],
+        "povId": null,
+        "locationId": "@loc:galerie",
+        "entries": [],
+        "nodeId": null,
+        "alsoNodeIds": [],
+        "noteIds": [],
+        "date": "1985",
+        "words": 0
+      },
+      {
+        "id": "h2",
+        "laneId": "clarte",
+        "row": -2,
+        "title": "Lazare vend son reflet",
+        "note": "Pour fonder Clarté, Lazare cède son reflet à un acheteur inconnu.",
+        "pivot": true,
+        "status": "revised",
+        "tags": [
+          "passé",
+          "secret"
+        ],
+        "characterIds": [
+          "@char:lazare"
+        ],
+        "povId": null,
+        "locationId": null,
+        "entries": [],
+        "nodeId": null,
+        "alsoNodeIds": [],
+        "noteIds": [],
+        "date": "Il y a vingt ans",
+        "words": 0
+      },
+      {
+        "id": "h3",
+        "laneId": "clarte",
+        "row": -1,
+        "title": "Véra perd son reflet",
+        "note": "La petite Véra se perd dans la Galerie des glaces ; elle en ressort sans reflet. Elle ne grandit plus.",
+        "pivot": false,
+        "status": "revised",
+        "tags": [
+          "passé"
+        ],
+        "characterIds": [
+          "@char:vera",
+          "@char:lazare"
+        ],
+        "povId": null,
+        "locationId": "@loc:galerie",
+        "entries": [],
+        "nodeId": null,
+        "alsoNodeIds": [],
+        "noteIds": [],
+        "date": "Il y a dix ans",
+        "words": 0
+      },
+      {
+        "id": "e0",
+        "laneId": "sei",
+        "row": 0,
+        "title": "Sei écrit sa démission",
+        "note": "Dans la buée du miroir, Sei écrit sa lettre et colle un post-it.",
+        "pivot": false,
+        "status": "written",
+        "tags": [],
+        "characterIds": [
+          "@char:sei"
+        ],
+        "povId": "@char:sei",
+        "locationId": "@loc:appart",
+        "entries": [
+          {
+            "kind": "magic",
+            "id": "@magic:buee-parlante"
+          }
+        ],
+        "nodeId": "@node:pr01",
+        "alsoNodeIds": [],
+        "noteIds": [],
+        "date": "Nuit 0",
+        "words": 0
+      },
+      {
+        "id": "e1",
+        "laneId": "ines",
+        "row": 1,
+        "title": "Le miroir vide",
+        "note": "Ines se réveille sans reflet.",
+        "pivot": true,
+        "status": "written",
+        "tags": [],
+        "characterIds": [
+          "@char:ines",
+          "@char:capucine"
+        ],
+        "povId": "@char:ines",
+        "locationId": "@loc:appart",
+        "entries": [
+          {
+            "kind": "item",
+            "id": "@item:postit"
+          }
+        ],
+        "nodeId": "@node:e1s1",
+        "alsoNodeIds": [],
+        "noteIds": [],
+        "date": "Nuit 1",
+        "words": 0
+      },
+      {
+        "id": "e2",
+        "laneId": "ines",
+        "row": 1,
+        "title": "Capucine hésite",
+        "note": "Une seconde, sa sœur ne la reconnaît pas.",
+        "pivot": false,
+        "status": "written",
+        "tags": [],
+        "characterIds": [
+          "@char:ines",
+          "@char:capucine"
+        ],
+        "povId": null,
+        "locationId": "@loc:pont",
+        "entries": [],
+        "nodeId": "@node:e1s3",
+        "alsoNodeIds": [],
+        "noteIds": [],
+        "date": "Nuit 1",
+        "words": 0
+      },
+      {
+        "id": "e3",
+        "laneId": "miroiterie",
+        "row": 2,
+        "title": "Odile explique",
+        "note": "Trente nuits. Puis plus personne ne se souviendra d'Ines.",
+        "pivot": false,
+        "status": "written",
+        "tags": [],
+        "characterIds": [
+          "@char:odile",
+          "@char:ines",
+          "@char:malo"
+        ],
+        "povId": null,
+        "locationId": "@loc:miroiterie",
+        "entries": [],
+        "nodeId": "@node:e2s1",
+        "alsoNodeIds": [],
+        "noteIds": [],
+        "date": "Nuit 2",
+        "words": 0
+      },
+      {
+        "id": "e4",
+        "laneId": "ines",
+        "row": 3,
+        "title": "Première Traversée",
+        "note": "Ines passe dans l'Envers avec Malo.",
+        "pivot": false,
+        "status": "written",
+        "tags": [],
+        "characterIds": [
+          "@char:ines",
+          "@char:malo"
+        ],
+        "povId": null,
+        "locationId": "@loc:envers",
+        "entries": [
+          {
+            "kind": "magic",
+            "id": "@magic:traversee"
+          }
+        ],
+        "nodeId": "@node:e2s3",
+        "alsoNodeIds": [],
+        "noteIds": [],
+        "date": "Nuit 3",
+        "words": 0
+      },
+      {
+        "id": "e5",
+        "laneId": "sei",
+        "row": 4,
+        "title": "Sei refuse",
+        "note": "Sur la place de l'Horloge inversée, Sei refuse de revenir : « Tu ne m'as jamais regardée. »",
+        "pivot": true,
+        "status": "written",
+        "tags": [],
+        "characterIds": [
+          "@char:sei",
+          "@char:ines",
+          "@char:tain"
+        ],
+        "povId": null,
+        "locationId": "@loc:envers-place",
+        "entries": [],
+        "nodeId": "@node:e3s3",
+        "alsoNodeIds": [],
+        "noteIds": [],
+        "date": "Nuit 4",
+        "words": 0
+      },
+      {
+        "id": "e6",
+        "laneId": "clarte",
+        "row": 5,
+        "title": "La tour qui ne reflète rien",
+        "note": "Avec Yun, Ines entre dans la tour Clarté.",
+        "pivot": false,
+        "status": "written",
+        "tags": [],
+        "characterIds": [
+          "@char:ines",
+          "@char:yun",
+          "@char:lazare"
+        ],
+        "povId": null,
+        "locationId": "@loc:tour",
+        "entries": [],
+        "nodeId": "@node:e4s2",
+        "alsoNodeIds": [],
+        "noteIds": [],
+        "date": "Nuit 10",
+        "words": 0
+      },
+      {
+        "id": "e7",
+        "laneId": "clarte",
+        "row": 6,
+        "title": "Véra",
+        "note": "Une enfant sans reflet, enfermée au dernier étage.",
+        "pivot": true,
+        "status": "written",
+        "tags": [],
+        "characterIds": [
+          "@char:ines",
+          "@char:vera"
+        ],
+        "povId": null,
+        "locationId": "@loc:tour",
+        "entries": [],
+        "nodeId": "@node:e4s3",
+        "alsoNodeIds": [],
+        "noteIds": [],
+        "date": "Nuit 10",
+        "words": 0
+      },
+      {
+        "id": "e8",
+        "laneId": "ines",
+        "row": 7,
+        "title": "Nadia oublie",
+        "note": "Au petit-déjeuner, sa mère met deux bols, pas trois.",
+        "pivot": false,
+        "status": "written",
+        "tags": [
+          "creux"
+        ],
+        "characterIds": [
+          "@char:ines",
+          "@char:nadia",
+          "@char:capucine"
+        ],
+        "povId": null,
+        "locationId": "@loc:appart",
+        "entries": [],
+        "nodeId": "@node:e5s1",
+        "alsoNodeIds": [],
+        "noteIds": [],
+        "date": "Nuit 20",
+        "words": 0
+      },
+      {
+        "id": "e9",
+        "laneId": "sei",
+        "row": 8,
+        "title": "L'alliance",
+        "note": "Ines demande à Sei comment elle va. Le Tain accepte de l'aider.",
+        "pivot": false,
+        "status": "written",
+        "tags": [],
+        "characterIds": [
+          "@char:ines",
+          "@char:sei",
+          "@char:tain"
+        ],
+        "povId": null,
+        "locationId": null,
+        "entries": [],
+        "nodeId": "@node:e5s3",
+        "alsoNodeIds": [],
+        "noteIds": [],
+        "date": "Nuit 21",
+        "words": 0
+      },
+      {
+        "id": "e10",
+        "laneId": "clarte",
+        "row": 9,
+        "title": "L'assaut",
+        "note": "Les éclats de toute la ville fêlent les vitres de la tour.",
+        "pivot": false,
+        "status": "written",
+        "tags": [],
+        "characterIds": [
+          "@char:tain",
+          "@char:sei",
+          "@char:lazare"
+        ],
+        "povId": null,
+        "locationId": "@loc:tour",
+        "entries": [
+          {
+            "kind": "magic",
+            "id": "@magic:eclats"
+          }
+        ],
+        "nodeId": "@node:e6s1",
+        "alsoNodeIds": [],
+        "noteIds": [],
+        "date": "Nuit 29",
+        "words": 0
+      },
+      {
+        "id": "e11",
+        "laneId": "miroiterie",
+        "row": 10,
+        "title": "Dans la Galerie des glaces",
+        "note": "Malo retrouve le reflet de son frère ; Véra retrouve le sien.",
+        "pivot": false,
+        "status": "written",
+        "tags": [],
+        "characterIds": [
+          "@char:malo",
+          "@char:vera",
+          "@char:ines"
+        ],
+        "povId": null,
+        "locationId": "@loc:galerie",
+        "entries": [],
+        "nodeId": "@node:e6s2",
+        "alsoNodeIds": [],
+        "noteIds": [],
+        "date": "Nuit 30",
+        "words": 0
+      },
+      {
+        "id": "e12",
+        "laneId": "ines",
+        "row": 11,
+        "title": "Le contrat",
+        "note": "Ines et Sei signent un contrat des deux côtés d'une vitre.",
+        "pivot": true,
+        "status": "written",
+        "tags": [],
+        "characterIds": [
+          "@char:ines",
+          "@char:sei"
+        ],
+        "povId": null,
+        "locationId": "@loc:pont",
+        "entries": [
+          {
+            "kind": "magic",
+            "id": "@magic:accord"
+          },
+          {
+            "kind": "item",
+            "id": "@item:contrat"
+          }
+        ],
+        "nodeId": "@node:e6s3",
+        "alsoNodeIds": [],
+        "noteIds": [],
+        "date": "Nuit 30, minuit",
+        "words": 0
+      },
+      {
+        "id": "e13",
+        "laneId": "sei",
+        "row": 12,
+        "title": "Les reflets s'organisent",
+        "note": "Partout dans la ville, des post-it apparaissent dans les miroirs.",
+        "pivot": false,
+        "status": "idea",
+        "tags": [],
+        "characterIds": [],
+        "povId": null,
+        "locationId": null,
+        "entries": [],
+        "nodeId": "@node:ep7",
+        "alsoNodeIds": [],
+        "noteIds": [],
+        "date": "Saison 2",
+        "words": 0
+      }
+    ],
+    "links": [
+      {
+        "id": "l1",
+        "from": "h3",
+        "to": "e7",
+        "kind": "impact",
+        "label": "dix ans sans grandir",
+        "note": ""
+      },
+      {
+        "id": "l2",
+        "from": "e0",
+        "to": "e1",
+        "kind": "impact",
+        "label": "le miroir est vide",
+        "note": ""
+      },
+      {
+        "id": "l3",
+        "from": "e5",
+        "to": "e9",
+        "kind": "influence",
+        "label": "la question qu'Ines n'a jamais posée",
+        "note": ""
+      },
+      {
+        "id": "l4",
+        "from": "h1",
+        "to": "e11",
+        "kind": "influence",
+        "label": "le frère de Malo",
+        "note": ""
+      },
+      {
+        "id": "l5",
+        "from": "e10",
+        "to": "e11",
+        "kind": "impact",
+        "label": "",
+        "note": ""
+      }
+    ],
+    "rowLabels": {
+      "0": "Nuit 0",
+      "1": "Nuit 1",
+      "2": "Nuit 2",
+      "3": "Nuit 3",
+      "4": "Nuit 4",
+      "5": "Nuit 10",
+      "6": "Nuit 10, plus tard",
+      "7": "Nuit 20",
+      "8": "Nuit 21",
+      "9": "Nuit 29",
+      "10": "Nuit 30",
+      "11": "Nuit 30, minuit",
+      "12": "Saison 2",
+      "-3": "1985",
+      "-2": "Il y a vingt ans",
+      "-1": "Il y a dix ans"
+    },
+    "acts": {
+      "1": "Saison 1 — Démission",
+      "12": "Saison 2",
+      "-3": "Avant"
+    },
+    "tension": {
+      "0": 3,
+      "1": 6,
+      "2": 5,
+      "3": 6,
+      "4": 7,
+      "5": 6,
+      "6": 8,
+      "7": 9,
+      "8": 6,
+      "9": 9,
+      "10": 9,
+      "11": 10,
+      "12": 3,
+      "-3": 3,
+      "-2": 4,
+      "-1": 5
+    },
+    "readingOrder": [],
+    "readingFollowsStructure": true,
+    "questions": [
+      {
+        "id": "q1",
+        "text": "Sei revient-elle dans le miroir à la fin de la saison 1 ? (Non : elle a ses nuits à elle.)",
+        "done": true,
+        "eventId": "e12"
+      },
+      {
+        "id": "q2",
+        "text": "Montrer le reflet de Lazare en saison 1 ?",
+        "done": false,
+        "eventId": null
+      }
+    ],
+    "mysteries": [
+      {
+        "id": "y1",
+        "question": "Pourquoi Sei a-t-elle démissionné ?",
+        "status": "solved",
+        "answer": "Pour échapper à Clarté, qui traquait les reflets des livreurs de nuit — et parce qu'Ines ne la regardait jamais.",
+        "payoff": "Elle le dit enfin dans la séquence du contrat.",
+        "payoffEventId": "e12"
+      },
+      {
+        "id": "y2",
+        "question": "Pourquoi les vitres de la tour ne reflètent-elles rien ?",
+        "status": "solved",
+        "answer": "Elles capturent les reflets.",
+        "payoff": "Yun filme la vitre qui boit son reflet.",
+        "payoffEventId": "e6"
+      },
+      {
+        "id": "y3",
+        "question": "Qu'est devenu le frère de Malo ?",
+        "status": "solved",
+        "answer": "Son reflet est resté dans la Galerie des glaces.",
+        "payoff": "Malo le retrouve.",
+        "payoffEventId": "e11"
+      },
+      {
+        "id": "y4",
+        "question": "Où est le reflet de Lazare ?",
+        "status": "open",
+        "answer": "",
+        "payoff": "Saison 2.",
+        "payoffEventId": null
+      }
+    ],
+    "clues": [
+      {
+        "id": "i1",
+        "text": "Sur la photo du frigo, Ines pâlit de jour en jour.",
+        "eventId": "e1",
+        "mysteryId": "y1"
+      },
+      {
+        "id": "i2",
+        "text": "Les livreurs de Chez Rami parlent de « fantômes ».",
+        "eventId": "e2",
+        "mysteryId": "y1"
+      },
+      {
+        "id": "i3",
+        "text": "Le registre de l'Étain : 212 disparitions en dix ans.",
+        "eventId": "e3",
+        "mysteryId": "y2"
+      },
+      {
+        "id": "i4",
+        "text": "Malo évite la Galerie des glaces sur le trajet.",
+        "eventId": "e4",
+        "mysteryId": "y3"
+      },
+      {
+        "id": "i5",
+        "text": "Lazare ne cligne jamais des yeux devant une vitre.",
+        "eventId": "e6",
+        "mysteryId": "y4"
+      }
+    ],
+    "goal": 0,
+    "templates": [
+      {
+        "id": "t1",
+        "name": "Épisode de webtoon",
+        "steps": [
+          "Accroche du haut",
+          "Situation",
+          "Complication",
+          "Grande case de défilement",
+          "Retournement",
+          "Cliffhanger du bas"
+        ]
+      }
+    ],
+    "sceneOrder": {}
+  },
+  "versions": [
+    {
+      "kind": "synopsis",
+      "item": "default",
+      "name": "Synopsis du pitch (septembre)",
+      "then": "synopsis-actuel"
+    },
+    {
+      "kind": "plot",
+      "item": "default",
+      "name": "Trame validée pour la saison 1"
+    },
+    {
+      "kind": "character",
+      "item": "@char:sei",
+      "name": "Fiche avant le contrat"
+    },
+    {
+      "kind": "structureNode",
+      "item": "@node:e1s3",
+      "name": "Premier jet de la séquence",
+      "earlierPanels": [
+        {
+          "panel": 0,
+          "action": "Ines trouve le post-it dans le miroir dès le réveil.",
+          "text": "C'est une blague ?"
+        }
+      ]
+    }
+  ],
+  "trash": [
+    "@node:seq-coupee",
+    "@note:brouillon"
+  ],
+  "journal": [
+    {
+      "action": "created",
+      "kind": "character",
+      "item": "@char:ines",
+      "label": "Ines Varga"
+    },
+    {
+      "action": "updated",
+      "kind": "structureNode",
+      "item": "@node:e3s1",
+      "label": "Épisode 3, séquence 1"
+    },
+    {
+      "action": "updated",
+      "kind": "plot",
+      "item": "default",
+      "label": "Trame"
+    }
+  ],
+  "workDays": [
+    {
+      "day": "2026-11-02",
+      "actions": 30,
+      "minutes": 95,
+      "words": 0
+    },
+    {
+      "day": "2026-11-03",
+      "actions": 22,
+      "minutes": 70,
+      "words": 0
+    },
+    {
+      "day": "2026-11-05",
+      "actions": 41,
+      "minutes": 130,
+      "words": 0
+    },
+    {
+      "day": "2026-11-09",
+      "actions": 18,
+      "minutes": 60,
+      "words": 0
+    },
+    {
+      "day": "2026-11-12",
+      "actions": 36,
+      "minutes": 110,
+      "words": 0
+    },
+    {
+      "day": "2026-11-16",
+      "actions": 27,
+      "minutes": 85,
+      "words": 0
+    },
+    {
+      "day": "2026-11-19",
+      "actions": 44,
+      "minutes": 150,
+      "words": 0
+    },
+    {
+      "day": "2026-11-23",
+      "actions": 25,
+      "minutes": 80,
+      "words": 0
+    }
+  ],
+  "gallery": {
+    "logo": {
+      "kind": "swatches",
+      "colors": [
+        [
+          245,
+          197,
+          24
+        ],
+        [
+          10,
+          58,
+          231
+        ]
+      ],
+      "width": 200,
+      "height": 200
+    },
+    "folders": [
+      {
+        "key": "references",
+        "name": "Références"
+      },
+      {
+        "key": "persos",
+        "name": "Personnages"
+      },
+      {
+        "key": "miniatures",
+        "name": "Miniatures d'épisodes"
+      },
+      {
+        "key": "envers",
+        "name": "L'Envers",
+        "parent": "references"
+      },
+      {
+        "key": "storyboards",
+        "name": "Storyboards"
+      }
+    ],
+    "images": [
+      {
+        "key": "valmont",
+        "image": {
+          "kind": "landscape",
+          "sky": [
+            27,
+            31,
+            59
+          ],
+          "ground": [
+            61,
+            90,
+            254
+          ],
+          "width": 480,
+          "height": 320
+        },
+        "caption": "Valmont la nuit",
+        "folder": "references"
+      },
+      {
+        "key": "miroiterie",
+        "image": {
+          "kind": "landscape",
+          "sky": [
+            90,
+            70,
+            50
+          ],
+          "ground": [
+            200,
+            190,
+            170
+          ],
+          "width": 480,
+          "height": 320
+        },
+        "caption": "La miroiterie Fournier",
+        "folder": "references"
+      },
+      {
+        "key": "tour",
+        "image": {
+          "kind": "landscape",
+          "sky": [
+            10,
+            15,
+            30
+          ],
+          "ground": [
+            120,
+            200,
+            230
+          ],
+          "width": 320,
+          "height": 480
+        },
+        "caption": "La tour Clarté",
+        "folder": "references"
+      },
+      {
+        "key": "envers",
+        "image": {
+          "kind": "landscape",
+          "sky": [
+            150,
+            160,
+            200
+          ],
+          "ground": [
+            40,
+            40,
+            60
+          ],
+          "width": 480,
+          "height": 320
+        },
+        "caption": "L'Envers",
+        "description": "Pas de rouge, tout est écrit à l'envers.",
+        "folder": "envers"
+      },
+      {
+        "key": "envers-place",
+        "image": {
+          "kind": "landscape",
+          "sky": [
+            120,
+            130,
+            180
+          ],
+          "ground": [
+            60,
+            60,
+            90
+          ],
+          "width": 480,
+          "height": 320
+        },
+        "caption": "Place de l'Horloge inversée",
+        "folder": "envers"
+      },
+      {
+        "key": "charte",
+        "image": {
+          "kind": "swatches",
+          "colors": [
+            [
+              27,
+              31,
+              59
+            ],
+            [
+              61,
+              90,
+              254
+            ],
+            [
+              232,
+              80,
+              91
+            ],
+            [
+              245,
+              197,
+              24
+            ],
+            [
+              10,
+              58,
+              231
+            ],
+            [
+              228,
+              224,
+              196
+            ]
+          ],
+          "width": 480,
+          "height": 120
+        },
+        "caption": "Charte : monde réel / Envers",
+        "folder": "references"
+      },
+      {
+        "key": "ines-ms",
+        "image": {
+          "kind": "portrait",
+          "background": [
+            245,
+            197,
+            24
+          ],
+          "figure": [
+            27,
+            31,
+            59
+          ]
+        },
+        "caption": "Model sheet — Ines",
+        "folder": "persos"
+      },
+      {
+        "key": "sei-ms",
+        "image": {
+          "kind": "portrait",
+          "background": [
+            10,
+            58,
+            231
+          ],
+          "figure": [
+            228,
+            224,
+            196
+          ]
+        },
+        "caption": "Model sheet — Sei",
+        "folder": "persos"
+      },
+      {
+        "key": "malo-ms",
+        "image": {
+          "kind": "portrait",
+          "background": [
+            107,
+            143,
+            113
+          ],
+          "figure": [
+            242,
+            239,
+            233
+          ]
+        },
+        "caption": "Model sheet — Malo",
+        "folder": "persos"
+      },
+      {
+        "key": "lazare-ms",
+        "image": {
+          "kind": "portrait",
+          "background": [
+            232,
+            244,
+            248
+          ],
+          "figure": [
+            10,
+            15,
+            30
+          ]
+        },
+        "caption": "Model sheet — Lazare",
+        "folder": "persos"
+      },
+      {
+        "key": "mini-ep1",
+        "image": {
+          "kind": "swatches",
+          "colors": [
+            [
+              245,
+              197,
+              24
+            ],
+            [
+              255,
+              255,
+              255
+            ]
+          ],
+          "width": 200,
+          "height": 200
+        },
+        "caption": "Miniature ép. 1 — le miroir vide",
+        "folder": "miniatures"
+      },
+      {
+        "key": "mini-ep4",
+        "image": {
+          "kind": "swatches",
+          "colors": [
+            [
+              120,
+              200,
+              230
+            ],
+            [
+              10,
+              15,
+              30
+            ]
+          ],
+          "width": 200,
+          "height": 200
+        },
+        "caption": "Miniature ép. 4 — la tour",
+        "folder": "miniatures"
+      },
+      {
+        "key": "sb-e3s1",
+        "image": {
+          "kind": "planche",
+          "panels": 3,
+          "seed": 31
+        },
+        "caption": "Ép. 3, séquence 1 — le plongeon (storyboard)",
+        "folder": "storyboards"
+      },
+      {
+        "key": "sb-e6s3",
+        "image": {
+          "kind": "planche",
+          "panels": 4,
+          "seed": 63
+        },
+        "caption": "Ép. 6, séquence 3 — le contrat (storyboard)",
+        "folder": "storyboards"
+      }
+    ]
+  },
+  "arcs": [
+    {
+      "character": "@char:ines",
+      "type": "positive",
+      "lie": "« Je n'ai besoin de personne. »",
+      "truth": "« On ne marche bien qu'à deux. »",
+      "want": "Récupérer son reflet",
+      "need": "Apprendre à demander, et à écouter",
+      "beats": [
+        {
+          "nodeId": "@node:e1s1",
+          "value": -3,
+          "step": "Ne pas se regarder",
+          "choice": "Se brosse les dents sans lever les yeux.",
+          "consequence": "Elle ne remarque le miroir vide qu'au bout de trois minutes."
+        },
+        {
+          "nodeId": "@node:e1s3",
+          "value": -4,
+          "step": "Fuir",
+          "choice": "Part livrer au lieu de parler à Capucine.",
+          "consequence": "Capu hésite à la reconnaître."
+        },
+        {
+          "nodeId": "@node:e2s3",
+          "value": -2,
+          "step": "Accepter l'aide",
+          "choice": "Prend la main de Malo pour traverser.",
+          "consequence": "Elle entre dans l'Envers."
+        },
+        {
+          "nodeId": "@node:e3s3",
+          "value": -4,
+          "step": "Exiger",
+          "choice": "Ordonne à Sei de revenir.",
+          "consequence": "Sei refuse."
+        },
+        {
+          "nodeId": "@node:e5s3",
+          "value": 1,
+          "step": "Demander",
+          "choice": "« Comment tu vas, toi ? »",
+          "consequence": "Sei pleure, pour la première fois."
+        },
+        {
+          "nodeId": "@node:e6s3",
+          "value": 4,
+          "step": "Partager",
+          "choice": "Signe un contrat qui donne les nuits à Sei.",
+          "consequence": "Elle redevient visible — et elle n'est plus seule."
+        }
+      ]
+    },
+    {
+      "character": "@char:sei",
+      "type": "positive",
+      "lie": "« Personne ne me voit. »",
+      "truth": "« Je peux choisir. »",
+      "want": "Ne plus copier",
+      "need": "Être vue par Ines",
+      "beats": [
+        {
+          "nodeId": "@node:pr01",
+          "value": -2,
+          "step": "Démissionner",
+          "choice": "Écrit sa lettre dans la buée.",
+          "consequence": "Le miroir est vide."
+        },
+        {
+          "nodeId": "@node:e3s3",
+          "value": -1,
+          "step": "Refuser",
+          "choice": "« Tu ne m'as jamais regardée. »",
+          "consequence": "Ines repart seule."
+        },
+        {
+          "nodeId": "@node:e6s1",
+          "value": 2,
+          "step": "Revenir pour elle",
+          "choice": "Prend les coups des gloutons à la place d'Ines.",
+          "consequence": "Le Tain la suit."
+        },
+        {
+          "nodeId": "@node:e6s3",
+          "value": 4,
+          "step": "Signer",
+          "choice": "Signe à l'envers.",
+          "consequence": "Un contrat d'égal à égal."
+        }
+      ]
+    },
+    {
+      "character": "@char:malo",
+      "type": "positive",
+      "lie": "« Il vaut mieux ne pas regarder. »",
+      "truth": "« Regarder, c'est retrouver. »",
+      "want": "Garder la boutique",
+      "need": "Entrer dans la Galerie des glaces",
+      "beats": [
+        {
+          "nodeId": "@node:e2s2",
+          "value": -2,
+          "step": "Cacher",
+          "choice": "Taille la Traversée sans dire ce qu'il voit.",
+          "consequence": "Ines le croit froid."
+        },
+        {
+          "nodeId": "@node:e6s2",
+          "value": 3,
+          "step": "Entrer",
+          "choice": "Entre dans la Galerie des glaces.",
+          "consequence": "Il retrouve le reflet de son frère."
+        }
+      ]
+    }
+  ],
+  "boards": [
+    {
+      "name": "Ton général — Valmont",
+      "links": [
+        {
+          "kind": "location",
+          "id": "@loc:valmont"
+        },
+        {
+          "kind": "location",
+          "id": "@loc:envers"
+        },
+        {
+          "kind": "node",
+          "id": "@node:s1"
+        },
+        {
+          "kind": "note",
+          "id": "@note:vertical"
+        }
+      ],
+      "items": [
+        {
+          "kind": "label",
+          "x": 40,
+          "y": 30,
+          "w": 380,
+          "z": 3,
+          "rot": 0,
+          "imageId": null,
+          "text": "Une ville où les vitres regardent",
+          "by": "",
+          "colors": []
+        },
+        {
+          "kind": "image",
+          "x": 40,
+          "y": 100,
+          "w": 300,
+          "z": 2,
+          "rot": -2,
+          "imageId": "@gimage:valmont",
+          "text": "Valmont la nuit : néons et pluie",
+          "by": "",
+          "colors": []
+        },
+        {
+          "kind": "image",
+          "x": 370,
+          "y": 90,
+          "w": 240,
+          "z": 2,
+          "rot": 2,
+          "imageId": "@gimage:tour",
+          "text": "La tour sans reflet",
+          "by": "",
+          "colors": []
+        },
+        {
+          "kind": "image",
+          "x": 640,
+          "y": 110,
+          "w": 280,
+          "z": 2,
+          "rot": -1,
+          "imageId": "@gimage:envers",
+          "text": "L'Envers : pas de rouge",
+          "by": "",
+          "colors": []
+        },
+        {
+          "kind": "palette",
+          "x": 40,
+          "y": 420,
+          "w": 260,
+          "z": 2,
+          "rot": 0,
+          "imageId": null,
+          "text": "Monde réel — chaud",
+          "by": "",
+          "colors": [
+            "#1b1f3b",
+            "#3d5afe",
+            "#e8505b",
+            "#f5c518"
+          ]
+        },
+        {
+          "kind": "palette",
+          "x": 330,
+          "y": 420,
+          "w": 260,
+          "z": 2,
+          "rot": 0,
+          "imageId": null,
+          "text": "Envers — froid",
+          "by": "",
+          "colors": [
+            "#0a3ae7",
+            "#17afa4",
+            "#e4e0c4",
+            "#969fc8"
+          ]
+        },
+        {
+          "kind": "quote",
+          "x": 640,
+          "y": 420,
+          "w": 300,
+          "z": 2,
+          "rot": 1,
+          "imageId": null,
+          "text": "« On ne commande pas à son reflet : on marche avec lui. »",
+          "by": "Odile Fournier",
+          "colors": []
+        }
+      ]
+    },
+    {
+      "name": "Ines et Sei",
+      "links": [
+        {
+          "kind": "character",
+          "id": "@char:ines"
+        },
+        {
+          "kind": "character",
+          "id": "@char:sei"
+        },
+        {
+          "kind": "item",
+          "id": "@item:contrat"
+        },
+        {
+          "kind": "item",
+          "id": "@item:postit"
+        }
+      ],
+      "items": [
+        {
+          "kind": "label",
+          "x": 40,
+          "y": 30,
+          "w": 380,
+          "z": 3,
+          "rot": 0,
+          "imageId": null,
+          "text": "Deux filles, un seul visage",
+          "by": "",
+          "colors": []
+        },
+        {
+          "kind": "image",
+          "x": 40,
+          "y": 100,
+          "w": 240,
+          "z": 2,
+          "rot": -1,
+          "imageId": "@gimage:ines-ms",
+          "text": "Ines : jaune fluo",
+          "by": "",
+          "colors": []
+        },
+        {
+          "kind": "image",
+          "x": 310,
+          "y": 100,
+          "w": 240,
+          "z": 2,
+          "rot": 1,
+          "imageId": "@gimage:sei-ms",
+          "text": "Sei : la même, en négatif",
+          "by": "",
+          "colors": []
+        },
+        {
+          "kind": "note",
+          "x": 600,
+          "y": 110,
+          "w": 260,
+          "z": 5,
+          "rot": 2,
+          "imageId": null,
+          "text": "Toujours les dessiner en symétrie quand elles se parlent à travers une vitre.",
+          "by": "",
+          "colors": []
+        }
+      ]
+    },
+    {
+      "name": "Clarté",
+      "links": [
+        {
+          "kind": "faction",
+          "id": "@faction:clarte"
+        },
+        {
+          "kind": "character",
+          "id": "@char:lazare"
+        },
+        {
+          "kind": "location",
+          "id": "@loc:tour"
+        }
+      ],
+      "items": [
+        {
+          "kind": "label",
+          "x": 40,
+          "y": 30,
+          "w": 300,
+          "z": 3,
+          "rot": 0,
+          "imageId": null,
+          "text": "Propre, lisse, vide",
+          "by": "",
+          "colors": []
+        },
+        {
+          "kind": "image",
+          "x": 40,
+          "y": 100,
+          "w": 240,
+          "z": 2,
+          "rot": 0,
+          "imageId": "@gimage:lazare-ms",
+          "text": "Lazare Quint",
+          "by": "",
+          "colors": []
+        },
+        {
+          "kind": "palette",
+          "x": 320,
+          "y": 100,
+          "w": 260,
+          "z": 2,
+          "rot": 0,
+          "imageId": null,
+          "text": "Verre et acier",
+          "by": "",
+          "colors": [
+            "#e8f4f8",
+            "#78c8e6",
+            "#0a0f1e"
+          ]
+        }
+      ]
+    }
+  ]
+}

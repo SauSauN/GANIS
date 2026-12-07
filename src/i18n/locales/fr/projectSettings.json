@@ -110,13 +110,30 @@
   "notes": {
     "title": "Notes système",
     "description": "Crée un dossier « Notes système » dans les notes : la description et les notes de l'auteur de chaque personnage et lieu, et le résumé de chaque élément du découpage, s'y lisent et s'y modifient comme des notes.",
-    "toggle": "Créer les notes système",
-    "toggleHint": "Désactivé par défaut. Désactiver retire le dossier ; rien n'est perdu, le texte reste dans les fiches.",
-    "rule1": "Une note par élément, rangée par sorte (Personnages, Lieux, Découpage). Elle suit les fiches : nouveaux éléments, noms et textes à jour.",
-    "rule2": "Les grands titres (#) sont fixes. Le texte écrit sous un titre est enregistré dans le champ correspondant de la fiche.",
-    "rule3": "Ces notes et leur dossier ne se suppriment, ne se renomment et ne se déplacent pas à la main. La mise en forme (gras, listes…) n'est pas gardée : les fiches sont en texte simple.",
+    "toggle": "Activer les notes système",
+    "toggleHint": "Générer automatiquement une note pour chaque élément.",
     "enabledDone": "Notes système créées : ouvrez Notes › « Notes système ».",
-    "disabledDone": "Notes système retirées. Le texte reste dans les fiches."
+    "disabledDone": "Notes système retirées. Le texte reste dans les fiches.",
+    "howTitle": "Fonctionnement",
+    "how": {
+      "sync": {
+        "title": "Synchronisation automatique",
+        "text": "Une note par élément, classée par catégorie. Les noms et les contenus suivent les fiches."
+      },
+      "structure": {
+        "title": "Structure fixe",
+        "text": "Chaque titre correspond à un champ de la fiche. Le texte est enregistré dans ce champ."
+      },
+      "managed": {
+        "title": "Gestion automatique",
+        "text": "Les notes ne peuvent pas être supprimées, renommées ou déplacées manuellement."
+      },
+      "plain": {
+        "title": "Texte simple",
+        "text": "La mise en forme enrichie n'est pas conservée dans les fiches."
+      }
+    },
+    "safe": "La désactivation retire le dossier système sans supprimer le contenu enregistré dans les fiches."
   },
   "visibility": {
     "title": "Visibilité",

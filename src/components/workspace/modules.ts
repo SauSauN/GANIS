@@ -63,7 +63,7 @@ import { useLocationStore } from "@/stores/locationStore";
 import { useNoteStore } from "@/stores/noteStore";
 import { useStructureStore } from "@/stores/structureStore";
 import { useWorldStore } from "@/stores/worldStore";
-import type { WorldModule } from "@/types";
+import { usesMangaTools, type WorldModule } from "@/types";
 
 /**
  * Registre des modules de l'espace de travail.
@@ -473,6 +473,7 @@ export function applyModuleOrder(modules: WorkspaceModule[], order: readonly str
 const PROJECT_TYPE_MODULE: Record<string, WorkspaceModule> = {
   novel: NOVEL_MODULE,
   manga: MANGA_MODULE,
+  webtoon: MANGA_MODULE,
   series: SERIES_MODULE,
   film: FILM_MODULE,
 };
@@ -517,11 +518,12 @@ export const STORY_CONTINUITY_FEATURE = "structure.continuity";
  */
 export function featureAvailable(featureId: string, projectType: string | null | undefined): boolean {
   if (NOVEL_FEATURES.has(featureId)) return projectType === "novel";
-  if (MANGA_FEATURES.has(featureId)) return projectType === "manga";
+  if (MANGA_FEATURES.has(featureId)) return usesMangaTools(projectType);
   if (SERIES_FEATURES.has(featureId)) return projectType === "series";
   if (FILM_FEATURES.has(featureId)) return projectType === "film";
-  if (featureId === STORY_READ_FEATURE) return projectType !== "novel" && projectType !== "manga" && projectType !== "film";
-  if (featureId === STORY_CONTINUITY_FEATURE) return projectType !== "manga" && projectType !== "novel" && projectType !== "series" && projectType !== "film";
+  if (featureId === STORY_READ_FEATURE) return projectType !== "novel" && !usesMangaTools(projectType) && projectType !== "film";
+  if (featureId === STORY_CONTINUITY_FEATURE)
+    return !usesMangaTools(projectType) && projectType !== "novel" && projectType !== "series" && projectType !== "film";
   return true;
 }
 

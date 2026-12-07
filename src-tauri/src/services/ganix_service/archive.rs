@@ -25,14 +25,14 @@ pub(super) fn read_small_entry(archive: &mut zip::ZipArchive<BufReader<File>>, n
     };
 
     if entry.size() > MAX_MANIFEST_BYTES {
-        return Err(damaged(format!("{name} trop grand")));
+        return Err(damaged(format!("{name:?} trop grand")));
     }
 
     let mut bytes = Vec::new();
     entry
         .take(MAX_MANIFEST_BYTES)
         .read_to_end(&mut bytes)
-        .map_err(|e| damaged(format!("{name} illisible : {e}")))?;
+        .map_err(|e| damaged(format!("{name:?} illisible : {e}")))?;
 
     Ok(Some(bytes))
 }
@@ -63,16 +63,16 @@ pub(super) fn read_index(archive: &mut zip::ZipArchive<BufReader<File>>) -> AppR
             && entry.enclosed_name().is_some();
 
         if !path_ok {
-            return Err(unsafe_archive(format!("ZIP_UNSAFE_PATH : {name}")));
+            return Err(unsafe_archive(format!("ZIP_UNSAFE_PATH : {name:?}")));
         }
         if entry.is_symlink() {
-            return Err(unsafe_archive(format!("ZIP_UNSAFE_PATH (lien symbolique) : {name}")));
+            return Err(unsafe_archive(format!("ZIP_UNSAFE_PATH (lien symbolique) : {name:?}")));
         }
         if !allowed_name(&name) {
-            return Err(unsafe_archive(format!("FILE_UNEXPECTED : {name}")));
+            return Err(unsafe_archive(format!("FILE_UNEXPECTED : {name:?}")));
         }
         if !seen.insert(name.clone()) {
-            return Err(unsafe_archive(format!("ZIP_UNSAFE_PATH (doublon) : {name}")));
+            return Err(unsafe_archive(format!("ZIP_UNSAFE_PATH (doublon) : {name:?}")));
         }
 
         let size = entry.size();
@@ -82,7 +82,7 @@ pub(super) fn read_index(archive: &mut zip::ZipArchive<BufReader<File>>) -> AppR
             return Err(unsafe_archive("ZIP_TOO_LARGE : taille décompressée"));
         }
         if size > RATIO_MIN_BYTES && size / entry.compressed_size().max(1) > MAX_RATIO {
-            return Err(unsafe_archive(format!("ZIP_BOMB_SUSPECTED : {name}")));
+            return Err(unsafe_archive(format!("ZIP_BOMB_SUSPECTED : {name:?}")));
         }
     }
 
@@ -119,17 +119,17 @@ pub(super) fn read_index(archive: &mut zip::ZipArchive<BufReader<File>>) -> AppR
     // et tout fichier listé doit être présent.
     for name in &seen {
         if name != MANIFEST && name != CHECKSUMS && !checksums.files.contains_key(name) {
-            return Err(damaged(format!("FILE_UNEXPECTED : {name}")));
+            return Err(damaged(format!("FILE_UNEXPECTED : {name:?}")));
         }
     }
     for (name, hash) in &checksums.files {
         if !seen.contains(name) {
-            return Err(damaged(format!("FILE_MISSING : {name}")));
+            return Err(damaged(format!("FILE_MISSING : {name:?}")));
         }
         // Une image est nommée par son empreinte.
         if let Some((name_hash, _)) = parse_asset_name(name) {
             if name_hash != hash {
-                return Err(damaged(format!("CHECKSUM_MISMATCH : {name}")));
+                return Err(damaged(format!("CHECKSUM_MISMATCH : {name:?}")));
             }
         }
     }
@@ -157,17 +157,17 @@ pub fn verify_archive(path: &Path) -> AppResult<Manifest> {
     let index = read_index(&mut archive)?;
 
     for (name, expected) in &index.checksums.files {
-        let entry = archive.by_name(name).map_err(|e| damaged(format!("{name} : {e}")))?;
+        let entry = archive.by_name(name).map_err(|e| damaged(format!("{name:?} : {e}")))?;
         // Jamais plus que la taille annoncée (+1 pour détecter le mensonge) :
         // une entrée qui se décompresse sans fin est arrêtée là.
         let declared = entry.size();
         let mut limited = CountingReader { inner: entry.take(declared.saturating_add(1)), count: 0 };
         let hash = sha256_reader(&mut limited)?;
         if limited.count != declared {
-            return Err(damaged(format!("CHECKSUM_MISMATCH : taille inattendue : {name}")));
+            return Err(damaged(format!("CHECKSUM_MISMATCH : taille inattendue : {name:?}")));
         }
         if &hash != expected {
-            return Err(damaged(format!("CHECKSUM_MISMATCH : {name}")));
+            return Err(damaged(format!("CHECKSUM_MISMATCH : {name:?}")));
         }
     }
 

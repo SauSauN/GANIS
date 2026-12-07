@@ -133,6 +133,7 @@ fn template_level_name(template: StructureTemplate, index: usize, english: bool)
     let names: [(&str, &str); 3] = match template {
         Novel => [("Partie", "Part"), ("Chapitre", "Chapter"), ("Scène", "Scene")],
         Manga => [("Tome", "Volume"), ("Chapitre", "Chapter"), ("Page", "Page")],
+        Webtoon => [("Saison", "Season"), ("Épisode", "Episode"), ("Séquence", "Sequence")],
         Film => [("Acte", "Act"), ("Séquence", "Sequence"), ("Scène", "Scene")],
         Series => [("Saison", "Season"), ("Épisode", "Episode"), ("Scène", "Scene")],
         Game => [("Acte", "Act"), ("Quête", "Quest"), ("Mission", "Mission")],

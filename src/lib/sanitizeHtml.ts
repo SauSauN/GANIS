@@ -82,6 +82,8 @@ const ALLOWED_ATTRIBUTES: Record<string, string[]> = {
 const SAFE_IMAGE = /^data:image\/(png|jpe?g|gif|webp|bmp);base64,[a-z0-9+/=\s]+$/i;
 const ANCHOR = /^#[\w-]+$/;
 const ID = /^[\w-]+$/;
+/** Préfixe des identifiants et ancres du document nettoyé. */
+const ID_PREFIX = "doc-";
 
 function clean(node: Element, doc: Document) {
   for (const child of Array.from(node.childNodes)) {
@@ -119,7 +121,15 @@ function clean(node: Element, doc: Document) {
             : name === "id"
               ? ID.test(value)
               : /^\d{1,3}$/.test(value) || name === "alt");
-      if (!keep) element.removeAttribute(attribute.name);
+      if (!keep) {
+        element.removeAttribute(attribute.name);
+      } else if (name === "id") {
+        // Identifiants du document préfixés : ils ne peuvent pas prendre la
+        // place d'un élément de l'interface (« root »…).
+        element.setAttribute("id", ID_PREFIX + value);
+      } else if (name === "href") {
+        element.setAttribute("href", "#" + ID_PREFIX + value.slice(1));
+      }
     }
 
     // Image sans source sûre, lien vers l'extérieur : seulement le texte.

@@ -31,6 +31,7 @@ import { useWorldEntries, useWorldStore } from "@/stores/worldStore";
 import type { CharacterDetailLevel, WorldModule } from "@/types";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
 import { IconSwap } from "@/components/common/IconSwap";
+import { TabLoading } from "@/components/common/TabLoading";
 
 interface PendingBanner {
   data: string;
@@ -183,10 +184,7 @@ export function WorldCreateView({
             </Button>
           </div>
         ) : (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <LoadingDots className="size-4" aria-hidden="true" />
-            {t("list.loading")}
-          </p>
+          <TabLoading label={t("list.loading")} />
         )}
       </PageShell>
     );

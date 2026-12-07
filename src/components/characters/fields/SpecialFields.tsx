@@ -198,7 +198,7 @@ export function TagsField({ id, value, onChange, placeholder, disabled }: TagsFi
   return (
     <div
       className={cn(
-        "flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-input bg-background px-2 py-1.5",
+        "flex min-h-9 flex-wrap items-center gap-1.5 rounded-lg border border-input bg-background px-2 py-1.5",
         "focus-within:ring-2 focus-within:ring-ring",
         disabled && "opacity-50",
       )}
@@ -286,7 +286,7 @@ export function ColorsField({ id, value, onChange, disabled }: ColorsFieldProps)
           custom={{ label: t("structure:colors.custom") }}
           disabled={disabled}
           trigger={
-            <span className="flex size-9 items-center justify-center rounded-full border border-dashed text-muted-foreground transition-colors hover:border-primary hover:text-primary">
+            <span className="flex size-9 items-center justify-center rounded-full border border-dashed border-primary text-primary transition-colors hover:bg-primary/10">
               <Plus className="size-4" />
             </span>
           }

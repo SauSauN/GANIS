@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "re
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useReturnFocus } from "@/lib/useReturnFocus";
-import { ArrowLeftRight, ArrowRight, ChevronDown, Repeat, Trash2, X } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, ChevronRight, Repeat, Trash2, X } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +24,7 @@ import type { RelationInput } from "@/types";
 import { errorText } from "@/lib/errors";
 import { InfoTip } from "@/components/common/InfoTip";
 import { IconSwap } from "@/components/common/IconSwap";
+import { useInspectorSlot } from "@/components/ui/inspectorSlot";
 
 interface RelationDialogProps {
   projectId: string;
@@ -41,18 +42,6 @@ interface RelationDialogProps {
 }
 
 /** Zone de l'espace de travail où s'ouvrent les panneaux (voir Workspace.tsx). */
-
-/** Vrai si des options secondaires ont une valeur autre que celle par défaut. */
-function hasDetails(input: RelationInput): boolean {
-  const base = emptyRelation();
-  return (
-    input.intensity !== base.intensity ||
-    input.sentiment !== base.sentiment ||
-    input.sinceNode !== null ||
-    input.untilNode !== null ||
-    input.description.trim() !== ""
-  );
-}
 
 /** Un des deux personnages : grand avatar et liste de choix. */
 function PersonPicker({
@@ -127,13 +116,29 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
   const anchorRef = useRef<HTMLSpanElement>(null);
   /** Contenu de l'onglet (`undefined` : pas encore cherché ; `null` : hors onglet). */
   const [tabPanel, setTabPanel] = useState<HTMLElement | null | undefined>(undefined);
+  /** Second affichage des fiches : le panneau va dans l'inspecteur, à droite, au lieu de flotter sur la fiche. */
+  const slot = useInspectorSlot();
+  const inPanel = !fullscreen && slot !== null;
+
+  // Inspecteur fermé : on l'ouvre, le panneau s'y affiche au rendu suivant.
+  // Inspecteur fermé par sa croix une fois le panneau affiché : la relation est abandonnée.
+  const shown = useRef(false);
+  useEffect(() => {
+    if (!open || !inPanel) {
+      shown.current = false;
+      return;
+    }
+    if (slot?.element) shown.current = true;
+    else if (shown.current) onClose();
+    else slot?.open();
+  }, [open, inPanel, slot, onClose]);
 
   // Hors plein écran, le panneau s'ouvre dans le contenu de son onglet (sous
   // la barre d'onglets) : il se cache avec lui quand on passe à un autre onglet.
   useLayoutEffect(() => {
-    if (!open || fullscreen) return;
+    if (!open || fullscreen || inPanel) return;
     setTabPanel(anchorRef.current?.closest<HTMLElement>('[role="tabpanel"]') ?? null);
-  }, [open, fullscreen]);
+  }, [open, fullscreen, inPanel]);
   const relationColors = useRelationColors();
 
   const { characters: cast } = useProjectCharacters(projectId);
@@ -142,6 +147,15 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Dans l'inspecteur : pas de boutons propres, c'est « Enregistrer » de la fiche qui crée la relation.
+  const setPending = slot?.setPending;
+  useEffect(() => {
+    if (!open || !inPanel || !setPending) return;
+    setPending({ save: () => formRef.current?.requestSubmit(), busy });
+    return () => setPending(null);
+  }, [open, inPanel, setPending, busy]);
 
   // Formulaire rempli à chaque ouverture.
   useEffect(() => {
@@ -149,7 +163,8 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
 
     const start = initial ?? emptyRelation();
     setDraft(start);
-    setShowDetails(hasDetails(start));
+    // Détails toujours repliés à l'ouverture.
+    setShowDetails(false);
     setError(null);
     setConfirmDelete(false);
     window.setTimeout(() => panelRef.current?.querySelector<HTMLElement>("select, input")?.focus(), 50);
@@ -181,6 +196,9 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    // Dans l'inspecteur, le panneau est rendu hors de la fiche (portail) mais
+    // l'évènement remonte quand même au formulaire de la fiche.
+    event.stopPropagation();
 
     if (!draft.sourceId || !draft.targetId) {
       setError(t("form.missingCharacters"));
@@ -243,291 +261,294 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
   // d'un onglet, toute la fenêtre.
   const host = fullscreen ? null : (tabPanel ?? null);
 
+  const panel = (
+    <div
+      ref={panelRef}
+      role="dialog"
+      aria-modal={inPanel ? undefined : "true"}
+      aria-labelledby={inPanel ? undefined : "relation-panel-title"}
+      aria-label={inPanel ? (relationId ? t("form.editTitle") : t("form.createTitle")) : undefined}
+      className={cn("flex flex-col", inPanel ? "" : "h-full w-full max-w-[23rem] border-l bg-card shadow-2xl")}
+    >
+      <form ref={formRef} onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
+        {/* En-tête (pas dans l'inspecteur : il a déjà son titre et sa croix) */}
+        <div className={cn("flex items-center gap-2 border-b px-4 py-2.5", inPanel && "hidden")}>
+          <h2 id="relation-panel-title" className="flex-1 text-base font-semibold">
+            {relationId ? t("form.editTitle") : t("form.createTitle")}
+          </h2>
+          <Button type="button" variant="ghost" size="icon-sm" onClick={onClose} disabled={busy} aria-label={t("form.cancel")}>
+            <X />
+          </Button>
+        </div>
+
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
+          {/* Les deux personnages et le sens */}
+          <section className="rounded-lg border bg-muted/30 p-3">
+            <div className="flex items-start gap-2">
+              <PersonPicker
+                projectId={projectId}
+                id="relation-source"
+                label={t("form.source")}
+                value={draft.sourceId}
+                onChange={(value) => set("sourceId", value)}
+                disabled={busy}
+              />
+
+              <div className="flex shrink-0 flex-col items-center gap-1 pt-2.5">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => set("directed", !draft.directed)}
+                  title={draft.directed ? t("form.oneWay") : t("form.mutual")}
+                  className="flex size-9 items-center justify-center rounded-full border-2 bg-background transition-colors hover:bg-muted"
+                  style={{ borderColor: color, color }}
+                >
+                  <IconSwap state={draft.directed}>{draft.directed ? <ArrowRight className="size-4" /> : <ArrowLeftRight className="size-4" />}</IconSwap>
+                </button>
+                <span className="text-[0.7rem] font-medium text-muted-foreground">{draft.directed ? t("form.oneWay") : t("form.mutual")}</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  disabled={busy}
+                  title={t("form.swap")}
+                  aria-label={t("form.swap")}
+                  onClick={() => setDraft((current) => ({ ...current, sourceId: current.targetId, targetId: current.sourceId }))}
+                >
+                  <Repeat />
+                </Button>
+              </div>
+
+              <PersonPicker
+                projectId={projectId}
+                id="relation-target"
+                label={t("form.target")}
+                value={draft.targetId}
+                onChange={(value) => set("targetId", value)}
+                disabled={busy}
+              />
+            </div>
+          </section>
+
+          {/* Type : liste déroulante, chaque type avec sa couleur */}
+          <div className="space-y-1.5">
+            <Label htmlFor="relation-type" className="text-sm font-semibold">
+              {t("form.type")}
+            </Label>
+            <RelationTypeSelect
+              id="relation-type"
+              value={draft.type}
+              onChange={(type) => setDraft((current) => ({ ...current, type, familyLink: type === "family" ? current.familyLink : null }))}
+              disabled={busy}
+            />
+          </div>
+
+          {/* Famille : lien précis, pour l'arbre généalogique. « Enfant de »
+                inverse les deux personnages : le parent est toujours la source. */}
+          {draft.type === "family" && (
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-1.5">
+                <Label htmlFor="relation-family" className="text-sm font-semibold">
+                  {t("family.label")}
+                </Label>
+                <InfoTip>{t("family.hint")}</InfoTip>
+              </div>
+              <select
+                id="relation-family"
+                value={draft.familyLink ?? ""}
+                disabled={busy}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  // « Enfant de », « petit-enfant de », « neveu de » : on inverse
+                  // les deux personnages, l'aîné est toujours la source.
+                  const reversed: Record<string, RelationInput["familyLink"]> = { child: "parent", grandchild: "grandparent", nephew: "auntUncle" };
+                  const oriented = ["parent", "grandparent", "auntUncle"];
+                  setDraft((current) =>
+                    reversed[value]
+                      ? { ...current, sourceId: current.targetId, targetId: current.sourceId, familyLink: reversed[value], directed: true }
+                      : {
+                          ...current,
+                          familyLink: (value || null) as RelationInput["familyLink"],
+                          directed: oriented.includes(value) ? true : value ? false : current.directed,
+                        },
+                  );
+                }}
+                className={cn(fieldClass, "h-9")}
+              >
+                <option value="">{t("family.none")}</option>
+                <option value="parent">{t("family.parent", { source: nameOf(draft.sourceId), target: nameOf(draft.targetId) })}</option>
+                <option value="child">{t("family.child", { source: nameOf(draft.sourceId), target: nameOf(draft.targetId) })}</option>
+                <option value="partner">{t("family.partner")}</option>
+                <option value="sibling">{t("family.sibling")}</option>
+                <optgroup label={t("family.direct")}>
+                  <option value="grandparent">{t("family.grandparent", { source: nameOf(draft.sourceId), target: nameOf(draft.targetId) })}</option>
+                  <option value="grandchild">{t("family.grandchild", { source: nameOf(draft.sourceId), target: nameOf(draft.targetId) })}</option>
+                  <option value="auntUncle">{t("family.auntUncle", { source: nameOf(draft.sourceId), target: nameOf(draft.targetId) })}</option>
+                  <option value="nephew">{t("family.nephew", { source: nameOf(draft.sourceId), target: nameOf(draft.targetId) })}</option>
+                  <option value="cousin">{t("family.cousin")}</option>
+                </optgroup>
+              </select>
+            </div>
+          )}
+
+          {/* Nom */}
+          <div className="space-y-1.5">
+            <Label htmlFor="relation-label" className="text-sm font-semibold">
+              {t("form.label")}
+            </Label>
+            <Input
+              id="relation-label"
+              value={draft.label}
+              maxLength={100}
+              disabled={busy}
+              placeholder={t("form.labelPlaceholder")}
+              onChange={(e) => set("label", e.target.value)}
+              className="h-9 text-sm"
+            />
+          </div>
+
+          {/* Détails : « > Plus de détails », repliés par défaut, sans cadre. */}
+          <section>
+            <button
+              type="button"
+              aria-expanded={showDetails}
+              onClick={() => setShowDetails((value) => !value)}
+              className="-ml-1 flex items-center gap-1 rounded-md px-1 py-1 text-left text-sm font-semibold hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <ChevronRight className={cn("size-4 transition-transform", showDetails && "rotate-90")} aria-hidden="true" />
+              {t("form.moreDetails")}
+            </button>
+
+            {showDetails && (
+              <div className="space-y-4 pt-3">
+                {/* Chaque champ sous son titre. */}
+                <div className="space-y-2">
+                  <Label htmlFor="relation-intensity">
+                    {t("intensity.label")} · {t(`intensity.${draft.intensity}` as "intensity.1")}
+                  </Label>
+                  <NumberStepper
+                    id="relation-intensity"
+                    value={draft.intensity}
+                    min={1}
+                    max={5}
+                    disabled={busy}
+                    format={(value) => `${value} / 5`}
+                    onChange={(value) => value !== null && set("intensity", Math.round(value) as typeof draft.intensity)}
+                    size="sm"
+                    valueClassName="w-14"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="relation-sentiment">{t("form.sentiment")}</Label>
+                  <select
+                    id="relation-sentiment"
+                    value={draft.sentiment}
+                    disabled={busy}
+                    onChange={(e) => set("sentiment", e.target.value as typeof draft.sentiment)}
+                    className={cn(fieldClass, "h-9")}
+                  >
+                    {SENTIMENTS.map((sentiment) => (
+                      <option key={sentiment} value={sentiment}>
+                        {t(`sentiments.${sentiment}`)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <fieldset className="space-y-2">
+                  <legend className="text-sm font-medium">{t("form.period")}</legend>
+                  <div className="space-y-3">
+                    <div className="space-y-1">
+                      <Label htmlFor="relation-since" className="text-xs text-muted-foreground">
+                        {t("form.since")}
+                      </Label>
+                      {nodeSelect("relation-since", draft.sinceNode, (value) => set("sinceNode", value), t("form.start"))}
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="relation-until" className="text-xs text-muted-foreground">
+                        {t("form.until")}
+                      </Label>
+                      {nodeSelect("relation-until", draft.untilNode, (value) => set("untilNode", value), t("form.end"))}
+                    </div>
+                  </div>
+                </fieldset>
+
+                <div className="space-y-2">
+                  <Label htmlFor="relation-description">{t("form.description")}</Label>
+                  <textarea
+                    id="relation-description"
+                    rows={3}
+                    value={draft.description}
+                    maxLength={5000}
+                    disabled={busy}
+                    placeholder={t("form.descriptionPlaceholder")}
+                    onChange={(e) => set("description", e.target.value)}
+                    className={cn(fieldClass, "resize-y py-2 leading-6")}
+                  />
+                </div>
+              </div>
+            )}
+          </section>
+
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+        </div>
+
+        {/* Pied. Dans l'inspecteur, seulement « Supprimer » (relation existante) : « Enregistrer » de la fiche suffit. */}
+        <div className={cn("flex items-center gap-2 border-t px-4 py-2.5", inPanel && !relationId && "hidden")}>
+          {relationId &&
+            (confirmDelete ? (
+              <div className="mr-auto flex items-center gap-2 text-sm">
+                <span className="text-destructive">{t("form.deleteConfirm")}</span>
+                <Button type="button" size="sm" variant="destructive" disabled={busy} onClick={() => void remove()}>
+                  {t("form.delete")}
+                </Button>
+              </div>
+            ) : (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="mr-auto text-destructive hover:text-destructive"
+                disabled={busy}
+                onClick={() => setConfirmDelete(true)}
+              >
+                <Trash2 />
+                {t("form.delete")}
+              </Button>
+            ))}
+
+          {!relationId && <span className="mr-auto" />}
+
+          {!inPanel && (
+            <>
+              <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onClose}>
+                {t("form.cancel")}
+              </Button>
+              <Button type="submit" size="sm" disabled={busy}>
+                {busy && <LoadingDots />}
+                {relationId ? t("form.save") : t("form.create")}
+              </Button>
+            </>
+          )}
+        </div>
+      </form>
+    </div>
+  );
+
   const drawer = (
     <div className={cn("z-50 flex justify-end", host ? "absolute inset-0" : "fixed inset-0")}>
       {/* Voile léger : un clic à côté ferme le panneau. */}
       <button type="button" aria-label={t("form.cancel")} tabIndex={-1} onClick={() => !busy && onClose()} className="flex-1 cursor-default bg-background/30" />
-
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="relation-panel-title"
-        className="flex h-full w-full max-w-[23rem] flex-col border-l bg-card shadow-2xl"
-      >
-        <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
-          {/* En-tête */}
-          <div className="flex items-center gap-2 border-b px-4 py-2.5">
-            <h2 id="relation-panel-title" className="flex-1 text-base font-semibold">
-              {relationId ? t("form.editTitle") : t("form.createTitle")}
-            </h2>
-            <Button type="button" variant="ghost" size="icon-sm" onClick={onClose} disabled={busy} aria-label={t("form.cancel")}>
-              <X />
-            </Button>
-          </div>
-
-          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
-            {/* Les deux personnages et le sens */}
-            <section className="rounded-lg border bg-muted/30 p-3">
-              <div className="flex items-start gap-2">
-                <PersonPicker
-                  projectId={projectId}
-                  id="relation-source"
-                  label={t("form.source")}
-                  value={draft.sourceId}
-                  onChange={(value) => set("sourceId", value)}
-                  disabled={busy}
-                />
-
-                <div className="flex shrink-0 flex-col items-center gap-1 pt-2.5">
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => set("directed", !draft.directed)}
-                    title={draft.directed ? t("form.oneWay") : t("form.mutual")}
-                    className="flex size-9 items-center justify-center rounded-full border-2 bg-background transition-colors hover:bg-muted"
-                    style={{ borderColor: color, color }}
-                  >
-                    <IconSwap state={draft.directed}>{draft.directed ? <ArrowRight className="size-4" /> : <ArrowLeftRight className="size-4" />}</IconSwap>
-                  </button>
-                  <span className="text-[0.7rem] font-medium text-muted-foreground">{draft.directed ? t("form.oneWay") : t("form.mutual")}</span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    disabled={busy}
-                    title={t("form.swap")}
-                    aria-label={t("form.swap")}
-                    onClick={() => setDraft((current) => ({ ...current, sourceId: current.targetId, targetId: current.sourceId }))}
-                  >
-                    <Repeat />
-                  </Button>
-                </div>
-
-                <PersonPicker
-                  projectId={projectId}
-                  id="relation-target"
-                  label={t("form.target")}
-                  value={draft.targetId}
-                  onChange={(value) => set("targetId", value)}
-                  disabled={busy}
-                />
-              </div>
-            </section>
-
-            {/* Type : liste déroulante, chaque type avec sa couleur */}
-            <div className="space-y-1.5">
-              <Label htmlFor="relation-type" className="text-sm font-semibold">
-                {t("form.type")}
-              </Label>
-              <RelationTypeSelect
-                id="relation-type"
-                value={draft.type}
-                onChange={(type) => setDraft((current) => ({ ...current, type, familyLink: type === "family" ? current.familyLink : null }))}
-                disabled={busy}
-              />
-            </div>
-
-            {/* Famille : lien précis, pour l'arbre généalogique. « Enfant de »
-                inverse les deux personnages : le parent est toujours la source. */}
-            {draft.type === "family" && (
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-1.5">
-                  <Label htmlFor="relation-family" className="text-sm font-semibold">
-                    {t("family.label")}
-                  </Label>
-                  <InfoTip>{t("family.hint")}</InfoTip>
-                </div>
-                <select
-                  id="relation-family"
-                  value={draft.familyLink ?? ""}
-                  disabled={busy}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    // « Enfant de », « petit-enfant de », « neveu de » : on inverse
-                    // les deux personnages, l'aîné est toujours la source.
-                    const reversed: Record<string, RelationInput["familyLink"]> = { child: "parent", grandchild: "grandparent", nephew: "auntUncle" };
-                    const oriented = ["parent", "grandparent", "auntUncle"];
-                    setDraft((current) =>
-                      reversed[value]
-                        ? { ...current, sourceId: current.targetId, targetId: current.sourceId, familyLink: reversed[value], directed: true }
-                        : {
-                            ...current,
-                            familyLink: (value || null) as RelationInput["familyLink"],
-                            directed: oriented.includes(value) ? true : value ? false : current.directed,
-                          },
-                    );
-                  }}
-                  className={cn(fieldClass, "h-9")}
-                >
-                  <option value="">{t("family.none")}</option>
-                  <option value="parent">{t("family.parent", { source: nameOf(draft.sourceId), target: nameOf(draft.targetId) })}</option>
-                  <option value="child">{t("family.child", { source: nameOf(draft.sourceId), target: nameOf(draft.targetId) })}</option>
-                  <option value="partner">{t("family.partner")}</option>
-                  <option value="sibling">{t("family.sibling")}</option>
-                  <optgroup label={t("family.direct")}>
-                    <option value="grandparent">{t("family.grandparent", { source: nameOf(draft.sourceId), target: nameOf(draft.targetId) })}</option>
-                    <option value="grandchild">{t("family.grandchild", { source: nameOf(draft.sourceId), target: nameOf(draft.targetId) })}</option>
-                    <option value="auntUncle">{t("family.auntUncle", { source: nameOf(draft.sourceId), target: nameOf(draft.targetId) })}</option>
-                    <option value="nephew">{t("family.nephew", { source: nameOf(draft.sourceId), target: nameOf(draft.targetId) })}</option>
-                    <option value="cousin">{t("family.cousin")}</option>
-                  </optgroup>
-                </select>
-              </div>
-            )}
-
-            {/* Nom */}
-            <div className="space-y-1.5">
-              <Label htmlFor="relation-label" className="text-sm font-semibold">
-                {t("form.label")}
-              </Label>
-              <Input
-                id="relation-label"
-                value={draft.label}
-                maxLength={100}
-                disabled={busy}
-                placeholder={t("form.labelPlaceholder")}
-                onChange={(e) => set("label", e.target.value)}
-                className="h-9 text-sm"
-              />
-            </div>
-
-            {/* Détails (repliés) */}
-            <section className="rounded-lg border">
-              <button
-                type="button"
-                aria-expanded={showDetails}
-                onClick={() => setShowDetails((value) => !value)}
-                className="flex w-full items-center justify-between px-3 py-2 text-left text-sm font-semibold hover:bg-muted/40"
-              >
-                {t("form.moreDetails")}
-                <ChevronDown className={cn("size-4 transition-transform", !showDetails && "-rotate-90")} />
-              </button>
-
-              {showDetails && (
-                <div className="space-y-4 border-t px-3 py-3">
-                  <div className="flex items-center gap-3">
-                    <Label htmlFor="relation-intensity" className="min-w-0 flex-1">
-                      {t("intensity.label")} · {t(`intensity.${draft.intensity}` as "intensity.1")}
-                    </Label>
-                    <NumberStepper
-                      id="relation-intensity"
-                      value={draft.intensity}
-                      min={1}
-                      max={5}
-                      disabled={busy}
-                      format={(value) => `${value} / 5`}
-                      onChange={(value) => value !== null && set("intensity", Math.round(value) as typeof draft.intensity)}
-                      size="sm"
-                      valueClassName="w-14"
-                    />
-                  </div>
-
-                  <fieldset className="space-y-2">
-                    <legend className="text-sm font-medium">{t("form.sentiment")}</legend>
-                    <div className="grid grid-cols-3 gap-2">
-                      {SENTIMENTS.map((sentiment) => (
-                        <label
-                          key={sentiment}
-                          className={cn(
-                            "flex h-8 cursor-pointer items-center justify-center rounded-md border text-xs",
-                            "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
-                            draft.sentiment === sentiment ? "border-primary bg-primary/5 font-medium" : "hover:bg-muted/50",
-                          )}
-                        >
-                          <input
-                            type="radio"
-                            name="relation-sentiment"
-                            className="sr-only"
-                            checked={draft.sentiment === sentiment}
-                            onChange={() => set("sentiment", sentiment)}
-                          />
-                          {t(`sentiments.${sentiment}`)}
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-
-                  <fieldset className="space-y-2">
-                    <legend className="text-sm font-medium">{t("form.period")}</legend>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div className="space-y-1">
-                        <Label htmlFor="relation-since" className="text-xs text-muted-foreground">
-                          {t("form.since")}
-                        </Label>
-                        {nodeSelect("relation-since", draft.sinceNode, (value) => set("sinceNode", value), t("form.start"))}
-                      </div>
-                      <div className="space-y-1">
-                        <Label htmlFor="relation-until" className="text-xs text-muted-foreground">
-                          {t("form.until")}
-                        </Label>
-                        {nodeSelect("relation-until", draft.untilNode, (value) => set("untilNode", value), t("form.end"))}
-                      </div>
-                    </div>
-                  </fieldset>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="relation-description">{t("form.description")}</Label>
-                    <textarea
-                      id="relation-description"
-                      rows={3}
-                      value={draft.description}
-                      maxLength={5000}
-                      disabled={busy}
-                      placeholder={t("form.descriptionPlaceholder")}
-                      onChange={(e) => set("description", e.target.value)}
-                      className={cn(fieldClass, "resize-y py-2 leading-6")}
-                    />
-                  </div>
-                </div>
-              )}
-            </section>
-
-            {error && (
-              <p role="alert" className="text-sm text-destructive">
-                {error}
-              </p>
-            )}
-          </div>
-
-          {/* Pied */}
-          <div className="flex items-center gap-2 border-t px-4 py-2.5">
-            {relationId &&
-              (confirmDelete ? (
-                <div className="mr-auto flex items-center gap-2 text-sm">
-                  <span className="text-destructive">{t("form.deleteConfirm")}</span>
-                  <Button type="button" size="sm" variant="destructive" disabled={busy} onClick={() => void remove()}>
-                    {t("form.delete")}
-                  </Button>
-                </div>
-              ) : (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="mr-auto text-destructive hover:text-destructive"
-                  disabled={busy}
-                  onClick={() => setConfirmDelete(true)}
-                >
-                  <Trash2 />
-                  {t("form.delete")}
-                </Button>
-              ))}
-
-            {!relationId && <span className="mr-auto" />}
-
-            <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onClose}>
-              {t("form.cancel")}
-            </Button>
-            <Button type="submit" size="sm" disabled={busy}>
-              {busy && <LoadingDots />}
-              {relationId ? t("form.save") : t("form.create")}
-            </Button>
-          </div>
-        </form>
-      </div>
+      {panel}
     </div>
   );
+
+  if (inPanel) return slot?.element ? createPortal(panel, slot.element) : null;
 
   return (
     <>

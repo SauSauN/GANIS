@@ -10,10 +10,12 @@ import { storyOrder } from "@/lib/relations";
 import { cn } from "@/lib/utils";
 import { Field } from "./Field";
 import type { useCoherenceAnalysis } from "./useCoherenceAnalysis";
+import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 
 type Analysis = ReturnType<typeof useCoherenceAnalysis>;
 
-const field = "h-8 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring";
+/** Champs du formulaire : même hauteur que ses boutons (et que « Ajouter une règle »). */
+const field = "h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring";
 
 /** Brouillon d'une règle : tous les champs possibles, remplis au fil du formulaire. */
 type Draft = { id: string; kind: UniverseRuleKind; note: string } & Partial<Record<string, string>>;
@@ -171,13 +173,14 @@ export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
       </div>
       <Field label={t("universe.note")}>
         {(id) => (
-          <input
+          <textarea
             id={id}
             value={draft.note}
             maxLength={2000}
+            rows={4}
             placeholder={t("universe.notePlaceholder")}
             onChange={(e) => set({ note: e.target.value })}
-            className={field}
+            className={cn(field, "h-auto min-h-24 resize-y py-2 leading-6")}
           />
         )}
       </Field>
@@ -186,11 +189,11 @@ export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
           {t("universe.incomplete")}
         </p>
       )}
-      <div className="flex gap-2">
-        <Button type="button" size="sm" onClick={submit}>
+      <div className="flex gap-2 pt-1">
+        <Button type="button" onClick={submit}>
           {t("universe.save")}
         </Button>
-        <Button type="button" size="sm" variant="ghost" onClick={() => setDraft(null)}>
+        <Button type="button" variant="ghost" onClick={() => setDraft(null)}>
           {t("universe.cancel")}
         </Button>
       </div>
@@ -205,6 +208,8 @@ export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
   );
 
   const rules = settings.universeRules;
+  // Règle ajoutée : l'écran défile jusqu'à elle (voir useMoveAnimation).
+  const { ref: listRef } = useMoveAnimation<HTMLUListElement>(rules.map((rule) => rule.id).join("|"));
 
   // Même présentation que la liste des notes : le nombre et le bouton de
   // création en haut, puis une grille de cartes (ou le cadre en tirets).
@@ -228,9 +233,9 @@ export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
           </div>
         )
       ) : (
-        <ul className="grid auto-rows-fr gap-3 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
+        <ul ref={listRef} className="grid auto-rows-fr gap-3 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
           {rules.map((rule) => (
-            <li key={rule.id} className="relative">
+            <li key={rule.id} {...moveKey(rule.id)} className="relative rounded-xl">
               <span className="absolute top-2 right-2 z-10 flex">
                 <Button
                   type="button"
@@ -253,7 +258,9 @@ export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
                 )}
               >
                 <span className="font-medium">{summary(rule)}</span>
-                <p className="line-clamp-3 flex-1 text-sm text-muted-foreground">{rule.note || <span className="italic">{t("universe.noNote")}</span>}</p>
+                <p className="line-clamp-3 flex-1 text-sm whitespace-pre-line text-muted-foreground">
+                  {rule.note || <span className="italic">{t("universe.noNote")}</span>}
+                </p>
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
                   <Scale className="size-3 shrink-0" aria-hidden="true" />
                   {tAny(`universe.kinds.${rule.kind}.label`)}

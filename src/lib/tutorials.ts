@@ -229,7 +229,7 @@ export const TUTORIALS: Record<TutorialId, Tutorial> = {
 /** Le mode de démarrage d'un type de projet. */
 export function tutorialForProject(projectType: string | null | undefined): TutorialId {
   if (projectType === "novel") return "novel";
-  if (projectType === "manga") return "manga";
+  if (projectType === "manga" || projectType === "webtoon") return "manga";
   if (projectType === "film") return "film";
   return "story";
 }

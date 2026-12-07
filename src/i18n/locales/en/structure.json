@@ -34,6 +34,23 @@
         }
       }
     },
+    "webtoon": {
+      "name": "Webtoon",
+      "levels": {
+        "0": {
+          "one": "Season",
+          "other": "Seasons"
+        },
+        "1": {
+          "one": "Episode",
+          "other": "Episodes"
+        },
+        "2": {
+          "one": "Sequence",
+          "other": "Sequences"
+        }
+      }
+    },
     "film": {
       "name": "Film",
       "levels": {
@@ -324,6 +341,11 @@
     "firstAppearance": "First appearance",
     "link": "Link to a structure item",
     "editLink": "Edit the link",
+    "inside": "In {{where}}",
+    "insideMore_one": "In {{where}} and {{count}} other",
+    "insideMore_other": "In {{where}} and {{count}} others",
+    "insideCount_one": "{{count}} place",
+    "insideCount_other": "{{count}} places",
     "entryDescription": "The structure items (chapters, scenes…) where this entry is central, present or mentioned.",
     "entryEmpty": "Not linked to the outline yet.",
     "dialog": {
@@ -390,7 +412,8 @@
       "placeholder": "E.g. arm in a sling, carries the key",
       "empty": "No linked characters.",
       "previous": "Before: {{state}}",
-      "stateOf": "State of {{name}}"
+      "stateOf": "State of {{name}}",
+      "notSet": "Not noted"
     },
     "noRows": "No character appears in these elements.",
     "presenceHintManga": "Each cell counts the pages where the character appears (present in a panel or speaking). Click a name to see their panel-by-panel continuity.",

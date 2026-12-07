@@ -71,6 +71,7 @@ export function MenuBar() {
     save: useCommand("save"),
     saveAll: useCommand("saveAll"),
     closeTab: useCommand("closeTab"),
+    reopenTab: useCommand("reopenTab"),
     exportProject: useCommand("exportProject"),
     importGanix: useCommand("importGanix"),
     exportPackage: useCommand("exportPackage"),
@@ -123,6 +124,7 @@ export function MenuBar() {
       command("saveAll", t("file.saveAll"), "saveAll"),
       SEPARATOR,
       command("closeTab", t("file.closeTab"), "closeTab"),
+      command("reopenTab", t("file.reopenTab"), "reopenTab"),
       SEPARATOR,
       command("exportProject", t("file.export")),
       {
@@ -452,7 +454,7 @@ export function MenuBar() {
             onMouseEnter={() => open && open !== id && openMenu(id, false)}
             onKeyDown={(event) => onButtonKeyDown(event, id)}
             className={cn(
-              "flex h-7 items-center rounded px-2.5 text-foreground/80 outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+              "flex h-7 items-center rounded-md px-2.5 text-foreground/80 outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
               open === id && "bg-sidebar-accent text-foreground",
             )}
           >

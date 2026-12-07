@@ -88,6 +88,7 @@ export function CommandPalette({ open, onClose, projectId, onOpenFeature, module
         ["save", t("menus:file.save")],
         ["saveAll", t("menus:file.saveAll")],
         ["closeTab", t("menus:file.closeTab")],
+        ["reopenTab", t("menus:file.reopenTab")],
         ["exportProject", t("menus:file.export")],
         ["exportPackage", t("menus:project.exportPackage")],
         ["importPackage", t("menus:project.importPackage")],

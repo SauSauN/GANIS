@@ -18,6 +18,8 @@ export type CommandId =
   | "save"
   | "saveAll"
   | "closeTab"
+  /** Rouvre le dernier onglet fermé (Ctrl+Maj+T). */
+  | "reopenTab"
   | "exportProject"
   | "importGanix"
   /** Paquet de modèles `.ganixpkg` : export et application au projet ouvert. */

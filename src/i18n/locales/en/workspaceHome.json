@@ -61,6 +61,8 @@
     "hideDetails": "Hide",
     "total_one": "{{count}} image",
     "total_other": "{{count}} images",
+    "folderTotal_one": "{{count}} folder",
+    "folderTotal_other": "{{count}} folders",
     "folderCount": "{{count}} / {{max}} images",
     "folderFull": "full",
     "folderPlaceholder": "E.g. Maps, Moods, Characters…",
@@ -102,7 +104,7 @@
     "hint": "Drag items to arrange them; click an item to edit it.",
     "emptyBoard": "Empty board.",
     "pickImage": "Choose an image from the gallery",
-    "noImages": "The project gallery is empty: add images to it (Details › Gallery).",
+    "noImages": "The project gallery is empty: add an image from your computer, or open the gallery.",
     "openGallery": "Open the gallery",
     "imageMissing": "Image deleted from the gallery",
     "edit": "Edit the item",
@@ -111,8 +113,8 @@
     "caption": "Caption",
     "color": "Colour {{number}}",
     "width": "Width",
-    "bringFront": "Bring to front",
-    "deleteItem": "Remove from the board",
+    "bringFront": "To front",
+    "deleteItem": "Remove",
     "defaults": {
       "quote": "A line that sets the tone.",
       "note": "Sounds, smells, light…",
@@ -168,7 +170,8 @@
       "cardTitle": "Inspiration boards",
       "cardDescription": "Boards linked to “{{name}}”.",
       "sheetEmpty": "No boards.",
-      "createLinked": "Create a board",
+      "link": "Link a board",
+      "pick": "Link a board…",
       "button": "Link",
       "pickTitle": "Link the board",
       "pickDescription": "Click an element to link it to the board; click again to remove the link.",
@@ -194,6 +197,8 @@
       "linked_one": "Linked to {{count}} entry",
       "linked_other": "Linked to {{count}} entries",
       "linkedNone": "Not linked to anything"
-    }
+    },
+    "fromComputer": "From computer",
+    "galleryFull": "The gallery is full ({{max}} images at the root)."
   }
 }

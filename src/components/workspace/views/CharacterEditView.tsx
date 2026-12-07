@@ -1,10 +1,11 @@
 import { CoherenceFactsCard } from "@/components/coherence/CoherenceFactsCard";
+import { SheetSaveButton } from "@/components/common/SheetSaveButton";
 import { LinkedBoardsCard } from "@/components/boards/LinkedBoardsCard";
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { VersionsButton } from "@/components/history/VersionsDialog";
 import { portraitFrameKey } from "@/lib/imageFrame";
 import { useTranslation } from "react-i18next";
-import { Save, Trash2, UserX } from "lucide-react";
+import { Trash2, UserX } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,7 +25,7 @@ import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { useSheetPreview } from "@/stores/sheetPreviewStore";
 import { DockShell } from "@/components/common/SheetDock";
-import { IconSwap } from "@/components/common/IconSwap";
+import { TabLoading } from "@/components/common/TabLoading";
 
 interface CharacterEditViewProps {
   projectId: string;
@@ -196,10 +197,7 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
             </Button>
           </div>
         ) : (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <LoadingDots className="size-4" aria-hidden="true" />
-            {t("edit.loading")}
-          </p>
+          <TabLoading label={t("edit.loading")} />
         )}
       </PageShell>
     );
@@ -209,10 +207,7 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
 
   const saveButtons = (
     <>
-      <Button type="submit" disabled={!dirty || saving}>
-        <IconSwap state={saving}>{saving ? <LoadingDots /> : <Save />}</IconSwap>
-        {t("common:actions.save")}
-      </Button>
+      <SheetSaveButton dirty={dirty} saving={saving} />
 
       {dirty && (
         <Button
@@ -249,6 +244,32 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
         {t("edit.delete")}
       </Button>
     </>
+  );
+
+  /**
+   * Inspecteur : Versions et Supprimer en icônes, côte à côte (séparées par
+   * un trait), à droite d'« Enregistrer », sur la même ligne.
+   */
+  const inspectorTools = (
+    <div className="ml-auto flex items-center gap-1">
+      <VersionsButton iconOnly projectId={projectId} kind="character" itemId={characterId} name={character ? fullName(character) : ""} />
+      <span className="h-5 w-px bg-border" aria-hidden="true" />
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        className="text-destructive hover:text-destructive"
+        title={t("edit.delete")}
+        aria-label={t("edit.delete")}
+        disabled={saving || deleting}
+        onClick={() => {
+          setDeleteError(null);
+          setConfirmDelete(true);
+        }}
+      >
+        <Trash2 />
+      </Button>
+    </div>
   );
 
   /**
@@ -318,7 +339,7 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
           inspectorActions={
             <>
               {saveButtons}
-              {sheetActions}
+              {inspectorTools}
             </>
           }
           linkTabs={linkTabs}

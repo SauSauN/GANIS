@@ -66,7 +66,7 @@ export interface LoginResult {
 // Projets narratifs
 // ----------------------------------------------------------------------------
 
-export type ProjectType = "manga" | "novel" | "film" | "series" | "game" | "rpg" | "custom";
+export type ProjectType = "manga" | "webtoon" | "novel" | "film" | "series" | "game" | "rpg" | "custom";
 
 export type ProjectStatus = "preparing" | "in_progress" | "paused" | "done";
 
@@ -167,7 +167,7 @@ export interface Synopsis {
  * trois niveaux (ex. roman : Partie › Chapitre › Scène). Voir
  * `lib/structure.ts`.
  */
-export type StructureTemplateId = "novel" | "manga" | "film" | "series" | "game" | "rpg" | "generic";
+export type StructureTemplateId = "novel" | "manga" | "webtoon" | "film" | "series" | "game" | "rpg" | "generic";
 
 /**
  * Numérotation d'un niveau : continue dans tout le projet, qui repart dans
@@ -1172,6 +1172,7 @@ export type TrashKind =
   | "relation"
   | "placeLink"
   | "mangaPanel"
+  | "mangaPanelText"
   | "item"
   | "species"
   | "faction"
@@ -1269,8 +1270,17 @@ export interface SearchHit {
 // Libellés pour l'interface
 // ----------------------------------------------------------------------------
 
+/**
+ * Types de projet en cases (manga / BD et webtoon) : ils partagent le module
+ * Scénario (cases, chemin de fer, fabrication, continuité).
+ */
+export function usesMangaTools(type: string | null | undefined): boolean {
+  return type === "manga" || type === "webtoon";
+}
+
 export const PROJECT_TYPE_LABELS: Record<ProjectType, string> = {
   manga: "Manga",
+  webtoon: "Webtoon",
   novel: "Roman",
   film: "Film",
   series: "Série",

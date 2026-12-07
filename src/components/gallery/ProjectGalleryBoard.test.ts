@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { folderArt, folderPath, moveBefore } from "@/components/gallery/ProjectGalleryBoard";
+import { folderArt } from "@/components/gallery/GalleryParts";
+import { folderPath, moveBefore } from "@/components/gallery/ProjectGalleryBoard";
 
 describe("galerie du projet", () => {
   it("place une image avant une autre, ou à la fin", () => {

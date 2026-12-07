@@ -1,7 +1,23 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowDown, ArrowUp, Clapperboard, Plus, Trash2 } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
+import {
+  AlignLeft,
+  ArrowDown,
+  ArrowUp,
+  Camera,
+  ChevronsRight,
+  Clapperboard,
+  Loader2,
+  Maximize2,
+  MessageSquare,
+  Minimize2,
+  Redo2,
+  Save,
+  StickyNote,
+  Trash2,
+  Undo2,
+  type LucideIcon,
+} from "lucide-react";
 import { InfoTip } from "@/components/common/InfoTip";
 import { Button } from "@/components/ui/button";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
@@ -21,8 +37,19 @@ import {
 import { completions, PARENTHETICALS } from "@/lib/screenplayTyping";
 import { cn } from "@/lib/utils";
 import { SCENE_PLACES, SCENE_TIMES, SCREENPLAY_KINDS, type Character, type Location, type ScreenplayKind } from "@/types";
+import { TabLoading } from "@/components/common/TabLoading";
+import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 
-const field = "rounded-md border border-input bg-background px-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
+/** Icône de chaque type d'élément (barre d'ajout, comme celle des notes). */
+const KIND_ICONS: Record<ScreenplayKind, LucideIcon> = {
+  action: AlignLeft,
+  dialogue: MessageSquare,
+  transition: ChevronsRight,
+  shot: Camera,
+  note: StickyNote,
+};
+
+const field = "rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
 const select = cn(field, "h-8 pr-7");
 /** Zone de texte qui grandit avec son contenu (police du scénario). */
 const area =
@@ -34,6 +61,10 @@ interface SceneScriptCardProps {
   onChange: (update: (draft: SceneDraft) => SceneDraft) => void;
   characters: Character[];
   locations: Location[];
+  /** Le scénario a des changements non enregistrés. */
+  dirty?: boolean;
+  /** Enregistre le scénario (bouton de la barre, comme Ctrl+S). */
+  onSave?: () => Promise<boolean>;
 }
 
 /**
@@ -46,8 +77,34 @@ interface SceneScriptCardProps {
  * l'autre personnage répond) ; Tab sur un élément vide change son type ;
  * Retour arrière sur un élément vide le retire ; Alt+↑ / Alt+↓ le déplacent.
  */
-export function SceneScriptCard({ draft, failed, onChange, characters, locations }: SceneScriptCardProps) {
+export function SceneScriptCard({ draft, failed, onChange: apply, characters, locations, dirty = false, onSave }: SceneScriptCardProps) {
   const { t } = useTranslation("series");
+  const history = useDraftHistory(draft, apply);
+  const onChange = history.change;
+  const [saving, setSaving] = useState(false);
+  // Mode agrandi (comme le texte d'un roman) : la page du scénario occupe la
+  // fenêtre, centrée ; Échap ou « Réduire » pour revenir.
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      // Échap ferme d'abord une liste ou un menu ouvert (didascalies…).
+      if (event.key !== "Escape" || document.querySelector('[role="menu"], [role="listbox"], [role="dialog"][aria-modal="true"]:not([data-scene-script])'))
+        return;
+      setExpanded(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [expanded]);
+  async function save() {
+    if (!onSave || saving) return;
+    setSaving(true);
+    try {
+      await onSave();
+    } finally {
+      setSaving(false);
+    }
+  }
   const [open, setOpen] = useCollapsible("ganis.nodeSheet.seriesScene.collapsed");
   // Élément à focaliser après un ajout ou une suppression.
   const focusKey = useRef<string | null>(null);
@@ -82,8 +139,12 @@ export function SceneScriptCard({ draft, failed, onChange, characters, locations
     hours: (h, m) => t("duration.hours", { hours: h, minutes: m }),
   });
 
-  const update = (index: number, change: (block: DraftBlock) => DraftBlock) =>
-    onChange((d) => ({ ...d, blocks: d.blocks.map((b, i) => (i === index ? change(b) : b)) }));
+  /** `typing` : frappe dans un champ (regroupée en une seule étape d'annulation). */
+  const update = (index: number, change: (block: DraftBlock) => DraftBlock, typing?: string) =>
+    onChange(
+      (d) => ({ ...d, blocks: d.blocks.map((b, i) => (i === index ? change(b) : b)) }),
+      typing && draft ? `${draft.blocks[index]?.key}:${typing}` : undefined,
+    );
   const insert = (index: number, block: DraftBlock) => {
     focusKey.current = block.key;
     onChange((d) => ({ ...d, blocks: [...d.blocks.slice(0, index), block, ...d.blocks.slice(index)] }));
@@ -94,15 +155,26 @@ export function SceneScriptCard({ draft, failed, onChange, characters, locations
       focusKey.current = previous?.key ?? null;
       return { ...d, blocks: d.blocks.filter((_, i) => i !== index) };
     });
+  const { ref: listRef, capture } = useMoveAnimation<HTMLOListElement>(draft?.blocks.map((b) => b.key).join("|") ?? "");
   const move = (index: number, to: number) => {
-    if (!draft) return;
+    if (!draft || to < 0 || to >= draft.blocks.length) return;
     focusKey.current = draft.blocks[index]?.key ?? null;
+    capture(draft.blocks[index].key);
     onChange((d) => ({ ...d, blocks: moveItem(d.blocks, index, to) }));
   };
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>, index: number) {
     if (!draft) return;
     const block = draft.blocks[index];
+    // Annuler / rétablir : l'historique du scénario (pas celui du seul champ).
+    const ctrl = event.ctrlKey || event.metaKey;
+    const key = event.key.toLowerCase();
+    if (ctrl && !event.altKey && (key === "z" || key === "y")) {
+      event.preventDefault();
+      if (key === "y" || event.shiftKey) history.redo();
+      else history.undo();
+      return;
+    }
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
       insert(index + 1, nextBlockAfter(block, draft.blocks));
@@ -122,24 +194,23 @@ export function SceneScriptCard({ draft, failed, onChange, characters, locations
   // Dernier personnage qui a parlé : proposé pour une nouvelle réplique.
   const lastSpeaker = draft ? ([...draft.blocks].reverse().find((b) => b.kind === "dialogue" && b.characterId)?.characterId ?? null) : null;
 
+  /** Barre d'ajout : après l'élément en cours, sinon à la fin. */
+  function addKind(kind: ScreenplayKind) {
+    if (!draft) return;
+    const at = active ? draft.blocks.findIndex((b) => b.key === active) : -1;
+    const index = at >= 0 ? at + 1 : draft.blocks.length;
+    const speaker = [...draft.blocks.slice(0, index)].reverse().find((b) => b.kind === "dialogue" && b.characterId)?.characterId ?? lastSpeaker;
+    insert(index, newBlock(kind, kind === "dialogue" ? speaker : null));
+  }
+
   return (
-    <CollapsibleCard
-      open={open}
-      onOpenChange={setOpen}
-      icon={Clapperboard}
-      title={t("scene.title")}
-      description={t("scene.description")}
-      actions={draft && <span className="text-xs tabular-nums text-muted-foreground">{t("scene.estimate", { duration })}</span>}
-    >
+    <CollapsibleCard open={open} onOpenChange={setOpen} icon={Clapperboard} title={t("scene.title")} description={t("scene.description")}>
       {failed ? (
         <p role="alert" className="text-sm text-destructive">
           {t("scene.failed")}
         </p>
       ) : !draft ? (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <LoadingDots className="size-4" aria-hidden="true" />
-          {t("scene.loading")}
-        </p>
+        <TabLoading label={t("scene.loading")} />
       ) : (
         <div className="space-y-4">
           {/* En-tête de la scène */}
@@ -160,7 +231,7 @@ export function SceneScriptCard({ draft, failed, onChange, characters, locations
                 ))}
               </select>
             </label>
-            <label className="min-w-40 flex-1 space-y-1">
+            <label className="min-w-40 flex-1 space-y-1 sm:max-w-sm">
               <span className="block text-xs font-medium text-muted-foreground">{t("scene.location")}</span>
               <select
                 aria-label={t("scene.location")}
@@ -192,116 +263,204 @@ export function SceneScriptCard({ draft, failed, onChange, characters, locations
                 ))}
               </select>
             </label>
+            {/* Durée à l'écran, estimée à une page de scénario par minute */}
+            <div className="ml-auto space-y-1">
+              <span className="block text-xs font-medium text-muted-foreground">{t("scene.duration")}</span>
+              <p className="flex h-8 items-center text-sm tabular-nums" title={t("scene.durationHint")}>
+                {t("scene.estimate", { duration })}
+              </p>
+            </div>
           </div>
 
-          {/* La page du scénario */}
-          <div className="rounded-lg border bg-muted/20 px-4 py-4 sm:px-8">
-            <p className="mb-4 font-mono text-sm font-bold tracking-wide" data-testid="scene-heading">
-              {heading || <span className="font-normal text-muted-foreground">{t("scene.headingPlaceholder")}</span>}
-            </p>
+          {/* La page du scénario, avec sa barre d'ajout en haut (comme les notes) */}
+          <div
+            className={cn(expanded ? "fixed inset-0 z-40 flex flex-col bg-background" : "rounded-xl border bg-muted/20")}
+            role={expanded ? "dialog" : undefined}
+            aria-modal={expanded || undefined}
+            aria-label={expanded ? t("scene.title") : undefined}
+            data-scene-script=""
+          >
+            <div
+              role="toolbar"
+              aria-label={t("scene.addBar")}
+              className={cn(
+                "sticky top-0 z-20 flex flex-wrap items-center gap-0.5 border-b bg-card/95 px-2 py-2 backdrop-blur",
+                expanded ? "shrink-0 px-4" : "rounded-t-xl",
+              )}
+            >
+              {SCREENPLAY_KINDS.map((kind) => {
+                const Icon = KIND_ICONS[kind];
+                const label = t("scene.add", { kind: t(`kind.${kind}`) });
+                return (
+                  <button
+                    key={kind}
+                    type="button"
+                    title={label}
+                    aria-label={label}
+                    // Garder l'élément en cours : le nouveau s'ajoute juste après lui.
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => addKind(kind)}
+                    className="flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-sm text-foreground/80 hover:bg-accent hover:text-foreground"
+                  >
+                    <Icon className="size-4" />
+                    {t(`kind.${kind}`)}
+                  </button>
+                );
+              })}
+              <span aria-hidden className="mx-0.5 h-5 w-px shrink-0 bg-border" />
+              <InfoTip>{t("scene.keyboard")}</InfoTip>
+              <div className="ml-auto flex items-center gap-0.5" role="group" aria-label={t("scene.history")}>
+                {(
+                  [
+                    ["undo", Undo2, history.canUndo, history.undo, "Ctrl+Z"],
+                    ["redo", Redo2, history.canRedo, history.redo, "Ctrl+Y"],
+                  ] as const
+                ).map(([id, Icon, enabled, run, keys]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    title={`${t(`scene.${id}`)} (${keys})`}
+                    aria-label={t(`scene.${id}`)}
+                    disabled={!enabled}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={run}
+                    className="flex size-7 shrink-0 items-center justify-center rounded-md text-foreground/80 hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
+                  >
+                    <Icon className="size-4" />
+                  </button>
+                ))}
+                {onSave && (
+                  <>
+                    <span aria-hidden className="mx-0.5 h-5 w-px shrink-0 bg-border" />
+                    <button
+                      type="button"
+                      title={`${t("scene.save")} (Ctrl+S)`}
+                      aria-label={t("scene.save")}
+                      disabled={!dirty || saving}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => void save()}
+                      className={cn(
+                        "flex size-7 shrink-0 items-center justify-center rounded-md hover:bg-accent disabled:pointer-events-none disabled:opacity-40",
+                        dirty ? "text-primary" : "text-foreground/80",
+                      )}
+                    >
+                      {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+                    </button>
+                  </>
+                )}
+                <span aria-hidden className="mx-0.5 h-5 w-px shrink-0 bg-border" />
+                {expanded ? (
+                  <Button variant="outline" size="sm" className="ml-1" onClick={() => setExpanded(false)}>
+                    <Minimize2 />
+                    {t("scene.collapse")}
+                  </Button>
+                ) : (
+                  <button
+                    type="button"
+                    title={t("scene.expand")}
+                    aria-label={t("scene.expand")}
+                    onClick={() => setExpanded(true)}
+                    className="flex size-7 shrink-0 items-center justify-center rounded-md text-foreground/80 hover:bg-accent hover:text-foreground"
+                  >
+                    <Maximize2 className="size-4" />
+                  </button>
+                )}
+              </div>
+            </div>
+            {/* Mêmes éléments dans les deux modes : rien n'est recréé, le curseur reste. */}
+            <div className={cn(expanded && "min-h-0 flex-1 overflow-y-auto px-4 [scrollbar-gutter:stable]")}>
+              <div className={cn("mx-auto max-w-[46rem] px-4 py-5 sm:px-8", expanded && "my-6 rounded-xl border bg-muted/20")}>
+                <p className="mb-4 font-mono text-sm font-bold tracking-wide" data-testid="scene-heading">
+                  {heading || <span className="font-normal text-muted-foreground">{t("scene.headingPlaceholder")}</span>}
+                </p>
 
-            {draft.blocks.length === 0 && <p className="py-4 text-center text-sm text-muted-foreground">{t("scene.empty")}</p>}
+                {draft.blocks.length === 0 && <p className="py-4 text-center text-sm text-muted-foreground">{t("scene.empty")}</p>}
 
-            <ParentheticalList />
-            <ol className="space-y-3">
-              {draft.blocks.map((block, index) => (
-                <li key={block.key} className="group relative" data-kind={block.kind}>
-                  <BlockTools
-                    kind={block.kind}
-                    first={index === 0}
-                    last={index === draft.blocks.length - 1}
-                    onKind={(kind) => update(index, (b) => withKind(kind === "dialogue" && !b.characterId ? { ...b, characterId: lastSpeaker } : b, kind))}
-                    onMove={(to) => move(index, index + to)}
-                    onDelete={() => remove(index)}
-                  />
-                  {block.kind === "dialogue" ? (
-                    <div className="mx-auto max-w-sm space-y-0.5 sm:max-w-md">
-                      <div className="flex justify-center">
-                        <select
-                          aria-label={t("scene.character")}
-                          value={block.characterId && characters.some((c) => c.id === block.characterId) ? block.characterId : ""}
-                          onChange={(e) => update(index, (b) => ({ ...b, characterId: e.target.value || null }))}
-                          className="h-7 max-w-full rounded border-transparent bg-transparent px-1 text-center font-mono text-sm font-bold uppercase outline-none hover:border-input focus:ring-2 focus:ring-ring"
-                        >
-                          <option value="">{t("scene.chooseCharacter")}</option>
-                          {characters.map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {fullName(c)}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <input
-                        aria-label={t("scene.parenthetical")}
-                        value={block.parenthetical}
-                        placeholder={t("scene.parentheticalPlaceholder")}
-                        onChange={(e) => update(index, (b) => ({ ...b, parenthetical: e.target.value }))}
-                        list="ganis-parentheticals"
-                        className="block w-full bg-transparent px-8 text-center font-mono text-sm italic outline-none placeholder:text-muted-foreground/50"
+                <ol ref={listRef} className="space-y-3">
+                  {draft.blocks.map((block, index) => (
+                    <li key={block.key} {...moveKey(block.key)} className="group relative rounded-lg" data-kind={block.kind}>
+                      <BlockTools
+                        kind={block.kind}
+                        first={index === 0}
+                        last={index === draft.blocks.length - 1}
+                        onKind={(kind) => update(index, (b) => withKind(kind === "dialogue" && !b.characterId ? { ...b, characterId: lastSpeaker } : b, kind))}
+                        onMove={(to) => move(index, index + to)}
+                        onDelete={() => remove(index)}
                       />
-                      <textarea
-                        ref={(el) => void (el ? refs.current.set(block.key, el) : refs.current.delete(block.key))}
-                        aria-label={t("kind.dialogue")}
-                        rows={1}
-                        value={block.content}
-                        placeholder={t("placeholder.dialogue")}
-                        onChange={(e) => update(index, (b) => ({ ...b, content: e.target.value }))}
-                        onKeyDown={(e) => onKeyDown(e, index)}
-                        onFocus={() => setActive(block.key)}
-                        onBlur={() => setActive((k) => (k === block.key ? null : k))}
-                        className={area}
-                      />
-                      {active === block.key && (
+                      {block.kind === "dialogue" ? (
+                        // Retraits du scénario : personnage, puis didascalie, puis réplique (colonne étroite).
+                        <div className="space-y-0.5">
+                          <div className="pl-[30%] sm:pl-[36%]">
+                            <select
+                              aria-label={t("scene.character")}
+                              value={block.characterId && characters.some((c) => c.id === block.characterId) ? block.characterId : ""}
+                              onChange={(e) => update(index, (b) => ({ ...b, characterId: e.target.value || null }))}
+                              className="screenplay-character -ml-1 h-7 max-w-full rounded-lg border-transparent bg-transparent px-1 font-mono text-sm font-bold uppercase outline-none hover:border-input focus:ring-2 focus:ring-ring"
+                            >
+                              <option value="">{t("scene.chooseCharacter")}</option>
+                              {characters.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                  {fullName(c)}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <ParentheticalField
+                            className="pl-[22%] pr-[20%] sm:pl-[27%]"
+                            value={block.parenthetical}
+                            onChange={(value, typing) => update(index, (b) => ({ ...b, parenthetical: value }), typing ? "parenthetical" : undefined)}
+                          />
+                          <textarea
+                            ref={(el) => void (el ? refs.current.set(block.key, el) : refs.current.delete(block.key))}
+                            aria-label={t("kind.dialogue")}
+                            rows={1}
+                            value={block.content}
+                            placeholder={t("placeholder.dialogue")}
+                            onChange={(e) => update(index, (b) => ({ ...b, content: e.target.value }), "content")}
+                            onKeyDown={(e) => onKeyDown(e, index)}
+                            onFocus={() => setActive(block.key)}
+                            onBlur={() => setActive((k) => (k === block.key ? null : k))}
+                            className={cn(area, "ml-[12%] w-[76%] sm:ml-[17%] sm:w-[62%]")}
+                          />
+                          {active === block.key && (
+                            <Suggestions
+                              items={completions("dialogue", block.content, names)}
+                              onPick={(value) => update(index, (b) => ({ ...b, content: value }))}
+                            />
+                          )}
+                        </div>
+                      ) : (
+                        <textarea
+                          ref={(el) => void (el ? refs.current.set(block.key, el) : refs.current.delete(block.key))}
+                          aria-label={t(`kind.${block.kind}`)}
+                          rows={1}
+                          value={block.content}
+                          placeholder={t(`placeholder.${block.kind}`)}
+                          onChange={(e) => update(index, (b) => ({ ...b, content: e.target.value }), "content")}
+                          onKeyDown={(e) => onKeyDown(e, index)}
+                          onFocus={() => setActive(block.key)}
+                          onBlur={() => setActive((k) => (k === block.key ? null : k))}
+                          className={cn(
+                            area,
+                            block.kind === "transition" && "text-right font-bold uppercase",
+                            block.kind === "shot" && "font-bold uppercase",
+                            block.kind === "note" &&
+                              "rounded bg-amber-100/60 px-2 py-1 font-sans italic text-amber-900 dark:bg-amber-400/10 dark:text-amber-200",
+                          )}
+                        />
+                      )}
+                      {active === block.key && block.kind !== "dialogue" && (
                         <Suggestions
-                          items={completions("dialogue", block.content, names)}
+                          align={block.kind === "transition" ? "right" : "left"}
+                          items={completions(block.kind, block.content, names)}
                           onPick={(value) => update(index, (b) => ({ ...b, content: value }))}
                         />
                       )}
-                    </div>
-                  ) : (
-                    <textarea
-                      ref={(el) => void (el ? refs.current.set(block.key, el) : refs.current.delete(block.key))}
-                      aria-label={t(`kind.${block.kind}`)}
-                      rows={1}
-                      value={block.content}
-                      placeholder={t(`placeholder.${block.kind}`)}
-                      onChange={(e) => update(index, (b) => ({ ...b, content: e.target.value }))}
-                      onKeyDown={(e) => onKeyDown(e, index)}
-                      onFocus={() => setActive(block.key)}
-                      onBlur={() => setActive((k) => (k === block.key ? null : k))}
-                      className={cn(
-                        area,
-                        block.kind === "transition" && "text-right font-bold uppercase",
-                        block.kind === "shot" && "font-bold uppercase",
-                        block.kind === "note" && "rounded bg-amber-100/60 px-2 py-1 font-sans italic text-amber-900 dark:bg-amber-400/10 dark:text-amber-200",
-                      )}
-                    />
-                  )}
-                  {active === block.key && block.kind !== "dialogue" && (
-                    <Suggestions
-                      align={block.kind === "transition" ? "right" : "left"}
-                      items={completions(block.kind, block.content, names)}
-                      onPick={(value) => update(index, (b) => ({ ...b, content: value }))}
-                    />
-                  )}
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            {SCREENPLAY_KINDS.map((kind) => (
-              <Button
-                key={kind}
-                variant="outline"
-                size="sm"
-                onClick={() => insert(draft.blocks.length, newBlock(kind, kind === "dialogue" ? lastSpeaker : null))}
-              >
-                <Plus />
-                {t(`kind.${kind}`)}
-              </Button>
-            ))}
-            <InfoTip>{t("scene.keyboard")}</InfoTip>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -337,7 +496,7 @@ function BlockTools({ kind, first, last, onKind, onMove, onDelete }: BlockToolsP
       </select>
       <button
         type="button"
-        className="rounded p-0.5 hover:bg-muted disabled:opacity-30"
+        className="rounded-md p-0.5 hover:bg-muted disabled:opacity-30"
         disabled={first}
         aria-label={t("scene.moveUp")}
         onClick={() => onMove(-1)}
@@ -346,14 +505,14 @@ function BlockTools({ kind, first, last, onKind, onMove, onDelete }: BlockToolsP
       </button>
       <button
         type="button"
-        className="rounded p-0.5 hover:bg-muted disabled:opacity-30"
+        className="rounded-md p-0.5 hover:bg-muted disabled:opacity-30"
         disabled={last}
         aria-label={t("scene.moveDown")}
         onClick={() => onMove(1)}
       >
         <ArrowDown className="size-3.5" />
       </button>
-      <button type="button" className="rounded p-0.5 text-destructive hover:bg-muted" aria-label={t("scene.remove")} onClick={onDelete}>
+      <button type="button" className="rounded-md p-0.5 text-destructive hover:bg-muted" aria-label={t("scene.remove")} onClick={onDelete}>
         <Trash2 className="size-3.5" />
       </button>
     </div>
@@ -394,13 +553,161 @@ function Suggestions({
   );
 }
 
-/** Didascalies courantes, proposées dans le champ de la didascalie. */
-export function ParentheticalList() {
+/** Didascalies courantes qui contiennent ce qui est tapé (toutes si le champ est vide). */
+function parentheticalsFor(typed: string): string[] {
+  const needle = typed
+    .trim()
+    .replace(/^\(|\)$/g, "")
+    .toLocaleLowerCase();
+  return PARENTHETICALS.filter((p) => p.toLocaleLowerCase() !== needle && p.toLocaleLowerCase().includes(needle));
+}
+
+/**
+ * Champ de la didascalie, avec la liste déroulante des didascalies
+ * courantes (aux couleurs de GANIS, pas la liste blanche du navigateur) :
+ * elle s'ouvre au clic dans le champ et se filtre pendant la frappe.
+ * Clavier : ↑ / ↓ pour choisir, Entrée pour écrire, Échap pour fermer.
+ */
+function ParentheticalField({ value, onChange, className }: { value: string; onChange: (value: string, typing: boolean) => void; className?: string }) {
+  const { t } = useTranslation("series");
+  const [open, setOpen] = useState(false);
+  const [highlight, setHighlight] = useState(-1);
+  const items = open ? parentheticalsFor(value) : [];
+  const listId = useId();
+
+  function pick(item: string) {
+    onChange(item, false);
+    setOpen(false);
+    setHighlight(-1);
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!open) setOpen(true);
+      const count = parentheticalsFor(value).length;
+      if (!count) return;
+      setHighlight((h) => (event.key === "ArrowDown" ? (h + 1) % count : (h - 1 + count) % count));
+    } else if (event.key === "Enter" && open && items[highlight]) {
+      event.preventDefault();
+      pick(items[highlight]);
+    } else if (event.key === "Escape" && open) {
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false);
+    }
+  }
+
   return (
-    <datalist id="ganis-parentheticals">
-      {PARENTHETICALS.map((p) => (
-        <option key={p} value={p} />
-      ))}
-    </datalist>
+    <div className={cn("relative", className)}>
+      <input
+        aria-label={t("scene.parenthetical")}
+        role="combobox"
+        aria-expanded={items.length > 0}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        value={value}
+        placeholder={t("scene.parentheticalPlaceholder")}
+        onChange={(e) => {
+          onChange(e.target.value, true);
+          setOpen(true);
+          setHighlight(-1);
+        }}
+        onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        onKeyDown={onKeyDown}
+        className="block w-full bg-transparent font-mono text-sm italic outline-none placeholder:text-muted-foreground/50"
+      />
+      {items.length > 0 && (
+        <div
+          id={listId}
+          role="listbox"
+          aria-label={t("scene.parenthetical")}
+          className="absolute top-full left-0 z-30 mt-1 max-h-60 w-56 overflow-y-auto rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg"
+        >
+          {items.map((item, i) => (
+            <div
+              key={item}
+              role="option"
+              aria-selected={i === highlight}
+              // Avant la perte du focus : la didascalie s'écrit, la liste se ferme.
+              onMouseDown={(e) => {
+                e.preventDefault();
+                pick(item);
+              }}
+              onMouseEnter={() => setHighlight(i)}
+              className={cn("flex min-h-8 cursor-pointer items-center rounded-md px-2 text-sm", i === highlight && "bg-accent text-accent-foreground")}
+            >
+              {item}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
+}
+
+const HISTORY_LIMIT = 200;
+/** Frappe continue dans le même champ : une seule étape d'annulation. */
+const TYPING_PAUSE_MS = 1000;
+
+/**
+ * Annuler / rétablir dans le scénario d'une scène : chaque changement du
+ * brouillon (ajout, retrait, déplacement, type, personnage, en-tête) est
+ * une étape ; la frappe continue dans un même champ n'en fait qu'une.
+ * L'historique repart de zéro quand une autre scène se charge.
+ */
+function useDraftHistory(draft: SceneDraft | null, apply: (update: (draft: SceneDraft) => SceneDraft) => void) {
+  const past = useRef<SceneDraft[]>([]);
+  const future = useRef<SceneDraft[]>([]);
+  const last = useRef<{ group: string; at: number } | null>(null);
+  const [, setVersion] = useState(0);
+  const refresh = () => setVersion((v) => v + 1);
+
+  // Nouvelle scène (ou rechargement) : historique vide.
+  useEffect(() => {
+    if (draft) return;
+    past.current = [];
+    future.current = [];
+    last.current = null;
+  }, [draft]);
+
+  /** Les identifiants donnés par l'enregistrement sont gardés (même clé locale). */
+  const withIds = (target: SceneDraft, current: SceneDraft): SceneDraft => {
+    const ids = new Map(current.blocks.filter((b) => b.id).map((b) => [b.key, b.id]));
+    return { ...target, blocks: target.blocks.map((b) => (b.id ? b : { ...b, id: ids.get(b.key) })) };
+  };
+
+  function change(update: (draft: SceneDraft) => SceneDraft, group?: string) {
+    if (draft) {
+      const now = Date.now();
+      const same = group && last.current?.group === group && now - last.current.at < TYPING_PAUSE_MS;
+      if (!same) {
+        past.current = [...past.current, draft].slice(-HISTORY_LIMIT);
+        future.current = [];
+        refresh();
+      }
+      last.current = group ? { group, at: now } : null;
+    }
+    apply(update);
+  }
+
+  function step(from: { current: SceneDraft[] }, to: { current: SceneDraft[] }) {
+    const target = from.current[from.current.length - 1];
+    if (!draft || !target) return;
+    from.current = from.current.slice(0, -1);
+    to.current = [...to.current, draft];
+    last.current = null;
+    refresh();
+    apply((current) => withIds(target, current));
+  }
+
+  return {
+    change,
+    undo: () => step(past, future),
+    redo: () => step(future, past),
+    canUndo: past.current.length > 0,
+    canRedo: future.current.length > 0,
+  };
 }

@@ -78,10 +78,40 @@ export function NotesListView({ projectId, feature, onOpenFeature }: NotesListVi
       title={feature.label}
       description={loaded ? t("list.count", { count: notes.length }) : undefined}
       actions={
-        <Button onClick={newNote}>
-          <Plus className="size-4" />
-          {t("list.newNote")}
-        </Button>
+        <div className="relative flex items-center">
+          {/* Sélection : seulement quand une note est cochée, à côté de « Nouvelle note ».
+              Hors du flux (à gauche du bouton) : l'en-tête et la liste ne bougent pas. */}
+          {selection.count > 0 && (
+            <SelectionBar selection={selection} disabled={busy} inHeader>
+              <select
+                aria-label={t("list.moveTo")}
+                value=""
+                disabled={busy}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  if (value) void moveSelected(value === ROOT ? null : value);
+                }}
+                className={cn(fieldClass, "h-8 w-52")}
+              >
+                <option value="">{t("list.moveTo")}</option>
+                <option value={ROOT}>{t("list.rootOnly")}</option>
+                {folderOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <Button variant="destructive" size="sm" disabled={busy} onClick={() => setConfirmDelete(true)}>
+                <Trash2 className="mr-1.5 size-3.5" />
+                {t("list.deleteSelected")}
+              </Button>
+            </SelectionBar>
+          )}
+          <Button onClick={newNote}>
+            <Plus className="size-4" />
+            {t("list.newNote")}
+          </Button>
+        </div>
       }
     >
       <div className="mb-5 flex flex-wrap items-center gap-3">
@@ -123,33 +153,6 @@ export function NotesListView({ projectId, feature, onOpenFeature }: NotesListVi
         </p>
       )}
 
-      {loaded && visible.some((note) => !note.system) && (
-        <SelectionBar selection={selection} disabled={busy} className="mb-3">
-          <select
-            aria-label={t("list.moveTo")}
-            value=""
-            disabled={busy}
-            onChange={(event) => {
-              const value = event.target.value;
-              if (value) void moveSelected(value === ROOT ? null : value);
-            }}
-            className={cn(fieldClass, "h-8 w-52")}
-          >
-            <option value="">{t("list.moveTo")}</option>
-            <option value={ROOT}>{t("list.rootOnly")}</option>
-            {folderOptions.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <Button variant="destructive" size="sm" disabled={busy} onClick={() => setConfirmDelete(true)}>
-            <Trash2 className="mr-1.5 size-3.5" />
-            {t("list.deleteSelected")}
-          </Button>
-        </SelectionBar>
-      )}
-
       {loaded && visible.length === 0 ? (
         <div className="rounded-xl border border-dashed px-6 py-14 text-center text-sm text-muted-foreground">
           <NotebookText className="mx-auto mb-3 size-8 opacity-40" />
@@ -157,13 +160,13 @@ export function NotesListView({ projectId, feature, onOpenFeature }: NotesListVi
         </div>
       ) : (
         // Toutes les notes ont la même taille : titre sur une ligne, extrait sur trois, coupés par « … ».
-        <ul className="grid auto-rows-fr gap-3 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
+        <ul className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
           {visible.map((note) => {
             const path = folderPath(folders, note.folderId);
             return (
               <li key={note.id} className="relative">
                 {!note.system && (
-                  <span className="absolute top-3 right-3 z-10 flex">
+                  <span className="absolute top-4 right-4 z-10 flex">
                     <SelectionCheckbox selection={selection} id={note.id} label={t("list.select", { name: note.title || t("untitled") })} disabled={busy} />
                   </span>
                 )}
@@ -171,12 +174,16 @@ export function NotesListView({ projectId, feature, onOpenFeature }: NotesListVi
                   type="button"
                   onClick={() => onOpenFeature(noteTabId(note.id))}
                   className={cn(
-                    "flex h-full w-full flex-col gap-2 rounded-xl border bg-card p-4 pr-10 text-left shadow-sm transition-colors hover:border-primary/50 hover:bg-accent/40",
+                    "flex h-full w-full flex-col gap-2.5 rounded-xl border bg-card p-5 text-left shadow-sm transition-colors hover:border-primary/50 hover:bg-accent/40",
                     selection.isSelected(note.id) && "border-primary/60 bg-accent/60",
                   )}
                 >
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className={cn("min-w-0 flex-1 truncate font-medium", !note.title && "text-muted-foreground italic")} title={note.title || undefined}>
+                  {/* À droite du titre, la place de la case à cocher. */}
+                  <div className="flex min-w-0 items-center gap-2 pr-7">
+                    <span
+                      className={cn("min-w-0 flex-1 truncate text-base font-medium", !note.title && "text-muted-foreground italic")}
+                      title={note.title || undefined}
+                    >
                       {note.title || t("untitled")}
                     </span>
                     {note.pinned && <Pin aria-label={t("list.pinned")} className="size-3.5 shrink-0 text-primary" />}
@@ -184,7 +191,8 @@ export function NotesListView({ projectId, feature, onOpenFeature }: NotesListVi
                   <p className="line-clamp-3 h-[3lh] text-sm text-muted-foreground [overflow-wrap:anywhere]">
                     {note.excerpt || <span className="italic">{t("list.noExcerpt")}</span>}
                   </p>
-                  <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                  {/* Pied, séparé par un trait sur toute la largeur : dossier et date. */}
+                  <div className="mt-auto flex items-center justify-between gap-2 border-t pt-3 text-xs text-muted-foreground">
                     <span className="flex min-w-0 items-center gap-1">
                       {path.length > 0 && (
                         <>

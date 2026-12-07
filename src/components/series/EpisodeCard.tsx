@@ -1,19 +1,22 @@
 import { NumberStepper } from "@/components/common/NumberStepper";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Film, Tv } from "lucide-react";
+import { SheetReading } from "@/components/common/SheetReading";
+import { useInspectorSlot } from "@/components/ui/inspectorSlot";
 import { ProgressBar } from "@/components/novel/NovelSheetCards";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
 import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { goalPercent } from "@/lib/novel";
-import { EPISODE_STATUS_COLORS, episodeFieldsOf, episodeStatusOf, formatMinutes, isOverdue } from "@/lib/series";
+import { episodeFieldsOf, episodeStatusOf, formatMinutes, isOverdue } from "@/lib/series";
 import { cn } from "@/lib/utils";
 import { useStructureStore } from "@/stores/structureStore";
 import { EPISODE_STATUSES, type EpisodeFields, type StructureNode } from "@/types";
 
-const input = "h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring";
+const input = "h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring";
 
 interface EpisodeCardProps {
   projectId: string;
@@ -42,7 +45,6 @@ export function EpisodeCard({ projectId, node, scenes, writtenScenes, minutes, f
   const [logline, setLogline] = useState(node.logline);
   const [writer, setWriter] = useState(node.writer);
   const [goal, setGoal] = useState(node.runtimeGoal ? String(node.runtimeGoal) : "");
-  const [busy, setBusy] = useState(false);
 
   useEffect(() => setLogline(node.logline), [node.logline]);
   useEffect(() => setWriter(node.writer), [node.writer]);
@@ -51,7 +53,6 @@ export function EpisodeCard({ projectId, node, scenes, writtenScenes, minutes, f
   const fields: EpisodeFields = episodeFieldsOf(node);
 
   async function save(changes: Partial<EpisodeFields>) {
-    setBusy(true);
     try {
       applyNode(
         projectId,
@@ -62,8 +63,6 @@ export function EpisodeCard({ projectId, node, scenes, writtenScenes, minutes, f
       );
     } catch (e) {
       notifyError(errorText(e), "series:episode");
-    } finally {
-      setBusy(false);
     }
   }
 
@@ -84,6 +83,147 @@ export function EpisodeCard({ projectId, node, scenes, writtenScenes, minutes, f
     hours: (h, m) => t("duration.hours", { hours: h, minutes: m }),
   });
 
+  // Second affichage (fiche avec inspecteur) : le sous-onglet montre la lecture ;
+  // « Modifier » ouvre les champs dans l'inspecteur (chaque choix s'enregistre aussitôt).
+  const slot = useInspectorSlot();
+  const inDock = slot !== null;
+  const [editing, setEditing] = useState(false);
+  const edit = () => {
+    setEditing(true);
+    slot?.open();
+  };
+
+  const form = (
+    <div className="space-y-5">
+      {film ? (
+        !inDock && (
+          <div className="space-y-1.5">
+            <p className="text-sm font-medium">{t("episode.estimated")}</p>
+            <p className="text-lg font-semibold tabular-nums">{duration}</p>
+          </div>
+        )
+      ) : (
+        <>
+          <label className="block space-y-1.5">
+            <span className="text-sm font-medium">{t("episode.logline")}</span>
+            <textarea
+              rows={2}
+              value={logline}
+              placeholder={t("episode.loglinePlaceholder")}
+              onChange={(e) => setLogline(e.target.value)}
+              onBlur={() => logline !== node.logline && void save({ logline })}
+              className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm leading-6 outline-none focus:ring-2 focus:ring-ring"
+            />
+          </label>
+
+          <div className={inDock ? "grid gap-4" : "grid gap-4 sm:grid-cols-3"}>
+            {!inDock && (
+              <div className="space-y-1.5">
+                <p className="text-sm font-medium">{t("episode.estimated")}</p>
+                <p className="flex h-9 items-center text-lg font-semibold tabular-nums">
+                  {node.runtimeGoal ? t("episode.ofGoal", { duration, goal: node.runtimeGoal }) : duration}
+                </p>
+                {percent !== null && <ProgressBar percent={percent} />}
+              </div>
+            )}
+            <label className="space-y-1.5">
+              <span className="block text-sm font-medium">{t("episode.runtimeGoal")}</span>
+              <NumberStepper
+                value={node.runtimeGoal ?? null}
+                min={0}
+                step={5}
+                allowEmpty
+                placeholder={t("episode.runtimeGoalPlaceholder")}
+                aria-label={t("episode.runtimeGoal")}
+                onChange={(value) => {
+                  const text = value === null ? "" : String(Math.round(value));
+                  setGoal(text);
+                  commitGoal(text);
+                }}
+                valueClassName="w-16"
+              />
+            </label>
+            <label className="space-y-1.5">
+              <span className="block text-sm font-medium">{t("episode.writer")}</span>
+              <input
+                value={writer}
+                maxLength={300}
+                placeholder={t("episode.writerPlaceholder")}
+                onChange={(e) => setWriter(e.target.value)}
+                onBlur={() => writer.trim() !== node.writer && void save({ writer })}
+                onKeyDown={(e) => e.key === "Enter" && writer.trim() !== node.writer && void save({ writer })}
+                className={input}
+              />
+            </label>
+          </div>
+        </>
+      )}
+
+      <div className="flex flex-wrap items-end gap-4">
+        {!inDock && <p className="text-sm text-muted-foreground">{t("episode.scenes", { written: writtenScenes, count: scenes })}</p>}
+        {!film && (
+          <label className={inDock ? "w-full space-y-1.5" : "ml-auto space-y-1.5"}>
+            <span className="block text-sm font-medium">{t("episode.dueDate")}</span>
+            <input
+              type="date"
+              value={node.dueDate ?? ""}
+              onChange={(e) => (e.target.value || null) !== (node.dueDate ?? null) && void save({ dueDate: e.target.value || null })}
+              className={cn(input, !inDock && "w-44", isOverdue(node) && "border-destructive text-destructive")}
+              aria-describedby={isOverdue(node) ? `due-${node.id}` : undefined}
+            />
+            {isOverdue(node) && (
+              <span id={`due-${node.id}`} className="block text-xs text-destructive">
+                {t("episode.overdue")}
+              </span>
+            )}
+          </label>
+        )}
+      </div>
+
+      <label className="block space-y-1.5">
+        <span className="block text-sm font-medium">{t("episode.status")}</span>
+        <select
+          id={`episode-status-${node.id}`}
+          value={status}
+          onChange={(e) => e.target.value !== status && void save({ episodeStatus: e.target.value as EpisodeFields["episodeStatus"] })}
+          className={input}
+        >
+          {EPISODE_STATUSES.map((value) => (
+            <option key={value} value={value}>
+              {t(`status.${value}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+
+  const reading = (
+    <SheetReading
+      rows={[
+        {
+          key: "estimated",
+          label: t("episode.estimated"),
+          value: node.runtimeGoal ? `${t("episode.ofGoal", { duration, goal: node.runtimeGoal })}${percent !== null ? ` (${percent} %)` : ""}` : duration,
+        },
+        { key: "scenes", label: t("progress.scenesWritten"), value: `${writtenScenes} / ${scenes}` },
+        { key: "status", label: t("episode.status"), value: t(`status.${status}`) },
+        ...(!film && node.writer ? [{ key: "writer", label: t("episode.writer"), value: node.writer }] : []),
+        ...(!film && node.dueDate
+          ? [
+              {
+                key: "due",
+                label: t("episode.dueDate"),
+                value: new Date(`${node.dueDate}T00:00`).toLocaleDateString() + (isOverdue(node) ? ` · ${t("episode.overdue")}` : ""),
+              },
+            ]
+          : []),
+        ...(!film && node.logline ? [{ key: "logline", label: t("episode.logline"), value: node.logline, kind: "long" as const }] : []),
+      ]}
+      onEdit={edit}
+    />
+  );
+
   return (
     <CollapsibleCard
       open={open}
@@ -92,117 +232,8 @@ export function EpisodeCard({ projectId, node, scenes, writtenScenes, minutes, f
       title={film ? t("sequence.title") : t("episode.title")}
       description={film ? t("sequence.description") : t("episode.description")}
     >
-      <div className="space-y-5">
-        {film ? (
-          <div className="space-y-1.5">
-            <p className="text-sm font-medium">{t("episode.estimated")}</p>
-            <p className="text-lg font-semibold tabular-nums">{duration}</p>
-          </div>
-        ) : (
-          <>
-            <label className="block space-y-1.5">
-              <span className="text-sm font-medium">{t("episode.logline")}</span>
-              <textarea
-                rows={2}
-                value={logline}
-                placeholder={t("episode.loglinePlaceholder")}
-                onChange={(e) => setLogline(e.target.value)}
-                onBlur={() => logline !== node.logline && void save({ logline })}
-                className="w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm leading-6 outline-none focus:ring-2 focus:ring-ring"
-              />
-            </label>
-
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="space-y-1.5">
-                <p className="text-sm font-medium">{t("episode.estimated")}</p>
-                <p className="flex h-9 items-center text-lg font-semibold tabular-nums">
-                  {node.runtimeGoal ? t("episode.ofGoal", { duration, goal: node.runtimeGoal }) : duration}
-                </p>
-                {percent !== null && <ProgressBar percent={percent} />}
-              </div>
-              <label className="space-y-1.5">
-                <span className="block text-sm font-medium">{t("episode.runtimeGoal")}</span>
-                <NumberStepper
-                  value={node.runtimeGoal ?? null}
-                  min={0}
-                  step={5}
-                  allowEmpty
-                  placeholder={t("episode.runtimeGoalPlaceholder")}
-                  aria-label={t("episode.runtimeGoal")}
-                  disabled={busy}
-                  onChange={(value) => {
-                    const text = value === null ? "" : String(Math.round(value));
-                    setGoal(text);
-                    commitGoal(text);
-                  }}
-                  valueClassName="w-16"
-                />
-              </label>
-              <label className="space-y-1.5">
-                <span className="block text-sm font-medium">{t("episode.writer")}</span>
-                <input
-                  value={writer}
-                  maxLength={300}
-                  placeholder={t("episode.writerPlaceholder")}
-                  onChange={(e) => setWriter(e.target.value)}
-                  onBlur={() => writer.trim() !== node.writer && void save({ writer })}
-                  onKeyDown={(e) => e.key === "Enter" && writer.trim() !== node.writer && void save({ writer })}
-                  className={input}
-                />
-              </label>
-            </div>
-          </>
-        )}
-
-        <div className="flex flex-wrap items-end gap-4">
-          <p className="text-sm text-muted-foreground">{t("episode.scenes", { written: writtenScenes, count: scenes })}</p>
-          {!film && (
-            <label className="ml-auto space-y-1.5">
-              <span className="block text-sm font-medium">{t("episode.dueDate")}</span>
-              <input
-                type="date"
-                value={node.dueDate ?? ""}
-                disabled={busy}
-                onChange={(e) => (e.target.value || null) !== (node.dueDate ?? null) && void save({ dueDate: e.target.value || null })}
-                className={cn(input, "w-44", isOverdue(node) && "border-destructive text-destructive")}
-                aria-describedby={isOverdue(node) ? `due-${node.id}` : undefined}
-              />
-              {isOverdue(node) && (
-                <span id={`due-${node.id}`} className="block text-xs text-destructive">
-                  {t("episode.overdue")}
-                </span>
-              )}
-            </label>
-          )}
-        </div>
-
-        <div className="space-y-1.5">
-          <p className="text-sm font-medium">{t("episode.status")}</p>
-          <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t("episode.status")}>
-            {EPISODE_STATUSES.map((value) => {
-              const selected = status === value;
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  disabled={busy}
-                  onClick={() => !selected && void save({ episodeStatus: value })}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors hover:bg-muted",
-                    selected && "border-transparent font-medium text-white hover:opacity-90",
-                  )}
-                  style={selected ? { backgroundColor: EPISODE_STATUS_COLORS[value] } : undefined}
-                >
-                  {!selected && <span className="size-2 rounded-full" style={{ backgroundColor: EPISODE_STATUS_COLORS[value] }} aria-hidden="true" />}
-                  {t(`status.${value}`)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
+      {inDock ? reading : form}
+      {inDock && editing && slot.element && createPortal(<div className="px-4 py-4">{form}</div>, slot.element)}
     </CollapsibleCard>
   );
 }

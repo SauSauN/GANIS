@@ -1,13 +1,15 @@
-import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Trash2 } from "lucide-react";
+import { InfoTip } from "@/components/common/InfoTip";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { LinkRow } from "@/components/links/LinkRow";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useInspectorSave } from "@/components/ui/inspectorSlot";
 import { CharacterAvatar } from "@/components/characters/CharacterAvatar";
 import { ReferenceField } from "@/components/characters/fields/SpecialFields";
 import { CharacterSelect, LocationSelect } from "@/components/locations/LocationFields";
@@ -296,15 +298,24 @@ export function WorldLinkDialog({
     }
   }
 
+  // Dans l'inspecteur : « Enregistrer » de la fiche crée le lien (pas de boutons ici).
+  const formRef = useRef<HTMLFormElement>(null);
+  const inPanel = useInspectorSave(true, () => formRef.current?.requestSubmit(), busy);
+
   // Rendue hors de la fiche (portail) : la fiche est elle-même un formulaire.
   return createPortal(
-    <Dialog open onOpenChange={(open) => !open && !busy && onClose()} className="max-w-2xl">
+    <Dialog inspector open onOpenChange={(open) => !open && !busy && onClose()} className="max-w-2xl">
       <DialogHeader>
-        <DialogTitle>{link ? t("links.dialog.editTitle") : t("links.dialog.newTitle")}</DialogTitle>
-        <DialogDescription>{t("links.dialog.description")}</DialogDescription>
+        {/* Titre court ; l'explication est derrière le « i ». */}
+        <div className="flex items-center gap-1.5">
+          <DialogTitle>{link ? t("links.dialog.editTitle") : t("links.dialog.newTitle")}</DialogTitle>
+          <InfoTip>{t("links.dialog.description")}</InfoTip>
+        </div>
+        <DialogDescription className="sr-only">{t("links.dialog.description")}</DialogDescription>
       </DialogHeader>
 
       <form
+        ref={formRef}
         className="mt-5 space-y-5"
         onSubmit={(event) => {
           event.preventDefault();
@@ -316,31 +327,26 @@ export function WorldLinkDialog({
           <p className="text-sm text-muted-foreground">{t("links.dialog.noKinds")}</p>
         ) : (
           <>
-            <div className="space-y-2">
-              <p className="text-sm font-medium">{t("links.dialog.kind")}</p>
-              <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t("links.dialog.kind")}>
-                {kinds.map((kind) => (
-                  <button
-                    key={kind}
-                    type="button"
-                    role="radio"
-                    aria-checked={otherKind === kind}
-                    disabled={busy}
-                    onClick={() => {
-                      setOtherKind(kind);
-                      setOtherId("");
-                    }}
-                    className={cn(
-                      "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
-                      "hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                      otherKind === kind && "border-primary bg-primary text-primary-foreground",
-                    )}
-                  >
-                    {labels.kind(kind)}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <Field label={t("links.dialog.kind")}>
+              {(id) => (
+                <select
+                  id={id}
+                  value={otherKind}
+                  disabled={busy}
+                  onChange={(e) => {
+                    setOtherKind(e.target.value as WorldLinkKind);
+                    setOtherId("");
+                  }}
+                  className={cn(fieldClass, "h-9")}
+                >
+                  {kinds.map((kind) => (
+                    <option key={kind} value={kind}>
+                      {labels.kind(kind)}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
 
             <Field label={t("links.dialog.element")}>{renderOtherSelect}</Field>
 
@@ -392,7 +398,7 @@ export function WorldLinkDialog({
               )}
             </Field>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-5">
               <Field label={t("links.dialog.since")}>
                 {(id) => (
                   <ReferenceField id={id} projectId={projectId} value={sinceNode ?? ""} onChange={(value) => setSinceNode(value || null)} disabled={busy} />
@@ -407,7 +413,8 @@ export function WorldLinkDialog({
           </>
         )}
 
-        <DialogFooter className="gap-2 pt-1">
+        {/* Dans l'inspecteur, seulement « Supprimer » (lien existant) : « Enregistrer » de la fiche suffit. */}
+        <DialogFooter className={cn("gap-2 pt-1", inPanel && !link && "hidden")}>
           {link && (
             <Button
               type="button"
@@ -420,13 +427,17 @@ export function WorldLinkDialog({
               {t("links.dialog.delete")}
             </Button>
           )}
-          <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
-            {t("links.dialog.cancel")}
-          </Button>
-          <Button type="submit" disabled={busy || !ready}>
-            {busy && <LoadingDots />}
-            {link ? t("links.dialog.save") : t("links.dialog.create")}
-          </Button>
+          {!inPanel && (
+            <>
+              <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
+                {t("links.dialog.cancel")}
+              </Button>
+              <Button type="submit" disabled={busy || !ready}>
+                {busy && <LoadingDots />}
+                {link ? t("links.dialog.save") : t("links.dialog.create")}
+              </Button>
+            </>
+          )}
         </DialogFooter>
       </form>
     </Dialog>,

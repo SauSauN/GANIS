@@ -1,9 +1,10 @@
 import { CoherenceFactsCard } from "@/components/coherence/CoherenceFactsCard";
+import { SheetSaveButton } from "@/components/common/SheetSaveButton";
 import { LinkedBoardsCard } from "@/components/boards/LinkedBoardsCard";
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { portraitFrameKey } from "@/lib/imageFrame";
-import { FolderTree, PackageX, Plus, Save, Trash2 } from "lucide-react";
+import { FolderTree, PackageX, Plus, Trash2 } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { VersionsButton } from "@/components/history/VersionsDialog";
 import { Button } from "@/components/ui/button";
@@ -42,7 +43,7 @@ import {
 } from "@/lib/world";
 import { useWorldEntries, useWorldEntry, useWorldImageUrl, useWorldStore } from "@/stores/worldStore";
 import type { WorldModule } from "@/types";
-import { IconSwap } from "@/components/common/IconSwap";
+import { TabLoading } from "@/components/common/TabLoading";
 
 /**
  * Fiche d'un objet ou d'une espèce, dans son propre onglet. Les
@@ -196,10 +197,7 @@ export function WorldEditView({
             </Button>
           </div>
         ) : (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <LoadingDots className="size-4" aria-hidden="true" />
-            {t("edit.loading")}
-          </p>
+          <TabLoading label={t("edit.loading")} />
         )}
       </PageShell>
     );
@@ -229,7 +227,7 @@ export function WorldEditView({
       count={children.length}
       actions={
         canContain ? (
-          <Button type="button" size="sm" variant="outline" onClick={addInside} disabled={deleting}>
+          <Button type="button" onClick={addInside} disabled={deleting}>
             <Plus />
             <span className="hidden sm:inline">{labels.text("children.add")}</span>
           </Button>
@@ -237,7 +235,11 @@ export function WorldEditView({
       }
     >
       {children.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{labels.text("children.empty")}</p>
+        // Rien de rattaché : un encadré clair plutôt qu'une ligne perdue.
+        <div className="rounded-xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">
+          <FolderTree className="mx-auto mb-2 size-6 opacity-40" aria-hidden="true" />
+          {labels.text("children.empty")}
+        </div>
       ) : (
         // Même présentation que « Liens avec l'univers ».
         <LinkList>
@@ -257,10 +259,7 @@ export function WorldEditView({
 
   const saveButtons = (
     <>
-      <Button type="submit" disabled={!dirty || saving}>
-        <IconSwap state={saving}>{saving ? <LoadingDots /> : <Save />}</IconSwap>
-        {t("common:actions.save")}
-      </Button>
+      <SheetSaveButton dirty={dirty} saving={saving} />
 
       {dirty && (
         <Button
@@ -297,6 +296,32 @@ export function WorldEditView({
         {t("edit.delete")}
       </Button>
     </>
+  );
+
+  /**
+   * Inspecteur : Versions et Supprimer en icônes, côte à côte (séparées par
+   * un trait), à droite d'« Enregistrer », sur la même ligne.
+   */
+  const inspectorTools = (
+    <div className="ml-auto flex items-center gap-1">
+      <VersionsButton iconOnly projectId={projectId} kind={module} itemId={entryId} name={entry.name} />
+      <span className="h-5 w-px bg-border" aria-hidden="true" />
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        className="text-destructive hover:text-destructive"
+        title={t("edit.delete")}
+        aria-label={t("edit.delete")}
+        disabled={saving || deleting}
+        onClick={() => {
+          setDeleteError(null);
+          setConfirmDelete(true);
+        }}
+      >
+        <Trash2 />
+      </Button>
+    </div>
   );
 
   /**
@@ -384,7 +409,7 @@ export function WorldEditView({
           inspectorActions={
             <>
               {saveButtons}
-              {sheetActions}
+              {inspectorTools}
             </>
           }
           onOpenEntry={(id) => onOpenFeature(worldTabId(module, id))}

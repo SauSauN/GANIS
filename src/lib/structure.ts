@@ -68,7 +68,7 @@ export function isLevelColor(value: unknown): value is string {
 export const NUMBERINGS: StructureNumbering[] = ["continuous", "perParent", "none"];
 
 /** Modèles proposés, dans l'ordre d'affichage. */
-export const STRUCTURE_TEMPLATES: StructureTemplateId[] = ["novel", "manga", "film", "series", "game", "rpg", "generic"];
+export const STRUCTURE_TEMPLATES: StructureTemplateId[] = ["novel", "manga", "webtoon", "film", "series", "game", "rpg", "generic"];
 
 /** Modèle naturel d'un type de projet (identique à Rust). */
 export function templateForProjectType(type: ProjectType): StructureTemplateId {

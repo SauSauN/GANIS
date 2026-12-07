@@ -233,7 +233,7 @@ function SortableTab({
           onTogglePin(tab.id);
         }}
         className={cn(
-          "flex h-6 w-6 shrink-0 items-center justify-center rounded hover:bg-secondary",
+          "flex h-6 w-6 shrink-0 items-center justify-center rounded-md hover:bg-secondary",
           !tab.pinned && "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100",
         )}
       >
@@ -254,7 +254,7 @@ function SortableTab({
           aria-label={t("tab.closeNamed", { name: tab.label })}
           title={tab.dirty ? `${t("unsaved:tab.unsaved")} — ${t("tab.close")}` : t("tab.close")}
           onClick={() => onClose(tab.id)}
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded hover:bg-secondary"
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md hover:bg-secondary"
         >
           {/* Comme VS Code : un point tant que ce n'est pas enregistré,
               la croix au survol pour pouvoir fermer quand même. */}
@@ -310,7 +310,7 @@ function MenuItem({ icon: Icon, label, title, disabled, onSelect }: MenuItemProp
       title={title}
       disabled={disabled}
       onClick={onSelect}
-      className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground disabled:pointer-events-none disabled:opacity-40"
+      className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground disabled:pointer-events-none disabled:opacity-40"
     >
       <span className="flex h-4 w-4 shrink-0 items-center justify-center">{Icon && <Icon className="h-3.5 w-3.5" />}</span>
 
@@ -437,7 +437,7 @@ function TabContextMenu({ tab, x, y, counts, onTogglePin, onCloseTabs, onDismiss
       onKeyDown={onMenuKeyDown}
       onContextMenu={(event) => event.preventDefault()}
       style={{ left: position.left, top: position.top }}
-      className="fixed z-50 min-w-60 rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+      className="fixed z-50 min-w-60 rounded-lg border bg-popover p-1 text-popover-foreground shadow-md"
     >
       <MenuItem icon={tab.pinned ? PinOff : Pin} label={tab.pinned ? t("menu.unpin") : t("menu.pin")} onSelect={() => run(onTogglePin)} />
 

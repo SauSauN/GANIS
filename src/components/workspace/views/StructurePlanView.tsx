@@ -2,7 +2,6 @@ import { NumberStepper } from "@/components/common/NumberStepper";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, CornerDownRight, IdCard, ListOrdered, ListTree, Pencil, Plus, Settings2, Trash2 } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -34,9 +33,11 @@ import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { doubleClickHint, onRowDoubleClick } from "@/lib/doubleClick";
 import { IconSwap } from "@/components/common/IconSwap";
+import { TabLoading } from "@/components/common/TabLoading";
+import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 
 const fieldClass =
-  "w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 
 interface StructurePlanViewProps {
   project: Project;
@@ -206,12 +207,13 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
     });
   }
 
+  // Seulement à l'ouverture d'un nouvel élément.
+  const draftId = draft?.id;
   useEffect(() => {
-    if (draft) {
+    if (draftId) {
       titleInputRef.current?.focus();
     }
-    // Seulement à l'ouverture d'un nouvel élément.
-  }, [draft?.id]);
+  }, [draftId]);
 
   function onDraftSubmit(event: FormEvent) {
     event.preventDefault();
@@ -338,6 +340,8 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
 
   const roots = useMemo(() => (structure ? buildStructureTree(structure.nodes) : []), [structure]);
   const rows = useMemo(() => flattenVisible(roots, collapsed), [roots, collapsed]);
+  // Déplacement d'un élément du plan : on le suit des yeux (voir useMoveAnimation).
+  const { ref: treeRef, capture } = useMoveAnimation<HTMLDivElement>(rows.map((node) => node.id).join("|"));
   const counts = useMemo(() => (structure ? countByLevel(structure.nodes, Math.max(levels.length, 1)) : []), [structure, levels.length]);
 
   /** Frères (même parent), pour savoir si on peut monter ou descendre. */
@@ -361,10 +365,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
   if (!structure) {
     return (
       <Shell feature={feature}>
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <LoadingDots className="h-4 w-4" />
-          {t("plan.loading")}
-        </p>
+        <TabLoading label={t("plan.loading")} />
       </Shell>
     );
   }
@@ -428,14 +429,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
           ===================================================================== */}
       <div className="flex flex-wrap items-center gap-2">
         {levels.map((level, index) => (
-          <Button
-            key={level.id}
-            size="sm"
-            variant={index === 0 ? "default" : "outline"}
-            disabled={busy}
-            aria-label={t("plan.add", { name: level.one })}
-            onClick={() => void addNode(null, index)}
-          >
+          <Button key={level.id} size="sm" disabled={busy} aria-label={t("plan.add", { name: level.one })} onClick={() => void addNode(null, index)}>
             <Plus className="h-3.5 w-3.5" />
             {level.one}
           </Button>
@@ -464,13 +458,13 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
           PLAN
           ===================================================================== */}
       {rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-10 text-center">
+        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed p-10 text-center">
           <ListTree className="h-8 w-8 text-muted-foreground/50" />
           <p className="text-sm font-medium">{t("plan.empty.title")}</p>
           <p className="max-w-md text-sm text-muted-foreground">{t("plan.empty.description")}</p>
         </div>
       ) : (
-        <div role="tree" aria-label={feature.label} className="divide-y rounded-lg border bg-card">
+        <div ref={treeRef} role="tree" aria-label={feature.label} className="divide-y rounded-lg border bg-card">
           {rows.map((node) => {
             const siblings = siblingsOf(node);
             const index = siblings.findIndex((n) => n.id === node.id);
@@ -482,6 +476,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
             return (
               <div
                 key={node.id}
+                {...moveKey(node.id)}
                 id={`structure-node-${node.id}`}
                 role="treeitem"
                 aria-level={node.depth + 1}
@@ -512,7 +507,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
                       onClick={() => toggle(node.id)}
                       title={isCollapsed ? t("plan.toggle.expand") : t("plan.toggle.collapse")}
                       aria-label={isCollapsed ? t("plan.toggle.expand") : t("plan.toggle.collapse")}
-                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
                     >
                       <IconSwap state={isCollapsed}>{isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}</IconSwap>
                     </button>
@@ -585,7 +580,12 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
 
                     <span className="flex items-center gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
                       {childLevel < levels.length && (
-                        <IconButton label={t("plan.add", { name: levelName(childLevel) })} disabled={busy} onClick={() => void addNode(node.id, childLevel)}>
+                        <IconButton
+                          label={t("plan.add", { name: levelName(childLevel) })}
+                          className="bg-primary text-primary-foreground hover:bg-primary/80 hover:text-primary-foreground"
+                          disabled={busy}
+                          onClick={() => void addNode(node.id, childLevel)}
+                        >
                           <Plus className="h-3.5 w-3.5" />
                         </IconButton>
                       )}
@@ -599,14 +599,20 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
                       <IconButton
                         label={t("plan.actions.moveUp")}
                         disabled={busy || index <= 0}
-                        onClick={() => void run(() => api.moveStructureNode(project.id, node.id, "up"))}
+                        onClick={() => {
+                          capture(node.id);
+                          void run(() => api.moveStructureNode(project.id, node.id, "up"));
+                        }}
                       >
                         <ArrowUp className="h-3.5 w-3.5" />
                       </IconButton>
                       <IconButton
                         label={t("plan.actions.moveDown")}
                         disabled={busy || index < 0 || index >= siblings.length - 1}
-                        onClick={() => void run(() => api.moveStructureNode(project.id, node.id, "down"))}
+                        onClick={() => {
+                          capture(node.id);
+                          void run(() => api.moveStructureNode(project.id, node.id, "down"));
+                        }}
                       >
                         <ArrowDown className="h-3.5 w-3.5" />
                       </IconButton>
@@ -778,7 +784,7 @@ function IconButton({ label, className, ...props }: ComponentProps<"button"> & {
       title={label}
       aria-label={label}
       className={cn(
-        "flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-30",
+        "flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-30",
         className,
       )}
       {...props}

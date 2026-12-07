@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { doubleClickHint, onRowDoubleClick } from "@/lib/doubleClick";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, ChevronDown, ChevronRight } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
 import { ProgressBar } from "@/components/novel/NovelSheetCards";
 import { useManuscript } from "@/components/novel/useManuscript";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
@@ -21,6 +20,7 @@ import { useProjectCharacters } from "@/stores/characterStore";
 import { useProjectStructureLinks, useStructureStore } from "@/stores/structureStore";
 import { WRITING_STATUSES, type NovelFields, type Project, type StructureNode, type WritingStatus } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
+import { TabLoading } from "@/components/common/TabLoading";
 
 interface ProgressViewProps {
   project: Project;
@@ -119,10 +119,7 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
   if (!structure || !manuscript.ready) {
     return (
       <PageShell title={feature.label}>
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <LoadingDots className="size-4" aria-hidden="true" />
-          {t("text.loading")}
-        </p>
+        <TabLoading label={t("text.loading")} />
       </PageShell>
     );
   }
@@ -175,7 +172,7 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
           <label className="flex flex-col gap-1.5 text-sm font-medium md:items-end">
             {t("progress.goal")}
             <NumberStepper
-              value={goal ?? null}
+              value={goal ?? 0}
               min={0}
               step={1000}
               allowEmpty
@@ -262,7 +259,7 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
                             <button
                               type="button"
                               onClick={() => toggle(node.id)}
-                              className="rounded p-0.5 text-muted-foreground hover:bg-muted"
+                              className="rounded-md p-0.5 text-muted-foreground hover:bg-muted"
                               aria-expanded={!collapsed.has(node.id)}
                             >
                               <IconSwap state={collapsed.has(node.id)}>
@@ -308,7 +305,7 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
                               aria-label={`${t("progress.statusColumn")} — ${labelOf(node)}`}
                               value={statusOf(node)}
                               onChange={(e) => void saveFields(node, { writingStatus: e.target.value as WritingStatus })}
-                              className="h-8 rounded-md border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+                              className="h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring"
                             >
                               {WRITING_STATUSES.map((status) => (
                                 <option key={status} value={status}>
