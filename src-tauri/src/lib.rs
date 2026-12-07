@@ -220,6 +220,8 @@ pub fn run() {
             // le projet ; sinon gardées, et leur reprise sera proposée à leur
             // propriétaire.
             services::document_service::prune_open_copies(&data_dir);
+            // Copies de sécurité inachevées (arrêt pendant l'écriture).
+            services::backup_service::clean_partial_backups(&data_dir);
 
             let state = AppState::new(app_db, data_dir);
 
@@ -228,6 +230,24 @@ pub fn run() {
             tauri::async_runtime::block_on(commands::projects::purge_expired_projects(&state));
 
             app.manage(state);
+
+            // Copies de sécurité automatiques : toutes les dix minutes, les
+            // projets ouverts qui ont changé depuis leur dernière copie
+            // (au plus une par heure et par projet).
+            let handle = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                let mut ticks = tokio::time::interval(std::time::Duration::from_secs(10 * 60));
+                ticks.tick().await;
+                loop {
+                    ticks.tick().await;
+                    let state = handle.state::<AppState>();
+                    services::backup_service::backup_open_projects(
+                        &state,
+                        services::backup_service::BACKUP_INTERVAL,
+                    )
+                    .await;
+                }
+            });
 
             tracing::info!("Base de données applicative initialisée");
 

@@ -1109,3 +1109,179 @@ async fn first_account_is_a_plain_user_and_anyone_can_register() {
         .await
         .is_err());
 }
+
+// ----------------------------------------------------------------------------
+// Copies de sécurité automatiques
+// ----------------------------------------------------------------------------
+
+use crate::services::backup_service;
+use std::time::Duration;
+
+/// Lit le synopsis d'une copie de sécurité, ouverte en lecture seule avec
+/// la clé donnée ; `None` si elle ne s'ouvre pas.
+async fn read_backup_text(path: &std::path::Path, key: &crate::security::crypto::SecretKey) -> Option<String> {
+    use sqlx::{ConnectOptions, Connection};
+
+    let mut conn = sqlx::sqlite::SqliteConnectOptions::new()
+        .filename(path)
+        .pragma("key", key.sqlcipher_pragma().to_string())
+        .read_only(true)
+        .connect()
+        .await
+        .ok()?;
+    let text = sqlx::query_scalar::<_, String>("SELECT content FROM synopsis WHERE id = 'default'")
+        .fetch_one(&mut conn)
+        .await
+        .ok();
+    let _ = conn.close().await;
+    text
+}
+
+async fn project_key(env: &TestEnv, project_id: &str) -> crate::security::crypto::SecretKey {
+    let viewer = env.state.viewer().await;
+    let project = project_service::find_stored_for_viewer(&env.state.app_db, project_id, &viewer)
+        .await
+        .unwrap()
+        .unwrap();
+    project_service::project_key_for_viewer(&project, &viewer).unwrap()
+}
+
+#[tokio::test]
+async fn backup_is_encrypted_verified_and_holds_the_project() {
+    let env = env().await;
+    let id = create_public_project_with_text(&env, "Copié", "Texte à protéger").await;
+    let viewer = env.state.viewer().await;
+
+    let backup = backup_service::backup_project(&env.state, &id, &viewer).await.unwrap();
+    let path = backup_service::backup_dir(&env.dir, &id).unwrap().join(&backup.file_name);
+
+    // Chiffrée : ni en-tête SQLite en clair, ni ouverture avec une autre clé.
+    assert!(!project_db::is_plaintext_sqlite(&path));
+    let other = crate::security::crypto::SecretKey::generate();
+    assert!(!project_db::opens_with_key(&path, &other).await);
+
+    // Avec la clé du projet : le contenu est là, et la copie passe la vérification.
+    let key = project_key(&env, &id).await;
+    assert_eq!(read_backup_text(&path, &key).await.as_deref(), Some("Texte à protéger"));
+    backup_service::verify_backup(&path, &key).await.unwrap();
+
+    let listed = backup_service::list_backups(&env.dir, &id).unwrap();
+    assert_eq!(listed.len(), 1);
+    assert_eq!(listed[0].file_name, backup.file_name);
+    // Aucun reste de copie inachevée, et jamais l'ancien dossier en clair.
+    assert_eq!(std::fs::read_dir(backup_service::backup_dir(&env.dir, &id).unwrap()).unwrap().count(), 1);
+    assert!(!env.dir.join("sauvegardes").exists());
+}
+
+#[tokio::test]
+async fn damaged_backup_fails_verification() {
+    let env = env().await;
+    let id = create_public_project_with_text(&env, "Abîmé", "Texte").await;
+    let key = project_key(&env, &id).await;
+
+    let path = env.dir.join("abimee.db");
+    std::fs::write(&path, vec![7u8; 8192]).unwrap();
+    assert!(backup_service::verify_backup(&path, &key).await.is_err());
+}
+
+#[tokio::test]
+async fn only_the_latest_backups_are_kept() {
+    let env = env().await;
+    let id = create_public_project_with_text(&env, "Souvent copié", "Texte").await;
+    let viewer = env.state.viewer().await;
+
+    let mut names = Vec::new();
+    for _ in 0..backup_service::KEEP_BACKUPS + 2 {
+        names.push(backup_service::backup_project(&env.state, &id, &viewer).await.unwrap().file_name);
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
+
+    let kept: Vec<String> = backup_service::list_backups(&env.dir, &id)
+        .unwrap()
+        .into_iter()
+        .map(|b| b.file_name)
+        .collect();
+    assert_eq!(kept.len(), backup_service::KEEP_BACKUPS);
+    // Les plus récentes, de la plus récente à la plus ancienne.
+    let expected: Vec<String> = names.iter().rev().take(backup_service::KEEP_BACKUPS).cloned().collect();
+    assert_eq!(kept, expected);
+}
+
+#[tokio::test]
+async fn a_backup_is_due_only_after_a_change() {
+    let env = env().await;
+    let id = create_public_project_with_text(&env, "Suivi", "Texte").await;
+    let viewer = env.state.viewer().await;
+
+    // Aucune copie : due.
+    assert!(backup_service::backup_due(&env.state, &id, backup_service::BACKUP_INTERVAL).unwrap());
+    backup_service::backup_project(&env.state, &id, &viewer).await.unwrap();
+
+    // Rien n'a changé : pas de nouvelle copie.
+    assert!(!backup_service::backup_due(&env.state, &id, Duration::ZERO).unwrap());
+
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    let pool = project_storage::pool_for_request(&env.state, &id).await.unwrap();
+    sqlx::query("UPDATE synopsis SET content = 'Nouveau texte' WHERE id = 'default'")
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    // Modifié : due, mais pas avant l'écart minimal entre deux copies.
+    assert!(backup_service::backup_due(&env.state, &id, Duration::ZERO).unwrap());
+    assert!(!backup_service::backup_due(&env.state, &id, backup_service::BACKUP_INTERVAL).unwrap());
+
+    // La copie automatique des projets ouverts reprend le nouveau texte.
+    backup_service::backup_open_projects(&env.state, Duration::ZERO).await;
+    let backups = backup_service::list_backups(&env.dir, &id).unwrap();
+    assert_eq!(backups.len(), 2);
+    let latest = backup_service::backup_dir(&env.dir, &id).unwrap().join(&backups[0].file_name);
+    let key = project_key(&env, &id).await;
+    assert_eq!(read_backup_text(&latest, &key).await.as_deref(), Some("Nouveau texte"));
+}
+
+#[tokio::test]
+async fn logout_backs_up_the_open_private_projects() {
+    let env = env().await;
+    register_alice(&env).await;
+    login(&env, "alice", "plume-violette-1").await;
+    let id = create_project_with_text(&env, "Roman d'Alice", "Chapitre secret").await;
+    let key = project_key(&env, &id).await;
+
+    auth_service::logout_user(&env.state).await.unwrap();
+
+    let backups = backup_service::list_backups(&env.dir, &id).unwrap();
+    assert_eq!(backups.len(), 1);
+    let path = backup_service::backup_dir(&env.dir, &id).unwrap().join(&backups[0].file_name);
+    assert_eq!(read_backup_text(&path, &key).await.as_deref(), Some("Chapitre secret"));
+
+    // Sans session, un projet privé ne peut pas être copié.
+    let guest = env.state.viewer().await;
+    assert!(backup_service::backup_project(&env.state, &id, &guest).await.is_err());
+}
+
+#[tokio::test]
+async fn deleting_a_project_deletes_its_backups() {
+    let env = env().await;
+    let id = create_public_project_with_text(&env, "Effacé", "Texte").await;
+    let viewer = env.state.viewer().await;
+    backup_service::backup_project(&env.state, &id, &viewer).await.unwrap();
+    assert!(backup_service::backup_dir(&env.dir, &id).unwrap().exists());
+
+    project_storage::delete_storage(&env.state, &id).await;
+
+    assert!(!backup_service::backup_dir(&env.dir, &id).unwrap().exists());
+}
+
+#[tokio::test]
+async fn unfinished_backups_are_cleaned_at_startup() {
+    let env = env().await;
+    let id = create_public_project_with_text(&env, "Interrompu", "Texte").await;
+    let dir = backup_service::backup_dir(&env.dir, &id).unwrap();
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("2026-12-07T10-00-00.000Z.db.partial"), b"inachevee").unwrap();
+
+    backup_service::clean_partial_backups(&env.dir);
+
+    assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 0);
+}

@@ -759,6 +759,10 @@ pub async fn logout_user(state: &AppState) -> AppResult<()> {
         // documents ouverts ailleurs reprises dans les projets.
         reclaim_open_documents(state, &user.id).await;
 
+        // Dernière copie de sécurité des projets ouverts qui ont changé,
+        // tant que leur clé est disponible.
+        crate::services::backup_service::backup_open_projects(state, std::time::Duration::ZERO).await;
+
         if let Err(error) = session_service::delete_user_sessions(&state.app_db, &user.id).await {
             tracing::error!(error = %error, "Sessions du compte non supprimées à la déconnexion");
             outcome = Err(error);

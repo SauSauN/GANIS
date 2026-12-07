@@ -770,6 +770,9 @@ pub async fn delete_storage(state: &AppState, project_id: &str) {
         pool.close().await;
     }
 
+    // Suppression définitive : ses copies de sécurité partent avec lui.
+    crate::services::backup_service::delete_backups(&state.data_dir, project_id);
+
     let Ok(dir) = project_dir(state, project_id) else {
         return;
     };
