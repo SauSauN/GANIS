@@ -1285,3 +1285,73 @@ async fn unfinished_backups_are_cleaned_at_startup() {
 
     assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 0);
 }
+
+// ----------------------------------------------------------------------------
+// Fermeture de la session pour inactivité (moteur)
+// ----------------------------------------------------------------------------
+
+use crate::state::IDLE_GRACE;
+use std::time::Instant;
+
+#[tokio::test]
+async fn the_engine_closes_an_idle_session_by_itself() {
+    let env = env().await;
+    register_alice(&env).await;
+    login(&env, "alice", "plume-violette-1").await;
+    let id = create_project_with_text(&env, "Roman d'Alice", "Texte").await;
+    let limit = Duration::from_secs(5 * 60);
+    env.state.set_idle_limit(Some(limit));
+    let start = Instant::now();
+
+    // Avant le délai et la marge laissée à l'interface : rien ne se passe.
+    assert!(!auth_service::expire_idle_session(&env.state, start + limit).await);
+    assert!(env.state.session_open().await);
+
+    // Au-delà : clé effacée, projets fermés, une dernière copie de sécurité.
+    assert!(auth_service::expire_idle_session(&env.state, start + limit + IDLE_GRACE + Duration::from_secs(1)).await);
+    assert!(!env.state.session_open().await);
+    assert!(env.state.require_account_key().await.is_err());
+    assert!(env.state.project_pools.lock().await.is_empty());
+    assert_eq!(backup_service::list_backups(&env.dir, &id).unwrap().len(), 1);
+
+    // Déjà fermée : plus rien à fermer.
+    assert!(!auth_service::expire_idle_session(&env.state, start + Duration::from_secs(24 * 3600)).await);
+}
+
+#[tokio::test]
+async fn a_gesture_pushes_the_idle_closing_back() {
+    let env = env().await;
+    register_alice(&env).await;
+    login(&env, "alice", "plume-violette-1").await;
+    let limit = Duration::from_secs(60);
+    env.state.set_idle_limit(Some(limit));
+
+    tokio::time::sleep(Duration::from_millis(20)).await;
+    let before_touch = Instant::now();
+    env.state.touch_activity();
+
+    // Compté depuis le dernier geste, pas depuis le réglage.
+    let almost = before_touch + limit + IDLE_GRACE;
+    assert!(!auth_service::expire_idle_session(&env.state, almost).await);
+    assert!(env.state.session_open().await);
+}
+
+#[tokio::test]
+async fn never_means_the_session_is_not_closed_for_inactivity() {
+    let env = env().await;
+    register_alice(&env).await;
+    login(&env, "alice", "plume-violette-1").await;
+    env.state.set_idle_limit(None);
+
+    assert!(!auth_service::expire_idle_session(&env.state, Instant::now() + Duration::from_secs(7 * 24 * 3600)).await);
+    assert!(env.state.session_open().await);
+}
+
+#[tokio::test]
+async fn the_default_idle_limit_is_fifteen_minutes() {
+    let env = env().await;
+    assert_eq!(env.state.idle_state().limit, Some(crate::state::DEFAULT_IDLE_LIMIT));
+    assert_eq!(crate::state::DEFAULT_IDLE_LIMIT, Duration::from_secs(15 * 60));
+    // Sans session, rien à fermer.
+    assert!(!auth_service::expire_idle_session(&env.state, Instant::now() + Duration::from_secs(3600)).await);
+}

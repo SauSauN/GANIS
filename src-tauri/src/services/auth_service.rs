@@ -752,6 +752,29 @@ async fn create_missing_keyring(
 /// erreur sur la table des sessions est renvoyée seulement après, pour que
 /// l'écran de verrouillage ne promette jamais une fermeture non appliquée.
 pub async fn logout_user(state: &AppState) -> AppResult<()> {
+    logout_inner(state).await
+}
+
+/// Ferme la session restée inactive au-delà du délai réglé (et de la marge
+/// laissée à l'interface). Retourne vrai si elle vient d'être fermée.
+///
+/// C'est le filet de sécurité du verrouillage : même si l'interface ne
+/// verrouille pas (erreur, fenêtre bloquée, interface modifiée), la clé du
+/// compte ne reste pas en mémoire indéfiniment.
+pub async fn expire_idle_session(state: &AppState, now: std::time::Instant) -> bool {
+    if !state.session_open().await || !state.idle_state().expired(now) {
+        return false;
+    }
+
+    tracing::info!("Session fermée après une période d'inactivité");
+    if let Err(error) = logout_inner(state).await {
+        tracing::error!(error = %error, "Fermeture de la session inactive incomplète");
+    }
+
+    true
+}
+
+async fn logout_inner(state: &AppState) -> AppResult<()> {
     let mut outcome = Ok(());
 
     if let Some(user) = state.current_user().await {

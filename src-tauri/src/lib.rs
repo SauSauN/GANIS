@@ -249,6 +249,21 @@ pub fn run() {
                 }
             });
 
+            // Filet de sécurité du verrouillage : toutes les 20 secondes, une
+            // session restée inactive au-delà du délai réglé est fermée par
+            // le moteur lui-même, et l'interface affiche le verrouillage.
+            let handle = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                let mut ticks = tokio::time::interval(std::time::Duration::from_secs(20));
+                loop {
+                    ticks.tick().await;
+                    let state = handle.state::<AppState>();
+                    if services::auth_service::expire_idle_session(&state, std::time::Instant::now()).await {
+                        let _ = tauri::Emitter::emit(&handle, commands::auth::SESSION_EXPIRED_EVENT, ());
+                    }
+                }
+            });
+
             tracing::info!("Base de données applicative initialisée");
 
             Ok(())
@@ -268,6 +283,8 @@ pub fn run() {
             commands::auth::login,
             commands::auth::logout,
             commands::auth::session_open,
+            commands::auth::session_touch,
+            commands::auth::set_session_idle_limit,
             commands::auth::recover_account,
             commands::auth::regenerate_recovery_key,
             commands::auth::save_recovery_key_file,

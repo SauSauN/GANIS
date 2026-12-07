@@ -3,10 +3,11 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Lock } from "lucide-react";
+import { listen } from "@tauri-apps/api/event";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { api } from "@/lib/api";
+import { api, isTauri } from "@/lib/api";
 import { errorText } from "@/lib/errors";
 import { useIdleLock } from "@/lib/preferences";
 import { forgetSessionCaches } from "@/lib/sessionCache";
@@ -20,6 +21,12 @@ const ACTIVITY_EVENTS = ["pointerdown", "pointermove", "keydown", "wheel", "touc
 /** Intervalle de vérification de l'inactivité (ms). */
 const CHECK_EVERY = 15_000;
 
+/** Écart minimal entre deux signalements d'activité au moteur (ms). */
+const TOUCH_ENGINE_EVERY = 20_000;
+
+/** Envoyé par le moteur quand il a fermé lui-même la session inactive. */
+const SESSION_EXPIRED_EVENT = "ganis://session-expired";
+
 /**
  * Verrouillage après une période d'inactivité (Paramètres › Compte).
  *
@@ -32,6 +39,11 @@ const CHECK_EVERY = 15_000;
  *
  * Le mot de passe rouvre la session et l'on reprend là où l'on en était.
  * « Se déconnecter » ramène à l'accueil.
+ *
+ * Le moteur Rust applique le même délai de son côté (filet de sécurité) :
+ * les gestes lui sont signalés, et s'il ferme la session lui-même (une
+ * minute après le délai, si l'interface n'a pas verrouillé), l'écran de
+ * verrouillage s'affiche à la réception de son événement.
  */
 export function IdleLock() {
   const { t } = useTranslation(["settings", "common"]);
@@ -46,6 +58,7 @@ export function IdleLock() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const lastActivity = useRef(Date.now());
+  const lastEngineTouch = useRef(0);
   const locking = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -54,7 +67,14 @@ export function IdleLock() {
     if (!user || minutes === 0 || locked) return;
 
     const touch = () => {
-      lastActivity.current = Date.now();
+      const now = Date.now();
+      lastActivity.current = now;
+      if (now - lastEngineTouch.current >= TOUCH_ENGINE_EVERY) {
+        lastEngineTouch.current = now;
+        void api.sessionTouch().catch(() => {
+          /* le moteur repousse aussi la fermeture à chaque réglage du délai */
+        });
+      }
     };
     touch();
 
@@ -76,6 +96,31 @@ export function IdleLock() {
     // `lock` ne dépend que de valeurs stables.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, minutes, locked]);
+
+  // Le moteur applique le même délai (0 : jamais).
+  useEffect(() => {
+    if (!user) return;
+    void api.setSessionIdleLimit(minutes).catch(() => {
+      /* le moteur garde son délai par défaut (15 min) */
+    });
+  }, [user, minutes]);
+
+  // Session fermée par le moteur (inactivité) : verrouillage affiché.
+  useEffect(() => {
+    if (!user || locked || !isTauri()) return;
+
+    const stop = listen(SESSION_EXPIRED_EVENT, () => {
+      if (locking.current) return;
+      forgetSessionCaches("lock");
+      setPassword("");
+      setError(null);
+      setLocked(user.username);
+    });
+
+    return () => {
+      void stop.then((unlisten) => unlisten());
+    };
+  }, [user, locked]);
 
   // Pendant le verrouillage, l'application derrière l'écran est inerte
   // (ni clic, ni clavier, ni lecteur d'écran).
@@ -157,6 +202,8 @@ export function IdleLock() {
       setLocked(null);
       setPassword("");
       lastActivity.current = Date.now();
+      // Nouvelle session : le délai du moteur repart du réglage.
+      void api.setSessionIdleLimit(minutes).catch(() => {});
     } catch (e) {
       setError(errorText(e, "settings:lock.failed"));
       setPassword("");
