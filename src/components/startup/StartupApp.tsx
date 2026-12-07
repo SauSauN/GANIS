@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { emitTo } from "@tauri-apps/api/event";
+import { emitTo, listen } from "@tauri-apps/api/event";
 import { LogicalSize } from "@tauri-apps/api/dpi";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { FirstRunWizard } from "@/components/startup/FirstRunWizard";
@@ -12,11 +12,19 @@ export const STARTUP_WINDOW = "startup";
 /** Événement envoyé à la fenêtre principale : langue ou niveau ont pu changer. */
 export const STARTUP_DONE_EVENT = "ganis://startup-done";
 
+/** La fenêtre principale signale qu'elle est affichable (premier rendu fait). */
+export const MAIN_READY_EVENT = "ganis://main-ready";
+
+/** Demande à la fenêtre principale si elle est déjà prête (elle a pu l'être avant). */
+export const ASK_MAIN_READY_EVENT = "ganis://ask-main-ready";
+
 /**
- * Durée minimale du chargement : un passage complet des points (3,2 s, voir
- * `.win-dots` dans index.css). La fenêtre principale se charge pendant ce temps.
+ * Le chargement s'arrête dès que la fenêtre principale est prête, mais pas
+ * avant `SPLASH_MIN_MS` (pas de clignotement) ; au plus `SPLASH_MAX_MS`,
+ * au cas où elle ne répondrait pas.
  */
-const SPLASH_MIN_MS = 3500;
+const SPLASH_MIN_MS = 600;
+const SPLASH_MAX_MS = 3500;
 
 /** Taille de la fenêtre pendant l'assistant (le chargement : 525 × 320, voir Rust). */
 const WIZARD_SIZE = new LogicalSize(700, 600);
@@ -30,7 +38,13 @@ export function StartupApp() {
   const [phase, setPhase] = useState<"loading" | "wizard">("loading");
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
+    let done = false;
+    let mainReady = false;
+    let minElapsed = false;
+
+    const next = () => {
+      if (done) return;
+      done = true;
       if (isFirstRun()) {
         const win = getCurrentWindow();
         void win
@@ -41,8 +55,26 @@ export function StartupApp() {
       } else {
         void finish();
       }
+    };
+
+    const minTimer = window.setTimeout(() => {
+      minElapsed = true;
+      if (mainReady) next();
     }, SPLASH_MIN_MS);
-    return () => window.clearTimeout(timer);
+    const maxTimer = window.setTimeout(next, SPLASH_MAX_MS);
+
+    const stop = listen(MAIN_READY_EVENT, () => {
+      mainReady = true;
+      if (minElapsed) next();
+    });
+    // La fenêtre principale a pu être prête avant que l'on écoute.
+    void stop.then(() => emitTo("main", ASK_MAIN_READY_EVENT).catch(() => {}));
+
+    return () => {
+      window.clearTimeout(minTimer);
+      window.clearTimeout(maxTimer);
+      void stop.then((unlisten) => unlisten());
+    };
   }, []);
 
   return (
