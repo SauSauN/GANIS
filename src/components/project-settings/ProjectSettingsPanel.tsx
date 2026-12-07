@@ -16,6 +16,7 @@ import { PlotSettingsSection } from "@/components/plot/PlotSettingsSection";
 import { NoteSettingsSection } from "@/components/notes/NoteSettingsSection";
 import { PROJECT_SETTINGS_SECTIONS, type ProjectSettingsId } from "@/components/project-settings/sections";
 import { VisibilityCard } from "@/components/project-settings/VisibilityCard";
+import { BackupsSection } from "@/components/project-settings/BackupsSection";
 import { api } from "@/lib/api";
 import { confirmGanixExport } from "@/lib/ganixExport";
 import { cn } from "@/lib/utils";
@@ -170,6 +171,8 @@ export function ProjectSettingsPanel({ project, section }: ProjectSettingsPanelP
         {section === "plot" && <PlotSettingsSection projectId={project.id} />}
 
         {section === "notes" && <NoteSettingsSection projectId={project.id} />}
+
+        {section === "backups" && <BackupsSection projectId={project.id} />}
 
         {section === "danger" && <DangerSection project={project} />}
       </div>

@@ -14,6 +14,7 @@ import { imageFramesApi } from "./imageFrames";
 import { arcsBoardsApi } from "./arcsBoards";
 import { coherenceApi } from "./coherence";
 import { ganixpkgApi } from "./ganixpkg";
+import { backupsApi } from "./backups";
 
 export { ApiError, isTauri, translateApiError } from "./client";
 
@@ -37,4 +38,5 @@ export const api = {
   ...arcsBoardsApi,
   ...coherenceApi,
   ...ganixpkgApi,
+  ...backupsApi,
 };

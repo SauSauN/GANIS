@@ -8,6 +8,10 @@
       "label": "Status and organization",
       "description": "Progress, favorite, archiving and visibility."
     },
+    "backups": {
+      "label": "Backups",
+      "description": "Encrypted copies made automatically: go back to one of them."
+    },
     "danger": {
       "label": "Project management",
       "description": "Export as .ganix, duplicate or move the project to the trash."
@@ -177,5 +181,26 @@
     "panelTree": "Middle panel as a tree",
     "panelTreeOn": "Entries shown under their parent.",
     "panelTreeOff": "Alphabetical list."
+  },
+  "backups": {
+    "title": "Backups",
+    "info": "GANIS backs up this project when it changed, at the frequency chosen in Settings › Saving, at sign-out and before each update of its database. Backups stay encrypted and are verified before being kept.",
+    "empty": "No backup yet.",
+    "emptyHint": "The first one will be made in a few minutes, or right now with “Back up now”.",
+    "backupNow": "Back up now",
+    "backingUp": "Backing up…",
+    "backedUp": "Backup made.",
+    "backupFailed": "The backup failed.",
+    "restore": "Restore",
+    "restoring": "Restoring…",
+    "restored": "Project restored to the backup of {{date}}.",
+    "restoreFailed": "The restore failed.",
+    "beforeMigration": "Before update",
+    "loadFailed": "The backup list could not be read.",
+    "confirm": {
+      "title": "Restore this backup?",
+      "description": "The project will go back to its state of {{date}}. Its current state is backed up first: you can return to it from this list.",
+      "confirm": "Restore"
+    }
   }
 }

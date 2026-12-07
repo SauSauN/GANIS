@@ -8,6 +8,10 @@
       "label": "Statut et organisation",
       "description": "Avancement, favori, archivage et visibilité."
     },
+    "backups": {
+      "label": "Copies de sécurité",
+      "description": "Copies chiffrées faites automatiquement : en revenir à l'une d'elles."
+    },
     "danger": {
       "label": "Gestion du projet",
       "description": "Exporter en .ganix, dupliquer ou mettre le projet à la corbeille."
@@ -177,5 +181,26 @@
     "panelTree": "Panneau du milieu en arborescence",
     "panelTreeOn": "Fiches rangées sous leur parent.",
     "panelTreeOff": "Liste par ordre alphabétique."
+  },
+  "backups": {
+    "title": "Copies de sécurité",
+    "info": "GANIS copie ce projet quand il a changé, à la fréquence choisie dans Paramètres › Enregistrement, à la déconnexion et avant chaque mise à jour de sa base. Les copies restent chiffrées et sont vérifiées avant d'être gardées.",
+    "empty": "Aucune copie pour l'instant.",
+    "emptyHint": "La première sera faite dans quelques minutes, ou tout de suite avec « Faire une copie maintenant ».",
+    "backupNow": "Faire une copie maintenant",
+    "backingUp": "Copie en cours…",
+    "backedUp": "Copie de sécurité faite.",
+    "backupFailed": "La copie de sécurité a échoué.",
+    "restore": "Restaurer",
+    "restoring": "Restauration…",
+    "restored": "Projet restauré à la copie du {{date}}.",
+    "restoreFailed": "La restauration a échoué.",
+    "beforeMigration": "Avant mise à jour",
+    "loadFailed": "La liste des copies n'a pas pu être lue.",
+    "confirm": {
+      "title": "Restaurer cette copie ?",
+      "description": "Le projet reviendra à son état du {{date}}. Son état actuel est d'abord copié : vous pourrez y revenir depuis cette liste.",
+      "confirm": "Restaurer"
+    }
   }
 }

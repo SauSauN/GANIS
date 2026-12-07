@@ -13,6 +13,8 @@ import type { ProjectType } from "./generated/ProjectType";
 import type { UserPublic } from "./generated/UserPublic";
 
 export type { AuthorProfile } from "./generated/AuthorProfile";
+export type { BackupInfo } from "./generated/BackupInfo";
+export type { BackupSettings } from "./generated/BackupSettings";
 export type { PackageType } from "./generated/PackageType";
 export type { Project } from "./generated/Project";
 export type { ProjectStatus } from "./generated/ProjectStatus";

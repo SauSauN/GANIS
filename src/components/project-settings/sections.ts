@@ -1,4 +1,5 @@
 import {
+  DatabaseBackup,
   Drama,
   Flag,
   Info,
@@ -19,7 +20,7 @@ import i18n from "@/i18n";
 
 /** Sections des paramètres d'un projet. */
 export type ProjectSettingsId =
-  "info" | "status" | "characters" | "locations" | "items" | "species" | "factions" | "peoples" | "magic" | "structure" | "plot" | "notes" | "danger";
+  "info" | "status" | "characters" | "locations" | "items" | "species" | "factions" | "peoples" | "magic" | "structure" | "plot" | "notes" | "backups" | "danger";
 
 export interface ProjectSettingsSection {
   id: ProjectSettingsId;
@@ -66,5 +67,6 @@ export const PROJECT_SETTINGS_SECTIONS: ProjectSettingsSection[] = [
   section("structure", ListTree),
   section("plot", Waypoints),
   section("notes", StickyNote),
+  section("backups", DatabaseBackup),
   section("danger", TriangleAlert),
 ];

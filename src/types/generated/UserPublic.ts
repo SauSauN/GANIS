@@ -8,16 +8,21 @@ import type { Role } from "./Role";
  * Cette structure est utilisée lorsque le backend doit explicitement
  * exposer uniquement les informations publiques d'un utilisateur.
  */
-export type UserPublic = { id: string, username: string, email: string | null, role: Role, 
-/**
- * Profil d'auteur (déchiffré). Nom JSON/frontend : `profile`.
- */
-profile: AuthorProfile, 
-/**
- * Nom JSON/frontend : `createdAt`.
- */
-createdAt: string, 
-/**
- * Nom JSON/frontend : `updatedAt`.
- */
-updatedAt: string, };
+export type UserPublic = {
+  id: string;
+  username: string;
+  email: string | null;
+  role: Role;
+  /**
+   * Profil d'auteur (déchiffré). Nom JSON/frontend : `profile`.
+   */
+  profile: AuthorProfile;
+  /**
+   * Nom JSON/frontend : `createdAt`.
+   */
+  createdAt: string;
+  /**
+   * Nom JSON/frontend : `updatedAt`.
+   */
+  updatedAt: string;
+};

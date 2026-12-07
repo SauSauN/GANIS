@@ -6,20 +6,21 @@
  * Stocké chiffré (JSON) dans `users.profile_sealed`, déchiffré dans la
  * session. Un champ vide n'est pas renseigné.
  */
-export type AuthorProfile = { 
-/**
- * Nom d'auteur (nom de plume), tel qu'il apparaît sur les œuvres.
- */
-penName: string, 
-/**
- * Nom complet (prénom et nom).
- */
-fullName: string, 
-/**
- * Site web ou réseau social.
- */
-website: string, 
-/**
- * Courte biographie.
- */
-bio: string, };
+export type AuthorProfile = {
+  /**
+   * Nom d'auteur (nom de plume), tel qu'il apparaît sur les œuvres.
+   */
+  penName: string;
+  /**
+   * Nom complet (prénom et nom).
+   */
+  fullName: string;
+  /**
+   * Site web ou réseau social.
+   */
+  website: string;
+  /**
+   * Courte biographie.
+   */
+  bio: string;
+};

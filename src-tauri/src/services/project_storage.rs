@@ -41,6 +41,10 @@ const ENCRYPTING_FILE: &str = "project.db.encrypting";
 /// privé), en attendant que la nouvelle clé soit enregistrée.
 const REKEY_FILE: &str = "project.db.rekeying";
 
+/// Copie de sécurité en cours de remise en place (voir
+/// [`replace_db_with_copy`]).
+const RESTORING_FILE: &str = "project.db.restoring";
+
 /// Ancien emplacement (dossier temporaire du système), utilisé avant
 /// que les bases soient rangées dans le dossier de données.
 const LEGACY_DIR: &str = "ganis_projects";
@@ -144,7 +148,7 @@ fn remove_db_files(db_path: &Path, wipe: bool) -> AppResult<()> {
             overwrite_with_zeros(&path);
         }
 
-        match std::fs::remove_file(&path) {
+        match retry_locked(|| std::fs::remove_file(&path)) {
             Ok(()) => {}
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
             Err(e) => {
@@ -157,6 +161,23 @@ fn remove_db_files(db_path: &Path, wipe: bool) -> AppResult<()> {
     Ok(())
 }
 
+/// Refait une opération de fichier refusée parce que Windows garde encore
+/// le fichier ouvert un court instant (fin des fils d'une connexion fermée,
+/// antivirus) : jusqu'à une seconde au plus. Un fichier absent n'est pas
+/// réessayé.
+fn retry_locked(mut op: impl FnMut() -> std::io::Result<()>) -> std::io::Result<()> {
+    let mut attempt = 1;
+    loop {
+        match op() {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound && attempt < REMOVE_ATTEMPTS => {
+                attempt += 1;
+                std::thread::sleep(REMOVE_RETRY_DELAY);
+            }
+            result => return result,
+        }
+    }
+}
+
 /// Remplace `project.db` (en clair) par la copie chiffrée prête à côté.
 fn swap_in_encrypted_copy(dir: &Path) -> AppResult<()> {
     swap_in(dir, ENCRYPTING_FILE)
@@ -167,9 +188,52 @@ fn swap_in_encrypted_copy(dir: &Path) -> AppResult<()> {
 fn swap_in(dir: &Path, copy: &str) -> AppResult<()> {
     remove_db_files(&dir.join(DB_FILE), true)?;
 
-    std::fs::rename(dir.join(copy), dir.join(DB_FILE)).map_err(|e| {
+    retry_locked(|| std::fs::rename(dir.join(copy), dir.join(DB_FILE))).map_err(|e| {
         AppError::io(&e).with_detail(format!("Mise en place de la base chiffrée impossible : {e}"))
     })
+}
+
+/// Termine ou annule une restauration interrompue : si la base actuelle est
+/// encore là, la copie n'avait pas été mise en place (elle est jetée) ;
+/// sinon, l'ancienne base était déjà effacée : la copie est mise en place.
+fn finish_interrupted_restore(dir: &Path) -> AppResult<()> {
+    if !dir.join(RESTORING_FILE).exists() {
+        return Ok(());
+    }
+
+    if dir.join(DB_FILE).exists() {
+        tracing::warn!("Restauration interrompue avant la mise en place : copie jetée");
+        remove_db_files(&dir.join(RESTORING_FILE), false)
+    } else {
+        tracing::warn!("Restauration interrompue : achèvement");
+        swap_in(dir, RESTORING_FILE)
+    }
+}
+
+/// Remplace la base d'un projet par une copie de sécurité (déjà vérifiée
+/// avec la clé du projet par l'appelant). La connexion au projet est
+/// fermée ; elle se rouvrira à la prochaine commande (avec les migrations,
+/// si la copie vient d'une version plus ancienne).
+pub async fn replace_db_with_copy(state: &AppState, project_id: &str, copy: &Path) -> AppResult<()> {
+    let dir = project_dir(state, project_id)?;
+
+    // Pas d'ouverture pendant le remplacement.
+    let mut pools = state.project_pools.lock().await;
+    if let Some(pool) = pools.remove(project_id) {
+        pool.close().await;
+    }
+
+    let staging = dir.join(RESTORING_FILE);
+    let _ = remove_db_files(&staging, false);
+    if let Err(e) = std::fs::copy(copy, &staging) {
+        let _ = std::fs::remove_file(&staging);
+        return Err(AppError::io(&e).with_detail(format!("Préparation de la restauration : {e}")));
+    }
+
+    swap_in(&dir, RESTORING_FILE)?;
+    drop(pools);
+
+    Ok(())
 }
 
 /// Termine ou annule un chiffrement interrompu (application fermée ou
@@ -314,6 +378,7 @@ async fn open_with_key(
 
     finish_interrupted_encryption(&dir, true)?;
     finish_interrupted_rekey(&dir, project_key).await?;
+    finish_interrupted_restore(&dir)?;
 
     // Cas normal : la base existe.
     if dir.join(DB_FILE).exists() {

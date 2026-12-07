@@ -324,6 +324,18 @@
       "tabExample": "Synopsis",
       "dot": "A dot instead of the close button marks an unsaved tab.",
       "ask": "Before closing such a tab, leaving the page or closing GANIS, you're asked whether to save, not save, or cancel."
+    },
+    "backups": {
+      "title": "Project backups",
+      "description": "GANIS backs up every open project that changed, at sign-out and before each update of its database. Backups stay encrypted and are verified. Find them in Project settings › Backups. Setting specific to this computer.",
+      "intervalLabel": "Automatic backup",
+      "every_one": "Every minute",
+      "every_other": "Every {{count}} minutes",
+      "never": "Only at sign-out",
+      "keepLabel": "Backups kept per project",
+      "keep_one": "The most recent one",
+      "keep_other": "The {{count}} most recent",
+      "saved": "Backup settings saved."
     }
   },
   "lock": {

@@ -53,6 +53,16 @@ pub async fn open_db(
             AppError::database(e).with_detail("Impossible de se connecter à la base du projet")
         })?;
 
+    // Base existante en retard sur les migrations : copie de sécurité
+    // vérifiée d'abord. Sans elle, la migration n'est pas tentée (une
+    // migration ratée ne doit jamais laisser un projet sans retour).
+    if let Some(key) = key {
+        if let Err(error) = crate::services::backup_service::backup_before_migration(&pool, db_path, key).await {
+            pool.close().await;
+            return Err(error);
+        }
+    }
+
     if let Err(error) = run_migrations(&pool, &PROJECT_MIGRATOR).await {
         pool.close().await;
         return Err(error);

@@ -231,21 +231,20 @@ pub fn run() {
 
             app.manage(state);
 
-            // Copies de sécurité automatiques : toutes les dix minutes, les
-            // projets ouverts qui ont changé depuis leur dernière copie
-            // (au plus une par heure et par projet).
+            // Copies de sécurité automatiques : chaque minute, les projets
+            // ouverts qui ont changé depuis leur dernière copie, si celle-ci
+            // date d'au moins l'écart réglé (une heure par défaut).
             let handle = app.handle().clone();
             tauri::async_runtime::spawn(async move {
-                let mut ticks = tokio::time::interval(std::time::Duration::from_secs(10 * 60));
+                let mut ticks = tokio::time::interval(std::time::Duration::from_secs(60));
                 ticks.tick().await;
                 loop {
                     ticks.tick().await;
                     let state = handle.state::<AppState>();
-                    services::backup_service::backup_open_projects(
-                        &state,
-                        services::backup_service::BACKUP_INTERVAL,
-                    )
-                    .await;
+                    let settings = services::backup_service::load_settings(&state.data_dir);
+                    if let Some(interval) = settings.interval() {
+                        services::backup_service::backup_open_projects(&state, interval).await;
+                    }
                 }
             });
 
@@ -284,6 +283,11 @@ pub fn run() {
             commands::auth::logout,
             commands::auth::session_open,
             commands::auth::session_touch,
+            commands::backups::list_project_backups,
+            commands::backups::create_project_backup,
+            commands::backups::restore_project_backup,
+            commands::backups::get_backup_settings,
+            commands::backups::set_backup_settings,
             commands::auth::set_session_idle_limit,
             commands::auth::recover_account,
             commands::auth::regenerate_recovery_key,

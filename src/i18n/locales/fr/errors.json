@@ -305,6 +305,11 @@
       "unsafeType": "Seuls les documents courants (Word, PDF, images, sons…) s'ouvrent depuis GANIS. Utilisez « Enregistrer sous… » pour les autres.",
       "openFailed": "Installez une application pour ce type de fichier, ou utilisez « Enregistrer sous… ».",
       "nodeNotFound": "Rouvrez le plan du récit : l'élément a peut-être été supprimé."
+    },
+    "backup": {
+      "notFound": "Rouvrez la liste des copies : elle a peut-être été remplacée par une plus récente.",
+      "verifyFailed": "Vérifiez qu'il reste de la place sur le disque, puis réessayez.",
+      "beforeMigrationFailed": "Vérifiez qu'il reste de la place sur le disque, puis rouvrez le projet."
     }
   },
   "history": {
@@ -469,5 +474,12 @@
     "tooNew": "Ce paquet a été créé avec une version plus récente de GANIS : mettez l'application à jour.",
     "empty": "Choisissez au moins un élément à mettre dans le paquet.",
     "nameRequired": "Donnez un nom au paquet."
+  },
+  "backup": {
+    "notFound": "Cette copie de sécurité est introuvable.",
+    "wrongKey": "Cette copie ne s'ouvre pas avec la clé actuelle du projet : elle ne peut pas être restaurée.",
+    "verifyFailed": "La copie de sécurité n'a pas pu être vérifiée : elle a été écartée.",
+    "beforeMigrationFailed": "La copie de sécurité faite avant la mise à jour du projet a échoué : le projet n'a pas été modifié.",
+    "invalidSettings": "Réglages des copies de sécurité non valables."
   }
 }
