@@ -45,6 +45,23 @@ fn app_info() -> AppResult<AppInfo> {
 /// Étiquette de la petite fenêtre de démarrage (voir `src/startup`).
 const STARTUP_WINDOW: &str = "startup";
 
+/// Arguments WebView2 des fenêtres en version de développement, avec
+/// `GANIS_DEVTOOLS_PORT` (tests de bout en bout) : port de débogage auquel
+/// Playwright se connecte. La variable `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`
+/// n'est pas toujours appliquée (machines de la CI). Toutes les fenêtres
+/// partagent un profil : elles reçoivent les mêmes arguments. Les trois
+/// composants désactivés sont ceux que wry désactive par défaut.
+/// Jamais en version publiée.
+fn devtools_browser_args() -> Option<String> {
+    if !cfg!(debug_assertions) {
+        return None;
+    }
+    let port: u16 = std::env::var("GANIS_DEVTOOLS_PORT").ok()?.parse().ok()?;
+    Some(format!(
+        "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port={port}"
+    ))
+}
+
 /// Ouvre la fenêtre de démarrage ; à sa fermeture (fin du chargement ou de
 /// l'assistant, mais aussi Alt+F4 ou plantage de la page), la fenêtre
 /// principale s'affiche. `GANIS_SKIP_STARTUP` (tests de bout en bout) :
@@ -64,7 +81,11 @@ fn open_startup_window(app: &mut tauri::App) -> tauri::Result<()> {
         return Ok(());
     }
 
-    let startup = tauri::WebviewWindowBuilder::new(app, STARTUP_WINDOW, tauri::WebviewUrl::App("index.html".into()))
+    let mut startup = tauri::WebviewWindowBuilder::new(app, STARTUP_WINDOW, tauri::WebviewUrl::App("index.html".into()));
+    if let Some(args) = devtools_browser_args() {
+        startup = startup.additional_browser_args(&args);
+    }
+    let startup = startup
         .title("GANIS")
         .inner_size(525.0, 320.0)
         .center()
@@ -552,7 +573,15 @@ pub fn run() {
             commands::packages::delete_package,
             //commands::diagnostics::get_diagnostics,
         ])
-        .build(tauri::generate_context!())
+        .build({
+            let mut context = tauri::generate_context!();
+            if let Some(args) = devtools_browser_args() {
+                for window in &mut context.config_mut().app.windows {
+                    window.additional_browser_args = Some(args.clone());
+                }
+            }
+            context
+        })
         .expect("error while running tauri application")
         .run(|app, event| {
             if let tauri::RunEvent::Exit = event {
