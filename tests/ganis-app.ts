@@ -45,10 +45,25 @@ async function removeDir(dir: string) {
 
 let nextPort = 9300 + Math.floor(Math.random() * 400);
 
-async function waitForCdp(port: number, child: ChildProcess, timeoutMs = 60_000): Promise<void> {
+/**
+ * Garde les dernières lignes écrites par GANIS (stdout et stderr) : elles
+ * accompagnent l'erreur si l'application ne démarre pas (sinon la CI ne dit
+ * rien de la cause).
+ */
+function captureOutput(child: ChildProcess): () => string {
+  let output = "";
+  const keep = (chunk: Buffer) => {
+    output = (output + chunk.toString()).slice(-8_000);
+  };
+  child.stdout?.on("data", keep);
+  child.stderr?.on("data", keep);
+  return () => (output.trim() ? `\n--- Sortie de GANIS ---\n${output.trim()}` : "\n(GANIS n'a rien écrit)");
+}
+
+async function waitForCdp(port: number, child: ChildProcess, output: () => string, timeoutMs = 90_000): Promise<void> {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
-    if (child.exitCode !== null) throw new Error(`GANIS s'est arrêté (code ${child.exitCode})`);
+    if (child.exitCode !== null) throw new Error(`GANIS s'est arrêté (code ${child.exitCode})${output()}`);
     try {
       const res = await fetch(`http://127.0.0.1:${port}/json/version`);
       if (res.ok) return;
@@ -57,7 +72,7 @@ async function waitForCdp(port: number, child: ChildProcess, timeoutMs = 60_000)
     }
     await new Promise((r) => setTimeout(r, 300));
   }
-  throw new Error(`Port de débogage ${port} injoignable`);
+  throw new Error(`Port de débogage ${port} injoignable${output()}`);
 }
 
 /** Étiquette Tauri de la fenêtre affichée par une page (`main`, `startup`). */
@@ -113,10 +128,11 @@ export async function launchGanis(dataDir?: string, options: LaunchOptions = {})
       WEBVIEW2_USER_DATA_FOLDER: path.join(dir, "webview"),
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
     },
-    stdio: "ignore",
+    stdio: ["ignore", "pipe", "pipe"],
   });
 
-  await waitForCdp(port, child);
+  const output = captureOutput(child);
+  await waitForCdp(port, child, output);
   const browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
   const page = await windowPage(browser, "main");
   await page.waitForLoadState("domcontentloaded");

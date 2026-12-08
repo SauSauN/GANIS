@@ -118,11 +118,17 @@ fn navigation_guard<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
-        // Une seule fenêtre GANIS : un `.ganix` ouvert depuis Windows alors
-        // que GANIS tourne déjà est confié à la fenêtre existante (doit
-        // être le premier plugin enregistré).
-        .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
+    let mut builder = tauri::Builder::default();
+
+    // Une seule fenêtre GANIS : un `.ganix` ouvert depuis Windows alors que
+    // GANIS tourne déjà est confié à la fenêtre existante (doit être le
+    // premier plugin enregistré). Sauf avec un autre dossier de données
+    // (`GANIS_DATA_DIR` : tests de bout en bout, démonstration) : cette
+    // instance est indépendante et ne doit pas se fermer parce qu'un GANIS
+    // ordinaire est déjà ouvert.
+    let separate_data = std::env::var_os("GANIS_DATA_DIR").is_some_and(|v| !v.is_empty());
+    if !separate_data {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
             let cwd = std::path::Path::new(&cwd);
             if let Some(path) = commands::ganixpkg::package_in_args(argv.clone(), Some(cwd)) {
                 app.state::<commands::ganixpkg::OpenedPackage>().set(path);
@@ -142,7 +148,10 @@ pub fn run() {
                 let _ = window.show();
                 let _ = window.set_focus();
             }
-        }))
+        }));
+    }
+
+    builder
         // `.ganix` ouvert par double-clic au lancement de GANIS.
         .manage(commands::ganix::OpenedGanix(std::sync::Mutex::new(commands::ganix::ganix_in_args(
             std::env::args(),
