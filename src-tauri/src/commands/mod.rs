@@ -4,6 +4,7 @@
 //! enregistrées dans `lib.rs`.
 
 pub mod auth;
+pub mod backups;
 pub mod character_locations;
 pub mod characters;
 pub mod demo;

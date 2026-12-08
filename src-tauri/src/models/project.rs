@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Statut d'un projet narratif.
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(
     Debug,
     Clone,
@@ -53,6 +54,7 @@ impl ProjectStatus {
 }
 
 /// Type de projet narratif.
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(
     Debug,
     Clone,
@@ -121,6 +123,7 @@ impl ProjectType {
 /// - `Public` : créé sans connexion (ou rendu public). N'appartient à
 ///   personne : toute personne utilisant GANIS sur cet appareil peut
 ///   l'ouvrir, sans se connecter.
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(
     Debug,
     Clone,
@@ -166,6 +169,7 @@ impl ProjectVisibility {
 /// Les champs `is_favorite` et `is_archived` sont désormais exposés
 /// au frontend. Ils sont stockés en base comme `INTEGER` (0 ou 1)
 /// et convertis automatiquement en `bool` par `sqlx`.
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, Serialize, Deserialize, sqlx::FromRow)]
 pub struct Project {
     pub id: String,

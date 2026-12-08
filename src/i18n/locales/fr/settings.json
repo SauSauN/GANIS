@@ -168,6 +168,24 @@
       "description": "Palette utilisée en mode clair et en mode sombre.",
       "manage": "Gérer les packages"
     },
+    "corners": {
+      "title": "Arrondi",
+      "description": "Forme des coins des cartes, boutons et champs. S'applique quel que soit le thème de couleurs.",
+      "options": {
+        "subtle": {
+          "label": "Arrondi léger",
+          "description": "Coins légèrement arrondis. Réglage par défaut de GANIS."
+        },
+        "rounded": {
+          "label": "Arrondi prononcé",
+          "description": "Coins bien arrondis, pour une interface plus douce."
+        },
+        "square": {
+          "label": "Angles droits",
+          "description": "Coins carrés pour les cartes, boutons et champs ; avatars et pastilles restent ronds."
+        }
+      }
+    },
     "panelImage": {
       "title": "Images du panneau du milieu",
       "description": "Taille des images dans les listes des personnages, lieux, objets, faune et flore. Le même réglage s'applique à toutes.",
@@ -324,6 +342,18 @@
       "tabExample": "Synopsis",
       "dot": "Un point à la place de la croix signale un onglet non enregistré.",
       "ask": "Avant de fermer un tel onglet, de quitter la page ou de fermer GANIS, une question vous propose d'enregistrer, de ne pas enregistrer ou d'annuler."
+    },
+    "backups": {
+      "title": "Copies de sécurité des projets",
+      "description": "GANIS copie chaque projet ouvert qui a changé, à la déconnexion et avant chaque mise à jour de sa base. Les copies restent chiffrées et sont vérifiées. On les retrouve dans Paramètres du projet › Copies de sécurité. Réglage propre à cet ordinateur.",
+      "intervalLabel": "Copie automatique",
+      "every_one": "Toutes les {{count}} minutes",
+      "every_other": "Toutes les {{count}} minutes",
+      "never": "Seulement à la déconnexion",
+      "keepLabel": "Copies gardées par projet",
+      "keep_one": "La plus récente",
+      "keep_other": "Les {{count}} plus récentes",
+      "saved": "Réglages des copies enregistrés."
     }
   },
   "lock": {

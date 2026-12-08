@@ -91,7 +91,7 @@
   --chart-3: #34d399;
   --chart-4: #fbbf24;
   --chart-5: #f87171;
-  --radius: 0.625rem;
+  --radius: 0.25rem; /* arrondi léger, par défaut (réglage « Arrondi ») */
   --sidebar: #f3f4fc;
   --sidebar-foreground: #122056;
   --sidebar-primary: #5b65dc;
@@ -303,7 +303,7 @@
     background-color: transparent;
     background-clip: content-box;
     border: 2px solid transparent;
-    border-radius: calc(var(--radius) * 1000);
+    border-radius: 9999px;
   }
 
   [data-scrolling]::-webkit-scrollbar-thumb {
@@ -355,7 +355,7 @@
   background-color: var(--scrollbar-thumb);
   background-clip: content-box;
   border: 2px solid transparent;
-  border-radius: calc(var(--radius) * 1000);
+  border-radius: 9999px;
 }
 
 .scrollbar-visible::-webkit-scrollbar-button {
@@ -387,20 +387,18 @@
    interfère avec le comportement de Tauri v2.
    ============================================================ */
 /* ============================================================================
-   Arrondi des coins : tout suit le réglage du thème (--radius)
+   Arrondi des coins : suit le réglage « Arrondi » (--radius)
    ============================================================================
-   Tailwind donne à `rounded-full` (pastilles, badges, avatars) et à `rounded`
-   une valeur fixe, qui ignorait le réglage « arrondi des coins » des thèmes :
-   à 0 rem, ces éléments restaient ronds. Ici :
-   - `rounded-full` : en pilule / cercle tant que --radius > 0, carré à 0 ;
-   - `rounded` : petit arrondi proportionnel (0,25 rem pour le thème par
-     défaut, à 0,625 rem).
-   Règles hors couche (@layer) : elles passent devant les utilitaires de
+   --radius est fixé par Paramètres › Apparence › Arrondi (`preferences.ts`),
+   quel que soit le thème de couleurs. Cartes, boutons, champs, onglets…
+   suivent ce réglage, jusqu'aux angles droits (0).
+   Les éléments ronds par nature restent ronds dans tous les modes :
+   `rounded-full` (avatars, points de couleur, interrupteurs, pastilles,
+   barres de progression, bouton « i ») et le pouce des barres de défilement.
+   - `rounded` : Tailwind lui donne une valeur fixe ; ici, un petit arrondi
+     proportionnel (0,1 rem avec l'arrondi léger par défaut, à 0,25 rem).
+   Règle hors couche (@layer) : elle passe devant les utilitaires de
    Tailwind. */
-.rounded-full {
-  border-radius: calc(var(--radius) * 1000);
-}
-
 .rounded {
   border-radius: calc(var(--radius) * 0.4);
 }

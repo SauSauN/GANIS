@@ -25,10 +25,20 @@ jobs:
     - name: npm audit
       run: npm audit --audit-level=high
     - uses: dtolnay/rust-toolchain@stable
+    # Deux avis ignorés, faute de correctif qui s'applique à GANIS :
+    # - RUSTSEC-2023-0071 (rsa) : vient du pilote MySQL de sqlx, qui n'est
+    #   pas compilé dans GANIS (seul SQLite est activé). Aucune version
+    #   corrigée de rsa n'existe.
+    # - RUSTSEC-2026-0459 (libsqlite3-sys, SQLite < 3.54) : ne touche qu'un
+    #   programme qui ouvre une base (et son fichier -wal) fournie par un
+    #   tiers. GANIS n'ouvre que ses propres bases : un import .ganix lit du
+    #   XML et reconstruit une base neuve. Même la dernière version de
+    #   SQLCipher embarque un SQLite concerné. À retirer quand SQLCipher
+    #   passera à SQLite 3.54.
     - name: cargo audit
       run: |
         cargo install cargo-audit --locked
-        cargo audit --file src-tauri/Cargo.lock
+        cargo audit --file src-tauri/Cargo.lock --ignore RUSTSEC-2023-0071 --ignore RUSTSEC-2026-0459
 
 
   # Vérifications rapides de l'interface : types et tests unitaires (Vitest).
@@ -72,6 +82,14 @@ jobs:
     - name: Rust tests
       working-directory: src-tauri
       run: cargo test --lib
+    # `cargo test` régénère les types TypeScript des modèles Rust (ts-rs) :
+    # ils doivent être identiques à ceux du dépôt (sinon : `npm run types`).
+    - name: Generated types are up to date
+      shell: bash
+      run: |
+        npx prettier --write src/types/generated
+        git status --porcelain src/types/generated
+        test -z "$(git status --porcelain src/types/generated)"
     - name: Build GANIS
       working-directory: src-tauri
       run: cargo build

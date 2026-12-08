@@ -83,8 +83,10 @@ export function ActivityBar({ active, linked = null, panelOpen, expanded, onTogg
       )}
     >
       {/* Les modules défilent s'ils ne tiennent pas (fenêtre basse, écran partagé, texte en grand) :
-          la barre ne dépasse jamais la fenêtre ; les paramètres restent en bas. */}
-      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+          la barre ne dépasse jamais la fenêtre ; les paramètres restent en bas.
+          Sans barre de défilement (molette seulement) : sa place, même invisible,
+          rétrécissait la barre et décalait les icônes vers la gauche. */}
+      <div className="no-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
         {/* Pas de séparation sous ce bouton : il s'enchaîne directement avec les modules. */}
         {onToggleExpanded && (
           <button

@@ -305,6 +305,11 @@
       "unsafeType": "Only common documents (Word, PDF, images, audio…) open from GANIS. Use \"Save as…\" for the others.",
       "openFailed": "Install an application for this file type, or use “Save as…”.",
       "nodeNotFound": "Reopen the story outline: the item may have been deleted."
+    },
+    "backup": {
+      "notFound": "Reopen the backup list: it may have been replaced by a newer one.",
+      "verifyFailed": "Check that the disk has free space, then try again.",
+      "beforeMigrationFailed": "Check that the disk has free space, then reopen the project."
     }
   },
   "history": {
@@ -469,5 +474,12 @@
     "tooNew": "This package was made with a newer version of GANIS: update the application.",
     "empty": "Choose at least one item to put in the package.",
     "nameRequired": "Give the package a name."
+  },
+  "backup": {
+    "notFound": "This backup could not be found.",
+    "wrongKey": "This backup does not open with the project's current key: it cannot be restored.",
+    "verifyFailed": "The backup could not be verified: it was discarded.",
+    "beforeMigrationFailed": "The backup made before updating the project failed: the project was not changed.",
+    "invalidSettings": "Invalid backup settings."
   }
 }

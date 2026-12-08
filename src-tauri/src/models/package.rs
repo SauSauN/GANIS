@@ -10,6 +10,7 @@ use std::collections::BTreeMap;
 ///
 /// Le catalogue est ouvert : un nouveau type s'ajoute ici, dans la
 /// contrainte `CHECK` de la table `packages` et dans `types/index.ts`.
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "kebab-case")]
 #[sqlx(type_name = "TEXT")]
@@ -34,6 +35,7 @@ impl PackageType {
 ///
 /// `deny_unknown_fields` : une clé inconnue fait refuser le thème, au lieu
 /// d'être ignorée en silence.
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ThemePalette {
@@ -72,6 +74,7 @@ impl ThemePalette {
 }
 
 /// Données d'un package de type `theme`.
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ThemeData {
@@ -104,6 +107,7 @@ pub struct PackageRow {
 }
 
 /// Package tel qu'envoyé à l'interface.
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UserPackage {

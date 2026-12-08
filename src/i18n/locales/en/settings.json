@@ -168,6 +168,24 @@
       "description": "Palette used in both light and dark modes.",
       "manage": "Manage packages"
     },
+    "corners": {
+      "title": "Corners",
+      "description": "Shape of the corners of cards, buttons and fields. Applies whatever the color theme.",
+      "options": {
+        "subtle": {
+          "label": "Subtle corners",
+          "description": "Slightly rounded corners. The GANIS default."
+        },
+        "rounded": {
+          "label": "Rounded corners",
+          "description": "Well-rounded corners, for a softer interface."
+        },
+        "square": {
+          "label": "Square corners",
+          "description": "Square corners for cards, buttons and fields; avatars and badges stay round."
+        }
+      }
+    },
     "panelImage": {
       "title": "Middle panel images",
       "description": "Size of the images in the character, location, object, fauna and flora lists. The same setting applies to all of them.",
@@ -324,6 +342,18 @@
       "tabExample": "Synopsis",
       "dot": "A dot instead of the close button marks an unsaved tab.",
       "ask": "Before closing such a tab, leaving the page or closing GANIS, you're asked whether to save, not save, or cancel."
+    },
+    "backups": {
+      "title": "Project backups",
+      "description": "GANIS backs up every open project that changed, at sign-out and before each update of its database. Backups stay encrypted and are verified. Find them in Project settings › Backups. Setting specific to this computer.",
+      "intervalLabel": "Automatic backup",
+      "every_one": "Every minute",
+      "every_other": "Every {{count}} minutes",
+      "never": "Only at sign-out",
+      "keepLabel": "Backups kept per project",
+      "keep_one": "The most recent one",
+      "keep_other": "The {{count}} most recent",
+      "saved": "Backup settings saved."
     }
   },
   "lock": {

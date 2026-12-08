@@ -96,6 +96,27 @@ pub async fn session_open(state: State<'_, AppState>) -> AppResult<bool> {
     Ok(state.session_open().await)
 }
 
+/// Note un geste de l'utilisateur (clavier, souris) : repousse la
+/// fermeture de la session pour inactivité. L'interface l'envoie au plus
+/// toutes les quelques secondes ; les rafraîchissements automatiques ne
+/// l'envoient pas.
+#[tauri::command]
+pub fn session_touch(state: State<'_, AppState>) {
+    state.touch_activity();
+}
+
+/// Règle le délai d'inactivité avant que le moteur ferme la session
+/// (Paramètres › Compte). `0` : jamais. Au plus 24 heures.
+#[tauri::command]
+pub fn set_session_idle_limit(state: State<'_, AppState>, minutes: u32) {
+    let limit = (minutes > 0).then(|| std::time::Duration::from_secs(u64::from(minutes.min(24 * 60)) * 60));
+    state.set_idle_limit(limit);
+}
+
+/// Événement envoyé à l'interface quand le moteur a fermé la session
+/// pour inactivité.
+pub const SESSION_EXPIRED_EVENT: &str = "ganis://session-expired";
+
 /// Indique si au moins un compte existe.
 ///
 /// `false` signifie que la configuration initiale doit être lancée.

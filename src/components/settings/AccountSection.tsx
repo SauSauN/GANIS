@@ -7,7 +7,7 @@ import { EmailCodeForm } from "@/components/auth/EmailCodeForm";
 import { RecoveryKeyPanel } from "@/components/auth/RecoveryKeyPanel";
 import { cardClass, cardFooterClass, cardHeaderClass } from "@/components/settings/styles";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, isTauri } from "@/lib/api";
@@ -568,9 +568,9 @@ function DeleteAccountCard() {
     <Card className={cn(cardClass, "border-destructive/40")}>
       <form onSubmit={handleSubmit} noValidate>
         <CardHeader className={cn(cardHeaderClass, "border-destructive/20")}>
-          <CardTitle className="text-destructive">{t("account.delete.title")}</CardTitle>
-
-          <CardDescription>{t("account.delete.description")}</CardDescription>
+          <TitleWithInfo info={t("account.delete.description")} className="text-destructive">
+            {t("account.delete.title")}
+          </TitleWithInfo>
         </CardHeader>
 
         <CardContent className="space-y-6 px-6 py-6">
@@ -706,9 +706,7 @@ export function AccountSection() {
 
       <Card className={cardClass}>
         <CardHeader className={cardHeaderClass}>
-          <CardTitle>{t("account.info.title")}</CardTitle>
-
-          <CardDescription>{t("account.info.description")}</CardDescription>
+          <TitleWithInfo info={t("account.info.description")}>{t("account.info.title")}</TitleWithInfo>
         </CardHeader>
 
         <CardContent className="px-6 py-6">

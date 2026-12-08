@@ -13,7 +13,9 @@ function project(id: string, visibility: Project["visibility"]): Project {
     isArchived: false,
     createdAt: "2026-01-01T00:00:00Z",
     updatedAt: "2026-01-01T00:00:00Z",
+    lastOpenedAt: null,
     visibility,
+    deletedAt: null,
   };
 }
 

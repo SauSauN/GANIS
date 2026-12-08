@@ -4,7 +4,7 @@ import { Archive, ArchiveRestore, Copy, Download, Star, Trash2 } from "lucide-re
 import { LoadingDots } from "@/components/common/LoadingDots";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +16,7 @@ import { PlotSettingsSection } from "@/components/plot/PlotSettingsSection";
 import { NoteSettingsSection } from "@/components/notes/NoteSettingsSection";
 import { PROJECT_SETTINGS_SECTIONS, type ProjectSettingsId } from "@/components/project-settings/sections";
 import { VisibilityCard } from "@/components/project-settings/VisibilityCard";
+import { BackupsSection } from "@/components/project-settings/BackupsSection";
 import { api } from "@/lib/api";
 import { confirmGanixExport } from "@/lib/ganixExport";
 import { cn } from "@/lib/utils";
@@ -24,7 +25,7 @@ import { fileNameOf, notifyError, notifyExported, notifySaved } from "@/lib/noti
 import { useProjectStore } from "@/stores/projectStore";
 import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS, type Project, type ProjectStatus, type ProjectType } from "@/types";
 import { errorText } from "@/lib/errors";
-import { TitleWithInfo } from "@/components/common/TitleWithInfo";
+import { PageTitleWithInfo, TitleWithInfo } from "@/components/common/TitleWithInfo";
 import { IconSwap } from "@/components/common/IconSwap";
 
 // Les libellés français de `@/types` ne servent plus qu'à lister les valeurs ;
@@ -137,10 +138,9 @@ export function ProjectSettingsPanel({ project, section }: ProjectSettingsPanelP
             EN-TÊTE
             ================================================================ */}
 
+        {/* Même taille que les titres des cartes ; l'explication est derrière le « i ». */}
         <header className="mb-6">
-          <h1 className="sr-only">{meta.label}</h1>
-
-          <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{meta.description}</p>
+          <PageTitleWithInfo info={meta.description}>{meta.label}</PageTitleWithInfo>
         </header>
 
         {/* ================================================================
@@ -170,6 +170,8 @@ export function ProjectSettingsPanel({ project, section }: ProjectSettingsPanelP
         {section === "plot" && <PlotSettingsSection projectId={project.id} />}
 
         {section === "notes" && <NoteSettingsSection projectId={project.id} />}
+
+        {section === "backups" && <BackupsSection projectId={project.id} />}
 
         {section === "danger" && <DangerSection project={project} />}
       </div>
@@ -540,9 +542,9 @@ function DangerSection({ project }: { project: Project }) {
       {/* Suppression : même fond unique, signalée par la bordure et le titre rouges. */}
       <Card className={cn(cardClass, "border-destructive/40")}>
         <CardHeader className={cn(cardHeaderClass, "border-destructive/20")}>
-          <CardTitle className="text-destructive">{t("danger.deleteTitle")}</CardTitle>
-
-          <CardDescription>{t("danger.deleteDescription")}</CardDescription>
+          <TitleWithInfo info={t("danger.deleteDescription")} className="text-destructive">
+            {t("danger.deleteTitle")}
+          </TitleWithInfo>
         </CardHeader>
 
         <CardContent className="space-y-3 px-6 py-6">

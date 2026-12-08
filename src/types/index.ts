@@ -1,42 +1,39 @@
 // ============================================================================
 // GANIS — Types partagés entre le frontend et le backend Rust.
 // ============================================================================
-// Ces types doivent rester synchronisés avec les structs Rust exposés
-// via #[derive(Serialize)] dans src-tauri/src/models/.
+// Les types des modèles Rust (src-tauri/src/models/) sont générés par ts-rs
+// dans `./generated/` (`npm run types`) et réexportés ici : ne pas les
+// recopier à la main. Les autres types restent à synchroniser avec les
+// structs Rust exposés via #[derive(Serialize)].
 // ============================================================================
+
+import type { Project } from "./generated/Project";
+import type { ProjectStatus } from "./generated/ProjectStatus";
+import type { ProjectType } from "./generated/ProjectType";
+import type { UserPublic } from "./generated/UserPublic";
+
+export type { AuthorProfile } from "./generated/AuthorProfile";
+export type { BackupInfo } from "./generated/BackupInfo";
+export type { BackupSettings } from "./generated/BackupSettings";
+export type { PackageType } from "./generated/PackageType";
+export type { Project } from "./generated/Project";
+export type { ProjectStatus } from "./generated/ProjectStatus";
+export type { ProjectType } from "./generated/ProjectType";
+export type { ProjectVisibility } from "./generated/ProjectVisibility";
+export type { Role } from "./generated/Role";
+export type { ThemeData } from "./generated/ThemeData";
+export type { ThemePalette } from "./generated/ThemePalette";
+export type { UserPackage } from "./generated/UserPackage";
+
+/**
+ * Utilisateur tel qu'exposé par le backend (`UserPublic` en Rust). Le hash
+ * et le sel du mot de passe ne sont jamais transmis à l'interface.
+ */
+export type User = UserPublic;
 
 // ----------------------------------------------------------------------------
 // Utilisateurs & authentification
 // ----------------------------------------------------------------------------
-
-export type Role = "developer" | "user";
-
-/**
- * Utilisateur tel qu'exposé par le backend (correspond à `UserPublic` en Rust).
- * Le hash et le sel du mot de passe ne sont jamais transmis à l'interface.
- */
-export interface User {
-  id: string;
-  username: string;
-  email?: string | null;
-  role: Role;
-  /** Profil d'auteur (facultatif ; chiffré sur l'appareil). */
-  profile?: AuthorProfile;
-  createdAt: string; // RFC 3339, UTC
-  updatedAt: string; // RFC 3339, UTC
-}
-
-/** Informations facultatives ajoutées au compte par l'auteur. Un champ vide n'est pas renseigné. */
-export interface AuthorProfile {
-  /** Nom d'auteur (nom de plume). */
-  penName: string;
-  /** Prénom et nom. */
-  fullName: string;
-  /** Site web ou réseau social. */
-  website: string;
-  /** Courte biographie. */
-  bio: string;
-}
 
 /**
  * Compte créé (inscription, configuration initiale).
@@ -65,37 +62,6 @@ export interface LoginResult {
 // ----------------------------------------------------------------------------
 // Projets narratifs
 // ----------------------------------------------------------------------------
-
-export type ProjectType = "manga" | "webtoon" | "novel" | "film" | "series" | "game" | "rpg" | "custom";
-
-export type ProjectStatus = "preparing" | "in_progress" | "paused" | "done";
-
-/**
- * Visibilité d'un projet.
- *
- * - `public` : créé sans connexion (bouton « Commencer »). Toute personne
- *   qui utilise GANIS sur cet appareil peut l'ouvrir.
- * - `private` : lié à un compte et chiffré ; nécessite la connexion.
- */
-export type ProjectVisibility = "public" | "private";
-
-export interface Project {
-  id: string;
-  name: string;
-  description: string;
-  type: ProjectType;
-  status: ProjectStatus;
-  isFavorite: boolean;
-  isArchived: boolean;
-  createdAt: string; // RFC 3339, UTC
-  updatedAt: string; // RFC 3339, UTC
-  /** Dernière ouverture du projet ; `null` s'il n'a jamais été ouvert. */
-  lastOpenedAt?: string | null; // RFC 3339, UTC
-  /** Projet public (sans connexion) ou privé (lié au compte connecté). */
-  visibility: ProjectVisibility;
-  /** Date de mise à la corbeille ; `null` pour un projet actif. */
-  deletedAt?: string | null; // RFC 3339, UTC
-}
 
 // ----------------------------------------------------------------------------
 // Format .ganix (export / import d'un projet)
@@ -968,57 +934,6 @@ export interface GraphPosition {
 // ----------------------------------------------------------------------------
 // Packages (§20) — pour l'instant, uniquement les thèmes
 // ----------------------------------------------------------------------------
-
-/** Type technique d'un package (correspond à `PackageType` en Rust). */
-export type PackageType = "theme";
-
-/**
- * Couleurs modifiables d'un thème, pour un mode (clair ou sombre).
- * Chaque valeur est une couleur `#RRGGBB` (vérifiée par Rust).
- * Les autres variables de l'interface en sont dérivées (`lib/colorTheme.ts`).
- */
-export interface ThemePalette {
-  background: string;
-  foreground: string;
-  card: string;
-  sidebar: string;
-  primary: string;
-  primaryForeground: string;
-  secondary: string;
-  mutedForeground: string;
-  border: string;
-  destructive: string;
-  success: string;
-  warning: string;
-}
-
-/** Données d'un package de type `theme` (correspond à `ThemeData`). */
-export interface ThemeData {
-  light: ThemePalette;
-  dark: ThemePalette;
-  /** Arrondi des coins, en rem (0 à 1,5). */
-  radius: number;
-  /**
-   * Couleurs des types de relation (`#RRGGBB`), les mêmes en mode clair et
-   * sombre. Facultatives : un type absent garde sa couleur par défaut.
-   */
-  relations?: Partial<Record<RelationType, string>>;
-}
-
-/** Package créé par l'utilisateur connecté (correspond à `UserPackage`). */
-export interface UserPackage {
-  id: string;
-  /** Identifiant public, de la forme `auteur.nom`. */
-  packageId: string;
-  type: PackageType;
-  name: string;
-  description: string;
-  version: string;
-  author: string;
-  theme: ThemeData;
-  createdAt: string; // RFC 3339, UTC
-  updatedAt: string; // RFC 3339, UTC
-}
 
 // ----------------------------------------------------------------------------
 // Informations sur l'application

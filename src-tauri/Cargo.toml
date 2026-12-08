@@ -74,7 +74,7 @@ base64 = "0.22"
 
 # --- Format .ganix (projet portable) ---
 # Archive ZIP : manifeste, empreintes, données et images du projet (§23).
-zip = { version = "2", default-features = false, features = ["deflate"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }
 # Contenu du .ganix écrit en XML (manifeste, empreintes, données du projet).
 quick-xml = "0.42"
 # Lecture ligne par ligne des tables à l'export.
@@ -90,6 +90,9 @@ tauri-plugin-single-instance = "2"
 [dev-dependencies]
 # Tests asynchrones des services (base SQLite en mémoire).
 tokio = { version = "1", features = ["sync", "macros", "rt"] }
+# Types TypeScript générés depuis les modèles Rust (src/types/generated),
+# écrits par `cargo test` : rien n'est ajouté à l'application compilée.
+ts-rs = "12"
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
 [profile.release]

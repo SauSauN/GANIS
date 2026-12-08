@@ -115,6 +115,18 @@ export const accountApi = {
    */
   sessionOpen: () => call<boolean>("session_open"),
 
+  /**
+   * Signale un geste de l'utilisateur au moteur : repousse la fermeture de
+   * la session pour inactivité.
+   */
+  sessionTouch: () => call<void>("session_touch"),
+
+  /**
+   * Délai d'inactivité (minutes, `0` : jamais) au-delà duquel le moteur
+   * ferme lui-même la session.
+   */
+  setSessionIdleLimit: (minutes: number) => call<void>("set_session_idle_limit", { minutes }),
+
   // -------------------------------------------------------------------------
   // Phase 4 — Profil et diagnostics
   // -------------------------------------------------------------------------

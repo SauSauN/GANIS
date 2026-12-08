@@ -436,12 +436,12 @@ function CharacterTable({
       <table className="w-full text-sm">
         <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
           <tr>
-            <th className="px-5 py-3 font-medium">{t("list.columns.character")}</th>
-            <th className="px-4 py-3 font-medium">{t("fields.role")}</th>
-            <th className="hidden px-4 py-3 font-medium md:table-cell">{t("fields.occupation")}</th>
-            <th className="px-4 py-3 font-medium">{t("fields.status")}</th>
-            <th className="hidden w-40 px-4 py-3 font-medium lg:table-cell">{t("list.columns.completion")}</th>
-            <th className="w-24 px-4 py-3 text-right font-medium">{t("list.columns.relations")}</th>
+            <th className="px-5 py-4 font-medium">{t("list.columns.character")}</th>
+            <th className="px-4 py-4 font-medium">{t("fields.role")}</th>
+            <th className="hidden px-4 py-4 font-medium md:table-cell">{t("fields.occupation")}</th>
+            <th className="px-4 py-4 font-medium">{t("fields.status")}</th>
+            <th className="hidden w-40 px-4 py-4 font-medium lg:table-cell">{t("list.columns.completion")}</th>
+            <th className="w-24 px-4 py-4 text-right font-medium">{t("list.columns.relations")}</th>
           </tr>
         </thead>
         <tbody>

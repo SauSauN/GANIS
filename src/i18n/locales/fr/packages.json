@@ -64,7 +64,7 @@
     },
     "ganis.foret": {
       "name": "Forêt",
-      "description": "Verts apaisants et coins arrondis."
+      "description": "Verts apaisants, inspirés de la nature."
     },
     "ganis.crepuscule": {
       "name": "Crépuscule",
@@ -72,7 +72,11 @@
     },
     "ganis.contraste": {
       "name": "Contraste élevé",
-      "description": "Lisibilité maximale, contours nets."
+      "description": "Lisibilité maximale : noir et blanc, bordures bien visibles."
+    },
+    "ganis.editeur": {
+      "name": "Éditeur",
+      "description": "Les couleurs sobres d'un éditeur de code : gris neutres et bleu."
     }
   },
   "mine": {

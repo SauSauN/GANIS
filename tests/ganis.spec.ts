@@ -1042,11 +1042,24 @@ test.describe("Outils du projet", () => {
 
   test("paramètres du projet : chaque section s'ouvre", async () => {
     await openModule("Paramètres du projet");
-    for (const section of ["Informations", "Statut et organisation", "Personnages", "Lieux", "Découpage", "Trame", "Notes"]) {
+    for (const section of ["Informations", "Statut et organisation", "Personnages", "Lieux", "Découpage", "Trame", "Notes", "Copies de sécurité"]) {
       await features().getByRole("button", { name: section, exact: true }).click();
       await expect(activeTab()).toContainText(section);
       await expect(page.getByText(/Une erreur (est survenue|d'affichage)/)).toHaveCount(0);
     }
+  });
+
+  test("copies de sécurité : faire une copie puis la restaurer", async () => {
+    await openModule("Paramètres du projet");
+    await features().getByRole("button", { name: "Copies de sécurité", exact: true }).click();
+    await view().getByRole("button", { name: "Faire une copie maintenant" }).click();
+    await expect(page.getByText("Copie de sécurité faite.")).toBeVisible();
+    const copies = view().getByRole("list", { name: "Copies de sécurité" }).getByRole("listitem");
+    await expect(copies.first()).toBeVisible();
+    await copies.first().getByRole("button", { name: "Restaurer" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Restaurer" }).click();
+    await expect(page.getByText(/Projet restauré à la copie du/)).toBeVisible();
+    await expect(page.getByText(/Une erreur (est survenue|d'affichage)/)).toHaveCount(0);
   });
 
   test("paramètres du projet : activer les modules facultatifs", async () => {

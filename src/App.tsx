@@ -24,6 +24,7 @@ import RecoverEmail from "@/pages/RecoverEmail";
 import Setup from "@/pages/Setup";
 import Dashboard from "@/pages/Dashboard";
 import Workspace from "@/pages/Workspace";
+import { useReloadStore, WORKSPACE_RELOAD } from "@/stores/reloadStore";
 import Settings from "@/pages/Settings";
 import Packages from "@/pages/Packages";
 import Activity from "@/pages/Activity";
@@ -103,7 +104,7 @@ export default function App() {
                 <Route path="/dashboard" element={<Dashboard />} />
 
                 {/* Espace de travail d'un projet */}
-                <Route path="/workspace/:projectId" element={<Workspace />} />
+                <Route path="/workspace/:projectId" element={<ReloadableWorkspace />} />
 
                 {/* Paramètres généraux : sans compte, seulement ce qui est
                     propre à l'appareil (apparence, enregistrement). */}
@@ -141,4 +142,11 @@ export default function App() {
       </div>
     </div>
   );
+}
+
+/** Espace de travail, recréé quand le projet a été restauré depuis une copie. */
+function ReloadableWorkspace() {
+  const count = useReloadStore((state) => state.counts[WORKSPACE_RELOAD] ?? 0);
+
+  return <Workspace key={count} />;
 }

@@ -4,6 +4,7 @@
 //! les commandes Tauri.
 
 pub mod auth_service;
+pub mod backup_service;
 pub mod character_location_service;
 pub mod character_service;
 pub mod demo_service;

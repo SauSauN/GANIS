@@ -19,7 +19,8 @@ import {
 import { useInstalledThemes } from "@/components/packages/useInstalledThemes";
 import { cardClass, cardFooterClass, cardHeaderClass } from "@/components/settings/styles";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { TitleWithInfo } from "@/components/common/TitleWithInfo";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { api } from "@/lib/api";
 import { canDevelop } from "@/lib/roles";
@@ -91,11 +92,10 @@ function BecomeDeveloper() {
   return (
     <Card className={cardClass}>
       <CardHeader className={cardHeaderClass}>
-        <CardTitle className="flex items-center gap-2">
+        <TitleWithInfo info={t("developer.become.description")} className="flex items-center gap-2">
           <Code2 className="h-4 w-4 text-muted-foreground" />
           {t("developer.become.title")}
-        </CardTitle>
-        <CardDescription>{t("developer.become.description")}</CardDescription>
+        </TitleWithInfo>
       </CardHeader>
 
       <CardContent className="px-6 py-6">
@@ -159,7 +159,7 @@ function DeveloperTools() {
       <section className="flex items-start gap-3 rounded-xl border border-success/40 bg-success/10 p-5">
         <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-success" />
         <div>
-          <h2 className="text-sm font-semibold">{t("developer.active.title")}</h2>
+          <h2 className="text-base font-medium">{t("developer.active.title")}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{t("developer.active.description")}</p>
         </div>
       </section>
@@ -167,8 +167,7 @@ function DeveloperTools() {
       {/* Créer un plugin */}
       <Card className={cardClass}>
         <CardHeader className={cardHeaderClass}>
-          <CardTitle>{t("developer.tools.title")}</CardTitle>
-          <CardDescription>{t("developer.tools.description")}</CardDescription>
+          <TitleWithInfo info={t("developer.tools.description")}>{t("developer.tools.title")}</TitleWithInfo>
         </CardHeader>
 
         <CardContent className="space-y-4 px-6 py-6">
@@ -202,8 +201,14 @@ function DeveloperTools() {
       <Card className={cardClass}>
         <CardHeader className={cardHeaderClass}>
           <CardTitle>{t("developer.mine.title")}</CardTitle>
-          <CardDescription>{loaded && mine.length === 0 ? t("developer.mine.none") : t("developer.mine.description", { count: mine.length })}</CardDescription>
         </CardHeader>
+
+        {/* Nombre de créations : une information, pas une explication du titre. */}
+        <CardContent className="px-6 py-5">
+          <p className="text-sm text-muted-foreground">
+            {loaded && mine.length === 0 ? t("developer.mine.none") : t("developer.mine.description", { count: mine.length })}
+          </p>
+        </CardContent>
 
         <CardFooter className={cardFooterClass}>
           <Button variant="outline" onClick={() => navigate("/packages?view=installed")}>
@@ -250,8 +255,7 @@ function LeaveDeveloper() {
   return (
     <Card className={cardClass}>
       <CardHeader className={cardHeaderClass}>
-        <CardTitle>{t("developer.leave.title")}</CardTitle>
-        <CardDescription>{t("developer.leave.description")}</CardDescription>
+        <TitleWithInfo info={t("developer.leave.description")}>{t("developer.leave.title")}</TitleWithInfo>
       </CardHeader>
 
       <CardContent className="px-6 py-6">

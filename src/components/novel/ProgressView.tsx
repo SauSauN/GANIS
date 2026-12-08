@@ -230,12 +230,12 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
             <table className="w-full min-w-[46rem] text-sm">
               <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-2 font-medium">{t("progress.element")}</th>
-                  <th className="px-3 py-2 text-right font-medium">{t("progress.words")}</th>
-                  <th className="px-3 py-2 text-right font-medium">{t("progress.goalColumn")}</th>
-                  <th className="w-32 px-3 py-2 font-medium" />
-                  <th className="px-3 py-2 font-medium">{t("progress.statusColumn")}</th>
-                  <th className="px-3 py-2 font-medium">{t("progress.narration")}</th>
+                  <th className="px-4 py-4 font-medium">{t("progress.element")}</th>
+                  <th className="px-3 py-4 text-right font-medium">{t("progress.words")}</th>
+                  <th className="px-3 py-4 text-right font-medium">{t("progress.goalColumn")}</th>
+                  <th className="w-32 px-3 py-4 font-medium" />
+                  <th className="px-3 py-4 font-medium">{t("progress.statusColumn")}</th>
+                  <th className="px-3 py-4 font-medium">{t("progress.narration")}</th>
                 </tr>
               </thead>
               <tbody>

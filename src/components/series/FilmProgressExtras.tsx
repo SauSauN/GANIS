@@ -123,16 +123,16 @@ export function FilmProgressExtras({ project }: { project: Project }) {
             <table className="w-full text-sm">
               <thead className="text-left text-xs text-muted-foreground">
                 <tr className="border-b">
-                  <th className="py-2 pr-3 font-medium">{t("stats.columns.character")}</th>
-                  <th className="px-3 py-2 font-medium">{t("stats.columns.minutes")}</th>
-                  <th className="px-3 py-2 text-right font-medium">{t("stats.columns.lines")}</th>
-                  <th className="px-3 py-2 text-right font-medium">{t("stats.columns.scenes")}</th>
+                  <th className="py-4 pr-3 font-medium">{t("stats.columns.character")}</th>
+                  <th className="px-3 py-4 font-medium">{t("stats.columns.minutes")}</th>
+                  <th className="px-3 py-4 text-right font-medium">{t("stats.columns.lines")}</th>
+                  <th className="px-3 py-4 text-right font-medium">{t("stats.columns.scenes")}</th>
                   {acts.map((a) => (
-                    <th key={a.id} className="px-3 py-2 text-right font-medium">
+                    <th key={a.id} className="px-3 py-4 text-right font-medium">
                       {a.label}
                     </th>
                   ))}
-                  <th className="py-2 pl-3 text-right font-medium">{t("stats.columns.gap")}</th>
+                  <th className="py-4 pl-3 text-right font-medium">{t("stats.columns.gap")}</th>
                 </tr>
               </thead>
               <tbody>

@@ -80,6 +80,84 @@ export function useTextSize(): TextSize {
 }
 
 // ----------------------------------------------------------------------------
+// Arrondi des coins (indépendant du thème de couleurs)
+// ----------------------------------------------------------------------------
+
+/**
+ * Arrondi de l'interface : léger (par défaut de GANIS), prononcé, ou aucun.
+ * Le thème de couleurs n'impose pas son arrondi : ce réglage s'applique
+ * quel que soit le thème choisi.
+ */
+export type CornerStyle = "subtle" | "rounded" | "square";
+
+/** Choix proposés, dans l'ordre d'affichage (le choix par défaut d'abord). */
+export const CORNER_STYLES: CornerStyle[] = ["subtle", "rounded", "square"];
+
+export const DEFAULT_CORNER_STYLE: CornerStyle = "subtle";
+
+/** Valeur de `--radius` (rem) de chaque choix. */
+const CORNER_RADIUS: Record<CornerStyle, number> = { subtle: 0.25, rounded: 0.625, square: 0 };
+
+/** Anciens noms enregistrés (première version du réglage). */
+const LEGACY_CORNER_STYLES: Record<string, CornerStyle> = { monochrome: "subtle", base: "rounded" };
+
+/** Valeur de `--radius` (rem) pour un choix d'arrondi. */
+export function cornerRadius(style: CornerStyle): number {
+  return CORNER_RADIUS[style];
+}
+
+const CORNER_STYLE_KEY = "ganis-corner-style";
+const CORNER_STYLE_EVENT = "ganis:corner-style-change";
+
+export function getCornerStyle(): CornerStyle {
+  try {
+    const saved = localStorage.getItem(CORNER_STYLE_KEY);
+
+    if (CORNER_STYLES.includes(saved as CornerStyle)) {
+      return saved as CornerStyle;
+    }
+
+    if (saved && saved in LEGACY_CORNER_STYLES) {
+      return LEGACY_CORNER_STYLES[saved];
+    }
+  } catch {
+    /* stockage indisponible : arrondi par défaut */
+  }
+
+  return DEFAULT_CORNER_STYLE;
+}
+
+/**
+ * Applique l'arrondi en style de l'élément racine : il passe devant
+ * `index.css` et la feuille de style du thème de couleurs.
+ */
+function paintCornerStyle(style: CornerStyle) {
+  document.documentElement.style.setProperty("--radius", `${cornerRadius(style)}rem`);
+}
+
+/** Applique l'arrondi enregistré au démarrage, avant le premier rendu. */
+export function initCornerStyle() {
+  paintCornerStyle(getCornerStyle());
+}
+
+/** Enregistre l'arrondi et l'applique immédiatement. */
+export function setCornerStyle(style: CornerStyle) {
+  try {
+    localStorage.setItem(CORNER_STYLE_KEY, style);
+  } catch {
+    /* ignoré */
+  }
+
+  paintCornerStyle(style);
+  window.dispatchEvent(new Event(CORNER_STYLE_EVENT));
+}
+
+/** Arrondi courant, mis à jour dès qu'il change. */
+export function useCornerStyle(): CornerStyle {
+  return useSyncExternalStore(subscribeTo(CORNER_STYLE_EVENT), getCornerStyle);
+}
+
+// ----------------------------------------------------------------------------
 // Barre latérale de l'espace de travail (icônes seules ou icônes + noms)
 // ----------------------------------------------------------------------------
 

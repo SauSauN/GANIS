@@ -55,6 +55,7 @@ describe("ordre des modules", () => {
       "factions",
       "peoples",
       "magic",
+      "backups",
       "danger",
     ]);
     // Ordre complet, comme l'enregistre la carte des paramètres généraux.

@@ -10,6 +10,7 @@ use crate::security::crypto::SecretKey;
 use crate::services::login_throttle::LoginThrottle;
 use sqlx::SqlitePool;
 use std::collections::HashMap;
+use std::time::{Duration, Instant};
 use std::path::PathBuf;
 use tokio::sync::Mutex;
 
@@ -80,6 +81,38 @@ pub struct AppState {
     /// d'utilisateur. Compteur séparé : se tromper de mot de passe ne
     /// doit pas bloquer la récupération, et inversement.
     pub recovery_throttle: LoginThrottle,
+
+    /// Horloge d'inactivité de la session : le moteur ferme lui-même une
+    /// session restée sans geste de l'utilisateur au-delà du délai réglé,
+    /// même si l'interface ne le demande pas (voir [`IdleClock`]).
+    idle: std::sync::Mutex<IdleClock>,
+}
+
+/// Délai d'inactivité par défaut avant la fermeture de la session.
+pub const DEFAULT_IDLE_LIMIT: Duration = Duration::from_secs(15 * 60);
+
+/// Marge laissée à l'interface : elle verrouille d'elle-même au bout du
+/// délai, en enregistrant d'abord les modifications en attente ; le moteur
+/// ne ferme la session qu'après cette marge, en filet de sécurité.
+pub const IDLE_GRACE: Duration = Duration::from_secs(60);
+
+/// Dernier geste de l'utilisateur et délai d'inactivité réglé.
+#[derive(Debug, Clone, Copy)]
+pub struct IdleClock {
+    pub last_activity: Instant,
+    /// `None` : jamais de fermeture pour inactivité (« Jamais »).
+    pub limit: Option<Duration>,
+}
+
+impl IdleClock {
+    /// Vrai si la session est restée sans geste au-delà du délai et de la
+    /// marge laissée à l'interface.
+    pub fn expired(&self, now: Instant) -> bool {
+        match self.limit {
+            Some(limit) => now.saturating_duration_since(self.last_activity) >= limit + IDLE_GRACE,
+            None => false,
+        }
+    }
 }
 
 impl AppState {
@@ -93,6 +126,7 @@ impl AppState {
             account_key: Mutex::new(None),
             login_throttle: LoginThrottle::new(),
             recovery_throttle: LoginThrottle::new(),
+            idle: std::sync::Mutex::new(IdleClock { last_activity: Instant::now(), limit: Some(DEFAULT_IDLE_LIMIT) }),
         }
     }
 
@@ -109,6 +143,33 @@ impl AppState {
 
         *self.account_key.lock().await = Some(account_key);
         *self.current_user.lock().await = Some(user);
+        self.touch_activity();
+    }
+
+    // ------------------------------------------------------------------------
+    // Inactivité
+    // ------------------------------------------------------------------------
+
+    fn idle_clock(&self) -> std::sync::MutexGuard<'_, IdleClock> {
+        // Un verrou empoisonné garde une horloge valide : on la reprend.
+        self.idle.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
+    /// Note un geste de l'utilisateur (clavier, souris…).
+    pub fn touch_activity(&self) {
+        self.idle_clock().last_activity = Instant::now();
+    }
+
+    /// Règle le délai d'inactivité (`None` : jamais). Compte comme un geste.
+    pub fn set_idle_limit(&self, limit: Option<Duration>) {
+        let mut clock = self.idle_clock();
+        clock.limit = limit;
+        clock.last_activity = Instant::now();
+    }
+
+    /// État de l'horloge d'inactivité.
+    pub fn idle_state(&self) -> IdleClock {
+        *self.idle_clock()
     }
 
     /// Ferme la session : oublie l'utilisateur, efface la clé du compte et

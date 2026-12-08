@@ -7,6 +7,7 @@ import { AppearanceSection } from "@/components/settings/AppearanceSection";
 import { DeveloperSection } from "@/components/settings/DeveloperSection";
 import { SavingSection } from "@/components/settings/SavingSection";
 import { Button } from "@/components/ui/button";
+import { PageTitleWithInfo } from "@/components/common/TitleWithInfo";
 import { clampPanelWidth, usePanelWidth } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
@@ -95,12 +96,9 @@ export default function Settings() {
             ========================================================= */}
         <main className="screen-scroll flex min-h-0 min-w-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-5xl 2xl:max-w-7xl min-[137.5rem]:max-w-[100rem] px-6 py-8 pb-24 lg:px-10">
-            <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
-              <div className="min-w-0">
-                <h1 className="text-3xl font-semibold tracking-tight">{t(`sections.${section}.label`)}</h1>
-
-                <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{t(`sections.${section}.description`)}</p>
-              </div>
+            <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
+              {/* Même taille que les titres des cartes ; l'explication est derrière le « i ». */}
+              <PageTitleWithInfo info={t(`sections.${section}.description`)}>{t(`sections.${section}.label`)}</PageTitleWithInfo>
 
               <Button variant="outline" onClick={() => navigate(-1)}>
                 <ArrowLeft />

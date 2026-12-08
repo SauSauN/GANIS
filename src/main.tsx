@@ -5,22 +5,24 @@ import { HashRouter } from "react-router-dom";
 import "@/i18n";
 import App from "./App";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { listen } from "@tauri-apps/api/event";
 import { isLanguage, setLanguage } from "@/i18n";
 import { isTauri } from "@/lib/api";
-import { STARTUP_DONE_EVENT, STARTUP_WINDOW, StartupApp } from "@/components/startup/StartupApp";
+import { emitTo, listen } from "@tauri-apps/api/event";
+import { ASK_MAIN_READY_EVENT, MAIN_READY_EVENT, STARTUP_DONE_EVENT, STARTUP_WINDOW, StartupApp } from "@/components/startup/StartupApp";
 import { initColorTheme } from "@/lib/colorTheme";
 import { initNativeGuards, initNoAutofill } from "@/lib/nativeGuards";
-import { initPanelImageSize, initProfileFrame, initTextSize } from "@/lib/preferences";
+import { initCornerStyle, initPanelImageSize, initProfileFrame, initTextSize } from "@/lib/preferences";
 import { initAutoHideScrollbars } from "@/lib/scrollbars";
 import { initErrorLog } from "@/lib/problemReport";
 import { initTheme } from "@/lib/theme";
 import "./index.css";
 
-// Applique le thème (mode et couleurs) et la taille du texte avant le
-// premier rendu pour éviter un flash.
+// Applique le thème (mode et couleurs), l'arrondi et la taille du texte
+// avant le premier rendu pour éviter un flash (aussi dans la fenêtre de
+// démarrage, qui charge cette même page).
 initTheme();
 initColorTheme();
+initCornerStyle();
 initTextSize();
 initPanelImageSize();
 initProfileFrame();
@@ -66,3 +68,19 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
     )}
   </React.StrictMode>,
 );
+
+// Fenêtre principale : dès son premier rendu affiché, la fenêtre de
+// démarrage peut se fermer (au lieu d'attendre une durée fixe).
+if (isTauri() && !isStartupWindow) {
+  let ready = false;
+  const signalReady = () => void emitTo(STARTUP_WINDOW, MAIN_READY_EVENT).catch(() => {});
+  void listen(ASK_MAIN_READY_EVENT, () => {
+    if (ready) signalReady();
+  });
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      ready = true;
+      signalReady();
+    }),
+  );
+}

@@ -931,10 +931,10 @@ function RelationList({
         <table className="w-full text-sm">
           <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
             <tr>
-              <th className="px-4 py-2.5 font-medium">{t("list.characters")}</th>
-              <th className="px-4 py-2.5 font-medium">{t("list.type")}</th>
-              <th className="px-4 py-2.5 font-medium">{t("list.period")}</th>
-              <th className="px-4 py-2.5 font-medium">{t("list.intensity")}</th>
+              <th className="px-4 py-4 font-medium">{t("list.characters")}</th>
+              <th className="px-4 py-4 font-medium">{t("list.type")}</th>
+              <th className="px-4 py-4 font-medium">{t("list.period")}</th>
+              <th className="px-4 py-4 font-medium">{t("list.intensity")}</th>
             </tr>
           </thead>
           <tbody>

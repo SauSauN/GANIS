@@ -118,11 +118,17 @@ fn navigation_guard<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
-        // Une seule fenêtre GANIS : un `.ganix` ouvert depuis Windows alors
-        // que GANIS tourne déjà est confié à la fenêtre existante (doit
-        // être le premier plugin enregistré).
-        .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
+    let mut builder = tauri::Builder::default();
+
+    // Une seule fenêtre GANIS : un `.ganix` ouvert depuis Windows alors que
+    // GANIS tourne déjà est confié à la fenêtre existante (doit être le
+    // premier plugin enregistré). Sauf avec un autre dossier de données
+    // (`GANIS_DATA_DIR` : tests de bout en bout, démonstration) : cette
+    // instance est indépendante et ne doit pas se fermer parce qu'un GANIS
+    // ordinaire est déjà ouvert.
+    let separate_data = std::env::var_os("GANIS_DATA_DIR").is_some_and(|v| !v.is_empty());
+    if !separate_data {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
             let cwd = std::path::Path::new(&cwd);
             if let Some(path) = commands::ganixpkg::package_in_args(argv.clone(), Some(cwd)) {
                 app.state::<commands::ganixpkg::OpenedPackage>().set(path);
@@ -142,7 +148,10 @@ pub fn run() {
                 let _ = window.show();
                 let _ = window.set_focus();
             }
-        }))
+        }));
+    }
+
+    builder
         // `.ganix` ouvert par double-clic au lancement de GANIS.
         .manage(commands::ganix::OpenedGanix(std::sync::Mutex::new(commands::ganix::ganix_in_args(
             std::env::args(),
@@ -220,6 +229,8 @@ pub fn run() {
             // le projet ; sinon gardées, et leur reprise sera proposée à leur
             // propriétaire.
             services::document_service::prune_open_copies(&data_dir);
+            // Copies de sécurité inachevées (arrêt pendant l'écriture).
+            services::backup_service::clean_partial_backups(&data_dir);
 
             let state = AppState::new(app_db, data_dir);
 
@@ -228,6 +239,38 @@ pub fn run() {
             tauri::async_runtime::block_on(commands::projects::purge_expired_projects(&state));
 
             app.manage(state);
+
+            // Copies de sécurité automatiques : chaque minute, les projets
+            // ouverts qui ont changé depuis leur dernière copie, si celle-ci
+            // date d'au moins l'écart réglé (une heure par défaut).
+            let handle = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                let mut ticks = tokio::time::interval(std::time::Duration::from_secs(60));
+                ticks.tick().await;
+                loop {
+                    ticks.tick().await;
+                    let state = handle.state::<AppState>();
+                    let settings = services::backup_service::load_settings(&state.data_dir);
+                    if let Some(interval) = settings.interval() {
+                        services::backup_service::backup_open_projects(&state, interval).await;
+                    }
+                }
+            });
+
+            // Filet de sécurité du verrouillage : toutes les 20 secondes, une
+            // session restée inactive au-delà du délai réglé est fermée par
+            // le moteur lui-même, et l'interface affiche le verrouillage.
+            let handle = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                let mut ticks = tokio::time::interval(std::time::Duration::from_secs(20));
+                loop {
+                    ticks.tick().await;
+                    let state = handle.state::<AppState>();
+                    if services::auth_service::expire_idle_session(&state, std::time::Instant::now()).await {
+                        let _ = tauri::Emitter::emit(&handle, commands::auth::SESSION_EXPIRED_EVENT, ());
+                    }
+                }
+            });
 
             tracing::info!("Base de données applicative initialisée");
 
@@ -248,6 +291,13 @@ pub fn run() {
             commands::auth::login,
             commands::auth::logout,
             commands::auth::session_open,
+            commands::auth::session_touch,
+            commands::backups::list_project_backups,
+            commands::backups::create_project_backup,
+            commands::backups::restore_project_backup,
+            commands::backups::get_backup_settings,
+            commands::backups::set_backup_settings,
+            commands::auth::set_session_idle_limit,
             commands::auth::recover_account,
             commands::auth::regenerate_recovery_key,
             commands::auth::save_recovery_key_file,
