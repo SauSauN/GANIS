@@ -11,7 +11,7 @@
  * serveur Vite sur le port 1420 (lancé par `playwright.config.ts`).
  */
 import { chromium, type Browser, type Page } from "@playwright/test";
-import { spawn, type ChildProcess } from "node:child_process";
+import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -60,19 +60,52 @@ function captureOutput(child: ChildProcess): () => string {
   return () => (output.trim() ? `\n--- Sortie de GANIS ---\n${output.trim()}` : "\n(GANIS n'a rien écrit)");
 }
 
-async function waitForCdp(port: number, child: ChildProcess, output: () => string, timeoutMs = 90_000): Promise<void> {
+/**
+ * État de WebView2 sur la machine, joint à l'erreur quand le port de
+ * débogage ne répond pas : version installée, processus WebView2 (avec
+ * leurs arguments) et ports sur lesquels ils écoutent.
+ */
+function webview2Diagnostics(): string {
+  const script = [
+    "$k='HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients\\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';",
+    "'Version WebView2 : ' + $(if (Test-Path $k) { (Get-ItemProperty $k).pv } else { 'introuvable' });",
+    "$p = Get-CimInstance Win32_Process -Filter \"Name='msedgewebview2.exe'\";",
+    "'Processus WebView2 : ' + @($p).Count;",
+    "$p | Where-Object { $_.CommandLine -notmatch '--type=' } | ForEach-Object { '  ' + $_.CommandLine.Substring(0, [Math]::Min(600, $_.CommandLine.Length)) };",
+    "$ids = @($p | ForEach-Object ProcessId);",
+    "Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $ids -contains $_.OwningProcess } | ForEach-Object { '  écoute ' + $_.LocalAddress + ':' + $_.LocalPort }",
+  ].join(" ");
+  try {
+    const text = execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], {
+      encoding: "utf8",
+      timeout: 20_000,
+    });
+    return `\n--- WebView2 ---\n${text.trim()}`;
+  } catch (e) {
+    return `\n(diagnostic WebView2 impossible : ${String(e)})`;
+  }
+}
+
+/**
+ * Attend le port de débogage de WebView2 et renvoie l'adresse qui répond :
+ * selon la version de Windows, il écoute sur 127.0.0.1 ou seulement sur
+ * l'adresse IPv6 [::1].
+ */
+async function waitForCdp(port: number, child: ChildProcess, output: () => string, timeoutMs = 90_000): Promise<string> {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     if (child.exitCode !== null) throw new Error(`GANIS s'est arrêté (code ${child.exitCode})${output()}`);
-    try {
-      const res = await fetch(`http://127.0.0.1:${port}/json/version`);
-      if (res.ok) return;
-    } catch {
-      // Pas encore prêt.
+    for (const host of ["127.0.0.1", "[::1]"]) {
+      try {
+        const res = await fetch(`http://${host}:${port}/json/version`);
+        if (res.ok) return `http://${host}:${port}`;
+      } catch {
+        // Pas encore prêt.
+      }
     }
     await new Promise((r) => setTimeout(r, 300));
   }
-  throw new Error(`Port de débogage ${port} injoignable${output()}`);
+  throw new Error(`Port de débogage ${port} injoignable${output()}${webview2Diagnostics()}`);
 }
 
 /** Étiquette Tauri de la fenêtre affichée par une page (`main`, `startup`). */
@@ -132,8 +165,8 @@ export async function launchGanis(dataDir?: string, options: LaunchOptions = {})
   });
 
   const output = captureOutput(child);
-  await waitForCdp(port, child, output);
-  const browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
+  const endpoint = await waitForCdp(port, child, output);
+  const browser = await chromium.connectOverCDP(endpoint);
   const page = await windowPage(browser, "main");
   await page.waitForLoadState("domcontentloaded");
 
