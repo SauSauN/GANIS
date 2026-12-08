@@ -67,7 +67,7 @@ const summaryOf = ({ content: _content, ...summary }: Note): NoteSummary => summ
 
 /** Comme Rust : épinglées d'abord, puis les plus récentes. */
 function sortNotes(list: NoteSummary[]): NoteSummary[] {
-  return [...list].sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt.localeCompare(a.updatedAt));
+  return [...list].sort((a, b) => Number(b.pinned) - Number(a.pinned) || (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
 }
 
 export const useNoteStore = create<NoteState>((set, get) => {

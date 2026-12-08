@@ -76,7 +76,8 @@ async function measure(label: string, action: () => Promise<void>, marker?: stri
   // gros écran, leur calcul des noms accessibles coûte plus que GANIS lui-même.
   if (marker) {
     await page.waitForFunction(
-      (text) => [...document.querySelectorAll<HTMLElement>("[role=tabpanel]")].some((panel) => panel.offsetParent !== null && (panel.textContent ?? "").includes(text)),
+      (text) =>
+        [...document.querySelectorAll<HTMLElement>("[role=tabpanel]")].some((panel) => panel.offsetParent !== null && (panel.textContent ?? "").includes(text)),
       marker,
       { timeout: LONG, polling: 100 },
     );
@@ -87,9 +88,17 @@ async function measure(label: string, action: () => Promise<void>, marker?: stri
   console.log(`${label.padEnd(36)} ${(ms / 1000).toFixed(1).padStart(7)} s`);
   if (PROFILE && cdp) {
     const { profile } = await cdp.send("Profiler.stop");
-    if (ms > 2000) console.log(topFunctions(profile as never).map((line) => `      ${line}`).join("\n"));
+    if (ms > 2000)
+      console.log(
+        topFunctions(profile as never)
+          .map((line) => `      ${line}`)
+          .join("\n"),
+      );
   }
-  await page.screenshot({ timeout: LONG, path: path.join(DIR!, "captures", `${String(timings.length).padStart(2, "0")}-${label.replace(/[^\p{L}\d]+/gu, "-")}.png`) });
+  await page.screenshot({
+    timeout: LONG,
+    path: path.join(DIR!, "captures", `${String(timings.length).padStart(2, "0")}-${label.replace(/[^\p{L}\d]+/gu, "-")}.png`),
+  });
   const crash = page.getByText(/Une erreur (est survenue|d'affichage)/);
   if (await crash.count()) errors.push(label);
 }
@@ -99,7 +108,10 @@ async function openModule(module: string) {
   const button = modules().getByRole("button", { name: module, exact: true });
   if ((await button.getAttribute("aria-pressed")) !== "true" || !(await features().isVisible())) {
     await button.click({ timeout: LONG });
-    await page.getByRole("button", { name: "Fermer le tutoriel" }).click({ timeout: 2_000 }).catch(() => {});
+    await page
+      .getByRole("button", { name: "Fermer le tutoriel" })
+      .click({ timeout: 2_000 })
+      .catch(() => {});
   }
   await closeHelp();
 }
@@ -148,12 +160,18 @@ test("roman géant : ouverture et écrans principaux", async () => {
   // Projet resté dans la corbeille (fenêtre fermée en plein essai…) : on le restaure.
   const restore = page.getByRole("button", { name: `Restaurer « ${PROJECT} »` });
   if (!(await page.getByRole("button", { name: PROJECT, exact: true }).count())) {
-    await page.getByRole("button", { name: /Corbeille/ }).first().click();
+    await page
+      .getByRole("button", { name: /Corbeille/ })
+      .first()
+      .click();
     if (await restore.isVisible({ timeout: 5_000 }).catch(() => false)) {
       await restore.click();
       console.log("Projet restauré depuis la corbeille.");
     }
-    await page.getByRole("button", { name: /Projets actifs/ }).first().click();
+    await page
+      .getByRole("button", { name: /Projets actifs/ })
+      .first()
+      .click();
   }
 
   await measure("Ouverture du projet", async () => {
@@ -162,7 +180,10 @@ test("roman géant : ouverture et écrans principaux", async () => {
     await page.waitForURL(/#\/workspace\//);
   });
   // Tutoriel du premier passage : il s'ouvre un peu après le projet.
-  await page.getByRole("button", { name: "Fermer le tutoriel" }).click({ timeout: 10_000 }).catch(() => {});
+  await page
+    .getByRole("button", { name: "Fermer le tutoriel" })
+    .click({ timeout: 10_000 })
+    .catch(() => {});
   await closeHelp();
 
   const screens: Array<[string, string, string?]> = [
@@ -188,6 +209,32 @@ test("roman géant : ouverture et écrans principaux", async () => {
   ];
   // `GANIS_XL_SCREENS=Plan,Notes` : seulement les écrans dont le nom contient l'un de ces mots.
   const only = process.env.GANIS_XL_SCREENS?.split(",").filter(Boolean) ?? [];
+
+  // Ouverture du module Notes : son arbre de dossiers et de notes, dans le panneau.
+  const notesLabel = "Notes : ouverture du module";
+  if (!only.length || only.some((word) => notesLabel.includes(word))) {
+    await openModule("Détails");
+    await measure(notesLabel, async () => {
+      await page.evaluate(() => {
+        const bar = document.querySelector('aside[aria-label="Modules du projet"]');
+        [...(bar?.querySelectorAll("button") ?? [])].find((b) => (b.textContent ?? "").trim() === "Notes")?.click();
+      });
+      await page.waitForFunction(
+        () => (document.querySelector('[role=tree][aria-labelledby="sidebar-notes"]')?.textContent ?? "").includes("Note de travail"),
+        null,
+        {
+          timeout: LONG,
+          polling: 100,
+        },
+      );
+    });
+    await page
+      .getByRole("button", { name: "Fermer le tutoriel" })
+      .click({ timeout: 2_000 })
+      .catch(() => {});
+    await closeHelp();
+  }
+
   for (const [module, feature, marker] of screens) {
     const label = `${module} › ${feature}`;
     if (only.length && !only.some((word) => label.includes(word))) continue;
@@ -209,7 +256,7 @@ test("roman géant : ouverture et écrans principaux", async () => {
     await openFeature("Plan du récit");
     await measure("Plan du récit : défiler jusqu'en bas", async () => {
       await page.evaluate(() => {
-        const tree = document.querySelector('[role=tabpanel]:not([hidden]) [role=tree]');
+        const tree = document.querySelector("[role=tabpanel]:not([hidden]) [role=tree]");
         const scroller = tree?.closest(".screen-scroll");
         scroller?.scrollTo({ top: scroller.scrollHeight });
         const side = document.querySelector('aside[aria-label="Fonctionnalités du module"] ul[role=tree]');
@@ -218,7 +265,7 @@ test("roman géant : ouverture et écrans principaux", async () => {
       await page.waitForFunction(
         () => {
           const last = (selector: string) => [...document.querySelectorAll(selector)].some((row) => /Chapitre 10\d\d/.test(row.textContent ?? ""));
-          return last('[role=tabpanel]:not([hidden]) [role=treeitem]') && last('aside ul[role=tree] [role=treeitem]');
+          return last("[role=tabpanel]:not([hidden]) [role=treeitem]") && last("aside ul[role=tree] [role=treeitem]");
         },
         null,
         { timeout: 30_000, polling: 100 },
@@ -228,7 +275,9 @@ test("roman géant : ouverture et écrans principaux", async () => {
 
   await measure("Recherche globale « arnaudet »", async () => {
     await page.getByRole("button", { name: "Rechercher dans le projet" }).click({ timeout: LONG });
-    await features().getByRole("searchbox", { name: /Rechercher dans le projet/ }).fill("arnaudet");
+    await features()
+      .getByRole("searchbox", { name: /Rechercher dans le projet/ })
+      .fill("arnaudet");
     await page.waitForFunction(() => (document.querySelector('aside[aria-label="Fonctionnalités du module"]')?.textContent ?? "").includes("Arnaudet"), null, {
       timeout: LONG,
       polling: 100,

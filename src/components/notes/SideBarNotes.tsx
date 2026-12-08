@@ -1,3 +1,4 @@
+import { useVirtualizer } from "@tanstack/react-virtual";
 import { useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, ChevronRight, FilePlus2, Folder, FolderLock, FolderOpen, FolderPlus, NotebookText, Pencil, Pin, Trash2 } from "lucide-react";
@@ -10,6 +11,11 @@ import { cn } from "@/lib/utils";
 import { useNoteStore, useProjectNotes } from "@/stores/noteStore";
 import type { NoteFolder, NoteSummary } from "@/types";
 import { errorText } from "@/lib/errors";
+
+/** Au-delà de ce nombre de lignes, seules les lignes visibles de l'arbre sont créées. */
+const VIRTUAL_FROM = 300;
+/** Hauteur d'une ligne de l'arbre, avant mesure. */
+const ROW_HEIGHT = 28;
 import { IconSwap } from "@/components/common/IconSwap";
 
 interface SideBarNotesProps {
@@ -101,6 +107,15 @@ function FolderNameInput({
  * - une note ou un dossier se glisse sur un dossier pour l'y ranger, ou
  *   sur le titre « Dossiers et notes » pour le sortir de tout dossier.
  */
+/** Clé stable d'une ligne de l'arbre. */
+function rowKey(row: Row | undefined): string {
+  if (!row) return "";
+  if (row.kind === "draft") return `draft-${row.parentId ?? "root"}`;
+  if (row.kind === "rename") return `rename-${row.folder.id}`;
+  if (row.kind === "folder") return row.node.folder.id;
+  return row.note.id;
+}
+
 export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNotesProps) {
   const { t } = useTranslation("notes");
   const { folders, notes, loaded, error: loadError } = useProjectNotes(projectId);
@@ -251,6 +266,28 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
     rows.findIndex((row) => row.kind === "note" && noteTabId(row.note.id) === activeTab),
   );
 
+  // Très nombreuses notes : seules les lignes visibles sont créées.
+  const listRef = useRef<HTMLUListElement>(null);
+  const virtual = rows.length > VIRTUAL_FROM;
+  const virtualizer = useVirtualizer({
+    count: virtual ? rows.length : 0,
+    enabled: virtual,
+    getScrollElement: () => listRef.current,
+    estimateSize: () => ROW_HEIGHT,
+    getItemKey: (index) => rowKey(rows[index]),
+    overscan: 15,
+  });
+  const items = virtual
+    ? virtualizer.getVirtualItems().map((item) => ({ index: item.index, start: item.start }))
+    : rows.map((_, index) => ({ index, start: 0 }));
+  /** Place d'une ligne : à sa hauteur dans l'arbre virtualisé, à la suite sinon. */
+  const placed = (index: number, start: number, depth: number) => ({
+    ref: virtual ? virtualizer.measureElement : undefined,
+    "data-index": index,
+    style: { ...indent(depth), transform: virtual ? `translateY(${start}px)` : undefined },
+  });
+  const position = virtual ? "absolute inset-x-2 top-0" : "relative";
+
   const iconButton = (label: string, icon: ReactNode, onClick: () => void) => (
     <button
       type="button"
@@ -298,18 +335,17 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
       ) : rows.length === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t("sidebar.empty")}</p>
       ) : (
-        <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-2" role="tree" aria-labelledby="sidebar-notes">
-          {rows.map((row, index) => {
+        <ul ref={listRef} className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-2 pb-2" role="tree" aria-labelledby="sidebar-notes">
+          {/* Très nombreuses notes : la hauteur de toutes les lignes, les visibles placées dedans. */}
+          {virtual && <li role="none" aria-hidden="true" style={{ height: virtualizer.getTotalSize() }} />}
+          {items.map(({ index, start }) => {
+            const row = rows[index];
             const guides = <TreeGuides depth={row.depth} active={guideOf(index)} />;
 
             if (row.kind === "draft" || row.kind === "rename") {
               const isRename = row.kind === "rename";
               return (
-                <li
-                  key={isRename ? `rename-${row.folder.id}` : `draft-${row.parentId ?? "root"}`}
-                  className="relative flex items-center gap-1 py-0.5"
-                  style={indent(row.depth)}
-                >
+                <li key={rowKey(row)} className={cn(position, "flex items-center gap-1 py-0.5")} {...placed(index, start, row.depth)}>
                   {guides}
                   <span className="size-6 shrink-0" />
                   <Folder className="size-4 shrink-0 text-muted-foreground" />
@@ -352,8 +388,8 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
                   onDragOver={(event) => !folder.system && onDragOver(event, folder.id)}
                   onDragLeave={() => setDropTarget(null)}
                   onDrop={(event) => !folder.system && void onDrop(event, folder.id)}
-                  className={cn("group/folder relative flex items-center rounded-md", dropTarget === folder.id && "bg-primary/10 ring-1 ring-primary")}
-                  style={indent(row.depth)}
+                  className={cn("group/folder flex items-center rounded-md", position, dropTarget === folder.id && "bg-primary/10 ring-1 ring-primary")}
+                  {...placed(index, start, row.depth)}
                 >
                   {guides}
                   <button
@@ -415,8 +451,8 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
                     aria-level={row.depth + 1}
                     draggable={!row.note.system}
                     onDragStart={(event) => onDragStart(event, "note", row.note.id)}
-                    className="relative flex items-center"
-                    style={indent(row.depth)}
+                    className={cn(position, "flex items-center")}
+                    {...placed(index, start, row.depth)}
                   >
                     {guides}
                     <span className="size-6 shrink-0" />
