@@ -463,7 +463,8 @@ async fn interrupted_encryption_is_completed() {
     env.state.close_project_pools().await;
     let path = db_path(&env, &id);
     let encrypting = path.with_file_name("project.db.encrypting");
-    std::fs::rename(&path, &encrypting).unwrap();
+    // Windows peut garder la base ouverte un instant après la fermeture.
+    project_storage::retry_locked(|| std::fs::rename(&path, &encrypting)).unwrap();
     std::fs::write(&path, b"ancienne base en clair").unwrap();
 
     let pool = project_storage::pool_for_user(&env.state, &id, &user.id)
@@ -1547,7 +1548,8 @@ async fn an_interrupted_restore_is_finished_at_the_next_opening() {
     let dir = project_storage::project_dir(&env.state, &id).unwrap();
     std::fs::copy(backup_service::backup_dir(&env.dir, &id).unwrap().join(&copy.file_name), dir.join("project.db.restoring")).unwrap();
     for suffix in ["", "-wal", "-shm"] {
-        let _ = std::fs::remove_file(dir.join(format!("project.db{suffix}")));
+        // Fichier absent (-wal, -shm) : rien à faire ; encore ouvert : réessayé.
+        let _ = project_storage::retry_locked(|| std::fs::remove_file(dir.join(format!("project.db{suffix}"))));
     }
 
     assert_eq!(current_text(&env, &id).await, "Avant");

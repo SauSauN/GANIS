@@ -165,7 +165,7 @@ fn remove_db_files(db_path: &Path, wipe: bool) -> AppResult<()> {
 /// le fichier ouvert un court instant (fin des fils d'une connexion fermée,
 /// antivirus) : jusqu'à une seconde au plus. Un fichier absent n'est pas
 /// réessayé.
-fn retry_locked(mut op: impl FnMut() -> std::io::Result<()>) -> std::io::Result<()> {
+pub(crate) fn retry_locked(mut op: impl FnMut() -> std::io::Result<()>) -> std::io::Result<()> {
     let mut attempt = 1;
     loop {
         match op() {
