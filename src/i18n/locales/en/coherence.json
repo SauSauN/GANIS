@@ -22,6 +22,7 @@
     "info": "Often intentional: just a reminder."
   },
   "family": {
+    "data": "Records and references",
     "time": "Time",
     "family": "Family",
     "relations": "Relationships",
@@ -45,6 +46,29 @@
   },
   "saveFailed": "Could not save the consistency settings.",
   "rules": {
+    "data": {
+      "missingReference": {
+        "name": "Reference to a removed element",
+        "message": "“{{source}}” refers to an element that no longer exists.",
+        "missing": {
+          "character": "“{{source}}” refers to a character that no longer exists (deleted, or in the trash).",
+          "location": "“{{source}}” refers to a place that no longer exists (deleted, or in the trash).",
+          "item": "“{{source}}” refers to an item that no longer exists (deleted, or in the trash).",
+          "species": "“{{source}}” refers to a species that no longer exists (deleted, or in the trash).",
+          "faction": "“{{source}}” refers to a faction that no longer exists (deleted, or in the trash).",
+          "people": "“{{source}}” refers to a people that no longer exists (deleted, or in the trash).",
+          "magic": "“{{source}}” refers to a magic that no longer exists (deleted, or in the trash).",
+          "node": "“{{source}}” refers to a scene or chapter that no longer exists (deleted, or in the trash).",
+          "event": "“{{source}}” refers to a plot event that no longer exists.",
+          "era": "“{{source}}” refers to a timeline era that no longer exists."
+        }
+      },
+      "possibleDuplicate": {
+        "name": "Duplicate records",
+        "message": "{{count}} records have the same name: {{names}}. Are they the same?",
+        "similar": "“{{a}}” and “{{b}}” have almost the same name. Are they the same record?"
+      }
+    },
     "time": {
       "boundsReversed": {
         "name": "Link that ends before it starts",

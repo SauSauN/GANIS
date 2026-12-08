@@ -34,7 +34,7 @@ import {
   Replace,
   Route,
   Search,
-  Settings,
+  FolderCog,
   ShieldCheck,
   TrendingUp,
   StickyNote,
@@ -530,7 +530,7 @@ export function featureAvailable(featureId: string, projectType: string | null |
 /** Paramètres du projet : module affiché en bas de la barre de gauche. */
 export const SETTINGS_MODULE: WorkspaceModule = {
   id: "settings",
-  icon: Settings,
+  icon: FolderCog,
   get label() {
     return i18n.t("modules:modules.settings.label");
   },

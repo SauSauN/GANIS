@@ -13,9 +13,9 @@ import type { CharacterLocation, Relation, StructureLinks, StructureNode, WorldL
  */
 
 /** Famille de règles, pour ranger les signalements à l'écran. */
-export type CoherenceFamily = "time" | "characters" | "family" | "relations" | "places" | "items" | "powers" | "universe" | "plot";
+export type CoherenceFamily = "data" | "time" | "characters" | "family" | "relations" | "places" | "items" | "powers" | "universe" | "plot";
 
-export const COHERENCE_FAMILIES: CoherenceFamily[] = ["time", "characters", "family", "relations", "places", "items", "powers", "universe", "plot"];
+export const COHERENCE_FAMILIES: CoherenceFamily[] = ["data", "time", "characters", "family", "relations", "places", "items", "powers", "universe", "plot"];
 
 /** Gravité : `error` contredit les données, `warning` mérite un regard, `info` peut être voulu. */
 export type CoherenceSeverity = "error" | "warning" | "info";
@@ -24,7 +24,7 @@ export const SEVERITIES: CoherenceSeverity[] = ["error", "warning", "info"];
 
 /** Ce qu'un signalement montre : une fiche, un élément du découpage, un morceau de la trame, un lien. */
 export type CoherenceTargetKind =
-  "character" | "location" | WorldModule | "node" | "event" | "lane" | "plotLink" | "mystery" | "relation" | "worldLink" | "placeLink" | "universeRule";
+  "character" | "location" | WorldModule | "node" | "event" | "era" | "lane" | "plotLink" | "mystery" | "relation" | "worldLink" | "placeLink" | "universeRule";
 
 export interface CoherenceTarget {
   kind: CoherenceTargetKind;

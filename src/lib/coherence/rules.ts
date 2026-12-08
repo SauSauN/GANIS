@@ -1,6 +1,7 @@
 import { computeIssues, readingOrder, type PlotEvent } from "@/lib/plot";
 import type { FamilyLink, WorldLinkKind } from "@/types";
 import { overlaps, type CoherenceContext, type Span } from "./context";
+import { DATA_RULES } from "./rulesData";
 import { TIME_RULES } from "./rulesTime";
 import { UNIVERSE_RULES } from "./rulesUniverse";
 import { WORLD_RULES } from "./rulesWorld";
@@ -411,6 +412,7 @@ const characterMissingFromScene: CoherenceRule = {
 // ----------------------------------------------------------------------------
 
 export const RULES: CoherenceRule[] = [
+  ...DATA_RULES,
   boundsReversed,
   ...TIME_RULES,
   familyCycle,

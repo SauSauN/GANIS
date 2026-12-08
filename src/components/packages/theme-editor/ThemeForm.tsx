@@ -3,6 +3,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Check, Copy, Palette, RotateCcw } from "lucide-react";
+import { SEGMENTED_GROUP, SEGMENTED_ITEM, SEGMENTED_ON } from "@/components/common/segmented";
 import { ThemePreview } from "@/components/packages/ThemePreview";
 import { cardClass, cardHeaderClass } from "@/components/settings/styles";
 import { Button } from "@/components/ui/button";
@@ -301,7 +302,7 @@ export function ThemeForm({ initial, starters }: { initial: FormInitial; starter
             <CardContent className="space-y-6 px-6 py-6">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 {/* Mode à modifier */}
-                <div role="radiogroup" aria-label={t("editor.colors.modeLabel")} className="inline-flex rounded-lg border bg-muted/40 p-0.5">
+                <div role="radiogroup" aria-label={t("editor.colors.modeLabel")} className={SEGMENTED_GROUP}>
                   {(["light", "dark"] as const).map((m) => (
                     <button
                       key={m}
@@ -309,10 +310,7 @@ export function ThemeForm({ initial, starters }: { initial: FormInitial; starter
                       role="radio"
                       aria-checked={mode === m}
                       onClick={() => setMode(m)}
-                      className={cn(
-                        "flex items-center gap-1.5 rounded-md px-3 py-1 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        mode === m ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground",
-                      )}
+                      className={cn(SEGMENTED_ITEM, mode === m && SEGMENTED_ON)}
                     >
                       {modeLabel(m)}
                       {submitted && invalid[m].length > 0 && <span className="h-1.5 w-1.5 rounded-full bg-destructive" aria-hidden />}
