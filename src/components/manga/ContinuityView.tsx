@@ -6,6 +6,7 @@ import { PresenceTable } from "@/components/structure/PresenceTable";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { PageShell } from "@/components/workspace/views/PageShell";
+import { TabLoading } from "@/components/common/TabLoading";
 import { fullName } from "@/lib/characters";
 import { panelPresences, presenceTable } from "@/lib/continuity";
 import { mangaLevels, pagesInOrder, panelsByPage } from "@/lib/manga";
@@ -32,7 +33,7 @@ export function ContinuityView({ project, feature, onOpenFeature }: ContinuityVi
   const { structure, labelOf, levels } = useProjectStructure(project.id);
   const [tab, setTab] = useState<ContinuityMode>("path");
   const [level, setLevel] = useState<number | null>(null);
-  const { panels } = useScriptPanels(project.id);
+  const { panels, error: panelsError } = useScriptPanels(project.id);
   const { characters } = useProjectCharacters(project.id);
   const { locations } = useProjectLocations(project.id);
   const [characterId, setCharacterId] = useState("");
@@ -107,6 +108,15 @@ export function ContinuityView({ project, feature, onOpenFeature }: ContinuityVi
   };
 
   const select = "h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring";
+
+  // Découpage ou cases pas encore chargés : un indicateur dans la page.
+  if ((!structure || panels === null) && !panelsError) {
+    return (
+      <PageShell title={feature.label}>
+        <TabLoading />
+      </PageShell>
+    );
+  }
 
   return (
     <PageShell

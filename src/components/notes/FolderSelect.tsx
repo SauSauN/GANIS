@@ -63,9 +63,20 @@ export function useFolderOptions(folders: NoteFolder[]): Array<{ id: string; lab
   }, [folders]);
 }
 
+/**
+ * Formateurs par langue : en créer un est coûteux, et une liste de notes en
+ * demande un par carte.
+ */
+const noteDateFormats = new Map<string, Intl.DateTimeFormat>();
+
 /** Date courte dans la langue de l'interface. */
 export function formatNoteDate(iso: string, language: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" }).format(date);
+  let format = noteDateFormats.get(language);
+  if (!format) {
+    format = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" });
+    noteDateFormats.set(language, format);
+  }
+  return format.format(date);
 }

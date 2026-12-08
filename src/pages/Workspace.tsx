@@ -26,6 +26,7 @@ import {
 import { WorkspaceTabs, type TabInfo } from "@/components/workspace/WorkspaceTabs";
 import { WorkspaceView } from "@/components/workspace/WorkspaceView";
 import { CreateChooser } from "@/components/workspace/CreateChooser";
+import { ProjectPrefetch } from "@/components/workspace/ProjectPrefetch";
 import { TutorialDialog } from "@/components/workspace/TutorialDialog";
 import { CommandPalette } from "@/components/search/CommandPalette";
 import { GanixPackageExportDialog } from "@/components/projects/GanixPackageExportDialog";
@@ -1036,6 +1037,9 @@ export default function Workspace() {
 
       {/* Documents ouverts dans une autre application : modifications reprises */}
       <ExternalDocumentsWatcher projectId={project.id} />
+
+      {/* Modules principaux chargés en arrière-plan, sans écran d'attente */}
+      <ProjectPrefetch projectId={project.id} />
 
       {/* =========================================================
           STATUS BAR

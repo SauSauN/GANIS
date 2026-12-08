@@ -7,6 +7,7 @@ import { ProgressBar } from "@/components/novel/NovelSheetCards";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { PageShell } from "@/components/workspace/views/PageShell";
+import { TabLoading } from "@/components/common/TabLoading";
 import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
@@ -40,7 +41,7 @@ const KIND_COLORS: Record<string, string> = {
 export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptProgressViewProps) {
   const { t } = useTranslation("manga");
   const { structure, labelOf } = useProjectStructure(project.id);
-  const { panels } = useScriptPanels(project.id);
+  const { panels, error: panelsError } = useScriptPanels(project.id);
   const settings = useMangaSettings(project.id);
   const saveSettings = useMangaStore((s) => s.saveSettings);
   const applyNode = useStructureStore((s) => s.applyNode);
@@ -134,6 +135,15 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
   }
 
   const percent = goalPercent(writtenPages, plannedPages || null);
+
+  // Découpage ou cases pas encore chargés : un indicateur dans la page.
+  if ((!structure || panels === null) && !panelsError) {
+    return (
+      <PageShell title={feature.label}>
+        <TabLoading />
+      </PageShell>
+    );
+  }
 
   return (
     <PageShell title={feature.label}>
