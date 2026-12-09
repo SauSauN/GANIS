@@ -1,4 +1,5 @@
 import { NumberStepper } from "@/components/common/NumberStepper";
+import { StatusMark, statusProgress } from "@/components/common/StatusMark";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Clapperboard, Pencil, Plus } from "lucide-react";
@@ -160,7 +161,7 @@ export function MangaChapterCard({ projectId, node, pages, writtenPages }: Manga
             <div className="min-w-0">
               <dt className="text-xs text-muted-foreground">{t("chapter.status")}</dt>
               <dd className="mt-0.5 flex items-center gap-1.5 font-medium">
-                <span className="size-2 rounded-full" style={{ backgroundColor: SCRIPT_STATUS_COLORS[status] }} aria-hidden="true" />
+                <StatusMark color={SCRIPT_STATUS_COLORS[status]} progress={statusProgress(SCRIPT_STATUSES, status)} />
                 {t(`status.${status}`)}
               </dd>
             </div>

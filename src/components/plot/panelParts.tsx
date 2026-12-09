@@ -87,7 +87,7 @@ export function Inspector({ kind, color, actions, children }: { kind: string; co
 }
 
 /** Intitulé d'un champ, au-dessus de lui (comme dans l'inspecteur des fiches). */
-export const labelClass = "mb-1.5 block text-[0.8rem] text-muted-foreground [overflow-wrap:anywhere]";
+export const labelClass = "mb-1.5 block text-xs text-muted-foreground [overflow-wrap:anywhere]";
 
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (

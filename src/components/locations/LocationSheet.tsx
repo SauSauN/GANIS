@@ -90,7 +90,7 @@ function Field({ label, wide, hint, children }: { label: string; wide?: boolean;
     return (
       <div className="space-y-1.5">
         <div className="flex min-w-0 items-center gap-1">
-          <Label htmlFor={id} className="min-w-0 text-[0.8rem] font-normal text-muted-foreground [overflow-wrap:anywhere]">
+          <Label htmlFor={id} className="min-w-0 text-xs font-normal text-muted-foreground [overflow-wrap:anywhere]">
             {label}
           </Label>
           {hint && <InfoTip>{hint}</InfoTip>}

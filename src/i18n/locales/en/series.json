@@ -292,7 +292,7 @@
     "noHeading": "(no heading)",
     "blocks_one": "{{count}} element",
     "blocks_other": "{{count}} elements",
-    "noSequence": "First create a sequence (or an episode) in the plan.",
+    "noSequence": "First create a sequence (or an episode) in the outline.",
     "target": "Add at the end of",
     "run": "Import",
     "importing": "Importing… {{done}} / {{count}}",

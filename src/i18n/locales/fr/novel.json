@@ -142,6 +142,8 @@
     "goal": "Objectif par jour",
     "goalPlaceholder": "0",
     "reached": "Objectif du jour atteint",
+    "celebrate_one": "Objectif du jour atteint : {{words}} mots. Bravo, {{count}} jour d'affilée.",
+    "celebrate_other": "Objectif du jour atteint : {{words}} mots. Bravo, {{count}} jours d'affilée.",
     "remaining": "Encore {{value}} mots",
     "session_one": "Séance : {{words}} mot",
     "session_other": "Séance : {{words}} mots",

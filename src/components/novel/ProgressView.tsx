@@ -1,4 +1,5 @@
 import { NumberStepper } from "@/components/common/NumberStepper";
+import { StatusMark, statusProgress } from "@/components/common/StatusMark";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { doubleClickHint, onRowDoubleClick } from "@/lib/doubleClick";
 import { useTranslation } from "react-i18next";
@@ -300,7 +301,7 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
                       <td className="px-3 py-1.5">
                         {isChapter && (
                           <span className="inline-flex items-center gap-1.5">
-                            <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: STATUS_COLORS[statusOf(node)] }} aria-hidden="true" />
+                            <StatusMark color={STATUS_COLORS[statusOf(node)]} progress={statusProgress(WRITING_STATUSES, statusOf(node))} />
                             <select
                               aria-label={`${t("progress.statusColumn")} — ${labelOf(node)}`}
                               value={statusOf(node)}

@@ -32,7 +32,7 @@ export function SideBarCharacters({ projectId, activeTab, onOpenFeature }: SideB
 
   return (
     <section aria-labelledby="sidebar-characters" className="mt-4 flex min-h-0 flex-1 flex-col">
-      <h3 id="sidebar-characters" className="px-4 pb-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
+      <h3 id="sidebar-characters" className="px-4 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         {t("sidebar.title")}
         {loaded && characters.length > 0 && ` (${characters.length})`}
       </h3>
@@ -73,7 +73,7 @@ export function SideBarCharacters({ projectId, activeTab, onOpenFeature }: SideB
                       {inArcs && (
                         <span
                           className={cn(
-                            "flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[0.7rem] font-semibold tabular-nums",
+                            "flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums",
                             steps > 0 ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
                           )}
                           title={steps > 0 ? t("arcs.hasArc", { count: steps }) : t("arcs.noArcYet")}

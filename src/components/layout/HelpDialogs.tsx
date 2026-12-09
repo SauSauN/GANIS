@@ -177,7 +177,7 @@ function Keys({ keys }: { keys: string[] }) {
   return (
     <span className="flex flex-wrap justify-end gap-1">
       {keys.map((key) => (
-        <kbd key={key} className="rounded border border-b-2 bg-muted px-1.5 py-0.5 text-[0.7rem] font-medium text-foreground">
+        <kbd key={key} className="rounded border border-b-2 bg-muted px-1.5 py-0.5 text-xs font-medium text-foreground">
           {key}
         </kbd>
       ))}

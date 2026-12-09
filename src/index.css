@@ -757,6 +757,28 @@
 }
 
 /* ============================================================
+   GANIS — ZONE CLIQUABLE DES PETITS BOUTONS (loi de Fitts)
+   ============================================================
+   Les boutons de 20 à 28 px (icônes des barres, croix, « … ») gardent
+   leur dessin, mais leur zone cliquable fait au moins 32 × 32 px : un
+   pseudo-élément invisible, centré, la prolonge. Couche de base : un
+   bouton placé en `absolute` par un utilitaire le reste. */
+@layer base {
+  :where(button, a, [role="button"]):where(.size-5, .size-6, .size-7, .h-5, .h-6, .h-7) {
+    position: relative;
+  }
+  :where(button, a, [role="button"]):where(.size-5, .size-6, .size-7, .h-5, .h-6, .h-7)::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 2rem);
+    height: max(100%, 2rem);
+    translate: -50% -50%;
+  }
+}
+
+/* ============================================================
    GANIS — CASE À COCHER
    Une seule apparence partout (listes, sélections, réglages, listes
    déroulantes à choix multiples : voir `CheckListSelect`, qui dessine

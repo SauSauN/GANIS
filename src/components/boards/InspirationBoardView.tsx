@@ -684,7 +684,7 @@ function ItemFace({ item, url, known }: { item: BoardItem; url: string | undefin
           {item.colors.map((color, index) => (
             <div
               key={index}
-              className="flex h-14 flex-1 items-end justify-center rounded-md pb-1 font-mono text-[9px] text-white/90 uppercase"
+              className="flex h-14 flex-1 items-end justify-center rounded-md pb-1 font-mono text-xs text-white/90 uppercase"
               style={{ background: color }}
             >
               {color.slice(1)}
@@ -751,7 +751,7 @@ function ItemEditor({
           <KindIcon className="size-4" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">{t("boards.edit")}</p>
+          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("boards.edit")}</p>
           <h2 className="truncate text-sm font-semibold">{t(`boards.kinds.${item.kind}`)}</h2>
         </div>
         <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label={tc("actions.close")} title={`${tc("actions.close")} (Échap)`}>
@@ -761,7 +761,7 @@ function ItemEditor({
 
       {/* Contenu */}
       <section className="space-y-3">
-        <p className="text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">{t("boards.content")}</p>
+        <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("boards.content")}</p>
         <label className="block space-y-1.5 text-xs font-medium">
           {textLabel}
           {item.kind === "quote" || item.kind === "note" ? (
@@ -836,7 +836,7 @@ function ItemEditor({
 
       {/* Disposition */}
       <section className="space-y-3">
-        <p className="text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">{t("boards.layout")}</p>
+        <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("boards.layout")}</p>
         {/* Libellé au-dessus du champ, comme « Texte ». */}
         <div className="space-y-1.5">
           <p className="text-xs font-medium">{t("boards.width")}</p>

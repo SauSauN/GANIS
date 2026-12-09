@@ -25,7 +25,7 @@ import { onNovelTextChanged } from "@/lib/novelEvents";
 import { refreshWriting } from "@/stores/writingStore";
 import type { Editor } from "@tiptap/react";
 import { useTranslation } from "react-i18next";
-import { FileQuestion, Info, ListTree, MapPinned, Trash2, Users } from "lucide-react";
+import { ChevronRight, FileQuestion, Info, ListTree, MapPinned, Trash2, Users } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -41,7 +41,7 @@ import { api } from "@/lib/api";
 import { announceDeletion } from "@/lib/trash";
 import { characterTabId, fullName } from "@/lib/characters";
 import { locationTabId } from "@/lib/locations";
-import { buildStructureTree, descendantIdsOf, flattenVisible, levelOf, MAX_NUMBER, nodeLinks, structureNodeTabId } from "@/lib/structure";
+import { ancestorsOf, buildStructureTree, descendantIdsOf, flattenVisible, levelOf, MAX_NUMBER, nodeLinks, structureNodeTabId } from "@/lib/structure";
 import { useUnsavedChanges } from "@/lib/unsavedChanges";
 import { draftAfterSave } from "@/lib/drafts";
 import { notifyError, notifySaved } from "@/lib/notify";
@@ -459,6 +459,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
   // ---------------------------------------------------------------------------
 
   const heading = headingOf(node);
+  const ancestors = ancestorsOf(structure.nodes, node.id);
   const level = levelOf(levels, node.level);
   const color = colorOf(node);
   const contained = descendantIdsOf(structure.nodes, node.id).size;
@@ -1076,6 +1077,20 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
                     <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{t("node.profile.unnumbered")}</span>
                   )}
                 </div>
+
+                {/* Emplacement dans le découpage (fil d'Ariane) : on sait où l'on est sans le retenir. */}
+                {ancestors.length > 0 && (
+                  <nav aria-label={t("node.profile.path")} className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0.5 text-xs">
+                    {ancestors.map((item, index) => (
+                      <span key={item.id} className="inline-flex items-center gap-1">
+                        {index > 0 && <ChevronRight className="size-3 text-muted-foreground" aria-hidden="true" />}
+                        <button type="button" onClick={() => openNode(item.id)} className="rounded text-primary underline-offset-4 hover:underline">
+                          {headingOf(item).label}
+                        </button>
+                      </span>
+                    ))}
+                  </nav>
+                )}
               </div>
 
               {node.summary && !isMangaPage && (

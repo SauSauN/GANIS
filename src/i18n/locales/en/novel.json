@@ -142,6 +142,8 @@
     "goal": "Daily goal",
     "goalPlaceholder": "0",
     "reached": "Today's goal reached",
+    "celebrate_one": "Today's goal reached: {{words}} words. Well done, {{count}} day in a row.",
+    "celebrate_other": "Today's goal reached: {{words}} words. Well done, {{count}} days in a row.",
     "remaining": "{{value}} words to go",
     "session_one": "Session: {{words}} word",
     "session_other": "Session: {{words}} words",

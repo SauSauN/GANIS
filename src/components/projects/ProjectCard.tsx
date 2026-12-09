@@ -123,7 +123,7 @@ export function ProjectCard({ project, busy = false, onOpen, onToggleFavorite, o
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-2">
             {t(`types.${project.type}`)}
-            <span className="inline-flex items-center gap-1 rounded-full border px-1.5 py-px text-[10px] font-medium">
+            <span className="inline-flex items-center gap-1 rounded-full border px-1.5 py-px text-xs font-medium">
               <VisibilityIcon className="h-3 w-3" />
               {t(`visibility.${project.visibility}`)}
             </span>

@@ -26,7 +26,7 @@ export interface ThemeCardProps {
   onDelete?: () => void;
 }
 
-const badgeClass = "inline-flex items-center rounded-full border px-2 py-0.5 text-[0.7rem] font-medium leading-4";
+const badgeClass = "inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium leading-4";
 
 /**
  * Carte d'un thème dans la page Packages : aperçu clair et sombre,
@@ -44,17 +44,17 @@ export function ThemeCard({ name, description, theme, origin, author, version, a
       <div role="img" aria-label={t("card.previewLabel", { name })} className="grid grid-cols-2 gap-2 border-b bg-muted/40 p-3">
         <figure className="space-y-1">
           <ThemeSwatch palette={theme.light} />
-          <figcaption className="text-[0.7rem] text-muted-foreground">{t("card.light")}</figcaption>
+          <figcaption className="text-xs text-muted-foreground">{t("card.light")}</figcaption>
         </figure>
 
         <figure className="space-y-1">
           <ThemeSwatch palette={theme.dark} />
-          <figcaption className="text-[0.7rem] text-muted-foreground">{t("card.dark")}</figcaption>
+          <figcaption className="text-xs text-muted-foreground">{t("card.dark")}</figcaption>
         </figure>
 
         {/* Couleurs des relations entre personnages */}
         <div className="col-span-2 flex items-center gap-2 pt-1">
-          <span className="text-[0.7rem] text-muted-foreground">{t("card.relations")}</span>
+          <span className="text-xs text-muted-foreground">{t("card.relations")}</span>
           <span className="flex flex-wrap gap-1">
             {RELATION_TYPES.map((type) => (
               <span

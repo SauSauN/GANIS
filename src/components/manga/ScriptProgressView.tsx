@@ -1,4 +1,5 @@
 import { NumberStepper } from "@/components/common/NumberStepper";
+import { StatusMark, statusProgress } from "@/components/common/StatusMark";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, CheckCircle2, MessageSquareOff } from "lucide-react";
@@ -232,7 +233,7 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
                       <td className="px-3 py-2 text-right tabular-nums">{words.toLocaleString()}</td>
                       <td className="px-3 py-2">
                         <span className="flex items-center gap-1.5">
-                          <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: SCRIPT_STATUS_COLORS[status] }} aria-hidden="true" />
+                          <StatusMark color={SCRIPT_STATUS_COLORS[status]} progress={statusProgress(SCRIPT_STATUSES, status)} />
                           <select
                             aria-label={t("progress.status")}
                             value={status}

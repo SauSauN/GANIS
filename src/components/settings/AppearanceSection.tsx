@@ -618,7 +618,7 @@ function PanelImageCard() {
 
         {/* Aperçu : trois lignes comme dans le panneau du milieu. */}
         <div className="rounded-lg border bg-sidebar p-2" aria-hidden="true">
-          <p className="mb-1 px-2 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">{t("appearance.preview.title")}</p>
+          <p className="mb-1 px-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("appearance.preview.title")}</p>
           {rows.map(({ key, label, icon: Icon }) => (
             <div key={key} className="flex items-center gap-2 rounded-md px-2 py-1 text-sm">
               {Icon ? (

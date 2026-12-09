@@ -121,7 +121,7 @@ function Field({
   if (compact) {
     return (
       <div className="space-y-1.5">
-        <Label htmlFor={id} className="min-w-0 text-[0.8rem] font-normal text-muted-foreground [overflow-wrap:anywhere]">
+        <Label htmlFor={id} className="min-w-0 text-xs font-normal text-muted-foreground [overflow-wrap:anywhere]">
           {label}
         </Label>
         <div className="min-w-0">{children(id)}</div>
@@ -277,7 +277,7 @@ export function CharacterSheet({
     return (
       <>
         <div className="space-y-2 @md:col-span-2">
-          <p className={cn("text-sm font-medium", compact && "text-[0.8rem] font-normal text-muted-foreground")}>{label("fullName")}</p>
+          <p className={cn("text-sm font-medium", compact && "text-xs font-normal text-muted-foreground")}>{label("fullName")}</p>
           <div className={cn("grid gap-4", compact ? "gap-2" : "@md:grid-cols-2")}>
             <Input
               aria-label={label("firstName")}

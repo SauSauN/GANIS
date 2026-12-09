@@ -1,4 +1,5 @@
 import { NumberStepper } from "@/components/common/NumberStepper";
+import { StatusMark, statusProgress } from "@/components/common/StatusMark";
 import { useMemo, useState, type ReactNode } from "react";
 import { SEGMENTED_GROUP, SEGMENTED_ITEM, SEGMENTED_ON } from "@/components/common/segmented";
 import { useTranslation } from "react-i18next";
@@ -67,7 +68,7 @@ import { cn } from "@/lib/utils";
 import { useProjectCharacters } from "@/stores/characterStore";
 import { useProjectLocations } from "@/stores/locationStore";
 import { useExtraPages, useMangaSettings, useScriptPanels } from "@/stores/mangaStore";
-import type { MangaExtraPage, MangaSettings, Panel, ProductionStage, Project, StructureDocument, StructureNode } from "@/types";
+import { SCRIPT_STATUSES, type MangaExtraPage, type MangaSettings, type Panel, type ProductionStage, type Project, type StructureDocument, type StructureNode } from "@/types";
 import { TabLoading } from "@/components/common/TabLoading";
 
 interface FlatplanViewProps {
@@ -583,7 +584,11 @@ function PageCard({ projectId, page, mode, chapterStart, chapterLabel, label, pa
       <div className="flex h-5 items-center gap-1 px-0.5 text-xs font-medium">
         {chapterStart && (
           <>
-            <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: SCRIPT_STATUS_COLORS[scriptStatusOf(chapterStart)] }} aria-hidden="true" />
+            <StatusMark
+              color={SCRIPT_STATUS_COLORS[scriptStatusOf(chapterStart)]}
+              progress={statusProgress(SCRIPT_STATUSES, scriptStatusOf(chapterStart))}
+              label={t(`status.${scriptStatusOf(chapterStart)}`)}
+            />
             <span className="truncate" title={chapterLabel}>
               {chapterLabel}
             </span>
@@ -638,7 +643,7 @@ function StageBand({ stage }: { stage: ProductionStage | null }) {
   const { t } = useTranslation("manga");
   return (
     <span
-      className="absolute bottom-1 left-1 max-w-[calc(100%-2.5rem)] truncate rounded-sm px-1 text-[0.65rem] leading-4 font-medium text-white"
+      className="absolute bottom-1 left-1 max-w-[calc(100%-2.5rem)] truncate rounded-sm px-1 text-xs leading-4 font-medium text-white"
       style={{ backgroundColor: PRODUCTION_STAGE_COLORS[stage ?? "none"] }}
     >
       {t(`production.stages.${stage ?? "none"}`)}

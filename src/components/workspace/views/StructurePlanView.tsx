@@ -507,7 +507,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
                 <span className={cn("truncate font-semibold", !heading.title && "font-normal text-muted-foreground italic")}>
                   {heading.title || newNodeName(levelName(node.level), i18n.language) || heading.label}
                 </span>
-                <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[0.7rem] font-normal text-muted-foreground">{t("plan.unnumbered")}</span>
+                <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-xs font-normal text-muted-foreground">{t("plan.unnumbered")}</span>
               </>
             )}
           </button>

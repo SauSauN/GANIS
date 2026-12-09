@@ -305,7 +305,7 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
                 >
                   <IconSwap state={draft.directed}>{draft.directed ? <ArrowRight className="size-4" /> : <ArrowLeftRight className="size-4" />}</IconSwap>
                 </button>
-                <span className="text-[0.7rem] font-medium text-muted-foreground">{draft.directed ? t("form.oneWay") : t("form.mutual")}</span>
+                <span className="text-xs font-medium text-muted-foreground">{draft.directed ? t("form.oneWay") : t("form.mutual")}</span>
                 <Button
                   type="button"
                   variant="ghost"

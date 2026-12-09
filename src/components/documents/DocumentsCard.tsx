@@ -553,7 +553,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions }: Document
                       </span>
                     )}
                     {external[externalKey(projectId, document.id)] && (
-                      <span className="hidden rounded-full bg-primary/10 px-2 py-0.5 text-[0.7rem] text-primary sm:inline">{t("external.badge")}</span>
+                      <span className="hidden rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary sm:inline">{t("external.badge")}</span>
                     )}
                     <Button
                       size="icon"

@@ -5,7 +5,7 @@ import { cardClass, cardHeaderClass } from "@/components/settings/styles";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { MIN_TEXT_CONTRAST, isHexColor } from "@/lib/colorTheme";
+import { MIN_TEXT_CONTRAST, isHexColor, normalizeColorInput } from "@/lib/colorTheme";
 import { cn } from "@/lib/utils";
 import { IconSwap } from "@/components/common/IconSwap";
 
@@ -48,14 +48,17 @@ export function ColorField({
         <Input
           id={id}
           value={value}
-          maxLength={7}
+          maxLength={24}
           placeholder={t("common:placeholders.hexColor")}
           spellCheck={false}
           autoComplete="off"
+          // Saisie libre (#abc, 5b65dc, rgb(…)) : convertie dès qu'elle est
+          // reconnue, sinon à la sortie du champ.
           onChange={(e) => {
             const raw = e.target.value.trim();
-            onChange(raw.startsWith("#") || raw === "" ? raw : `#${raw}`);
+            onChange(/^#?[0-9a-f]{6}$/i.test(raw) ? normalizeColorInput(raw) : raw);
           }}
+          onBlur={(e) => onChange(normalizeColorInput(e.target.value))}
           aria-invalid={error}
           aria-describedby={error ? `${id}-error` : undefined}
           className="font-mono uppercase"

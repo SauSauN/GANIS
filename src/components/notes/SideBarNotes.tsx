@@ -312,7 +312,7 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
         onDragLeave={() => setDropTarget(null)}
         onDrop={(event) => void onDrop(event, null)}
       >
-        <h3 id="sidebar-notes" className="flex-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
+        <h3 id="sidebar-notes" className="flex-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           {t("sidebar.title")}
           {loaded && notes.length > 0 && ` (${notes.length})`}
         </h3>

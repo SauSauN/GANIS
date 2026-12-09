@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  normalizeColorInput,
   BUILTIN_THEMES,
   DEFAULT_THEME_ID,
   PALETTE_KEYS,
@@ -187,5 +188,20 @@ describe("couleurs d'état lisibles", () => {
     expect(contrastRatio(fixed, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
     expect(readableOn("#B91C1C", ["#FFFFFF"])).toBe("#B91C1C");
     expect(contrastRatio(readableOn("#DC2626", ["#0D1020", "#151A30", "#242A4A"]), "#151A30")).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("normalizeColorInput", () => {
+  it("accepte les écritures courantes d'une couleur", () => {
+    expect(normalizeColorInput("5b65dc")).toBe("#5B65DC");
+    expect(normalizeColorInput(" #5b65dc ")).toBe("#5B65DC");
+    expect(normalizeColorInput("#abc")).toBe("#AABBCC");
+    expect(normalizeColorInput("rgb(91, 101, 220)")).toBe("#5B65DC");
+    expect(normalizeColorInput("rgb(91 101 220 / 50%)")).toBe("#5B65DC");
+  });
+
+  it("rend telle quelle une saisie non reconnue", () => {
+    expect(normalizeColorInput("bleu")).toBe("bleu");
+    expect(normalizeColorInput("rgb(300, 0, 0)")).toBe("rgb(300, 0, 0)");
   });
 });

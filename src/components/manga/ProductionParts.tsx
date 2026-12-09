@@ -268,7 +268,7 @@ export function ExtraPageDialog({ projectId, volumeId, extra, volumeExtras, onCl
               {(art || (art === undefined && currentArt)) && (
                 <span className="relative block aspect-[5/7] w-16 overflow-hidden rounded-sm border bg-white">
                   {art ? (
-                    <span className="absolute inset-0 flex items-center justify-center p-1 text-center text-[0.6rem] break-all text-muted-foreground">
+                    <span className="absolute inset-0 flex items-center justify-center p-1 text-center text-xs break-all text-muted-foreground">
                       {art.name}
                     </span>
                   ) : (

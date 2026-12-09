@@ -218,7 +218,7 @@
       "plan": {
         "title": "Break down the film",
         "text": "By default the outline offers: {{levels}}. You can rename these levels in the settings.",
-        "points": ["Outline › Story plan: add your acts, their sequences, then their scenes."]
+        "points": ["Structure › Story outline: add your acts, their sequences, then their scenes."]
       },
       "scene": {
         "title": "Write the scenes",
@@ -255,7 +255,7 @@
       "dossier": {
         "title": "Prepare the film dossier",
         "text": "In Film tracking, the film sheet holds the logline, pitch and statement of intent; “Export the dossier” adds the project synopsis, characters, step outline and treatment.",
-        "points": ["Nothing is written twice: the step outline and treatment come from the plan's summaries."]
+        "points": ["Nothing is written twice: the step outline and treatment come from the outline's summaries."]
       },
       "breakdown": {
         "title": "Break it down for the shoot",

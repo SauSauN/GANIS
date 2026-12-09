@@ -37,7 +37,7 @@ export function SideBarBoards({ projectId, activeTab, onOpenFeature }: SideBarBo
   return (
     <section aria-labelledby="sidebar-boards" className="mt-4 flex min-h-0 flex-1 flex-col">
       <div className="flex items-center gap-1 px-4 pb-1">
-        <h3 id="sidebar-boards" className="flex-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
+        <h3 id="sidebar-boards" className="flex-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           {t("boards.boards")}
           {loaded && ` (${boards.length})`}
         </h3>

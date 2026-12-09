@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { create } from "zustand";
+import i18n from "@/i18n";
 import { api } from "@/lib/api";
+import { toast } from "@/stores/toastStore";
 import type { WritingStats } from "@/types";
 
 /*
@@ -56,6 +58,7 @@ export const useWritingStore = create<WritingState>((set, get) => ({
     try {
       const stats = await api.getWritingStats(projectId);
       if (request !== latest || get().projectId !== projectId) return;
+      celebrateGoal(get().stats, stats);
       const session = get().session;
       set({
         stats,
@@ -79,6 +82,23 @@ export const useWritingStore = create<WritingState>((set, get) => ({
     if (stats) set({ session: { day: stats.today, baseWords: stats.wordsToday, startedAt: Date.now() } });
   },
 }));
+
+/**
+ * Objectif du jour franchi pendant l'écriture : un message de réussite, une
+ * seule fois par jour (pas à l'ouverture d'un projet où il l'était déjà).
+ * C'est le moment fort d'une séance : il mérite d'être marqué.
+ */
+function celebrateGoal(before: WritingStats | null, after: WritingStats) {
+  const goal = after.dailyGoal;
+  if (!before || !goal || before.today !== after.today) return;
+  if (before.wordsToday >= goal || after.wordsToday < goal) return;
+  toast({
+    tone: "success",
+    key: "writing:goal",
+    duration: 6000,
+    message: i18n.t("novel:today.celebrate", { words: after.wordsToday.toLocaleString(), count: after.streak }),
+  });
+}
 
 /** Mots de la séance en cours (jamais négatif). */
 export function sessionWords(stats: WritingStats | null, session: Session | null): number {

@@ -224,7 +224,7 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
                           {labelOf(entry.node)}
                         </button>
                         {entry.source === "documents" && (
-                          <p className="mt-1 max-w-56 text-right text-[0.65rem] leading-tight text-muted-foreground">{t("manuscript.fromDocuments")}</p>
+                          <p className="mt-1 max-w-56 text-right text-xs leading-tight text-muted-foreground">{t("manuscript.fromDocuments")}</p>
                         )}
                       </div>
                     </section>

@@ -134,7 +134,7 @@
       "light": "Clair",
       "dark": "Sombre",
       "copyFrom": "Copier depuis le mode {{mode}}",
-      "invalid": "Couleur invalide (format : #RRGGBB).",
+      "invalid": "Couleur non reconnue. Exemples : #5B65DC, #ABC ou rgb(91, 101, 220).",
       "groups": {
         "surfaces": "Surfaces",
         "text": "Texte",

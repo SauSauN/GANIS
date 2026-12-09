@@ -86,7 +86,7 @@ export function SideBarWorld({
 
   return (
     <section aria-labelledby={headingId} className="mt-4 flex min-h-0 flex-1 flex-col">
-      <h3 id={headingId} className="px-4 pb-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
+      <h3 id={headingId} className="px-4 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         {t(`${module}.sidebar.title`)}
         {loaded && entries.length > 0 && ` (${entries.length})`}
       </h3>

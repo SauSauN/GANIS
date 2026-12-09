@@ -1,3 +1,4 @@
+import { StatusMark, statusProgress } from "@/components/common/StatusMark";
 import {
   useCallback,
   useEffect,
@@ -59,6 +60,7 @@ import {
   pastRowsCount,
   rowsCount,
   STATUS_COLORS,
+  STATUS_ORDER,
   visibleLanes,
   type PlotEvent,
   type PlotFilter,
@@ -820,7 +822,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
                   title={t("board.tensionHelp")}
                 >
                   <span className="text-xs font-semibold">{t("board.tension")}</span>
-                  <span className="text-[0.65rem] text-muted-foreground">{t("board.tensionHint")}</span>
+                  <span className="text-xs text-muted-foreground">{t("board.tensionHint")}</span>
                 </div>
               )}
               {lanes.map((lane, index) => {
@@ -901,7 +903,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
                       style={{ top: index * m.row, height: m.row }}
                     >
                       <span className="text-sm font-semibold tabular-nums">{momentNumber(row)}</span>
-                      {label && <span className="line-clamp-2 text-[0.65rem] leading-tight break-words text-muted-foreground">{label}</span>}
+                      {label && <span className="line-clamp-2 text-xs leading-tight break-words text-muted-foreground">{label}</span>}
                     </button>
                   );
                 })}
@@ -1085,10 +1087,11 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
                       )}
                       {m.zoom >= 0.75 && (
                         <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-muted-foreground" style={{ fontSize: Math.max(8, 10.5 * m.zoom) }}>
-                          <span
-                            className="size-[0.4375rem] shrink-0 rounded-full"
-                            style={{ backgroundColor: STATUS_COLORS[event.status] }}
-                            title={t(`status.${event.status}`)}
+                          <StatusMark
+                            className="size-[0.4375rem]"
+                            color={STATUS_COLORS[event.status]}
+                            progress={statusProgress(STATUS_ORDER, event.status)}
+                            label={t(`status.${event.status}`)}
                           />
                           <span className="min-w-0 truncate">
                             {pov && <b className="font-semibold text-foreground">{pov}</b>}
@@ -1158,7 +1161,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
                           onClick={() => select({ type: "link", id: link.id })}
                           title={link.label}
                           className={cn(
-                            "pointer-events-auto absolute max-w-[150px] truncate rounded-full select-none border-[1.5px] bg-card px-2 text-[0.7rem] leading-[1.55] font-medium shadow-sm transition-opacity",
+                            "pointer-events-auto absolute max-w-[150px] truncate rounded-full select-none border-[1.5px] bg-card px-2 text-xs leading-[1.55] font-medium shadow-sm transition-opacity",
                             path.sameColumn ? "-translate-y-1/2" : "-translate-x-1/2 -translate-y-1/2",
                             dim && "opacity-20",
                             selected && "text-white",

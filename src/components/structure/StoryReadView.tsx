@@ -256,7 +256,7 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
                         {/* Texte déjà nettoyé (fiche ou document) : rendu tel quel. */}
                         <div className="manuscript-text" dangerouslySetInnerHTML={{ __html: entry.html }} />
                         {entry.source === "documents" && (
-                          <p className="mt-1 flex items-center justify-end gap-1 font-sans text-[0.65rem] text-muted-foreground">
+                          <p className="mt-1 flex items-center justify-end gap-1 font-sans text-xs text-muted-foreground">
                             <FileText className="size-3" aria-hidden="true" />
                             {t("reading.fromDocuments")}
                           </p>

@@ -159,7 +159,7 @@ export function FilmBoardView({ project, feature, onOpenFeature }: FilmBoardView
                       </p>
                       {scene.title && <p className="mt-0.5 truncate text-sm font-medium">{scene.title}</p>}
                       {scene.summary && <p className="mt-1 line-clamp-3 text-xs text-muted-foreground">{scene.summary}</p>}
-                      <p className="mt-1 text-right text-[11px] tabular-nums text-muted-foreground">{duration(times.get(scene.id)?.minutes ?? 0)}</p>
+                      <p className="mt-1 text-right text-xs tabular-nums text-muted-foreground">{duration(times.get(scene.id)?.minutes ?? 0)}</p>
                     </article>,
                     dropZone(col.sequence.id, index + 1),
                   ])}

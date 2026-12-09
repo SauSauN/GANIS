@@ -118,7 +118,7 @@ export function SearchResults({ hits, query, activeIndex = -1, onOpen, compact }
         const Icon = SEARCH_ICONS[kind];
         return (
           <section key={kind}>
-            <h3 className="px-2 pb-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
+            <h3 className="px-2 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               {tt(`kinds.${kind}`)} ({group.length})
             </h3>
             <ul>

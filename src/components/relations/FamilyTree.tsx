@@ -67,7 +67,7 @@ const CanvasNode = memo(function CanvasNode({ data }: NodeProps<CanvasNodeType>)
           className={cn("absolute right-0 left-0 rounded-xl", g % 2 === 0 ? "bg-muted/40" : "bg-transparent")}
           style={{ top: y - 24, height: CARD_H + 48 }}
         >
-          <span className="absolute top-1/2 left-5 -translate-y-1/2 text-[0.7rem] font-semibold tracking-wider whitespace-nowrap text-muted-foreground uppercase">
+          <span className="absolute top-1/2 left-5 -translate-y-1/2 text-xs font-semibold tracking-wider whitespace-nowrap text-muted-foreground uppercase">
             {data.generationLabel(g + 1)}
           </span>
         </div>

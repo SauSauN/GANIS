@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { StatusMark, statusProgress } from "@/components/common/StatusMark";
 import {
   ArrowLeft,
   EyeOff,
@@ -244,7 +245,7 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = 
                 event.status === s && "bg-background text-foreground shadow-sm",
               )}
             >
-              <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: STATUS_COLORS[s] }} />
+              <StatusMark color={STATUS_COLORS[s]} progress={statusProgress(STATUS_ORDER, s as PlotStatus)} />
               <span className="truncate">{t(`status.${s}`)}</span>
             </button>
           ))}

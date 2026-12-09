@@ -100,7 +100,7 @@ export function FilmProgressExtras({ project }: { project: Project }) {
                   <span
                     key={`m-${r.beat}`}
                     className={cn(
-                      "absolute top-1.5 size-5 -translate-x-1/2 rounded-full border-2 border-background text-center text-[10px] font-bold leading-4",
+                      "absolute top-1.5 size-5 -translate-x-1/2 rounded-full border-2 border-background text-center text-xs font-bold leading-4",
                       VERDICT_CLASS[r.verdict],
                     )}
                     style={{ left: `${Math.min(100, ((r.minute ?? 0) / runtime) * 100)}%` }}

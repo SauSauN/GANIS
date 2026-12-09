@@ -184,13 +184,13 @@ export function CommandPalette({ open, onClose, projectId, onOpenFeature, module
           aria-controls="command-palette-list"
           className="h-12 flex-1 bg-transparent text-sm outline-none"
         />
-        <kbd className="rounded border bg-muted px-1.5 py-0.5 text-[0.7rem] text-muted-foreground">{t("search:escapeKey")}</kbd>
+        <kbd className="rounded border bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">{t("search:escapeKey")}</kbd>
       </div>
 
       <div id="command-palette-list" ref={listRef} className="max-h-[60vh] overflow-y-auto p-2">
         {shownActions.length > 0 && (
           <section className="mb-3">
-            <h3 className="px-2 pb-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
+            <h3 className="px-2 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               {q ? t("palette.actions") : t("palette.suggestions")}
             </h3>
             <ul>
@@ -208,7 +208,7 @@ export function CommandPalette({ open, onClose, projectId, onOpenFeature, module
                       <Icon className={cn("size-4 shrink-0", index === active ? "text-primary" : "text-muted-foreground")} />
                       <span className="min-w-0 flex-1 truncate">{action.label}</span>
                       <span className="shrink-0 text-xs text-muted-foreground">{action.group}</span>
-                      {action.shortcut && <kbd className="shrink-0 rounded border bg-muted px-1 text-[0.65rem] text-muted-foreground">{action.shortcut}</kbd>}
+                      {action.shortcut && <kbd className="shrink-0 rounded border bg-muted px-1 text-xs text-muted-foreground">{action.shortcut}</kbd>}
                     </button>
                   </li>
                 );

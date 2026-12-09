@@ -154,7 +154,7 @@ export function CheckListSelect({ label, options, selected, onToggle, max, disab
                 const toggle = () => !blocked && onToggle(option.value, !checked);
                 return (
                   <div key={option.value}>
-                    {heading && <p className="px-2 pt-2 pb-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">{heading}</p>}
+                    {heading && <p className="px-2 pt-2 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{heading}</p>}
                     <div
                       role="option"
                       tabIndex={-1}

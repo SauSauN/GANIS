@@ -403,7 +403,7 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
               return (
                 <div key={event.id}>
                   {showAct && mode === "structure" && (
-                    <p className="px-3 pt-3 pb-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">{act}</p>
+                    <p className="px-3 pt-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{act}</p>
                   )}
                   <div className={cn("group/toc flex items-center hover:bg-muted", event.id === current?.id && "bg-muted")}>
                     <button
