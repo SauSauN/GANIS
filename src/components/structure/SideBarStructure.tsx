@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { StructureItemMenu } from "@/components/common/PanelItemMenus";
@@ -8,6 +9,11 @@ import { buildStructureTree, flattenVisible, structureNodeTabId } from "@/lib/st
 import { activeGuide } from "@/lib/treeGuides";
 import { cn } from "@/lib/utils";
 import { IconSwap } from "@/components/common/IconSwap";
+
+/** Au-delà, seules les lignes visibles de l'arborescence sont créées (voir `StructurePlanView`). */
+const VIRTUAL_FROM = 300;
+/** Hauteur d'une ligne, avant mesure. */
+const ROW_HEIGHT = 28;
 
 interface SideBarStructureProps {
   projectId: string;
@@ -33,6 +39,21 @@ export function SideBarStructure({ projectId, activeTab, onOpenFeature }: SideBa
     rows.findIndex((node) => structureNodeTabId(node.id) === activeTab),
   );
 
+  // Grand découpage : seules les lignes visibles sont créées.
+  const listRef = useRef<HTMLUListElement>(null);
+  const virtual = rows.length > VIRTUAL_FROM;
+  const virtualizer = useVirtualizer({
+    count: virtual ? rows.length : 0,
+    enabled: virtual,
+    getScrollElement: () => listRef.current,
+    estimateSize: () => ROW_HEIGHT,
+    getItemKey: (index) => rows[index]?.id ?? index,
+    overscan: 15,
+  });
+  const items = virtual
+    ? virtualizer.getVirtualItems().map((item) => ({ index: item.index, start: item.start }))
+    : rows.map((_, index) => ({ index, start: 0 }));
+
   function toggle(id: string) {
     setCollapsed((current) => {
       const next = new Set(current);
@@ -56,8 +77,11 @@ export function SideBarStructure({ projectId, activeTab, onOpenFeature }: SideBa
       ) : total === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t("sidebar.empty")}</p>
       ) : (
-        <ul className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-2 pb-2" role="tree" aria-labelledby="sidebar-structure">
-          {rows.map((node, index) => {
+        <ul ref={listRef} className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-2 pb-2" role="tree" aria-labelledby="sidebar-structure">
+          {/* Grand découpage : la hauteur de toutes les lignes, les visibles placées dedans. */}
+          {virtual && <li role="none" aria-hidden="true" style={{ height: virtualizer.getTotalSize() }} />}
+          {items.map(({ index, start }) => {
+            const node = rows[index];
             const expanded = !collapsed.has(node.id);
             const heading = headingOf(node);
             const tabId = structureNodeTabId(node.id);
@@ -75,12 +99,14 @@ export function SideBarStructure({ projectId, activeTab, onOpenFeature }: SideBa
               >
                 {(onContextMenu) => (
                   <li
+                    ref={virtual ? virtualizer.measureElement : undefined}
+                    data-index={index}
                     onContextMenu={onContextMenu}
                     role="treeitem"
                     aria-level={node.depth + 1}
                     aria-expanded={node.children.length > 0 ? expanded : undefined}
-                    className="relative flex items-center"
-                    style={{ paddingLeft: `${node.depth * 0.875}rem` }}
+                    className={cn("flex items-center", virtual ? "absolute inset-x-2 top-0" : "relative")}
+                    style={{ paddingLeft: `${node.depth * 0.875}rem`, transform: virtual ? `translateY(${start}px)` : undefined }}
                   >
                     <TreeGuides depth={node.depth} active={guideOf(index)} />
                     <button

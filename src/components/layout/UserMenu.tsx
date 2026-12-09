@@ -132,7 +132,8 @@ export function UserMenu() {
         aria-label={t("label")}
         title={t("label")}
       >
-        <UserIcon className="h-4 w-4" />
+        {/* Sans compte, le menu ne mène qu'aux paramètres et aux packages : icône Paramètres. */}
+        {user ? <UserIcon className="h-4 w-4" /> : <Settings className="h-4 w-4" />}
 
         <span className="hidden max-w-32 truncate @5xl:inline">{user ? user.username : t("guest")}</span>
       </button>

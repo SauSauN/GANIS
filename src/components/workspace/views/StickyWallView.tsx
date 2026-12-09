@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { GripHorizontal, Plus, RefreshCw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,23 @@ interface StickyWallViewProps {
 
 /** Délai avant l'enregistrement du texte d'un post-it (ms). */
 const TEXT_DELAY = 600;
+
+/**
+ * Au-delà de ce nombre de post-it, seuls ceux proches de la partie visible
+ * du mur sont créés ; les autres le sont en défilant.
+ */
+const CULL_FROM = 150;
+
+/** Marge autour de la partie visible, et pas de suivi du défilement (px). */
+const CULL_MARGIN = 800;
+const CULL_STEP = 200;
+
+interface WallView {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
@@ -220,6 +237,51 @@ export function StickyWallView({ projectId, feature }: StickyWallViewProps) {
   };
   const wallRef = useRef<HTMLDivElement>(null);
 
+  // Mur très chargé : seuls les post-it proches de la partie visible sont créés.
+  const cull = stickies.length > CULL_FROM;
+  const [view, setView] = useState<WallView | null>(null);
+  /** Post-it touché en dernier : toujours affiché (geste, saisie en cours). */
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    const wall = wallRef.current;
+    if (!cull || !wall) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      // Par paliers : le mur ne se redessine pas à chaque pixel de défilement.
+      const next = {
+        left: Math.floor(wall.scrollLeft / CULL_STEP) * CULL_STEP,
+        top: Math.floor(wall.scrollTop / CULL_STEP) * CULL_STEP,
+        width: Math.ceil(wall.clientWidth / CULL_STEP) * CULL_STEP,
+        height: Math.ceil(wall.clientHeight / CULL_STEP) * CULL_STEP,
+      };
+      setView((current) =>
+        current && current.left === next.left && current.top === next.top && current.width === next.width && current.height === next.height ? current : next,
+      );
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    wall.addEventListener("scroll", schedule, { passive: true });
+    const observer = new ResizeObserver(schedule);
+    observer.observe(wall);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      wall.removeEventListener("scroll", schedule);
+      observer.disconnect();
+    };
+  }, [cull]);
+
+  const shown = useMemo(() => {
+    if (!cull || !view) return stickies;
+    const left = view.left - CULL_MARGIN;
+    const top = view.top - CULL_MARGIN;
+    const right = view.left + view.width + CULL_MARGIN;
+    const bottom = view.top + view.height + CULL_MARGIN;
+    return stickies.filter((s) => s.id === active || (s.x < right && s.x + s.width > left && s.y < bottom && s.y + s.height > top));
+  }, [cull, view, stickies, active]);
+
   const report = (cause: unknown) => setMessage(errorText(cause));
 
   async function add(color: StickyColor) {
@@ -236,8 +298,15 @@ export function StickyWallView({ projectId, feature }: StickyWallViewProps) {
     }
   }
 
-  const width = Math.max(0, ...stickies.map((s) => s.x + s.width)) + 240;
-  const height = Math.max(0, ...stickies.map((s) => s.y + s.height)) + 240;
+  const { width, height } = useMemo(() => {
+    let right = 0;
+    let bottom = 0;
+    for (const s of stickies) {
+      right = Math.max(right, s.x + s.width);
+      bottom = Math.max(bottom, s.y + s.height);
+    }
+    return { width: right + 240, height: bottom + 240 };
+  }, [stickies]);
 
   return (
     <main className="flex min-h-0 flex-1 flex-col">
@@ -297,12 +366,15 @@ export function StickyWallView({ projectId, feature }: StickyWallViewProps) {
         )}
 
         <div className="relative" style={{ width, height, minWidth: "100%", minHeight: "100%" }}>
-          {stickies.map((sticky) => (
+          {shown.map((sticky) => (
             <StickyCard
               key={sticky.id}
               sticky={sticky}
               onChange={(input) => updateSticky(projectId, sticky.id, input)}
-              onRaise={() => void raiseSticky(projectId, sticky.id).catch(report)}
+              onRaise={() => {
+                setActive(sticky.id);
+                void raiseSticky(projectId, sticky.id).catch(report);
+              }}
               onDelete={() => setDeleting(sticky)}
               onError={setMessage}
             />

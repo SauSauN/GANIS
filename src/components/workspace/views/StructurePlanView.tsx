@@ -1,5 +1,6 @@
 import { NumberStepper } from "@/components/common/NumberStepper";
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type FormEvent, type ReactNode, type RefObject } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, CornerDownRight, IdCard, ListOrdered, ListTree, Pencil, Plus, Settings2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,16 @@ import { doubleClickHint, onRowDoubleClick } from "@/lib/doubleClick";
 import { IconSwap } from "@/components/common/IconSwap";
 import { TabLoading } from "@/components/common/TabLoading";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
+
+/**
+ * Au-delà de ce nombre de lignes affichées, le plan ne crée que les lignes
+ * visibles (et quelques-unes autour) : un découpage de milliers d'éléments
+ * figeait GANIS. En dessous, toutes les lignes sont là, comme avant
+ * (recherche dans la page, lecteurs d'écran).
+ */
+const VIRTUAL_FROM = 300;
+/** Hauteur d'une ligne repliée (40 px et son trait), avant mesure. */
+const ROW_HEIGHT = 41;
 
 const fieldClass =
   "w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
@@ -250,7 +261,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
       startEditing(node);
     }
 
-    requestAnimationFrame(() => document.getElementById(`structure-node-${node.id}`)?.scrollIntoView({ block: "center", behavior: "smooth" }));
+    setReveal(node.id);
     // Seulement à chaque nouvelle demande.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focus, structure]);
@@ -294,14 +305,6 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
     }
   }
 
-  useEffect(() => {
-    if (!reveal) return;
-    const element = document.getElementById(`structure-node-${reveal}`);
-    if (!element) return;
-    setReveal(null);
-    requestAnimationFrame(() => element.scrollIntoView({ block: "center", behavior: "smooth" }));
-  }, [reveal, structure, collapsed]);
-
   function toggle(id: string) {
     setCollapsed((current) => {
       const next = new Set(current);
@@ -344,12 +347,74 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
   const { ref: treeRef, capture } = useMoveAnimation<HTMLDivElement>(rows.map((node) => node.id).join("|"));
   const counts = useMemo(() => (structure ? countByLevel(structure.nodes, Math.max(levels.length, 1)) : []), [structure, levels.length]);
 
-  /** Frères (même parent), pour savoir si on peut monter ou descendre. */
-  const siblingsOf = (node: StructureTreeNode) => (node.parentId ? (structure?.nodes ?? []).filter((n) => n.parentId === node.parentId) : roots);
+  /**
+   * Frères (même parent, dans l'ordre du plan), pour savoir si on peut monter
+   * ou descendre. Calculés une fois pour tout l'arbre : filtrer tous les
+   * éléments à chaque ligne coûtait des millions de comparaisons sur un
+   * grand découpage.
+   */
+  const siblingsById = useMemo(() => {
+    const byId = new Map<string, StructureTreeNode[]>();
+    const walk = (list: StructureTreeNode[]) => {
+      for (const node of list) {
+        byId.set(node.id, list);
+        walk(node.children);
+      }
+    };
+    walk(roots);
+    return byId;
+  }, [roots]);
+  const siblingsOf = (node: StructureTreeNode) => siblingsById.get(node.id) ?? roots;
+
+  // Grand découpage : seules les lignes visibles sont créées (voir VIRTUAL_FROM).
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const virtual = rows.length > VIRTUAL_FROM;
+  /** Distance entre le haut de la zone qui défile et le début du plan (en-têtes au-dessus). */
+  const [scrollMargin, setScrollMargin] = useState(0);
+  const virtualizer = useVirtualizer({
+    count: virtual ? rows.length : 0,
+    enabled: virtual,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => ROW_HEIGHT,
+    getItemKey: (index) => rows[index]?.id ?? index,
+    overscan: 12,
+    scrollMargin,
+  });
+
+  useLayoutEffect(() => {
+    const scroller = scrollRef.current;
+    const tree = treeRef.current;
+    if (!virtual || !scroller || !tree) return;
+    const update = () => setScrollMargin(tree.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop);
+    update();
+    // Les en-têtes changent de hauteur (niveaux, modèle) : la marge suit.
+    const observer = new ResizeObserver(update);
+    if (scroller.firstElementChild) observer.observe(scroller.firstElementChild);
+    return () => observer.disconnect();
+  }, [virtual, treeRef]);
+
+  // Élément à montrer (ajouté, ou choisi dans l'arborescence latérale) : le
+  // plan défile jusqu'à lui, une fois ses parents dépliés.
+  useEffect(() => {
+    if (!reveal) return;
+    if (virtual) {
+      const index = rows.findIndex((node) => node.id === reveal);
+      if (index < 0) return;
+      setReveal(null);
+      virtualizer.scrollToIndex(index, { align: "center" });
+      return;
+    }
+    const element = document.getElementById(`structure-node-${reveal}`);
+    if (!element) return;
+    setReveal(null);
+    requestAnimationFrame(() => element.scrollIntoView({ block: "center", behavior: "smooth" }));
+    // `virtualizer` change à chaque rendu ; seules la demande et les lignes comptent.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reveal, rows, virtual]);
 
   if (loadError && !structure) {
     return (
-      <Shell feature={feature}>
+      <Shell feature={feature} scrollRef={scrollRef}>
         <div className="rounded-lg border p-6 text-sm">
           <p role="alert" className="text-destructive">
             {loadError}
@@ -364,14 +429,267 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
 
   if (!structure) {
     return (
-      <Shell feature={feature}>
+      <Shell feature={feature} scrollRef={scrollRef}>
         <TabLoading label={t("plan.loading")} />
       </Shell>
     );
   }
 
+  /** Une ligne du plan, avec son formulaire de modification ouvert sous elle. */
+  const renderRow = (node: StructureTreeNode) => {
+    const siblings = siblingsOf(node);
+    const index = siblings.findIndex((n) => n.id === node.id);
+    const isCollapsed = collapsed.has(node.id);
+    const editing = draft?.id === node.id;
+    const childLevel = node.level + 1;
+    const heading = headingOf(node);
+
+    return (
+      <div
+        key={node.id}
+        {...moveKey(node.id)}
+        id={`structure-node-${node.id}`}
+        role="treeitem"
+        aria-level={node.depth + 1}
+        aria-expanded={node.children.length > 0 ? !isCollapsed : undefined}
+        aria-selected={editing}
+        className="relative"
+      >
+        <TreeGuides depth={node.depth} step={1.5} offset={1.25} subtle />
+        <div
+          // Double-clic sur la ligne : ouvre la fiche de l'élément
+          // (le clic sur le titre, lui, le renomme).
+          onDoubleClick={onOpenFeature ? onRowDoubleClick(() => onOpenFeature(structureNodeTabId(node.id))) : undefined}
+          title={onOpenFeature ? doubleClickHint("openSheet") : undefined}
+          className={cn(
+            "group flex min-h-10 items-center gap-2 pr-2 transition-colors duration-700",
+            editing && "bg-muted/40",
+            highlight === node.id && "bg-primary/10",
+          )}
+          // Fine bande de la couleur de l'élément (ou de son niveau).
+          style={{
+            paddingLeft: `${0.5 + node.depth * 1.5}rem`,
+            boxShadow: `inset 3px 0 0 ${colorOf(node)}`,
+          }}
+        >
+          {node.children.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => toggle(node.id)}
+              title={isCollapsed ? t("plan.toggle.expand") : t("plan.toggle.collapse")}
+              aria-label={isCollapsed ? t("plan.toggle.expand") : t("plan.toggle.collapse")}
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <IconSwap state={isCollapsed}>{isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}</IconSwap>
+            </button>
+          ) : (
+            <span className="w-6 shrink-0" />
+          )}
+
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: colorOf(node) }} />
+
+          <button
+            type="button"
+            onClick={() => startEditing(node)}
+            title={node.summary || undefined}
+            className="flex min-w-0 items-baseline gap-1.5 truncate text-left text-sm hover:underline"
+          >
+            {heading.number !== null ? (
+              <>
+                <span className="shrink-0 font-semibold">{heading.prefix}</span>
+                <span className="truncate">
+                  <span className="text-muted-foreground">— </span>
+                  {heading.title || <span className="text-muted-foreground italic">{newNodeName(levelName(node.level), i18n.language)}</span>}
+                </span>
+              </>
+            ) : (
+              <>
+                <span className={cn("truncate font-semibold", !heading.title && "font-normal text-muted-foreground italic")}>
+                  {heading.title || newNodeName(levelName(node.level), i18n.language) || heading.label}
+                </span>
+                <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[0.7rem] font-normal text-muted-foreground">{t("plan.unnumbered")}</span>
+              </>
+            )}
+          </button>
+
+          <span className="ml-auto flex shrink-0 items-center gap-0.5">
+            {/* Trois colonnes de largeur fixe, alignées d'une ligne à l'autre :
+                        nombre d'éléments | point | nombre d'événements liés. */}
+            {(() => {
+              const events = plotCounts.get(node.id) ?? 0;
+              const noEvents = !events && usesPlot && node.children.length === 0;
+              return (
+                <span className="mr-2 grid grid-cols-[2rem_0.75rem_2rem] items-center text-xs text-muted-foreground tabular-nums">
+                  <span className="text-right" title={node.descendants > 0 ? t("plan.contains", { count: node.descendants }) : undefined}>
+                    {node.descendants > 0 && (
+                      <>
+                        <span aria-hidden="true">{node.descendants}</span>
+                        <span className="sr-only">{t("plan.contains", { count: node.descendants })}</span>
+                      </>
+                    )}
+                  </span>
+                  <span className="flex justify-center">
+                    {events > 0 ? (
+                      <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+                    ) : noEvents ? (
+                      <span className="size-1.5 rounded-full bg-amber-500" title={`${tp("plan.noEvents")} — ${tp("plan.noEventsHint")}`}>
+                        <span className="sr-only">{tp("plan.noEvents")}</span>
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="text-left" title={events > 0 ? tp("plan.events", { count: events }) : undefined}>
+                    {events > 0 && (
+                      <>
+                        <span aria-hidden="true">{events}</span>
+                        <span className="sr-only">{tp("plan.events", { count: events })}</span>
+                      </>
+                    )}
+                  </span>
+                </span>
+              );
+            })()}
+
+            <span className="flex items-center gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+              {childLevel < levels.length && (
+                <IconButton
+                  label={t("plan.add", { name: levelName(childLevel) })}
+                  className="bg-primary text-primary-foreground hover:bg-primary/80 hover:text-primary-foreground"
+                  disabled={busy}
+                  onClick={() => void addNode(node.id, childLevel)}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </IconButton>
+              )}
+              <IconButton
+                label={t("plan.insertAfter", { name: levelName(node.level) })}
+                disabled={busy}
+                onClick={() => void addNode(node.parentId, node.level, node.id)}
+              >
+                <CornerDownRight className="h-3.5 w-3.5" />
+              </IconButton>
+              <IconButton
+                label={t("plan.actions.moveUp")}
+                disabled={busy || index <= 0}
+                onClick={() => {
+                  capture(node.id);
+                  void run(() => api.moveStructureNode(project.id, node.id, "up"));
+                }}
+              >
+                <ArrowUp className="h-3.5 w-3.5" />
+              </IconButton>
+              <IconButton
+                label={t("plan.actions.moveDown")}
+                disabled={busy || index < 0 || index >= siblings.length - 1}
+                onClick={() => {
+                  capture(node.id);
+                  void run(() => api.moveStructureNode(project.id, node.id, "down"));
+                }}
+              >
+                <ArrowDown className="h-3.5 w-3.5" />
+              </IconButton>
+              {onOpenFeature && (
+                <IconButton label={t("plan.actions.open")} onClick={() => onOpenFeature(structureNodeTabId(node.id))}>
+                  <IdCard className="h-3.5 w-3.5" />
+                </IconButton>
+              )}
+              <IconButton label={t("plan.actions.edit")} onClick={() => startEditing(node)}>
+                <Pencil className="h-3.5 w-3.5" />
+              </IconButton>
+              <IconButton label={t("plan.actions.delete")} disabled={busy} onClick={() => setToDelete(node)} className="hover:text-destructive">
+                <Trash2 className="h-3.5 w-3.5" />
+              </IconButton>
+            </span>
+          </span>
+        </div>
+
+        {/* Modification du titre et du résumé */}
+        {editing && draft && (
+          <form onSubmit={onDraftSubmit} className="space-y-3 border-t bg-muted/20 py-4 pr-4" style={{ paddingLeft: `${2.75 + node.depth * 1.5}rem` }}>
+            <div className="max-w-xl space-y-1.5">
+              <Label htmlFor={`node-title-${node.id}`}>{t("plan.edit.title")}</Label>
+              <Input
+                id={`node-title-${node.id}`}
+                ref={titleInputRef}
+                value={draft.title}
+                maxLength={200}
+                placeholder={t("plan.edit.titlePlaceholder", {
+                  label: headingOf({ ...node, title: "" }).label,
+                })}
+                onFocus={(e) => e.currentTarget.select()}
+                onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+              />
+            </div>
+
+            {!autoNumbering && draft.numbered && levelOf(levels, node.level)?.numbering !== "none" && (
+              <div className="max-w-40 space-y-1.5">
+                <Label htmlFor={`node-number-${node.id}`}>{t("plan.edit.number")}</Label>
+                <NumberStepper
+                  id={`node-number-${node.id}`}
+                  placeholder={t("common:placeholders.number")}
+                  value={draft.number.trim() === "" || !Number.isFinite(Number(draft.number)) ? null : Number(draft.number)}
+                  min={0}
+                  max={MAX_NUMBER}
+                  allowEmpty
+                  onChange={(value) => setDraft({ ...draft, number: value === null ? "" : String(Math.trunc(value)) })}
+                />
+              </div>
+            )}
+
+            <label className="flex max-w-xl items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-4 accent-primary"
+                checked={draft.numbered}
+                onChange={(e) => setDraft({ ...draft, numbered: e.target.checked })}
+              />
+              <span>
+                {t("plan.edit.numbered")}
+                <span className="block text-xs text-muted-foreground">{t("plan.edit.numberedHint")}</span>
+              </span>
+            </label>
+
+            <div className="max-w-xl space-y-1.5">
+              <Label htmlFor={`node-summary-${node.id}`}>{t("plan.edit.summary")}</Label>
+              <textarea
+                id={`node-summary-${node.id}`}
+                rows={3}
+                value={draft.summary}
+                placeholder={t("plan.edit.summaryPlaceholder")}
+                onChange={(e) => setDraft({ ...draft, summary: e.target.value })}
+                className={`${fieldClass} resize-y py-2 leading-6`}
+              />
+            </div>
+
+            {draftError && (
+              <p role="alert" className="text-sm text-destructive">
+                {draftError}
+              </p>
+            )}
+
+            <div className="flex gap-2">
+              <Button type="submit" size="sm" disabled={!dirty}>
+                {t("plan.edit.save")}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setDraft(null);
+                  setDraftError(null);
+                }}
+              >
+                {t("plan.edit.cancel")}
+              </Button>
+            </div>
+          </form>
+        )}
+      </div>
+    );
+  };
+
   return (
-    <Shell feature={feature}>
+    <Shell feature={feature} scrollRef={scrollRef}>
       {/* =====================================================================
           MODÈLE ET NIVEAUX
           ===================================================================== */}
@@ -464,258 +782,29 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
           <p className="max-w-md text-sm text-muted-foreground">{t("plan.empty.description")}</p>
         </div>
       ) : (
-        <div ref={treeRef} role="tree" aria-label={feature.label} className="divide-y rounded-lg border bg-card">
-          {rows.map((node) => {
-            const siblings = siblingsOf(node);
-            const index = siblings.findIndex((n) => n.id === node.id);
-            const isCollapsed = collapsed.has(node.id);
-            const editing = draft?.id === node.id;
-            const childLevel = node.level + 1;
-            const heading = headingOf(node);
-
-            return (
-              <div
-                key={node.id}
-                {...moveKey(node.id)}
-                id={`structure-node-${node.id}`}
-                role="treeitem"
-                aria-level={node.depth + 1}
-                aria-expanded={node.children.length > 0 ? !isCollapsed : undefined}
-                aria-selected={editing}
-                className="relative"
-              >
-                <TreeGuides depth={node.depth} step={1.5} offset={1.25} subtle />
-                <div
-                  // Double-clic sur la ligne : ouvre la fiche de l'élément
-                  // (le clic sur le titre, lui, le renomme).
-                  onDoubleClick={onOpenFeature ? onRowDoubleClick(() => onOpenFeature(structureNodeTabId(node.id))) : undefined}
-                  title={onOpenFeature ? doubleClickHint("openSheet") : undefined}
-                  className={cn(
-                    "group flex min-h-10 items-center gap-2 pr-2 transition-colors duration-700",
-                    editing && "bg-muted/40",
-                    highlight === node.id && "bg-primary/10",
-                  )}
-                  // Fine bande de la couleur de l'élément (ou de son niveau).
-                  style={{
-                    paddingLeft: `${0.5 + node.depth * 1.5}rem`,
-                    boxShadow: `inset 3px 0 0 ${colorOf(node)}`,
-                  }}
-                >
-                  {node.children.length > 0 ? (
-                    <button
-                      type="button"
-                      onClick={() => toggle(node.id)}
-                      title={isCollapsed ? t("plan.toggle.expand") : t("plan.toggle.collapse")}
-                      aria-label={isCollapsed ? t("plan.toggle.expand") : t("plan.toggle.collapse")}
-                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
-                    >
-                      <IconSwap state={isCollapsed}>{isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}</IconSwap>
-                    </button>
-                  ) : (
-                    <span className="w-6 shrink-0" />
-                  )}
-
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: colorOf(node) }} />
-
-                  <button
-                    type="button"
-                    onClick={() => startEditing(node)}
-                    title={node.summary || undefined}
-                    className="flex min-w-0 items-baseline gap-1.5 truncate text-left text-sm hover:underline"
+        <div
+          ref={treeRef}
+          role="tree"
+          aria-label={feature.label}
+          className={cn("rounded-lg border bg-card", !virtual && "divide-y")}
+          style={virtual ? { position: "relative", height: virtualizer.getTotalSize() } : undefined}
+        >
+          {virtual
+            ? virtualizer.getVirtualItems().map((item) => {
+                const node = rows[item.index];
+                return (
+                  <div
+                    key={node.id}
+                    data-index={item.index}
+                    ref={virtualizer.measureElement}
+                    className={cn("absolute inset-x-0 top-0", item.index > 0 && "border-t")}
+                    style={{ transform: `translateY(${item.start - scrollMargin}px)` }}
                   >
-                    {heading.number !== null ? (
-                      <>
-                        <span className="shrink-0 font-semibold">{heading.prefix}</span>
-                        <span className="truncate">
-                          <span className="text-muted-foreground">— </span>
-                          {heading.title || <span className="text-muted-foreground italic">{newNodeName(levelName(node.level), i18n.language)}</span>}
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <span className={cn("truncate font-semibold", !heading.title && "font-normal text-muted-foreground italic")}>
-                          {heading.title || newNodeName(levelName(node.level), i18n.language) || heading.label}
-                        </span>
-                        <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[0.7rem] font-normal text-muted-foreground">{t("plan.unnumbered")}</span>
-                      </>
-                    )}
-                  </button>
-
-                  <span className="ml-auto flex shrink-0 items-center gap-0.5">
-                    {/* Trois colonnes de largeur fixe, alignées d'une ligne à l'autre :
-                        nombre d'éléments | point | nombre d'événements liés. */}
-                    {(() => {
-                      const events = plotCounts.get(node.id) ?? 0;
-                      const noEvents = !events && usesPlot && node.children.length === 0;
-                      return (
-                        <span className="mr-2 grid grid-cols-[2rem_0.75rem_2rem] items-center text-xs text-muted-foreground tabular-nums">
-                          <span className="text-right" title={node.descendants > 0 ? t("plan.contains", { count: node.descendants }) : undefined}>
-                            {node.descendants > 0 && (
-                              <>
-                                <span aria-hidden="true">{node.descendants}</span>
-                                <span className="sr-only">{t("plan.contains", { count: node.descendants })}</span>
-                              </>
-                            )}
-                          </span>
-                          <span className="flex justify-center">
-                            {events > 0 ? (
-                              <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
-                            ) : noEvents ? (
-                              <span className="size-1.5 rounded-full bg-amber-500" title={`${tp("plan.noEvents")} — ${tp("plan.noEventsHint")}`}>
-                                <span className="sr-only">{tp("plan.noEvents")}</span>
-                              </span>
-                            ) : null}
-                          </span>
-                          <span className="text-left" title={events > 0 ? tp("plan.events", { count: events }) : undefined}>
-                            {events > 0 && (
-                              <>
-                                <span aria-hidden="true">{events}</span>
-                                <span className="sr-only">{tp("plan.events", { count: events })}</span>
-                              </>
-                            )}
-                          </span>
-                        </span>
-                      );
-                    })()}
-
-                    <span className="flex items-center gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
-                      {childLevel < levels.length && (
-                        <IconButton
-                          label={t("plan.add", { name: levelName(childLevel) })}
-                          className="bg-primary text-primary-foreground hover:bg-primary/80 hover:text-primary-foreground"
-                          disabled={busy}
-                          onClick={() => void addNode(node.id, childLevel)}
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                        </IconButton>
-                      )}
-                      <IconButton
-                        label={t("plan.insertAfter", { name: levelName(node.level) })}
-                        disabled={busy}
-                        onClick={() => void addNode(node.parentId, node.level, node.id)}
-                      >
-                        <CornerDownRight className="h-3.5 w-3.5" />
-                      </IconButton>
-                      <IconButton
-                        label={t("plan.actions.moveUp")}
-                        disabled={busy || index <= 0}
-                        onClick={() => {
-                          capture(node.id);
-                          void run(() => api.moveStructureNode(project.id, node.id, "up"));
-                        }}
-                      >
-                        <ArrowUp className="h-3.5 w-3.5" />
-                      </IconButton>
-                      <IconButton
-                        label={t("plan.actions.moveDown")}
-                        disabled={busy || index < 0 || index >= siblings.length - 1}
-                        onClick={() => {
-                          capture(node.id);
-                          void run(() => api.moveStructureNode(project.id, node.id, "down"));
-                        }}
-                      >
-                        <ArrowDown className="h-3.5 w-3.5" />
-                      </IconButton>
-                      {onOpenFeature && (
-                        <IconButton label={t("plan.actions.open")} onClick={() => onOpenFeature(structureNodeTabId(node.id))}>
-                          <IdCard className="h-3.5 w-3.5" />
-                        </IconButton>
-                      )}
-                      <IconButton label={t("plan.actions.edit")} onClick={() => startEditing(node)}>
-                        <Pencil className="h-3.5 w-3.5" />
-                      </IconButton>
-                      <IconButton label={t("plan.actions.delete")} disabled={busy} onClick={() => setToDelete(node)} className="hover:text-destructive">
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </IconButton>
-                    </span>
-                  </span>
-                </div>
-
-                {/* Modification du titre et du résumé */}
-                {editing && draft && (
-                  <form onSubmit={onDraftSubmit} className="space-y-3 border-t bg-muted/20 py-4 pr-4" style={{ paddingLeft: `${2.75 + node.depth * 1.5}rem` }}>
-                    <div className="max-w-xl space-y-1.5">
-                      <Label htmlFor={`node-title-${node.id}`}>{t("plan.edit.title")}</Label>
-                      <Input
-                        id={`node-title-${node.id}`}
-                        ref={titleInputRef}
-                        value={draft.title}
-                        maxLength={200}
-                        placeholder={t("plan.edit.titlePlaceholder", {
-                          label: headingOf({ ...node, title: "" }).label,
-                        })}
-                        onFocus={(e) => e.currentTarget.select()}
-                        onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-                      />
-                    </div>
-
-                    {!autoNumbering && draft.numbered && levelOf(levels, node.level)?.numbering !== "none" && (
-                      <div className="max-w-40 space-y-1.5">
-                        <Label htmlFor={`node-number-${node.id}`}>{t("plan.edit.number")}</Label>
-                        <NumberStepper
-                          id={`node-number-${node.id}`}
-                          placeholder={t("common:placeholders.number")}
-                          value={draft.number.trim() === "" || !Number.isFinite(Number(draft.number)) ? null : Number(draft.number)}
-                          min={0}
-                          max={MAX_NUMBER}
-                          allowEmpty
-                          onChange={(value) => setDraft({ ...draft, number: value === null ? "" : String(Math.trunc(value)) })}
-                        />
-                      </div>
-                    )}
-
-                    <label className="flex max-w-xl items-start gap-2 text-sm">
-                      <input
-                        type="checkbox"
-                        className="mt-0.5 size-4 accent-primary"
-                        checked={draft.numbered}
-                        onChange={(e) => setDraft({ ...draft, numbered: e.target.checked })}
-                      />
-                      <span>
-                        {t("plan.edit.numbered")}
-                        <span className="block text-xs text-muted-foreground">{t("plan.edit.numberedHint")}</span>
-                      </span>
-                    </label>
-
-                    <div className="max-w-xl space-y-1.5">
-                      <Label htmlFor={`node-summary-${node.id}`}>{t("plan.edit.summary")}</Label>
-                      <textarea
-                        id={`node-summary-${node.id}`}
-                        rows={3}
-                        value={draft.summary}
-                        placeholder={t("plan.edit.summaryPlaceholder")}
-                        onChange={(e) => setDraft({ ...draft, summary: e.target.value })}
-                        className={`${fieldClass} resize-y py-2 leading-6`}
-                      />
-                    </div>
-
-                    {draftError && (
-                      <p role="alert" className="text-sm text-destructive">
-                        {draftError}
-                      </p>
-                    )}
-
-                    <div className="flex gap-2">
-                      <Button type="submit" size="sm" disabled={!dirty}>
-                        {t("plan.edit.save")}
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => {
-                          setDraft(null);
-                          setDraftError(null);
-                        }}
-                      >
-                        {t("plan.edit.cancel")}
-                      </Button>
-                    </div>
-                  </form>
-                )}
-              </div>
-            );
-          })}
+                    {renderRow(node)}
+                  </div>
+                );
+              })
+            : rows.map(renderRow)}
         </div>
       )}
 
@@ -761,9 +850,9 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
 }
 
 /** Cadre de la vue : titre, description, contenu (plus large que `ViewShell`). */
-function Shell({ feature, children }: { feature: WorkspaceFeature; children: ReactNode }) {
+function Shell({ feature, scrollRef, children }: { feature: WorkspaceFeature; scrollRef?: RefObject<HTMLDivElement | null>; children: ReactNode }) {
   return (
-    <div className="screen-scroll [--screen-scroll-pad:2rem] flex-1 overflow-y-auto p-8 [scrollbar-gutter:stable]">
+    <div ref={scrollRef} className="screen-scroll [--screen-scroll-pad:2rem] flex-1 overflow-y-auto p-8 [scrollbar-gutter:stable]">
       <div className="mx-auto max-w-4xl 2xl:max-w-6xl space-y-5">
         <div>
           <h2 className="sr-only">{feature.label}</h2>

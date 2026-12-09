@@ -42,6 +42,7 @@ import {
 import { setThemeMode, useResolvedTheme, useThemeMode, type ThemeMode } from "@/lib/theme";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
 import { ColorMenu } from "@/components/common/ColorMenu";
+import { SEGMENTED_GROUP, SEGMENTED_ITEM, SEGMENTED_ON } from "@/components/common/segmented";
 import { Switch } from "@/components/ui/switch";
 import { resetSheetPreviews } from "@/stores/sheetPreviewStore";
 
@@ -447,7 +448,7 @@ function ProfileFrameCard() {
             <p id="profile-frame-width" className="text-sm font-medium">
               {t("appearance.profileFrame.width")}
             </p>
-            <div role="radiogroup" aria-labelledby="profile-frame-width" className="inline-flex rounded-md border p-0.5">
+            <div role="radiogroup" aria-labelledby="profile-frame-width" className={SEGMENTED_GROUP}>
               {PROFILE_FRAME_WIDTHS.map((width) => (
                 <button
                   key={width}
@@ -456,10 +457,7 @@ function ProfileFrameCard() {
                   aria-checked={frame.width === width}
                   disabled={!frame.enabled}
                   onClick={() => setProfileFrame({ width })}
-                  className={cn(
-                    "h-8 rounded px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    frame.width === width ? "bg-primary text-primary-foreground" : "hover:bg-muted",
-                  )}
+                  className={cn(SEGMENTED_ITEM, "disabled:pointer-events-none disabled:opacity-50", frame.width === width && SEGMENTED_ON)}
                 >
                   {t(`appearance.profileFrame.widths.${width}`)}
                 </button>
@@ -533,7 +531,7 @@ function SheetPreviewCard() {
             </p>
             <p className="text-sm text-muted-foreground">{t(`appearance.sheetPreview.views.${view}Hint`)}</p>
           </div>
-          <div role="radiogroup" aria-labelledby="sheet-default-view-label" className="inline-flex rounded-md border p-0.5">
+          <div role="radiogroup" aria-labelledby="sheet-default-view-label" className={SEGMENTED_GROUP}>
             {SHEET_DEFAULT_VIEWS.map((option) => (
               <button
                 key={option}
@@ -545,10 +543,7 @@ function SheetPreviewCard() {
                   setSheetDefaultView(option);
                   resetSheetPreviews();
                 }}
-                className={cn(
-                  "h-8 rounded px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  view === option ? "bg-primary text-primary-foreground" : "hover:bg-muted",
-                )}
+                className={cn(SEGMENTED_ITEM, view === option && SEGMENTED_ON)}
               >
                 {t(`appearance.sheetPreview.views.${option}`)}
               </button>

@@ -22,6 +22,7 @@
     "info": "Souvent voulu : un simple rappel."
   },
   "family": {
+    "data": "Fiches et références",
     "time": "Temps",
     "family": "Famille",
     "relations": "Relations",
@@ -45,6 +46,29 @@
   },
   "saveFailed": "Impossible d'enregistrer les réglages de cohérence.",
   "rules": {
+    "data": {
+      "missingReference": {
+        "name": "Référence vers un élément disparu",
+        "message": "« {{source}} » renvoie à un élément qui n'existe plus.",
+        "missing": {
+          "character": "« {{source}} » renvoie à un personnage qui n'existe plus (supprimé, ou dans la corbeille).",
+          "location": "« {{source}} » renvoie à un lieu qui n'existe plus (supprimé, ou dans la corbeille).",
+          "item": "« {{source}} » renvoie à un objet qui n'existe plus (supprimé, ou dans la corbeille).",
+          "species": "« {{source}} » renvoie à une espèce qui n'existe plus (supprimée, ou dans la corbeille).",
+          "faction": "« {{source}} » renvoie à une faction qui n'existe plus (supprimée, ou dans la corbeille).",
+          "people": "« {{source}} » renvoie à un peuple qui n'existe plus (supprimé, ou dans la corbeille).",
+          "magic": "« {{source}} » renvoie à une magie qui n'existe plus (supprimée, ou dans la corbeille).",
+          "node": "« {{source}} » renvoie à une scène ou un chapitre qui n'existe plus (supprimé, ou dans la corbeille).",
+          "event": "« {{source}} » renvoie à un événement de la trame qui n'existe plus.",
+          "era": "« {{source}} » renvoie à une époque de la frise qui n'existe plus."
+        }
+      },
+      "possibleDuplicate": {
+        "name": "Fiches en double",
+        "message": "{{count}} fiches portent le même nom : {{names}}. Est-ce la même ?",
+        "similar": "« {{a}} » et « {{b}} » ont des noms presque identiques. Est-ce la même fiche ?"
+      }
+    },
     "time": {
       "boundsReversed": {
         "name": "Lien qui finit avant de commencer",

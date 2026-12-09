@@ -46,8 +46,15 @@ export interface FolderNode {
   children: FolderNode[];
 }
 
-const byName = (a: NoteFolder, b: NoteFolder) =>
-  a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true }) || a.createdAt.localeCompare(b.createdAt);
+/**
+ * Comparaison des titres, sans tenir compte de la casse ni des accents,
+ * « Note 2 » avant « Note 10 ». Un seul comparateur pour tout le tri :
+ * `localeCompare` avec options en recrée un à chaque comparaison, ce qui
+ * coûte des secondes sur des milliers de notes.
+ */
+const byTitle = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
+
+const byName = (a: NoteFolder, b: NoteFolder) => byTitle.compare(a.name, b.name) || a.createdAt.localeCompare(b.createdAt);
 
 /**
  * Dossiers en arbre, triés par nom. Un dossier dont le parent n'existe plus
@@ -126,14 +133,7 @@ export function folderPath(folders: NoteFolder[], id: string | null): NoteFolder
 export function notesIn(notes: NoteSummary[], folderId: string | null, untitled: string): NoteSummary[] {
   return notes
     .filter((note) => (note.folderId ?? null) === folderId)
-    .sort(
-      (a, b) =>
-        Number(b.pinned) - Number(a.pinned) ||
-        (a.title || untitled).localeCompare(b.title || untitled, undefined, {
-          sensitivity: "base",
-          numeric: true,
-        }),
-    );
+    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || byTitle.compare(a.title || untitled, b.title || untitled));
 }
 
 /** Recherche sans tenir compte de la casse ni des accents. */

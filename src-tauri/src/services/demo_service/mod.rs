@@ -31,6 +31,9 @@
 //!   l'auteur.
 
 pub mod images;
+/// Roman géant, pour les essais de tenue sur un très gros projet.
+#[cfg(test)]
+pub mod large;
 mod markup;
 mod screenplay;
 mod script;

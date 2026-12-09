@@ -5,6 +5,7 @@ import en from "@/i18n/locales/en/coherence.json";
 import type { CharacterLocation, NodeCharacterLink, NodeLocationLink, Relation, StructureNode, WorldLink, WorldLinkKind } from "@/types";
 import { issueKey, runCoherence, runRules } from "./engine";
 import { RULES } from "./rules";
+import { comparableName, editDistance, MISSING_KINDS } from "./rulesData";
 import { deleteUniverseRule, dismiss, normalizeCoherenceSettings, pruneDismissed, restore, saveUniverseRule, setFacts, setRuleEnabled } from "./settings";
 import { buildTimeResolver, comesAfter, dateInterval } from "./time";
 import type { CoherenceSnapshot, EntityFacts, UniverseRule } from "./types";
@@ -277,8 +278,9 @@ describe("moteur de cohérence", () => {
     const links = { characters: [who("s1", "lea")], locations: [], entries: [] };
     const data = plot([ev("e1", { nodeId: "s1", characterIds: ["lea", "marc", "fantome"] })]);
     const issues = runRules(snapshot({ links, plot: data }));
-    expect(issues.map((i) => i.rule)).toEqual(["plot.characterNotInScene"]);
-    expect(issues[0].params.name).toBe("Marc");
+    // « fantome » n'existe plus : signalé par data.missingReference, pas ici.
+    expect(issues.map((i) => i.rule).sort()).toEqual(["data.missingReference", "plot.characterNotInScene"]);
+    expect(issues.find((i) => i.rule === "plot.characterNotInScene")?.params.name).toBe("Marc");
   });
 
   it("repère un indice planté après la révélation", () => {
@@ -374,6 +376,12 @@ describe("moteur de cohérence", () => {
         const rules = locale.rules as Record<string, Record<string, { message: string; name: string }>>;
         expect(rules[family]?.[name]?.message, `${rule.id}.message`).toBeTruthy();
         expect(rules[family]?.[name]?.name, `${rule.id}.name`).toBeTruthy();
+      }
+    }
+    for (const kind of MISSING_KINDS) {
+      for (const locale of [fr, en] as const) {
+        const missing = (locale.rules.data.missingReference.missing as Record<string, string>)[kind];
+        expect(missing, `missing.${kind}`).toContain("{{source}}");
       }
     }
     for (const kind of ["onlyGroup", "forbiddenPlace", "forbiddenEra", "cost", "noEntryBefore"]) {
@@ -650,5 +658,164 @@ describe("pouvoirs et règles de l'univers", () => {
     expect(rule(ban, { links: early }).map((i) => i.rule)).toEqual(["universe.noEntryBefore"]);
     const late = { characters: [who("s3", "lea")], locations: [where("s3", "taverne")], entries: [] };
     expect(rule(ban, { links: late })).toEqual([]);
+  });
+});
+
+// ----------------------------------------------------------------------------
+// Fiches et références
+// ----------------------------------------------------------------------------
+
+describe("références vers des éléments disparus", () => {
+  const missing = (snap: CoherenceSnapshot) => runRules(snap).filter((i) => i.rule === "data.missingReference");
+
+  it("repère dans la trame un personnage, un lieu, une fiche du monde et une scène disparus", () => {
+    const snap = snapshot({
+      plot: plot([
+        ev("e1", {
+          characterIds: ["lea", "fantome"],
+          povId: "absent",
+          locationId: "rasee",
+          entries: [{ kind: "item", id: "brisee" }],
+          nodeId: "s1",
+          alsoNodeIds: ["s9"],
+        }),
+      ]),
+    });
+    const issues = missing(snap);
+    expect(issues.map((i) => `${i.targets[1].kind}:${i.targets[1].id}`).sort()).toEqual([
+      "character:absent",
+      "character:fantome",
+      "item:brisee",
+      "location:rasee",
+      "node:s9",
+    ]);
+    expect(issues.every((i) => i.targets[0].kind === "event" && i.targets[0].id === "e1")).toBe(true);
+    expect(issues.find((i) => i.targets[1].id === "rasee")).toMatchObject({
+      severity: "warning",
+      family: "data",
+      message: "coherence:rules.data.missingReference.missing.location",
+      params: { source: "e1" },
+    });
+  });
+
+  it("ne dit rien d'une trame dont tout existe", () => {
+    const snap = snapshot({
+      plot: plot([ev("e1", { characterIds: ["lea"], povId: "marc", locationId: "ville", entries: [{ kind: "magic", id: "feu" }], nodeId: "s2" })]),
+    });
+    expect(missing(snap)).toEqual([]);
+  });
+
+  it("ne signale pas une fiche d'un module absent de l'instantané", () => {
+    // Pas d'espèces dans l'instantané de test : on ne peut pas savoir.
+    const snap = snapshot({ plot: plot([ev("e1", { entries: [{ kind: "species", id: "dragons" }] })]) });
+    expect(missing(snap)).toEqual([]);
+  });
+
+  it("repère le personnage disparu d'une trame", () => {
+    const snap = snapshot({
+      plot: plot([], (data) => {
+        data.lanes.push({ id: "l2", name: "Trame de Zoé", color: "#000", main: false, hidden: false, characterId: "zoe" });
+      }),
+    });
+    expect(missing(snap).map((i) => i.targets)).toEqual([
+      [
+        { kind: "lane", id: "l2" },
+        { kind: "character", id: "zoe" },
+      ],
+    ]);
+  });
+
+  it("repère les éléments disparus d'une règle de l'univers", () => {
+    const rules: UniverseRule[] = [
+      { id: "u1", kind: "forbiddenEra", note: "Pas de feu à l'âge sombre", magicId: "feu", eraId: "age-sombre" },
+      { id: "u2", kind: "noEntryBefore", note: "", characterId: "lea", locationId: "palais", nodeId: "s2" },
+      { id: "u3", kind: "onlyGroup", note: "", subjectKind: "item", subjectId: "epee", groupKind: "faction", groupId: "dissoute" },
+    ];
+    const issues = missing(snapshot({ universeRules: rules, plot: plot([]) }));
+    expect(issues.map((i) => `${i.targets[0].id}>${i.targets[1].kind}:${i.targets[1].id}`).sort()).toEqual([
+      "u1>era:age-sombre",
+      "u2>location:palais",
+      "u3>faction:dissoute",
+    ]);
+    expect(issues.find((i) => i.targets[0].id === "u1")?.params).toEqual({ source: "Pas de feu à l'âge sombre" });
+    expect(issues.find((i) => i.targets[0].id === "u2")?.params).toEqual({ source: "Sans titre" });
+  });
+
+  it("repère un repère daté qui désigne un moment disparu, pas les repères d'une fiche supprimée", () => {
+    const snap = withFacts(
+      {
+        "character:lea": { birth: when("s9"), death: when(null, null, "e9") },
+        "character:supprimee": { birth: when("s9") },
+        "location:ville": { statusSince: when("s1") },
+      },
+      { plot: plot([]) },
+    );
+    const issues = missing(snap);
+    expect(issues.map((i) => `${i.targets[0].id}>${i.targets[1].kind}:${i.targets[1].id}`).sort()).toEqual(["lea>event:e9", "lea>node:s9"]);
+    expect(issues[0].params).toEqual({ source: "Lea" });
+  });
+
+  it("donne à chaque référence cassée sa propre clé", () => {
+    const snap = snapshot({ plot: plot([ev("e1", { characterIds: ["a", "b"] })]) });
+    const ids = missing(snap).map((i) => i.id);
+    expect(new Set(ids).size).toBe(2);
+  });
+});
+
+describe("doublons potentiels", () => {
+  const duplicates = (snap: CoherenceSnapshot) => runRules(snap).filter((i) => i.rule === "data.possibleDuplicate");
+
+  it("rapproche les noms sans tenir compte des accents, des majuscules ni de la ponctuation", () => {
+    expect(comparableName("  Élodie   d'Arcy ")).toBe("elodie d arcy");
+    expect(comparableName("ELODIE D-ARCY")).toBe("elodie d arcy");
+  });
+
+  it("mesure l'écart entre deux noms, en s'arrêtant au-delà du maximum", () => {
+    expect(editDistance("aldaron", "aldaran", 2)).toBe(1);
+    expect(editDistance("chat", "chien", 1)).toBe(2);
+    expect(editDistance("a", "abcdef", 2)).toBe(3);
+  });
+
+  it("regroupe les fiches du même nom dans un seul signalement", () => {
+    const snap = snapshot({
+      locations: [
+        { id: "l1", name: "Château Noir", parentId: null, status: "existing" },
+        { id: "l2", name: "chateau noir", parentId: null, status: "existing" },
+        { id: "l3", name: "Château-Noir", parentId: null, status: "existing" },
+        { id: "l4", name: "Forêt", parentId: null, status: "existing" },
+      ],
+    });
+    const issues = duplicates(snap);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatchObject({ severity: "warning", family: "data", params: { count: 3, names: "Château Noir, chateau noir, Château-Noir" } });
+    expect(issues[0].targets.map((t) => t.id)).toEqual(["l1", "l2", "l3"]);
+  });
+
+  it("signale les noms presque identiques en simple remarque", () => {
+    const snap = snapshot({
+      characters: ["Aldaron", "Aldaran", "Léa", "Lia", "Morgane de Kerval", "Morganne de Kervale"].map((name, i) => ({
+        id: `c${i}`,
+        name,
+        status: "alive",
+        fields: {},
+      })),
+    });
+    const issues = duplicates(snap);
+    expect(issues.map((i) => [i.params.a, i.params.b].sort().join(" ~ ")).sort()).toEqual(["Aldaran ~ Aldaron", "Morgane de Kerval ~ Morganne de Kervale"]);
+    expect(issues.every((i) => i.severity === "info" && i.message === "coherence:rules.data.possibleDuplicate.similar")).toBe(true);
+  });
+
+  it("ne compare que les fiches d'un même module", () => {
+    const snap = snapshot({
+      characters: [{ id: "c1", name: "Épée", status: "alive", fields: {} }],
+    });
+    expect(duplicates(snap)).toEqual([]);
+  });
+
+  it("ignore les fiches sans nom", () => {
+    const snap = snapshot({
+      characters: ["", "  ", "Léa"].map((name, i) => ({ id: `c${i}`, name, status: "alive", fields: {} })),
+    });
+    expect(duplicates(snap)).toEqual([]);
   });
 });

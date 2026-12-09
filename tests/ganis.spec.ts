@@ -1049,6 +1049,16 @@ test.describe("Outils du projet", () => {
     }
   });
 
+  test("cohérence : les règles des fiches et des références sont proposées", async () => {
+    await openFeature("Trame", "Cohérence");
+    await page.getByRole("tab", { name: "Réglages", exact: true }).click();
+    const famille = page.getByRole("region", { name: "Fiches et références" });
+    await expect(famille.getByRole("checkbox", { name: "Référence vers un élément disparu" })).toBeChecked();
+    await expect(famille.getByRole("checkbox", { name: "Fiches en double" })).toBeChecked();
+    await page.getByRole("tab", { name: "Signalements", exact: true }).click();
+    await expect(page.getByText(/Une erreur (est survenue|d'affichage)/)).toHaveCount(0);
+  });
+
   test("copies de sécurité : faire une copie puis la restaurer", async () => {
     await openModule("Paramètres du projet");
     await features().getByRole("button", { name: "Copies de sécurité", exact: true }).click();

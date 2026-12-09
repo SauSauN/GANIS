@@ -13,6 +13,7 @@ import { fullName } from "@/lib/characters";
 import { errorText } from "@/lib/errors";
 import { categoriesOf, filterTerms, groupByLetter } from "@/lib/glossary";
 import { itemTabId } from "@/lib/search";
+import { useListVirtualizer, VIRTUAL_FROM } from "@/lib/useListVirtualizer";
 import { cn } from "@/lib/utils";
 import { useProjectCharacters } from "@/stores/characterStore";
 import { useProjectGlossary, useGlossaryStore } from "@/stores/glossaryStore";
@@ -78,6 +79,15 @@ function useSheets(projectId: string): Record<GlossaryLinkKind, Sheet[]> {
 
 const sheetKey = (link: GlossaryLink) => `${link.kind}:${link.id}`;
 
+/** Hauteur d'une ligne du glossaire virtualisé (terme), avant mesure. */
+const ROW_HEIGHT = 84;
+
+/** Hauteur d'une lettre du glossaire virtualisé, avant mesure. */
+const LETTER_HEIGHT = 76;
+
+/** Ligne du glossaire virtualisé : une lettre, ou un terme. */
+type GlossaryRow = { letter: string; term?: undefined } | { letter: string; term: GlossaryTerm };
+
 interface GlossaryViewProps {
   projectId: string;
   feature: WorkspaceFeature;
@@ -110,8 +120,33 @@ export function GlossaryView({ projectId, feature, onOpenFeature }: GlossaryView
   // Terme ajouté : l'écran défile jusqu'à lui (voir useMoveAnimation).
   const { ref: termsRef } = useMoveAnimation<HTMLDivElement>(visible.map((term) => term.id).join("|"));
 
+  const sheetNames = useMemo(() => new Map(KINDS.flatMap((kind) => sheets[kind].map((sheet) => [sheetKey(sheet), sheet.name] as const))), [sheets]);
   /** Nom d'une fiche liée ; `null` si elle n'existe plus (supprimée depuis). */
-  const sheetName = (link: GlossaryLink) => sheets[link.kind].find((sheet) => sheet.id === link.id)?.name ?? null;
+  const sheetName = (link: GlossaryLink) => sheetNames.get(sheetKey(link)) ?? null;
+
+  // Très grand glossaire : seules les lignes visibles sont créées.
+  const rows = useMemo<GlossaryRow[]>(
+    () => groups.flatMap((group) => [{ letter: group.letter }, ...group.terms.map((term) => ({ letter: group.letter, term }))]),
+    [groups],
+  );
+  const listRef = useRef<HTMLDivElement>(null);
+  const virtual = visible.length > VIRTUAL_FROM;
+  const { virtualizer, scrollMargin } = useListVirtualizer({
+    listRef,
+    count: rows.length,
+    enabled: virtual,
+    estimateSize: (index) => (rows[index]?.term ? ROW_HEIGHT : LETTER_HEIGHT),
+    getItemKey: (index) => rows[index]?.term?.id ?? `letter:${rows[index]?.letter}`,
+  });
+
+  function goToLetter(letter: string) {
+    if (virtual) {
+      const index = rows.findIndex((row) => !row.term && row.letter === letter);
+      if (index >= 0) virtualizer.scrollToIndex(index, { align: "start" });
+    } else {
+      groupRefs.current.get(letter)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
 
   async function remove(term: GlossaryTerm) {
     setDeleteError(null);
@@ -128,6 +163,66 @@ export function GlossaryView({ projectId, feature, onOpenFeature }: GlossaryView
       {t("add")}
     </Button>
   );
+
+  function renderTerm(term: GlossaryTerm) {
+    return (
+      <>
+        <div className="min-w-0 flex-1">
+          <dt className="flex flex-wrap items-baseline gap-2">
+            <span className="font-semibold">{term.term}</span>
+            {term.category && <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{term.category}</span>}
+          </dt>
+          <dd className="mt-1 text-sm leading-6 whitespace-pre-line text-muted-foreground">
+            {term.definition || <span className="italic">{t("noDefinition")}</span>}
+          </dd>
+          {term.links.some((link) => sheetName(link) !== null) && (
+            <dd className="mt-2 flex flex-wrap gap-1.5">
+              {term.links.map((link) => {
+                const name = sheetName(link);
+                const tab = itemTabId(link.kind, link.id);
+                if (name === null || !tab) return null;
+                const Icon = KIND_ICONS[link.kind];
+                return (
+                  <button
+                    key={sheetKey(link)}
+                    type="button"
+                    onClick={() => onOpenFeature(tab)}
+                    title={t("openSheet", { kind: t(`kinds.${link.kind}`), name })}
+                    className="inline-flex max-w-60 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  >
+                    <Icon className="size-3 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{name}</span>
+                  </button>
+                );
+              })}
+            </dd>
+          )}
+        </div>
+        <div className="flex shrink-0 items-start gap-1 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="ghost"
+            onClick={() => setEditing(term)}
+            aria-label={t("edit", { name: term.term })}
+            title={t("edit", { name: term.term })}
+          >
+            <Pencil />
+          </Button>
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="ghost"
+            onClick={() => void remove(term)}
+            aria-label={t("delete", { name: term.term })}
+            title={t("delete", { name: term.term })}
+          >
+            <Trash2 />
+          </Button>
+        </div>
+      </>
+    );
+  }
 
   return (
     <PageShell title={feature.label} info={t("description")} actions={createButton}>
@@ -210,7 +305,7 @@ export function GlossaryView({ projectId, feature, onOpenFeature }: GlossaryView
                 <button
                   key={group.letter}
                   type="button"
-                  onClick={() => groupRefs.current.get(group.letter)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                  onClick={() => goToLetter(group.letter)}
                   className="flex size-7 items-center justify-center rounded-md text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   {group.letter}
@@ -221,6 +316,31 @@ export function GlossaryView({ projectId, feature, onOpenFeature }: GlossaryView
 
           {visible.length === 0 ? (
             <p className="rounded-xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">{t("noMatch")}</p>
+          ) : virtual ? (
+            <div ref={termsRef}>
+              <div ref={listRef} className="relative" style={{ height: virtualizer.getTotalSize() }}>
+                {virtualizer.getVirtualItems().map((item) => {
+                  const row = rows[item.index];
+                  return (
+                    <div
+                      key={item.key}
+                      data-index={item.index}
+                      ref={virtualizer.measureElement}
+                      className="absolute inset-x-0 top-0"
+                      style={{ transform: `translateY(${item.start - scrollMargin}px)` }}
+                    >
+                      {row.term ? (
+                        <dl {...moveKey(row.term.id)} className={cn("group flex gap-3 rounded-md py-3", rows[item.index - 1]?.term && "border-t")}>
+                          {renderTerm(row.term)}
+                        </dl>
+                      ) : (
+                        <h2 className={cn("mb-3 border-b pb-1 text-xl font-semibold text-primary", item.index > 0 && "mt-8")}>{row.letter}</h2>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           ) : (
             <div ref={termsRef} className="flex flex-col gap-8">
               {groups.map((group) => (
@@ -239,59 +359,7 @@ export function GlossaryView({ projectId, feature, onOpenFeature }: GlossaryView
                   <dl className="flex flex-col divide-y">
                     {group.terms.map((term) => (
                       <div key={term.id} {...moveKey(term.id)} className="group flex gap-3 rounded-md py-3">
-                        <div className="min-w-0 flex-1">
-                          <dt className="flex flex-wrap items-baseline gap-2">
-                            <span className="font-semibold">{term.term}</span>
-                            {term.category && <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{term.category}</span>}
-                          </dt>
-                          <dd className="mt-1 text-sm leading-6 whitespace-pre-line text-muted-foreground">
-                            {term.definition || <span className="italic">{t("noDefinition")}</span>}
-                          </dd>
-                          {term.links.some((link) => sheetName(link) !== null) && (
-                            <dd className="mt-2 flex flex-wrap gap-1.5">
-                              {term.links.map((link) => {
-                                const name = sheetName(link);
-                                const tab = itemTabId(link.kind, link.id);
-                                if (name === null || !tab) return null;
-                                const Icon = KIND_ICONS[link.kind];
-                                return (
-                                  <button
-                                    key={sheetKey(link)}
-                                    type="button"
-                                    onClick={() => onOpenFeature(tab)}
-                                    title={t("openSheet", { kind: t(`kinds.${link.kind}`), name })}
-                                    className="inline-flex max-w-60 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                                  >
-                                    <Icon className="size-3 shrink-0" aria-hidden="true" />
-                                    <span className="truncate">{name}</span>
-                                  </button>
-                                );
-                              })}
-                            </dd>
-                          )}
-                        </div>
-                        <div className="flex shrink-0 items-start gap-1 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
-                          <Button
-                            type="button"
-                            size="icon-sm"
-                            variant="ghost"
-                            onClick={() => setEditing(term)}
-                            aria-label={t("edit", { name: term.term })}
-                            title={t("edit", { name: term.term })}
-                          >
-                            <Pencil />
-                          </Button>
-                          <Button
-                            type="button"
-                            size="icon-sm"
-                            variant="ghost"
-                            onClick={() => void remove(term)}
-                            aria-label={t("delete", { name: term.term })}
-                            title={t("delete", { name: term.term })}
-                          >
-                            <Trash2 />
-                          </Button>
-                        </div>
+                        {renderTerm(term)}
                       </div>
                     ))}
                   </dl>

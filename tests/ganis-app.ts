@@ -159,7 +159,10 @@ export async function launchGanis(dataDir?: string, options: LaunchOptions = {})
       // s'ouvre directement.
       GANIS_SKIP_STARTUP: options.startup ? "" : "1",
       WEBVIEW2_USER_DATA_FOLDER: path.join(dir, "webview"),
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
+      // Port de débogage passé aux fenêtres par GANIS (version de
+      // développement) : `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` est ignorée
+      // sur les machines de la CI.
+      GANIS_DEVTOOLS_PORT: String(port),
     },
     stdio: ["ignore", "pipe", "pipe"],
   });

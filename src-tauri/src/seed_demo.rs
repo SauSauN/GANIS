@@ -15,6 +15,7 @@
 //! npm run seed:serie
 //! npm run seed:webtoon
 //! npm run seed:all      (les cinq)
+//! npm run seed:roman-geant  (roman agrandi pour les essais de tenue : voir demo_service::large)
 //! ```
 //!
 //! (ou, dans `src-tauri` : `cargo test --lib seed_demo_roman -- --ignored --nocapture`).
@@ -102,4 +103,33 @@ async fn seed_demo_serie() {
 #[ignore = "crée un projet dans le dossier de données de GANIS ; à lancer à la main"]
 async fn seed_demo_webtoon() {
     seed("webtoon").await;
+}
+
+#[tokio::test(flavor = "current_thread")]
+#[ignore = "crée un très gros projet dans le dossier de données de GANIS ; à lancer à la main"]
+async fn seed_large_roman() {
+    use crate::services::demo_service::large;
+
+    let dir = data_dir();
+    println!("Dossier de données de GANIS : {}", dir.display());
+    std::fs::create_dir_all(&dir).expect("dossier de données inaccessible");
+    let app_db = db::init_app_db(&dir).await.expect("base de l'application illisible (GANIS est-il fermé ?)");
+    let state = AppState::new(app_db.clone(), dir);
+
+    let scale = large::Scale::from_env();
+    println!("Tailles : {scale:?}");
+    let started = std::time::Instant::now();
+    match large::create(&state, &Viewer::Guest, scale).await {
+        Ok(outcome) if outcome.created => {
+            println!("Projet créé en {:.0} s : « {} » ({}).", started.elapsed().as_secs_f64(), outcome.project.name, outcome.project.id);
+            println!("Ouvrez GANIS, cliquez sur « Commencer » : il est dans l'espace public.");
+        }
+        Ok(outcome) => {
+            println!("« {} » existe déjà dans l'espace public : rien n'a été modifié.", outcome.project.name);
+            println!("Pour le recréer : mettez-le à la corbeille dans GANIS, puis relancez cette commande.");
+        }
+        Err(error) => panic!("Échec : {error} ({})", error.detail().unwrap_or_default()),
+    }
+    state.close_project_pools().await;
+    app_db.close().await;
 }
