@@ -103,11 +103,11 @@ describe("thème actif", () => {
     expect(styleTag()?.textContent).toContain("#2F7D4F");
   });
 
-  it("applique le thème Éditeur (couleurs d'un éditeur de code)", () => {
+  it("applique le thème Éditeur (gris sombres, bleu du logo)", () => {
     setActiveColorTheme("ganis.editeur");
     expect(getActiveColorThemeId()).toBe("ganis.editeur");
-    expect(styleTag()?.textContent).toContain("--primary: #005FB8;");
-    expect(styleTag()?.textContent).toContain("--background: #1F1F1F;");
+    expect(styleTag()?.textContent).toContain("--primary: #0671DB;");
+    expect(styleTag()?.textContent).toContain("--background: #161616;");
   });
 
   it("met en cache un thème utilisateur et revient au défaut", () => {

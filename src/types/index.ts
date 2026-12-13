@@ -412,6 +412,8 @@ export interface PageScriptInput {
 export interface MangaSettings {
   panelWordsMax: number | null;
   pageWordsMax: number | null;
+  /** Webtoon : longueur visée d'un épisode, en cases (`null` : aucun objectif). */
+  episodePanelsTarget: number | null;
 }
 
 /**

@@ -342,5 +342,18 @@
     "seasons": "Seasons and episodes",
     "export": "Export the bible",
     "exportTitle": "Export the series bible"
+  },
+  "arcs": {
+    "title": "Season arcs",
+    "lane": "Plotline",
+    "openBoard": "Open the plot",
+    "empty": "No plotline moves forward in these episodes yet. Link plot events to scenes from their sheet.",
+    "unplaced_one": "{{count}} event told in no episode",
+    "unplaced_other": "{{count}} events told in no episode",
+    "gaps_one": "missing from {{count}} episode mid-arc",
+    "gaps_other": "missing from {{count}} episodes mid-arc",
+    "untitled": "Untitled",
+    "cell_one": "{{lane}}, {{episode}}: {{count}} event",
+    "cell_other": "{{lane}}, {{episode}}: {{count}} events"
   }
 }

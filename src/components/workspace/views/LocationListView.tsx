@@ -29,7 +29,7 @@ import { TreeGuides } from "@/components/common/TreeGuides";
 import { useLocationImageUrl, useLocationStore, useProjectLocations } from "@/stores/locationStore";
 import type { CustomLocationType, Location } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonCardGrid, SkeletonOutline } from "@/components/ui/skeleton";
 
 interface LocationListViewProps {
   projectId: string;
@@ -171,8 +171,15 @@ export function LocationListView({ projectId, feature, onOpenFeature }: Location
               {t("list.retry")}
             </Button>
           </div>
+        ) : layout === "grid" ? (
+          <SkeletonCardGrid
+            label={t("list.loading")}
+            media="image"
+            toolbar
+            className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4"
+          />
         ) : (
-          <TabLoading label={t("list.loading")} />
+          <SkeletonOutline label={t("list.loading")} />
         )}
       </PageShell>
     );

@@ -4,6 +4,7 @@ import { useConfirmImageRemoval } from "@/components/common/useConfirmImageRemov
 import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight, Crop, ImagePlus, Trash2, X } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
+import { Skeleton } from "@/components/ui/skeleton";
 import { FrameEditor } from "@/components/common/FrameEditor";
 import { InfoTip } from "@/components/common/InfoTip";
 import { Button } from "@/components/ui/button";
@@ -103,9 +104,7 @@ export function GalleryGrid({ label, items, busy, error, disabled, onAdd, onRemo
                 <GalleryThumb projectId={projectId} id={item.id} url={item.url} />
               </button>
             ) : (
-              <span className="flex size-full items-center justify-center">
-                <LoadingDots className="size-4 text-muted-foreground" />
-              </span>
+              <Skeleton className="size-full rounded-none" />
             )}
 
             <button

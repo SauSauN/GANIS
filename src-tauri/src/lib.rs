@@ -534,6 +534,8 @@ pub fn run() {
             commands::arcs_boards::delete_board,
             commands::coherence::get_coherence_settings,
             commands::coherence::save_coherence_settings,
+            commands::publishing::get_publishing_settings,
+            commands::publishing::save_publishing_settings,
             commands::sheets::get_sheet_display,
             commands::sheets::set_sheet_display,
             commands::sheets::set_panel_tree,

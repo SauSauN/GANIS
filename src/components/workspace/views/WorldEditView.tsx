@@ -43,7 +43,7 @@ import {
 } from "@/lib/world";
 import { useWorldEntries, useWorldEntry, useWorldImageUrl, useWorldStore } from "@/stores/worldStore";
 import type { WorldModule } from "@/types";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonSheet } from "@/components/ui/skeleton";
 
 /**
  * Fiche d'un objet ou d'une espèce, dans son propre onglet. Les
@@ -197,7 +197,7 @@ export function WorldEditView({
             </Button>
           </div>
         ) : (
-          <TabLoading label={t("edit.loading")} />
+          <SkeletonSheet label={t("edit.loading")} />
         )}
       </PageShell>
     );

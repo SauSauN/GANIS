@@ -55,6 +55,7 @@ describe("ordre des modules", () => {
       "factions",
       "peoples",
       "magic",
+      "publishing",
       "backups",
       "danger",
     ]);

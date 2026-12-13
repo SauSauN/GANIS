@@ -103,6 +103,8 @@ export interface WorkspaceFeature {
   /** Identifiant unique, utilisé comme identifiant d'onglet. */
   id: string;
   readonly label: string;
+  /** Nom plus court, affiché quand `label` ne tient pas dans le panneau. */
+  readonly shortLabel?: string;
   readonly description: string;
   icon: LucideIcon;
 }
@@ -110,6 +112,10 @@ export interface WorkspaceFeature {
 export interface WorkspaceModule {
   id: ModuleId;
   readonly label: string;
+  /** Nom complet, affiché dans la barre de gauche dépliée s'il tient (sinon `label`). */
+  readonly fullLabel?: string;
+  /** Nom plus court, affiché quand `label` ne tient pas. */
+  readonly shortLabel?: string;
   icon: LucideIcon;
   features: WorkspaceFeature[];
   /** Message affiché dans la liste lorsqu'elle est vide. */
@@ -210,6 +216,9 @@ function defineModule(id: Exclude<ModuleId, "settings">, icon: LucideIcon, featu
     features,
     get label() {
       return i18n.t(`modules:modules.${id}.label`);
+    },
+    get fullLabel() {
+      return i18n.t(`modules:modules.${id}.full`, { defaultValue: "" }) || undefined;
     },
   };
 }
@@ -545,6 +554,11 @@ export const SETTINGS_MODULE: WorkspaceModule = {
         // Accesseurs (get) : le libellé est relu à chaque rendu et suit la langue.
         get label() {
           return section.label;
+        },
+        // Section d'un module : son nom dans la barre de gauche quand le
+        // nom complet ne tient pas (« Peuples, cultures et religions » → « Peuples »).
+        get shortLabel() {
+          return moduleOrderKey(section.id) ? getModule(section.id as ModuleId).label : undefined;
         },
         get description() {
           return section.description;

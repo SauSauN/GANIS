@@ -151,6 +151,16 @@ export const REFERENCE: Array<{ group: "general" | "tabs" | "editor"; id: string
   { group: "general", id: "escape", keys: [{ key: "escape" }] },
   { group: "general", id: "quit", keys: [{ alt: true, key: "f4" }] },
   {
+    group: "general",
+    id: "panelNavigate",
+    keys: [{ key: "arrowup" }, { key: "arrowdown" }],
+  },
+  {
+    group: "general",
+    id: "panelTree",
+    keys: [{ key: "arrowleft" }, { key: "arrowright" }],
+  },
+  {
     group: "tabs",
     id: "moveTab",
     keys: [

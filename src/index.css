@@ -509,6 +509,31 @@
   }
 }
 
+/* Squelettes de chargement (components/ui/skeleton.tsx) : blocs gris qui
+   respirent doucement. La teinte vient du texte, pas d'une couleur fixe :
+   le bloc reste visible sur tous les thèmes, clairs comme sombres. */
+@keyframes skeleton-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+/* Dans une couche : une classe utilitaire (bg-…) peut changer la teinte. */
+@layer components {
+  .skeleton {
+    background-color: color-mix(in oklab, var(--foreground) 12%, transparent);
+    animation: skeleton-breathe 1.6s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none !important;
+  }
+}
+
 /* Démarrage : cinq points qui traversent l'écran de gauche à droite, comme
    le chargement de Windows. Chaque point part un peu après le précédent,
    arrive vite, ralentit au milieu (les points se regroupent), puis repart

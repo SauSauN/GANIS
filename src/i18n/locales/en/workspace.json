@@ -2,7 +2,6 @@
   "homeTab": "Project home",
   "loading": "Loading project…",
   "empty": {
-    "title": "No open tabs",
-    "description": "Pick an item on the left to start."
+    "title": "No open tabs"
   }
 }

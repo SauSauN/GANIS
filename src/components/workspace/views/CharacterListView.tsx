@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { usePortraitUrl, useProjectCharacters } from "@/stores/characterStore";
 import { useProjectRelations } from "@/stores/relationStore";
 import type { Character, CharacterDetailLevel } from "@/types";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonCardGrid, SkeletonList } from "@/components/ui/skeleton";
 
 interface CharacterListViewProps {
   projectId: string;
@@ -179,8 +179,15 @@ export function CharacterListView({ projectId, feature, onOpenFeature }: Charact
               {t("list.retry")}
             </Button>
           </div>
+        ) : prefs.layout === "grid" ? (
+          <SkeletonCardGrid
+            label={t("list.loading")}
+            media="avatar"
+            toolbar
+            className="grid auto-rows-fr gap-5 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4"
+          />
         ) : (
-          <TabLoading label={t("list.loading")} />
+          <SkeletonList label={t("list.loading")} toolbar count={8} />
         )}
       </PageShell>
     );

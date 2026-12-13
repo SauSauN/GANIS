@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LoadingDots } from "@/components/common/LoadingDots";
+import { Skeleton } from "@/components/ui/skeleton";
 import { loadDocumentBlob } from "@/lib/documents";
 import type { StructureDocument } from "@/types";
 
@@ -99,7 +99,7 @@ export function Thumbnail({ document, load, alt }: { document: StructureDocument
 
   return (
     <div ref={ref} className="absolute inset-0 flex items-center justify-center bg-white">
-      {url ? <img src={url} alt={alt} className="size-full object-contain" /> : <LoadingDots className="size-4 text-neutral-400" aria-hidden="true" />}
+      {url ? <img src={url} alt={alt} className="size-full object-contain" /> : <Skeleton className="size-full rounded-none bg-neutral-200" />}
     </div>
   );
 }

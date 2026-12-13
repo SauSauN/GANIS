@@ -98,7 +98,7 @@
   },
   "placeholders": {
     "username": "Votre nom d'utilisateur",
-    "chooseUsername": "Ex. nelly_auteure (3 caractères minimum)",
+    "chooseUsername": "Ex. plume_noire (3 caractères minimum)",
     "password": "Votre mot de passe",
     "currentPassword": "Votre mot de passe actuel",
     "newPassword": "12 caractères minimum",

@@ -209,6 +209,8 @@
     },
     "reference": {
       "undoDeletion": "Undo the last deletion (outside a field)",
+      "panelNavigate": "Middle panel: previous or next item (Home, End: first, last)",
+      "panelTree": "Middle panel: collapse or expand a folder",
       "escape": "Close a dialog or menu",
       "quit": "Quit GANIS",
       "moveTab": "Move the tab",

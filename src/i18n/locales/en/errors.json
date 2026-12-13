@@ -391,6 +391,7 @@
     "invalidStatus": "Invalid status.",
     "invalidPageGoal": "Invalid page count (at most {{max}}).",
     "invalidThreshold": "Invalid threshold.",
+    "invalidEpisodeTarget": "The target length of an episode must be between 1 and 1,000 panels.",
     "unknownCharacter": "A character on this page no longer exists.",
     "unknownLocation": "The chosen location no longer exists.",
     "panelNotFound": "This panel no longer exists.",
@@ -481,5 +482,9 @@
     "verifyFailed": "The backup could not be verified: it was discarded.",
     "beforeMigrationFailed": "The backup made before updating the project failed: the project was not changed.",
     "invalidSettings": "Invalid backup settings."
+  },
+  "publishing": {
+    "tooLarge": "The publishing settings exceed 256 KB.",
+    "invalid": "The publishing settings received are unreadable."
   }
 }

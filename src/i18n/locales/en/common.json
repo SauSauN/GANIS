@@ -98,7 +98,7 @@
   },
   "placeholders": {
     "username": "Your username",
-    "chooseUsername": "E.g. nelly_writer (at least 3 characters)",
+    "chooseUsername": "E.g. ink_writer (at least 3 characters)",
     "password": "Your password",
     "currentPassword": "Your current password",
     "newPassword": "At least 12 characters",

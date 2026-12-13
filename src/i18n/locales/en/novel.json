@@ -67,6 +67,8 @@
     "export": "Export",
     "exportWord": "Word (.docx)",
     "exportPdf": "PDF",
+    "alternate": "{{what}}: {{format}}",
+    "exportEpub": "EPUB (e-reader)",
     "exportText": "Text (.txt)",
     "exporting": "Exporting…",
     "exported": "Saved: {{file}}",
@@ -87,7 +89,7 @@
     "goalPlaceholder": "0",
     "remaining": "{{value}} words to go",
     "reached": "Goal reached",
-    "noGoal": "Set a goal to track your progress.",
+    "noGoal": "No goal set. Set one in the project settings to follow your progress.",
     "chapters": "Chapters",
     "byStatus": "By state",
     "filter": "Show",
@@ -108,7 +110,13 @@
     "noChapters": "No chapters in the outline yet.",
     "open": "Open the sheet",
     "over": "Above the goal",
-    "under": "Below the goal"
+    "under": "Below the goal",
+    "written": "Words written",
+    "left": "Left to write",
+    "beyond": "Beyond the goal",
+    "editGoal": "Change the goal",
+    "setGoal": "Set a goal",
+    "reachedTimes": "Goal reached ({{times}} × the goal)"
   },
   "editorial": {
     "intro": "The texts that present the novel to a publisher or agent. Independent from the synopsis.",

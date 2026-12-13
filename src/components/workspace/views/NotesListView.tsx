@@ -7,7 +7,7 @@ import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
 import { formatNoteDate, useFolderOptions } from "@/components/notes/FolderSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonList } from "@/components/ui/skeleton";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { fieldClass, PageShell } from "@/components/workspace/views/PageShell";
 import { folderAndDescendants, folderPath, matchesNote, noteTabId } from "@/lib/notes";
@@ -222,7 +222,7 @@ export function NotesListView({ projectId, feature, onOpenFeature }: NotesListVi
       )}
 
       {!loaded && !error ? (
-        <TabLoading label={t("sidebar.loading")} />
+        <SkeletonList label={t("sidebar.loading")} />
       ) : loaded && visible.length === 0 ? (
         <div className="rounded-xl border border-dashed px-6 py-14 text-center text-sm text-muted-foreground">
           <NotebookText className="mx-auto mb-3 size-8 opacity-40" />

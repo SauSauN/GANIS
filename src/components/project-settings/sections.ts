@@ -1,4 +1,5 @@
 import {
+  BookText,
   DatabaseBackup,
   Drama,
   Flag,
@@ -20,7 +21,21 @@ import i18n from "@/i18n";
 
 /** Sections des paramètres d'un projet. */
 export type ProjectSettingsId =
-  "info" | "status" | "characters" | "locations" | "items" | "species" | "factions" | "peoples" | "magic" | "structure" | "plot" | "notes" | "backups" | "danger";
+  | "info"
+  | "status"
+  | "characters"
+  | "locations"
+  | "items"
+  | "species"
+  | "factions"
+  | "peoples"
+  | "magic"
+  | "structure"
+  | "plot"
+  | "notes"
+  | "publishing"
+  | "backups"
+  | "danger";
 
 export interface ProjectSettingsSection {
   id: ProjectSettingsId;
@@ -67,6 +82,8 @@ export const PROJECT_SETTINGS_SECTIONS: ProjectSettingsSection[] = [
   section("structure", ListTree),
   section("plot", Waypoints),
   section("notes", StickyNote),
+  // Mise en page des exports du texte (manuscrit, lecture complète, dossier éditorial).
+  section("publishing", BookText),
   section("backups", DatabaseBackup),
   section("danger", TriangleAlert),
 ];

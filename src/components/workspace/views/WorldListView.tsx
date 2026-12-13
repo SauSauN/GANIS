@@ -21,7 +21,7 @@ import { buildWorldTree, catalogOf, createFeatureOf, defaultStatus, findType, fl
 import { useWorldEntries, useWorldImageUrl, useWorldStore } from "@/stores/worldStore";
 import type { CustomLocationType, SpeciesNature, WorldEntry, WorldModule } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonCardGrid, SkeletonOutline } from "@/components/ui/skeleton";
 
 type Layout = "tree" | "grid";
 
@@ -185,8 +185,15 @@ export function WorldListView({
               {t("list.retry")}
             </Button>
           </div>
+        ) : layout === "grid" ? (
+          <SkeletonCardGrid
+            label={t("list.loading")}
+            media="image"
+            toolbar
+            className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4"
+          />
         ) : (
-          <TabLoading label={t("list.loading")} />
+          <SkeletonOutline label={t("list.loading")} />
         )}
       </PageShell>
     );

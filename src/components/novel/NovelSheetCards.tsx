@@ -21,7 +21,7 @@ import { useStructureStore } from "@/stores/structureStore";
 import "@/components/novel/manuscript.css";
 import { NARRATIVE_PERSONS, NARRATIVE_TENSES, WRITING_STATUSES, type Character, type NodeCharacterLink, type NovelFields, type StructureNode } from "@/types";
 import { InfoTip } from "@/components/common/InfoTip";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonLines, SkeletonStatus } from "@/components/ui/skeleton";
 
 const fieldClass = "h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:opacity-50";
 
@@ -105,7 +105,9 @@ export function NovelTextCard({ projectId, label, initialHtml, failed, words, ha
           {t("text.failed")}
         </p>
       ) : initialHtml === null ? (
-        <TabLoading label={t("text.loading")} />
+        <SkeletonStatus label={t("text.loading")}>
+          <SkeletonLines lines={5} />
+        </SkeletonStatus>
       ) : (
         <div
           className={cn(expanded ? "fixed inset-0 z-40 flex flex-col bg-background" : "space-y-3")}

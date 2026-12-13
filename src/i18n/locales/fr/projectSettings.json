@@ -36,6 +36,10 @@
       "label": "Notes",
       "description": "Notes système : les descriptions des fiches, modifiables depuis les notes."
     },
+    "publishing": {
+      "label": "Mise en page des exports",
+      "description": "Police, interligne, page de titre et en-têtes du manuscrit, de la lecture complète et du dossier éditorial (Word, PDF, EPUB, texte)."
+    },
     "items": {
       "label": "Objets",
       "description": "Module facultatif : activez-le, choisissez vos catégories (armes, véhicules, magie…) et vos types."
@@ -74,6 +78,12 @@
     "title": "Organisation",
     "description": "Les favoris sont mis en avant sur le tableau de bord. Un projet archivé n'apparaît plus dans la liste principale.",
     "unarchive": "Désarchiver"
+  },
+  "novelGoal": {
+    "title": "Objectif du roman",
+    "description": "Nombre de mots visé pour le roman entier. La progression se suit dans Manuscrit › Suivi de rédaction. Vide : aucun objectif.",
+    "none": "Aucun",
+    "unit": "mots"
   },
   "danger": {
     "duplicateTitle": "Dupliquer le projet",
@@ -147,16 +157,15 @@
     "confirmDescription": "Il quittera votre espace privé et ne sera plus chiffré : toute personne utilisant GANIS sur cet ordinateur pourra l'ouvrir sans connexion, le modifier ou le supprimer.",
     "privateConfirm": {
       "title": "Retirer ce projet de l'espace public ?",
-      "description": "Il sera chiffré et lié à votre compte. Les autres personnes qui utilisent GANIS sur cet ordinateur ne pourront plus l'ouvrir.",
-      "typeName": "Pour confirmer, retapez le nom du projet : {{name}}"
+      "description": "Il sera chiffré et réservé à votre compte.",
+      "typeName": "Pour confirmer, retapez le nom du projet :",
+      "continue": "Continuer"
     },
     "failed": "Changement de visibilité impossible.",
     "signIn": {
       "title": "Connexion requise",
-      "description": "Connectez-vous pour rendre ce projet privé.",
-      "submit": "Se connecter et rendre privé",
-      "submitting": "Connexion…",
-      "createAccount": "Créer un compte",
+      "description": "Connectez-vous pour rendre « {{name}} » privé.",
+      "submit": "Se connecter",
       "setupFirst": "Créer le premier compte"
     }
   },
@@ -181,6 +190,53 @@
     "panelTree": "Panneau du milieu en arborescence",
     "panelTreeOn": "Fiches rangées sous leur parent.",
     "panelTreeOff": "Liste par ordre alphabétique."
+  },
+  "publishing": {
+    "presetTitle": "Présentation",
+    "presetHint": "Un seul réglage pour tous les exports du texte : manuscrit, lecture complète et dossier éditorial. Le scénario (film, série, manga) garde son format standard.",
+    "preset": "Préréglage",
+    "presets": {
+      "book": "Livre",
+      "submission": "Manuscrit pour éditeur",
+      "bookHint": "Texte justifié, interligne 1,5, chapitres sur une nouvelle page.",
+      "submissionHint": "Times 12, double interligne, aligné à gauche, en-tête auteur / titre / page, scènes séparées par #.",
+      "customHint": "Mise en page personnalisée. Choisissez un préréglage pour repartir de lui."
+    },
+    "textTitle": "Texte",
+    "textHint": "Dans un EPUB, la liseuse garde le choix de la taille : seuls la famille de police, l'interligne, la justification et le retrait sont repris.",
+    "font": "Police",
+    "fonts": {
+      "times": "Times",
+      "sans": "Sans empattement",
+      "courier": "Courier"
+    },
+    "fontSize": "Taille",
+    "points": "{{size}} pt",
+    "lineSpacing": "Interligne",
+    "spacings": {
+      "1": "Simple",
+      "2": "Double",
+      "1_5": "1,5"
+    },
+    "justify": "Justifier les paragraphes",
+    "justifyHint": "Sinon, le texte est aligné à gauche.",
+    "indent": "Retrait de première ligne",
+    "indentHint": "Début de chaque paragraphe décalé, comme dans un livre.",
+    "pagesTitle": "Pages",
+    "pagesHint": "Page de titre, sauts de page et en-têtes des fichiers Word et PDF.",
+    "titlePage": "Page de titre",
+    "titlePageHint": "Titre, auteur et nombre de mots sur une page à part.",
+    "chapterNewPage": "Chaque chapitre sur une nouvelle page",
+    "chapterNewPageHint": "Sinon, les chapitres se suivent sur la même page.",
+    "runningHeader": "En-tête sur chaque page",
+    "runningHeaderHint": "Auteur / TITRE à gauche, numéro de page à droite (sauf sur la page de titre).",
+    "sceneBreak": "Entre deux scènes",
+    "sceneBreaks": {
+      "stars": "* * *",
+      "hash": "#",
+      "blank": "Ligne vide"
+    },
+    "unencrypted": "Les fichiers exportés ne sont pas chiffrés : rangez-les en lieu sûr si le projet est privé."
   },
   "backups": {
     "title": "Copies de sécurité",

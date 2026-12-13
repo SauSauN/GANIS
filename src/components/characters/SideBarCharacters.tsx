@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { useProjectCharacters } from "@/stores/characterStore";
 import { TrendingUp } from "lucide-react";
 import { arcCharacterOf, useArcStore } from "@/stores/arcStore";
+import { SkeletonTree } from "@/components/ui/skeleton";
 
 interface SideBarCharactersProps {
   projectId: string;
@@ -42,7 +43,7 @@ export function SideBarCharacters({ projectId, activeTab, onOpenFeature }: SideB
           {error}
         </p>
       ) : !loaded ? (
-        <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
+        <SkeletonTree label={t("sidebar.loading")} round />
       ) : characters.length === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t("sidebar.empty")}</p>
       ) : (

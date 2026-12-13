@@ -17,6 +17,7 @@ const VIRTUAL_FROM = 300;
 /** Hauteur d'une ligne de l'arbre, avant mesure. */
 const ROW_HEIGHT = 28;
 import { IconSwap } from "@/components/common/IconSwap";
+import { SkeletonTree } from "@/components/ui/skeleton";
 
 interface SideBarNotesProps {
   projectId: string;
@@ -331,7 +332,7 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
           {loadError}
         </p>
       ) : !loaded ? (
-        <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
+        <SkeletonTree label={t("sidebar.loading")} />
       ) : rows.length === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t("sidebar.empty")}</p>
       ) : (

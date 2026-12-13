@@ -48,6 +48,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "@/stores/toastStore";
 import type { StructureDocument } from "@/types";
 import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonList } from "@/components/ui/skeleton";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 
 export interface NodeOption {
@@ -469,7 +470,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions }: Document
           ))}
 
           {documents === null ? (
-            <TabLoading label={t("loading")} />
+            <SkeletonList label={t("loading")} count={3} />
           ) : list.length === 0 ? (
             <>
               {/* Zone de dépôt : un cadre sans bouton (« Ajouter des fichiers » est au-dessus, à droite). */}

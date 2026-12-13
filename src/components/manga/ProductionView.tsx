@@ -25,7 +25,7 @@ import { useSelection } from "@/lib/useSelection";
 import { cn } from "@/lib/utils";
 import { useExtraPages, useMangaStore } from "@/stores/mangaStore";
 import type { MangaExtraPage, ProductionStage, Project, StructureNode } from "@/types";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonStats } from "@/components/ui/skeleton";
 
 interface ProductionViewProps {
   project: Project;
@@ -172,7 +172,7 @@ export function ProductionView({ project, feature, onOpenFeature }: ProductionVi
   if (!structure || (extras === null && !extrasError)) {
     return (
       <main className="flex min-h-0 flex-1 items-center justify-center text-muted-foreground">
-        <TabLoading />
+        <SkeletonStats label={t("common:loading")} className="w-full max-w-5xl self-start px-6 py-8" />
       </main>
     );
   }

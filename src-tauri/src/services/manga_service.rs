@@ -181,13 +181,19 @@ pub struct PageScriptInput {
     pub page_label: String,
 }
 
-/// Seuils d'alerte du volume de texte (mots).
+/// Seuils d'alerte du volume de texte (mots) et, pour le webtoon, longueur
+/// visée d'un épisode (en cases).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct MangaSettings {
     pub panel_words_max: Option<i64>,
     pub page_words_max: Option<i64>,
+    #[serde(default)]
+    pub episode_panels_target: Option<i64>,
 }
+
+/// Plus grand nombre de cases visé pour un épisode de webtoon.
+const MAX_EPISODE_PANELS: i64 = 1_000;
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -651,10 +657,12 @@ pub async fn set_chapter_fields(pool: &SqlitePool, id: &str, fields: &ChapterFie
 }
 
 pub async fn settings(pool: &SqlitePool) -> AppResult<MangaSettings> {
-    let row: Option<(Option<i64>, Option<i64>)> =
-        sqlx::query_as("SELECT panel_words_max, page_words_max FROM manga_settings WHERE id = 'default'").fetch_optional(pool).await?;
-    let (panel_words_max, page_words_max) = row.unwrap_or((Some(35), Some(150)));
-    Ok(MangaSettings { panel_words_max, page_words_max })
+    let row: Option<(Option<i64>, Option<i64>, Option<i64>)> =
+        sqlx::query_as("SELECT panel_words_max, page_words_max, episode_panels_target FROM manga_settings WHERE id = 'default'")
+            .fetch_optional(pool)
+            .await?;
+    let (panel_words_max, page_words_max, episode_panels_target) = row.unwrap_or((Some(35), Some(150), Some(50)));
+    Ok(MangaSettings { panel_words_max, page_words_max, episode_panels_target })
 }
 
 pub async fn set_settings(pool: &SqlitePool, value: &MangaSettings) -> AppResult<MangaSettings> {
@@ -665,12 +673,18 @@ pub async fn set_settings(pool: &SqlitePool, value: &MangaSettings) -> AppResult
     };
     let panel = check(value.panel_words_max)?;
     let page = check(value.page_words_max)?;
+    let episode = match value.episode_panels_target {
+        None | Some(0) => None,
+        Some(n) if (1..=MAX_EPISODE_PANELS).contains(&n) => Some(n),
+        Some(_) => return Err(invalid("manga.invalidEpisodeTarget")),
+    };
     sqlx::query(
-        "INSERT INTO manga_settings (id, panel_words_max, page_words_max, updated_at) VALUES ('default', ?1, ?2, ?3) \
-         ON CONFLICT (id) DO UPDATE SET panel_words_max = ?1, page_words_max = ?2, updated_at = ?3",
+        "INSERT INTO manga_settings (id, panel_words_max, page_words_max, episode_panels_target, updated_at) VALUES ('default', ?1, ?2, ?3, ?4) \
+         ON CONFLICT (id) DO UPDATE SET panel_words_max = ?1, page_words_max = ?2, episode_panels_target = ?3, updated_at = ?4",
     )
     .bind(panel)
     .bind(page)
+    .bind(episode)
     .bind(now_utc())
     .execute(pool)
     .await?;
@@ -878,8 +892,12 @@ mod tests {
         let saved = set_chapter_fields(&pool, &chapter.id, &ChapterFields { narrative_goal: String::new(), page_goal: Some(0), script_status: Some("todo".into()) }).await.unwrap();
         assert_eq!((saved.page_goal, saved.script_status), (None, None));
 
-        assert_eq!(settings(&pool).await.unwrap(), MangaSettings { panel_words_max: Some(35), page_words_max: Some(150) });
-        let s = set_settings(&pool, &MangaSettings { panel_words_max: Some(25), page_words_max: None }).await.unwrap();
-        assert_eq!(s, MangaSettings { panel_words_max: Some(25), page_words_max: None });
+        assert_eq!(
+            settings(&pool).await.unwrap(),
+            MangaSettings { panel_words_max: Some(35), page_words_max: Some(150), episode_panels_target: Some(50) }
+        );
+        let s = set_settings(&pool, &MangaSettings { panel_words_max: Some(25), page_words_max: None, episode_panels_target: Some(60) }).await.unwrap();
+        assert_eq!(s, MangaSettings { panel_words_max: Some(25), page_words_max: None, episode_panels_target: Some(60) });
+        assert!(set_settings(&pool, &MangaSettings { panel_words_max: None, page_words_max: None, episode_panels_target: Some(5_000) }).await.is_err());
     }
 }

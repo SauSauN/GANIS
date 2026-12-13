@@ -37,7 +37,7 @@ import {
 import { completions, PARENTHETICALS } from "@/lib/screenplayTyping";
 import { cn } from "@/lib/utils";
 import { SCENE_PLACES, SCENE_TIMES, SCREENPLAY_KINDS, type Character, type Location, type ScreenplayKind } from "@/types";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonLines, SkeletonStatus } from "@/components/ui/skeleton";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 
 /** Icône de chaque type d'élément (barre d'ajout, comme celle des notes). */
@@ -210,7 +210,9 @@ export function SceneScriptCard({ draft, failed, onChange: apply, characters, lo
           {t("scene.failed")}
         </p>
       ) : !draft ? (
-        <TabLoading label={t("scene.loading")} />
+        <SkeletonStatus label={t("scene.loading")}>
+          <SkeletonLines lines={6} />
+        </SkeletonStatus>
       ) : (
         <div className="space-y-4">
           {/* En-tête de la scène */}

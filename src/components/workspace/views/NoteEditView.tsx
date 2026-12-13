@@ -19,7 +19,7 @@ import type { Note } from "@/types";
 import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { SaveButton } from "@/components/common/SaveButton";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonText } from "@/components/ui/skeleton";
 
 interface NoteEditViewProps {
   projectId: string;
@@ -210,7 +210,7 @@ export function NoteEditView({ projectId, noteId, onClose, onOpenFeature }: Note
             </Button>
           </>
         ) : (
-          <TabLoading label={t("edit.loading")} />
+          <SkeletonText label={t("edit.loading")} sections={1} className="flex-1 self-stretch" />
         )}
       </main>
     );

@@ -3,13 +3,14 @@ import { StatusMark, statusProgress } from "@/components/common/StatusMark";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { doubleClickHint, onRowDoubleClick } from "@/lib/doubleClick";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, ChevronDown, ChevronRight } from "lucide-react";
+import { AlertTriangle, ChevronDown, ChevronRight, Settings2 } from "lucide-react";
 import { ProgressBar } from "@/components/novel/NovelSheetCards";
 import { useManuscript } from "@/components/novel/useManuscript";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import { PageShell } from "@/components/workspace/views/PageShell";
 import { WritingTodayCard } from "@/components/novel/WritingToday";
-import type { WorkspaceFeature } from "@/components/workspace/modules";
+import { SETTINGS_PREFIX, type WorkspaceFeature } from "@/components/workspace/modules";
+import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { fullName } from "@/lib/characters";
 import { errorText } from "@/lib/errors";
@@ -21,7 +22,7 @@ import { useProjectCharacters } from "@/stores/characterStore";
 import { useProjectStructureLinks, useStructureStore } from "@/stores/structureStore";
 import { WRITING_STATUSES, type NovelFields, type Project, type StructureNode, type WritingStatus } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonStats } from "@/components/ui/skeleton";
 
 interface ProgressViewProps {
   project: Project;
@@ -42,7 +43,6 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
   const links = useProjectStructureLinks(project.id);
   const { characters } = useProjectCharacters(project.id);
   const applyNode = useStructureStore((s) => s.applyNode);
-  const setManuscriptGoal = useStructureStore((s) => s.setManuscriptGoal);
 
   const [filter, setFilter] = useState<WritingStatus | "all">("all");
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
@@ -50,10 +50,8 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
   const setError = (message: string | null) => {
     if (message) notifyError(message, "novel:progress");
   };
-  const [goalDraft, setGoalDraft] = useState("");
 
   const goal = structure?.manuscriptGoal ?? null;
-  useEffect(() => setGoalDraft(goal ? String(goal) : ""), [goal]);
 
   const levelCount = structure?.levels.length ?? 0;
   const chapters = chapterLevel(levelCount);
@@ -95,17 +93,6 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
     }
   }
 
-  async function commitManuscriptGoal(text = goalDraft) {
-    const value = text.trim() === "" ? null : Number.parseInt(text, 10);
-    if (value !== null && (!Number.isFinite(value) || value < 0)) return setGoalDraft(goal ? String(goal) : "");
-    if ((value || null) === goal) return;
-    try {
-      await setManuscriptGoal(project.id, value || null);
-    } catch (e) {
-      setError(errorText(e));
-    }
-  }
-
   /** Un élément est montré si le filtre retient un chapitre en lui ou au-dessus. */
   const matches = useCallback(
     (node: StructureTreeNode): boolean => {
@@ -120,7 +107,7 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
   if (!structure || !manuscript.ready) {
     return (
       <PageShell title={feature.label}>
-        <TabLoading label={t("text.loading")} />
+        <SkeletonStats label={t("text.loading")} />
       </PageShell>
     );
   }
@@ -150,44 +137,8 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
   return (
     <PageShell title={feature.label}>
       <div className="space-y-6">
-        {/* Manuscrit et objectif */}
-        <section className="grid gap-4 rounded-xl border bg-card p-5 shadow-sm md:grid-cols-[1fr_auto]">
-          <div className="min-w-0">
-            <p className="text-sm text-muted-foreground">{t("progress.manuscript")}</p>
-            <p className="mt-1 text-3xl font-semibold tabular-nums">
-              {total.toLocaleString()}
-              {goal ? <span className="text-lg font-normal text-muted-foreground"> / {goal.toLocaleString()}</span> : null}
-            </p>
-            {percent !== null && goal ? (
-              <div className="mt-3 max-w-xl space-y-1.5">
-                <ProgressBar percent={percent} className="h-2" />
-                <p className="text-sm text-muted-foreground tabular-nums">
-                  {t("percent", { value: percent })} ·{" "}
-                  {total >= goal ? t("progress.reached") : t("progress.remaining", { value: (goal - total).toLocaleString() })}
-                </p>
-              </div>
-            ) : (
-              <p className="mt-2 text-sm text-muted-foreground">{t("progress.noGoal")}</p>
-            )}
-          </div>
-          <label className="flex flex-col gap-1.5 text-sm font-medium md:items-end">
-            {t("progress.goal")}
-            <NumberStepper
-              value={goal ?? 0}
-              min={0}
-              step={1000}
-              allowEmpty
-              placeholder={t("progress.goalPlaceholder")}
-              aria-label={t("progress.goal")}
-              onChange={(value) => {
-                const text = value === null ? "" : String(Math.round(value));
-                setGoalDraft(text);
-                void commitManuscriptGoal(text);
-              }}
-              valueClassName="w-24"
-            />
-          </label>
-        </section>
+        {/* Manuscrit et objectif (l'objectif se règle dans les paramètres du projet) */}
+        <ManuscriptGoalCard total={total} goal={goal} percent={percent} onEditGoal={() => onOpenFeature(`${SETTINGS_PREFIX}status`)} />
 
         {/* Aujourd'hui : objectif quotidien, séance, série */}
         <WritingTodayCard projectId={project.id} />
@@ -402,5 +353,61 @@ function GoalInput({ value, onCommit, label }: { value: number | null; onCommit:
       size="sm"
       valueClassName="w-16"
     />
+  );
+}
+
+/**
+ * Manuscrit face à l'objectif du roman : mots écrits, objectif, reste (ou
+ * dépassement) et barre. L'objectif se règle dans Paramètres du projet ›
+ * Statut et organisation ; le bouton, en haut à droite, y mène.
+ */
+function ManuscriptGoalCard({ total, goal, percent, onEditGoal }: { total: number; goal: number | null; percent: number | null; onEditGoal: () => void }) {
+  const { t } = useTranslation("novel");
+  const reached = goal !== null && total >= goal;
+  const stat = "min-w-0 space-y-1";
+  const statLabel = "text-xs font-medium uppercase tracking-wide text-muted-foreground";
+  const statValue = "truncate text-2xl font-semibold tabular-nums";
+
+  return (
+    <section className="rounded-xl border bg-card shadow-sm">
+      <header className="flex items-center justify-between gap-3 border-b px-5 py-3">
+        <h2 className="font-semibold">{t("progress.manuscript")}</h2>
+        <Button type="button" variant="outline" size="sm" onClick={onEditGoal}>
+          <Settings2 />
+          {goal ? t("progress.editGoal") : t("progress.setGoal")}
+        </Button>
+      </header>
+      <div className="space-y-4 px-5 py-5">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className={stat}>
+            <p className={statLabel}>{t("progress.written")}</p>
+            <p className={statValue}>{total.toLocaleString()}</p>
+          </div>
+          <div className={stat}>
+            <p className={statLabel}>{t("progress.goal")}</p>
+            <p className={cn(statValue, !goal && "text-muted-foreground")}>{goal ? goal.toLocaleString() : "—"}</p>
+          </div>
+          {goal ? (
+            <div className={stat}>
+              <p className={statLabel}>{reached ? t("progress.beyond") : t("progress.left")}</p>
+              <p className={cn(statValue, reached && "text-success")}>{reached ? `+${(total - goal).toLocaleString()}` : (goal - total).toLocaleString()}</p>
+            </div>
+          ) : null}
+        </div>
+        {goal && percent !== null ? (
+          <div className="space-y-1.5">
+            {/* Objectif atteint : plus de barre, le texte suffit. */}
+            {!reached && <ProgressBar percent={percent} className="h-2" />}
+            <p className={cn("text-sm tabular-nums", reached ? "text-success" : "text-muted-foreground")}>
+              {reached
+                ? t("progress.reachedTimes", { times: (total / goal).toLocaleString(undefined, { maximumFractionDigits: 1 }) })
+                : t("percent", { value: percent })}
+            </p>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">{t("progress.noGoal")}</p>
+        )}
+      </div>
+    </section>
   );
 }

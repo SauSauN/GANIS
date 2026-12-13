@@ -15,7 +15,7 @@ import { structureNodeTabId } from "@/lib/structure";
 import { cn } from "@/lib/utils";
 import { REVISION_COLORS, type FilmDetails, type Project, type RevisionColor, type SceneBlock } from "@/types";
 import { useFilmScript } from "./useFilmScript";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonText } from "@/components/ui/skeleton";
 
 /** Couleur d'écran de chaque révision de tournage. */
 export const REVISION_SWATCH: Record<RevisionColor, string> = {
@@ -240,7 +240,7 @@ export function SeriesReadView({ project, feature, onOpenFeature }: SeriesReadVi
             {t("read.failed")}
           </p>
         ) : !structure || script.loading ? (
-          <TabLoading label={t("read.loading")} />
+          <SkeletonText label={t("read.loading")} />
         ) : entries.length === 0 ? (
           <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
             {actor ? t("sides.none") : film ? t("film.empty") : t("read.empty")}

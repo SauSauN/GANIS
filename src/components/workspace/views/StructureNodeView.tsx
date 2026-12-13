@@ -61,7 +61,7 @@ import { DockShell, SheetDock, type DockTab } from "@/components/common/SheetDoc
 import { SheetReading } from "@/components/common/SheetReading";
 import { useSheetPreview } from "@/stores/sheetPreviewStore";
 import { ChildrenCard, InfoCard, LinkGroupSpec, UniverseLinksSection } from "@/components/workspace/views/StructureNodeSections";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonSheet } from "@/components/ui/skeleton";
 const CHARACTER_ROLES: NodeCharacterRole[] = ["present", "pov", "mentioned"];
 const LOCATION_ROLES: NodeLocationRole[] = ["setting", "mentioned"];
 
@@ -448,7 +448,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
             </Button>
           </div>
         ) : (
-          <TabLoading label={t("node.loading")} />
+          <SkeletonSheet label={t("node.loading")} profile={false} />
         )}
       </PageShell>
     );

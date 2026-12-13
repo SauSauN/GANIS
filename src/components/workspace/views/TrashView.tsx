@@ -37,7 +37,7 @@ import { useSelection } from "@/lib/useSelection";
 import { cn } from "@/lib/utils";
 import { useTrashStore } from "@/stores/trashStore";
 import type { TrashItem, TrashKind } from "@/types";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonList } from "@/components/ui/skeleton";
 
 const NO_ITEMS: TrashItem[] = [];
 
@@ -176,7 +176,7 @@ export function TrashView({ projectId, feature }: TrashViewProps) {
       )}
 
       {!loaded && !error ? (
-        <TabLoading label={t("view.loading")} />
+        <SkeletonList label={t("view.loading")} />
       ) : items.length === 0 ? (
         // Rien de supprimé mais des signalements ignorés : seule leur liste s'affiche.
         hasDismissed ? null : (

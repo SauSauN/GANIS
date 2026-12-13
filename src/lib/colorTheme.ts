@@ -368,7 +368,7 @@ export const BUILTIN_THEMES: BuiltinTheme[] = [
     },
   },
   {
-    // Couleurs sobres d'un éditeur de code : gris neutres, accent bleu.
+    // Couleurs sobres d'un éditeur de code : gris neutres, accent au bleu du logo.
     id: "ganis.editeur",
     theme: {
       radius: 0.25,
@@ -377,7 +377,8 @@ export const BUILTIN_THEMES: BuiltinTheme[] = [
         foreground: "#3B3B3B",
         card: "#FFFFFF",
         sidebar: "#F8F8F8",
-        primary: "#005FB8",
+        // Bleu du logo GANIS.
+        primary: "#0671DB",
         primaryForeground: "#FFFFFF",
         secondary: "#EDEDED",
         mutedForeground: "#616161",
@@ -387,15 +388,17 @@ export const BUILTIN_THEMES: BuiltinTheme[] = [
         warning: "#8A6100",
       },
       dark: {
-        background: "#1F1F1F",
+        // Gris plus sombres qu'un éditeur de code courant.
+        background: "#161616",
         foreground: "#CCCCCC",
-        card: "#181818",
-        sidebar: "#181818",
-        primary: "#0078D4",
+        card: "#101010",
+        sidebar: "#101010",
+        // Bleu du logo GANIS.
+        primary: "#0671DB",
         primaryForeground: "#FFFFFF",
-        secondary: "#313131",
+        secondary: "#262626",
         mutedForeground: "#9D9D9D",
-        border: "#2B2B2B",
+        border: "#242424",
         destructive: "#F85149",
         success: "#2EA043",
         warning: "#CCA700",

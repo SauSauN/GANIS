@@ -3,14 +3,12 @@
 /**
  * Une copie de sécurité d'un projet.
  */
-export type BackupInfo = {
-  fileName: string;
-  /**
-   * Date de la copie (RFC 3339).
-   */
-  createdAt: string;
-  /**
-   * Taille en octets (un nombre JSON, et non un `bigint`).
-   */
-  size: number;
-};
+export type BackupInfo = { fileName: string, 
+/**
+ * Date de la copie (RFC 3339).
+ */
+createdAt: string, 
+/**
+ * Taille en octets (un nombre JSON, et non un `bigint`).
+ */
+size: number, };

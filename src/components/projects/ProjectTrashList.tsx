@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { useProjectStore } from "@/stores/projectStore";
 import { toast } from "@/stores/toastStore";
 import type { Project } from "@/types";
+import { SkeletonList } from "@/components/ui/skeleton";
 
 /** Durée de conservation d'un projet dans la corbeille (comme Rust). */
 export const PROJECT_TRASH_DAYS = 30;
@@ -115,11 +116,7 @@ export function ProjectTrashList({ projects, loading }: ProjectTrashListProps) {
   }
 
   if (loading && projects.length === 0) {
-    return (
-      <p role="status" className="loading-delayed text-sm text-muted-foreground">
-        {t("trash.loading")}
-      </p>
-    );
+    return <SkeletonList label={t("trash.loading")} count={4} />;
   }
 
   if (projects.length === 0) {

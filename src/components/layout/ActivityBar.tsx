@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { SETTINGS_MODULE, WORKSPACE_MODULES, type ModuleId, type WorkspaceModule } from "@/components/workspace/modules";
 import { cn } from "@/lib/utils";
+import { FitLabel } from "@/components/common/FitLabel";
 import { IconSwap } from "@/components/common/IconSwap";
 
 interface ActivityBarProps {
@@ -55,7 +56,9 @@ export function ActivityBar({ active, linked = null, panelOpen, expanded, onTogg
         data-linked={isLinked ? "true" : undefined}
         onClick={() => onSelect(module.id)}
         className={cn(
-          "relative flex h-11 w-full items-center gap-3 border-l-2 text-sm transition-colors",
+          // Hauteur normale 44 px ; quand les modules ne tiennent pas, les
+          // boutons se resserrent jusqu'à 36 px avant que la barre ne défile.
+          "relative flex h-11 min-h-9 w-full shrink items-center gap-3 border-l-2 text-sm transition-colors",
           expanded ? "px-3.5" : "justify-center",
           selected
             ? "border-primary bg-sidebar-accent text-foreground"
@@ -66,7 +69,7 @@ export function ActivityBar({ active, linked = null, panelOpen, expanded, onTogg
       >
         <Icon className="h-5 w-5 shrink-0" />
 
-        {expanded && <span className="truncate">{module.label}</span>}
+        {expanded && <FitLabel labels={[module.fullLabel, module.label, module.shortLabel]} />}
 
         {/* Point : ce module contient l'onglet ouvert, mais son panneau n'est pas affiché. */}
         {isLinked && !selected && <span aria-hidden="true" className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-primary" />}
@@ -79,14 +82,17 @@ export function ActivityBar({ active, linked = null, panelOpen, expanded, onTogg
       aria-label={t("label")}
       className={cn(
         "flex min-h-0 shrink-0 flex-col justify-between border-r border-sidebar-border bg-sidebar transition-[width] duration-150",
-        expanded ? "w-48" : "w-12",
+        // Dépliée : assez large pour « Paramètres du projet » en entier.
+        expanded ? "w-52" : "w-12",
       )}
     >
-      {/* Les modules défilent s'ils ne tiennent pas (fenêtre basse, écran partagé, texte en grand) :
+      {/* Les boutons se resserrent d'abord pour tenir dans la hauteur (écran de portable,
+          mise à l'échelle de Windows) ; les modules ne défilent qu'en dernier recours
+          (fenêtre très basse, écran partagé, texte en grand) :
           la barre ne dépasse jamais la fenêtre ; les paramètres restent en bas.
           Sans barre de défilement (molette seulement) : sa place, même invisible,
           rétrécissait la barre et décalait les icônes vers la gauche. */}
-      <div className="no-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+      <div className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
         {/* Pas de séparation sous ce bouton : il s'enchaîne directement avec les modules. */}
         {onToggleExpanded && (
           <button
@@ -96,7 +102,7 @@ export function ActivityBar({ active, linked = null, panelOpen, expanded, onTogg
             aria-expanded={expanded}
             onClick={onToggleExpanded}
             className={cn(
-              "flex h-11 w-full items-center gap-3 border-l-2 border-transparent text-sm text-muted-foreground transition-colors hover:text-foreground",
+              "flex h-11 min-h-9 w-full shrink items-center gap-3 border-l-2 border-transparent text-sm text-muted-foreground transition-colors hover:text-foreground",
               expanded ? "px-3.5" : "justify-center",
             )}
           >

@@ -9,7 +9,7 @@ import { SynopsisContent } from "@/components/workspace/SynopsisContent";
 import { ProjectLogo } from "@/components/workspace/ProjectVisuals";
 import { useProjectSynopsis, useSynopsisStore } from "@/stores/synopsisStore";
 import type { Project } from "@/types";
-import { TabLoading } from "@/components/common/TabLoading";
+import { Skeleton, SkeletonLines, SkeletonStatus } from "@/components/ui/skeleton";
 
 /** Format des dates de date-fns pour chaque langue de l'interface. */
 const DATE_LOCALES = { fr, en: enUS } as const;
@@ -86,7 +86,12 @@ function SynopsisReadonly({ projectId }: { projectId: string }) {
         </CardHeader>
 
         <CardContent className="space-y-7 px-6 py-6">
-          {loading && !synopsis && <TabLoading label={t("synopsis.loading")} />}
+          {loading && !synopsis && (
+            <SkeletonStatus label={t("synopsis.loading")} className="space-y-4">
+              <Skeleton className="h-5 w-1/3" />
+              <SkeletonLines lines={4} />
+            </SkeletonStatus>
+          )}
 
           {error && (
             <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">

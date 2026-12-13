@@ -15,7 +15,7 @@ import { useWorldEntries } from "@/stores/worldStore";
 import { BREAKDOWN_FIELDS, type BreakdownField, type Project, type SceneBreakdown, type ScenePlace } from "@/types";
 import { useFilmScript } from "./useFilmScript";
 import { IconSwap } from "@/components/common/IconSwap";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonList } from "@/components/ui/skeleton";
 
 const EMPTY: SceneBreakdown = { extras: "", props: "", costumes: "", makeup: "", vehicles: "", effects: "", sound: "", notes: "" };
 
@@ -143,7 +143,7 @@ export function FilmBreakdownView({ project, feature, onOpenFeature }: FilmBreak
   return (
     <PageShell title={feature.label} toolbar={toolbar}>
       {loading || !breakdowns ? (
-        <TabLoading label={t("read.loading")} />
+        <SkeletonList label={t("read.loading")} />
       ) : scenes.length === 0 ? (
         <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("film.empty")}</p>
       ) : (

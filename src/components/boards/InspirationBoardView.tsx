@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
+import { Skeleton } from "@/components/ui/skeleton";
 import { NumberStepper } from "@/components/common/NumberStepper";
 import { BoardLinks } from "@/components/boards/BoardLinks";
 import { type LinkTarget, useLinkTargets } from "@/components/boards/useLinkTargets";
@@ -669,9 +670,7 @@ function ItemFace({ item, url, known }: { item: BoardItem; url: string | undefin
         ) : url ? (
           <img src={url} alt={item.text} draggable={false} className="block w-full rounded-md" />
         ) : (
-          <div className="flex aspect-[4/3] items-center justify-center rounded-md bg-muted">
-            <LoadingDots className="size-5 text-muted-foreground" />
-          </div>
+          <Skeleton className="aspect-[4/3] w-full" />
         )}
         {item.text && <p className="truncate px-0.5 pt-1.5 text-xs text-muted-foreground">{item.text}</p>}
       </div>
@@ -909,13 +908,7 @@ function GalleryChoice({ image, url, onVisible, onPick }: { image: ProjectImage;
         title={image.caption ?? undefined}
         className="block aspect-square w-full overflow-hidden rounded-lg bg-muted shadow-sm hover:ring-2 hover:ring-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
-        {url ? (
-          <img src={url} alt={image.caption ?? ""} className="size-full object-cover" />
-        ) : (
-          <span className="flex size-full items-center justify-center">
-            <LoadingDots className="size-4 text-muted-foreground" />
-          </span>
-        )}
+        {url ? <img src={url} alt={image.caption ?? ""} className="size-full object-cover" /> : <Skeleton className="size-full rounded-none" />}
       </button>
     </li>
   );

@@ -39,7 +39,7 @@ import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { useSheetPreview } from "@/stores/sheetPreviewStore";
 import { DockShell } from "@/components/common/SheetDock";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonSheet } from "@/components/ui/skeleton";
 
 interface LocationEditViewProps {
   projectId: string;
@@ -211,7 +211,7 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
             </Button>
           </div>
         ) : (
-          <TabLoading label={t("edit.loading")} />
+          <SkeletonSheet label={t("edit.loading")} />
         )}
       </PageShell>
     );

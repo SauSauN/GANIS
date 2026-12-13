@@ -81,12 +81,33 @@ export function pageStats(panels: Array<{ texts: Array<Pick<PanelText, "kind" | 
 export type VolumeLevel = "empty" | "ok" | "high";
 
 /** Case : sans texte, normale, ou au-delà du seuil. */
-export function panelVolume(stats: TextStats, settings: MangaSettings | null): VolumeLevel {
+/** Longueur d'un épisode de webtoon par rapport à l'objectif (écart toléré : un quart). */
+export type EpisodeLength = "short" | "ok" | "long";
+
+export function episodeLength(panelCount: number, target: number | null | undefined): EpisodeLength | null {
+  if (!target) return null;
+  if (panelCount < target * 0.75) return "short";
+  if (panelCount > target * 1.25) return "long";
+  return "ok";
+}
+
+/**
+ * Rythme du défilement : part des cases muettes (sans aucun texte) dans
+ * l'épisode, en pour cent. Beaucoup de cases muettes : lecture rapide,
+ * contemplative ; très peu : lecture lente, bavarde.
+ */
+export function silentShare(panels: Pick<Panel, "texts">[]): number | null {
+  if (!panels.length) return null;
+  const silent = panels.filter((panel) => !panel.texts.some((text) => text.content.trim())).length;
+  return Math.round((silent / panels.length) * 100);
+}
+
+export function panelVolume(stats: TextStats, settings: Pick<MangaSettings, "panelWordsMax"> | null): VolumeLevel {
   if (stats.texts === 0) return "empty";
   return settings?.panelWordsMax && stats.words > settings.panelWordsMax ? "high" : "ok";
 }
 
-export function pageVolume(stats: TextStats, settings: MangaSettings | null): VolumeLevel {
+export function pageVolume(stats: TextStats, settings: Pick<MangaSettings, "pageWordsMax"> | null): VolumeLevel {
   if (stats.texts === 0) return "empty";
   return settings?.pageWordsMax && stats.words > settings.pageWordsMax ? "high" : "ok";
 }
@@ -517,6 +538,9 @@ export interface ScriptExportLabels {
   framing: (value: string) => string;
   rhythmName: (value: Rhythm) => string;
   noPanels: string;
+  /** Script pour le lettreur : sous-titre, et page sans aucun texte. */
+  letteringSubtitle?: string;
+  noText?: string;
 }
 
 export interface ScriptExportInput {
@@ -534,6 +558,12 @@ export interface ScriptExportInput {
    * `volumeSequence`). Absent : les pages de `entries`, sans folio.
    */
   volume?: { items: FlatplanItem[]; extras: VolumeExtras };
+  /**
+   * Script pour le lettreur : seulement les textes (bulles, narration,
+   * onomatopées), numérotés page par page, sous le numéro de leur case.
+   * Ni personnages et lieux, ni indications de dessin, ni pages hors récit.
+   */
+  lettering?: boolean;
 }
 
 const plain = (text: string) => ({ type: "paragraph" as const, runs: [{ text }] });
@@ -551,6 +581,7 @@ export function buildScriptExport(input: ScriptExportInput): ExportDocument {
   const items: FlatplanItem[] = input.volume?.items ?? input.entries.map((entry) => ({ ...entry, folio: 0 }));
   const storyPages = items.filter((item): item is FolioPage => !isExtraItem(item));
   const withFolio = Boolean(input.volume);
+  const lettering = Boolean(input.lettering);
 
   // Pages hors récit : titre, puis indications.
   const matter = (title: string | undefined, list: Array<{ extra: MangaExtraPage; folio: number | null }>) => {
@@ -565,7 +596,7 @@ export function buildScriptExport(input: ScriptExportInput): ExportDocument {
   const folioOfExtra = new Map(items.filter(isExtraItem).map((item) => [item.extra.id, item.folio]));
 
   // Personnages et lieux présents dans les pages exportées.
-  if (input.includeCast) {
+  if (input.includeCast && !lettering) {
     const castIds = new Set<string>();
     const placeIds = new Set<string>();
     for (const entry of storyPages) {
@@ -594,7 +625,7 @@ export function buildScriptExport(input: ScriptExportInput): ExportDocument {
     }
   }
 
-  if (extras) {
+  if (extras && !lettering) {
     matter(labels.frontMatter, [
       ...(extras.cover ? [{ extra: extras.cover, folio: null }] : []),
       ...extras.front.map((extra) => ({ extra, folio: folioOfExtra.get(extra.id) ?? null })),
@@ -608,8 +639,10 @@ export function buildScriptExport(input: ScriptExportInput): ExportDocument {
       currentChapter = chapterId;
       if (entry.chapter) {
         blocks.push({ type: "heading", level: 1, text: input.labelOf(entry.chapter), pageBreakBefore: blocks.length > 0 });
-        if (entry.chapter.summary.trim()) blocks.push({ type: "paragraph", runs: [{ text: entry.chapter.summary.trim(), italics: true }] });
-        if (entry.chapter.narrativeGoal.trim())
+        // Le lettreur n'a besoin que du titre du chapitre.
+        if (!lettering && entry.chapter.summary.trim())
+          blocks.push({ type: "paragraph", runs: [{ text: entry.chapter.summary.trim(), italics: true }] });
+        if (!lettering && entry.chapter.narrativeGoal.trim())
           blocks.push({ type: "paragraph", runs: [{ text: `${labels.goal} `, bold: true }, { text: entry.chapter.narrativeGoal.trim() }] });
       }
     }
@@ -617,6 +650,31 @@ export function buildScriptExport(input: ScriptExportInput): ExportDocument {
     const panels = input.panels.get(entry.page.id) ?? [];
     const pageLabel = withFolio && labels.folio ? labels.folio(entry.folio, input.labelOf(entry.page)) : input.labelOf(entry.page);
     blocks.push({ type: "heading", level: 2, text: labels.pageHeading(pageLabel, panels.length) });
+
+    // Lettrage : chaque texte numéroté dans la page (1, 2, 3…), sous sa case.
+    if (lettering) {
+      let bubble = 0;
+      panels.forEach((panel, index) => {
+        const texts = panel.texts.filter((text) => text.content.trim());
+        if (!texts.length) return;
+        blocks.push({ type: "heading", level: 3, text: labels.panelHeading(index + 1, "") });
+        for (const text of texts) {
+          bubble += 1;
+          blocks.push({
+            type: "paragraph",
+            runs: [
+              { text: `${bubble}. `, bold: true },
+              { text: `${labels.textLabel(text.kind, speaker(text.characterId))} `, bold: true },
+              { text: text.content.trim(), italics: text.kind === "thought" },
+            ],
+            inset: 1,
+          });
+        }
+      });
+      if (!bubble) blocks.push({ type: "paragraph", runs: [{ text: labels.noText ?? labels.noPanels, italics: true }] });
+      continue;
+    }
+
     const pageNotes = [entry.page.rhythm ? labels.rhythm(labels.rhythmName(entry.page.rhythm)) : "", entry.page.pageTurn ? labels.pageTurn : ""].filter(
       Boolean,
     );
@@ -663,12 +721,18 @@ export function buildScriptExport(input: ScriptExportInput): ExportDocument {
     });
   }
 
-  if (extras) {
+  if (extras && !lettering) {
     matter(labels.backMatter, [
       ...extras.back.map((extra) => ({ extra, folio: folioOfExtra.get(extra.id) ?? null })),
       ...(extras.backCover ? [{ extra: extras.backCover, folio: null }] : []),
     ]);
   }
 
-  return { title: input.project.name, subtitle: [labels.subtitle], titlePage: false, layout: "script", blocks };
+  return {
+    title: input.project.name,
+    subtitle: [lettering ? (labels.letteringSubtitle ?? labels.subtitle) : labels.subtitle],
+    titlePage: false,
+    layout: "script",
+    blocks,
+  };
 }

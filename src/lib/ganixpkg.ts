@@ -442,7 +442,11 @@ export async function applyPackage(
   }
   if (content.manga && usesMangaTools(projectType)) {
     const manga = content.manga;
-    await step("manga", () => api.setMangaSettings(projectId, { panelWordsMax: manga.panelWordsMax, pageWordsMax: manga.pageWordsMax }).then(() => undefined));
+    // La longueur visée des épisodes (webtoon) n'est pas dans les paquets : elle est gardée.
+    await step("manga", async () => {
+      const current = await api.getMangaSettings(projectId);
+      await api.setMangaSettings(projectId, { ...current, panelWordsMax: manga.panelWordsMax, pageWordsMax: manga.pageWordsMax });
+    });
   }
 
   return report;

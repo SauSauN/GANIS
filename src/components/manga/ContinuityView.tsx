@@ -6,7 +6,7 @@ import { PresenceTable } from "@/components/structure/PresenceTable";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { PageShell } from "@/components/workspace/views/PageShell";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonList } from "@/components/ui/skeleton";
 import { fullName } from "@/lib/characters";
 import { panelPresences, presenceTable } from "@/lib/continuity";
 import { mangaLevels, pagesInOrder, panelsByPage } from "@/lib/manga";
@@ -113,7 +113,7 @@ export function ContinuityView({ project, feature, onOpenFeature }: ContinuityVi
   if ((!structure || panels === null) && !panelsError) {
     return (
       <PageShell title={feature.label}>
-        <TabLoading />
+        <SkeletonList label={t("loading", { ns: "common" })} />
       </PageShell>
     );
   }

@@ -12,6 +12,7 @@ import { Callout } from "@/components/notes/editor/Callout";
 import { Chain, ChainItem } from "@/components/notes/editor/Chain";
 import { Diagram } from "@/components/notes/editor/Diagram";
 import { EntityMention, type EntityMentionOptions } from "@/components/notes/editor/EntityMention";
+import { ReviewComment } from "@/components/notes/editor/ReviewComment";
 import { ProtectedHeadings } from "@/components/notes/editor/ProtectedHeadings";
 import { SpellCheck, type SpellCheckOptions } from "@/components/notes/editor/SpellCheck";
 
@@ -81,6 +82,7 @@ export function noteExtensions(
     Chain,
     ChainItem,
     Diagram,
+    ReviewComment,
     ...shared,
   ];
 }

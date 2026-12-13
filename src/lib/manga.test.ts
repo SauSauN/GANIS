@@ -3,6 +3,8 @@ import {
   assignArt,
   buildScriptExport,
   draftFromScript,
+  episodeLength,
+  silentShare,
   draftSignature,
   duplicatePanel,
   extrasOfVolume,
@@ -90,7 +92,17 @@ describe("comptes et alertes", () => {
     expect(panelVolume(stats, settings)).toBe("high");
     expect(panelVolume(textStats([]), settings)).toBe("empty");
     expect(pageVolume(stats, settings)).toBe("ok");
-    expect(panelVolume(stats, { panelWordsMax: null, pageWordsMax: null })).toBe("ok");
+    expect(panelVolume(stats, { panelWordsMax: null })).toBe("ok");
+  });
+
+  it("mesure la longueur et le rythme d'un épisode de webtoon", () => {
+    expect(episodeLength(30, 50)).toBe("short");
+    expect(episodeLength(50, 50)).toBe("ok");
+    expect(episodeLength(70, 50)).toBe("long");
+    expect(episodeLength(70, null)).toBeNull();
+    const text = (content: string) => ({ id: "t", kind: "dialogue" as const, characterId: null, content, position: 0 });
+    expect(silentShare([{ texts: [] }, { texts: [text(" ")] }, { texts: [text("Oui.")] }, { texts: [text("Non.")] }])).toBe(50);
+    expect(silentShare([])).toBeNull();
   });
 });
 
@@ -255,6 +267,29 @@ describe("export pour le dessinateur", () => {
     expect(text).toContain("    Personnages : Léa (bras bandé)");
     expect(text).toContain("        LÉA : Il y a quelqu'un ?");
     expect(text).toContain("        ONOMATOPÉE : GRIIIN");
+
+    // Script pour le lettreur : seulement les textes, numérotés dans la page.
+    const lettering = documentToText(
+      buildScriptExport({
+        project: { name: "Valombre" },
+        entries: pagesInOrder(nodes, 3),
+        panels,
+        labelOf: (n) => (n.id === "c1" ? "Chapitre 1 — Le départ" : "Page 1"),
+        characters: [lea],
+        locations: [lieu],
+        nameOf: (c) => c.firstName,
+        includeCast: true,
+        labels: { ...labels, letteringSubtitle: "Lettrage" },
+        lettering: true,
+      }),
+    );
+    expect(lettering).toContain("Lettrage");
+    expect(lettering).toContain("CHAPITRE 1 — LE DÉPART");
+    expect(lettering).toContain("    1. LÉA : Il y a quelqu'un ?");
+    expect(lettering).toContain("    2. ONOMATOPÉE : GRIIIN");
+    expect(lettering).not.toContain("Archiviste");
+    expect(lettering).not.toContain("Léa entre.");
+    expect(lettering).not.toContain("Objectif");
   });
 });
 

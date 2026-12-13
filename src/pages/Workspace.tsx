@@ -985,14 +985,13 @@ export default function Workspace() {
                AUCUN ONGLET OUVERT
                ----------------------------------------------------- */
             <div className="flex flex-1 items-center justify-center p-6">
-              {/* Le logo de GANIS au trait (sans le « G »), et dessous la
-                  consigne pour commencer. */}
+              {/* Le logo de GANIS au trait (sans le « G »), seul : aucun texte
+                  visible (le titre reste lisible par les lecteurs d'écran). */}
               <div className="flex select-none flex-col items-center gap-4 text-center">
                 {/* Couleur des icônes de la barre de gauche, un tout petit peu plus
                     foncée ; elle suit le thème. */}
                 <GanisMark letter={false} className="size-32 text-[color-mix(in_oklab,var(--muted-foreground)_88%,black)] sm:size-40" />
                 <p className="sr-only">{t("empty.title")}</p>
-                <p className="max-w-xs text-sm text-muted-foreground">{t("empty.description")}</p>
               </div>
             </div>
           )}

@@ -30,7 +30,7 @@ import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
 import { IconSwap } from "@/components/common/IconSwap";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonSheet } from "@/components/ui/skeleton";
 
 interface LocationCreateViewProps {
   projectId: string;
@@ -202,7 +202,7 @@ export function LocationCreateView({ projectId, feature, onOpenFeature }: Locati
             </Button>
           </div>
         ) : (
-          <TabLoading label={t("list.loading")} />
+          <SkeletonSheet label={t("list.loading")} profile={false} cards={1} />
         )}
       </PageShell>
     );

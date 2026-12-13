@@ -31,6 +31,7 @@ import {
   useScriptExportLabels,
 } from "@/components/manga/ProductionParts";
 import { Thumbnail, useThumbnails, type ThumbnailLoader } from "@/components/manga/Thumbnail";
+import { useArtExportItems } from "@/components/manga/artExportMenu";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import { ActionMenu } from "@/components/documents/ActionMenu";
 import { Button } from "@/components/ui/button";
@@ -68,8 +69,17 @@ import { cn } from "@/lib/utils";
 import { useProjectCharacters } from "@/stores/characterStore";
 import { useProjectLocations } from "@/stores/locationStore";
 import { useExtraPages, useMangaSettings, useScriptPanels } from "@/stores/mangaStore";
-import { SCRIPT_STATUSES, type MangaExtraPage, type MangaSettings, type Panel, type ProductionStage, type Project, type StructureDocument, type StructureNode } from "@/types";
-import { TabLoading } from "@/components/common/TabLoading";
+import {
+  SCRIPT_STATUSES,
+  type MangaExtraPage,
+  type MangaSettings,
+  type Panel,
+  type ProductionStage,
+  type Project,
+  type StructureDocument,
+  type StructureNode,
+} from "@/types";
+import { SkeletonPages } from "@/components/ui/skeleton";
 
 interface FlatplanViewProps {
   project: Project;
@@ -166,8 +176,9 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
   }
 
   /** Scénario du tome affiché, avec ses folios et ses pages hors récit. */
-  const buildExport = () =>
+  const buildExport = (lettering = false) =>
     buildScriptExport({
+      lettering,
       project,
       entries: entries ?? [],
       panels: byPage,
@@ -196,6 +207,25 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
   const control = cn(fieldClass, "h-8 w-auto");
   const ready = !loading && items.length > 0;
   const extrasCount = volumeExtras.front.length + volumeExtras.back.length + (volumeExtras.cover ? 1 : 0) + (volumeExtras.backCover ? 1 : 0);
+
+  /** Planches dessinées : PDF, dessins d'origine, bande verticale du webtoon. */
+  const artExportItems = useArtExportItems({
+    projectId: project.id,
+    fileBase: group?.volume ? `${project.name} — ${labelOf(group.volume)}` : project.name,
+    items,
+    extras: volumeExtras,
+    art,
+    pageLabel: (item) =>
+      isExtraItem(item)
+        ? (exportLabels.extraHeading?.(item.extra, item.folio) ?? item.extra.title)
+        : webtoon || !exportLabels.folio
+          ? labelOf(item.page)
+          : exportLabels.folio(item.folio, labelOf(item.page)),
+    extraLabel: (extra, folio) => exportLabels.extraHeading?.(extra, folio) ?? extra.title,
+    webtoon,
+    labelOf,
+    disabled: loading || drawn === 0,
+  });
 
   return (
     <main className="flex min-h-0 flex-1 flex-col">
@@ -280,12 +310,14 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
                     },
                     { id: "folio", label: t("flatplan.firstFolioMenu", { folio: firstFolio }), icon: Hash, separated: true, run: () => setEditingFolio(true) },
                   ]),
+              ...artExportItems,
             ]}
           />
           <ScriptExportMenu
             compact
             fileBase={group?.volume ? `${project.name} — ${labelOf(group.volume)}` : project.name}
-            build={buildExport}
+            build={() => buildExport()}
+            buildLettering={() => buildExport(true)}
             disabled={loading || pages.length === 0}
           />
         </div>
@@ -349,7 +381,7 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
             {error}
           </p>
         ) : loading ? (
-          <TabLoading />
+          <SkeletonPages label={t("common:loading")} />
         ) : items.length === 0 ? (
           <div className="mx-auto flex max-w-md flex-col items-center px-6 py-20 text-center">
             <ScrollText className="size-8 text-muted-foreground/60" aria-hidden="true" />

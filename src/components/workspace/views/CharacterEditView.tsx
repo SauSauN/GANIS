@@ -25,7 +25,7 @@ import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { useSheetPreview } from "@/stores/sheetPreviewStore";
 import { DockShell } from "@/components/common/SheetDock";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonSheet } from "@/components/ui/skeleton";
 
 interface CharacterEditViewProps {
   projectId: string;
@@ -197,7 +197,7 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
             </Button>
           </div>
         ) : (
-          <TabLoading label={t("edit.loading")} />
+          <SkeletonSheet label={t("edit.loading")} />
         )}
       </PageShell>
     );

@@ -14,8 +14,10 @@ import { WorldSettingsSection } from "@/components/world/WorldSettingsSection";
 import { StructureSettingsSection } from "@/components/structure/StructureSettingsSection";
 import { PlotSettingsSection } from "@/components/plot/PlotSettingsSection";
 import { NoteSettingsSection } from "@/components/notes/NoteSettingsSection";
+import { PublishingSection } from "@/components/project-settings/PublishingSection";
 import { PROJECT_SETTINGS_SECTIONS, type ProjectSettingsId } from "@/components/project-settings/sections";
 import { VisibilityCard } from "@/components/project-settings/VisibilityCard";
+import { NovelGoalCard } from "@/components/project-settings/NovelGoalCard";
 import { BackupsSection } from "@/components/project-settings/BackupsSection";
 import { api } from "@/lib/api";
 import { confirmGanixExport } from "@/lib/ganixExport";
@@ -170,6 +172,8 @@ export function ProjectSettingsPanel({ project, section }: ProjectSettingsPanelP
         {section === "plot" && <PlotSettingsSection projectId={project.id} />}
 
         {section === "notes" && <NoteSettingsSection projectId={project.id} />}
+
+        {section === "publishing" && <PublishingSection projectId={project.id} />}
 
         {section === "backups" && <BackupsSection projectId={project.id} />}
 
@@ -376,6 +380,9 @@ function StatusSection({ project }: { project: Project }) {
           </select>
         </CardContent>
       </Card>
+
+      {/* Roman : objectif de mots, suivi dans « Suivi de rédaction ». */}
+      {project.type === "novel" && <NovelGoalCard projectId={project.id} cardClass={cardClass} cardHeaderClass={cardHeaderClass} />}
 
       {/* Organisation */}
       <Card className={cardClass}>

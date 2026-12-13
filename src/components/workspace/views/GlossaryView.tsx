@@ -20,7 +20,7 @@ import { useProjectGlossary, useGlossaryStore } from "@/stores/glossaryStore";
 import { useProjectLocations } from "@/stores/locationStore";
 import { useWorldEntries } from "@/stores/worldStore";
 import type { GlossaryInput, GlossaryLink, GlossaryLinkKind, GlossaryTerm } from "@/types";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonList } from "@/components/ui/skeleton";
 import { CheckListSelect } from "@/components/common/CheckListSelect";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 
@@ -242,7 +242,7 @@ export function GlossaryView({ projectId, feature, onOpenFeature }: GlossaryView
       )}
 
       {!loaded && error ? null : !loaded ? (
-        <TabLoading label={t("loading")} />
+        <SkeletonList label={t("loading")} icon={false} count={8} />
       ) : loaded && terms.length === 0 ? (
         <div className="flex flex-col items-center rounded-xl border border-dashed px-6 py-16 text-center">
           <span className="mb-4 flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground">

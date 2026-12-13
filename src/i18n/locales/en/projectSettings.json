@@ -36,6 +36,10 @@
       "label": "Notes",
       "description": "System notes: sheet descriptions, editable from the notes."
     },
+    "publishing": {
+      "label": "Export layout",
+      "description": "Font, line spacing, title page and headers for the manuscript, full reading and editorial pack (Word, PDF, EPUB, text)."
+    },
     "items": {
       "label": "Objects",
       "description": "Optional module: turn it on, choose your categories (weapons, vehicles, magic…) and your types."
@@ -74,6 +78,12 @@
     "title": "Organization",
     "description": "Favorites are highlighted on the dashboard. An archived project no longer appears in the main list.",
     "unarchive": "Unarchive"
+  },
+  "novelGoal": {
+    "title": "Novel goal",
+    "description": "Target word count for the whole novel. Progress is shown in Manuscript › Writing progress. Empty: no goal.",
+    "none": "None",
+    "unit": "words"
   },
   "danger": {
     "duplicateTitle": "Duplicate project",
@@ -147,16 +157,15 @@
     "confirmDescription": "It will leave your private space and will no longer be encrypted: anyone using GANIS on this computer will be able to open, edit or delete it without signing in.",
     "privateConfirm": {
       "title": "Remove this project from the public space?",
-      "description": "It will be encrypted and tied to your account. Other people using GANIS on this computer will no longer be able to open it.",
-      "typeName": "To confirm, type the project name again: {{name}}"
+      "description": "It will be encrypted and tied to your account.",
+      "typeName": "To confirm, type the project name again:",
+      "continue": "Continue"
     },
     "failed": "Could not change visibility.",
     "signIn": {
       "title": "Sign-in required",
-      "description": "Sign in to make this project private.",
-      "submit": "Sign in and make private",
-      "submitting": "Signing in…",
-      "createAccount": "Create an account",
+      "description": "Sign in to make “{{name}}” private.",
+      "submit": "Sign in",
       "setupFirst": "Create the first account"
     }
   },
@@ -181,6 +190,53 @@
     "panelTree": "Middle panel as a tree",
     "panelTreeOn": "Entries shown under their parent.",
     "panelTreeOff": "Alphabetical list."
+  },
+  "publishing": {
+    "presetTitle": "Presentation",
+    "presetHint": "One setting for every text export: manuscript, full reading and editorial pack. Scripts (film, series, manga) keep their standard format.",
+    "preset": "Preset",
+    "presets": {
+      "book": "Book",
+      "submission": "Submission manuscript",
+      "bookHint": "Justified text, 1.5 line spacing, each chapter on a new page.",
+      "submissionHint": "Times 12, double spacing, left-aligned, author / title / page header, scenes separated by #.",
+      "customHint": "Custom layout. Pick a preset to start again from it."
+    },
+    "textTitle": "Text",
+    "textHint": "In an EPUB, the e-reader keeps control of the size: only the font family, line spacing, justification and indent are used.",
+    "font": "Font",
+    "fonts": {
+      "times": "Times",
+      "sans": "Sans serif",
+      "courier": "Courier"
+    },
+    "fontSize": "Size",
+    "points": "{{size}} pt",
+    "lineSpacing": "Line spacing",
+    "spacings": {
+      "1": "Single",
+      "2": "Double",
+      "1_5": "1.5"
+    },
+    "justify": "Justify paragraphs",
+    "justifyHint": "Otherwise, the text is left-aligned.",
+    "indent": "First-line indent",
+    "indentHint": "The start of each paragraph is indented, as in a book.",
+    "pagesTitle": "Pages",
+    "pagesHint": "Title page, page breaks and headers of Word and PDF files.",
+    "titlePage": "Title page",
+    "titlePageHint": "Title, author and word count on a page of their own.",
+    "chapterNewPage": "Each chapter on a new page",
+    "chapterNewPageHint": "Otherwise, chapters follow each other on the same page.",
+    "runningHeader": "Header on every page",
+    "runningHeaderHint": "Author / TITLE on the left, page number on the right (except on the title page).",
+    "sceneBreak": "Between two scenes",
+    "sceneBreaks": {
+      "stars": "* * *",
+      "hash": "#",
+      "blank": "Blank line"
+    },
+    "unencrypted": "Exported files are not encrypted: keep them somewhere safe if the project is private."
   },
   "backups": {
     "title": "Backups",

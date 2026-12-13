@@ -67,6 +67,8 @@
     "export": "Exporter",
     "exportWord": "Word (.docx)",
     "exportPdf": "PDF",
+    "alternate": "{{what}} : {{format}}",
+    "exportEpub": "EPUB (liseuse)",
     "exportText": "Texte (.txt)",
     "exporting": "Export…",
     "exported": "Enregistré : {{file}}",
@@ -87,7 +89,7 @@
     "goalPlaceholder": "0",
     "remaining": "{{value}} mots restants",
     "reached": "Objectif atteint",
-    "noGoal": "Fixez un objectif pour suivre votre progression.",
+    "noGoal": "Aucun objectif fixé. Fixez-le dans les paramètres du projet pour suivre votre progression.",
     "chapters": "Chapitres",
     "byStatus": "Par état",
     "filter": "Afficher",
@@ -108,7 +110,13 @@
     "noChapters": "Aucun chapitre dans le plan pour l'instant.",
     "open": "Ouvrir la fiche",
     "over": "Au-dessus de l'objectif",
-    "under": "En dessous de l'objectif"
+    "under": "En dessous de l'objectif",
+    "written": "Mots écrits",
+    "left": "Reste à écrire",
+    "beyond": "Au-delà de l'objectif",
+    "editGoal": "Modifier l'objectif",
+    "setGoal": "Fixer un objectif",
+    "reachedTimes": "Objectif atteint ({{times}} × l'objectif)"
   },
   "editorial": {
     "intro": "Les textes qui présentent le roman à un éditeur ou un agent. Indépendants du synopsis.",

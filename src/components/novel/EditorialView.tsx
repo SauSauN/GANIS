@@ -14,10 +14,9 @@ import { notifyError, notifySaved } from "@/lib/notify";
 import { countWordsPlain, plainText } from "@/lib/novel";
 import type { ExportDocument } from "@/lib/novelExport";
 import { useUnsavedChanges } from "@/lib/unsavedChanges";
-import { cn } from "@/lib/utils";
 import type { Editorial, Project } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonText } from "@/components/ui/skeleton";
 
 interface EditorialViewProps {
   project: Project;
@@ -130,7 +129,7 @@ export function EditorialView({ project, feature }: EditorialViewProps) {
             {error}
           </p>
         ) : (
-          <TabLoading label={t("text.loading")} />
+          <SkeletonText label={t("text.loading")} />
         )}
       </PageShell>
     );
@@ -161,6 +160,7 @@ export function EditorialView({ project, feature }: EditorialViewProps) {
               fileBase={`${project.name} - ${t(`editorial.fileSuffix.${key}`)}`}
               build={() => exportOf(field)}
               disabled={!value.trim()}
+              projectId={project.id}
             />
           </div>
         </header>
@@ -172,10 +172,8 @@ export function EditorialView({ project, feature }: EditorialViewProps) {
             value={value}
             placeholder={t(`editorial.${key}Placeholder`)}
             onChange={(e) => setDraft({ ...draft, [field]: e.target.value })}
-            className={cn(
-              "w-full resize-y rounded-lg border border-input bg-background px-3 py-2 leading-7 outline-none focus:ring-2 focus:ring-ring",
-              field === "pitch" && "text-lg",
-            )}
+            // Même taille que le synopsis du projet.
+            className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm leading-6 outline-none focus:ring-2 focus:ring-ring"
           />
           <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
             {t("words", { count: words })} · {t("editorial.characters", { count: value.length })}

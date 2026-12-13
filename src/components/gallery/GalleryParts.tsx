@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight, Folder, Image as ImageIcon, ImagePlus, Pencil, Trash2, X } from "lucide-react";
 import { PORTRAIT_ACCEPT } from "@/lib/portraitImage";
 import { LoadingDots } from "@/components/common/LoadingDots";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ImageDownloadButton } from "@/components/common/ImageDownloadButton";
 import { useConfirmImageRemoval } from "@/components/common/useConfirmImageRemoval";
 import { useFolderOptions } from "@/components/notes/FolderSelect";
@@ -180,9 +181,7 @@ export function PhotoTile({ image, url, position, onOpen }: { image: ProjectImag
           <PhotoCaption name={name} />
         </>
       ) : (
-        <span className="flex size-full items-center justify-center">
-          <LoadingDots className="size-5 text-muted-foreground" />
-        </span>
+        <Skeleton className="size-full rounded-none" />
       )}
     </button>
   );

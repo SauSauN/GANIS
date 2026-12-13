@@ -34,7 +34,7 @@ import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { doubleClickHint, onRowDoubleClick } from "@/lib/doubleClick";
 import { IconSwap } from "@/components/common/IconSwap";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonOutline } from "@/components/ui/skeleton";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 
 /**
@@ -430,7 +430,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
   if (!structure) {
     return (
       <Shell feature={feature} scrollRef={scrollRef}>
-        <TabLoading label={t("plan.loading")} />
+        <SkeletonOutline label={t("plan.loading")} />
       </Shell>
     );
   }

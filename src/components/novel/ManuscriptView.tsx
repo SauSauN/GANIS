@@ -17,7 +17,7 @@ import { useAuthStore } from "@/stores/authStore";
 import type { Project, StructureNode } from "@/types";
 import "@/components/novel/manuscript.css";
 import { IconSwap } from "@/components/common/IconSwap";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonText } from "@/components/ui/skeleton";
 
 interface ManuscriptViewProps {
   project: Project;
@@ -33,7 +33,7 @@ const TOC_KEY = "ganis.manuscript.toc";
  * copie n'est gardée : déplacer une scène dans le plan la déplace ici.
  */
 export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptViewProps) {
-  const { t } = useTranslation("novel");
+  const { t, i18n } = useTranslation("novel");
   const { structure, labelOf } = useProjectStructure(project.id);
   const username = useAuthStore((s) => s.user?.username ?? null);
   const label = useCallback((node: StructureNode) => labelOf(node), [labelOf]);
@@ -87,6 +87,8 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
     const rounded = total < 1000 ? total : Math.round(total / 1000) * 1000;
     return {
       title: project.name,
+      author: username || undefined,
+      language: i18n.language.slice(0, 2),
       subtitle: [...(username ? [username] : []), t("manuscript.approxWords", { words: rounded.toLocaleString() })],
       titlePage: true,
       blocks,
@@ -96,7 +98,7 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
   if (!structure || !manuscript.ready) {
     return (
       <main className="flex min-h-0 flex-1 items-center justify-center text-sm text-muted-foreground">
-        <TabLoading label={t("text.loading")} />
+        <SkeletonText label={t("text.loading")} className="self-start px-6 py-12" />
       </main>
     );
   }
@@ -138,7 +140,15 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
             <RefreshCw />
             {t("manuscript.refresh")}
           </Button>
-          <ExportMenu label={t("manuscript.export")} dialogTitle={t("manuscript.dialogTitle")} fileBase={project.name} build={buildExport} disabled={empty} />
+          <ExportMenu
+            label={t("manuscript.export")}
+            dialogTitle={t("manuscript.dialogTitle")}
+            fileBase={project.name}
+            build={buildExport}
+            disabled={empty}
+            projectId={project.id}
+            epub
+          />
         </div>
       </div>
 

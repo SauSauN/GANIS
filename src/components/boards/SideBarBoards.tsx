@@ -7,6 +7,7 @@ import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { cn } from "@/lib/utils";
 import { useBoardStore, useProjectBoards } from "@/stores/boardStore";
+import { SkeletonTree } from "@/components/ui/skeleton";
 
 interface SideBarBoardsProps {
   projectId: string;
@@ -56,7 +57,7 @@ export function SideBarBoards({ projectId, activeTab, onOpenFeature }: SideBarBo
           {error}
         </p>
       ) : !loaded ? (
-        <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("boards.loading")}</p>
+        <SkeletonTree label={t("boards.loading")} />
       ) : boards.length === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t("boards.empty")}</p>
       ) : (

@@ -49,7 +49,7 @@ import type { StructureNode } from "@/types";
 import { toast } from "@/stores/toastStore";
 import { ActionMenu } from "@/components/documents/ActionMenu";
 import { IconSwap } from "@/components/common/IconSwap";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonText } from "@/components/ui/skeleton";
 
 const TOC_KEY = "ganis.plot.reading.toc";
 const MODE_KEY = "ganis.plot.reading.mode";
@@ -222,7 +222,7 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
             {error}
           </p>
         ) : (
-          <TabLoading label={t("loading")} />
+          <SkeletonText label={t("loading")} className="self-start px-6 py-12" />
         )}
       </main>
     );

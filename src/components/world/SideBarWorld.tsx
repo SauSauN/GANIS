@@ -11,6 +11,7 @@ import { useWorldEntries } from "@/stores/worldStore";
 import { useSheetDisplay } from "@/stores/sheetDisplayStore";
 import type { WorldModule } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
+import { SkeletonTree } from "@/components/ui/skeleton";
 
 /** Clé d'un groupe replié (catégorie, ou `null` pour les types inconnus). */
 const groupKey = (category: string | null) => category ?? "_other";
@@ -96,7 +97,7 @@ export function SideBarWorld({
           {error}
         </p>
       ) : !loaded ? (
-        <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
+        <SkeletonTree label={t("sidebar.loading")} />
       ) : entries.length === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t(`${module}.sidebar.empty`)}</p>
       ) : !panelTree ? (

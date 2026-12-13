@@ -494,6 +494,8 @@ export function useScriptExportLabels(): ScriptExportLabels {
     },
     frontMatter: t("export.frontMatter"),
     backMatter: t("export.backMatter"),
+    letteringSubtitle: t("export.letteringSubtitle"),
+    noText: t("export.noText"),
   };
 }
 
@@ -501,11 +503,14 @@ export function useScriptExportLabels(): ScriptExportLabels {
 export function ScriptExportMenu({
   fileBase,
   build,
+  buildLettering,
   disabled,
   compact,
 }: {
   fileBase: string;
   build: () => ExportDocument;
+  /** Script pour le lettreur : seulement les textes, numérotés page par page. */
+  buildLettering?: () => ExportDocument;
   disabled?: boolean;
   compact?: boolean;
 }) {
@@ -517,6 +522,7 @@ export function ScriptExportMenu({
       fileBase={`${fileBase} — ${t("export.fileSuffix")}`}
       build={build}
       disabled={disabled}
+      alternate={buildLettering ? { label: t("export.lettering"), fileBase: `${fileBase} — ${t("export.letteringSuffix")}`, build: buildLettering } : undefined}
     />
   );
 }

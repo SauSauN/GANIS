@@ -209,6 +209,8 @@
     },
     "reference": {
       "undoDeletion": "Annuler la dernière suppression (hors d'un champ)",
+      "panelNavigate": "Panneau du milieu : élément précédent ou suivant (Début, Fin : premier, dernier)",
+      "panelTree": "Panneau du milieu : replier ou déplier un dossier",
       "escape": "Fermer une fenêtre ou un menu",
       "quit": "Quitter GANIS",
       "moveTab": "Déplacer l'onglet",

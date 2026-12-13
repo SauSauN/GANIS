@@ -23,7 +23,7 @@ import { useProjectPlot } from "@/stores/plotStore";
 import { usesMangaTools, type Project, type StructureNode } from "@/types";
 import "@/components/novel/manuscript.css";
 import { IconSwap } from "@/components/common/IconSwap";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonText } from "@/components/ui/skeleton";
 
 interface StoryReadViewProps {
   project: Project;
@@ -45,7 +45,7 @@ type Heading = Extract<StoryEntry, { kind: "heading" }>;
  * Ouverte par le bouton ▶ de la barre de titre (voir `readStory`).
  */
 export function StoryReadView({ project, feature, onOpenFeature }: StoryReadViewProps) {
-  const { t } = useTranslation("structure");
+  const { t, i18n } = useTranslation("structure");
   const { structure, labelOf } = useProjectStructure(project.id);
   const label = useCallback((node: StructureNode) => labelOf(node), [labelOf]);
   const manuscript = useManuscript(project.id, label);
@@ -118,13 +118,20 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
         if (entry.event.note.trim()) blocks.push(...htmlToBlocks(textToHtml(entry.event.note)));
       }
     }
-    return { title: project.name, subtitle: username ? [username] : [], titlePage: true, blocks };
+    return {
+      title: project.name,
+      author: username || undefined,
+      language: i18n.language.slice(0, 2),
+      subtitle: username ? [username] : [],
+      titlePage: true,
+      blocks,
+    };
   }
 
   if (!structure || !manuscript.ready) {
     return (
       <main className="flex min-h-0 flex-1 items-center justify-center text-sm text-muted-foreground">
-        <TabLoading label={t("reading.loading")} />
+        <SkeletonText label={t("reading.loading")} className="self-start px-6 py-12" />
       </main>
     );
   }
@@ -151,7 +158,15 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
             <RefreshCw />
             {t("reading.refresh")}
           </Button>
-          <ExportMenu label={t("reading.export")} dialogTitle={t("reading.dialogTitle")} fileBase={project.name} build={buildExport} disabled={empty} />
+          <ExportMenu
+            label={t("reading.export")}
+            dialogTitle={t("reading.dialogTitle")}
+            fileBase={project.name}
+            build={buildExport}
+            disabled={empty}
+            projectId={project.id}
+            epub
+          />
         </div>
       </div>
 

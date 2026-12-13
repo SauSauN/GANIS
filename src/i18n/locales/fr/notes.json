@@ -220,5 +220,16 @@
     "banner": "Note système : elle reprend la fiche. Les titres sont fixes ; le texte écrit sous un titre est enregistré dans la fiche, en texte simple. La mise en forme (police, taille, listes) reste dans la note, et se perd pour une section dont le texte est modifié depuis la fiche.",
     "folder": "Dossier système"
   },
-  "colorLabel": "Couleur"
+  "colorLabel": "Couleur",
+  "comments": {
+    "title": "Commentaires de relecture",
+    "addMenu": "Commenter la sélection",
+    "note": "Remarque",
+    "placeholder": "Ex. À revoir : le rythme ralentit ici. (Ctrl+Entrée pour ajouter)",
+    "add": "Ajouter",
+    "cancel": "Annuler",
+    "show": "Voir",
+    "resolve": "Résolu",
+    "resolveHint": "Retire le commentaire ; le texte ne change pas."
+  }
 }

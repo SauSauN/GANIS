@@ -45,7 +45,7 @@ import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { IconSwap } from "@/components/common/IconSwap";
 import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonLines, SkeletonStatus } from "@/components/ui/skeleton";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 import { useInspectorSlot } from "@/components/ui/inspectorSlot";
 import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
@@ -160,7 +160,9 @@ export function PageScriptCard({ draft, failed, onChange, characters, locations,
           {t("page.failed")}
         </p>
       ) : !draft || !stats ? (
-        <TabLoading label={t("page.loading")} />
+        <SkeletonStatus label={t("page.loading")}>
+          <SkeletonLines lines={6} />
+        </SkeletonStatus>
       ) : (
         <div className="space-y-4">
           {volume === "high" && settings?.pageWordsMax && (

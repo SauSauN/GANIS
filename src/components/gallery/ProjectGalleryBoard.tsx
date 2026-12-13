@@ -18,7 +18,7 @@ import type { GalleryFolder, ProjectImage } from "@/types";
 import { sessionMap } from "@/lib/sessionCache";
 import { FolderCard, FolderNameDialog, GALLERY_MAX, GalleryImageDialog, GalleryLogoDialog, PhotoCaption, PhotoTile } from "@/components/gallery/GalleryParts";
 import { IconSwap } from "@/components/common/IconSwap";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonPages } from "@/components/ui/skeleton";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 /** Nombre maximal d'images par dossier, « Sans dossier » compris (le même que côté Rust, `MAX_GALLERY_IMAGES`). */
 export const MAX_PER_FOLDER = 30;
@@ -487,7 +487,11 @@ export function ProjectGalleryBoard({ projectId, info }: { projectId: string; /*
       <div className="screen-scroll relative flex min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
         <div className="@container mx-auto w-full max-w-5xl 2xl:max-w-7xl min-[137.5rem]:max-w-[100rem] px-6 pt-8 pb-24 lg:px-10">
           {!loaded ? (
-            <TabLoading label={t("gallery.loading")} />
+            <SkeletonPages
+              label={t("gallery.loading")}
+              aspect="aspect-square rounded-xl"
+              className="grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-4 gap-y-5"
+            />
           ) : images.length === 0 && folders.length === 0 && tab === "photos" ? (
             <button
               type="button"

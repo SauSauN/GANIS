@@ -28,6 +28,7 @@ import { toast } from "@/stores/toastStore";
 import { fileNameOf, notifyError, notifyExported, notifyInfo } from "@/lib/notify";
 import type { GanixImportMode, GanixPreview, Project } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
+import { SkeletonCardGrid } from "@/components/ui/skeleton";
 
 type Filter = "all" | "favorites" | "archived" | "trash";
 
@@ -619,7 +620,7 @@ export default function Dashboard() {
             {listVisible && filter !== "trash" && (
               <div id="projects-list">
                 {loading && projects.length === 0 ? (
-                  <p className="loading-delayed text-sm text-muted-foreground">{t("list.loading")}</p>
+                  <SkeletonCardGrid label={t("list.loading")} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 min-[137.5rem]:grid-cols-5" />
                 ) : visible.length === 0 ? (
                   <Card>
                     <CardHeader>
