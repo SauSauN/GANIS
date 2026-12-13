@@ -4,10 +4,10 @@ import { format } from "date-fns";
 import { enUS, fr } from "date-fns/locale";
 import { Archive, ArchiveRestore, Copy, Download, FileText, Globe, Lock, Pencil, Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ActionMenu, type MenuItem } from "@/components/documents/ActionMenu";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types";
-import { IconSwap } from "@/components/common/IconSwap";
 
 /** Format des dates de date-fns pour chaque langue de l'interface. */
 const DATE_LOCALES = { fr, en: enUS } as const;
@@ -28,8 +28,9 @@ interface ProjectCardProps {
 /**
  * Carte d'un projet sur le tableau de bord.
  *
- * Un clic sur la carte ouvre le projet. Les boutons d'action
- * bloquent la propagation pour ne pas déclencher l'ouverture.
+ * Un clic sur la carte ouvre le projet. Deux actions restent visibles
+ * (favori, modifier) ; les autres sont dans le menu « ⋯ ». Les boutons
+ * d'action bloquent la propagation pour ne pas déclencher l'ouverture.
  */
 export function ProjectCard({ project, busy = false, onOpen, onToggleFavorite, onToggleArchive, onEdit, onDuplicate, onExport, onDelete }: ProjectCardProps) {
   const { t, i18n } = useTranslation("projects");
@@ -42,6 +43,14 @@ export function ProjectCard({ project, busy = false, onOpen, onToggleFavorite, o
 
   const isPublic = project.visibility === "public";
   const VisibilityIcon = isPublic ? Globe : Lock;
+
+  /** Actions secondaires, rangées dans le menu « ⋯ » ; la suppression en dernier, à part. */
+  const menuItems: MenuItem[] = [
+    { id: "duplicate", label: t("card.duplicate"), icon: Copy, run: () => onDuplicate(project) },
+    ...(onExport ? [{ id: "export", label: t("card.export"), icon: Download, run: () => onExport(project) }] : []),
+    { id: "archive", label: archiveLabel, icon: project.isArchived ? ArchiveRestore : Archive, run: () => onToggleArchive(project) },
+    { id: "delete", label: t("card.delete"), icon: Trash2, danger: true, separated: true, run: () => onDelete(project) },
+  ];
 
   function action(handler: (project: Project) => void) {
     return (event: MouseEvent) => {
@@ -84,23 +93,8 @@ export function ProjectCard({ project, busy = false, onOpen, onToggleFavorite, o
               <Pencil className="h-4 w-4" />
             </Button>
 
-            <Button type="button" variant="ghost" size="icon-sm" title={t("card.duplicate")} aria-label={t("card.duplicate")} onClick={action(onDuplicate)}>
-              <Copy className="h-4 w-4" />
-            </Button>
-
-            {onExport && (
-              <Button type="button" variant="ghost" size="icon-sm" title={t("card.export")} aria-label={t("card.export")} onClick={action(onExport)}>
-                <Download className="h-4 w-4" />
-              </Button>
-            )}
-
-            <Button type="button" variant="ghost" size="icon-sm" title={archiveLabel} aria-label={archiveLabel} onClick={action(onToggleArchive)}>
-              <IconSwap state={project.isArchived}>{project.isArchived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}</IconSwap>
-            </Button>
-
-            <Button type="button" variant="ghost" size="icon-sm" title={t("card.delete")} aria-label={t("card.delete")} onClick={action(onDelete)}>
-              <Trash2 className="h-4 w-4 text-destructive" />
-            </Button>
+            {/* Le reste des actions, dans le menu « ⋯ ». */}
+            <ActionMenu label={t("card.moreActions")} items={menuItems} />
           </div>
         </div>
 

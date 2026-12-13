@@ -50,7 +50,8 @@
     "noDescription": "No description.",
     "updatedAt": "Updated {{date}}",
     "archived": "Archived",
-    "export": "Export as .ganix"
+    "export": "Export as .ganix",
+    "moreActions": "More actions"
   },
   "ganix": {
     "export": {

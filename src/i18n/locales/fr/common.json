@@ -30,7 +30,9 @@
     "delete": "Suppr",
     "backspace": "Retour arrière",
     "enter": "Entrée",
-    "space": "Espace"
+    "space": "Espace",
+    "home": "Début",
+    "end": "Fin"
   },
   "validation": {
     "usernameTooShort": "Le nom d'utilisateur doit contenir au moins 3 caractères.",

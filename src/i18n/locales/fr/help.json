@@ -185,14 +185,13 @@
   },
   "shortcuts": {
     "title": "Raccourcis clavier",
-    "description": "Les raccourcis de GANIS. Ceux de l'éditeur s'utilisent dans une note.",
     "groups": {
       "general": "Général",
       "tabs": "Onglets",
       "editor": "Éditeur de note"
     },
     "actions": {
-      "new": "Créer (selon le module)",
+      "new": "Créer",
       "save": "Enregistrer l'onglet",
       "saveAll": "Tout enregistrer",
       "closeTab": "Fermer l'onglet",
@@ -201,16 +200,16 @@
       "previousTab": "Onglet précédent",
       "guide": "Guide de démarrage",
       "shortcuts": "Raccourcis clavier",
-      "palette": "Palette : pages, actions, recherche",
-      "togglePanel": "Replier ou déplier le panneau du milieu (hors de l'éditeur)",
-      "search": "Rechercher dans le projet (loupe)",
+      "palette": "Palette de commandes",
+      "togglePanel": "Replier le panneau du milieu",
+      "search": "Rechercher dans le projet",
       "center": "Aide de GANIS",
-      "readStory": "Lire toute l'histoire / quitter la lecture"
+      "readStory": "Lire toute l'histoire"
     },
     "reference": {
-      "undoDeletion": "Annuler la dernière suppression (hors d'un champ)",
-      "panelNavigate": "Panneau du milieu : élément précédent ou suivant (Début, Fin : premier, dernier)",
-      "panelTree": "Panneau du milieu : replier ou déplier un dossier",
+      "undoDeletion": "Annuler une suppression",
+      "panelNavigate": "Panneau du milieu : se déplacer",
+      "panelTree": "Panneau du milieu : replier un dossier",
       "escape": "Fermer une fenêtre ou un menu",
       "quit": "Quitter GANIS",
       "moveTab": "Déplacer l'onglet",
@@ -223,15 +222,17 @@
       "strike": "Barré",
       "highlight": "Surligner",
       "code": "Code",
-      "headings": "Titre 1, 2, 3",
+      "headings": "Titres 1 à 3",
       "paragraph": "Paragraphe",
       "orderedList": "Liste numérotée",
       "bulletList": "Liste à puces",
-      "taskList": "Liste de cases à cocher",
+      "taskList": "Cases à cocher",
       "quote": "Citation",
-      "align": "Aligner : gauche, centre, droite, justifié",
-      "indent": "Augmenter / diminuer le retrait d'une liste"
-    }
+      "align": "Aligner le texte",
+      "indent": "Retrait d'une liste"
+    },
+    "search": "Rechercher un raccourci",
+    "none": "Aucun raccourci."
   },
   "about": {
     "tagline": "L'atelier des auteurs et des scénaristes.",

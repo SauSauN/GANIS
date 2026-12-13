@@ -1,7 +1,21 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, ChevronRight, FilePlus2, Folder, FolderLock, FolderOpen, FolderPlus, NotebookText, Pencil, Pin, Trash2 } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  FilePlus2,
+  Folder,
+  FolderLock,
+  FolderOpen,
+  FolderPlus,
+  MoreHorizontal,
+  NotebookText,
+  Pencil,
+  Pin,
+  Trash2,
+} from "lucide-react";
+import { ActionMenu } from "@/components/documents/ActionMenu";
 import { TreeGuides } from "@/components/common/TreeGuides";
 import { NoteItemMenu } from "@/components/common/PanelItemMenus";
 import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
@@ -422,18 +436,27 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
                   </button>
 
                   {!folder.system && (
-                    <div
-                      role="group"
-                      aria-label={t("sidebar.actions")}
-                      className="pointer-events-none absolute inset-y-0 right-0 flex items-center rounded-r-md bg-sidebar pl-1 opacity-0 transition-opacity group-focus-within/folder:pointer-events-auto group-focus-within/folder:opacity-100 group-hover/folder:pointer-events-auto group-hover/folder:opacity-100"
-                    >
-                      {iconButton(t("sidebar.newNoteIn"), <FilePlus2 className="size-3.5" />, () => void newNote(folder.id))}
-                      {iconButton(t("sidebar.newSubfolder"), <FolderPlus className="size-3.5" />, () => startFolder(folder.id))}
-                      {iconButton(t("sidebar.rename"), <Pencil className="size-3" />, () => {
-                        setDraftParent(undefined);
-                        setRenaming(folder.id);
-                      })}
-                      {iconButton(t("sidebar.delete"), <Trash2 className="size-3" />, () => setDeleting(folder))}
+                    // Un seul bouton « ⋯ » au survol ; il reste visible tant que son menu est ouvert.
+                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center rounded-r-md bg-sidebar pl-1 opacity-0 transition-opacity group-focus-within/folder:pointer-events-auto group-focus-within/folder:opacity-100 group-hover/folder:pointer-events-auto group-hover/folder:opacity-100 has-[[aria-expanded=true]]:pointer-events-auto has-[[aria-expanded=true]]:opacity-100">
+                      <ActionMenu
+                        label={t("sidebar.actions")}
+                        className="size-6 hover:bg-sidebar-accent"
+                        trigger={<MoreHorizontal className="size-3.5" />}
+                        items={[
+                          { id: "note", label: t("sidebar.newNoteIn"), icon: FilePlus2, run: () => void newNote(folder.id) },
+                          { id: "folder", label: t("sidebar.newSubfolder"), icon: FolderPlus, run: () => startFolder(folder.id) },
+                          {
+                            id: "rename",
+                            label: t("sidebar.rename"),
+                            icon: Pencil,
+                            run: () => {
+                              setDraftParent(undefined);
+                              setRenaming(folder.id);
+                            },
+                          },
+                          { id: "delete", label: t("sidebar.delete"), icon: Trash2, danger: true, separated: true, run: () => setDeleting(folder) },
+                        ]}
+                      />
                     </div>
                   )}
                 </li>
