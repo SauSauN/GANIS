@@ -184,7 +184,7 @@ export function WorldCreateView({
             </Button>
           </div>
         ) : (
-          <SkeletonSheet label={t("list.loading")} profile={false} cards={1} />
+          <SkeletonSheet label={t("list.loading")} profile="banner" />
         )}
       </PageShell>
     );

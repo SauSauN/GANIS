@@ -227,7 +227,7 @@ export function IdleLock() {
       aria-modal="true"
       aria-labelledby="idle-lock-title"
       aria-describedby="idle-lock-description"
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-background/95 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-(--z-lock) flex items-center justify-center bg-background/95 p-4 backdrop-blur-md"
     >
       <form onSubmit={(event) => void unlock(event)} className="w-full max-w-sm space-y-5 rounded-xl border bg-card p-6 shadow-xl">
         <div className="flex items-center gap-3">

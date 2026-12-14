@@ -13,6 +13,7 @@ import { CARD_H, CARD_W, kinOf, layoutFamilyTree, type FamilyLine, type Kin } fr
 import { emptyRelation } from "@/lib/relations";
 import { cn } from "@/lib/utils";
 import type { Character, FamilyLink, Relation, RelationInput } from "@/types";
+import { readStored, writeStored } from "@/lib/storage";
 
 /*
  * Arbre d'un personnage (Relations › Graphe › Arbre) : sa famille seulement,
@@ -222,7 +223,7 @@ function FamilyTreeCanvas({ projectId, characters, relations, rootId, fitKey, on
   const [othersOpen, setOthersOpen] = useState(false);
   const [legendOpen, setLegendOpenState] = useState(() => {
     try {
-      return localStorage.getItem(LEGEND_KEY) === "1";
+      return readStored(LEGEND_KEY) === "1";
     } catch {
       return false;
     }
@@ -230,7 +231,7 @@ function FamilyTreeCanvas({ projectId, characters, relations, rootId, fitKey, on
   const setLegendOpen = (open: boolean) => {
     setLegendOpenState(open);
     try {
-      localStorage.setItem(LEGEND_KEY, open ? "1" : "0");
+      writeStored(LEGEND_KEY, open ? "1" : "0");
     } catch {
       /* préférence non retenue */
     }
@@ -491,7 +492,7 @@ function FamilyTreeCanvas({ projectId, characters, relations, rootId, fitKey, on
               aria-expanded={othersOpen}
               onClick={() => setOthersOpen((o) => !o)}
             >
-              <TriangleAlert className="text-amber-500" />
+              <TriangleAlert className="text-warning" />
               {t("tree.toSpecify", { count: others.length })}
             </Button>
             {othersOpen && (

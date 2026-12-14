@@ -15,7 +15,7 @@ import { structureNodeTabId } from "@/lib/structure";
 import { cn } from "@/lib/utils";
 import { REVISION_COLORS, type FilmDetails, type Project, type RevisionColor, type SceneBlock } from "@/types";
 import { useFilmScript } from "./useFilmScript";
-import { SkeletonText } from "@/components/ui/skeleton";
+import { SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 
 /** Couleur d'écran de chaque révision de tournage. */
 export const REVISION_SWATCH: Record<RevisionColor, string> = {
@@ -240,7 +240,7 @@ export function SeriesReadView({ project, feature, onOpenFeature }: SeriesReadVi
             {t("read.failed")}
           </p>
         ) : !structure || script.loading ? (
-          <SkeletonText label={t("read.loading")} />
+          <ScreenplaySkeleton label={t("read.loading")} />
         ) : entries.length === 0 ? (
           <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
             {actor ? t("sides.none") : film ? t("film.empty") : t("read.empty")}
@@ -407,5 +407,41 @@ function ScriptBlock({
       {mark}
       {content}
     </p>
+  );
+}
+
+/**
+ * Chargement de la lecture : la même page de script (cadre, police à chasse
+ * fixe), un en-tête d'épisode, puis des scènes (en-tête numéroté, action,
+ * nom du personnage centré, réplique en colonne étroite).
+ */
+function ScreenplaySkeleton({ label }: { label: string }) {
+  return (
+    <SkeletonStatus label={label} className="mx-auto max-w-3xl rounded-xl border bg-card px-6 py-10 font-mono text-sm leading-6 shadow-sm sm:px-14">
+      <div className="mb-6 border-b pb-3 font-sans">
+        <SkeletonLine className="text-lg" width="w-1/3" />
+        <SkeletonLine className="mt-1 text-sm" width="w-1/2" />
+      </div>
+      {[0, 1].map((scene) => (
+        <div key={scene} className="mb-6">
+          <div className="flex items-center gap-2 font-bold">
+            <SkeletonLine className="w-12 shrink-0" width="w-5" />
+            <SkeletonLine className="min-w-0 flex-1" width={widthAt(scene + 1)} />
+            <SkeletonLine className="w-12 shrink-0 justify-end" width="w-5" />
+          </div>
+          <div className="mt-3">
+            <SkeletonLine width="w-full" />
+            <SkeletonLine width={widthAt(scene + 4)} />
+          </div>
+          {[0, 1].map((reply) => (
+            <div key={reply} className="mx-auto mt-3 max-w-[22rem]">
+              <SkeletonLine className="justify-center font-bold" width="w-24" />
+              <SkeletonLine width="w-full" />
+              <SkeletonLine width={widthAt(scene + reply + 2)} />
+            </div>
+          ))}
+        </div>
+      ))}
+    </SkeletonStatus>
   );
 }

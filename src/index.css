@@ -63,6 +63,14 @@
  * Les valeurs marquées (dérivé) ne figurent pas dans ta table : ajustables.
  */
 :root {
+  /* Couches (z-index), du plus bas au plus haut. Les valeurs 0 à 40 de
+     Tailwind restent pour l'empilement à l'intérieur d'un écran. */
+  --z-dialog: 50; /* fenêtres et panneaux modaux */
+  --z-popover: 60; /* menus, listes, popovers, notifications */
+  --z-notice: 65; /* progression d'une tâche longue, au-dessus des notifications */
+  --z-tooltip: 70; /* infobulles */
+  --z-lock: 100; /* verrouillage après inactivité */
+
   /* Images du panneau du milieu (Paramètres › Apparence). */
   --panel-thumb: 1.5rem;
   --background: #fafafd;

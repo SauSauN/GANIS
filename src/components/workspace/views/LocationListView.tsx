@@ -29,7 +29,8 @@ import { TreeGuides } from "@/components/common/TreeGuides";
 import { useLocationImageUrl, useLocationStore, useProjectLocations } from "@/stores/locationStore";
 import type { CustomLocationType, Location } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
-import { SkeletonCardGrid, SkeletonOutline } from "@/components/ui/skeleton";
+import { SkeletonFilterBar, SkeletonLine, SkeletonProfileGrid, SkeletonStatus, SkeletonTreeRows } from "@/components/ui/skeleton";
+import { readStored, writeStored } from "@/lib/storage";
 
 interface LocationListViewProps {
   projectId: string;
@@ -47,7 +48,7 @@ const LAYOUT_KEY = "ganis.locations.layout";
 
 function loadLayout(): Layout {
   try {
-    return localStorage.getItem(LAYOUT_KEY) === "grid" ? "grid" : "tree";
+    return readStored(LAYOUT_KEY) === "grid" ? "grid" : "tree";
   } catch {
     return "tree";
   }
@@ -55,7 +56,7 @@ function loadLayout(): Layout {
 
 function saveLayout(layout: Layout) {
   try {
-    localStorage.setItem(LAYOUT_KEY, layout);
+    writeStored(LAYOUT_KEY, layout);
   } catch {
     // Stockage indisponible : le choix vaut pour cette session.
   }
@@ -161,7 +162,7 @@ export function LocationListView({ projectId, feature, onOpenFeature }: Location
 
   if (!loaded) {
     return (
-      <PageShell title={feature.label}>
+      <PageShell title={feature.label} description={error ? undefined : <SkeletonLine className="text-sm leading-6" width="w-28" />} actions={createButton}>
         {error ? (
           <div className="space-y-3">
             <p role="alert" className="text-sm text-destructive">
@@ -171,15 +172,12 @@ export function LocationListView({ projectId, feature, onOpenFeature }: Location
               {t("list.retry")}
             </Button>
           </div>
-        ) : layout === "grid" ? (
-          <SkeletonCardGrid
-            label={t("list.loading")}
-            media="image"
-            toolbar
-            className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4"
-          />
         ) : (
-          <SkeletonOutline label={t("list.loading")} />
+          // Même bloc que la liste chargée : barre de filtres, puis cartes ou arborescence.
+          <SkeletonStatus label={t("list.loading")}>
+            <SkeletonFilterBar selects={["w-56"]} />
+            {layout === "grid" ? <SkeletonProfileGrid /> : <SkeletonTreeRows />}
+          </SkeletonStatus>
         )}
       </PageShell>
     );

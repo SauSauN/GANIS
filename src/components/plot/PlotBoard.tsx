@@ -74,6 +74,7 @@ import { doubleClickHint } from "@/lib/doubleClick";
 import { INFO_KEY, PANEL_KEY, readView, writeView } from "@/components/plot/plotViewPrefs";
 import { TensionCurve } from "@/components/plot/TensionCurve";
 import { TabLoading } from "@/components/common/TabLoading";
+import { readStored, writeStored } from "@/lib/storage";
 
 type Drag =
   | { type: "move"; id: string; left: number; top: number; column: number; row: number; moved: boolean }
@@ -112,14 +113,14 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
   const [clean, setClean] = useState(false);
   const [panelOpen, setPanelOpen] = useState(() => {
     try {
-      return localStorage.getItem(PANEL_KEY) !== "0";
+      return readStored(PANEL_KEY) !== "0";
     } catch {
       return true;
     }
   });
   const [infoOpen, setInfoOpen] = useState(() => {
     try {
-      return localStorage.getItem(INFO_KEY) === "1";
+      return readStored(INFO_KEY) === "1";
     } catch {
       return false;
     }
@@ -651,7 +652,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
   function setPanel(open: boolean) {
     setPanelOpen(open);
     try {
-      localStorage.setItem(PANEL_KEY, open ? "1" : "0");
+      writeStored(PANEL_KEY, open ? "1" : "0");
     } catch {
       // Préférence gardée pour cette séance.
     }
@@ -660,7 +661,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
   function toggleInfo() {
     setInfoOpen((open) => {
       try {
-        localStorage.setItem(INFO_KEY, open ? "0" : "1");
+        writeStored(INFO_KEY, open ? "0" : "1");
       } catch {
         // Préférence gardée pour cette séance.
       }

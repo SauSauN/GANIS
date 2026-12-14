@@ -6,7 +6,7 @@ import { PresenceTable } from "@/components/structure/PresenceTable";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { PageShell } from "@/components/workspace/views/PageShell";
-import { SkeletonList } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 import { fullName } from "@/lib/characters";
 import { panelPresences, presenceTable } from "@/lib/continuity";
 import { mangaLevels, pagesInOrder, panelsByPage } from "@/lib/manga";
@@ -107,13 +107,38 @@ export function ContinuityView({ project, feature, onOpenFeature }: ContinuityVi
     return c ? fullName(c) || "—" : "—";
   };
 
-  const select = "h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring";
+  const select =
+    "h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
   // Découpage ou cases pas encore chargés : un indicateur dans la page.
   if ((!structure || panels === null) && !panelsError) {
     return (
-      <PageShell title={feature.label}>
-        <SkeletonList label={t("loading", { ns: "common" })} />
+      // Même page que le parcours : barre (mode, personnage), puis frise de cases.
+      <PageShell
+        title={feature.label}
+        toolbar={
+          <>
+            <Skeleton className="h-8 w-56 rounded-md" />
+            <Skeleton className="h-8 w-72 rounded-md" />
+          </>
+        }
+      >
+        <SkeletonStatus label={t("loading", { ns: "common" })} className="relative space-y-3 border-l border-border/70 pl-6">
+          {Array.from({ length: 4 }, (_, index) => (
+            <div key={index} className="rounded-xl border bg-card px-5 py-4 shadow-sm">
+              <SkeletonLine className="text-xs" width="w-40" />
+              <SkeletonLine className="mt-3 text-base" width="w-20" />
+              <div className="mt-1.5 text-sm leading-6">
+                <SkeletonLine width="w-full" />
+                <SkeletonLine width={widthAt(index)} />
+              </div>
+              <div className="mt-4 flex gap-4 border-t pt-3 text-xs">
+                <SkeletonLine width="w-24" />
+                <SkeletonLine width="w-20" />
+              </div>
+            </div>
+          ))}
+        </SkeletonStatus>
       </PageShell>
     );
   }

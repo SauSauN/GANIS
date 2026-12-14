@@ -197,7 +197,7 @@ export function WorldEditView({
             </Button>
           </div>
         ) : (
-          <SkeletonSheet label={t("edit.loading")} />
+          <SkeletonSheet label={t("edit.loading")} profile="banner" />
         )}
       </PageShell>
     );

@@ -38,7 +38,7 @@ import { cn } from "@/lib/utils";
 import { useTrashStore } from "@/stores/trashStore";
 import type { Activity, HistoryKind } from "@/types";
 import { errorText } from "@/lib/errors";
-import { SkeletonList } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 
 const ICONS: Record<HistoryKind, LucideIcon> = {
   character: UserRound,
@@ -173,7 +173,25 @@ export function HistoryView({ projectId, feature, onOpenFeature }: HistoryViewPr
       )}
 
       {items === null && !error ? (
-        <SkeletonList label={t("loading")} count={8} />
+        // Même bloc que l’historique : jours, puis lignes (heure, pastille, nom, genre, action).
+        <SkeletonStatus label={t("loading")} className="space-y-6">
+          {[5, 3].map((rows, group) => (
+            <section key={group}>
+              <SkeletonLine className="mb-2 text-xs" width="w-24" />
+              <div className="divide-y rounded-xl border bg-card shadow-sm">
+                {Array.from({ length: rows }, (_, index) => (
+                  <div key={index} className="flex items-center gap-3 px-4 py-3">
+                    <SkeletonLine className="w-11 shrink-0 text-xs" width="w-9" />
+                    <Skeleton className="size-9 shrink-0 rounded-lg" />
+                    <SkeletonLine className="min-w-0 flex-1" width={widthAt(group * 5 + index)} />
+                    <SkeletonLine className="hidden w-16 shrink-0 text-xs sm:flex" width="w-full" />
+                    <SkeletonLine className="w-28 shrink-0 justify-end text-xs" width="w-16" />
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+        </SkeletonStatus>
       ) : days.length === 0 ? (
         <div className="rounded-xl border border-dashed px-6 py-14 text-center text-sm text-muted-foreground">{t("empty")}</div>
       ) : (

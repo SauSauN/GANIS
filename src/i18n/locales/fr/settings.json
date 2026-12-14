@@ -207,6 +207,20 @@
       "on": "Activé : le clic droit ouvre le menu de l'élément.",
       "off": "Désactivé : le clic droit ne fait rien ; le clic gauche ouvre toujours la fiche."
     },
+    "workspaceDisplay": {
+      "title": "Affichage des écrans",
+      "description": "Choisissez comment les écrans s'ouvrent dans l'espace de travail. Ce réglage vaut pour tous vos projets.",
+      "options": {
+        "tabs": {
+          "label": "Onglets",
+          "description": "Chaque écran s'ouvre dans un onglet ; passez de l'un à l'autre."
+        },
+        "single": {
+          "label": "Écran unique",
+          "description": "Un seul écran à la fois, sans onglets : en ouvrir un autre remplace le précédent."
+        }
+      }
+    },
     "previewTabs": {
       "title": "Onglets d'aperçu",
       "description": "Comme dans VS Code : un simple clic sur un élément du panneau du milieu l'ouvre dans un onglet provisoire (titre en italique), remplacé par le prochain élément ouvert de la même façon. Un double-clic sur l'élément ou sur l'onglet, une modification ou l'épinglage le gardent ouvert.",

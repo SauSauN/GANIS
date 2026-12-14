@@ -2,13 +2,14 @@ import { useTranslation } from "react-i18next";
 import { Drama, Flag, ListTree, MapPin, NotebookText, Package, PawPrint, StickyNote, UserPlus, Zap, type LucideIcon } from "lucide-react";
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { readStored, writeStored } from "@/lib/storage";
 
 /** Dernier type créé depuis cette fenêtre : proposé en premier la fois suivante. */
 const LAST_KEY = "ganis.createChooser.last";
 
 function readLast(): string | null {
   try {
-    return localStorage.getItem(LAST_KEY);
+    return readStored(LAST_KEY);
   } catch {
     return null;
   }
@@ -62,7 +63,7 @@ export function CreateChooser({ world = {}, open, onClose, onOpenFeature }: Crea
   function choose(feature: string) {
     const choice = choices.find((item) => item.feature === feature);
     try {
-      if (choice) localStorage.setItem(LAST_KEY, choice.id);
+      if (choice) writeStored(LAST_KEY, choice.id);
     } catch {
       /* stockage indisponible : pas de suggestion */
     }

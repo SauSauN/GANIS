@@ -8,6 +8,9 @@ import { PanelLeft, PanelRight, Circle, Maximize2, Minimize2, Pin, PinOff, X, ty
 import { tabsToClose, type CloseScope } from "@/lib/tabLayout";
 import { cn } from "@/lib/utils";
 import { IconSwap } from "@/components/common/IconSwap";
+import { moveMenuFocus } from "@/lib/menuKeys";
+import { formatCombo, shortcutOf } from "@/lib/shortcuts";
+import { useKeyLabels } from "@/lib/keyLabels";
 
 /** Un onglet tel qu'affiché dans la barre. */
 export interface TabInfo {
@@ -389,38 +392,11 @@ function TabContextMenu({ tab, x, y, counts, onTogglePin, onCloseTabs, onDismiss
 
   /** Flèches haut / bas, Origine / Fin : passe d'un choix à l'autre. */
   function onMenuKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const items = Array.from(ref.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? []);
+    if (moveMenuFocus(event, ref.current)) return;
 
-    if (items.length === 0) {
-      return;
-    }
-
-    const current = items.indexOf(document.activeElement as HTMLButtonElement);
-
-    let next: number | null = null;
-
-    switch (event.key) {
-      case "ArrowDown":
-        next = current < 0 ? 0 : (current + 1) % items.length;
-        break;
-      case "ArrowUp":
-        next = current < 0 ? items.length - 1 : (current - 1 + items.length) % items.length;
-        break;
-      case "Home":
-        next = 0;
-        break;
-      case "End":
-        next = items.length - 1;
-        break;
-      case "Tab":
-        event.preventDefault();
-        onDismiss(true);
-        return;
-    }
-
-    if (next !== null) {
+    if (event.key === "Tab") {
       event.preventDefault();
-      items[next].focus();
+      onDismiss(true);
     }
   }
 
@@ -437,7 +413,7 @@ function TabContextMenu({ tab, x, y, counts, onTogglePin, onCloseTabs, onDismiss
       onKeyDown={onMenuKeyDown}
       onContextMenu={(event) => event.preventDefault()}
       style={{ left: position.left, top: position.top }}
-      className="fixed z-50 min-w-60 rounded-lg border bg-popover p-1 text-popover-foreground shadow-md"
+      className="fixed z-(--z-popover) min-w-60 rounded-lg border bg-popover p-1 text-popover-foreground shadow-md"
     >
       <MenuItem icon={tab.pinned ? PinOff : Pin} label={tab.pinned ? t("menu.unpin") : t("menu.pin")} onSelect={() => run(onTogglePin)} />
 
@@ -687,6 +663,81 @@ export function WorkspaceTabs({
           onCloseTabs={(scope) => onCloseTabs(menuTab.id, scope)}
           onDismiss={dismissMenu}
         />
+      )}
+    </div>
+  );
+}
+
+// ----------------------------------------------------------------------------
+// Écran unique (Paramètres › Apparence › Affichage des écrans)
+// ----------------------------------------------------------------------------
+
+interface WorkspaceScreenBarProps {
+  /** L'écran affiché, ou `null` s'il n'y en a aucun (la barre disparaît). */
+  tab: TabInfo | null;
+  maximized: boolean;
+  onToggleMaximize: (id: string) => void;
+  onRestore: () => void;
+  onPreview?: () => void;
+  previewActive?: boolean;
+}
+
+/**
+ * Barre de l'écran unique : pas d'onglets, seulement le titre de l'écran
+ * affiché (son icône, son nom, le point ● s'il a des modifications non
+ * enregistrées), et les mêmes boutons à droite que la barre d'onglets.
+ * Double-clic sur le titre : agrandir ou rétablir, comme sur un onglet.
+ */
+export function WorkspaceScreenBar({ tab, maximized, onToggleMaximize, onRestore, onPreview, previewActive }: WorkspaceScreenBarProps) {
+  const { t } = useTranslation(["tabs", "unsaved"]);
+  const keyLabels = useKeyLabels();
+  const closeCombo = shortcutOf("closeTab");
+
+  if (!tab) return null;
+  const Icon = tab.icon;
+
+  return (
+    <div className="flex h-9 shrink-0 border-b border-border bg-card" data-testid="screen-bar">
+      <h2
+        className="flex min-w-0 flex-1 items-center gap-2 px-3 text-sm font-medium select-none"
+        onDoubleClick={() => onToggleMaximize(tab.id)}
+        title={[
+          tab.label,
+          maximized ? t("tab.restoreHint") : t("tab.maximizeHint"),
+          closeCombo && t("screen.closeHint", { keys: formatCombo(closeCombo, keyLabels) }),
+        ]
+          .filter(Boolean)
+          .join("\n")}
+      >
+        <Icon className="size-4 shrink-0 text-primary" aria-hidden="true" />
+        <span className="truncate">{tab.label}</span>
+        {tab.dirty && <Circle className="size-2 shrink-0 fill-current text-foreground" aria-label={t("unsaved:tab.unsaved")} />}
+      </h2>
+
+      {onPreview && (
+        <button
+          type="button"
+          onClick={onPreview}
+          title={previewActive ? t("tab.backToForm") : t("tab.preview")}
+          aria-label={previewActive ? t("tab.backToForm") : t("tab.preview")}
+          aria-pressed={previewActive}
+          data-testid="preview-toggle"
+          className="flex w-9 shrink-0 items-center justify-center border-l border-border bg-background text-primary hover:bg-secondary"
+        >
+          <IconSwap state={previewActive}>{previewActive ? <PanelLeft className="h-4 w-4" /> : <PanelRight className="h-4 w-4" />}</IconSwap>
+        </button>
+      )}
+
+      {maximized && (
+        <button
+          type="button"
+          onClick={onRestore}
+          title={t("tab.restore")}
+          aria-label={t("tab.restore")}
+          className="flex w-9 shrink-0 items-center justify-center border-l border-border text-muted-foreground hover:bg-secondary hover:text-foreground"
+        >
+          <Minimize2 className="h-3.5 w-3.5" />
+        </button>
       )}
     </div>
   );

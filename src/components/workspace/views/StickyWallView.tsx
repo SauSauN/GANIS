@@ -10,7 +10,7 @@ import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { InfoTip } from "@/components/common/InfoTip";
 import { ColorMenu } from "@/components/common/ColorMenu";
-import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { TabLoading } from "@/components/common/TabLoading";
 
 interface StickyWallViewProps {

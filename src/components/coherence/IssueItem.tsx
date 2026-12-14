@@ -32,6 +32,7 @@ import { cn } from "@/lib/utils";
 import { usePlotStore } from "@/stores/plotStore";
 import { toast } from "@/stores/toastStore";
 import type { useCoherenceAnalysis } from "./useCoherenceAnalysis";
+import { readStored, writeStored } from "@/lib/storage";
 
 type Analysis = ReturnType<typeof useCoherenceAnalysis>;
 
@@ -148,8 +149,8 @@ const TRASH_NOTICE_KEY = "ganis.coherence.trashNoticeSeen";
  */
 function noticeTrashOnce(message: string, openLabel: string, openTrash: () => void) {
   try {
-    if (localStorage.getItem(TRASH_NOTICE_KEY) === "1") return;
-    localStorage.setItem(TRASH_NOTICE_KEY, "1");
+    if (readStored(TRASH_NOTICE_KEY) === "1") return;
+    writeStored(TRASH_NOTICE_KEY, "1");
   } catch {
     // Pas de stockage : on prévient quand même.
   }

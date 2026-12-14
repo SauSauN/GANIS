@@ -5,6 +5,7 @@ import { Check, Crosshair, MessageSquareText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { COMMENT_MAX_LENGTH, reviewComments } from "@/components/notes/editor/ReviewComment";
 import { newId } from "@/lib/plotTypes";
+import { textareaClass as sharedArea } from "@/components/ui/field";
 
 interface ReviewCommentsPanelProps {
   editor: Editor;
@@ -13,8 +14,7 @@ interface ReviewCommentsPanelProps {
   onDraftDone: () => void;
 }
 
-const areaClass =
-  "w-full resize-y rounded-md border border-input bg-background px-2 py-1.5 text-sm outline-none focus:ring-2 focus:ring-ring disabled:opacity-50";
+const areaClass = sharedArea("px-2 py-1.5");
 
 /**
  * Commentaires de relecture, sous le texte : le passage, la remarque

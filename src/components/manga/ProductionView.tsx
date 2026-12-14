@@ -25,7 +25,7 @@ import { useSelection } from "@/lib/useSelection";
 import { cn } from "@/lib/utils";
 import { useExtraPages, useMangaStore } from "@/stores/mangaStore";
 import type { MangaExtraPage, ProductionStage, Project, StructureNode } from "@/types";
-import { SkeletonStats } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 
 interface ProductionViewProps {
   project: Project;
@@ -170,10 +170,44 @@ export function ProductionView({ project, feature, onOpenFeature }: ProductionVi
     ) : undefined;
 
   if (!structure || (extras === null && !extrasError)) {
+    // Même page que la production : avancement (texte, barre, légende), puis sections de lignes.
     return (
-      <main className="flex min-h-0 flex-1 items-center justify-center text-muted-foreground">
-        <SkeletonStats label={t("common:loading")} className="w-full max-w-5xl self-start px-6 py-8" />
-      </main>
+      <PageShell title={feature.label} info={t("production.info")}>
+        <SkeletonStatus label={t("common:loading")}>
+          <div className="mb-6 space-y-2">
+            <div className="flex items-baseline justify-between gap-2 text-sm">
+              <SkeletonLine width="w-32" />
+              <SkeletonLine width="w-24" />
+            </div>
+            <Skeleton className="h-2.5 rounded-full" />
+            <div className="flex gap-3 text-xs">
+              {[0, 1, 2, 3].map((stage) => (
+                <SkeletonLine key={stage} width="w-16" />
+              ))}
+            </div>
+          </div>
+          <div className="space-y-6">
+            {[4, 3].map((rows, section) => (
+              <section key={section}>
+                <div className="mb-2 flex items-baseline justify-between gap-3 text-sm">
+                  <SkeletonLine width="w-40" />
+                  <SkeletonLine className="text-xs" width="w-10" />
+                </div>
+                <div className="divide-y overflow-hidden rounded-xl border bg-card">
+                  {Array.from({ length: rows }, (_, index) => (
+                    <div key={index} className="flex items-center gap-3 px-3 py-1.5">
+                      <Skeleton className="size-4 shrink-0 rounded" />
+                      <SkeletonLine className="w-12 shrink-0 text-xs" width="w-6" />
+                      <SkeletonLine className="min-w-0 flex-1 text-sm" width={widthAt(section * 4 + index)} />
+                      <Skeleton className="h-8 w-36 shrink-0 rounded-lg sm:w-44" />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        </SkeletonStatus>
+      </PageShell>
     );
   }
 
@@ -223,7 +257,7 @@ export function ProductionView({ project, feature, onOpenFeature }: ProductionVi
                       {t("production.percent", { percent: productionPercent(sectionStages) })}
                     </span>
                   </h2>
-                  <ul className="divide-y overflow-hidden rounded-lg border bg-card">
+                  <ul className="divide-y overflow-hidden rounded-xl border bg-card">
                     {section.rows.map((row) => (
                       <li key={row.id} className={cn("flex items-center gap-3 px-3 py-1.5", selection.isSelected(row.id) && "bg-accent/60")}>
                         <SelectionCheckbox selection={selection} id={row.id} label={t("production.select", { name: row.name })} disabled={busy} />

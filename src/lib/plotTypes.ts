@@ -1,3 +1,5 @@
+import { STATUS_PALETTE } from "@/lib/statusPalette";
+
 /** Trame : types et constantes (voir `plot.ts`). */
 
 // ----------------------------------------------------------------------------
@@ -172,10 +174,10 @@ export const PLOT_PALETTE = ["#e0483d", "#2b7de9", "#e3a21a", "#1fa37a", "#8e5bd
 
 export const STATUS_ORDER: PlotStatus[] = ["idea", "draft", "written", "revised"];
 export const STATUS_COLORS: Record<PlotStatus, string> = {
-  idea: "#8a97a5",
-  draft: "#e3a21a",
-  written: "#1fa37a",
-  revised: "#2b7de9",
+  idea: STATUS_PALETTE.idle,
+  draft: STATUS_PALETTE.draft,
+  written: STATUS_PALETTE.done,
+  revised: STATUS_PALETTE.checked,
 };
 
 export const LINK_KINDS: PlotLinkKind[] = ["impact", "influence", "meeting"];

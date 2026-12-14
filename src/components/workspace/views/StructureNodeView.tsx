@@ -448,7 +448,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
             </Button>
           </div>
         ) : (
-          <SkeletonSheet label={t("node.loading")} profile={false} />
+          <SkeletonSheet label={t("node.loading")} profile="number" />
         )}
       </PageShell>
     );

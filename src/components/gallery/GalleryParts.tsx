@@ -413,7 +413,7 @@ export function GalleryImageDialog({ image, url, folders, isFull, index, total, 
                   id="gallery-image-folder"
                   value={folderId}
                   onChange={(e) => setFolderId(e.target.value)}
-                  className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+                  className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   {/* Un dossier plein (sauf celui de l'image) ne peut pas être choisi. */}
                   <option value="" disabled={image.folderId !== null && isFull(null)}>

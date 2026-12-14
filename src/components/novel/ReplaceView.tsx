@@ -19,6 +19,7 @@ import { useStructureStore } from "@/stores/structureStore";
 import { refreshWriting } from "@/stores/writingStore";
 import type { FindOptions, FindResult, Project, ReplaceResult } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
+import { fieldClass as sharedField } from "@/components/ui/field";
 
 interface ReplaceViewProps {
   project: Project;
@@ -26,7 +27,7 @@ interface ReplaceViewProps {
   onOpenFeature: (featureId: string) => void;
 }
 
-const fieldClass = "h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring";
+const fieldClass = sharedField("md");
 
 /**
  * Rechercher et remplacer dans le texte de toutes les scènes (roman).

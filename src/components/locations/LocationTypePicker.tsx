@@ -76,7 +76,7 @@ export function LocationTypePicker({ value, onSelect, customTypes, labels, onMan
             const CategoryIcon = CATEGORY_ICONS[category];
 
             return (
-              <section key={category} className="rounded-lg border bg-card p-4" aria-label={labels.category(category)}>
+              <section key={category} className="rounded-xl border bg-card p-4" aria-label={labels.category(category)}>
                 <div className="mb-3 flex items-start gap-3">
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-md" style={categoryTint(category)}>
                     <CategoryIcon className="size-4.5" aria-hidden="true" />
@@ -96,7 +96,7 @@ export function LocationTypePicker({ value, onSelect, customTypes, labels, onMan
                   onChange={(e) => e.target.value && onSelect(e.target.value)}
                   className={cn(
                     "h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none",
-                    "focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+                    "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50",
                     types.some((item) => item.id === value) && "border-primary",
                   )}
                 >

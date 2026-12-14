@@ -79,7 +79,8 @@ import {
   type StructureDocument,
   type StructureNode,
 } from "@/types";
-import { SkeletonPages } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonLine, SkeletonStatus } from "@/components/ui/skeleton";
+import { readStored, writeStored } from "@/lib/storage";
 
 interface FlatplanViewProps {
   project: Project;
@@ -89,7 +90,7 @@ interface FlatplanViewProps {
 
 function recall(key: string): string | null {
   try {
-    return localStorage.getItem(key);
+    return readStored(key);
   } catch {
     return null;
   }
@@ -97,7 +98,7 @@ function recall(key: string): string | null {
 
 function remember(key: string, value: string) {
   try {
-    localStorage.setItem(key, value);
+    writeStored(key, value);
   } catch {
     // Préférence gardée pour cette séance seulement.
   }
@@ -381,7 +382,29 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
             {error}
           </p>
         ) : loading ? (
-          <SkeletonPages label={t("common:loading")} />
+          // Même planche : couvertures, puis pages par double page (étiquette au-dessus, format 5/7).
+          <SkeletonStatus label={t("common:loading")} className="space-y-6 px-6 py-6 pb-24">
+            <div className="flex flex-wrap gap-4">
+              {[0, 1].map((cover) => (
+                <div key={cover} className="w-28">
+                  <SkeletonLine className="h-5 px-0.5 text-xs" width="w-2/3" />
+                  <Skeleton className="aspect-[5/7] w-full rounded-sm" />
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-x-6 gap-y-5">
+              {Array.from({ length: 8 }, (_, spread) => (
+                <div key={spread} className="flex gap-0.5">
+                  {[0, 1].map((side) => (
+                    <div key={side} className="w-28">
+                      <SkeletonLine className="h-5 px-0.5 text-xs" width={side === 0 ? "w-1/2" : "w-1/4"} />
+                      <Skeleton className="aspect-[5/7] w-full rounded-sm" />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </SkeletonStatus>
         ) : items.length === 0 ? (
           <div className="mx-auto flex max-w-md flex-col items-center px-6 py-20 text-center">
             <ScrollText className="size-8 text-muted-foreground/60" aria-hidden="true" />

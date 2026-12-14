@@ -20,7 +20,7 @@ import { useProjectGlossary, useGlossaryStore } from "@/stores/glossaryStore";
 import { useProjectLocations } from "@/stores/locationStore";
 import { useWorldEntries } from "@/stores/worldStore";
 import type { GlossaryInput, GlossaryLink, GlossaryLinkKind, GlossaryTerm } from "@/types";
-import { SkeletonList } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 import { CheckListSelect } from "@/components/common/CheckListSelect";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 
@@ -242,7 +242,38 @@ export function GlossaryView({ projectId, feature, onOpenFeature }: GlossaryView
       )}
 
       {!loaded && error ? null : !loaded ? (
-        <SkeletonList label={t("loading")} icon={false} count={8} />
+        // Même bloc que le glossaire : recherche, lettres, puis termes par lettre.
+        <SkeletonStatus label={t("loading")}>
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <Skeleton className="h-9 min-w-56 flex-1 rounded-md" />
+            <Skeleton className="h-9 w-52 rounded-md" />
+          </div>
+          <div className="mb-6 flex flex-wrap gap-1">
+            {Array.from({ length: 12 }, (_, index) => (
+              <Skeleton key={index} className="size-7 rounded-md opacity-60" />
+            ))}
+          </div>
+          <div className="flex flex-col gap-8">
+            {[3, 2].map((terms, group) => (
+              <section key={group}>
+                <div className="mb-3 border-b pb-1">
+                  <SkeletonLine className="text-xl" width="w-5" />
+                </div>
+                <div className="flex flex-col divide-y">
+                  {Array.from({ length: terms }, (_, index) => (
+                    <div key={index} className="py-3">
+                      <SkeletonLine width={widthAt(group * 3 + index + 5)} className="[&>span]:max-w-48" />
+                      <div className="mt-1 text-sm leading-6">
+                        <SkeletonLine width="w-full" />
+                        <SkeletonLine width={widthAt(group + index)} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        </SkeletonStatus>
       ) : loaded && terms.length === 0 ? (
         <div className="flex flex-col items-center rounded-xl border border-dashed px-6 py-16 text-center">
           <span className="mb-4 flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground">

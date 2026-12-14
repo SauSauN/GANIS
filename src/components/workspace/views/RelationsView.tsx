@@ -50,6 +50,7 @@ import { useProjectCharacters } from "@/stores/characterStore";
 import { useProjectRelations } from "@/stores/relationStore";
 import type { Character, Relation, RelationInput, RelationType } from "@/types";
 import { TabLoading } from "@/components/common/TabLoading";
+import { readStored, writeStored } from "@/lib/storage";
 
 type ViewMode = "graph" | "matrix" | "list";
 
@@ -68,7 +69,7 @@ const HINT_KEY = "ganis.relations.hintDismissed";
 
 function hintWasDismissed(): boolean {
   try {
-    return localStorage.getItem(HINT_KEY) === "1";
+    return readStored(HINT_KEY) === "1";
   } catch {
     return false;
   }
@@ -78,7 +79,7 @@ const DEFAULT_PREFS: ViewPrefs = { mode: "graph", layout: "force", showLabels: t
 
 function loadPrefs(): ViewPrefs {
   try {
-    const prefs: ViewPrefs = { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}") };
+    const prefs: ViewPrefs = { ...DEFAULT_PREFS, ...JSON.parse(readStored(PREFS_KEY) ?? "{}") };
     // Disposition disparue (l'ancienne « libre ») : retour au réseau.
     return GRAPH_LAYOUTS.includes(prefs.layout) ? prefs : { ...prefs, layout: DEFAULT_PREFS.layout };
   } catch {
@@ -88,7 +89,7 @@ function loadPrefs(): ViewPrefs {
 
 function savePrefs(prefs: ViewPrefs) {
   try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    writeStored(PREFS_KEY, JSON.stringify(prefs));
   } catch {
     // Stockage indisponible : réglages pour cette session seulement.
   }
@@ -471,7 +472,7 @@ export function RelationsView({ projectId, feature, onOpenFeature }: RelationsVi
                     onClick={() => {
                       setHintDismissed(true);
                       try {
-                        localStorage.setItem(HINT_KEY, "1");
+                        writeStored(HINT_KEY, "1");
                       } catch {
                         // Pas de stockage : l'astuce reviendra.
                       }
@@ -826,9 +827,7 @@ function RelationMatrix({
             {characters.map((c) => (
               <th key={c.id} className="sticky top-0 z-10 h-36 min-w-12 bg-background align-bottom">
                 <div className="flex flex-col items-center gap-1 pb-2">
-                  <span
-                    className={cn("max-h-24 truncate text-xs font-medium [writing-mode:vertical-rl] rotate-180", highlightIds.has(c.id) && "text-amber-600")}
-                  >
+                  <span className={cn("max-h-24 truncate text-xs font-medium [writing-mode:vertical-rl] rotate-180", highlightIds.has(c.id) && "text-warning")}>
                     {fullName(c)}
                   </span>
                   <CharacterAvatar projectId={projectId} character={c} size="sm" />
@@ -841,7 +840,7 @@ function RelationMatrix({
           {characters.map((row) => (
             <tr key={row.id}>
               <th className="sticky left-0 z-10 bg-background pr-3 text-left">
-                <span className={cn("flex items-center gap-2 py-1 whitespace-nowrap", highlightIds.has(row.id) && "text-amber-600")}>
+                <span className={cn("flex items-center gap-2 py-1 whitespace-nowrap", highlightIds.has(row.id) && "text-warning")}>
                   <CharacterAvatar projectId={projectId} character={row} size="sm" />
                   <span className="max-w-40 truncate text-xs font-medium">{fullName(row)}</span>
                 </span>

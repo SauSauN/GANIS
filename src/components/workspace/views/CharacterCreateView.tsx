@@ -177,7 +177,7 @@ export function CharacterCreateView({ projectId, feature, onOpenFeature }: Chara
             </Button>
           </div>
         ) : (
-          <SkeletonSheet label={t("list.loading")} profile={false} cards={1} />
+          <SkeletonSheet label={t("list.loading")} />
         )}
       </PageShell>
     );

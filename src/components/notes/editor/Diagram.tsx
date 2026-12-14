@@ -374,7 +374,7 @@ function DiagramCanvas({ node, updateAttributes, deleteNode, editor }: ReactNode
                 placeholder={t("editor.diagram.boxLabel")}
                 aria-label={t("editor.diagram.boxLabel")}
                 onChange={(event) => setNodeData(selectedNode.id, { label: event.target.value })}
-                className="h-7 min-w-40 flex-1 resize-none rounded-lg border border-input bg-background px-2 py-1 text-xs outline-none focus:ring-2 focus:ring-ring"
+                className="h-7 min-w-40 flex-1 resize-none rounded-lg border border-input bg-background px-2 py-1 text-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               />
               <ColorMenu
                 label={t("colorLabel")}
@@ -397,7 +397,7 @@ function DiagramCanvas({ node, updateAttributes, deleteNode, editor }: ReactNode
                 placeholder={t("editor.diagram.linkLabel")}
                 aria-label={t("editor.diagram.linkLabel")}
                 onChange={(event) => setEdgeLabel(selectedEdge.id, event.target.value)}
-                className="h-7 min-w-40 flex-1 rounded-lg border border-input bg-background px-2 text-xs outline-none focus:ring-2 focus:ring-ring"
+                className="h-7 min-w-40 flex-1 rounded-lg border border-input bg-background px-2 text-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               />
             </label>
           )}

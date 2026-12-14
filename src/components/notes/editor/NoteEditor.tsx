@@ -13,6 +13,7 @@ import { ReviewCommentsPanel } from "@/components/notes/editor/ReviewCommentsPan
 import { ignoreWord, refreshSpelling, type SpellMenuRequest } from "@/components/notes/editor/SpellCheck";
 import { addPersonalWord, spellLanguage, suggestWords } from "@/lib/spellcheck";
 import "@/components/notes/editor/noteEditor.css";
+import { moveMenuFocus } from "@/lib/menuKeys";
 
 interface NoteEditorProps {
   projectId: string;
@@ -227,7 +228,8 @@ function SpellMenu({ editor, request, language, onClose }: { editor: Editor; req
       ref={ref}
       role="menu"
       aria-label={t("spell.menu")}
-      className="fixed z-[70] w-60 rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg"
+      onKeyDown={(event) => moveMenuFocus(event, event.currentTarget)}
+      className="fixed z-(--z-popover) w-60 rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg"
       style={position}
     >
       {suggestions === null && <p className="loading-delayed px-2 py-1.5 text-xs text-muted-foreground">{t("spell.loading")}</p>}

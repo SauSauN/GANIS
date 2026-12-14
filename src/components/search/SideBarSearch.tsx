@@ -36,7 +36,7 @@ export function SideBarSearch({ projectId, onOpenFeature }: SideBarSearchProps) 
           onKeyDown={(event) => event.key === "Escape" && setQuery("")}
           placeholder={t("placeholder")}
           aria-label={t("placeholder")}
-          className="h-9 w-full rounded-lg border border-input bg-background pr-8 pl-8 text-sm outline-none focus:ring-2 focus:ring-ring [&::-webkit-search-cancel-button]:hidden"
+          className="h-9 w-full rounded-lg border border-input bg-background pr-8 pl-8 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
           <button

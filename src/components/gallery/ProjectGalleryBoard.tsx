@@ -5,7 +5,7 @@ import { InfoTip } from "@/components/common/InfoTip";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { SEGMENTED_GROUP, SEGMENTED_ITEM, SEGMENTED_ON } from "@/components/common/segmented";
 import { ActionMenu } from "@/components/documents/ActionMenu";
-import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
@@ -18,8 +18,9 @@ import type { GalleryFolder, ProjectImage } from "@/types";
 import { sessionMap } from "@/lib/sessionCache";
 import { FolderCard, FolderNameDialog, GALLERY_MAX, GalleryImageDialog, GalleryLogoDialog, PhotoCaption, PhotoTile } from "@/components/gallery/GalleryParts";
 import { IconSwap } from "@/components/common/IconSwap";
-import { SkeletonPages } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
+import { readStored, writeStored } from "@/lib/storage";
 /** Nombre maximal d'images par dossier, « Sans dossier » compris (le même que côté Rust, `MAX_GALLERY_IMAGES`). */
 export const MAX_PER_FOLDER = 30;
 
@@ -29,7 +30,7 @@ const TAB_KEY = "ganis.gallery.tab";
 
 function loadTab(): Tab {
   try {
-    return localStorage.getItem(TAB_KEY) === "folders" ? "folders" : "photos";
+    return readStored(TAB_KEY) === "folders" ? "folders" : "photos";
   } catch {
     return "photos";
   }
@@ -127,7 +128,7 @@ export function ProjectGalleryBoard({ projectId, info }: { projectId: string; /*
     setTab(next);
     setOpenFolder(null);
     try {
-      localStorage.setItem(TAB_KEY, next);
+      writeStored(TAB_KEY, next);
     } catch {
       // Pas de stockage : le choix vaut pour cette séance.
     }
@@ -487,11 +488,18 @@ export function ProjectGalleryBoard({ projectId, info }: { projectId: string; /*
       <div className="screen-scroll relative flex min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
         <div className="@container mx-auto w-full max-w-5xl 2xl:max-w-7xl min-[137.5rem]:max-w-[100rem] px-6 pt-8 pb-24 lg:px-10">
           {!loaded ? (
-            <SkeletonPages
-              label={t("gallery.loading")}
-              aspect="aspect-square rounded-xl"
-              className="grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-4 gap-y-5"
-            />
+            // Même bloc que la galerie : vignettes carrées, nom en bas sur un dégradé.
+            <SkeletonStatus label={t("gallery.loading")} className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-4 gap-y-5">
+              {Array.from({ length: 12 }, (_, index) => (
+                <div key={index} className="relative aspect-square overflow-hidden rounded-xl bg-muted/50 shadow-sm">
+                  <Skeleton className="size-full rounded-none opacity-60" />
+                  <div className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 px-3 pb-2.5">
+                    <Skeleton className="size-4 shrink-0 rounded" />
+                    <SkeletonLine className="min-w-0 flex-1 text-sm" width={widthAt(index)} />
+                  </div>
+                </div>
+              ))}
+            </SkeletonStatus>
           ) : images.length === 0 && folders.length === 0 && tab === "photos" ? (
             <button
               type="button"

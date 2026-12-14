@@ -9,9 +9,9 @@ import { useFilmScript } from "./useFilmScript";
 
 const VERDICT_CLASS = {
   missing: "bg-muted text-muted-foreground",
-  early: "bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100",
-  onTime: "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100",
-  late: "bg-rose-100 text-rose-900 dark:bg-rose-900/40 dark:text-rose-100",
+  early: "bg-warning/15 text-warning",
+  onTime: "bg-success/15 text-success",
+  late: "bg-destructive/15 text-destructive",
 } as const;
 
 /**
@@ -70,7 +70,7 @@ export function FilmProgressExtras({ project }: { project: Project }) {
                   value={r.sceneId ?? ""}
                   disabled={!details}
                   onChange={(e) => void setBeat(FILM_BEATS[index], e.target.value)}
-                  className="h-8 min-w-0 rounded-lg border border-input bg-background px-2 pr-7 text-sm outline-none focus:ring-2 focus:ring-ring"
+                  className="h-8 min-w-0 rounded-lg border border-input bg-background px-2 pr-7 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <option value="">{t("beats.choose")}</option>
                   {entries.map((e) => (

@@ -23,7 +23,7 @@ import {
   projectTypeModuleId,
   type ModuleId,
 } from "@/components/workspace/modules";
-import { WorkspaceTabs, type TabInfo } from "@/components/workspace/WorkspaceTabs";
+import { WorkspaceScreenBar, WorkspaceTabs, type TabInfo } from "@/components/workspace/WorkspaceTabs";
 import { WorkspaceView } from "@/components/workspace/WorkspaceView";
 import { CreateChooser } from "@/components/workspace/CreateChooser";
 import { ProjectPrefetch } from "@/components/workspace/ProjectPrefetch";
@@ -43,7 +43,15 @@ import { useMangaStore } from "@/stores/mangaStore";
 import i18n from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/lib/useMediaQuery";
-import { setRailExpanded, getPreviewTabsEnabled, usePreviewTabsEnabled, useModuleOrder, useRailExpanded } from "@/lib/preferences";
+import {
+  setRailExpanded,
+  getPreviewTabsEnabled,
+  getWorkspaceDisplay,
+  usePreviewTabsEnabled,
+  useModuleOrder,
+  useRailExpanded,
+  useWorkspaceDisplay,
+} from "@/lib/preferences";
 import {
   addTab,
   closeTabs as closeTabsInLayout,
@@ -317,6 +325,28 @@ export default function Workspace() {
   useEffect(() => setClosedTabs([]), [projectId]);
   const activeTabRef = useRef(activeTab);
   activeTabRef.current = activeTab;
+
+  /**
+   * Écran unique (Paramètres › Apparence › Affichage des écrans) : l'écran
+   * qu'on affiche remplace les autres. Ceux qui ont des modifications non
+   * enregistrées passent par la question « Enregistrer ? » ; « Annuler » les
+   * garde. Rien n'est fermé tant que la question est affichée. Les onglets
+   * épinglés sont désépinglés : on ne pourrait plus les afficher.
+   */
+  const singleScreen = useWorkspaceDisplay() === "single";
+  useEffect(() => {
+    if (!singleScreen || !activeTab || closeQueue.question) return;
+    // Pas d'épinglage en écran unique : un onglet épinglé resterait ouvert sans qu'on puisse le voir.
+    const current = layoutRef.current;
+    if (current.pinned.some((id) => id !== activeTab)) {
+      const unpinned = { ...current, pinned: current.pinned.filter((id) => id === activeTab) };
+      layoutRef.current = unpinned;
+      setLayout(unpinned);
+    }
+    if (layoutRef.current.tabs.length > 1) closeTabs(activeTab, "others");
+    // Seulement quand l'écran affiché ou le réglage change : après « Annuler », pas de nouvelle question.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [singleScreen, activeTab]);
 
   if (project) {
     seenRef.current = true;
@@ -626,8 +656,8 @@ export default function Workspace() {
    * affiché. Le double-clic (`openFeature`) le rend définitif.
    */
   function previewFeature(featureId: string) {
-    // Aperçus désactivés (Paramètres › Apparence) : onglet définitif.
-    if (!getPreviewTabsEnabled()) {
+    // Aperçus désactivés (Paramètres › Apparence), ou écran unique : onglet définitif.
+    if (!getPreviewTabsEnabled() || getWorkspaceDisplay() === "single") {
       openFeature(featureId);
       return;
     }
@@ -926,7 +956,8 @@ export default function Workspace() {
         {/* Zone centrale : onglets et leur contenu. Les panneaux latéraux (relation…)
             s'ouvrent dans le contenu de leur onglet (`role="tabpanel"`, en position
             relative) : ils se cachent avec lui quand on change d'onglet. */}
-        <main className="relative flex min-w-0 flex-1 flex-col">
+        {/* Pas de <main> ici : chaque écran ouvert porte le sien (un seul repère principal). */}
+        <div className="relative flex min-w-0 flex-1 flex-col">
           {/* =======================================================
               ONGLETS (épinglables et déplaçables)
 
@@ -934,21 +965,32 @@ export default function Workspace() {
               sur un onglet : menu pour l'épingler ou fermer cet
               onglet, les autres, ceux à gauche, à droite, ou tous.
               ======================================================= */}
-          <WorkspaceTabs
-            tabs={tabInfos}
-            activeTab={activeTab}
-            onSelect={activate}
-            onClose={closeTab}
-            onCloseTabs={closeTabs}
-            onTogglePin={togglePin}
-            onMove={moveTab}
-            onShift={shiftTab}
-            maximized={isMaximized}
-            onToggleMaximize={toggleMaximize}
-            onRestore={() => setMaximized(false)}
-            onPreview={previewSheetId ? () => togglePreview(previewSheetId) : undefined}
-            previewActive={previewActive}
-          />
+          {singleScreen ? (
+            <WorkspaceScreenBar
+              tab={tabInfos.find((tab) => tab.id === activeTab) ?? null}
+              maximized={isMaximized}
+              onToggleMaximize={toggleMaximize}
+              onRestore={() => setMaximized(false)}
+              onPreview={previewSheetId ? () => togglePreview(previewSheetId) : undefined}
+              previewActive={previewActive}
+            />
+          ) : (
+            <WorkspaceTabs
+              tabs={tabInfos}
+              activeTab={activeTab}
+              onSelect={activate}
+              onClose={closeTab}
+              onCloseTabs={closeTabs}
+              onTogglePin={togglePin}
+              onMove={moveTab}
+              onShift={shiftTab}
+              maximized={isMaximized}
+              onToggleMaximize={toggleMaximize}
+              onRestore={() => setMaximized(false)}
+              onPreview={previewSheetId ? () => togglePreview(previewSheetId) : undefined}
+              previewActive={previewActive}
+            />
+          )}
 
           {/* =======================================================
               CONTENU DES ONGLETS
@@ -984,7 +1026,7 @@ export default function Workspace() {
             /* -----------------------------------------------------
                AUCUN ONGLET OUVERT
                ----------------------------------------------------- */
-            <div className="flex flex-1 items-center justify-center p-6">
+            <main className="flex flex-1 items-center justify-center p-6">
               {/* Le logo de GANIS au trait (sans le « G »), seul : aucun texte
                   visible (le titre reste lisible par les lecteurs d'écran). */}
               <div className="flex select-none flex-col items-center gap-4 text-center">
@@ -993,9 +1035,9 @@ export default function Workspace() {
                 <GanisMark letter={false} className="size-32 text-[color-mix(in_oklab,var(--muted-foreground)_88%,black)] sm:size-40" />
                 <p className="sr-only">{t("empty.title")}</p>
               </div>
-            </div>
+            </main>
           )}
-        </main>
+        </div>
       </div>
 
       {/* =========================================================

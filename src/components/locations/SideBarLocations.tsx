@@ -65,7 +65,7 @@ export function SideBarLocations({ projectId, activeTab, onOpenFeature }: SideBa
           {error}
         </p>
       ) : !loaded ? (
-        <SkeletonTree label={t("sidebar.loading")} />
+        <SkeletonTree label={t("sidebar.loading")} tree />
       ) : locations.length === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t("sidebar.empty")}</p>
       ) : (

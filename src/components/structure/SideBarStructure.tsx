@@ -74,7 +74,7 @@ export function SideBarStructure({ projectId, activeTab, onOpenFeature }: SideBa
       </h3>
 
       {!structure ? (
-        <SkeletonTree label={t("sidebar.loading")} />
+        <SkeletonTree label={t("sidebar.loading")} tree />
       ) : total === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t("sidebar.empty")}</p>
       ) : (

@@ -29,6 +29,7 @@ import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS, type Project, type ProjectS
 import { errorText } from "@/lib/errors";
 import { PageTitleWithInfo, TitleWithInfo } from "@/components/common/TitleWithInfo";
 import { IconSwap } from "@/components/common/IconSwap";
+import { fieldBase } from "@/components/ui/field";
 
 // Les libellés français de `@/types` ne servent plus qu'à lister les valeurs ;
 // le texte affiché vient de `projects.json` (types.* et statuses.*).
@@ -39,8 +40,7 @@ const PROJECT_STATUSES = Object.keys(PROJECT_STATUS_LABELS) as ProjectStatus[];
 const MAX_NAME_LENGTH = 200;
 const MAX_DESCRIPTION_LENGTH = 5000;
 
-const fieldClass =
-  "w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+const fieldClass = fieldBase;
 
 /**
  * Cartes à couleur de fond unique (`bg-card`), en-tête et pied compris.

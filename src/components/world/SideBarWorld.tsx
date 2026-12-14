@@ -12,6 +12,7 @@ import { useSheetDisplay } from "@/stores/sheetDisplayStore";
 import type { WorldModule } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
 import { SkeletonTree } from "@/components/ui/skeleton";
+import { readStored, writeStored } from "@/lib/storage";
 
 /** Clé d'un groupe replié (catégorie, ou `null` pour les types inconnus). */
 const groupKey = (category: string | null) => category ?? "_other";
@@ -20,7 +21,7 @@ const storageKey = (module: WorldModule) => `ganis-sidebar-world-groups-${module
 
 function recallGroups(module: WorldModule): Set<string> {
   try {
-    const raw = localStorage.getItem(storageKey(module));
+    const raw = readStored(storageKey(module));
     const list: unknown = raw ? JSON.parse(raw) : [];
     return new Set(Array.isArray(list) ? list.filter((item): item is string => typeof item === "string") : []);
   } catch {
@@ -30,7 +31,7 @@ function recallGroups(module: WorldModule): Set<string> {
 
 function rememberGroups(module: WorldModule, groups: Set<string>) {
   try {
-    localStorage.setItem(storageKey(module), JSON.stringify([...groups]));
+    writeStored(storageKey(module), JSON.stringify([...groups]));
   } catch {
     /* stockage indisponible : l'état reste pour la session */
   }
@@ -97,7 +98,7 @@ export function SideBarWorld({
           {error}
         </p>
       ) : !loaded ? (
-        <SkeletonTree label={t("sidebar.loading")} />
+        <SkeletonTree label={t("sidebar.loading")} tree />
       ) : entries.length === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t(`${module}.sidebar.empty`)}</p>
       ) : !panelTree ? (

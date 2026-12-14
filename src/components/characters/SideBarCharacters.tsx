@@ -43,7 +43,7 @@ export function SideBarCharacters({ projectId, activeTab, onOpenFeature }: SideB
           {error}
         </p>
       ) : !loaded ? (
-        <SkeletonTree label={t("sidebar.loading")} round />
+        <SkeletonTree label={t("sidebar.loading")} marker="avatar" />
       ) : characters.length === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t("sidebar.empty")}</p>
       ) : (

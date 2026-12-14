@@ -109,7 +109,7 @@ const CharacterNode = memo(function CharacterNode({ data }: NodeProps<CharacterN
       <div
         className={cn(
           "relative rounded-full bg-background p-1 shadow-md ring-[3px] transition-shadow",
-          data.selected ? "ring-primary" : data.highlighted ? "ring-amber-400" : "ring-border",
+          data.selected ? "ring-primary" : data.highlighted ? "ring-warning" : "ring-border",
         )}
       >
         <CharacterAvatar projectId={data.projectId} character={data.character} size="xl" className="size-20 text-2xl ring-0" />

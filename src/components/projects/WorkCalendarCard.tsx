@@ -140,7 +140,7 @@ export function WorkCalendarCard({ projects, expanded = false }: WorkCalendarCar
           aria-label={t("project")}
           value={projectId}
           onChange={(event) => setProjectId(event.target.value)}
-          className="h-8 max-w-48 rounded-md border-0 bg-transparent px-2 text-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus:ring-2 focus:ring-ring"
+          className="h-8 max-w-48 rounded-md border-0 bg-transparent px-2 text-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <option value="">{t("allProjects")}</option>
           {projects.map((project) => (

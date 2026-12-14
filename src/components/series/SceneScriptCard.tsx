@@ -37,8 +37,9 @@ import {
 import { completions, PARENTHETICALS } from "@/lib/screenplayTyping";
 import { cn } from "@/lib/utils";
 import { SCENE_PLACES, SCENE_TIMES, SCREENPLAY_KINDS, type Character, type Location, type ScreenplayKind } from "@/types";
-import { SkeletonLines, SkeletonStatus } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonLine, SkeletonStatus } from "@/components/ui/skeleton";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
+import { fieldClass as sharedField } from "@/components/ui/field";
 
 /** Icône de chaque type d'élément (barre d'ajout, comme celle des notes). */
 const KIND_ICONS: Record<ScreenplayKind, LucideIcon> = {
@@ -49,8 +50,7 @@ const KIND_ICONS: Record<ScreenplayKind, LucideIcon> = {
   note: StickyNote,
 };
 
-const field = "rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
-const select = cn(field, "h-8 pr-7");
+const select = sharedField("sm", "w-auto pr-7");
 /** Zone de texte qui grandit avec son contenu (police du scénario). */
 const area =
   "block w-full resize-none bg-transparent font-mono text-sm leading-6 outline-none [field-sizing:content] min-h-6 placeholder:text-muted-foreground/60";
@@ -210,8 +210,38 @@ export function SceneScriptCard({ draft, failed, onChange: apply, characters, lo
           {t("scene.failed")}
         </p>
       ) : !draft ? (
-        <SkeletonStatus label={t("scene.loading")}>
-          <SkeletonLines lines={6} />
+        // Même bloc que le script : lieu, décor, moment, durée, puis la page (barre d’ajout, en-tête, blocs).
+        <SkeletonStatus label={t("scene.loading")} className="space-y-4">
+          <div className="flex flex-wrap items-end gap-2">
+            {["w-32", "min-w-40 flex-1 sm:max-w-sm", "w-36"].map((width, index) => (
+              <div key={index} className={cn("space-y-1", width)}>
+                <SkeletonLine className="text-xs" width="w-12" />
+                <Skeleton className="h-8 rounded-lg" />
+              </div>
+            ))}
+            <div className="ml-auto space-y-1">
+              <SkeletonLine className="text-xs" width="w-12" />
+              <SkeletonLine className="h-8 text-sm" width="w-10" />
+            </div>
+          </div>
+          <div className="rounded-xl border bg-muted/20">
+            <div className="flex flex-wrap items-center gap-1.5 rounded-t-xl border-b bg-card/95 px-2 py-2">
+              {[0, 1, 2, 3, 4].map((slot) => (
+                <Skeleton key={slot} className="h-7 w-20 rounded-md" />
+              ))}
+              <Skeleton className="ml-auto size-7 rounded-md" />
+            </div>
+            <div className="mx-auto max-w-[46rem] px-4 py-5 font-mono text-sm leading-6 sm:px-8">
+              <SkeletonLine className="mb-4 font-bold" width="w-1/2" />
+              <SkeletonLine width="w-full" />
+              <SkeletonLine width="w-2/3" />
+              <div className="mx-auto mt-3 max-w-[22rem]">
+                <SkeletonLine className="justify-center" width="w-24" />
+                <SkeletonLine width="w-full" />
+                <SkeletonLine width="w-1/2" />
+              </div>
+            </div>
+          </div>
         </SkeletonStatus>
       ) : (
         <div className="space-y-4">
@@ -397,7 +427,7 @@ export function SceneScriptCard({ draft, failed, onChange: apply, characters, lo
                               aria-label={t("scene.character")}
                               value={block.characterId && characters.some((c) => c.id === block.characterId) ? block.characterId : ""}
                               onChange={(e) => update(index, (b) => ({ ...b, characterId: e.target.value || null }))}
-                              className="screenplay-character -ml-1 h-7 max-w-full rounded-lg border-transparent bg-transparent px-1 font-mono text-sm font-bold uppercase outline-none hover:border-input focus:ring-2 focus:ring-ring"
+                              className="screenplay-character -ml-1 h-7 max-w-full rounded-lg border-transparent bg-transparent px-1 font-mono text-sm font-bold uppercase outline-none hover:border-input focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                             >
                               <option value="">{t("scene.chooseCharacter")}</option>
                               {characters.map((c) => (
@@ -488,7 +518,7 @@ function BlockTools({ kind, first, last, onKind, onMove, onDelete }: BlockToolsP
         aria-label={t("scene.kind")}
         value={kind}
         onChange={(e) => onKind(e.target.value as ScreenplayKind)}
-        className="h-6 bg-transparent pr-1 text-xs outline-none"
+        className="h-6 rounded bg-transparent pr-1 text-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         {SCREENPLAY_KINDS.map((k) => (
           <option key={k} value={k}>

@@ -202,7 +202,7 @@ export function LocationCreateView({ projectId, feature, onOpenFeature }: Locati
             </Button>
           </div>
         ) : (
-          <SkeletonSheet label={t("list.loading")} profile={false} cards={1} />
+          <SkeletonSheet label={t("list.loading")} profile="banner" />
         )}
       </PageShell>
     );

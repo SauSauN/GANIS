@@ -27,6 +27,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { CharacterDetailLevel } from "@/types";
 import { InfoTip } from "@/components/common/InfoTip";
+import { readStored, writeStored } from "@/lib/storage";
 
 export interface PortraitControls {
   /** Clé de couleur des initiales (identifiant du personnage, ou provisoire). */
@@ -84,7 +85,7 @@ const COLLAPSED_KEY = "ganis.characterSheet.collapsed";
 
 function loadCollapsed(): Set<CharacterDetailLevel> {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? "[]");
+    const raw: unknown = JSON.parse(readStored(COLLAPSED_KEY) ?? "[]");
     return new Set(Array.isArray(raw) ? (raw as CharacterDetailLevel[]) : []);
   } catch {
     return new Set();
@@ -93,7 +94,7 @@ function loadCollapsed(): Set<CharacterDetailLevel> {
 
 function saveCollapsed(collapsed: Set<CharacterDetailLevel>) {
   try {
-    localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsed]));
+    writeStored(COLLAPSED_KEY, JSON.stringify([...collapsed]));
   } catch {
     // Stockage indisponible : le choix vaut pour cette fiche seulement.
   }

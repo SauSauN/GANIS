@@ -75,13 +75,15 @@
     "exportFailed": "Export failed.",
     "dialogTitle": "Export the manuscript",
     "loadingDocuments": "Reading documents…",
-    "summary": "{{words}} · about {{minutes}} min read",
     "goalLine": "{{percent}} of the goal ({{goal}} words)",
     "fromDocuments": "Text taken from the scene's documents",
     "editScene": "Edit the scene",
     "toc": "Contents",
     "approxWords": "About {{words}} words",
-    "untitled": "Untitled"
+    "untitled": "Untitled",
+    "words_one": "{{value}} word",
+    "words_other": "{{value}} words",
+    "reading": "About {{minutes}} min of reading"
   },
   "progress": {
     "manuscript": "Manuscript",
@@ -167,7 +169,12 @@
     "status_other": "{{words}} words today",
     "statusGoal": "{{words}} / {{goal}} today",
     "sessionHint_one": "Current session: {{count}} word",
-    "sessionHint_other": "Current session: {{count}} words"
+    "sessionHint_other": "Current session: {{count}} words",
+    "written": "Words today",
+    "sessionLabel": "Session",
+    "streakLabel": "Streak",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
   },
   "replace": {
     "find": "Find",

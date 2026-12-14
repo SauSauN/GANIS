@@ -27,7 +27,7 @@ import { FilterResults } from "@/components/common/FilterResults";
 import { Input } from "@/components/ui/input";
 import { ColorMenu } from "@/components/common/ColorMenu";
 import { COLOR_CHOICES } from "@/lib/structure";
-import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { WorkspaceFeature } from "@/components/workspace/modules";

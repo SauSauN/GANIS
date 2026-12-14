@@ -382,7 +382,7 @@ export function ExtrasManager({ projectId, volumeId, extras }: { projectId: stri
               {group.items.length === 0 ? (
                 <p className="text-sm text-muted-foreground">—</p>
               ) : (
-                <ol className="divide-y rounded-lg border bg-card">
+                <ol className="divide-y rounded-xl border bg-card">
                   {group.items.map((extra, index) => {
                     const name = nameOf(extra);
                     return (

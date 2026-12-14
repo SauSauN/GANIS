@@ -6,6 +6,7 @@ import { Archive, ArchiveRestore, Copy, Download, FileText, Globe, Lock, Pencil,
 import { Button } from "@/components/ui/button";
 import { ActionMenu, type MenuItem } from "@/components/documents/ActionMenu";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton, SkeletonLine, widthAt } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types";
 
@@ -133,6 +134,42 @@ export function ProjectCard({ project, busy = false, onOpen, onToggleFavorite, o
           })}
           {project.isArchived ? ` · ${t("card.archived")}` : ""}
         </p>
+      </CardContent>
+    </Card>
+  );
+}
+
+/**
+ * Squelette d'une carte projet : mêmes blocs et mêmes hauteurs que la vraie
+ * carte (pastille, trois boutons, titre, description, type
+ * et statut, date).
+ */
+export function ProjectCardSkeleton({ index = 0 }: { index?: number }) {
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-start justify-between gap-2">
+          <Skeleton className="h-10 w-10 rounded-lg" />
+          <div className="flex items-center gap-0.5">
+            {[0, 1, 2].map((slot) => (
+              <span key={slot} className="flex size-7 items-center justify-center">
+                <Skeleton className="size-4 rounded" />
+              </span>
+            ))}
+          </div>
+        </div>
+        <SkeletonLine className="mt-2 text-base leading-snug" width={widthAt(index)} />
+        <SkeletonLine className="text-sm" width={widthAt(index + 3)} />
+      </CardHeader>
+      <CardContent className="space-y-1 text-xs">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2">
+            <SkeletonLine width="w-10" />
+            <Skeleton className="h-[1.125rem] w-14 rounded-full" />
+          </span>
+          <SkeletonLine width="w-14" />
+        </div>
+        <SkeletonLine width="w-32" />
       </CardContent>
     </Card>
   );

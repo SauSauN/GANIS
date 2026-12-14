@@ -7,6 +7,7 @@ import { Dialog, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { errorText, loadDocumentBlob } from "@/lib/documents";
 import { cn } from "@/lib/utils";
 import type { StructureDocument } from "@/types";
+import { readStored, writeStored } from "@/lib/storage";
 
 type Width = "page" | "narrow" | "wide";
 
@@ -15,7 +16,7 @@ const GAP_KEY = "ganis.documents.readingGap";
 
 function stored<T extends string>(key: string, fallback: T, allowed: T[]): T {
   try {
-    const value = localStorage.getItem(key) as T | null;
+    const value = readStored(key) as T | null;
     return value && allowed.includes(value) ? value : fallback;
   } catch {
     return fallback;
@@ -24,7 +25,7 @@ function stored<T extends string>(key: string, fallback: T, allowed: T[]): T {
 
 function remember(key: string, value: string) {
   try {
-    localStorage.setItem(key, value);
+    writeStored(key, value);
   } catch {
     // Préférence gardée pour cette séance seulement.
   }

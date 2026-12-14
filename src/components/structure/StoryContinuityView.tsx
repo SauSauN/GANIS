@@ -18,6 +18,7 @@ import { useProjectLocations } from "@/stores/locationStore";
 import { useSeriesBlocks } from "@/stores/seriesStore";
 import { useProjectStructureLinks } from "@/stores/structureStore";
 import type { Project } from "@/types";
+import { fieldClass as sharedField } from "@/components/ui/field";
 
 interface StoryContinuityViewProps {
   project: Project;
@@ -25,7 +26,7 @@ interface StoryContinuityViewProps {
   onOpenFeature: (featureId: string) => void;
 }
 
-const select = "h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring";
+const select = sharedField("sm", "w-auto");
 
 /**
  * Continuité (tous les types de projet sauf le manga, qui a la sienne case

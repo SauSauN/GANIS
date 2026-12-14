@@ -114,7 +114,7 @@ export function SeriesProgressView({ project, feature, onOpenFeature }: SeriesPr
           {t("progress.failed")}
         </p>
       ) : !structure || !blocks ? (
-        <SkeletonStats label={t("progress.loading")} />
+        <SkeletonStats label={t("progress.loading")} title />
       ) : progress.length === 0 && !film ? (
         <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("progress.empty")}</p>
       ) : (
@@ -212,7 +212,7 @@ export function SeriesProgressView({ project, feature, onOpenFeature }: SeriesPr
                                       aria-label={t("progress.columns.status")}
                                       value={status}
                                       onChange={(e) => void setStatus(p.episode, e.target.value as EpisodeStatus)}
-                                      className="h-7 rounded-lg border-transparent bg-transparent pr-6 text-sm outline-none hover:border-input focus:ring-2 focus:ring-ring"
+                                      className="h-7 rounded-lg border-transparent bg-transparent pr-6 text-sm outline-none hover:border-input focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                                     >
                                       {EPISODE_STATUSES.map((s) => (
                                         <option key={s} value={s}>

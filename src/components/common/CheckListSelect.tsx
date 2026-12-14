@@ -130,7 +130,7 @@ export function CheckListSelect({ label, options, selected, onToggle, max, disab
             ref={listRef}
             onKeyDown={onKeyDown}
             style={{ top: position?.top ?? -9999, left: position?.left ?? -9999, width: position?.width }}
-            className="fixed z-[60] flex max-h-80 flex-col overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-lg"
+            className="fixed z-(--z-popover) flex max-h-80 flex-col overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-lg"
           >
             {options.length >= SEARCH_FROM && (
               <label className="flex shrink-0 items-center gap-2 border-b px-2.5">

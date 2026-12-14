@@ -15,6 +15,7 @@ import { RuleSettings, RulesToggle } from "./RuleSettings";
 import { UniverseRulesCard } from "./UniverseRulesCard";
 import { useCoherenceAnalysis } from "./useCoherenceAnalysis";
 import { TabLoading } from "@/components/common/TabLoading";
+import { fieldClass as sharedField } from "@/components/ui/field";
 
 interface CoherenceViewProps {
   project: Project;
@@ -31,7 +32,7 @@ const TABS: Array<{ id: Tab; icon: LucideIcon }> = [
   { id: "settings", icon: ListChecks },
 ];
 
-const select = "h-8 rounded-lg border border-input bg-background px-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring";
+const select = sharedField("sm", "w-auto");
 
 /**
  * Cohérence : les contradictions entre les fiches, leurs liens, le découpage

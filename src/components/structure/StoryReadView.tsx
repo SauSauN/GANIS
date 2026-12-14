@@ -23,7 +23,8 @@ import { useProjectPlot } from "@/stores/plotStore";
 import { usesMangaTools, type Project, type StructureNode } from "@/types";
 import "@/components/novel/manuscript.css";
 import { IconSwap } from "@/components/common/IconSwap";
-import { SkeletonText } from "@/components/ui/skeleton";
+import { ManuscriptSkeleton } from "@/components/novel/ManuscriptView";
+import { readStored, writeStored } from "@/lib/storage";
 
 interface StoryReadViewProps {
   project: Project;
@@ -56,7 +57,7 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
   const scrollRef = useRef<HTMLDivElement>(null);
   const [toc, setToc] = useState(() => {
     try {
-      return localStorage.getItem(TOC_KEY) !== "0";
+      return readStored(TOC_KEY) !== "0";
     } catch {
       return true;
     }
@@ -85,7 +86,7 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
   function toggleToc() {
     setToc(!toc);
     try {
-      localStorage.setItem(TOC_KEY, toc ? "0" : "1");
+      writeStored(TOC_KEY, toc ? "0" : "1");
     } catch {
       // Préférence gardée pour cette séance.
     }
@@ -129,11 +130,7 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
   }
 
   if (!structure || !manuscript.ready) {
-    return (
-      <main className="flex min-h-0 flex-1 items-center justify-center text-sm text-muted-foreground">
-        <SkeletonText label={t("reading.loading")} className="self-start px-6 py-12" />
-      </main>
-    );
+    return <ManuscriptSkeleton label={t("reading.loading")} toc={toc} summary={false} />;
   }
 
   const empty = entries.length === 0;

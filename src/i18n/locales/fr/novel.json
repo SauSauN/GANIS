@@ -75,13 +75,15 @@
     "exportFailed": "L'export a échoué.",
     "dialogTitle": "Exporter le manuscrit",
     "loadingDocuments": "Lecture des documents…",
-    "summary": "{{words}} · environ {{minutes}} min de lecture",
     "goalLine": "{{percent}} de l'objectif ({{goal}} mots)",
     "fromDocuments": "Texte repris des documents de la scène",
     "editScene": "Modifier la scène",
     "toc": "Sommaire",
     "approxWords": "Environ {{words}} mots",
-    "untitled": "Sans titre"
+    "untitled": "Sans titre",
+    "words_one": "{{value}} mot",
+    "words_other": "{{value}} mots",
+    "reading": "Environ {{minutes}} min de lecture"
   },
   "progress": {
     "manuscript": "Manuscrit",
@@ -167,7 +169,12 @@
     "status_other": "{{words}} mots aujourd'hui",
     "statusGoal": "{{words}} / {{goal}} aujourd'hui",
     "sessionHint_one": "Séance en cours : {{count}} mot",
-    "sessionHint_other": "Séance en cours : {{count}} mots"
+    "sessionHint_other": "Séance en cours : {{count}} mots",
+    "written": "Mots du jour",
+    "sessionLabel": "Séance",
+    "streakLabel": "Série",
+    "days_one": "{{count}} jour",
+    "days_other": "{{count}} jours"
   },
   "replace": {
     "find": "Rechercher",

@@ -24,7 +24,7 @@ import { DocumentIcon } from "@/components/documents/DocumentIcon";
 import { DocumentVersionsDialog } from "@/components/documents/DocumentVersionsDialog";
 import { DocumentViewer } from "@/components/documents/DocumentViewer";
 import { InfoTip } from "@/components/common/InfoTip";
-import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
@@ -48,7 +48,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "@/stores/toastStore";
 import type { StructureDocument } from "@/types";
 import { TabLoading } from "@/components/common/TabLoading";
-import { SkeletonList } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 
 export interface NodeOption {
@@ -470,7 +470,19 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions }: Document
           ))}
 
           {documents === null ? (
-            <SkeletonList label={t("loading")} count={3} />
+            // Mêmes lignes que les documents : pastille, nom, date, boutons.
+            <SkeletonStatus label={t("loading")} className="divide-y divide-border/60 border-b border-border/60">
+              {Array.from({ length: 3 }, (_, index) => (
+                <div key={index} className="flex items-center gap-3 py-3">
+                  <Skeleton className="size-9 shrink-0 rounded-lg" />
+                  <div className="min-w-0 flex-1">
+                    <SkeletonLine className="text-sm" width={widthAt(index)} />
+                    <SkeletonLine className="mt-0.5 text-xs" width="w-28" />
+                  </div>
+                  <Skeleton className="size-9 shrink-0 rounded-md opacity-60" />
+                </div>
+              ))}
+            </SkeletonStatus>
           ) : list.length === 0 ? (
             <>
               {/* Zone de dépôt : un cadre sans bouton (« Ajouter des fichiers » est au-dessus, à droite). */}

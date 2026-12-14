@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { InfoTip } from "@/components/common/InfoTip";
+import { fieldBase } from "@/components/ui/field";
 
 /*
  * Mise en page commune des pages de l'espace de travail (accueil du projet,
@@ -44,8 +45,7 @@ export const profileImageClass = "mx-auto w-full @xl:w-[min(100%,calc(min(34rem,
 export const profileTallImageClass = "aspect-square @xl:aspect-auto @xl:h-[calc((min(34rem,100dvh-11rem)-10rem)*0.75)]";
 
 /** Champ de saisie natif (liste déroulante, zone de texte). */
-export const fieldClass =
-  "w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+export const fieldClass = fieldBase;
 
 interface PageShellProps {
   /** Facultatif : sans titre ni actions, la page commence directement par son contenu. */

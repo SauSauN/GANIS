@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { useProjectStore } from "@/stores/projectStore";
 import { toast } from "@/stores/toastStore";
 import type { Project } from "@/types";
-import { SkeletonList } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 
 /** Durée de conservation d'un projet dans la corbeille (comme Rust). */
 export const PROJECT_TRASH_DAYS = 30;
@@ -116,7 +116,31 @@ export function ProjectTrashList({ projects, loading }: ProjectTrashListProps) {
   }
 
   if (loading && projects.length === 0) {
-    return <SkeletonList label={t("trash.loading")} count={4} />;
+    // Même bloc que la vraie liste : barre d’actions, titre du jour, lignes.
+    return (
+      <SkeletonStatus label={t("trash.loading")} className="space-y-3">
+        <div className="flex min-h-9 items-center gap-3">
+          <Skeleton className="size-4 rounded-full" />
+          <Skeleton className="ml-auto h-8 w-40 rounded-md" />
+        </div>
+        <section>
+          <SkeletonLine className="mb-2 text-xs" width="w-24" />
+          <div className="divide-y overflow-hidden rounded-xl border bg-card">
+            {Array.from({ length: 4 }, (_, index) => (
+              <div key={index} className="flex items-center gap-3 px-3 py-2.5">
+                <Skeleton className="size-4 shrink-0 rounded" />
+                <div className="min-w-0 flex-1">
+                  <SkeletonLine width={widthAt(index)} />
+                  <SkeletonLine className="text-xs" width="w-40" />
+                </div>
+                <Skeleton className="h-8 w-28 shrink-0 rounded-md" />
+                <Skeleton className="size-7 shrink-0 rounded-md" />
+              </div>
+            ))}
+          </div>
+        </section>
+      </SkeletonStatus>
+    );
   }
 
   if (projects.length === 0) {
@@ -162,7 +186,7 @@ export function ProjectTrashList({ projects, loading }: ProjectTrashListProps) {
         {days.map((group) => (
           <section key={group.day}>
             {group.day && <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase first-letter:uppercase">{group.day}</h2>}
-            <ul className="divide-y overflow-hidden rounded-lg border bg-card">
+            <ul className="divide-y overflow-hidden rounded-xl border bg-card">
               {group.projects.map((project) => {
                 const left = project.deletedAt ? daysLeft(project.deletedAt) : PROJECT_TRASH_DAYS;
                 const checked = selection.isSelected(project.id);

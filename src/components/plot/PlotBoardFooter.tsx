@@ -33,10 +33,10 @@ export function PlotBoardFooter({ unplaced, filter, onFilter, written, total }: 
           title={t("board.unplacedHint")}
           className={cn(
             "inline-flex h-6 items-center gap-1.5 rounded-full border px-2 hover:border-foreground/40",
-            filter.unplaced ? "border-amber-500 bg-amber-500/15 text-foreground" : "border-amber-500/40",
+            filter.unplaced ? "border-warning bg-warning/15 text-foreground" : "border-warning/40",
           )}
         >
-          <span className="size-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+          <span className="size-1.5 rounded-full bg-warning" aria-hidden="true" />
           {t("board.unplaced", { count: unplaced })}
         </button>
       )}

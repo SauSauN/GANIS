@@ -57,7 +57,7 @@ export function SideBarBoards({ projectId, activeTab, onOpenFeature }: SideBarBo
           {error}
         </p>
       ) : !loaded ? (
-        <SkeletonTree label={t("boards.loading")} />
+        <SkeletonTree label={t("boards.loading")} trailing />
       ) : boards.length === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t("boards.empty")}</p>
       ) : (

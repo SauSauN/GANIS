@@ -9,6 +9,7 @@ import { api, isTauri } from "@/lib/api";
 import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
 import type { BackupSettings } from "@/types";
+import { fieldClass as sharedField } from "@/components/ui/field";
 
 /** Écarts proposés entre deux copies automatiques (minutes ; 0 : jamais). */
 const INTERVALS = [15, 30, 60, 120, 240, 0] as const;
@@ -16,8 +17,7 @@ const INTERVALS = [15, 30, 60, 120, 240, 0] as const;
 /** Nombres de copies gardées proposés, par projet. */
 const KEEPS = [3, 5, 10, 20, 50] as const;
 
-const selectClass =
-  "h-9 w-full rounded-lg border border-input bg-background px-2.5 text-sm text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50";
+const selectClass = sharedField("md");
 
 /** Ajoute la valeur enregistrée si elle n'est pas dans la liste proposée. */
 const withCurrent = (values: readonly number[], current: number) => (values.includes(current) ? values : [...values, current].sort((a, b) => a - b));

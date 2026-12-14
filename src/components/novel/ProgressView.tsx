@@ -22,7 +22,7 @@ import { useProjectCharacters } from "@/stores/characterStore";
 import { useProjectStructureLinks, useStructureStore } from "@/stores/structureStore";
 import { WRITING_STATUSES, type NovelFields, type Project, type StructureNode, type WritingStatus } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
-import { SkeletonStats } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 
 interface ProgressViewProps {
   project: Project;
@@ -107,7 +107,7 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
   if (!structure || !manuscript.ready) {
     return (
       <PageShell title={feature.label}>
-        <SkeletonStats label={t("text.loading")} />
+        <ProgressSkeleton label={t("text.loading")} />
       </PageShell>
     );
   }
@@ -257,7 +257,7 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
                               aria-label={`${t("progress.statusColumn")} — ${labelOf(node)}`}
                               value={statusOf(node)}
                               onChange={(e) => void saveFields(node, { writingStatus: e.target.value as WritingStatus })}
-                              className="h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+                              className="h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                             >
                               {WRITING_STATUSES.map((status) => (
                                 <option key={status} value={status}>
@@ -409,5 +409,62 @@ function ManuscriptGoalCard({ total, goal, percent, onEditGoal }: { total: numbe
         )}
       </div>
     </section>
+  );
+}
+
+/** Carte à chiffres (Manuscrit, Aujourd'hui) : en-tête, trois chiffres, barre et légende. */
+function StatCardSkeleton({ action }: { action: string }) {
+  return (
+    <div className="rounded-xl border bg-card shadow-sm">
+      <div className="flex items-center justify-between gap-3 border-b px-5 py-3">
+        <SkeletonLine className="text-base" width="w-28" />
+        <Skeleton className={cn("h-8 rounded-md", action)} />
+      </div>
+      <div className="space-y-4 px-5 py-5">
+        <div className="grid gap-4 sm:grid-cols-3">
+          {[0, 1, 2].map((stat) => (
+            <div key={stat} className="space-y-1">
+              <SkeletonLine className="text-xs" width="w-24" />
+              <SkeletonLine className="text-2xl" width="w-20" />
+            </div>
+          ))}
+        </div>
+        <div className="space-y-1.5">
+          <Skeleton className="h-2 rounded-full" />
+          <SkeletonLine className="text-sm" width="w-28" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Chargement du suivi de rédaction : mêmes blocs que la page (deux cartes, filtres, tableau des chapitres). */
+function ProgressSkeleton({ label }: { label: string }) {
+  return (
+    <SkeletonStatus label={label} className="space-y-6">
+      <StatCardSkeleton action="w-40" />
+      <StatCardSkeleton action="w-44" />
+      <div className="flex flex-wrap items-center gap-2">
+        <SkeletonLine className="mr-1 text-sm" width="w-14" />
+        {[0, 1, 2, 3].map((chip) => (
+          <Skeleton key={chip} className="h-7 w-24 rounded-full" />
+        ))}
+      </div>
+      <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+        <div className="flex gap-10 border-b bg-muted/40 px-4 py-4 text-xs">
+          <SkeletonLine width="w-16" />
+          <SkeletonLine className="ml-auto" width="w-10" />
+          <SkeletonLine width="w-12" />
+        </div>
+        {Array.from({ length: 6 }, (_, index) => (
+          <div key={index} className="flex min-h-9 items-center gap-3 border-b px-4 text-sm last:border-0">
+            <span className="w-5 shrink-0" />
+            <SkeletonLine className="min-w-0 flex-1" width={widthAt(index)} />
+            <SkeletonLine className="w-16" width="w-full" />
+            <Skeleton className="h-1.5 w-32 rounded-full" />
+          </div>
+        ))}
+      </div>
+    </SkeletonStatus>
   );
 }

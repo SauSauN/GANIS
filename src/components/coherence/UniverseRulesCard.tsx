@@ -11,11 +11,12 @@ import { cn } from "@/lib/utils";
 import { Field } from "./Field";
 import type { useCoherenceAnalysis } from "./useCoherenceAnalysis";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
+import { fieldClass as sharedField } from "@/components/ui/field";
 
 type Analysis = ReturnType<typeof useCoherenceAnalysis>;
 
 /** Champs du formulaire : même hauteur que ses boutons (et que « Ajouter une règle »). */
-const field = "h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring";
+const field = sharedField("sm");
 
 /** Brouillon d'une règle : tous les champs possibles, remplis au fil du formulaire. */
 type Draft = { id: string; kind: UniverseRuleKind; note: string } & Partial<Record<string, string>>;

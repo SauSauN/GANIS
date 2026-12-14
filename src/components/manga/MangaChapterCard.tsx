@@ -14,13 +14,14 @@ import { notifyError } from "@/lib/notify";
 import { cn } from "@/lib/utils";
 import { useStructureStore } from "@/stores/structureStore";
 import { SCRIPT_STATUSES, type MangaChapterFields, type ScriptStatus, type StructureNode } from "@/types";
+import { STATUS_PALETTE } from "@/lib/statusPalette";
 
 /** Couleur de chaque statut du scénario. */
 export const SCRIPT_STATUS_COLORS: Record<ScriptStatus, string> = {
-  todo: "#94a3b8",
-  progress: "#e3a21a",
-  review: "#e0483d",
-  final: "#1fa37a",
+  todo: STATUS_PALETTE.idle,
+  progress: STATUS_PALETTE.draft,
+  review: STATUS_PALETTE.review,
+  final: STATUS_PALETTE.done,
 };
 
 export const scriptStatusOf = (node: Pick<StructureNode, "scriptStatus">): ScriptStatus => node.scriptStatus ?? "todo";

@@ -18,7 +18,7 @@ import {
 import { ActionMenu } from "@/components/documents/ActionMenu";
 import { TreeGuides } from "@/components/common/TreeGuides";
 import { NoteItemMenu } from "@/components/common/PanelItemMenus";
-import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { activeGuide } from "@/lib/treeGuides";
 import { buildFolderTree, folderAndDescendants, MAX_FOLDER_NAME, noteTabId, notesIn, type FolderNode } from "@/lib/notes";
 import { cn } from "@/lib/utils";
@@ -108,7 +108,7 @@ function FolderNameInput({
       onKeyDown={onKeyDown}
       onBlur={() => void submit()}
       onFocus={(event) => event.target.select()}
-      className="h-6 min-w-0 flex-1 rounded-lg border border-input bg-background px-1.5 text-sm outline-none focus:ring-2 focus:ring-ring"
+      className="h-6 min-w-0 flex-1 rounded-lg border border-input bg-background px-1.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
     />
   );
 }
@@ -346,7 +346,7 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
           {loadError}
         </p>
       ) : !loaded ? (
-        <SkeletonTree label={t("sidebar.loading")} />
+        <SkeletonTree label={t("sidebar.loading")} tree />
       ) : rows.length === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t("sidebar.empty")}</p>
       ) : (

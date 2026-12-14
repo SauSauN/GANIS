@@ -28,7 +28,7 @@ export function SideBarPlot({ projectId, activeTab, onOpenFeature }: SideBarPlot
         {data && ` (${data.lanes.length})`}
       </h3>
       {!data ? (
-        <SkeletonTree label={t("loading")} />
+        <SkeletonTree label={t("loading")} marker="dot" trailing />
       ) : (
         <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
           {data.lanes.map((lane) => {

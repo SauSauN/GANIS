@@ -72,7 +72,7 @@ export function PlotViewMenu({ projectId, data, links, view, onView, filter, onF
           onClose();
         }
       }}
-      className="fixed z-[60] max-h-[75vh] w-[min(330px,calc(100vw-16px))] overflow-y-auto rounded-lg border bg-popover p-4 text-sm text-popover-foreground shadow-xl"
+      className="fixed z-(--z-popover) max-h-[75vh] w-[min(330px,calc(100vw-16px))] overflow-y-auto rounded-lg border bg-popover p-4 text-sm text-popover-foreground shadow-xl"
       style={{ top: position?.top ?? -9999, right: position?.right ?? 0 }}
     >
       <section className="mb-4">

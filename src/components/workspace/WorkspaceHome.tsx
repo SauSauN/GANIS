@@ -9,7 +9,7 @@ import { SynopsisContent } from "@/components/workspace/SynopsisContent";
 import { ProjectLogo } from "@/components/workspace/ProjectVisuals";
 import { useProjectSynopsis, useSynopsisStore } from "@/stores/synopsisStore";
 import type { Project } from "@/types";
-import { Skeleton, SkeletonLines, SkeletonStatus } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonLine, SkeletonStatus } from "@/components/ui/skeleton";
 
 /** Format des dates de date-fns pour chaque langue de l'interface. */
 const DATE_LOCALES = { fr, en: enUS } as const;
@@ -87,9 +87,31 @@ function SynopsisReadonly({ projectId }: { projectId: string }) {
 
         <CardContent className="space-y-7 px-6 py-6">
           {loading && !synopsis && (
-            <SkeletonStatus label={t("synopsis.loading")} className="space-y-4">
-              <Skeleton className="h-5 w-1/3" />
-              <SkeletonLines lines={4} />
+            // Même bloc que le synopsis : texte (interligne réel), puis genres, sous-genres, ton.
+            <SkeletonStatus label={t("synopsis.loading")} className="space-y-7">
+              <div className="space-y-4 text-sm leading-7">
+                <div>
+                  {["w-full", "w-11/12", "w-full", "w-3/5"].map((width, index) => (
+                    <SkeletonLine key={index} width={width} />
+                  ))}
+                </div>
+                <div>
+                  {["w-full", "w-5/6", "w-2/5"].map((width, index) => (
+                    <SkeletonLine key={index} width={width} />
+                  ))}
+                </div>
+              </div>
+              <div className="grid gap-6 border-t pt-6 sm:grid-cols-3">
+                {[0, 1, 2].map((column) => (
+                  <div key={column} className="space-y-2">
+                    <SkeletonLine className="text-xs" width="w-16" />
+                    <div className="flex gap-2">
+                      <Skeleton className="h-6 w-16 rounded-md" />
+                      <Skeleton className="h-6 w-12 rounded-md" />
+                    </div>
+                  </div>
+                ))}
+              </div>
             </SkeletonStatus>
           )}
 

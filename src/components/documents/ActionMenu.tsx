@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import { createPortal } from "react-dom";
 import { Check, MoreHorizontal, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { moveMenuFocus } from "@/lib/menuKeys";
 
 export interface MenuItem {
   id: string;
@@ -72,14 +73,8 @@ export function ActionMenu({ label, items, trigger, className }: ActionMenuProps
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const buttons = Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>("button:not([disabled])") ?? []);
-    const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    let next: number | null = null;
-    if (event.key === "ArrowDown") next = (current + 1) % buttons.length;
-    else if (event.key === "ArrowUp") next = (current - 1 + buttons.length) % buttons.length;
-    else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = buttons.length - 1;
-    else if (event.key === "Escape") {
+    if (moveMenuFocus(event, menuRef.current, "button:not([disabled])")) return;
+    if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
       dismiss(true);
@@ -88,10 +83,6 @@ export function ActionMenu({ label, items, trigger, className }: ActionMenuProps
       event.preventDefault();
       dismiss(true);
       return;
-    }
-    if (next !== null && buttons[next]) {
-      event.preventDefault();
-      buttons[next].focus();
     }
   }
 
@@ -121,7 +112,7 @@ export function ActionMenu({ label, items, trigger, className }: ActionMenuProps
             aria-label={label}
             onKeyDown={onKeyDown}
             style={{ top: position?.top ?? -9999, left: position?.left ?? -9999 }}
-            className="fixed z-[60] min-w-56 rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg"
+            className="fixed z-(--z-popover) min-w-56 rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg"
           >
             {items.map((item) => {
               const Icon = item.icon;

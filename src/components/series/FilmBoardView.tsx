@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { useStructureStore } from "@/stores/structureStore";
 import type { Project, StructureNode } from "@/types";
 import { useFilmScript } from "./useFilmScript";
-import { SkeletonColumns } from "@/components/ui/skeleton";
+import { SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 
 /** Couleurs des actes quand le découpage n'en donne pas. */
 const ACT_COLORS = ["#b5523b", "#3d6fb6", "#c9a227", "#4f8a5b", "#6b4f8a", "#8c2f39"];
@@ -101,7 +101,31 @@ export function FilmBoardView({ project, feature, onOpenFeature }: FilmBoardView
   return (
     <PageShell title={feature.label} description={t("board.description")}>
       {loading ? (
-        <SkeletonColumns label={t("read.loading")} className="p-0" />
+        // Mêmes colonnes que le tableau : acte, en-tête de séquence coloré, fiches de scène.
+        <SkeletonStatus label={t("read.loading")} className="flex gap-4 overflow-hidden pb-4">
+          {[3, 2, 4, 2].map((cards, column) => (
+            <div key={column} className="flex w-64 shrink-0 flex-col">
+              <SkeletonLine className="mb-1 h-4 text-xs" width={column === 0 ? "w-16" : "w-0"} />
+              <div className="mb-2 rounded-lg border-t-4 border-t-muted bg-card px-3 py-2 shadow-sm">
+                <SkeletonLine className="text-sm" width={widthAt(column)} />
+                <SkeletonLine className="text-xs" width="w-16" />
+              </div>
+              <div className="flex min-h-24 flex-1 flex-col gap-2 rounded-lg bg-muted/40 p-2">
+                {Array.from({ length: cards }, (_, index) => (
+                  <div key={index} className="rounded-md border-l-4 border-l-muted bg-card px-3 py-2 shadow-sm">
+                    <SkeletonLine className="font-mono text-xs" width={widthAt(column + index + 1)} />
+                    <SkeletonLine className="mt-0.5 text-sm" width={widthAt(column + index + 4)} />
+                    <div className="mt-1 text-xs">
+                      <SkeletonLine width="w-full" />
+                      <SkeletonLine width="w-2/3" />
+                    </div>
+                    <SkeletonLine className="mt-1 justify-end text-xs" width="w-8" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </SkeletonStatus>
       ) : columns.length === 0 ? (
         <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("film.progressEmpty")}</p>
       ) : (

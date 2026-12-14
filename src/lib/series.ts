@@ -16,6 +16,7 @@ import type {
   ScreenplayKind,
   StructureNode,
 } from "@/types";
+import { STATUS_PALETTE } from "@/lib/statusPalette";
 
 /*
  * Scénario de série ou de film : brouillon d'une scène, en-tête (INT. LIEU —
@@ -67,11 +68,11 @@ export function seriesLevels(levelCount: number) {
 // ----------------------------------------------------------------------------
 
 export const EPISODE_STATUS_COLORS: Record<EpisodeStatus, string> = {
-  idea: "#94a3b8",
-  outline: "#6d8ee0",
-  draft: "#e3a21a",
-  revision: "#e0483d",
-  final: "#1fa37a",
+  idea: STATUS_PALETTE.idle,
+  outline: STATUS_PALETTE.plan,
+  draft: STATUS_PALETTE.draft,
+  revision: STATUS_PALETTE.review,
+  final: STATUS_PALETTE.done,
 };
 
 export const episodeStatusOf = (node: Pick<StructureNode, "episodeStatus">): EpisodeStatus => node.episodeStatus ?? "idea";
