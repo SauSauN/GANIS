@@ -62,10 +62,13 @@ fn devtools_browser_args() -> Option<String> {
 /// la fenêtre principale s'affiche directement.
 fn open_startup_window(app: &mut tauri::App) -> tauri::Result<()> {
     let handle = app.handle().clone();
+    // Afficher d'abord, agrandir ensuite : sous Windows, une fenêtre agrandie
+    // pendant qu'elle est cachée garde une zone web (WebView2) à son ancienne
+    // taille, d'où une bande vide en bas et à droite.
     let show_main = move || {
         if let Some(main) = handle.get_webview_window("main") {
-            let _ = main.maximize();
             let _ = main.show();
+            let _ = main.maximize();
             let _ = main.set_focus();
         }
     };

@@ -250,7 +250,7 @@
         "black": "Black",
         "gold": "Gold"
       },
-      "reset": "Back to the default white frame"
+      "reset": "Default"
     },
     "moduleOrder": {
       "title": "Module order",

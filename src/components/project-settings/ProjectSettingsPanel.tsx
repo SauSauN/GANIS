@@ -134,7 +134,7 @@ export function ProjectSettingsPanel({ project, section }: ProjectSettingsPanelP
   const meta = PROJECT_SETTINGS_SECTIONS.find((item) => item.id === section) ?? PROJECT_SETTINGS_SECTIONS[0];
 
   return (
-    <main className="screen-scroll flex min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
+    <main className="screen-scroll relative flex min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
       <div className="mx-auto w-full max-w-5xl 2xl:max-w-7xl min-[137.5rem]:max-w-[100rem] px-6 py-8 pb-24 lg:px-10">
         {/* ================================================================
             EN-TÊTE

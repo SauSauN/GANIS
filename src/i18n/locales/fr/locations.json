@@ -440,7 +440,7 @@
   },
   "settings": {
     "types": {
-      "title": "Types de lieux personnalisés",
+      "title": "Types personnalisés",
       "description": "Ajoutez vos propres types (Tour de mage, Oasis…). Chacun est rangé dans une catégorie et reçoit les champs de celle-ci.",
       "empty": "Aucun type ajouté pour l'instant.",
       "name": "Nom du type",
@@ -450,7 +450,7 @@
       "remove": "Retirer « {{name}} »"
     },
     "statuses": {
-      "title": "Statuts des lieux",
+      "title": "Statuts",
       "description": "Valeurs proposées pour le statut d'un lieu.",
       "add": "Ajouter",
       "placeholder": "Ex. En ruines",

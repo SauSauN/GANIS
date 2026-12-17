@@ -567,16 +567,22 @@
           "Each private project is encrypted: without your password, its data can't be read. Public projects (created without an account) are not encrypted and can be opened by anyone who uses GANIS on this computer.",
           "Export as .ganix (File › Export) makes a full copy of the project, to keep as a backup or open on another computer. Note: this file is not encrypted.",
           "Import a .ganix (File › Import) adds the project, or replaces the existing one (the previous version first goes to the project trash, encrypted, for 30 days).",
+          "Backups (Project settings › Backups): GANIS copies the project on its own when it has changed, as often as set in Settings › Saving, when you sign out and before each update. Backups stay encrypted. “Back up now” makes one right away; “Restore” brings the project back to a backup, after copying its current state so you can return to it.",
           "GANIS works fully offline."
         ]
       },
       "settings": {
         "title": "Settings",
-        "intro": "Two levels of settings.",
+        "intro": "Two levels of settings: those of the open project, and those of the whole app. The small ⓘ next to each card's title explains what it sets.",
         "items": [
-          "Project settings (bottom of the left bar): information, statuses, character detail level, location types, structure and colours, and Plot (plot line colours, the timeline's date precision and the name of the years).",
-          "Objects, Fauna and flora, Factions, Peoples, Magic: turn these optional modules on and choose their categories.",
-          "General settings (gear at the top): account, password, recovery key, language, theme, autosave.",
+          "Project settings: the icon at the bottom of the left bar. Each section is set on its own, and every change is saved right away.",
+          "Information; Status and organization: the project's name, description and type; its progress, favourite, archiving and visibility.",
+          "Characters, Locations, Objects, Fauna and flora, Factions, Peoples, Magic: the shared settings always come in the same order. Sheet detail level (Basic, Medium or Advanced: how many fields are offered; changing level deletes nothing); Sheet sections (show the “Plot” and “Story” sections, and arrange the middle panel as a tree or alphabetically); Custom types (your own types, each in a category); Statuses (the values offered, with an add bar at the top).",
+          "What belongs to a single module comes next, at the bottom: for Characters, the lists of roles, genders and builds and the “Powers” card; for the optional modules, the categories in use. These modules (Objects, Fauna and flora, Factions, Peoples, Magic) are first turned on at the top of their section: turning them off deletes nothing.",
+          "Structure: the outline's levels (Part, Chapter, Scene…), their names, numbering and colour. Plot: plot line colours, the timeline's date precision and the name of the years. Notes: system notes, which let you edit sheet descriptions from the notes.",
+          "Export layout: one setting for the manuscript, the full reading and the editorial pack (Word, PDF, EPUB, text). Start from a preset (“Book” or “Submission manuscript”), then adjust font, size, line spacing, justification, indent, title page, chapters on a new page, headers and scene break. Film, series and manga scripts keep their standard format.",
+          "Backups: the project's automatic copies, restored in one click (see “Projects, files and security”). Project management: export as .ganix, duplicate the project or move it to the trash (30 days to change your mind).",
+          "General settings (gear at the top): account, password, recovery key, language, appearance, automatic or manual saving.",
           "Packages: colour themes for the whole app."
         ]
       },
@@ -682,6 +688,18 @@
         {
           "q": "How do I track a mystery's clues?",
           "a": "On the plot board, create a mystery (its question), plant its clues in events and choose the event where the answer is revealed."
+        },
+        {
+          "q": "How do I go back to an older copy of my project?",
+          "a": "Project settings › Backups: pick the backup by its date and click “Restore”. The project's current state is copied first: you can return to it from the same list. For a single sheet, “Versions” in the sheet is enough."
+        },
+        {
+          "q": "How do I set how my exports look (font, line spacing, title page)?",
+          "a": "Project settings › Export layout. Choose “Book” or “Submission manuscript”, then adjust what you like: the setting applies to the manuscript, the full reading and the editorial pack."
+        },
+        {
+          "q": "The “Plot” and “Story” sections don't show on my sheets.",
+          "a": "They are hidden by default. Project settings › the module's section (Characters, Locations…) › Sheet sections: turn on the ones you want to see. Links with the outline and the plot are kept even while they are hidden."
         }
       ]
     }

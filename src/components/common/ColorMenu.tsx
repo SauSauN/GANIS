@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, Pipette } from "lucide-react";
+import { useCloseOnScroll } from "@/lib/useCloseOnScroll";
 import { cn } from "@/lib/utils";
 
 export interface ColorOption {
@@ -81,8 +82,11 @@ export function ColorMenu({ id, label, options, value, onSelect, current, none, 
     const top = below ? button.bottom + 4 : Math.max(8, button.top - 4 - panel.height);
     const left = Math.min(Math.max(8, button.left), window.innerWidth - panel.width - 8);
     setPosition({ top, left });
-    (panelRef.current.querySelector<HTMLButtonElement>('[aria-checked="true"]') ?? panelRef.current.querySelector<HTMLButtonElement>("button"))?.focus();
+    (panelRef.current.querySelector<HTMLButtonElement>('[aria-checked="true"]') ?? panelRef.current.querySelector<HTMLButtonElement>("button"))?.focus({ preventScroll: true });
   }, [open]);
+
+  // Défiler la page ferme le menu.
+  useCloseOnScroll(open, panelRef, () => dismiss(false));
 
   useEffect(() => {
     if (!open) return;
@@ -91,13 +95,8 @@ export function ColorMenu({ id, label, options, value, onSelect, current, none, 
         dismiss(false);
       }
     };
-    const onResize = () => dismiss(false);
     document.addEventListener("mousedown", close);
-    window.addEventListener("resize", onResize);
-    return () => {
-      document.removeEventListener("mousedown", close);
-      window.removeEventListener("resize", onResize);
-    };
+    return () => document.removeEventListener("mousedown", close);
   }, [open]);
 
   function dismiss(focusButton: boolean) {

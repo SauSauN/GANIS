@@ -2,22 +2,26 @@ import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { ChevronRight, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBareCards } from "@/components/workspace/views/CollapsibleCard";
-import { useReadableText } from "@/lib/colorTheme";
 import { cn } from "@/lib/utils";
 
 /*
  * Présentation commune des liens d'une fiche (« Liens avec l'univers »,
- * « Récit », « Trame ») : une liste encadrée, une ligne par lien.
+ * « Récit », « Trame ») : une liste encadrée, une ligne par lien, en
+ * colonnes alignées d'une ligne à l'autre quand la place le permet.
  *
- *   [vignette]  nature du lien  Nom de l'autre élément  · précision   [badge] [✎]
+ *   [vignette]  Nom de l'autre élément · précision   [nature du lien]   [badge]  [✎]
  *               ligne secondaire (période, description…)
+ *
+ * Liste étroite (inspecteur, petit écran) : la nature du lien passe sous
+ * le nom, et le badge est masqué.
  */
 
 export function LinkList({ children, ordered }: { children: ReactNode; ordered?: boolean }) {
   const bare = useBareCards();
   // `overflow-hidden` : le survol d'une ligne suit les coins arrondis.
   // Sans cadre (sous-onglet de la fiche) : de fins traits entre les lignes, comme la lecture.
-  const className = bare ? "divide-y divide-border/60 border-b border-border/60" : "divide-y overflow-hidden rounded-lg border";
+  // `@container` : les lignes choisissent leurs colonnes selon la largeur de la liste.
+  const className = cn("@container", bare ? "divide-y divide-border/60 border-b border-border/60" : "divide-y overflow-hidden rounded-lg border");
   return ordered ? <ol className={className}>{children}</ol> : <ul className={className}>{children}</ul>;
 }
 
@@ -109,50 +113,73 @@ interface LinkRowProps {
  */
 export function LinkRow({ thumb, label, labelColor, name, onOpen, detail, secondary, badge, hint, status, onEdit, editLabel, editIcon }: LinkRowProps) {
   const bare = useBareCards();
-  // Couleur de la nature du lien, assombrie ou éclaircie juste assez pour se lire.
-  const readableLabel = useReadableText(labelColor);
+  // Pastille de la nature du lien : seule sa bordure prend la couleur du lien
+  // (sinon : couleur principale) ; texte neutre, sans fond.
+  const pillStyle: CSSProperties | undefined = labelColor ? { borderColor: labelColor } : undefined;
+
   return (
     <li
       className={cn(
-        "flex items-center gap-3",
-        bare ? "py-3" : "px-3 py-2.5",
+        // Étroit : vignette | nom (+ nature du lien dessous) | actions.
+        // Large : vignette | nom | nature du lien | badge | actions, colonnes de largeur fixe
+        // pour que tout s'aligne d'une ligne à l'autre (et d'un groupe à l'autre).
+        "grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1",
+        "@2xl:grid-cols-[2rem_minmax(0,1fr)_minmax(0,13rem)_minmax(0,10rem)_4.5rem] @2xl:gap-x-4",
+        bare ? "px-1 py-3" : "px-3 py-2.5",
         onOpen && "relative transition-colors hover:bg-muted/50 focus-within:bg-muted/50",
       )}
       title={hint}
     >
-      {thumb}
-      <div className="min-w-0 flex-1">
-        <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
-          {label && (
-            <span className="font-medium text-primary" style={readableLabel ? { color: readableLabel } : undefined}>
-              {label}
-            </span>
-          )}
+      {/* Vignette : sa place est gardée même sans image (élément supprimé). */}
+      <span className={cn("col-start-1 row-start-1 flex items-center justify-center", label && "row-span-2 @2xl:row-span-1")}>{thumb}</span>
+
+      <div className="col-start-2 row-start-1 min-w-0">
+        <p className="flex min-w-0 items-baseline gap-x-2 text-sm">
           {onOpen ? (
             <button
               type="button"
               data-open=""
               onClick={onOpen}
-              className="max-w-full truncate text-left font-medium underline-offset-4 outline-none after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:underline"
+              className="min-w-0 truncate text-left font-medium underline-offset-4 outline-none after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:underline"
             >
               {name}
             </button>
           ) : (
-            <span className="max-w-full truncate font-medium">{name}</span>
+            <span className="min-w-0 truncate font-medium">{name}</span>
           )}
-          {detail && <span className="text-muted-foreground">· {detail}</span>}
+          {detail && <span className="min-w-0 shrink truncate text-muted-foreground">· {detail}</span>}
         </p>
         {secondary && <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{secondary}</p>}
       </div>
-      {badge && <span className="hidden max-w-40 shrink-0 truncate rounded-full border px-2 py-0.5 text-xs text-muted-foreground sm:inline">{badge}</span>}
-      {status && (
-        <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: status.color }} title={status.label} role="img" aria-label={status.label} />
+
+      {label && (
+        <span className="col-start-2 row-start-2 min-w-0 @2xl:col-start-3 @2xl:row-start-1">
+          <span
+            className="inline-block max-w-full truncate rounded-full border border-primary px-2.5 py-0.5 align-middle text-xs font-medium text-foreground"
+            style={pillStyle}
+            title={typeof label === "string" ? label : undefined}
+          >
+            {label}
+          </span>
+        </span>
       )}
-      {onEdit && (
-        <Button type="button" size="icon-sm" variant="ghost" onClick={onEdit} aria-label={editLabel} title={editLabel} className="relative z-10">
-          {editIcon ?? <Pencil />}
-        </Button>
+
+      {badge && (
+        <span className="col-start-4 row-start-1 hidden min-w-0 justify-self-end @2xl:block">
+          <span className="block truncate rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{badge}</span>
+        </span>
       )}
+
+      <span className={cn("col-start-3 row-start-1 flex items-center justify-end gap-2 @2xl:col-start-5", label && "row-span-2 @2xl:row-span-1")}>
+        {status && (
+          <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: status.color }} title={status.label} role="img" aria-label={status.label} />
+        )}
+        {onEdit && (
+          <Button type="button" size="icon-sm" variant="ghost" onClick={onEdit} aria-label={editLabel} title={editLabel} className="relative z-10">
+            {editIcon ?? <Pencil />}
+          </Button>
+        )}
+      </span>
     </li>
   );
 }

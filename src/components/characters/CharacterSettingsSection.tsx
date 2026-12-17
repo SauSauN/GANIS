@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SheetDisplayCard } from "@/components/project-settings/SheetDisplayCard";
 import { Plus, RotateCcw, WandSparkles, X } from "lucide-react";
@@ -16,11 +16,14 @@ import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
 import { Switch } from "@/components/ui/switch";
+import { fieldClass } from "@/components/ui/field";
+import { cn } from "@/lib/utils";
 
 /**
- * Paramètres du projet › Personnages : niveau de détail de toutes les
- * fiches, carte « Pouvoirs », et listes personnalisables (rôles, statuts,
- * genres, corpulences).
+ * Paramètres du projet › Personnages, dans l'ordre commun à tous les
+ * modules de fiches : niveau de détail, affichage des fiches, listes
+ * personnalisables (rôles, statuts, genres, corpulences) ; puis ce qui est
+ * propre aux personnages (carte « Pouvoirs »).
  * Chaque changement est enregistré tout de suite.
  */
 export function CharacterSettingsSection({ projectId }: { projectId: string }) {
@@ -59,8 +62,6 @@ export function CharacterSettingsSection({ projectId }: { projectId: string }) {
         </CardContent>
       </Card>
 
-      <PowersCard projectId={projectId} />
-
       <SheetDisplayCard projectId={projectId} module="character" />
 
       <Card className={cardClass}>
@@ -68,95 +69,96 @@ export function CharacterSettingsSection({ projectId }: { projectId: string }) {
           <TitleWithInfo info={t("characters.lists.description")}>{t("characters.lists.title")}</TitleWithInfo>
         </CardHeader>
 
-        <CardContent className={`${cardContentClass} grid gap-x-8 gap-y-6 md:grid-cols-2`}>
-          {LIST_KEYS.map((key) => (
-            <ListEditor key={key} projectId={projectId} list={key} disabled={!loaded} />
-          ))}
+        <CardContent className={cardContentClass}>
+          <ListsEditor projectId={projectId} disabled={!loaded} />
         </CardContent>
       </Card>
+
+      {/* Propre aux personnages : en bas, après les réglages communs. */}
+      <PowersCard projectId={projectId} />
     </div>
   );
 }
 
-/** Une liste : ses valeurs (retirables), un champ pour en ajouter. */
-function ListEditor({ projectId, list, disabled }: { projectId: string; list: CharacterListKey; disabled: boolean }) {
+/**
+ * Listes personnalisables : une seule barre d'ajout en haut (liste visée,
+ * valeur, « Ajouter »), qui ne bouge jamais ; en dessous, une ligne par
+ * liste avec ses valeurs (retirables). La ligne qui vient de recevoir une
+ * valeur s'allume un instant pour montrer où elle est allée.
+ */
+function ListsEditor({ projectId, disabled }: { projectId: string; disabled: boolean }) {
   const { t } = useTranslation(["projectSettings", "characters"]);
   const label = useListLabel();
   const lists = useCharacterStore((state) => state.lists);
   const setList = useCharacterStore((state) => state.setList);
 
+  const [target, setTarget] = useState<CharacterListKey>(LIST_KEYS[0]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
-  // Erreurs en notification : la page ne bouge pas.
-  const setError = (message: string | null) => {
-    if (message) notifyError(message, "settings:characters");
-  };
+  /** Ligne mise en évidence après un ajout. */
+  const [flash, setFlash] = useState<CharacterListKey | null>(null);
+  const flashTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(flashTimer.current), []);
 
-  const values = listValues(lists, list);
-  const customized = lists[list] !== undefined;
-
-  async function save(next: string[] | null) {
+  async function save(list: CharacterListKey, next: string[] | null) {
     setBusy(true);
-    setError(null);
-
     try {
       await setList(projectId, list, next);
       return true;
     } catch (e) {
-      setError(errorText(e));
+      // Erreurs en notification : la page ne bouge pas.
+      notifyError(errorText(e), "settings:characters");
       return false;
     } finally {
       setBusy(false);
     }
   }
 
+  function highlight(list: CharacterListKey) {
+    window.clearTimeout(flashTimer.current);
+    setFlash(list);
+    flashTimer.current = window.setTimeout(() => setFlash(null), 1200);
+  }
+
   async function add() {
     const value = draft.trim();
     if (!value) return;
+    const values = listValues(lists, target);
 
-    if (values.some((item) => label(list, item).toLowerCase() === value.toLowerCase())) {
+    if (values.some((item) => label(target, item).toLowerCase() === value.toLowerCase())) {
       setDraft("");
+      highlight(target);
       return;
     }
 
-    if (await save([...values, value])) setDraft("");
+    if (await save(target, [...values, value])) {
+      setDraft("");
+      highlight(target);
+    }
   }
 
   const locked = disabled || busy;
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-medium">{t(`characters:lists.names.${list}`)}</p>
-        {customized && (
-          <Button type="button" size="xs" variant="ghost" disabled={locked} onClick={() => void save(null)}>
-            <RotateCcw />
-            {t("characters.lists.reset")}
-          </Button>
-        )}
-      </div>
-
-      <div className="flex flex-wrap gap-1.5">
-        {values.map((value) => (
-          <span key={value} className="inline-flex items-center gap-1 rounded-md border bg-muted/40 px-2 py-1 text-xs font-medium">
-            {label(list, value)}
-            <button
-              type="button"
-              disabled={locked || values.length <= 1}
-              onClick={() => void save(values.filter((item) => item !== value))}
-              aria-label={t("characters.lists.remove", { value: label(list, value) })}
-              className="rounded hover:text-destructive disabled:opacity-40"
-            >
-              <X className="size-3" />
-            </button>
-          </span>
-        ))}
-      </div>
-
-      <div className="flex gap-2">
+    <div className="space-y-5">
+      <div className="flex flex-wrap gap-2 sm:flex-nowrap">
+        <select
+          aria-label={t("characters.lists.target")}
+          value={target}
+          disabled={locked}
+          onChange={(e) => setTarget(e.target.value as CharacterListKey)}
+          className={fieldClass("md", "w-full sm:w-44 sm:shrink-0")}
+        >
+          {LIST_KEYS.map((key) => (
+            <option key={key} value={key}>
+              {t(`characters:lists.names.${key}`)}
+            </option>
+          ))}
+        </select>
         <Input
           value={draft}
           maxLength={60}
+          aria-label={t("characters.lists.valueLabel", { list: t(`characters:lists.names.${target}`) })}
           placeholder={t("characters.lists.placeholder")}
           disabled={locked}
           onChange={(e) => setDraft(e.target.value)}
@@ -166,12 +168,62 @@ function ListEditor({ projectId, list, disabled }: { projectId: string; list: Ch
               void add();
             }
           }}
+          className="min-w-0 flex-1"
         />
         <Button type="button" disabled={locked || !draft.trim()} onClick={() => void add()}>
           <Plus />
           {t("characters.lists.add")}
         </Button>
       </div>
+
+      <ul className="divide-y rounded-lg border">
+        {LIST_KEYS.map((list) => {
+          const values = listValues(lists, list);
+          const name = t(`characters:lists.names.${list}`);
+          return (
+            <li
+              key={list}
+              className={cn(
+                "grid gap-2 px-3 py-2.5 transition-colors duration-500 sm:grid-cols-[9rem_1fr_auto] sm:items-start sm:gap-3",
+                flash === list && "bg-primary/10",
+              )}
+            >
+              <p className="text-sm font-medium sm:pt-1">{name}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {values.map((value) => (
+                  <span key={value} className="inline-flex items-center gap-1 rounded-md border bg-muted/40 px-2 py-1 text-xs font-medium">
+                    {label(list, value)}
+                    <button
+                      type="button"
+                      disabled={locked || values.length <= 1}
+                      onClick={() => void save(list, values.filter((item) => item !== value))}
+                      aria-label={t("characters.lists.remove", { value: label(list, value) })}
+                      className="rounded hover:text-destructive disabled:opacity-40"
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+              {lists[list] !== undefined ? (
+                <Button
+                  type="button"
+                  size="icon-xs"
+                  variant="ghost"
+                  disabled={locked}
+                  onClick={() => void save(list, null)}
+                  aria-label={t("characters.lists.resetList", { list: name })}
+                  title={t("characters.lists.reset")}
+                >
+                  <RotateCcw />
+                </Button>
+              ) : (
+                <span className="hidden size-6 sm:block" aria-hidden="true" />
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

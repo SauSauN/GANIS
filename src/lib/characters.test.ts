@@ -6,6 +6,7 @@ import {
   characterTabId,
   DEFAULT_LISTS,
   emptyDraft,
+  FIELD_GROUPS,
   fieldsOfLevel,
   fullName,
   initials,
@@ -60,6 +61,19 @@ describe("niveaux de la fiche", () => {
     expect(keys("basic")).toContain("birthDate");
     expect(keys("intermediate")).toContain("colorPalette");
     expect(keys("advanced")).toContain("plannedArc");
+  });
+
+  it("chaque champ est dans un groupe de son niveau, une seule fois, et chaque groupe a son intertitre", () => {
+    const extra = ["fullName", "role", "status"];
+    for (const level of ["basic", "intermediate", "advanced"] as const) {
+      const grouped = FIELD_GROUPS[level].flatMap((group) => group.keys);
+      const expected = [...keys(level), ...(level === "basic" ? extra : [])];
+      expect([...grouped].sort(), level).toEqual([...expected].sort());
+      for (const group of FIELD_GROUPS[level]) {
+        expect(fr.groups[group.id as keyof typeof fr.groups], group.id).toBeTruthy();
+        expect(en.groups[group.id as keyof typeof en.groups], group.id).toBeTruthy();
+      }
+    }
   });
 
   it("chaque champ et chaque valeur par défaut ont leur libellé en français et en anglais", () => {

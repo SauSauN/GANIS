@@ -30,9 +30,13 @@ export function SheetSaveButton({ dirty, saving, asForm = true, onSave }: { dirt
   }
 
   return (
-    <Button type={asForm ? "submit" : "button"} disabled={(!dirty && !pending) || busy} onClick={click}>
-      <IconSwap state={busy}>{busy ? <LoadingDots /> : <Save />}</IconSwap>
-      {t("actions.save")}
-    </Button>
+    <>
+      <Button type={asForm ? "submit" : "button"} disabled={(!dirty && !pending) || busy} onClick={click}>
+        <IconSwap state={busy}>{busy ? <LoadingDots /> : <Save />}</IconSwap>
+        {t("actions.save")}
+      </Button>
+      {/* Boutons de l'action ouverte dans l'inspecteur (« Rompre »…), à côté d'« Enregistrer ». */}
+      {pending?.extra}
+    </>
   );
 }

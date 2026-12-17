@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "re
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useReturnFocus } from "@/lib/useReturnFocus";
-import { ArrowLeftRight, ArrowRight, ChevronRight, Repeat, Trash2, X } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, ChevronRight, Repeat, Unlink, X } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,7 +25,7 @@ import { errorText } from "@/lib/errors";
 import { InfoTip } from "@/components/common/InfoTip";
 import { IconSwap } from "@/components/common/IconSwap";
 import { useInspectorSlot } from "@/components/ui/inspectorSlot";
-import { keepFocusInside } from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle, keepFocusInside } from "@/components/ui/dialog";
 
 interface RelationDialogProps {
   projectId: string;
@@ -160,13 +160,20 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
   const [confirmDelete, setConfirmDelete] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
-  // Dans l'inspecteur : pas de boutons propres, c'est « Enregistrer » de la fiche qui crée la relation.
+  // Dans l'inspecteur : pas de boutons propres, c'est « Enregistrer » de la fiche qui crée la
+  // relation ; « Rompre » se range à côté, dans la barre du bas, et l'inspecteur s'ouvre en grand.
   const setPending = slot?.setPending;
   useEffect(() => {
     if (!open || !inPanel || !setPending) return;
-    setPending({ save: () => formRef.current?.requestSubmit(), busy });
+    const extra = relationId ? (
+      <Button type="button" variant="ghost" className="text-destructive hover:text-destructive" disabled={busy} onClick={() => setConfirmDelete(true)}>
+        <Unlink />
+        {t("form.delete")}
+      </Button>
+    ) : undefined;
+    setPending({ save: () => formRef.current?.requestSubmit(), busy, extra, wide: true });
     return () => setPending(null);
-  }, [open, inPanel, setPending, busy]);
+  }, [open, inPanel, setPending, busy, relationId, t]);
 
   // Formulaire rempli à chaque ouverture.
   useEffect(() => {
@@ -509,17 +516,10 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
           )}
         </div>
 
-        {/* Pied. Dans l'inspecteur, seulement « Supprimer » (relation existante) : « Enregistrer » de la fiche suffit. */}
-        <div className={cn("flex items-center gap-2 border-t px-4 py-2.5", inPanel && !relationId && "hidden")}>
-          {relationId &&
-            (confirmDelete ? (
-              <div className="mr-auto flex items-center gap-2 text-sm">
-                <span className="text-destructive">{t("form.deleteConfirm")}</span>
-                <Button type="button" size="sm" variant="destructive" disabled={busy} onClick={() => void remove()}>
-                  {t("form.delete")}
-                </Button>
-              </div>
-            ) : (
+        {/* Pied, hors de l'inspecteur seulement : là, « Enregistrer » et « Rompre » sont dans la barre du bas de la fiche. */}
+        {!inPanel && (
+          <div className="flex items-center gap-2 border-t px-4 py-2.5">
+            {relationId && (
               <Button
                 type="button"
                 variant="ghost"
@@ -528,25 +528,22 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
                 disabled={busy}
                 onClick={() => setConfirmDelete(true)}
               >
-                <Trash2 />
+                <Unlink />
                 {t("form.delete")}
               </Button>
-            ))}
+            )}
 
-          {!relationId && <span className="mr-auto" />}
+            {!relationId && <span className="mr-auto" />}
 
-          {!inPanel && (
-            <>
-              <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onClose}>
-                {t("form.cancel")}
-              </Button>
-              <Button type="submit" size="sm" disabled={busy}>
-                {busy && <LoadingDots />}
-                {relationId ? t("form.save") : t("form.create")}
-              </Button>
-            </>
-          )}
-        </div>
+            <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onClose}>
+              {t("form.cancel")}
+            </Button>
+            <Button type="submit" size="sm" disabled={busy}>
+              {busy && <LoadingDots />}
+              {relationId ? t("form.save") : t("form.create")}
+            </Button>
+          </div>
+        )}
       </form>
     </div>
   );
@@ -559,11 +556,37 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
     </div>
   );
 
-  if (inPanel) return slot?.element ? createPortal(panel, slot.element) : null;
+  // « Rompre » : la petite fenêtre de confirmation, comme pour supprimer une fiche.
+  const confirm = (
+    <Dialog role="alertdialog" open={open && confirmDelete} onOpenChange={(next) => !next && !busy && setConfirmDelete(false)}>
+      <DialogHeader>
+        <DialogTitle>{t("form.deleteConfirm")}</DialogTitle>
+        <DialogDescription>{t("form.deleteDescription")}</DialogDescription>
+      </DialogHeader>
+      <DialogFooter className="mt-6 gap-2">
+        <Button variant="ghost" disabled={busy} onClick={() => setConfirmDelete(false)}>
+          {t("form.cancel")}
+        </Button>
+        <Button variant="destructive" disabled={busy} onClick={() => void remove()}>
+          {busy && <LoadingDots />}
+          {t("form.delete")}
+        </Button>
+      </DialogFooter>
+    </Dialog>
+  );
+
+  if (inPanel)
+    return (
+      <>
+        {slot?.element ? createPortal(panel, slot.element) : null}
+        {confirm}
+      </>
+    );
 
   return (
     <>
       <span ref={anchorRef} hidden />
+      {confirm}
       {host ? createPortal(drawer, host) : fullscreen || tabPanel === null ? drawer : null}
     </>
   );

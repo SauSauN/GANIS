@@ -108,10 +108,13 @@
     "lists": {
       "title": "Custom lists",
       "description": "Values offered in this project's profiles. A removed value stays on the profiles that use it.",
+      "target": "List",
+      "valueLabel": "New value ({{list}})",
       "placeholder": "E.g. Other",
       "add": "Add",
       "remove": "Remove “{{value}}”",
-      "reset": "Default values"
+      "reset": "Default values",
+      "resetList": "Default values: {{list}}"
     },
     "powers": {
       "title": "Powers",

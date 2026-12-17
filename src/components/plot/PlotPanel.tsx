@@ -269,8 +269,10 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = 
       {/* Liens avec les autres événements : au clavier comme à la souris. */}
       <EventLinks projectId={projectId} data={data} event={event} />
 
-      {/* Liens avec le reste du projet */}
-      <Fold title={t("event.project")}>
+      {/* Liens avec le reste du projet, regroupés par nature (quelques
+          champs par bloc) ; le nombre à côté du titre dit ce qui est déjà
+          relié, même bloc replié. */}
+      <Fold title={t("event.groupCharacters")} count={(event.povId ? 1 : 0) + present.length}>
         <Field label={t("event.pov")}>
           <div className="flex gap-1.5">
             <select value={event.povId ?? ""} onChange={(e) => set("povId", e.target.value || null)} className={cn(input, "min-w-0 flex-1")}>
@@ -340,7 +342,9 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = 
             )
           )}
         </div>
+      </Fold>
 
+      <Fold title={t("event.groupPlace")} count={(event.locationId ? 1 : 0) + event.entries.length}>
         <Field label={t("event.location")}>
           <div className="flex gap-1.5">
             <select value={event.locationId ?? ""} onChange={(e) => set("locationId", e.target.value || null)} className={cn(input, "min-w-0 flex-1")}>
@@ -370,7 +374,9 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = 
         </Field>
 
         <EventEntries projectId={projectId} event={event} onChange={(entries) => set("entries", entries)} onOpenFeature={onOpenFeature} />
+      </Fold>
 
+      <Fold title={t("event.groupStructure")} count={(event.nodeId ? 1 : 0) + event.alsoNodeIds.length}>
         <Field label={t("event.node")}>
           <div className="flex gap-1.5">
             <select
@@ -443,11 +449,12 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = 
             className={input}
           />
         </div>
+      </Fold>
 
-        {/* Notes : on relie une note existante ; elle se crée dans le module Notes. */}
+      {/* Notes : on relie une note existante ; elle se crée dans le module Notes. */}
+      <Fold title={t("event.notes")} count={event.noteIds.filter((id) => links.note(id)).length}>
         {
           <div>
-            <span className={labelClass}>{t("event.notes")}</span>
             {event.noteIds.map((id) => {
               const note = links.note(id);
               if (!note) return null;

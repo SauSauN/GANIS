@@ -313,7 +313,7 @@ export function SynopsisEditView({ projectId, feature }: SynopsisEditViewProps) 
   const loadFailed = !synopsis && !loading && error !== null;
 
   return (
-    <main className="screen-scroll flex min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
+    <main className="screen-scroll relative flex min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
       <div className="mx-auto w-full max-w-5xl px-6 py-8 pb-24 lg:px-10">
         {/* ================================================================
             EN-TÊTE

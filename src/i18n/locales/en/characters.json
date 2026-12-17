@@ -23,6 +23,20 @@
     "collapse": "Collapse",
     "expand": "Expand"
   },
+  "groups": {
+    "civil": "Civil status",
+    "story": "Place in the story",
+    "essentials": "The essentials",
+    "body": "Body",
+    "face": "Face",
+    "presence": "Presence",
+    "style": "Style",
+    "character": "Character",
+    "drives": "Drives",
+    "convictions": "Convictions",
+    "innerStory": "Inner story",
+    "gallery": "Images"
+  },
   "lists": {
     "names": {
       "role": "Roles",

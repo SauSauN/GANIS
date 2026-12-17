@@ -108,10 +108,13 @@
     "lists": {
       "title": "Listes personnalisables",
       "description": "Valeurs proposées dans les fiches de ce projet. Une valeur retirée reste sur les fiches qui l'utilisent.",
+      "target": "Liste",
+      "valueLabel": "Nouvelle valeur ({{list}})",
       "placeholder": "Ex. Autre",
       "add": "Ajouter",
       "remove": "Retirer « {{value}} »",
-      "reset": "Valeurs par défaut"
+      "reset": "Valeurs par défaut",
+      "resetList": "Valeurs par défaut : {{list}}"
     },
     "powers": {
       "title": "Pouvoirs",

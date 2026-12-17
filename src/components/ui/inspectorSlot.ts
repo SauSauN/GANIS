@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef } from "react";
+import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
 
 /**
  * Emplacement des actions dans l'inspecteur du second affichage des fiches
@@ -24,6 +24,10 @@ export interface InspectorSlot {
 export interface InspectorPending {
   save: () => void;
   busy: boolean;
+  /** Boutons de l'action placés à côté d'« Enregistrer », dans la barre du bas (« Rompre » une relation…). */
+  extra?: ReactNode;
+  /** Vrai : l'inspecteur s'ouvre en grand (la moitié de la fiche) tant que l'action est ouverte. */
+  wide?: boolean;
 }
 
 export const InspectorSlotContext = createContext<InspectorSlot | null>(null);

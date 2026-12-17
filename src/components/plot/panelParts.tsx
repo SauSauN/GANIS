@@ -37,7 +37,18 @@ export interface PlotPanelProps {
 export const PanelCloseContext = createContext<(() => void) | undefined>(undefined);
 
 /** Section repliable (le titre seul quand elle est fermée). */
-export function Fold({ title, defaultOpen = false, children }: { title: string; defaultOpen?: boolean; children: ReactNode }) {
+export function Fold({
+  title,
+  count,
+  defaultOpen = false,
+  children,
+}: {
+  title: string;
+  /** Nombre d'éléments déjà remplis, montré à côté du titre (bloc replié compris). */
+  count?: number;
+  defaultOpen?: boolean;
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(defaultOpen);
   return (
     <section className="-mx-4 border-t px-4 pt-3">
@@ -49,6 +60,9 @@ export function Fold({ title, defaultOpen = false, children }: { title: string; 
       >
         <ChevronRight className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")} />
         <span className="shrink-0">{title}</span>
+        {count !== undefined && count > 0 && (
+          <span className="rounded-full bg-muted px-1.5 text-xs font-medium text-muted-foreground tabular-nums">{count}</span>
+        )}
       </button>
       {open && <div className="space-y-4 pt-3 pb-1">{children}</div>}
     </section>

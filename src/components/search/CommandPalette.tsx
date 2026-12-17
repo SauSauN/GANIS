@@ -187,7 +187,9 @@ export function CommandPalette({ open, onClose, projectId, onOpenFeature, module
         <kbd className="rounded border bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">{t("search:escapeKey")}</kbd>
       </div>
 
-      <div id="command-palette-list" ref={listRef} className="max-h-[60vh] overflow-y-auto p-2">
+      {/* Hauteur fixe : la fenêtre garde sa taille pendant la recherche, le
+          champ ne bouge pas quand le nombre de résultats change. */}
+      <div id="command-palette-list" ref={listRef} className="h-[min(60vh,40rem)] overflow-y-auto p-2">
         {shownActions.length > 0 && (
           <section className="mb-3">
             <h3 className="px-2 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">

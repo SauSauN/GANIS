@@ -250,7 +250,7 @@
         "black": "Noir",
         "gold": "Or"
       },
-      "reset": "Revenir au cadre blanc par défaut"
+      "reset": "Par défaut"
     },
     "moduleOrder": {
       "title": "Ordre des modules",

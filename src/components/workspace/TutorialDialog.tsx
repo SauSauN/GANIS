@@ -132,7 +132,8 @@ export function TutorialDialog({ projectType, onOpenFeature, isModuleEnabled }: 
       </div>
 
       <DialogFooter className="mt-6 gap-2">
-        <Button variant="ghost" onClick={close}>
+        {/* « Fermer » à gauche, loin de la navigation. */}
+        <Button variant="ghost" className="sm:mr-auto" onClick={close}>
           {text("close")}
         </Button>
         <Button variant="outline" disabled={step === 0} onClick={() => setStep(step - 1)}>

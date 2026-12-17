@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, Search } from "lucide-react";
+import { useCloseOnScroll } from "@/lib/useCloseOnScroll";
 import { cn } from "@/lib/utils";
 
 export interface CheckOption {
@@ -59,21 +60,19 @@ export function CheckListSelect({ label, options, selected, onToggle, max, disab
     const top = below ? button.bottom + 4 : Math.max(8, button.top - 4 - list.height);
     const left = Math.min(Math.max(8, button.left), window.innerWidth - width - 8);
     setPosition({ top, left, width });
-    listRef.current.querySelector<HTMLElement>("input, [role='option']:not([aria-disabled='true'])")?.focus();
+    listRef.current.querySelector<HTMLElement>("input, [role='option']:not([aria-disabled='true'])")?.focus({ preventScroll: true });
   }, [open]);
+
+  // Défiler la page ferme la liste (pas le défilement de la liste elle-même).
+  useCloseOnScroll(open, listRef, () => dismiss(false));
 
   useEffect(() => {
     if (!open) return;
     const close = (event: MouseEvent) => {
       if (!listRef.current?.contains(event.target as Node) && !buttonRef.current?.contains(event.target as Node)) dismiss(false);
     };
-    const onResize = () => dismiss(false);
     document.addEventListener("mousedown", close);
-    window.addEventListener("resize", onResize);
-    return () => {
-      document.removeEventListener("mousedown", close);
-      window.removeEventListener("resize", onResize);
-    };
+    return () => document.removeEventListener("mousedown", close);
   }, [open]);
 
   function dismiss(focusButton: boolean) {

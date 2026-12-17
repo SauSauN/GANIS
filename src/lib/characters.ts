@@ -110,6 +110,33 @@ export function fieldsOfLevel(level: CharacterDetailLevel): CharacterField[] {
   return CHARACTER_FIELDS.filter((field) => field.level === level);
 }
 
+/**
+ * Groupes de champs de chaque niveau, dans l'ordre de la fiche : quelques
+ * champs de même nature sous un intertitre, plutôt que quinze à la suite.
+ * Le niveau 1 compte aussi le nom (`fullName`), le rôle et le statut, qui
+ * ne sont pas dans le catalogue. `characters.test.ts` vérifie que chaque
+ * champ du catalogue est dans un groupe, une seule fois.
+ */
+export const FIELD_GROUPS: Record<CharacterDetailLevel, Array<{ id: string; keys: string[] }>> = {
+  basic: [
+    { id: "civil", keys: ["fullName", "nickname", "age", "birthDate", "gender"] },
+    { id: "story", keys: ["role", "status", "occupation", "origin", "firstAppearance"] },
+    { id: "essentials", keys: ["description", "mainGoal", "distinctiveTrait", "notes"] },
+  ],
+  intermediate: [
+    { id: "body", keys: ["height", "build", "silhouette", "skinTone"] },
+    { id: "face", keys: ["face", "eyes", "hair", "distinguishingMarks"] },
+    { id: "presence", keys: ["voice", "postureGait"] },
+    { id: "style", keys: ["clothingStyle", "mainOutfit", "accessories", "colorPalette"] },
+  ],
+  advanced: [
+    { id: "character", keys: ["psychology", "traits", "strengths", "flaws"] },
+    { id: "drives", keys: ["motivations", "deepDesire", "fears", "weaknesses"] },
+    { id: "convictions", keys: ["coreValues", "beliefs"] },
+    { id: "innerStory", keys: ["formativeEvent", "secret", "innerConflict", "adversityResponse", "plannedArc"] },
+  ],
+};
+
 /** Étiquettes (champ « tags ») : tableau JSON → liste. */
 export function parseList(value: string | undefined): string[] {
   if (!value) return [];

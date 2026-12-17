@@ -317,7 +317,14 @@ export function SheetDock({ visual, name, nameMuted, subtitle, badges, sections,
                       isSelected ? "border-primary font-medium text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
                     )}
                   >
-                    {item.title}
+                    {/* Largeur du titre en gras réservée d'avance (copie invisible) :
+                        l'onglet choisi s'écrit plus épais sans pousser ses voisins. */}
+                    <span className="inline-grid">
+                      <span className="col-start-1 row-start-1">{item.title}</span>
+                      <span className="invisible col-start-1 row-start-1 font-medium" aria-hidden="true">
+                        {item.title}
+                      </span>
+                    </span>
                   </button>
                 );
               })}
@@ -342,8 +349,9 @@ export function SheetDock({ visual, name, nameMuted, subtitle, badges, sections,
         <aside
           aria-label={t("inspector.title")}
           data-testid="sheet-inspector"
-          className={cn("relative flex shrink-0 flex-col border-l bg-card", inspectorWidth === null && INSPECTOR_DEFAULT_WIDTH)}
-          style={inspectorWidth === null ? undefined : { width: inspectorWidth, maxWidth: "50%" }}
+          className={cn("relative flex shrink-0 flex-col border-l bg-card", inspectorWidth === null && !pending?.wide && INSPECTOR_DEFAULT_WIDTH)}
+          // Action ouverte en grand (relation…) : la moitié de la fiche, sauf largeur tirée à la main.
+          style={inspectorWidth !== null ? { width: inspectorWidth, maxWidth: "50%" } : pending?.wide ? { width: "50%" } : undefined}
         >
           {/* Poignée du bord gauche : tirer pour élargir (jusqu'au milieu), double-clic pour revenir. */}
           <div

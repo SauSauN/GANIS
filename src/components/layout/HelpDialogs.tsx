@@ -147,7 +147,8 @@ function GuideDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
       </div>
 
       <DialogFooter className="mt-6 gap-2">
-        <Button variant="ghost" onClick={onClose}>
+        {/* « Fermer le guide » à gauche, loin de la navigation. */}
+        <Button variant="ghost" className="sm:mr-auto" onClick={onClose}>
           {t("guide.close")}
         </Button>
         <Button variant="outline" disabled={step === 0} onClick={() => setStep(step - 1)}>

@@ -23,6 +23,20 @@
     "collapse": "Replier",
     "expand": "Déplier"
   },
+  "groups": {
+    "civil": "État civil",
+    "story": "Place dans l'histoire",
+    "essentials": "L'essentiel",
+    "body": "Corps",
+    "face": "Visage",
+    "presence": "Présence",
+    "style": "Style",
+    "character": "Caractère",
+    "drives": "Moteurs",
+    "convictions": "Convictions",
+    "innerStory": "Histoire intérieure",
+    "gallery": "Images"
+  },
   "lists": {
     "names": {
       "role": "Rôles",

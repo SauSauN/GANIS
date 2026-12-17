@@ -440,7 +440,7 @@
   },
   "settings": {
     "types": {
-      "title": "Custom location types",
+      "title": "Custom types",
       "description": "Add your own types (Wizard's tower, Oasis…). Each belongs to a category and gets its fields.",
       "empty": "No custom type yet.",
       "name": "Type name",
@@ -450,7 +450,7 @@
       "remove": "Remove “{{name}}”"
     },
     "statuses": {
-      "title": "Location statuses",
+      "title": "Statuses",
       "description": "Values offered for a location's status.",
       "add": "Add",
       "placeholder": "E.g. In ruins",
