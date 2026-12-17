@@ -1,9 +1,11 @@
 import i18n from "@/i18n";
 import { useEffect } from "react";
 import { create } from "zustand";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { announceDeletion, relationLabel } from "@/lib/trash";
 import type { GraphPosition, Relation, RelationInput } from "@/types";
+import { messageOf } from "@/stores/helpers";
+import { onTrashRestored } from "@/lib/trashEvents";
 
 /*
  * Relations entre les personnages du projet ouvert, et positions de la
@@ -35,8 +37,6 @@ interface RelationState {
 }
 
 let latestFetch = 0;
-
-const messageOf = (error: unknown, fallback: string): string => (error instanceof ApiError ? error.message : fallback);
 
 export const useRelationStore = create<RelationState>((set, get) => {
   const mine = (projectId: string) => get().projectId === projectId;
@@ -161,3 +161,9 @@ export function useProjectRelations(projectId: string) {
 
   return { relations, positions, loaded, error, reload: () => fetchRelations(projectId) };
 }
+
+// Corbeille : relecture après restauration.
+onTrashRestored((projectId, kind) => {
+  const relations = useRelationStore.getState();
+  if (relations.projectId === projectId && ["character", "relation", "structureNode"].includes(kind)) return relations.fetchRelations(projectId);
+});

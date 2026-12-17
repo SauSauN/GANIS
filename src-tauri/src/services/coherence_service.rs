@@ -36,14 +36,17 @@ pub fn validate(data: &str) -> AppResult<()> {
     }
     match serde_json::from_str::<Value>(data) {
         Ok(Value::Object(_)) => Ok(()),
-        _ => Err(AppError::validation("Les réglages de cohérence reçus sont illisibles.").with_key("coherence.invalid")),
+        _ => {
+            Err(AppError::validation("Les réglages de cohérence reçus sont illisibles.").with_key("coherence.invalid"))
+        }
     }
 }
 
 pub async fn get(pool: &SqlitePool) -> AppResult<CoherenceSettings> {
-    let row = sqlx::query_as::<_, CoherenceSettings>("SELECT data, updated_at FROM coherence_settings WHERE id = 'default'")
-        .fetch_optional(pool)
-        .await?;
+    let row =
+        sqlx::query_as::<_, CoherenceSettings>("SELECT data, updated_at FROM coherence_settings WHERE id = 'default'")
+            .fetch_optional(pool)
+            .await?;
     Ok(row.unwrap_or_else(|| CoherenceSettings { data: String::new(), updated_at: now_utc() }))
 }
 

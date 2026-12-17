@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { readStored, writeStored } from "@/lib/storage";
 
 /*
  * Modèles de page d'un manga : de vraies planches (diagonales, colonnes,
@@ -258,7 +259,7 @@ const directionKey = (projectId: string) => `ganis.flatplan.direction.${projectI
 
 function recall(key: string): string | null {
   try {
-    return localStorage.getItem(key);
+    return readStored(key);
   } catch {
     return null;
   }
@@ -266,7 +267,7 @@ function recall(key: string): string | null {
 
 function remember(key: string, value: string) {
   try {
-    localStorage.setItem(key, value);
+    writeStored(key, value);
   } catch {
     // Préférence gardée pour cette séance seulement.
   }

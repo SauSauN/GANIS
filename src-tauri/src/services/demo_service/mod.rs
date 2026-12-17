@@ -50,10 +50,12 @@ use crate::services::character_location_service::{self as character_places, Char
 use crate::services::character_service::{self as characters, CharacterInput};
 use crate::services::document_service as documents;
 use crate::services::glossary_service::{self as glossary, GlossaryInput};
-use crate::services::manga_production_service::{self as production, ExtraPageInput};
 use crate::services::history_service as history;
 use crate::services::location_service::{self as locations, CustomTypeInput, LocationInput};
-use crate::services::manga_service::{self as manga, ChapterFields, MangaSettings, PageScriptInput, PanelCharacter, PanelInput, TextInput};
+use crate::services::manga_production_service::{self as production, ExtraPageInput};
+use crate::services::manga_service::{
+    self as manga, ChapterFields, MangaSettings, PageScriptInput, PanelCharacter, PanelInput, TextInput,
+};
 use crate::services::note_service::{self as notes, NoteUpdate, StickyUpdate};
 use crate::services::novel_service::{self as novel, EditorialUpdate, NovelFields};
 use crate::services::project_image_service as gallery;
@@ -550,7 +552,8 @@ struct Parsed {
 }
 
 fn parse(source: &Source) -> AppResult<Parsed> {
-    let data: Data = serde_json::from_str(source.data).map_err(|e| invalid(format!("{}/projet.json : {e}", source.id)))?;
+    let data: Data =
+        serde_json::from_str(source.data).map_err(|e| invalid(format!("{}/projet.json : {e}", source.id)))?;
     if data.format != 1 {
         return Err(invalid(format!("{} : format {} non pris en charge", source.id, data.format)));
     }
@@ -646,9 +649,12 @@ async fn create_from(state: &AppState, viewer: &Viewer, source: &Source) -> AppR
     let def = &parsed.data.project;
     let (project, key) = match viewer {
         Viewer::Account { user_id, key } => {
-            project_service::create_project(&state.app_db, user_id, key, &def.name, &def.description, def.project_type).await?
+            project_service::create_project(&state.app_db, user_id, key, &def.name, &def.description, def.project_type)
+                .await?
         }
-        Viewer::Guest => project_service::create_public_project(&state.app_db, &def.name, &def.description, def.project_type).await?,
+        Viewer::Guest => {
+            project_service::create_public_project(&state.app_db, &def.name, &def.description, def.project_type).await?
+        }
     };
 
     let built = async {
@@ -656,7 +662,18 @@ async fn create_from(state: &AppState, viewer: &Viewer, source: &Source) -> AppR
         let pool = project_storage::pool_for_viewer(state, &project.id, viewer).await?;
         Builder::new(&pool, def.project_type, &parsed).run().await?;
         project_service::set_demo_id(&state.app_db, &project.id, demo_id).await?;
-        project_service::update_for_viewer(&state.app_db, &project.id, viewer, None, None, None, Some(def.status), None, None).await
+        project_service::update_for_viewer(
+            &state.app_db,
+            &project.id,
+            viewer,
+            None,
+            None,
+            None,
+            Some(def.status),
+            None,
+            None,
+        )
+        .await
     }
     .await;
 
@@ -693,7 +710,10 @@ impl Registry {
     }
 
     fn get(&self, kind: &str, key: &str) -> AppResult<String> {
-        self.ids.get(&format!("{kind}:{key}")).cloned().ok_or_else(|| invalid(format!("référence inconnue : @{kind}:{key}")))
+        self.ids
+            .get(&format!("{kind}:{key}"))
+            .cloned()
+            .ok_or_else(|| invalid(format!("référence inconnue : @{kind}:{key}")))
     }
 
     /// Remplace, dans une valeur JSON, chaque chaîne `@sorte:clé` par
@@ -766,7 +786,8 @@ fn entry(value: &Value, what: &str) -> AppResult<Entry> {
             #[serde(default)]
             caption: Option<String>,
         }
-        let items: Vec<Item> = serde_json::from_value(items).map_err(|e| invalid(format!("{what} {key} : galerie : {e}")))?;
+        let items: Vec<Item> =
+            serde_json::from_value(items).map_err(|e| invalid(format!("{what} {key} : galerie : {e}")))?;
         gallery = items.into_iter().map(|i| (i.image, i.caption)).collect();
     }
     // Champs « étiquettes » et « couleurs » : listes dans les données,
@@ -809,7 +830,11 @@ impl<'a> Builder<'a> {
 
     fn text(&self, key: &str) -> AppResult<&'a str> {
         self.used.lock().unwrap_or_else(|e| e.into_inner()).insert(key.to_owned());
-        self.parsed.texts.get(key).map(String::as_str).ok_or_else(|| invalid(format!("section introuvable : « {key} »")))
+        self.parsed
+            .texts
+            .get(key)
+            .map(String::as_str)
+            .ok_or_else(|| invalid(format!("section introuvable : « {key} »")))
     }
 
     fn html(&self, key: &str) -> AppResult<String> {
@@ -824,7 +849,8 @@ impl<'a> Builder<'a> {
         // Synopsis
         if let Some(synopsis) = &data.synopsis {
             let html = self.html(&synopsis.text)?;
-            synopsis_service::update_synopsis(pool, &html, &synopsis.genres, &synopsis.subgenres, &synopsis.tones).await?;
+            synopsis_service::update_synopsis(pool, &html, &synopsis.genres, &synopsis.subgenres, &synopsis.tones)
+                .await?;
         }
 
         self.settings().await?;
@@ -883,14 +909,17 @@ impl<'a> Builder<'a> {
     async fn trash(&self) -> AppResult<()> {
         let pool = self.pool;
         for value in &self.parsed.data.trash {
-            let (kind, key) = reference(value).ok_or_else(|| invalid(format!("corbeille : référence attendue, « {value} »")))?;
+            let (kind, key) =
+                reference(value).ok_or_else(|| invalid(format!("corbeille : référence attendue, « {value} »")))?;
             let id = self.refs.get(kind, key)?;
             match kind {
                 "node" => drop(structure::delete_node(pool, &id).await?),
                 "char" => drop(characters::delete_character(pool, &id).await?),
                 "loc" => drop(locations::delete_location(pool, &id).await?),
                 "item" => drop(world::delete_entry(pool, Module::Item, &id).await?),
-                "species" | "faction" | "people" | "magic" => drop(world::delete_entry(pool, world_module(kind)?, &id).await?),
+                "species" | "faction" | "people" | "magic" => {
+                    drop(world::delete_entry(pool, world_module(kind)?, &id).await?)
+                }
                 "note" => drop(notes::delete_note(pool, &id).await?),
                 other => return Err(invalid(format!("corbeille : sorte inconnue « {other} »"))),
             }
@@ -927,11 +956,18 @@ impl<'a> Builder<'a> {
                 locations::set_detail_level(pool, level).await?;
             }
             if !s.custom_types.is_empty() {
-                let inputs: Vec<CustomTypeInput> =
-                    s.custom_types.iter().map(|t| CustomTypeInput { id: None, name: t.name.clone(), category: t.category.clone() }).collect();
+                let inputs: Vec<CustomTypeInput> = s
+                    .custom_types
+                    .iter()
+                    .map(|t| CustomTypeInput { id: None, name: t.name.clone(), category: t.category.clone() })
+                    .collect();
                 let saved = locations::set_custom_types(pool, &inputs).await?;
                 for t in &s.custom_types {
-                    let found = saved.custom_types.iter().find(|c| c.name == t.name).ok_or_else(|| invalid(format!("type de lieu non créé : {}", t.name)))?;
+                    let found = saved
+                        .custom_types
+                        .iter()
+                        .find(|c| c.name == t.name)
+                        .ok_or_else(|| invalid(format!("type de lieu non créé : {}", t.name)))?;
                     self.refs.add("ltype", &t.key, &found.id)?;
                 }
             }
@@ -956,11 +992,18 @@ impl<'a> Builder<'a> {
                 world::set_detail_level(pool, module, level).await?;
             }
             if !s.custom_types.is_empty() {
-                let inputs: Vec<CustomTypeInput> =
-                    s.custom_types.iter().map(|t| CustomTypeInput { id: None, name: t.name.clone(), category: t.category.clone() }).collect();
+                let inputs: Vec<CustomTypeInput> = s
+                    .custom_types
+                    .iter()
+                    .map(|t| CustomTypeInput { id: None, name: t.name.clone(), category: t.category.clone() })
+                    .collect();
                 let saved = world::set_custom_types(pool, module, &inputs).await?;
                 for t in &s.custom_types {
-                    let found = saved.custom_types.iter().find(|c| c.name == t.name).ok_or_else(|| invalid(format!("type non créé : {}", t.name)))?;
+                    let found = saved
+                        .custom_types
+                        .iter()
+                        .find(|c| c.name == t.name)
+                        .ok_or_else(|| invalid(format!("type non créé : {}", t.name)))?;
                     self.refs.add(kind, &t.key, &found.id)?;
                 }
             }
@@ -988,7 +1031,8 @@ impl<'a> Builder<'a> {
         // Parcours en profondeur, dans l'ordre du plan.
         let mut stack: Vec<(&NodeDef, Option<String>, i64)> = def.nodes.iter().rev().map(|n| (n, None, 0)).collect();
         while let Some((node, parent, level)) = stack.pop() {
-            let created = structure::create_node(pool, self.project_type, parent.as_deref(), level, &node.title, None).await?;
+            let created =
+                structure::create_node(pool, self.project_type, parent.as_deref(), level, &node.title, None).await?;
             let updated = structure::update_node(
                 pool,
                 &created.id,
@@ -1017,8 +1061,13 @@ impl<'a> Builder<'a> {
 
         // Pages du scénario : ajoutées à leur chapitre, dans l'ordre.
         for page in &self.parsed.pages {
-            let chapter = self.nodes.get(&page.chapter).cloned().ok_or_else(|| invalid(format!("page {} : chapitre inconnu « {} »", page.key, page.chapter)))?;
-            let created = structure::create_node(pool, self.project_type, Some(&chapter.id), chapter.level + 1, "", None).await?;
+            let chapter = self
+                .nodes
+                .get(&page.chapter)
+                .cloned()
+                .ok_or_else(|| invalid(format!("page {} : chapitre inconnu « {} »", page.key, page.chapter)))?;
+            let created =
+                structure::create_node(pool, self.project_type, Some(&chapter.id), chapter.level + 1, "", None).await?;
             let updated = if page.summary.is_empty() {
                 created.clone()
             } else {
@@ -1031,8 +1080,14 @@ impl<'a> Builder<'a> {
         // Scènes du scénario (série, film) : ajoutées à leur épisode ou à
         // leur séquence, dans l'ordre.
         for scene in &self.parsed.scenes {
-            let parent = self.nodes.get(&scene.parent).cloned().ok_or_else(|| invalid(format!("scène {} : élément inconnu « {} »", scene.key, scene.parent)))?;
-            let created = structure::create_node(pool, self.project_type, Some(&parent.id), parent.level + 1, &scene.title, None).await?;
+            let parent = self
+                .nodes
+                .get(&scene.parent)
+                .cloned()
+                .ok_or_else(|| invalid(format!("scène {} : élément inconnu « {} »", scene.key, scene.parent)))?;
+            let created =
+                structure::create_node(pool, self.project_type, Some(&parent.id), parent.level + 1, &scene.title, None)
+                    .await?;
             let updated = if scene.summary.is_empty() {
                 created.clone()
             } else {
@@ -1058,12 +1113,11 @@ impl<'a> Builder<'a> {
             let mut e = entry(value, "lieu")?;
             let mut later = BTreeMap::new();
             if let Some(fields) = e.body.get_mut("fields").and_then(Value::as_object_mut) {
-                let keys: Vec<String> =
-                    fields
-                        .iter()
-                        .filter(|(_, v)| v.as_str().is_some_and(|s| s.starts_with("@char:") || s.starts_with("@loc:")))
-                        .map(|(k, _)| k.clone())
-                        .collect();
+                let keys: Vec<String> = fields
+                    .iter()
+                    .filter(|(_, v)| v.as_str().is_some_and(|s| s.starts_with("@char:") || s.starts_with("@loc:")))
+                    .map(|(k, _)| k.clone())
+                    .collect();
                 for k in keys {
                     if let Some(Value::String(v)) = fields.remove(&k) {
                         later.insert(k, v);
@@ -1071,7 +1125,9 @@ impl<'a> Builder<'a> {
                 }
             }
             let input: LocationInput = self.refs.resolve_as(&e.body, &format!("lieu {}", e.key))?;
-            let created = locations::create_location(pool, &input).await.map_err(|err| err.with_detail(format!("lieu {}", e.key)))?;
+            let created = locations::create_location(pool, &input)
+                .await
+                .map_err(|err| err.with_detail(format!("lieu {}", e.key)))?;
             self.refs.add("loc", &e.key, &created.id)?;
             if let Some(portrait) = &e.portrait {
                 locations::set_portrait(pool, &created.id, &portrait.base64()?).await?;
@@ -1087,14 +1143,19 @@ impl<'a> Builder<'a> {
         for value in &data.characters {
             let e = entry(value, "personnage")?;
             let input: CharacterInput = self.refs.resolve_as(&e.body, &format!("personnage {}", e.key))?;
-            let created = characters::create_character(pool, &input).await.map_err(|err| err.with_detail(format!("personnage {}", e.key)))?;
+            let created = characters::create_character(pool, &input)
+                .await
+                .map_err(|err| err.with_detail(format!("personnage {}", e.key)))?;
             self.refs.add("char", &e.key, &created.id)?;
             if let Some(portrait) = &e.portrait {
                 characters::set_portrait(pool, &created.id, &portrait.base64()?).await?;
             }
             for (image, caption) in &e.gallery {
                 if caption.is_some() {
-                    return Err(invalid(format!("personnage {} : la galerie des personnages n'a pas de légende", e.key)));
+                    return Err(invalid(format!(
+                        "personnage {} : la galerie des personnages n'a pas de légende",
+                        e.key
+                    )));
                 }
                 characters::add_gallery_image(pool, &created.id, &image.base64()?).await?;
             }
@@ -1123,13 +1184,16 @@ impl<'a> Builder<'a> {
             for value in list {
                 let e = entry(value, kind)?;
                 let input: WorldEntryInput = self.refs.resolve_as(&e.body, &format!("{kind} {}", e.key))?;
-                let created = world::create_entry(self.pool, module, &input).await.map_err(|err| err.with_detail(format!("{kind} {}", e.key)))?;
+                let created = world::create_entry(self.pool, module, &input)
+                    .await
+                    .map_err(|err| err.with_detail(format!("{kind} {}", e.key)))?;
                 self.refs.add(kind, &e.key, &created.id)?;
                 if let Some(portrait) = &e.portrait {
                     world::set_portrait(self.pool, module, &created.id, &portrait.base64()?).await?;
                 }
                 for (image, caption) in &e.gallery {
-                    world::add_gallery_image(self.pool, module, &created.id, &image.base64()?, caption.as_deref()).await?;
+                    world::add_gallery_image(self.pool, module, &created.id, &image.base64()?, caption.as_deref())
+                        .await?;
                 }
                 if module == Module::Species && data.animal_characters.contains(&e.key) {
                     let (_, character) = world::create_character(self.pool, module, &created.id).await?;
@@ -1151,7 +1215,8 @@ impl<'a> Builder<'a> {
             relations::create_relation(pool, &input).await?;
         }
         if !data.graph.is_empty() {
-            let positions: Vec<GraphPosition> = data.graph.iter().map(|v| self.refs.resolve_as(v, "graphe")).collect::<AppResult<_>>()?;
+            let positions: Vec<GraphPosition> =
+                data.graph.iter().map(|v| self.refs.resolve_as(v, "graphe")).collect::<AppResult<_>>()?;
             relations::save_positions(pool, &positions).await?;
         }
         for value in &data.character_locations {
@@ -1180,7 +1245,8 @@ impl<'a> Builder<'a> {
                 node_links::set_character_state(pool, &node, &id, state).await?;
             }
             for (target, role) in &def.entries {
-                let (kind, key) = reference(target).ok_or_else(|| invalid(format!("fiche du monde : référence attendue, « {target} »")))?;
+                let (kind, key) = reference(target)
+                    .ok_or_else(|| invalid(format!("fiche du monde : référence attendue, « {target} »")))?;
                 node_links::link_entry(pool, &node, kind, &self.refs.get(kind, key)?, role).await?;
             }
         }
@@ -1261,7 +1327,12 @@ impl<'a> Builder<'a> {
                             cast.push(id.clone());
                         }
                     }
-                    texts.push(TextInput { id: None, kind: t.kind.to_owned(), character_id, content: t.content.clone() });
+                    texts.push(TextInput {
+                        id: None,
+                        kind: t.kind.to_owned(),
+                        character_id,
+                        content: t.content.clone(),
+                    });
                 }
                 if let Some(l) = &location_id {
                     if !places.contains(l) {
@@ -1282,7 +1353,12 @@ impl<'a> Builder<'a> {
                     texts,
                 });
             }
-            let input = PageScriptInput { rhythm: page.rhythm.clone(), page_turn: page.page_turn, panels, page_label: page.key.clone() };
+            let input = PageScriptInput {
+                rhythm: page.rhythm.clone(),
+                page_turn: page.page_turn,
+                panels,
+                page_label: page.key.clone(),
+            };
             manga::save_page_script(pool, &node, &input).await?;
 
             let pov = page.pov.as_deref().map(|p| self.refs.id("char", p)).transpose()?;
@@ -1313,9 +1389,20 @@ impl<'a> Builder<'a> {
                         cast.push(id.clone());
                     }
                 }
-                blocks.push(BlockInput { id: None, kind: b.kind.to_owned(), character_id, parenthetical: b.parenthetical.clone(), content: b.content.clone() });
+                blocks.push(BlockInput {
+                    id: None,
+                    kind: b.kind.to_owned(),
+                    character_id,
+                    parenthetical: b.parenthetical.clone(),
+                    content: b.content.clone(),
+                });
             }
-            let input = SceneScriptInput { place: scene.place.clone(), location_id: location_id.clone(), time: scene.time.clone(), blocks };
+            let input = SceneScriptInput {
+                place: scene.place.clone(),
+                location_id: location_id.clone(),
+                time: scene.time.clone(),
+                blocks,
+            };
             series::save_scene_script(pool, &node, &input).await?;
 
             let pov = scene.pov.as_deref().map(|p| self.refs.id("char", p)).transpose()?;
@@ -1418,12 +1505,20 @@ impl<'a> Builder<'a> {
         }
         for image in &def.images {
             let folder = image.folder.as_deref().map(|f| self.refs.id("gfolder", f)).transpose()?;
-            let created = gallery::add_gallery_image(pool, &image.image.base64()?, image.caption.as_deref(), folder.as_deref()).await?;
+            let created =
+                gallery::add_gallery_image(pool, &image.image.base64()?, image.caption.as_deref(), folder.as_deref())
+                    .await?;
             if let Some(key) = &image.key {
                 self.refs.add("gimage", key, &created.id)?;
             }
             if image.description.is_some() {
-                gallery::update_gallery_image(pool, &created.id, image.caption.as_deref(), image.description.as_deref()).await?;
+                gallery::update_gallery_image(
+                    pool,
+                    &created.id,
+                    image.caption.as_deref(),
+                    image.description.as_deref(),
+                )
+                .await?;
             }
         }
         Ok(())
@@ -1452,12 +1547,34 @@ impl<'a> Builder<'a> {
         for (note, id) in created_notes {
             let text = self.text(&format!("note:{}", note.key))?;
             let doc = markup::to_note(text, &|kind, k| self.refs.get(kind, k))?;
-            notes::update_note(pool, &id, &NoteUpdate { title: None, content: Some(doc.content), excerpt: Some(doc.excerpt), pinned: Some(note.pinned) }).await?;
+            notes::update_note(
+                pool,
+                &id,
+                &NoteUpdate {
+                    title: None,
+                    content: Some(doc.content),
+                    excerpt: Some(doc.excerpt),
+                    pinned: Some(note.pinned),
+                },
+            )
+            .await?;
         }
         for sticky in &def.stickies {
             let created = notes::create_sticky(pool, &sticky.color, sticky.x, sticky.y).await?;
-            notes::update_sticky(pool, &created.id, &StickyUpdate { text: Some(sticky.text.clone()), color: None, x: None, y: None, width: None, height: None, z: None })
-                .await?;
+            notes::update_sticky(
+                pool,
+                &created.id,
+                &StickyUpdate {
+                    text: Some(sticky.text.clone()),
+                    color: None,
+                    x: None,
+                    y: None,
+                    width: None,
+                    height: None,
+                    z: None,
+                },
+            )
+            .await?;
         }
         if def.system_notes {
             system_note_service::set_enabled(pool, self.project_type, true, "fr").await?;
@@ -1508,7 +1625,9 @@ impl<'a> Builder<'a> {
             let mut items = Vec::with_capacity(def.items.len());
             for item in &def.items {
                 let mut item = self.refs.resolve(item)?;
-                let map = item.as_object_mut().ok_or_else(|| invalid(format!("planche « {} » : élément : objet attendu", def.name)))?;
+                let map = item
+                    .as_object_mut()
+                    .ok_or_else(|| invalid(format!("planche « {} » : élément : objet attendu", def.name)))?;
                 map.entry("id").or_insert_with(|| Value::String(crate::utils::new_id()));
                 items.push(item);
             }
@@ -1537,9 +1656,21 @@ impl<'a> Builder<'a> {
                     }
                     "synopsis" => {
                         let current = synopsis_service::get_synopsis(self.pool).await?;
-                        synopsis_service::update_synopsis(self.pool, &html, &current.genres, &current.subgenres, &current.tone).await?;
+                        synopsis_service::update_synopsis(
+                            self.pool,
+                            &html,
+                            &current.genres,
+                            &current.subgenres,
+                            &current.tone,
+                        )
+                        .await?;
                     }
-                    _ => return Err(invalid(format!("version « {} » : seuls le texte d'une scène et le synopsis peuvent être réécrits", v.name))),
+                    _ => {
+                        return Err(invalid(format!(
+                            "version « {} » : seuls le texte d'une scène et le synopsis peuvent être réécrits",
+                            v.name
+                        )))
+                    }
                 }
             }
         }
@@ -1552,14 +1683,26 @@ impl Builder<'_> {
     /// puis remet les cases du scénario.
     async fn named_earlier_panels(&self, page_id: &str, v: &VersionDef) -> AppResult<()> {
         let pool = self.pool;
-        let page = structure::find_node(pool, page_id).await?.ok_or_else(|| invalid(format!("version « {} » : page inconnue", v.name)))?;
+        let page = structure::find_node(pool, page_id)
+            .await?
+            .ok_or_else(|| invalid(format!("version « {} » : page inconnue", v.name)))?;
         let snapshot = manga::panels_snapshot(pool, page_id).await?;
-        let read = || serde_json::from_str::<Vec<PanelInput>>(&snapshot).map_err(|e| invalid(format!("version « {} » : {e}", v.name)));
-        let script = |panels| PageScriptInput { rhythm: page.rhythm.clone(), page_turn: page.page_turn, panels, page_label: page.title.clone() };
+        let read = || {
+            serde_json::from_str::<Vec<PanelInput>>(&snapshot)
+                .map_err(|e| invalid(format!("version « {} » : {e}", v.name)))
+        };
+        let script = |panels| PageScriptInput {
+            rhythm: page.rhythm.clone(),
+            page_turn: page.page_turn,
+            panels,
+            page_label: page.title.clone(),
+        };
 
         let mut earlier = read()?;
         for change in &v.earlier_panels {
-            let panel = earlier.get_mut(change.panel).ok_or_else(|| invalid(format!("version « {} » : case {} absente", v.name, change.panel)))?;
+            let panel = earlier
+                .get_mut(change.panel)
+                .ok_or_else(|| invalid(format!("version « {} » : case {} absente", v.name, change.panel)))?;
             panel.action = change.action.clone();
             if let (Some(content), Some(first)) = (&change.text, panel.texts.first_mut()) {
                 first.content = content.clone();

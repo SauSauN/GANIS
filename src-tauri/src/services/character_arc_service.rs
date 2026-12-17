@@ -43,9 +43,11 @@ pub fn validate(data: &str) -> AppResult<()> {
 
 /// Arcs de tous les personnages qui en ont un.
 pub async fn list(pool: &SqlitePool) -> AppResult<Vec<CharacterArc>> {
-    Ok(sqlx::query_as::<_, CharacterArc>("SELECT character_id, data, updated_at FROM character_arcs ORDER BY character_id")
-        .fetch_all(pool)
-        .await?)
+    Ok(sqlx::query_as::<_, CharacterArc>(
+        "SELECT character_id, data, updated_at FROM character_arcs ORDER BY character_id",
+    )
+    .fetch_all(pool)
+    .await?)
 }
 
 /// Enregistre l'arc d'un personnage (création ou remplacement).

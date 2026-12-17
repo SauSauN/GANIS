@@ -53,10 +53,7 @@ async fn connect(db_path: &Path, key: Option<&SecretKey>) -> Result<SqlitePool, 
         // (mises à zéro), pas seulement marquées comme libres.
         .pragma("secure_delete", "ON");
 
-    SqlitePoolOptions::new()
-        .max_connections(5)
-        .connect_with(options)
-        .await
+    SqlitePoolOptions::new().max_connections(5).connect_with(options).await
 }
 
 /// Supprime une base et ses fichiers annexes ; avec `wipe`, ils sont
@@ -85,8 +82,7 @@ fn remove_db_files(db_path: &Path, wipe: bool) -> AppResult<()> {
             Ok(()) => {}
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
             Err(e) => {
-                return Err(AppError::io(&e)
-                    .with_detail(format!("Suppression d'un fichier de base impossible : {e}")))
+                return Err(AppError::io(&e).with_detail(format!("Suppression d'un fichier de base impossible : {e}")))
             }
         }
     }
@@ -103,9 +99,9 @@ async fn encrypt_plain_app_db(data_dir: &Path, key: &SecretKey) -> AppResult<()>
 
     remove_db_files(&copy, false)?;
 
-    let plain = connect(&db_path, None).await.map_err(|e| {
-        AppError::database(&e).with_detail("Ouverture de l'ancienne base de l'application")
-    })?;
+    let plain = connect(&db_path, None)
+        .await
+        .map_err(|e| AppError::database(&e).with_detail("Ouverture de l'ancienne base de l'application"))?;
 
     let exported = export_encrypted(&plain, &copy, key).await;
     plain.close().await;
@@ -116,9 +112,8 @@ async fn encrypt_plain_app_db(data_dir: &Path, key: &SecretKey) -> AppResult<()>
     }
 
     remove_db_files(&db_path, true)?;
-    std::fs::rename(&copy, &db_path).map_err(|e| {
-        AppError::io(&e).with_detail(format!("Mise en place de la base chiffrée : {e}"))
-    })?;
+    std::fs::rename(&copy, &db_path)
+        .map_err(|e| AppError::io(&e).with_detail(format!("Mise en place de la base chiffrée : {e}")))?;
 
     tracing::info!("Base de l'application chiffrée avec la clé d'appareil");
     Ok(())
@@ -127,9 +122,8 @@ async fn encrypt_plain_app_db(data_dir: &Path, key: &SecretKey) -> AppResult<()>
 /// Ouvre la base de l'application avec la clé d'appareil, en créant l'une
 /// ou l'autre au premier démarrage.
 pub async fn open_app_db(data_dir: &Path) -> AppResult<AppDbOpen> {
-    std::fs::create_dir_all(data_dir).map_err(|e| {
-        AppError::io(e).with_detail("Impossible de créer le répertoire de données")
-    })?;
+    std::fs::create_dir_all(data_dir)
+        .map_err(|e| AppError::io(e).with_detail("Impossible de créer le répertoire de données"))?;
 
     let db_path = app_db_path(data_dir);
     let copy = data_dir.join(ENCRYPTING_FILE);
@@ -140,9 +134,8 @@ pub async fn open_app_db(data_dir: &Path) -> AppResult<AppDbOpen> {
     if !db_path.exists() && copy.exists() {
         if let Ok(Some(key)) = &loaded {
             if opens_with_key(&copy, key).await {
-                std::fs::rename(&copy, &db_path).map_err(|e| {
-                    AppError::io(&e).with_detail(format!("Mise en place de la base chiffrée : {e}"))
-                })?;
+                std::fs::rename(&copy, &db_path)
+                    .map_err(|e| AppError::io(&e).with_detail(format!("Mise en place de la base chiffrée : {e}")))?;
             }
         }
     }
@@ -176,8 +169,7 @@ pub async fn open_app_db(data_dir: &Path) -> AppResult<AppDbOpen> {
             return Ok(AppDbOpen::Locked(DeviceKeyIssue::WrongKey));
         }
         Err(e) => {
-            return Err(AppError::database(e)
-                .with_detail("Impossible de se connecter à la base de l'application"))
+            return Err(AppError::database(e).with_detail("Impossible de se connecter à la base de l'application"))
         }
     };
 
@@ -193,8 +185,10 @@ pub async fn open_app_db(data_dir: &Path) -> AppResult<AppDbOpen> {
 pub async fn init_app_db(data_dir: &Path) -> AppResult<SqlitePool> {
     match open_app_db(data_dir).await? {
         AppDbOpen::Ready(pool) => Ok(pool),
-        AppDbOpen::Locked(issue) => Err(AppError::internal("Clé d'appareil indisponible")
-            .with_detail(format!("device.key : {}", issue.as_str()))),
+        AppDbOpen::Locked(issue) => {
+            Err(AppError::internal("Clé d'appareil indisponible")
+                .with_detail(format!("device.key : {}", issue.as_str())))
+        }
     }
 }
 
@@ -234,9 +228,7 @@ mod tests {
     }
 
     fn file_contains(path: &Path, needle: &str) -> bool {
-        std::fs::read(path)
-            .map(|bytes| String::from_utf8_lossy(&bytes).contains(needle))
-            .unwrap_or(false)
+        std::fs::read(path).map(|bytes| String::from_utf8_lossy(&bytes).contains(needle)).unwrap_or(false)
     }
 
     #[tokio::test]

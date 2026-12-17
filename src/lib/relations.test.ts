@@ -131,6 +131,15 @@ describe("dispositions", () => {
     expect(d("a", "b")).toBeLessThan(d("a", "e"));
   });
 
+  it("force : un personnage sans relation reste près du groupe", () => {
+    const p = forceLayout(ids, links);
+    const center = { x: (p.a.x + p.b.x + p.c.x + p.d.x + p.e.x) / 5, y: (p.a.y + p.b.y + p.c.y + p.d.y + p.e.y) / 5 };
+    const reach = Math.max(...["a", "b", "c", "d", "e"].map((id) => Math.hypot(p[id].x - center.x, p[id].y - center.y)));
+    // f n'a aucune relation : juste autour du groupe, pas rejeté au loin.
+    expect(Math.hypot(p.f.x - center.x, p.f.y - center.y)).toBeLessThan(reach + 400);
+    expect(minDistance(p)).toBeGreaterThan(60);
+  });
+
   it("force : une chaîne occupe l'écran au lieu d'une diagonale", () => {
     const chain = Array.from({ length: 9 }, (_, i) => `p${i}`);
     const chainLinks = chain.slice(1).map((id, i) => ({ source: chain[i], target: id, weight: 5 }));

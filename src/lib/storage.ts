@@ -31,3 +31,22 @@ export function removeStored(key: string): void {
     /* stockage indisponible */
   }
 }
+
+/**
+ * Valeur JSON gardée sous `key`, encore à valider par l'appelant (`unknown`) :
+ * `null` si elle est absente, illisible ou si le stockage est indisponible.
+ */
+export function readStoredJson(key: string): unknown {
+  const raw = readStored(key);
+  if (raw === null) return null;
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+/** Garde `value` en JSON sous `key` (ignoré si le stockage est indisponible). */
+export function writeStoredJson(key: string, value: unknown): void {
+  writeStored(key, JSON.stringify(value));
+}

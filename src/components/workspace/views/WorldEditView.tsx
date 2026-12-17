@@ -44,6 +44,7 @@ import {
 import { useWorldEntries, useWorldEntry, useWorldImageUrl, useWorldStore } from "@/stores/worldStore";
 import type { WorldModule } from "@/types";
 import { SkeletonSheet } from "@/components/ui/skeleton";
+import { loose } from "@/i18n/loose";
 
 /**
  * Fiche d'un objet ou d'une espèce, dans son propre onglet. Les
@@ -330,7 +331,7 @@ export function WorldEditView({
    * contenues. Formulaire : des cartes l'une sous l'autre ; second
    * affichage : un sous-onglet chacun.
    */
-  const tr = t as unknown as (key: string) => string;
+  const tr = loose(t);
   const linkTabs = [
     {
       id: "universe",

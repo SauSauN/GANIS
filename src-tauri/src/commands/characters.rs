@@ -4,27 +4,16 @@
 //! qui vérifie d'abord que l'utilisateur connecté en est le propriétaire.
 
 use crate::error::AppResult;
+use crate::services::character_service::{self, Character, CharacterInput, CharacterSettings, GalleryImage, Portrait};
 use crate::services::history_service as history;
-use crate::services::character_service::{
-    self, Character, CharacterInput, CharacterSettings, GalleryImage, Portrait,
-};
 use crate::services::project_storage;
 use crate::state::AppState;
-use sqlx::SqlitePool;
 use tauri::State;
-
-/// Base du projet, après vérification du propriétaire.
-async fn project_pool(state: &AppState, project_id: &str) -> AppResult<SqlitePool> {
-    project_storage::pool_for_request(state, project_id).await
-}
 
 /// Tous les personnages du projet, par ordre alphabétique.
 #[tauri::command(rename_all = "camelCase")]
-pub async fn list_characters(
-    state: State<'_, AppState>,
-    project_id: String,
-) -> AppResult<Vec<Character>> {
-    let pool = project_pool(&state, &project_id).await?;
+pub async fn list_characters(state: State<'_, AppState>, project_id: String) -> AppResult<Vec<Character>> {
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     character_service::list_characters(&pool).await
 }
 
@@ -35,7 +24,7 @@ pub async fn create_character(
     project_id: String,
     input: CharacterInput,
 ) -> AppResult<Character> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     let created = character_service::create_character(&pool, &input).await?;
     let label = format!("{} {}", created.first_name, created.last_name);
     history::record(&pool, "created", "character", &created.id, label.trim(), "").await;
@@ -50,9 +39,10 @@ pub async fn update_character(
     character_id: String,
     input: CharacterInput,
 ) -> AppResult<Character> {
-    let pool = project_pool(&state, &project_id).await?;
-    history::snapshot_before(&pool, "character", &character_id).await;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
+    let before = history::capture_before(&pool, "character", &character_id).await;
     let saved = character_service::update_character(&pool, &character_id, &input).await?;
+    before.save(&pool).await;
     let label = format!("{} {}", saved.first_name, saved.last_name);
     history::record(&pool, "updated", "character", &saved.id, label.trim(), "").await;
     Ok(saved)
@@ -65,7 +55,7 @@ pub async fn delete_character(
     project_id: String,
     character_id: String,
 ) -> AppResult<String> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     let trash_id = character_service::delete_character(&pool, &character_id).await?;
     history::record_deleted(&pool, &trash_id).await;
     Ok(trash_id)
@@ -78,7 +68,7 @@ pub async fn get_character_portrait(
     project_id: String,
     character_id: String,
 ) -> AppResult<Option<Portrait>> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     character_service::get_portrait(&pool, &character_id).await
 }
 
@@ -90,7 +80,7 @@ pub async fn set_character_portrait(
     character_id: String,
     data: String,
 ) -> AppResult<Character> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     character_service::set_portrait(&pool, &character_id, &data).await
 }
 
@@ -101,17 +91,14 @@ pub async fn remove_character_portrait(
     project_id: String,
     character_id: String,
 ) -> AppResult<Character> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     character_service::remove_portrait(&pool, &character_id).await
 }
 
 /// Réglages des personnages du projet (niveau de détail des fiches).
 #[tauri::command(rename_all = "camelCase")]
-pub async fn get_character_settings(
-    state: State<'_, AppState>,
-    project_id: String,
-) -> AppResult<CharacterSettings> {
-    let pool = project_pool(&state, &project_id).await?;
+pub async fn get_character_settings(state: State<'_, AppState>, project_id: String) -> AppResult<CharacterSettings> {
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     character_service::get_settings(&pool).await
 }
 
@@ -122,7 +109,7 @@ pub async fn set_character_detail_level(
     project_id: String,
     level: String,
 ) -> AppResult<CharacterSettings> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     character_service::set_detail_level(&pool, &level).await
 }
 
@@ -133,7 +120,7 @@ pub async fn set_character_powers_enabled(
     project_id: String,
     enabled: bool,
 ) -> AppResult<CharacterSettings> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     character_service::set_powers_enabled(&pool, enabled).await
 }
 
@@ -145,7 +132,7 @@ pub async fn set_character_list(
     list: String,
     values: Option<Vec<String>>,
 ) -> AppResult<CharacterSettings> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     character_service::set_list(&pool, &list, values.as_deref()).await
 }
 
@@ -156,7 +143,7 @@ pub async fn list_character_gallery(
     project_id: String,
     character_id: String,
 ) -> AppResult<Vec<GalleryImage>> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     character_service::list_gallery(&pool, &character_id).await
 }
 
@@ -167,7 +154,7 @@ pub async fn get_character_gallery_image(
     project_id: String,
     image_id: String,
 ) -> AppResult<Portrait> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     character_service::get_gallery_image(&pool, &image_id).await
 }
 
@@ -179,7 +166,7 @@ pub async fn add_character_gallery_image(
     character_id: String,
     data: String,
 ) -> AppResult<GalleryImage> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     character_service::add_gallery_image(&pool, &character_id, &data).await
 }
 
@@ -190,6 +177,6 @@ pub async fn delete_character_gallery_image(
     project_id: String,
     image_id: String,
 ) -> AppResult<()> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     character_service::delete_gallery_image(&pool, &image_id).await
 }

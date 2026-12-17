@@ -109,7 +109,9 @@ async fn the_novel_is_complete_and_created_only_once() {
     let nested = locations_list.iter().filter(|l| l.parent_id.is_some()).count();
     assert_eq!(nested, parsed.data.locations.iter().filter(|l| l.get("parentId").is_some()).count());
     assert!(nested >= 10, "{nested} lieux rangés dans un autre");
-    assert!(locations_list.iter().all(|l| l.fields.get("firstAppearance").is_none_or(|id| tree.nodes.iter().any(|n| &n.id == id))));
+    assert!(locations_list
+        .iter()
+        .all(|l| l.fields.get("firstAppearance").is_none_or(|id| tree.nodes.iter().any(|n| &n.id == id))));
 
     // Notes : documents valides qui finissent par un paragraphe.
     for summary in notes::list_notes(&pool).await.unwrap() {
@@ -188,7 +190,11 @@ async fn the_manga_is_complete_with_its_script() {
     assert_eq!(world::list_entries(&pool, Module::Species).await.unwrap().len(), parsed.data.species.len());
 
     // Factions, peuples et magie : créés, activés, rangés en branches.
-    for (module, list) in [(Module::Faction, &parsed.data.factions), (Module::People, &parsed.data.peoples), (Module::Magic, &parsed.data.magic)] {
+    for (module, list) in [
+        (Module::Faction, &parsed.data.factions),
+        (Module::People, &parsed.data.peoples),
+        (Module::Magic, &parsed.data.magic),
+    ] {
         let entries = world::list_entries(&pool, module).await.unwrap();
         assert_eq!(entries.len(), list.len(), "{}", module.kind());
         assert!(!list.is_empty(), "{} vide", module.kind());
@@ -249,11 +255,18 @@ async fn the_manga_is_complete_with_its_script() {
     assert!(cast.len() >= 20, "{} personnages", cast.len());
     let lines_of = |name: &str| {
         let id = &cast.iter().find(|c| c.first_name == name).unwrap().id;
-        panels.iter().flat_map(|p| &p.texts).filter(|t| t.kind == "dialogue" && t.character_id.as_deref() == Some(id.as_str())).count()
+        panels
+            .iter()
+            .flat_map(|p| &p.texts)
+            .filter(|t| t.kind == "dialogue" && t.character_id.as_deref() == Some(id.as_str()))
+            .count()
     };
     assert_eq!(lines_of("Kagami"), 1, "« J'AI FAIM. »");
     assert_eq!(lines_of("Kiyoshi"), 0, "Kiyoshi ne parle jamais");
-    let versioned: String = sqlx::query_scalar("SELECT item_id FROM versions WHERE name = 'Premier jet de la page'").fetch_one(&pool).await.unwrap();
+    let versioned: String = sqlx::query_scalar("SELECT item_id FROM versions WHERE name = 'Premier jet de la page'")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
     let list = history::list_versions(&pool, "structureNode", &versioned).await.unwrap();
     assert!(list.versions[0].data["manga_panels"].as_str().unwrap().contains("en courant vers le phare"));
     assert!(!list.current["manga_panels"].as_str().unwrap().contains("en courant vers le phare"));
@@ -264,7 +277,8 @@ async fn the_manga_is_complete_with_its_script() {
     assert!(count(&pool, "SELECT COUNT(*) FROM activity").await > 0);
 
     // Frise chronologique : chaque événement a son année, le calendrier a ses époques.
-    let plot: serde_json::Value = serde_json::from_str(&crate::services::plot_service::get(&pool).await.unwrap().data).unwrap();
+    let plot: serde_json::Value =
+        serde_json::from_str(&crate::services::plot_service::get(&pool).await.unwrap().data).unwrap();
     assert!(plot["events"].as_array().unwrap().iter().all(|e| e["year"].is_i64()));
     assert!(plot["eras"].as_array().unwrap().len() >= 3);
     assert_eq!(plot["yearLabel"], "an");
@@ -274,7 +288,8 @@ async fn the_manga_is_complete_with_its_script() {
     // Arcs des personnages : un par personnage décrit, étapes placées dans le découpage.
     let arcs = crate::services::character_arc_service::list(&pool).await.unwrap();
     assert_eq!(arcs.len(), parsed.data.arcs.len());
-    let node_ids: std::collections::HashSet<String> = structure::get_structure(&pool, ProjectType::Manga).await.unwrap().nodes.into_iter().map(|n| n.id).collect();
+    let node_ids: std::collections::HashSet<String> =
+        structure::get_structure(&pool, ProjectType::Manga).await.unwrap().nodes.into_iter().map(|n| n.id).collect();
     for arc in &arcs {
         assert!(count(&pool, &format!("SELECT COUNT(*) FROM characters WHERE id = '{}'", arc.character_id)).await == 1);
         let doc: serde_json::Value = serde_json::from_str(&arc.data).unwrap();
@@ -319,8 +334,14 @@ async fn each_space_has_its_own_example_and_trash_allows_a_new_one() {
     assert!(private.created);
     assert_ne!(private.project.id, public.id);
     assert_eq!(private.project.visibility, ProjectVisibility::Private);
-    assert_eq!(project_service::find_demo_for_viewer(&env.state.app_db, "roman", &account).await.unwrap(), Some(private.project.id.clone()));
-    assert_eq!(project_service::find_demo_for_viewer(&env.state.app_db, "roman", &Viewer::Guest).await.unwrap(), Some(public.id.clone()));
+    assert_eq!(
+        project_service::find_demo_for_viewer(&env.state.app_db, "roman", &account).await.unwrap(),
+        Some(private.project.id.clone())
+    );
+    assert_eq!(
+        project_service::find_demo_for_viewer(&env.state.app_db, "roman", &Viewer::Guest).await.unwrap(),
+        Some(public.id.clone())
+    );
 
     // L'exemple modifié n'est jamais remplacé…
     let pool = project_storage::pool_for_viewer(&env.state, &private.project.id, &account).await.unwrap();
@@ -367,15 +388,28 @@ async fn examples_survive_a_ganix_export_and_import() {
         ganix_service::write_ganix(&pool, &original, &file, &ganix_service::work_dir(&env.dir)).await.unwrap();
 
         let preview = ganix_service::stage_import(&env.dir, &env.state.app_db, &user.id, &file).await.unwrap();
-        let copy = ganix_service::confirm_import(&env.state, &user.id, &key, &preview.staging_id, ganix_service::ImportMode::Copy)
-            .await
-            .unwrap()
-            .project;
+        let copy = ganix_service::confirm_import(
+            &env.state,
+            &user.id,
+            &key,
+            &preview.staging_id,
+            ganix_service::ImportMode::Copy,
+        )
+        .await
+        .unwrap()
+        .project;
         let copy_pool = project_storage::pool_for_viewer(&env.state, &copy.id, &account).await.unwrap();
 
-        assert_eq!(table_counts(&copy_pool).await, table_counts(&pool).await, "{demo} : contenu différent après import");
+        assert_eq!(
+            table_counts(&copy_pool).await,
+            table_counts(&pool).await,
+            "{demo} : contenu différent après import"
+        );
         // La copie importée est un projet ordinaire, pas l'exemple.
-        assert_eq!(project_service::find_demo_for_viewer(&env.state.app_db, demo, &account).await.unwrap(), Some(original.id.clone()));
+        assert_eq!(
+            project_service::find_demo_for_viewer(&env.state.app_db, demo, &account).await.unwrap(),
+            Some(original.id.clone())
+        );
     }
 }
 
@@ -411,7 +445,10 @@ async fn assert_every_module_has_ten(pool: &SqlitePool, demo: &str) {
 async fn every_example_fills_every_module() {
     let env = env().await;
     for demo in ids() {
-        let project = create(&env.state, &Viewer::Guest, demo).await.unwrap_or_else(|e| panic!("{demo} : {e} ({})", e.detail().unwrap_or_default())).project;
+        let project = create(&env.state, &Viewer::Guest, demo)
+            .await
+            .unwrap_or_else(|e| panic!("{demo} : {e} ({})", e.detail().unwrap_or_default()))
+            .project;
         let pool = project_storage::pool_for_viewer(&env.state, &project.id, &Viewer::Guest).await.unwrap();
         assert_every_module_has_ten(&pool, demo).await;
     }
@@ -429,7 +466,10 @@ async fn the_webtoon_is_complete_with_its_script() {
     let tree = structure::get_structure(&pool, ProjectType::Webtoon).await.unwrap();
     assert_eq!(tree.levels.len(), 3);
     assert_eq!(tree.nodes.iter().filter(|n| n.level == 2).count(), parsed.pages.len() - 1);
-    assert!(tree.nodes.iter().filter(|n| n.level == 1).all(|e| !e.narrative_goal.is_empty()), "chaque épisode a un objectif narratif");
+    assert!(
+        tree.nodes.iter().filter(|n| n.level == 1).all(|e| !e.narrative_goal.is_empty()),
+        "chaque épisode a un objectif narratif"
+    );
 
     // Chaque case du scénario est enregistrée, avec ses textes.
     let panels = manga::script_panels(&pool).await.unwrap();

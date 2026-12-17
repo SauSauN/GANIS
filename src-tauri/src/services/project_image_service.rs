@@ -83,9 +83,7 @@ pub struct GalleryFolder {
 }
 
 fn folder_full() -> AppError {
-    AppError::validation("Ce dossier est plein.")
-        .with_key("project.galleryFull")
-        .with_param("max", MAX_GALLERY_IMAGES)
+    AppError::validation("Ce dossier est plein.").with_key("project.galleryFull").with_param("max", MAX_GALLERY_IMAGES)
 }
 
 fn folder_not_found() -> AppError {
@@ -95,7 +93,9 @@ fn folder_not_found() -> AppError {
 fn clean_folder_name(name: &str) -> AppResult<String> {
     let name = name.trim();
     if name.is_empty() {
-        return Err(AppError::validation("Le nom du dossier ne peut pas être vide.").with_key("project.galleryFolderNameEmpty"));
+        return Err(
+            AppError::validation("Le nom du dossier ne peut pas être vide.").with_key("project.galleryFolderNameEmpty")
+        );
     }
     if name.chars().count() > MAX_FOLDER_NAME_CHARS {
         return Err(AppError::validation("Nom de dossier trop long.")
@@ -112,9 +112,7 @@ fn clean_folder_name(name: &str) -> AppResult<String> {
 /// Logo du projet (`None` : il n'en a pas).
 pub async fn get_logo(pool: &SqlitePool) -> AppResult<Option<Portrait>> {
     let row: Option<(String, Vec<u8>, String)> =
-        sqlx::query_as("SELECT mime, data, updated_at FROM project_logo WHERE id = 1")
-            .fetch_optional(pool)
-            .await?;
+        sqlx::query_as("SELECT mime, data, updated_at FROM project_logo WHERE id = 1").fetch_optional(pool).await?;
 
     Ok(row.map(|(mime, data, updated_at)| Portrait { mime, data: BASE64.encode(data), updated_at }))
 }
@@ -286,11 +284,7 @@ pub async fn list_gallery(pool: &SqlitePool) -> AppResult<Vec<ProjectImage>> {
 
 async fn find_image(pool: &SqlitePool, image_id: &str) -> AppResult<ProjectImage> {
     let sql = format!("SELECT {IMAGE_COLUMNS} FROM project_images WHERE id = ?");
-    sqlx::query_as::<_, ProjectImage>(&sql)
-        .bind(image_id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or_else(image_not_found)
+    sqlx::query_as::<_, ProjectImage>(&sql).bind(image_id).fetch_optional(pool).await?.ok_or_else(image_not_found)
 }
 
 /// Contenu d'une image de la galerie.
@@ -347,11 +341,7 @@ pub async fn add_gallery_image(
 }
 
 /// Change la légende (le nom) d'une image.
-pub async fn set_gallery_caption(
-    pool: &SqlitePool,
-    image_id: &str,
-    caption: Option<&str>,
-) -> AppResult<()> {
+pub async fn set_gallery_caption(pool: &SqlitePool, image_id: &str, caption: Option<&str>) -> AppResult<()> {
     let caption = clean_caption(caption)?;
 
     let result = sqlx::query("UPDATE project_images SET caption = ? WHERE id = ?")
@@ -440,9 +430,7 @@ pub async fn move_gallery_images(pool: &SqlitePool, image_ids: &[String], folder
 pub async fn reorder_gallery(pool: &SqlitePool, ids: &[String]) -> AppResult<()> {
     let mut tx = pool.begin().await?;
 
-    let mut current: Vec<String> = sqlx::query_scalar("SELECT id FROM project_images")
-        .fetch_all(&mut *tx)
-        .await?;
+    let mut current: Vec<String> = sqlx::query_scalar("SELECT id FROM project_images").fetch_all(&mut *tx).await?;
     let mut wanted = ids.to_vec();
     current.sort();
     wanted.sort();
@@ -466,10 +454,7 @@ pub async fn reorder_gallery(pool: &SqlitePool, ids: &[String]) -> AppResult<()>
 
 /// Supprime une image de la galerie.
 pub async fn delete_gallery_image(pool: &SqlitePool, image_id: &str) -> AppResult<()> {
-    let result = sqlx::query("DELETE FROM project_images WHERE id = ?")
-        .bind(image_id)
-        .execute(pool)
-        .await?;
+    let result = sqlx::query("DELETE FROM project_images WHERE id = ?").bind(image_id).execute(pool).await?;
 
     if result.rows_affected() == 0 {
         return Err(image_not_found());
@@ -485,11 +470,7 @@ mod tests {
     use sqlx::sqlite::SqlitePoolOptions;
 
     async fn pool() -> SqlitePool {
-        let pool = SqlitePoolOptions::new()
-            .max_connections(1)
-            .connect("sqlite::memory:")
-            .await
-            .unwrap();
+        let pool = SqlitePoolOptions::new().max_connections(1).connect("sqlite::memory:").await.unwrap();
 
         sqlx::query("PRAGMA foreign_keys = ON").execute(&pool).await.unwrap();
         run_migrations(&pool, &PROJECT_MIGRATOR).await.unwrap();
@@ -515,10 +496,7 @@ mod tests {
         let logo = get_logo(&pool).await.unwrap().unwrap();
         assert_eq!(logo.mime, "image/png");
 
-        let count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM project_logo")
-            .fetch_one(&pool)
-            .await
-            .unwrap();
+        let count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM project_logo").fetch_one(&pool).await.unwrap();
         assert_eq!(count, 1);
 
         remove_logo(&pool).await.unwrap();
@@ -591,9 +569,8 @@ mod tests {
         let pool = pool().await;
         let image = add_gallery_image(&pool, &png(), None, None).await.unwrap();
 
-        let updated = update_gallery_image(&pool, &image.id, Some(" Le port "), Some("Vue du port au matin."))
-            .await
-            .unwrap();
+        let updated =
+            update_gallery_image(&pool, &image.id, Some(" Le port "), Some("Vue du port au matin.")).await.unwrap();
         assert_eq!(updated.caption.as_deref(), Some("Le port"));
         assert_eq!(updated.description.as_deref(), Some("Vue du port au matin."));
 

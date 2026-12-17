@@ -93,6 +93,7 @@ import frSeries from "./locales/fr/series.json";
 import frWorkspace from "./locales/fr/workspace.json";
 import frWorkspaceHome from "./locales/fr/workspaceHome.json";
 import frWorld from "./locales/fr/world.json";
+import { readStored, writeStored } from "@/lib/storage";
 
 /**
  * Traduction de l'interface (i18next + react-i18next).
@@ -243,7 +244,7 @@ const LANGUAGE_KEY = "ganis-language";
 
 function getSavedLanguage(): Language {
   try {
-    const saved = localStorage.getItem(LANGUAGE_KEY);
+    const saved = readStored(LANGUAGE_KEY);
 
     if (isLanguage(saved)) {
       return saved;
@@ -264,7 +265,7 @@ function applyLanguage(language: string) {
   if (typeof document !== "undefined") document.documentElement.lang = language;
 
   try {
-    localStorage.setItem(LANGUAGE_KEY, language);
+    writeStored(LANGUAGE_KEY, language);
   } catch {
     /* ignoré */
   }

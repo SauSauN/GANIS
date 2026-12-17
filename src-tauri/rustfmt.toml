@@ -1,0 +1,4 @@
+# Mise en forme du code Rust (`cargo fmt`, vérifiée par la CI).
+# Lignes larges, comme Prettier côté interface (printWidth 160).
+max_width = 120
+use_small_heuristics = "Max"

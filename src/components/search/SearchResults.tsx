@@ -21,6 +21,7 @@ import { SEARCH_ORDER } from "@/lib/search";
 import { structureNodeTabId } from "@/lib/structure";
 import { cn } from "@/lib/utils";
 import type { SearchHit } from "@/types";
+import { loose } from "@/i18n/loose";
 
 export const SEARCH_ICONS: Record<SearchHit["kind"], LucideIcon> = {
   character: UserRound,
@@ -106,7 +107,7 @@ interface SearchResultsProps {
 /** Résultats regroupés par type (personnages, lieux, découpage, notes…). */
 export function SearchResults({ hits, query, activeIndex = -1, onOpen, compact }: SearchResultsProps) {
   const { t } = useTranslation("search");
-  const tt = t as unknown as (key: string) => string;
+  const tt = loose(t);
   const ordered = SEARCH_ORDER.flatMap((kind) => hits.filter((hit) => hit.kind === kind));
   let index = -1;
 

@@ -1,5 +1,5 @@
-import i18n from "@/i18n";
 import type { PackageContent, PackageSectionId } from "@/lib/ganixpkg";
+import { translate } from "@/i18n/loose";
 
 /** Partie qui remplace le réglage du projet (sinon : elle s'y ajoute). */
 export function sectionReplaces(section: PackageSectionId, content: PackageContent): boolean {
@@ -13,7 +13,7 @@ export function sectionReplaces(section: PackageSectionId, content: PackageConte
 
 /** Résumé d'une partie du paquet (« 3 listes personnalisées, niveau complet… »). */
 export function sectionSummary(section: PackageSectionId, content: PackageContent): string {
-  const t = i18n.t as unknown as (key: string, options?: Record<string, unknown>) => string;
+  const t = translate;
   const s = (key: string, options?: Record<string, unknown>) => t(`projects:ganixpkg.summary.${key}`, options);
 
   if (section === "structure" && content.structure) {

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { PageShell } from "@/components/workspace/views/PageShell";
 import { api } from "@/lib/api";
+import { readableOn, useTextSurfaces } from "@/lib/colorTheme";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { episodesInOrder, seriesLevels } from "@/lib/series";
@@ -30,6 +31,8 @@ interface FilmBoardViewProps {
  */
 export function FilmBoardView({ project, feature, onOpenFeature }: FilmBoardViewProps) {
   const { t } = useTranslation("series");
+  // Nom de l'acte écrit dans la couleur du découpage : ajusté pour se lire.
+  const surfaces = useTextSurfaces();
   const script = useFilmScript(project);
   const { structure, levelCount, entries, numbers, times, headingOf, labelOf, colorOf, duration, loading } = script;
   const fetchStructure = useStructureStore((s) => s.fetchStructure);
@@ -135,7 +138,7 @@ export function FilmBoardView({ project, feature, onOpenFeature }: FilmBoardView
             lastAct = col.act?.id ?? null;
             return (
               <section key={col.sequence.id} className="flex w-64 shrink-0 flex-col" aria-label={labelOf(col.sequence)}>
-                <p className="mb-1 h-4 truncate text-xs font-semibold uppercase tracking-wide" style={{ color: col.color }}>
+                <p className="mb-1 h-4 truncate text-xs font-semibold uppercase tracking-wide" style={{ color: readableOn(col.color, surfaces) }}>
                   {actChanged && col.act ? labelOf(col.act) : ""}
                 </p>
                 <header className="mb-2 rounded-lg border-t-4 bg-card px-3 py-2 shadow-sm" style={{ borderTopColor: col.color }}>

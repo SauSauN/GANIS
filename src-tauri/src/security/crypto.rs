@@ -68,10 +68,7 @@ impl SecretKey {
 
     /// Relit une clé encodée par [`SecretKey::to_base64`].
     pub fn from_base64(encoded: &str) -> AppResult<Self> {
-        let bytes = Zeroizing::new(
-            B64.decode(encoded.trim())
-                .map_err(|_| AppError::internal("Clé encodée invalide"))?,
-        );
+        let bytes = Zeroizing::new(B64.decode(encoded.trim()).map_err(|_| AppError::internal("Clé encodée invalide"))?);
         Self::from_slice(&bytes)
     }
 
@@ -127,19 +124,11 @@ impl KdfParams {
     /// sur un ordinateur récent). Volontairement coûteux pour freiner
     /// les essais de mots de passe sur un fichier volé.
     #[cfg(not(test))]
-    pub const CURRENT: Self = Self {
-        memory_kib: 64 * 1024,
-        iterations: 3,
-        parallelism: 1,
-    };
+    pub const CURRENT: Self = Self { memory_kib: 64 * 1024, iterations: 3, parallelism: 1 };
 
     /// Paramètres allégés pour que les tests restent rapides.
     #[cfg(test)]
-    pub const CURRENT: Self = Self {
-        memory_kib: 1024,
-        iterations: 1,
-        parallelism: 1,
-    };
+    pub const CURRENT: Self = Self { memory_kib: 1024, iterations: 1, parallelism: 1 };
 }
 
 /// Nouveau sel aléatoire, encodé en base64.
@@ -151,17 +140,10 @@ pub fn generate_salt() -> String {
 
 /// Dérive une clé de 256 bits d'un secret saisi par l'utilisateur.
 pub fn derive_key(secret: &[u8], salt_b64: &str, params: KdfParams) -> AppResult<SecretKey> {
-    let salt = B64
-        .decode(salt_b64)
-        .map_err(|e| AppError::internal(e).with_detail("Sel de dérivation illisible"))?;
+    let salt = B64.decode(salt_b64).map_err(|e| AppError::internal(e).with_detail("Sel de dérivation illisible"))?;
 
-    let argon_params = Params::new(
-        params.memory_kib,
-        params.iterations,
-        params.parallelism,
-        Some(KEY_LEN),
-    )
-    .map_err(|e| AppError::internal(e).with_detail("Paramètres de dérivation invalides"))?;
+    let argon_params = Params::new(params.memory_kib, params.iterations, params.parallelism, Some(KEY_LEN))
+        .map_err(|e| AppError::internal(e).with_detail("Paramètres de dérivation invalides"))?;
 
     let argon = Argon2::new(Algorithm::Argon2id, Version::V0x13, argon_params);
 
@@ -185,20 +167,10 @@ pub fn seal(key: &SecretKey, aad: &str, plaintext: &[u8]) -> AppResult<String> {
     OsRng.fill_bytes(&mut nonce);
 
     let ciphertext = cipher
-        .encrypt(
-            XNonce::from_slice(&nonce),
-            Payload {
-                msg: plaintext,
-                aad: aad.as_bytes(),
-            },
-        )
+        .encrypt(XNonce::from_slice(&nonce), Payload { msg: plaintext, aad: aad.as_bytes() })
         .map_err(|_| AppError::internal("Échec du chiffrement"))?;
 
-    Ok(format!(
-        "{ENVELOPE_VERSION}.{}.{}",
-        B64.encode(nonce),
-        B64.encode(ciphertext)
-    ))
+    Ok(format!("{ENVELOPE_VERSION}.{}.{}", B64.encode(nonce), B64.encode(ciphertext)))
 }
 
 /// Déchiffre une enveloppe produite par [`seal`].
@@ -209,24 +181,17 @@ pub fn seal(key: &SecretKey, aad: &str, plaintext: &[u8]) -> AppResult<String> {
 pub fn open(key: &SecretKey, aad: &str, envelope: &str) -> AppResult<Option<Zeroizing<Vec<u8>>>> {
     let mut parts = envelope.split('.');
 
-    let (Some(version), Some(nonce_b64), Some(ct_b64), None) =
-        (parts.next(), parts.next(), parts.next(), parts.next())
+    let (Some(version), Some(nonce_b64), Some(ct_b64), None) = (parts.next(), parts.next(), parts.next(), parts.next())
     else {
         return Err(AppError::internal("Donnée chiffrée mal formée"));
     };
 
     if version != ENVELOPE_VERSION {
-        return Err(AppError::internal(format!(
-            "Version de chiffrement inconnue : {version}"
-        )));
+        return Err(AppError::internal(format!("Version de chiffrement inconnue : {version}")));
     }
 
-    let nonce = B64
-        .decode(nonce_b64)
-        .map_err(|_| AppError::internal("Nonce illisible"))?;
-    let ciphertext = B64
-        .decode(ct_b64)
-        .map_err(|_| AppError::internal("Donnée chiffrée illisible"))?;
+    let nonce = B64.decode(nonce_b64).map_err(|_| AppError::internal("Nonce illisible"))?;
+    let ciphertext = B64.decode(ct_b64).map_err(|_| AppError::internal("Donnée chiffrée illisible"))?;
 
     if nonce.len() != NONCE_LEN {
         return Err(AppError::internal("Taille de nonce invalide"));
@@ -235,13 +200,7 @@ pub fn open(key: &SecretKey, aad: &str, envelope: &str) -> AppResult<Option<Zero
     let cipher = XChaCha20Poly1305::new(key.as_bytes().into());
 
     Ok(cipher
-        .decrypt(
-            XNonce::from_slice(&nonce),
-            Payload {
-                msg: &ciphertext,
-                aad: aad.as_bytes(),
-            },
-        )
+        .decrypt(XNonce::from_slice(&nonce), Payload { msg: &ciphertext, aad: aad.as_bytes() })
         .ok()
         .map(Zeroizing::new))
 }
@@ -254,11 +213,10 @@ pub fn seal_text(key: &SecretKey, aad: &str, text: &str) -> AppResult<String> {
 /// Déchiffre un texte. Toute impossibilité est une erreur : à ce stade,
 /// la clé est forcément la bonne, un échec signale une donnée corrompue.
 pub fn open_text(key: &SecretKey, aad: &str, envelope: &str) -> AppResult<String> {
-    let bytes = open(key, aad, envelope)?
-        .ok_or_else(|| AppError::internal("Donnée chiffrée impossible à déchiffrer"))?;
+    let bytes =
+        open(key, aad, envelope)?.ok_or_else(|| AppError::internal("Donnée chiffrée impossible à déchiffrer"))?;
 
-    String::from_utf8(bytes.to_vec())
-        .map_err(|_| AppError::internal("Donnée déchiffrée invalide"))
+    String::from_utf8(bytes.to_vec()).map_err(|_| AppError::internal("Donnée déchiffrée invalide"))
 }
 
 /// Enferme une clé dans une autre.
@@ -291,10 +249,7 @@ mod tests {
     #[test]
     fn same_text_gives_different_envelopes() {
         let key = SecretKey::generate();
-        assert_ne!(
-            seal_text(&key, "ctx", "a").unwrap(),
-            seal_text(&key, "ctx", "a").unwrap()
-        );
+        assert_ne!(seal_text(&key, "ctx", "a").unwrap(), seal_text(&key, "ctx", "a").unwrap());
     }
 
     #[test]
@@ -345,9 +300,7 @@ mod tests {
 
         let back = unwrap_key(&kek, "slot", &wrapped).unwrap().unwrap();
         assert_eq!(back.as_bytes(), key.as_bytes());
-        assert!(unwrap_key(&SecretKey::generate(), "slot", &wrapped)
-            .unwrap()
-            .is_none());
+        assert!(unwrap_key(&SecretKey::generate(), "slot", &wrapped).unwrap().is_none());
     }
 
     #[test]

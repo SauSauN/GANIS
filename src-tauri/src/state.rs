@@ -10,8 +10,8 @@ use crate::security::crypto::SecretKey;
 use crate::services::login_throttle::LoginThrottle;
 use sqlx::SqlitePool;
 use std::collections::HashMap;
-use std::time::{Duration, Instant};
 use std::path::PathBuf;
+use std::time::{Duration, Instant};
 use tokio::sync::Mutex;
 
 /// Personne qui utilise l'application à cet instant.
@@ -193,13 +193,7 @@ impl AppState {
 
     /// Ferme toutes les connexions aux bases des projets.
     pub async fn close_project_pools(&self) {
-        let pools: Vec<SqlitePool> = self
-            .project_pools
-            .lock()
-            .await
-            .drain()
-            .map(|(_, pool)| pool)
-            .collect();
+        let pools: Vec<SqlitePool> = self.project_pools.lock().await.drain().map(|(_, pool)| pool).collect();
 
         for pool in pools {
             pool.close().await;
@@ -208,11 +202,7 @@ impl AppState {
 
     /// Clé du compte connecté.
     pub async fn require_account_key(&self) -> AppResult<SecretKey> {
-        self.account_key
-            .lock()
-            .await
-            .clone()
-            .ok_or_else(AppError::unauthorized)
+        self.account_key.lock().await.clone().ok_or_else(AppError::unauthorized)
     }
 
     /// Utilisateur connecté et clé de son compte.
@@ -270,9 +260,7 @@ impl AppState {
     ///
     /// Retourne l'utilisateur courant si une session existe.
     pub async fn require_user(&self) -> AppResult<User> {
-        self.current_user()
-            .await
-            .ok_or_else(AppError::unauthorized)
+        self.current_user().await.ok_or_else(AppError::unauthorized)
     }
 
     /// Vérifie que l'utilisateur connecté possède le rôle développeur.

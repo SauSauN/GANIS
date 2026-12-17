@@ -110,10 +110,11 @@ fn fields_text(fields: &str) -> String {
     out
 }
 
-/// Texte lisible d'une valeur de champ (vide pour un identifiant, un nombre…).
+/// Texte lisible d'une valeur de champ (vide pour un identifiant, une
+/// couleur, un nombre…).
 fn value_text(value: &Value) -> String {
     match value {
-        Value::String(text) if looks_like_id(text) => String::new(),
+        Value::String(text) if looks_like_id(text) || looks_like_color(text) => String::new(),
         Value::String(text) => {
             let trimmed = text.trim();
             // Liste ou objet rangé en texte JSON : on le déplie.
@@ -126,18 +127,12 @@ fn value_text(value: &Value) -> String {
             }
             text.clone()
         }
-        Value::Array(items) => items
-            .iter()
-            .map(value_text)
-            .filter(|text| !text.is_empty())
-            .collect::<Vec<_>>()
-            .join(", "),
-        Value::Object(map) => map
-            .values()
-            .map(value_text)
-            .filter(|text| !text.is_empty())
-            .collect::<Vec<_>>()
-            .join(" "),
+        Value::Array(items) => {
+            items.iter().map(value_text).filter(|text| !text.is_empty()).collect::<Vec<_>>().join(", ")
+        }
+        Value::Object(map) => {
+            map.values().map(value_text).filter(|text| !text.is_empty()).collect::<Vec<_>>().join(" ")
+        }
         _ => String::new(),
     }
 }
@@ -145,6 +140,13 @@ fn value_text(value: &Value) -> String {
 /// Identifiant (UUID) : ne doit pas être cherché comme du texte.
 fn looks_like_id(text: &str) -> bool {
     text.len() == 36 && text.chars().filter(|c| *c == '-').count() == 4
+}
+
+/// Couleur (`#3d4a5c`, `#fff`, `#3d4a5cff`) : une valeur de réglage, pas du
+/// texte (sinon l'extrait d'une fiche affichait « #3d4a5… »).
+fn looks_like_color(text: &str) -> bool {
+    let text = text.trim();
+    matches!(text.len(), 4 | 7 | 9) && text.starts_with('#') && text[1..].chars().all(|c| c.is_ascii_hexdigit())
 }
 
 /// Passage autour de la position (en caractères) du premier mot trouvé.
@@ -243,7 +245,9 @@ pub async fn search(pool: &SqlitePool, query: &str) -> AppResult<Vec<SearchHit>>
     }));
 
     let rows: Vec<(String, String, String)> =
-        sqlx::query_as("SELECT id, title, content FROM notes WHERE id NOT IN (SELECT note_id FROM system_notes)").fetch_all(pool).await?;
+        sqlx::query_as("SELECT id, title, content FROM notes WHERE id NOT IN (SELECT note_id FROM system_notes)")
+            .fetch_all(pool)
+            .await?;
     candidates.extend(rows.into_iter().map(|(id, title, content)| Candidate {
         kind: "note",
         id,
@@ -300,7 +304,13 @@ pub async fn search(pool: &SqlitePool, query: &str) -> AppResult<Vec<SearchHit>>
         }
         let in_title = words.iter().all(|word| title.contains(word.as_str()));
         let starts = words.first().is_some_and(|word| title.starts_with(word.as_str()));
-        let rank = if in_title && starts { 0 } else if in_title { 1 } else { 2 };
+        let rank = if in_title && starts {
+            0
+        } else if in_title {
+            1
+        } else {
+            2
+        };
         let first_in_body = words.iter().find(|word| body.contains(word.as_str()));
         hits.push((
             rank,
@@ -338,12 +348,21 @@ mod tests {
     }
 
     #[test]
+    fn colors_are_not_searchable_text() {
+        let fields = r##"{"eyes":"#3d4a5c","accent":"#FFF","note":"Une veste #1 du défilé"}"##;
+        let text = fields_text(fields);
+        assert!(!text.contains("#3d4a5c") && !text.contains("#FFF"), "{text}");
+        assert!(text.contains("Une veste #1 du défilé"), "{text}");
+    }
+
+    #[test]
     fn folding_and_document_text() {
         assert_eq!(fold("Château d'Œil ÉTÉ"), "chateau d'oeil ete");
         let doc = r#"{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Le donjon"}]},{"type":"diagram","attrs":{"data":{"boxes":[{"label":"Mage"}]}}}]}"#;
         let text = document_text(doc);
         assert!(text.contains("Le donjon") && text.contains("Mage"));
-        assert!(fields_text(r#"{"origin":"Valona","ruler":"123e4567-e89b-12d3-a456-426614174000","tags":["brave"]}"#).contains("brave"));
+        assert!(fields_text(r#"{"origin":"Valona","ruler":"123e4567-e89b-12d3-a456-426614174000","tags":["brave"]}"#)
+            .contains("brave"));
     }
 
     #[tokio::test]
@@ -383,7 +402,11 @@ mod tests {
         // Glossaire : le terme et sa définition.
         crate::services::glossary_service::create(
             &pool,
-            &crate::services::glossary_service::GlossaryInput { term: "Lunéa".into(), definition: "La force des marées".into(), ..Default::default() },
+            &crate::services::glossary_service::GlossaryInput {
+                term: "Lunéa".into(),
+                definition: "La force des marées".into(),
+                ..Default::default()
+            },
         )
         .await
         .unwrap();

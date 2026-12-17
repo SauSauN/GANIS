@@ -141,7 +141,11 @@ fn template_level_name(template: StructureTemplate, index: usize, english: bool)
         Generic => [("Partie", "Part"), ("Section", "Section"), ("Élément", "Item")],
     };
     let (fr, en) = names[index.min(2)];
-    if english { en } else { fr }
+    if english {
+        en
+    } else {
+        fr
+    }
 }
 
 fn locked() -> AppError {
@@ -167,7 +171,12 @@ fn clean_language(language: &str) -> String {
 
 /// Active ou désactive les notes système. Désactiver retire le dossier et
 /// ses notes (leur texte reste dans les fiches).
-pub async fn set_enabled(pool: &SqlitePool, project_type: ProjectType, enabled: bool, language: &str) -> AppResult<SystemNotesSettings> {
+pub async fn set_enabled(
+    pool: &SqlitePool,
+    project_type: ProjectType,
+    enabled: bool,
+    language: &str,
+) -> AppResult<SystemNotesSettings> {
     let language = clean_language(language);
     sqlx::query(
         "INSERT INTO system_notes_settings (id, enabled, language, updated_at) VALUES ('default', ?, ?, ?) \
@@ -254,10 +263,11 @@ fn field_text(fields: &Map<String, Value>, key: &str) -> String {
 async fn entities(pool: &SqlitePool, kind: Kind, project_type: ProjectType, t: &Texts) -> AppResult<Vec<Entity>> {
     Ok(match kind {
         Kind::Character => {
-            let rows: Vec<(String, String, String, String)> =
-                sqlx::query_as("SELECT id, first_name, last_name, fields FROM characters ORDER BY first_name, last_name")
-                    .fetch_all(pool)
-                    .await?;
+            let rows: Vec<(String, String, String, String)> = sqlx::query_as(
+                "SELECT id, first_name, last_name, fields FROM characters ORDER BY first_name, last_name",
+            )
+            .fetch_all(pool)
+            .await?;
             rows.into_iter()
                 .map(|(id, first, last, fields)| {
                     let fields: Map<String, Value> = serde_json::from_str(&fields).unwrap_or_default();
@@ -298,7 +308,8 @@ async fn entities(pool: &SqlitePool, kind: Kind, project_type: ProjectType, t: &
                     let level_name = level
                         .and_then(|level| level.one.clone())
                         .unwrap_or_else(|| template_level_name(structure.template, index, t.english).to_owned());
-                    let numbered = node.numbered && level.is_some_and(|level| level.numbering != structure_service::Numbering::None);
+                    let numbered = node.numbered
+                        && level.is_some_and(|level| level.numbering != structure_service::Numbering::None);
                     let number = if !numbered {
                         None
                     } else if structure.auto_numbering {
@@ -311,7 +322,11 @@ async fn entities(pool: &SqlitePool, kind: Kind, project_type: ProjectType, t: &
                         Some(value) => {
                             let digits = level.map_or(1, |level| level.digits.max(1)) as usize;
                             let prefix = format!("{level_name} {value:0digits$}");
-                            if title.is_empty() { prefix } else { format!("{prefix} — {title}") }
+                            if title.is_empty() {
+                                prefix
+                            } else {
+                                format!("{prefix} — {title}")
+                            }
                         }
                         None if title.is_empty() => level_name,
                         None => title.to_owned(),
@@ -354,7 +369,11 @@ fn value_blocks(value: &str) -> Vec<Value> {
 }
 
 fn note_name<'a>(entity: &'a Entity, t: &Texts) -> &'a str {
-    if entity.name.trim().is_empty() { t.untitled } else { entity.name.trim() }
+    if entity.name.trim().is_empty() {
+        t.untitled
+    } else {
+        entity.name.trim()
+    }
 }
 
 /// Document de l'éditeur : le nom en titre, puis un titre et le texte de chaque champ.
@@ -369,8 +388,18 @@ fn render(kind: Kind, entity: &Entity, t: &Texts) -> String {
 
 /// Ce qu'une note système peut contenir : l'écriture seule, sans tableau,
 /// encadré, schéma… (voir `noteExtensions` côté interface).
-const WRITING_NODES: [&str; 10] =
-    ["doc", "heading", "paragraph", "text", "hardBreak", "bulletList", "orderedList", "listItem", "taskList", "taskItem"];
+const WRITING_NODES: [&str; 10] = [
+    "doc",
+    "heading",
+    "paragraph",
+    "text",
+    "hardBreak",
+    "bulletList",
+    "orderedList",
+    "listItem",
+    "taskList",
+    "taskItem",
+];
 const WRITING_MARKS: [&str; 5] = ["textStyle", "bold", "italic", "underline", "strike"];
 
 fn only_writing_format(node: &Value) -> bool {
@@ -378,9 +407,10 @@ fn only_writing_format(node: &Value) -> bool {
     let marks = node.get("marks").and_then(Value::as_array);
     let children = node.get("content").and_then(Value::as_array);
     (WRITING_NODES.contains(&kind) || kind == "entityMention")
-        && marks.into_iter().flatten().all(|mark| {
-            WRITING_MARKS.contains(&mark.get("type").and_then(Value::as_str).unwrap_or_default())
-        })
+        && marks
+            .into_iter()
+            .flatten()
+            .all(|mark| WRITING_MARKS.contains(&mark.get("type").and_then(Value::as_str).unwrap_or_default()))
         && children.into_iter().flatten().all(only_writing_format)
 }
 
@@ -501,7 +531,13 @@ fn sections(content: &str) -> Vec<String> {
 // Synchronisation
 // ----------------------------------------------------------------------------
 
-async fn ensure_folder(pool: &SqlitePool, role: &str, parent: Option<&str>, name: &str, position: i64) -> AppResult<String> {
+async fn ensure_folder(
+    pool: &SqlitePool,
+    role: &str,
+    parent: Option<&str>,
+    name: &str,
+    position: i64,
+) -> AppResult<String> {
     let existing: Option<String> = sqlx::query_scalar(
         "SELECT f.id FROM system_note_folders s JOIN note_folders f ON f.id = s.folder_id WHERE s.role = ?",
     )
@@ -579,9 +615,8 @@ async fn sync_locked(pool: &SqlitePool, project_type: ProjectType, language: Opt
         folders.insert(kind, ensure_folder(pool, kind.as_str(), Some(&root), (t.folder)(kind), index as i64).await?);
     }
 
-    let mapped: Vec<(String, String, String)> = sqlx::query_as("SELECT note_id, kind, entity_id FROM system_notes")
-        .fetch_all(pool)
-        .await?;
+    let mapped: Vec<(String, String, String)> =
+        sqlx::query_as("SELECT note_id, kind, entity_id FROM system_notes").fetch_all(pool).await?;
     let mut by_entity: HashMap<(Kind, String), String> = HashMap::new();
     for (note_id, kind, entity_id) in mapped {
         if let Some(kind) = Kind::parse(&kind) {
@@ -602,14 +637,19 @@ async fn sync_locked(pool: &SqlitePool, project_type: ProjectType, language: Opt
     for kind in Kind::ALL {
         let folder = &folders[&kind];
         for entity in entities(pool, kind, project_type, &t).await? {
-            let title: String = if entity.name.trim().is_empty() { t.untitled.to_owned() } else { entity.name.trim().chars().take(200).collect() };
+            let title: String = if entity.name.trim().is_empty() {
+                t.untitled.to_owned()
+            } else {
+                entity.name.trim().chars().take(200).collect()
+            };
             let now = now_utc();
             match by_entity.get(&(kind, entity.id.clone())).filter(|id| notes.contains_key(*id)) {
                 Some(note_id) => {
                     kept.insert(note_id.clone());
                     let (old_title, old_content, old_folder) = &notes[note_id];
                     let content = reconcile(kind, &entity, &t, old_content);
-                    if *old_title != title || *old_content != content || old_folder.as_deref() != Some(folder.as_str()) {
+                    if *old_title != title || *old_content != content || old_folder.as_deref() != Some(folder.as_str())
+                    {
                         sqlx::query("UPDATE notes SET title = ?, content = ?, excerpt = ?, folder_id = ?, updated_at = ? WHERE id = ?")
                             .bind(&title)
                             .bind(&content)
@@ -665,12 +705,18 @@ async fn sync_locked(pool: &SqlitePool, project_type: ProjectType, language: Opt
 /// Enregistre le texte d'une note système dans sa fiche, puis recalcule la
 /// note. Le titre, le dossier et l'épingle ne changent pas par ce chemin
 /// (sauf l'épingle, qui reste libre).
-pub async fn update_note(pool: &SqlitePool, note_id: &str, content: Option<&str>, pinned: Option<bool>) -> AppResult<note_service::Note> {
-    let (kind, entity_id): (String, String) = sqlx::query_as("SELECT kind, entity_id FROM system_notes WHERE note_id = ?")
-        .bind(note_id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or_else(locked)?;
+pub async fn update_note(
+    pool: &SqlitePool,
+    note_id: &str,
+    content: Option<&str>,
+    pinned: Option<bool>,
+) -> AppResult<note_service::Note> {
+    let (kind, entity_id): (String, String) =
+        sqlx::query_as("SELECT kind, entity_id FROM system_notes WHERE note_id = ?")
+            .bind(note_id)
+            .fetch_optional(pool)
+            .await?
+            .ok_or_else(locked)?;
     let kind = Kind::parse(&kind).ok_or_else(locked)?;
 
     if let Some(content) = content {
@@ -691,7 +737,12 @@ pub async fn update_note(pool: &SqlitePool, note_id: &str, content: Option<&str>
                         let max = if kind == Kind::Character {
                             CHARACTER_MAX
                         } else {
-                            location_service::catalog().fields.iter().find(|f| f.key == *key).map(|f| f.max_length).unwrap_or(CHARACTER_MAX)
+                            location_service::catalog()
+                                .fields
+                                .iter()
+                                .find(|f| f.key == *key)
+                                .map(|f| f.max_length)
+                                .unwrap_or(CHARACTER_MAX)
                         };
                         let value: String = text.trim().chars().take(max).collect();
                         if value.is_empty() {
@@ -737,15 +788,23 @@ pub async fn update_note(pool: &SqlitePool, note_id: &str, content: Option<&str>
 /// depuis la note) en gardant la mise en forme de `edited`, ou à défaut de
 /// la note enregistrée. Le titre (nom de l'élément) ne change pas ici : il
 /// suit la fiche à la prochaine lecture des notes.
-async fn refresh_one(pool: &SqlitePool, note_id: &str, kind: Kind, entity_id: &str, edited: Option<&str>) -> AppResult<()> {
+async fn refresh_one(
+    pool: &SqlitePool,
+    note_id: &str,
+    kind: Kind,
+    entity_id: &str,
+    edited: Option<&str>,
+) -> AppResult<()> {
     let _guard = SYNC.lock().await;
     let t = texts(&settings(pool).await?.language);
     let (title, stored): (String, String) =
         sqlx::query_as("SELECT title, content FROM notes WHERE id = ?").bind(note_id).fetch_one(pool).await?;
     let values: Vec<String> = match kind {
         Kind::Node => {
-            let summary: Option<String> =
-                sqlx::query_scalar("SELECT summary FROM structure_nodes WHERE id = ?").bind(entity_id).fetch_optional(pool).await?;
+            let summary: Option<String> = sqlx::query_scalar("SELECT summary FROM structure_nodes WHERE id = ?")
+                .bind(entity_id)
+                .fetch_optional(pool)
+                .await?;
             vec![summary.unwrap_or_default()]
         }
         Kind::Character | Kind::Location => {
@@ -827,11 +886,15 @@ mod tests {
         // La note modifie la fiche.
         let edited = note.content.replace("Revoir", "Tout revoir");
         update_note(&pool, &note.id, Some(&edited), None).await.unwrap();
-        let fields: String = sqlx::query_scalar("SELECT fields FROM characters WHERE id = 'c1'").fetch_one(&pool).await.unwrap();
+        let fields: String =
+            sqlx::query_scalar("SELECT fields FROM characters WHERE id = 'c1'").fetch_one(&pool).await.unwrap();
         assert!(fields.contains("Tout revoir"));
 
         // La fiche modifie la note ; un élément supprimé perd sa note.
-        sqlx::query("UPDATE characters SET fields = '{\"description\":\"Roi.\"}' WHERE id = 'c1'").execute(&pool).await.unwrap();
+        sqlx::query("UPDATE characters SET fields = '{\"description\":\"Roi.\"}' WHERE id = 'c1'")
+            .execute(&pool)
+            .await
+            .unwrap();
         sync(&pool, ProjectType::Novel, Some("en")).await.unwrap();
         let note = system_note_of(&pool, "c1").await;
         assert_eq!(sections(&note.content), vec!["Roi.".to_owned(), String::new()]);
@@ -849,19 +912,24 @@ mod tests {
     #[tokio::test]
     async fn structure_notes_are_named_like_the_plan_in_each_language() {
         let pool = pool().await;
-        let chapter = structure_service::create_node(&pool, ProjectType::Novel, None, 1, "Le départ", None).await.unwrap();
-        let scene = structure_service::create_node(&pool, ProjectType::Novel, Some(&chapter.id), 2, "", None).await.unwrap();
-        let prologue = structure_service::create_node(&pool, ProjectType::Novel, None, 1, "Prologue", None).await.unwrap();
+        let chapter =
+            structure_service::create_node(&pool, ProjectType::Novel, None, 1, "Le départ", None).await.unwrap();
+        let scene =
+            structure_service::create_node(&pool, ProjectType::Novel, Some(&chapter.id), 2, "", None).await.unwrap();
+        let prologue =
+            structure_service::create_node(&pool, ProjectType::Novel, None, 1, "Prologue", None).await.unwrap();
         structure_service::update_node(&pool, &prologue.id, None, None, Some(false), None).await.unwrap();
 
         set_enabled(&pool, ProjectType::Novel, true, "fr").await.unwrap();
         assert_eq!(system_note_of(&pool, &chapter.id).await.title, "Chapitre 1 — Le départ");
         assert_eq!(system_note_of(&pool, &scene.id).await.title, "Scène 1");
         assert_eq!(system_note_of(&pool, &prologue.id).await.title, "Prologue");
-        let root: String = sqlx::query_scalar("SELECT f.name FROM note_folders f JOIN system_note_folders s ON s.folder_id = f.id WHERE s.role = 'root'")
-            .fetch_one(&pool)
-            .await
-            .unwrap();
+        let root: String = sqlx::query_scalar(
+            "SELECT f.name FROM note_folders f JOIN system_note_folders s ON s.folder_id = f.id WHERE s.role = 'root'",
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap();
         assert_eq!(root, "Notes système");
 
         sync(&pool, ProjectType::Novel, Some("en-US")).await.unwrap();
@@ -869,14 +937,18 @@ mod tests {
         assert_eq!(note.title, "Scene 1");
         assert!(note.content.contains("Summary"));
         assert_eq!(system_note_of(&pool, &chapter.id).await.title, "Chapter 1 — Le départ");
-        let root: String = sqlx::query_scalar("SELECT f.name FROM note_folders f JOIN system_note_folders s ON s.folder_id = f.id WHERE s.role = 'root'")
-            .fetch_one(&pool)
-            .await
-            .unwrap();
+        let root: String = sqlx::query_scalar(
+            "SELECT f.name FROM note_folders f JOIN system_note_folders s ON s.folder_id = f.id WHERE s.role = 'root'",
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap();
         assert_eq!(root, "System notes");
 
         // Enregistrer le texte depuis la note garde le titre et la langue.
-        let edited = note.content.replace(r#""type":"paragraph"}"#, r#""type":"paragraph","content":[{"type":"text","text":"Arrivée"}]}"#);
+        let edited = note
+            .content
+            .replace(r#""type":"paragraph"}"#, r#""type":"paragraph","content":[{"type":"text","text":"Arrivée"}]}"#);
         let saved = update_note(&pool, &note.id, Some(&edited), None).await.unwrap();
         assert_eq!(saved.title, "Scene 1");
         assert!(saved.content.contains("Summary") && saved.content.contains("Arrivée"));
@@ -904,11 +976,15 @@ mod tests {
         set_enabled(&pool, ProjectType::Novel, true, "fr").await.unwrap();
         let note = system_note_of(&pool, "c1").await;
 
-        let saved = update_note(&pool, &note.id, Some(&formatted("Description générale", "Notes de l'auteur", "Revoir")), None).await.unwrap();
+        let saved =
+            update_note(&pool, &note.id, Some(&formatted("Description générale", "Notes de l'auteur", "Revoir")), None)
+                .await
+                .unwrap();
         assert!(saved.content.contains("Georgia") && saved.content.contains("bulletList"));
 
         // La fiche reste en texte simple.
-        let fields: String = sqlx::query_scalar("SELECT fields FROM characters WHERE id = 'c1'").fetch_one(&pool).await.unwrap();
+        let fields: String =
+            sqlx::query_scalar("SELECT fields FROM characters WHERE id = 'c1'").fetch_one(&pool).await.unwrap();
         assert!(fields.contains(r"Le prince\n- Héritier") && !fields.contains("Georgia"));
 
         // Une lecture ne change rien, et ne réécrit pas la note.
@@ -933,7 +1009,12 @@ mod tests {
         assert!(note.content.contains("Georgia") && note.content.contains("Depuis la fiche"));
 
         // Sa propre section modifiée dans la fiche : elle repart du nouveau texte.
-        sqlx::query("UPDATE characters SET fields = '{\"description\":\"Roi\",\"notes\":\"Depuis la fiche\"}' WHERE id = 'c1'").execute(&pool).await.unwrap();
+        sqlx::query(
+            "UPDATE characters SET fields = '{\"description\":\"Roi\",\"notes\":\"Depuis la fiche\"}' WHERE id = 'c1'",
+        )
+        .execute(&pool)
+        .await
+        .unwrap();
         sync(&pool, ProjectType::Novel, None).await.unwrap();
         let note = system_note_of(&pool, "c1").await;
         assert!(!note.content.contains("Georgia") && note.content.contains("Roi"));

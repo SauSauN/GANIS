@@ -14,6 +14,11 @@ pub async fn list_image_frames(state: State<'_, AppState>, project_id: String) -
 
 /// Cadrage d'une image ; `null` : de nouveau centrée, sans zoom.
 #[tauri::command(rename_all = "camelCase")]
-pub async fn set_image_frame(state: State<'_, AppState>, project_id: String, key: String, frame: Option<Frame>) -> AppResult<()> {
+pub async fn set_image_frame(
+    state: State<'_, AppState>,
+    project_id: String,
+    key: String,
+    frame: Option<Frame>,
+) -> AppResult<()> {
     image_frame_service::set(&project_storage::pool_for_request(&state, &project_id).await?, &key, frame).await
 }

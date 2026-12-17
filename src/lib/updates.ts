@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { isTauri } from "@/lib/api";
+import { readStored, writeStored } from "@/lib/storage";
 
 /*
  * Vérification des mises à jour.
@@ -95,7 +96,7 @@ const AUTO_INTERVAL = 24 * 60 * 60 * 1000;
 
 export function getAutoUpdateCheck(): boolean {
   try {
-    return localStorage.getItem(AUTO_KEY) === "1";
+    return readStored(AUTO_KEY) === "1";
   } catch {
     return false;
   }
@@ -103,7 +104,7 @@ export function getAutoUpdateCheck(): boolean {
 
 export function setAutoUpdateCheck(enabled: boolean): void {
   try {
-    localStorage.setItem(AUTO_KEY, enabled ? "1" : "0");
+    writeStored(AUTO_KEY, enabled ? "1" : "0");
   } catch {
     /* stockage indisponible : l'option reste désactivée */
   }
@@ -128,9 +129,9 @@ export function useAutoUpdateCheck(): boolean {
 export function shouldAutoCheck(now: number = Date.now()): boolean {
   if (!getAutoUpdateCheck()) return false;
   try {
-    const last = Number(localStorage.getItem(LAST_KEY) ?? 0);
+    const last = Number(readStored(LAST_KEY) ?? 0);
     if (now - last < AUTO_INTERVAL) return false;
-    localStorage.setItem(LAST_KEY, String(now));
+    writeStored(LAST_KEY, String(now));
     return true;
   } catch {
     return false;

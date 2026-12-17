@@ -293,10 +293,8 @@ pub async fn delete_folder(pool: &SqlitePool, id: &str) -> AppResult<String> {
     if snapshot.is_empty() {
         return Err(folder_not_found());
     }
-    let label: String = sqlx::query_scalar("SELECT name FROM note_folders WHERE id = ?")
-        .bind(id)
-        .fetch_one(&mut *tx)
-        .await?;
+    let label: String =
+        sqlx::query_scalar("SELECT name FROM note_folders WHERE id = ?").bind(id).fetch_one(&mut *tx).await?;
 
     sqlx::query("DELETE FROM note_folders WHERE id = ?").bind(id).execute(&mut *tx).await?;
 
@@ -324,11 +322,7 @@ pub async fn list_notes(pool: &SqlitePool) -> AppResult<Vec<NoteSummary>> {
 
 pub async fn get_note(pool: &SqlitePool, id: &str) -> AppResult<Note> {
     let sql = format!("SELECT {NOTE_COLUMNS} FROM notes WHERE id = ?");
-    sqlx::query_as::<_, Note>(&sql)
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or_else(note_not_found)
+    sqlx::query_as::<_, Note>(&sql).bind(id).fetch_optional(pool).await?.ok_or_else(note_not_found)
 }
 
 pub async fn create_note(pool: &SqlitePool, folder_id: Option<&str>, title: &str) -> AppResult<Note> {
@@ -415,10 +409,7 @@ pub async fn delete_note(pool: &SqlitePool, id: &str) -> AppResult<String> {
     if snapshot.is_empty() {
         return Err(note_not_found());
     }
-    let label: String = sqlx::query_scalar("SELECT title FROM notes WHERE id = ?")
-        .bind(id)
-        .fetch_one(&mut *tx)
-        .await?;
+    let label: String = sqlx::query_scalar("SELECT title FROM notes WHERE id = ?").bind(id).fetch_one(&mut *tx).await?;
 
     sqlx::query("DELETE FROM notes WHERE id = ?").bind(id).execute(&mut *tx).await?;
 
@@ -442,11 +433,7 @@ pub async fn list_stickies(pool: &SqlitePool) -> AppResult<Vec<StickyNote>> {
 
 async fn find_sticky(pool: &SqlitePool, id: &str) -> AppResult<StickyNote> {
     let sql = format!("SELECT {STICKY_COLUMNS} FROM sticky_notes WHERE id = ?");
-    sqlx::query_as::<_, StickyNote>(&sql)
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or_else(sticky_not_found)
+    sqlx::query_as::<_, StickyNote>(&sql).bind(id).fetch_optional(pool).await?.ok_or_else(sticky_not_found)
 }
 
 /// Nouveau post-it au premier plan.
@@ -522,10 +509,11 @@ pub async fn delete_sticky(pool: &SqlitePool, id: &str) -> AppResult<String> {
     if snapshot.is_empty() {
         return Err(sticky_not_found());
     }
-    let label: String = sqlx::query_scalar("SELECT substr(replace(text, char(10), ' '), 1, 80) FROM sticky_notes WHERE id = ?")
-        .bind(id)
-        .fetch_one(&mut *tx)
-        .await?;
+    let label: String =
+        sqlx::query_scalar("SELECT substr(replace(text, char(10), ' '), 1, 80) FROM sticky_notes WHERE id = ?")
+            .bind(id)
+            .fetch_one(&mut *tx)
+            .await?;
 
     sqlx::query("DELETE FROM sticky_notes WHERE id = ?").bind(id).execute(&mut *tx).await?;
 
@@ -601,14 +589,18 @@ mod tests {
 
         // Contenu qui n'est pas un document JSON : refusé.
         for bad in ["<p>html</p>", "[1,2]", "{oups"] {
-            let result = update_note(&pool, &note.id, &NoteUpdate { content: Some(bad.into()), ..Default::default() }).await;
+            let result =
+                update_note(&pool, &note.id, &NoteUpdate { content: Some(bad.into()), ..Default::default() }).await;
             assert!(result.is_err(), "{bad}");
         }
         assert!(update_note(&pool, &note.id, &NoteUpdate { title: Some("x".repeat(201)), ..Default::default() })
             .await
             .is_err());
 
-        assert_eq!(move_note(&pool, &note.id, Some(&folder.id)).await.unwrap().folder_id.as_deref(), Some(folder.id.as_str()));
+        assert_eq!(
+            move_note(&pool, &note.id, Some(&folder.id)).await.unwrap().folder_id.as_deref(),
+            Some(folder.id.as_str())
+        );
         assert!(move_note(&pool, &note.id, Some("inconnu")).await.is_err());
         assert_eq!(move_note(&pool, &note.id, None).await.unwrap().folder_id, None);
 
@@ -629,9 +621,13 @@ mod tests {
         let b = create_sticky(&pool, "pink", 300.0, 20.0).await.unwrap();
         assert!(b.z > a.z);
 
-        let a = update_sticky(&pool, &a.id, &StickyUpdate { text: Some("Idée !".into()), x: Some(50.0), ..Default::default() })
-            .await
-            .unwrap();
+        let a = update_sticky(
+            &pool,
+            &a.id,
+            &StickyUpdate { text: Some("Idée !".into()), x: Some(50.0), ..Default::default() },
+        )
+        .await
+        .unwrap();
         assert_eq!((a.text.as_str(), a.x, a.y), ("Idée !", 50.0, 20.0));
 
         let a = raise_sticky(&pool, &a.id).await.unwrap();

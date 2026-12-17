@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { RelationType, ThemeData, ThemePalette } from "@/types";
+import { readStored, writeStored } from "@/lib/storage";
 
 /**
  * Thèmes de couleurs (packages de type `theme`, §20.2).
@@ -64,7 +65,10 @@ export function normalizeColorInput(raw: string): string {
   if (rgb) {
     const channels = rgb.slice(1, 4).map(Number);
     if (channels.every((channel) => channel <= 255)) {
-      return `#${channels.map((channel) => channel.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+      return `#${channels
+        .map((channel) => channel.toString(16).padStart(2, "0"))
+        .join("")
+        .toUpperCase()}`;
     }
   }
   return value;
@@ -434,9 +438,9 @@ interface StoredTheme {
   theme?: ThemeData;
 }
 
-function readStored(): StoredTheme | null {
+function readStoredTheme(): StoredTheme | null {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = readStored(KEY);
 
     if (!raw) {
       return null;
@@ -489,7 +493,7 @@ function paint(theme: ThemeData | null) {
 
 /** Identifiant du thème actif (thème par défaut si aucun choix valide). */
 export function getActiveColorThemeId(): string {
-  const stored = readStored();
+  const stored = readStoredTheme();
 
   return stored && resolveStored(stored) ? stored.id : DEFAULT_THEME_ID;
 }
@@ -509,7 +513,7 @@ export function setActiveColorTheme(id: string, theme?: ThemeData) {
   }
 
   try {
-    localStorage.setItem(KEY, JSON.stringify({ id, theme: data }));
+    writeStored(KEY, JSON.stringify({ id, theme: data }));
   } catch {
     /* ignoré : le thème reste appliqué pour cette session */
   }
@@ -525,7 +529,7 @@ export function resetColorTheme() {
 
 /** Applique le thème enregistré au démarrage, avant le premier rendu. */
 export function initColorTheme() {
-  paint(resolveStored(readStored()));
+  paint(resolveStored(readStoredTheme()));
 }
 
 function subscribe(onChange: () => void) {
@@ -553,7 +557,7 @@ let relationCache: { key: string; colors: RelationColors } | null = null;
  * défaut). Le même objet est renvoyé tant qu'elles ne changent pas.
  */
 export function getThemeRelationColors(): RelationColors {
-  const colors = resolveStored(readStored())?.relations ?? NO_RELATION_COLORS;
+  const colors = resolveStored(readStoredTheme())?.relations ?? NO_RELATION_COLORS;
   const key = JSON.stringify(colors);
 
   if (relationCache?.key !== key) {
@@ -685,4 +689,63 @@ export function visibleOn(color: string, backgrounds: string[], target = MIN_UI_
     current = hslToHex([h, s, l]);
   }
   return current;
+}
+
+// ----------------------------------------------------------------------------
+// Texte coloré lisible sur le fond affiché
+// ----------------------------------------------------------------------------
+
+/** Mode clair ou sombre affiché (classe `dark` de la page). */
+function subscribeDarkClass(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
+  return () => observer.disconnect();
+}
+
+const isDarkClass = () => document.documentElement.classList.contains("dark");
+
+/** Fonds sur lesquels se pose le texte courant : carte, page, survol. */
+function textSurfaces(): string[] {
+  const style = getComputedStyle(document.documentElement);
+
+  return ["--card", "--background", "--muted"].map((name) => style.getPropertyValue(name).trim());
+}
+
+/**
+ * Fonds du texte courant dans le thème affiché, à passer à `readableOn`
+ * (pour plusieurs couleurs dans une liste). Suit le mode clair / sombre et
+ * le thème de couleurs.
+ */
+export function useTextSurfaces(): string[] {
+  const themeId = useSyncExternalStore(subscribe, getActiveColorThemeId);
+  const dark = useSyncExternalStore(subscribeDarkClass, isDarkClass);
+  const key = `${themeId}|${dark}`;
+
+  if (surfacesCache.key !== key) surfacesCache = { key, surfaces: textSurfaces() };
+
+  return surfacesCache.surfaces;
+}
+
+let surfacesCache: { key: string; surfaces: string[] } = { key: "", surfaces: [] };
+
+/**
+ * Couleur libre (type de relation, trame…) utilisée comme couleur de TEXTE :
+ * ajustée jusqu'à 4,5:1 sur les fonds du thème affiché (WCAG 1.4.3).
+ * `undefined` reste `undefined`.
+ */
+export function useReadableText(color: string | undefined): string | undefined {
+  const surfaces = useTextSurfaces();
+
+  return color ? readableOn(color, surfaces) : color;
+}
+
+/**
+ * Couleur du texte posé SUR une couleur libre (pastille, bandeau) : blanc ou
+ * presque noir, celui qui contraste le plus avec elle.
+ */
+export function textOnColor(background: string): string {
+  if (!isHexColor(background)) return "#ffffff";
+
+  return (contrastRatio("#ffffff", background) ?? 21) >= (contrastRatio("#111827", background) ?? 21) ? "#ffffff" : "#111827";
 }

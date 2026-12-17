@@ -24,10 +24,7 @@ pub const DB_FILE: &str = "project.db";
 ///   chiffrement, pour la chiffrer.
 ///
 /// Une mauvaise clé fait échouer l'ouverture (« file is not a database »).
-pub async fn open_db(
-    db_path: &Path,
-    key: Option<&SecretKey>,
-) -> AppResult<SqlitePool> {
+pub async fn open_db(db_path: &Path, key: Option<&SecretKey>) -> AppResult<SqlitePool> {
     // Chemin passé tel quel (et non sous forme d'URL « sqlite://… ») : une
     // URL échoue dès que le chemin contient « % » ou « ? ».
     let mut options = SqliteConnectOptions::new().filename(db_path);
@@ -49,9 +46,7 @@ pub async fn open_db(
         .max_connections(5)
         .connect_with(options)
         .await
-        .map_err(|e| {
-            AppError::database(e).with_detail("Impossible de se connecter à la base du projet")
-        })?;
+        .map_err(|e| AppError::database(e).with_detail("Impossible de se connecter à la base du projet"))?;
 
     // Base existante en retard sur les migrations : copie de sécurité
     // vérifiée d'abord. Sans elle, la migration n'est pas tentée (une
@@ -90,10 +85,8 @@ pub async fn opens_with_key(db_path: &Path, key: &SecretKey) -> bool {
         return false;
     };
 
-    let readable = sqlx::query_scalar::<_, i64>("SELECT count(*) FROM sqlite_master")
-        .fetch_one(&mut conn)
-        .await
-        .is_ok();
+    let readable =
+        sqlx::query_scalar::<_, i64>("SELECT count(*) FROM sqlite_master").fetch_one(&mut conn).await.is_ok();
 
     let _ = conn.close().await;
     readable
@@ -104,9 +97,8 @@ pub async fn opens_with_key(db_path: &Path, key: &SecretKey) -> bool {
 /// Le fichier `project.db` est créé dans `project_dir` s'il n'existe pas.
 /// Les migrations sont exécutées automatiquement.
 pub async fn init_project_db(project_dir: &Path, key: &SecretKey) -> AppResult<SqlitePool> {
-    std::fs::create_dir_all(project_dir).map_err(|e| {
-        AppError::io(e).with_detail("Impossible de créer le répertoire du projet")
-    })?;
+    std::fs::create_dir_all(project_dir)
+        .map_err(|e| AppError::io(e).with_detail("Impossible de créer le répertoire du projet"))?;
 
     let db_path = project_dir.join(DB_FILE);
     let pool = open_db(&db_path, Some(key)).await?;
@@ -124,11 +116,7 @@ pub async fn init_project_db(project_dir: &Path, key: &SecretKey) -> AppResult<S
 ///
 /// Sert à chiffrer une ancienne base en clair, et à dupliquer un projet
 /// avec une nouvelle clé.
-pub async fn export_encrypted(
-    source: &SqlitePool,
-    target: &Path,
-    key: &SecretKey,
-) -> AppResult<()> {
+pub async fn export_encrypted(source: &SqlitePool, target: &Path, key: &SecretKey) -> AppResult<()> {
     if target.exists() {
         return Err(AppError::internal("Le fichier de destination existe déjà"));
     }
@@ -142,14 +130,10 @@ pub async fn export_encrypted(
         .await
         .map_err(|e| AppError::database(&e).with_detail(format!("Préparation de la copie chiffrée : {e}")))?;
 
-    let exported = sqlx::query("SELECT sqlcipher_export('ganis_export')")
-        .execute(&mut *conn)
-        .await;
+    let exported = sqlx::query("SELECT sqlcipher_export('ganis_export')").execute(&mut *conn).await;
 
     // Détachement dans tous les cas, pour rendre la connexion propre.
-    let detached = sqlx::query("DETACH DATABASE ganis_export")
-        .execute(&mut *conn)
-        .await;
+    let detached = sqlx::query("DETACH DATABASE ganis_export").execute(&mut *conn).await;
 
     if let Err(e) = exported {
         let _ = std::fs::remove_file(target);
@@ -212,10 +196,7 @@ mod tests {
         // Avec la bonne clé : lisible.
         let pool = init_project_db(&dir, &key).await.unwrap();
         let content: String =
-            sqlx::query_scalar("SELECT content FROM synopsis WHERE id = 'default'")
-                .fetch_one(&pool)
-                .await
-                .unwrap();
+            sqlx::query_scalar("SELECT content FROM synopsis WHERE id = 'default'").fetch_one(&pool).await.unwrap();
         assert_eq!(content, "Un secret bien gardé");
         pool.close().await;
 
@@ -244,10 +225,7 @@ mod tests {
         let plain_path = dir.join("plain.db");
 
         let plain = open_db(&plain_path, None).await.unwrap();
-        sqlx::query("UPDATE synopsis SET content = 'Avant' WHERE id = 'default'")
-            .execute(&plain)
-            .await
-            .unwrap();
+        sqlx::query("UPDATE synopsis SET content = 'Avant' WHERE id = 'default'").execute(&plain).await.unwrap();
         assert!(is_plaintext_sqlite(&plain_path));
 
         let key = SecretKey::generate();
@@ -259,10 +237,7 @@ mod tests {
 
         let pool = init_project_db(&dir, &key).await.unwrap();
         let content: String =
-            sqlx::query_scalar("SELECT content FROM synopsis WHERE id = 'default'")
-                .fetch_one(&pool)
-                .await
-                .unwrap();
+            sqlx::query_scalar("SELECT content FROM synopsis WHERE id = 'default'").fetch_one(&pool).await.unwrap();
         assert_eq!(content, "Avant");
         pool.close().await;
 
@@ -280,24 +255,16 @@ mod tests {
         let key_b = SecretKey::generate();
 
         let source = init_project_db(&source_dir, &key_a).await.unwrap();
-        sqlx::query("UPDATE synopsis SET content = 'Copie' WHERE id = 'default'")
-            .execute(&source)
-            .await
-            .unwrap();
+        sqlx::query("UPDATE synopsis SET content = 'Copie' WHERE id = 'default'").execute(&source).await.unwrap();
 
-        export_encrypted(&source, &target_dir.join(DB_FILE), &key_b)
-            .await
-            .unwrap();
+        export_encrypted(&source, &target_dir.join(DB_FILE), &key_b).await.unwrap();
         source.close().await;
 
         assert!(open_db(&target_dir.join(DB_FILE), Some(&key_a)).await.is_err());
 
         let copy = init_project_db(&target_dir, &key_b).await.unwrap();
         let content: String =
-            sqlx::query_scalar("SELECT content FROM synopsis WHERE id = 'default'")
-                .fetch_one(&copy)
-                .await
-                .unwrap();
+            sqlx::query_scalar("SELECT content FROM synopsis WHERE id = 'default'").fetch_one(&copy).await.unwrap();
         assert_eq!(content, "Copie");
         copy.close().await;
 

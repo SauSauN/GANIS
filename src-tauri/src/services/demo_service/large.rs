@@ -45,8 +45,14 @@ pub struct Scale {
 
 impl Scale {
     pub fn from_env() -> Self {
-        let read = |name: &str, default: usize| std::env::var(name).ok().and_then(|v| v.parse().ok()).filter(|&n| n > 0).unwrap_or(default);
-        Self { chapters: read("GANIS_XL_CHAPTERS", 1000), scenes: read("GANIS_XL_SCENES", 5), entries: read("GANIS_XL_ENTRIES", 200) }
+        let read = |name: &str, default: usize| {
+            std::env::var(name).ok().and_then(|v| v.parse().ok()).filter(|&n| n > 0).unwrap_or(default)
+        };
+        Self {
+            chapters: read("GANIS_XL_CHAPTERS", 1000),
+            scenes: read("GANIS_XL_SCENES", 5),
+            entries: read("GANIS_XL_ENTRIES", 200),
+        }
     }
 }
 
@@ -70,9 +76,12 @@ pub async fn create(state: &AppState, viewer: &Viewer, scale: Scale) -> AppResul
     let def = &parsed.data.project;
     let (project, key) = match viewer {
         Viewer::Account { user_id, key } => {
-            project_service::create_project(&state.app_db, user_id, key, &def.name, &def.description, def.project_type).await?
+            project_service::create_project(&state.app_db, user_id, key, &def.name, &def.description, def.project_type)
+                .await?
         }
-        Viewer::Guest => project_service::create_public_project(&state.app_db, &def.name, &def.description, def.project_type).await?,
+        Viewer::Guest => {
+            project_service::create_public_project(&state.app_db, &def.name, &def.description, def.project_type).await?
+        }
     };
 
     let built = async {
@@ -86,7 +95,18 @@ pub async fn create(state: &AppState, viewer: &Viewer, scale: Scale) -> AppResul
         sqlx::query("DELETE FROM work_days").execute(&pool).await?;
         sqlx::query("DELETE FROM activity").execute(&pool).await?;
         project_service::set_demo_id(&state.app_db, &project.id, DEMO_ID).await?;
-        project_service::update_for_viewer(&state.app_db, &project.id, viewer, None, None, None, Some(def.status), None, None).await
+        project_service::update_for_viewer(
+            &state.app_db,
+            &project.id,
+            viewer,
+            None,
+            None,
+            None,
+            Some(def.status),
+            None,
+            None,
+        )
+        .await
     }
     .await;
 
@@ -105,54 +125,288 @@ pub async fn create(state: &AppState, viewer: &Viewer, scale: Scale) -> AppResul
 // ----------------------------------------------------------------------------
 
 const FIRST_F: [&str; 40] = [
-    "Adèle", "Agathe", "Alice", "Anaïs", "Apolline", "Armelle", "Aurore", "Bérénice", "Blanche", "Camille", "Capucine", "Céleste", "Clémence",
-    "Colette", "Delphine", "Éliane", "Elsa", "Faustine", "Garance", "Hortense", "Inès", "Irène", "Joséphine", "Judith", "Laure", "Léonie",
-    "Lucie", "Madeleine", "Maëlle", "Mathilde", "Noémie", "Odile", "Pauline", "Rosalie", "Sabine", "Solène", "Suzanne", "Thaïs", "Victoire",
+    "Adèle",
+    "Agathe",
+    "Alice",
+    "Anaïs",
+    "Apolline",
+    "Armelle",
+    "Aurore",
+    "Bérénice",
+    "Blanche",
+    "Camille",
+    "Capucine",
+    "Céleste",
+    "Clémence",
+    "Colette",
+    "Delphine",
+    "Éliane",
+    "Elsa",
+    "Faustine",
+    "Garance",
+    "Hortense",
+    "Inès",
+    "Irène",
+    "Joséphine",
+    "Judith",
+    "Laure",
+    "Léonie",
+    "Lucie",
+    "Madeleine",
+    "Maëlle",
+    "Mathilde",
+    "Noémie",
+    "Odile",
+    "Pauline",
+    "Rosalie",
+    "Sabine",
+    "Solène",
+    "Suzanne",
+    "Thaïs",
+    "Victoire",
     "Yvonne",
 ];
 const FIRST_M: [&str; 40] = [
-    "Achille", "Adrien", "Amaury", "Anatole", "Antonin", "Armand", "Arsène", "Aurélien", "Baptiste", "Basile", "Benoît", "Célestin",
-    "Clément", "Corentin", "Damien", "Edmond", "Éloi", "Étienne", "Fabien", "Félix", "Gaspard", "Gauthier", "Gustave", "Hector", "Hugo",
-    "Isidore", "Jules", "Lazare", "Léandre", "Lucien", "Marius", "Maxence", "Octave", "Pacôme", "Quentin", "Raphaël", "Sacha", "Théodore",
-    "Valentin", "Yves",
+    "Achille",
+    "Adrien",
+    "Amaury",
+    "Anatole",
+    "Antonin",
+    "Armand",
+    "Arsène",
+    "Aurélien",
+    "Baptiste",
+    "Basile",
+    "Benoît",
+    "Célestin",
+    "Clément",
+    "Corentin",
+    "Damien",
+    "Edmond",
+    "Éloi",
+    "Étienne",
+    "Fabien",
+    "Félix",
+    "Gaspard",
+    "Gauthier",
+    "Gustave",
+    "Hector",
+    "Hugo",
+    "Isidore",
+    "Jules",
+    "Lazare",
+    "Léandre",
+    "Lucien",
+    "Marius",
+    "Maxence",
+    "Octave",
+    "Pacôme",
+    "Quentin",
+    "Raphaël",
+    "Sacha",
+    "Théodore",
+    "Valentin",
+    "Yves",
 ];
 const LAST: [&str; 60] = [
-    "Arnaudet", "Baylac", "Bergé", "Boissière", "Bordenave", "Cazaux", "Casteret", "Courtade", "Darrieux", "Dauga", "Duclos", "Dufau",
-    "Escarré", "Esquerré", "Fabre", "Faget", "Fourcade", "Gaillard", "Garros", "Gayet", "Goudy", "Hourcade", "Labat", "Labarthe", "Lacaze",
-    "Lafargue", "Lagarde", "Lamothe", "Lanne", "Larrieu", "Lassalle", "Latapie", "Laborde", "Loustau", "Marrot", "Massabie", "Mauran",
-    "Médevielle", "Mengelatte", "Nogué", "Ortiz", "Pambrun", "Peyrègne", "Pujol", "Ribaut", "Rivière", "Rouède", "Sarrat", "Sempé",
-    "Soulé", "Subervie", "Tarride", "Toujas", "Trescazes", "Vergé", "Vidal", "Vignaux", "Vives", "Barrère", "Abadie",
+    "Arnaudet",
+    "Baylac",
+    "Bergé",
+    "Boissière",
+    "Bordenave",
+    "Cazaux",
+    "Casteret",
+    "Courtade",
+    "Darrieux",
+    "Dauga",
+    "Duclos",
+    "Dufau",
+    "Escarré",
+    "Esquerré",
+    "Fabre",
+    "Faget",
+    "Fourcade",
+    "Gaillard",
+    "Garros",
+    "Gayet",
+    "Goudy",
+    "Hourcade",
+    "Labat",
+    "Labarthe",
+    "Lacaze",
+    "Lafargue",
+    "Lagarde",
+    "Lamothe",
+    "Lanne",
+    "Larrieu",
+    "Lassalle",
+    "Latapie",
+    "Laborde",
+    "Loustau",
+    "Marrot",
+    "Massabie",
+    "Mauran",
+    "Médevielle",
+    "Mengelatte",
+    "Nogué",
+    "Ortiz",
+    "Pambrun",
+    "Peyrègne",
+    "Pujol",
+    "Ribaut",
+    "Rivière",
+    "Rouède",
+    "Sarrat",
+    "Sempé",
+    "Soulé",
+    "Subervie",
+    "Tarride",
+    "Toujas",
+    "Trescazes",
+    "Vergé",
+    "Vidal",
+    "Vignaux",
+    "Vives",
+    "Barrère",
+    "Abadie",
 ];
 const SYLLABLES: [&str; 24] = [
-    "ar", "bel", "cor", "dra", "el", "fen", "gal", "hor", "is", "jor", "kel", "lun", "mor", "nar", "or", "pel", "quin", "ros", "sar", "tal",
-    "ur", "val", "vor", "zen",
+    "ar", "bel", "cor", "dra", "el", "fen", "gal", "hor", "is", "jor", "kel", "lun", "mor", "nar", "or", "pel", "quin",
+    "ros", "sar", "tal", "ur", "val", "vor", "zen",
 ];
 const OCCUPATIONS: [&str; 16] = [
-    "Guide de haute montagne", "Astronome", "Archiviste", "Gardien de refuge", "Météorologue", "Photographe", "Bibliothécaire",
-    "Ingénieure", "Berger", "Journaliste", "Professeure", "Notaire", "Médecin", "Horloger", "Cheminot", "Hôtelière",
+    "Guide de haute montagne",
+    "Astronome",
+    "Archiviste",
+    "Gardien de refuge",
+    "Météorologue",
+    "Photographe",
+    "Bibliothécaire",
+    "Ingénieure",
+    "Berger",
+    "Journaliste",
+    "Professeure",
+    "Notaire",
+    "Médecin",
+    "Horloger",
+    "Cheminot",
+    "Hôtelière",
 ];
 const TRAITS: [&str; 16] = [
-    "Têtu", "Loyal", "Méfiant", "Rêveur", "Méthodique", "Colérique", "Généreux", "Secret", "Curieux", "Patient", "Ambitieux", "Timide",
-    "Rieur", "Rancunier", "Courageux", "Distrait",
+    "Têtu",
+    "Loyal",
+    "Méfiant",
+    "Rêveur",
+    "Méthodique",
+    "Colérique",
+    "Généreux",
+    "Secret",
+    "Curieux",
+    "Patient",
+    "Ambitieux",
+    "Timide",
+    "Rieur",
+    "Rancunier",
+    "Courageux",
+    "Distrait",
 ];
-const MONTHS: [&str; 12] = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const MONTHS: [&str; 12] = [
+    "janvier",
+    "février",
+    "mars",
+    "avril",
+    "mai",
+    "juin",
+    "juillet",
+    "août",
+    "septembre",
+    "octobre",
+    "novembre",
+    "décembre",
+];
 const PART_THEMES: [&str; 20] = [
-    "Les neiges", "Le dégel", "Les archives", "La crue", "Le procès", "Les absents", "La coupole", "Le registre", "Les héritiers",
-    "La traversée", "Le verre", "Les veilleurs", "La station", "L'éclipse", "Les cartes", "La descente", "Le silence", "Les relevés",
-    "La tempête", "Le retour",
+    "Les neiges",
+    "Le dégel",
+    "Les archives",
+    "La crue",
+    "Le procès",
+    "Les absents",
+    "La coupole",
+    "Le registre",
+    "Les héritiers",
+    "La traversée",
+    "Le verre",
+    "Les veilleurs",
+    "La station",
+    "L'éclipse",
+    "Les cartes",
+    "La descente",
+    "Le silence",
+    "Les relevés",
+    "La tempête",
+    "Le retour",
 ];
 const CHAPTER_WORDS: [&str; 24] = [
-    "La lettre", "Le refuge", "L'inventaire", "Le col", "La plaque", "Le témoin", "La benne", "Le carnet", "La nuit", "Le relevé",
-    "L'aveu", "La panne", "Le passage", "La dette", "Le signal", "La veille", "Le partage", "La faille", "Le pacte", "La lampe",
-    "Le seuil", "La preuve", "Le départ", "La promesse",
+    "La lettre",
+    "Le refuge",
+    "L'inventaire",
+    "Le col",
+    "La plaque",
+    "Le témoin",
+    "La benne",
+    "Le carnet",
+    "La nuit",
+    "Le relevé",
+    "L'aveu",
+    "La panne",
+    "Le passage",
+    "La dette",
+    "Le signal",
+    "La veille",
+    "Le partage",
+    "La faille",
+    "Le pacte",
+    "La lampe",
+    "Le seuil",
+    "La preuve",
+    "Le départ",
+    "La promesse",
 ];
 const SCENE_WORDS: [&str; 12] = [
-    "Arrivée", "Dispute", "Découverte", "Fausse piste", "Confidence", "Poursuite", "Attente", "Rencontre", "Réparation", "Fuite", "Retour",
+    "Arrivée",
+    "Dispute",
+    "Découverte",
+    "Fausse piste",
+    "Confidence",
+    "Poursuite",
+    "Attente",
+    "Rencontre",
+    "Réparation",
+    "Fuite",
+    "Retour",
     "Décision",
 ];
 const PLACE_ROOTS: [&str; 20] = [
-    "Aure", "Baroussé", "Campan", "Esquièze", "Gavarnie", "Héas", "Isaby", "Lesponne", "Louron", "Méouille", "Néouvielle", "Oô", "Payolle",
-    "Rioumajou", "Sost", "Troumouse", "Ustou", "Vielle", "Aragnouet", "Cauterets",
+    "Aure",
+    "Baroussé",
+    "Campan",
+    "Esquièze",
+    "Gavarnie",
+    "Héas",
+    "Isaby",
+    "Lesponne",
+    "Louron",
+    "Méouille",
+    "Néouvielle",
+    "Oô",
+    "Payolle",
+    "Rioumajou",
+    "Sost",
+    "Troumouse",
+    "Ustou",
+    "Vielle",
+    "Aragnouet",
+    "Cauterets",
 ];
 const SENTENCES: [&str; 14] = [
     "{a} posa la main sur la table et attendit que {b} relève la tête.",
@@ -294,7 +548,11 @@ impl<'a> Grow<'a> {
             let (kind, parent, name) = if i < regions {
                 ("mountainRange", None, format!("Massif de {}", PLACE_ROOTS[i % PLACE_ROOTS.len()]))
             } else if i < regions + cities {
-                ("city", Some(self.places[i % regions].1.clone()), format!("{}-{}", PLACE_ROOTS[i % PLACE_ROOTS.len()], coined(i)))
+                (
+                    "city",
+                    Some(self.places[i % regions].1.clone()),
+                    format!("{}-{}", PLACE_ROOTS[i % PLACE_ROOTS.len()], coined(i)),
+                )
             } else {
                 let parent = self.places[regions + i % cities].1.clone();
                 match i % 3 {
@@ -324,7 +582,11 @@ impl<'a> Grow<'a> {
         let families = n.div_ceil(5);
         let mut created_family: Vec<Vec<usize>> = Vec::new();
         for f in 0..families {
-            let last = if f < LAST.len() { LAST[f].to_owned() } else { format!("{}-{}", LAST[f % LAST.len()], LAST[(f / LAST.len() * 7 + 3) % LAST.len()]) };
+            let last = if f < LAST.len() {
+                LAST[f].to_owned()
+            } else {
+                format!("{}-{}", LAST[f % LAST.len()], LAST[(f / LAST.len() * 7 + 3) % LAST.len()])
+            };
             let parent_year = 1948 + (f * 3) % 28;
             let mut members = Vec::new();
             for j in 0..5 {
@@ -336,7 +598,8 @@ impl<'a> Grow<'a> {
                 let pool = if female { &FIRST_F } else { &FIRST_M };
                 let first = pool[(f * 3 + j * 11) % pool.len()];
                 let year = if j < 2 { parent_year + j } else { parent_year + 24 + (j - 2) * 3 };
-                let born = NaiveDate::from_ymd_opt(year as i32, 1 + (i % 12) as u32, 1 + (i % 28) as u32).unwrap_or_default();
+                let born =
+                    NaiveDate::from_ymd_opt(year as i32, 1 + (i % 12) as u32, 1 + (i % 28) as u32).unwrap_or_default();
                 // Un parent sur dix est mort avant l'histoire : il n'apparaît dans aucune scène.
                 let alive = !(j == 0 && f % 10 == 9);
                 let role = match i {
@@ -357,7 +620,10 @@ impl<'a> Grow<'a> {
                         ("birthDate".to_owned(), born.format("%Y-%m-%d").to_string()),
                         ("gender".to_owned(), if female { "female" } else { "male" }.to_owned()),
                         ("occupation".to_owned(), OCCUPATIONS[i % OCCUPATIONS.len()].to_owned()),
-                        ("description".to_owned(), format!("{first} {last}, de la famille {last}, génération {}.", if j < 2 { 1 } else { 2 })),
+                        (
+                            "description".to_owned(),
+                            format!("{first} {last}, de la famille {last}, génération {}.", if j < 2 { 1 } else { 2 }),
+                        ),
                         ("traits".to_owned(), traits),
                         ("origin".to_owned(), origin),
                     ]
@@ -438,7 +704,11 @@ impl<'a> Grow<'a> {
 
         // Liens personnage-lieu : né, vit, travaille.
         for i in 0..count {
-            let links = [("born", (i * 7) % self.places.len()), ("lives", (i * 11 + 3) % self.places.len()), ("works", (i * 13 + 5) % self.places.len())];
+            let links = [
+                ("born", (i * 7) % self.places.len()),
+                ("lives", (i * 11 + 3) % self.places.len()),
+                ("works", (i * 13 + 5) % self.places.len()),
+            ];
             for (kind, place) in links {
                 if kind == "works" && i % 2 == 1 {
                     continue;
@@ -465,28 +735,67 @@ impl<'a> Grow<'a> {
             (
                 Module::Item,
                 "item",
-                &[("book", "intact"), ("computer", "worn"), ("container", "intact"), ("diary", "worn"), ("instrument", "worn"), ("key", "intact"), ("letter", "damaged"), ("photo", "intact"), ("tool", "worn")],
+                &[
+                    ("book", "intact"),
+                    ("computer", "worn"),
+                    ("container", "intact"),
+                    ("diary", "worn"),
+                    ("instrument", "worn"),
+                    ("key", "intact"),
+                    ("letter", "damaged"),
+                    ("photo", "intact"),
+                    ("tool", "worn"),
+                ],
                 "",
             ),
             (
                 Module::Species,
                 "species",
-                &[("bird", "common"), ("flower", "rare"), ("herb", "common"), ("mammal", "common"), ("mushroom", "common"), ("shrub", "common"), ("tree", "common")],
+                &[
+                    ("bird", "common"),
+                    ("flower", "rare"),
+                    ("herb", "common"),
+                    ("mammal", "common"),
+                    ("mushroom", "common"),
+                    ("shrub", "common"),
+                    ("tree", "common"),
+                ],
                 "",
             ),
             (
                 Module::Faction,
                 "faction",
-                &[("academy", "declining"), ("brotherhood", "dissolved"), ("clan", "declining"), ("club", "active"), ("company", "rising"), ("council", "active"), ("guild", "declining"), ("movement", "rising")],
+                &[
+                    ("academy", "declining"),
+                    ("brotherhood", "dissolved"),
+                    ("clan", "declining"),
+                    ("club", "active"),
+                    ("company", "rising"),
+                    ("council", "active"),
+                    ("guild", "declining"),
+                    ("movement", "rising"),
+                ],
                 "Ordre de ",
             ),
             (
                 Module::People,
                 "people",
-                &[("culture", "living"), ("language", "endangered"), ("mythology", "legendary"), ("philosophy", "living"), ("religion", "declining"), ("tradition", "living")],
+                &[
+                    ("culture", "living"),
+                    ("language", "endangered"),
+                    ("mythology", "legendary"),
+                    ("philosophy", "living"),
+                    ("religion", "declining"),
+                    ("tradition", "living"),
+                ],
                 "Peuple des ",
             ),
-            (Module::Magic, "magic", &[("alchemy", "forgotten"), ("ritual", "active"), ("school", "active"), ("technique", "rare")], "Art du "),
+            (
+                Module::Magic,
+                "magic",
+                &[("alchemy", "forgotten"), ("ritual", "active"), ("school", "active"), ("technique", "rare")],
+                "Art du ",
+            ),
         ];
         for (m, (module, kind, types, prefix)) in modules.into_iter().enumerate() {
             for i in 0..self.scale.entries {
@@ -509,7 +818,8 @@ impl<'a> Grow<'a> {
         // Liens du monde.
         let n = self.scale.entries;
         let of = |kind: &str| -> Vec<usize> { (0..self.world.len()).filter(|&i| self.world[i].kind == kind).collect() };
-        let (items, species, factions, peoples, magic) = (of("item"), of("species"), of("faction"), of("people"), of("magic"));
+        let (items, species, factions, peoples, magic) =
+            (of("item"), of("species"), of("faction"), of("people"), of("magic"));
         let people_count = self.people.len();
         let place = |i: usize| self.places[(i * 17 + 1) % self.places.len()].1.clone();
         let mut links: Vec<(&str, String, &str, String, &str)> = Vec::new();
@@ -528,7 +838,13 @@ impl<'a> Grow<'a> {
                 let other = factions[(i + n / 2 + 1) % n];
                 if other != factions[i] {
                     let kind = if i % 8 == 0 { "allyOf" } else { "enemyOf" };
-                    links.push(("faction", self.world[factions[i]].id.clone(), "faction", self.world[other].id.clone(), kind));
+                    links.push((
+                        "faction",
+                        self.world[factions[i]].id.clone(),
+                        "faction",
+                        self.world[other].id.clone(),
+                        kind,
+                    ));
                 }
             }
         }
@@ -573,7 +889,8 @@ impl<'a> Grow<'a> {
                 let first = s == 0;
                 let pick = |m: &str, plain: &str| if first { m.to_owned() } else { plain.to_owned() };
                 let a_plain = self.people[cast[0]].name.clone();
-                let b_plain = cast.get(1).map(|&i| self.people[i].name.clone()).unwrap_or_else(|| "personne".to_owned());
+                let b_plain =
+                    cast.get(1).map(|&i| self.people[i].name.clone()).unwrap_or_else(|| "personne".to_owned());
                 text.push_str(
                     &line
                         .replace("{a}", &pick(&a, &a_plain))
@@ -584,7 +901,9 @@ impl<'a> Grow<'a> {
             }
         }
         let refs = &self.refs;
-        markup::to_html(&text, &|kind, key| refs.get(&format!("{kind}:{key}")).cloned().ok_or_else(|| invalid(format!("@{kind}:{key}"))))
+        markup::to_html(&text, &|kind, key| {
+            refs.get(&format!("{kind}:{key}")).cloned().ok_or_else(|| invalid(format!("@{kind}:{key}")))
+        })
     }
 
     async fn structure(&mut self) -> AppResult<()> {
@@ -601,20 +920,35 @@ impl<'a> Grow<'a> {
         for part in 0..parts {
             let title = format!("{} ({})", PART_THEMES[part % PART_THEMES.len()], part + 4);
             let node = structure::create_node(pool, project_type, None, 0, &title, None).await?;
-            structure::update_node(pool, &node.id, None, Some(&format!("Partie générée n° {}.", part + 4)), None, None).await?;
+            structure::update_node(pool, &node.id, None, Some(&format!("Partie générée n° {}.", part + 4)), None, None)
+                .await?;
             for _ in 0..per_part {
                 if chapter_index >= self.scale.chapters {
                     break;
                 }
                 let date = start + Duration::days(5 * chapter_index as i64);
-                let ch_title = format!("{} {}", CHAPTER_WORDS[chapter_index % CHAPTER_WORDS.len()], coined(chapter_index));
+                let ch_title =
+                    format!("{} {}", CHAPTER_WORDS[chapter_index % CHAPTER_WORDS.len()], coined(chapter_index));
                 let chapter = structure::create_node(pool, project_type, Some(&node.id), 1, &ch_title, None).await?;
-                structure::update_node(pool, &chapter.id, None, Some(&format!("{} : chapitre généré.", french_date(date))), None, None).await?;
+                structure::update_node(
+                    pool,
+                    &chapter.id,
+                    None,
+                    Some(&format!("{} : chapitre généré.", french_date(date))),
+                    None,
+                    None,
+                )
+                .await?;
                 let status = WRITING_STATUSES_GEN[chapter_index % WRITING_STATUSES_GEN.len()];
                 novel::set_fields(
                     pool,
                     &chapter.id,
-                    NovelFields { word_goal: Some(1500), writing_status: Some(status.to_owned()), narrative_person: None, narrative_tense: None },
+                    NovelFields {
+                        word_goal: Some(1500),
+                        writing_status: Some(status.to_owned()),
+                        narrative_person: None,
+                        narrative_tense: None,
+                    },
                 )
                 .await?;
 
@@ -636,7 +970,8 @@ impl<'a> Grow<'a> {
                     let place = (k * 17) % self.places.len();
                     let object = items[(k * 3) % items.len()];
                     let scene_title = format!("{} {}", SCENE_WORDS[k % SCENE_WORDS.len()], s + 1);
-                    let scene = structure::create_node(pool, project_type, Some(&chapter.id), 2, &scene_title, None).await?;
+                    let scene =
+                        structure::create_node(pool, project_type, Some(&chapter.id), 2, &scene_title, None).await?;
                     let html = self.scene_text(&cast, place, object)?;
                     novel::write_content(pool, &scene.id, &html, false).await?;
                     node_links::link_character(pool, &scene.id, &self.people[pov].id, "pov").await?;
@@ -644,11 +979,24 @@ impl<'a> Grow<'a> {
                         node_links::link_character(pool, &scene.id, &self.people[c].id, "present").await?;
                     }
                     if k % 4 == 0 {
-                        node_links::set_character_state(pool, &scene.id, &self.people[pov].id, "Fatigué, les mains gelées").await?;
+                        node_links::set_character_state(
+                            pool,
+                            &scene.id,
+                            &self.people[pov].id,
+                            "Fatigué, les mains gelées",
+                        )
+                        .await?;
                     }
                     node_links::link_location(pool, &scene.id, &self.places[place].1, "setting").await?;
                     let w = &self.world[object];
-                    node_links::link_entry(pool, &scene.id, w.kind, &w.id, if k % 3 == 0 { "central" } else { "present" }).await?;
+                    node_links::link_entry(
+                        pool,
+                        &scene.id,
+                        w.kind,
+                        &w.id,
+                        if k % 3 == 0 { "central" } else { "present" },
+                    )
+                    .await?;
                     if s == 0 {
                         first_scene = Some(scene.id.clone());
                         event_cast = cast.clone();
@@ -662,7 +1010,10 @@ impl<'a> Grow<'a> {
                 }
                 chapter_index += 1;
                 if chapter_index % 100 == 0 {
-                    println!("    {chapter_index} chapitres, {scene_index} scènes ({:.0} s)", total.elapsed().as_secs_f64());
+                    println!(
+                        "    {chapter_index} chapitres, {scene_index} scènes ({:.0} s)",
+                        total.elapsed().as_secs_f64()
+                    );
                 }
             }
         }
@@ -680,7 +1031,10 @@ impl<'a> Grow<'a> {
                 category: ["Montagne", "Astronomie", "Archives", "Métier", "Folklore"][i % 5].to_owned(),
                 links: vec![
                     glossary::GlossaryLink { kind: w.kind.to_owned(), id: w.id.clone() },
-                    glossary::GlossaryLink { kind: "character".to_owned(), id: self.people[i % self.people.len()].id.clone() },
+                    glossary::GlossaryLink {
+                        kind: "character".to_owned(),
+                        id: self.people[i % self.people.len()].id.clone(),
+                    },
                 ],
             };
             glossary::create(self.pool, &input).await?;
@@ -700,7 +1054,9 @@ impl<'a> Grow<'a> {
             folders.push(sub.id);
         }
         for i in 0..self.scale.entries {
-            let note = notes::create_note(pool, Some(&folders[i % folders.len()]), &format!("Note de travail {}", i + 1)).await?;
+            let note =
+                notes::create_note(pool, Some(&folders[i % folders.len()]), &format!("Note de travail {}", i + 1))
+                    .await?;
             let p = &self.people[i % self.people.len()];
             let text = format!(
                 "Idée pour [[char:{}|{}]] : la faire revenir au chapitre {}.\n\nÀ vérifier : dates, lieux, objets. **Ne pas oublier** la scène du col.",
@@ -709,8 +1065,20 @@ impl<'a> Grow<'a> {
                 1 + i * 5 % self.scale.chapters
             );
             let refs = &self.refs;
-            let doc = markup::to_note(&text, &|kind, key| refs.get(&format!("{kind}:{key}")).cloned().ok_or_else(|| invalid(format!("@{kind}:{key}"))))?;
-            notes::update_note(pool, &note.id, &NoteUpdate { title: None, content: Some(doc.content), excerpt: Some(doc.excerpt), pinned: Some(i % 50 == 0) }).await?;
+            let doc = markup::to_note(&text, &|kind, key| {
+                refs.get(&format!("{kind}:{key}")).cloned().ok_or_else(|| invalid(format!("@{kind}:{key}")))
+            })?;
+            notes::update_note(
+                pool,
+                &note.id,
+                &NoteUpdate {
+                    title: None,
+                    content: Some(doc.content),
+                    excerpt: Some(doc.excerpt),
+                    pinned: Some(i % 50 == 0),
+                },
+            )
+            .await?;
             self.notes.push(note.id);
         }
         const COLORS: [&str; 4] = ["yellow", "orange", "green", "blue"];
@@ -721,7 +1089,15 @@ impl<'a> Grow<'a> {
             notes::update_sticky(
                 pool,
                 &sticky.id,
-                &StickyUpdate { text: Some(format!("Post-it {} : relire le chapitre {}", i + 1, 1 + i * 10)), color: None, x: None, y: None, width: None, height: None, z: None },
+                &StickyUpdate {
+                    text: Some(format!("Post-it {} : relire le chapitre {}", i + 1, 1 + i * 10)),
+                    color: None,
+                    x: None,
+                    y: None,
+                    width: None,
+                    height: None,
+                    z: None,
+                },
             )
             .await?;
         }
@@ -758,7 +1134,11 @@ impl<'a> Grow<'a> {
         let mut last_in_lane: HashMap<String, String> = HashMap::new();
         for (c, (_, scene, date, cast, place)) in self.chapter_scenes.iter().enumerate() {
             let row = first_row + c as i64;
-            let lane = cast.iter().find(|i| lanes_for.contains(i)).map(|i| format!("xl-{i}")).unwrap_or_else(|| "xl-common".to_owned());
+            let lane = cast
+                .iter()
+                .find(|i| lanes_for.contains(i))
+                .map(|i| format!("xl-{i}"))
+                .unwrap_or_else(|| "xl-common".to_owned());
             let id = format!("xl-e{c}");
             let w = &self.world[(c * 3) % self.world.len()];
             events.push(json!({
@@ -854,7 +1234,8 @@ impl<'a> Grow<'a> {
     // ----------------------------------------------------------------- Arcs
 
     async fn arcs(&mut self) -> AppResult<()> {
-        const TYPES: [&str; 8] = ["positive", "redemption", "flat", "circular", "negative", "corruption", "disillusionment", "tragic"];
+        const TYPES: [&str; 8] =
+            ["positive", "redemption", "flat", "circular", "negative", "corruption", "disillusionment", "tragic"];
         let chapters = self.chapter_scenes.len();
         if chapters == 0 {
             return Ok(());
@@ -893,8 +1274,8 @@ impl<'a> Grow<'a> {
     /// par grand thème du roman, avec images, palettes, citations d'auteurs
     /// imaginaires, notes et titres, liées aux personnages, lieux et chapitres.
     async fn inspiration(&mut self) -> AppResult<()> {
-        use crate::services::board_service;
         use super::images::ImageSpec;
+        use crate::services::board_service;
 
         const QUOTES: [(&str, &str); 12] = [
             ("Le verre garde tout, même ce qu'on n'a pas voulu voir.", "Odile Sarrat, Carnets du col"),
@@ -934,16 +1315,33 @@ impl<'a> Grow<'a> {
         let mut images: Vec<Vec<String>> = vec![Vec::new(); THEMES.len()];
         for (t, (theme, sky, ground)) in THEMES.iter().enumerate() {
             for i in 0..20 {
-                let shade = |c: [u8; 3], k: usize| c.map(|v| v.saturating_add(((k * 37) % 40) as u8).saturating_sub(20));
+                let shade =
+                    |c: [u8; 3], k: usize| c.map(|v| v.saturating_add(((k * 37) % 40) as u8).saturating_sub(20));
                 let (spec, caption) = match i % 3 {
-                    0 => (ImageSpec::Landscape { sky: shade(*sky, i), ground: shade(*ground, i + 1), width: 240, height: 160 }, format!("{theme} : paysage {}", i + 1)),
-                    1 => (ImageSpec::Portrait { background: shade(*sky, i), figure: shade(*ground, i + 2) }, format!("{theme} : silhouette {}", i + 1)),
+                    0 => (
+                        ImageSpec::Landscape {
+                            sky: shade(*sky, i),
+                            ground: shade(*ground, i + 1),
+                            width: 240,
+                            height: 160,
+                        },
+                        format!("{theme} : paysage {}", i + 1),
+                    ),
+                    1 => (
+                        ImageSpec::Portrait { background: shade(*sky, i), figure: shade(*ground, i + 2) },
+                        format!("{theme} : silhouette {}", i + 1),
+                    ),
                     _ => (
-                        ImageSpec::Swatches { colors: vec![*sky, shade(*sky, i), *ground, shade(*ground, i)], width: 240, height: 160 },
+                        ImageSpec::Swatches {
+                            colors: vec![*sky, shade(*sky, i), *ground, shade(*ground, i)],
+                            width: 240,
+                            height: 160,
+                        },
                         format!("{theme} : nuancier {}", i + 1),
                     ),
                 };
-                let image = gallery::add_gallery_image(pool, &spec.base64()?, Some(&caption), Some(&folders[t])).await?;
+                let image =
+                    gallery::add_gallery_image(pool, &spec.base64()?, Some(&caption), Some(&folders[t])).await?;
                 images[t].push(image.id);
             }
         }
@@ -968,16 +1366,40 @@ impl<'a> Grow<'a> {
                 push("label", 80, 40, 420, json!({"text": format!("{theme} — planche {}", b + 1)}));
                 for k in 0..6 {
                     let image = &images[t][(b * 4 + k) % images[t].len()];
-                    push("image", 80 + (k as i64 % 3) * 300, 160 + (k as i64 / 3) * 260, 260, json!({"imageId": image, "text": format!("Repère {}", k + 1)}));
+                    push(
+                        "image",
+                        80 + (k as i64 % 3) * 300,
+                        160 + (k as i64 / 3) * 260,
+                        260,
+                        json!({"imageId": image, "text": format!("Repère {}", k + 1)}),
+                    );
                 }
-                push("palette", 1060, 160, 240, json!({"colors": [hex(*sky), hex(*ground), "#e07a3f", "#f2c14e"], "text": "Couleurs du thème"}));
+                push(
+                    "palette",
+                    1060,
+                    160,
+                    240,
+                    json!({"colors": [hex(*sky), hex(*ground), "#e07a3f", "#f2c14e"], "text": "Couleurs du thème"}),
+                );
                 for q in 0..2 {
                     let (text, by) = QUOTES[(n * 2 + q) % QUOTES.len()];
                     push("quote", 1060, 460 + q as i64 * 220, 360, json!({"text": text, "by": by}));
                 }
                 let p = &self.people[n % self.people.len()];
-                push("note", 1500, 160, 280, json!({"text": format!("Ambiance pour {} : garder la lumière froide, le silence.", p.name)}));
-                push("note", 1500, 420, 280, json!({"text": format!("À relire avant le chapitre {}.", 1 + n * 20 % chapters)}));
+                push(
+                    "note",
+                    1500,
+                    160,
+                    280,
+                    json!({"text": format!("Ambiance pour {} : garder la lumière froide, le silence.", p.name)}),
+                );
+                push(
+                    "note",
+                    1500,
+                    420,
+                    280,
+                    json!({"text": format!("À relire avant le chapitre {}.", 1 + n * 20 % chapters)}),
+                );
 
                 let mut links = vec![
                     json!({"kind": "character", "id": p.id}),

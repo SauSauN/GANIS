@@ -4,16 +4,7 @@ use serde::{Deserialize, Serialize};
 
 /// Statut d'un projet narratif.
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
-#[derive(
-    Debug,
-    Clone,
-    Copy,
-    PartialEq,
-    Eq,
-    Serialize,
-    Deserialize,
-    sqlx::Type,
-)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "snake_case")]
 #[sqlx(type_name = "TEXT")]
 #[sqlx(rename_all = "snake_case")]
@@ -55,16 +46,7 @@ impl ProjectStatus {
 
 /// Type de projet narratif.
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
-#[derive(
-    Debug,
-    Clone,
-    Copy,
-    PartialEq,
-    Eq,
-    Serialize,
-    Deserialize,
-    sqlx::Type,
-)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "lowercase")]
 #[sqlx(type_name = "TEXT")]
 #[sqlx(rename_all = "lowercase")]
@@ -118,16 +100,7 @@ impl ProjectType {
 ///   personne : toute personne utilisant GANIS sur cet appareil peut
 ///   l'ouvrir, sans se connecter.
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
-#[derive(
-    Debug,
-    Clone,
-    Copy,
-    PartialEq,
-    Eq,
-    Serialize,
-    Deserialize,
-    sqlx::Type,
-)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "lowercase")]
 #[sqlx(type_name = "TEXT")]
 #[sqlx(rename_all = "lowercase")]
@@ -229,7 +202,6 @@ pub struct Project {
     // En base, `name` et `description` restent vides pour un projet
     // chiffré : les valeurs sont dans `*_sealed`, chiffrées avec la clé du
     // compte. `project_service` les déchiffre avant de rendre le projet.
-
     /// Nom chiffré.
     #[serde(skip)]
     #[sqlx(default)]

@@ -1,6 +1,6 @@
-import i18n from "@/i18n";
 import { askConfirm } from "@/stores/confirmStore";
 import type { Project } from "@/types";
+import { translate } from "@/i18n/loose";
 
 /**
  * Avant d'exporter un projet **privé** en `.ganix` : le fichier n'est pas
@@ -11,7 +11,7 @@ import type { Project } from "@/types";
 export function confirmGanixExport(project: Pick<Project, "name" | "visibility">): Promise<boolean> {
   if (project.visibility === "public") return Promise.resolve(true);
 
-  const t = i18n.t.bind(i18n) as unknown as (key: string, options?: Record<string, unknown>) => string;
+  const t = translate;
 
   return askConfirm({
     title: t("projects:ganix.export.warning.title"),

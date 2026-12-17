@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Waypoints } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
+import { textOnColor } from "@/lib/colorTheme";
 import { seasonArcGrid } from "@/lib/seasonArcs";
 import { cn } from "@/lib/utils";
 import { usePlotStore, useProjectPlot } from "@/stores/plotStore";
@@ -82,8 +83,8 @@ export function SeasonArcsCard({ projectId, nodes, episodeLevel, seasonId, label
                           type="button"
                           onClick={() => show(events[0].id)}
                           title={`${labelOf(grid.episodes[index])} — ${events.map((event) => event.title.trim() || t("arcs.untitled")).join(" · ")}`}
-                          className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-medium text-white tabular-nums hover:opacity-80"
-                          style={{ backgroundColor: lane.color }}
+                          className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-medium tabular-nums hover:opacity-80"
+                          style={{ backgroundColor: lane.color, color: textOnColor(lane.color) }}
                         >
                           {events.length > 1 ? events.length : ""}
                           <span className="sr-only">{t("arcs.cell", { lane: lane.name, episode: labelOf(grid.episodes[index]), count: events.length })}</span>

@@ -41,6 +41,8 @@ import { create } from "zustand";
 import i18n from "@/i18n";
 import { useHelpStore } from "@/lib/shortcuts";
 import { getExperienceLevel } from "@/lib/preferences";
+import { looseObjects } from "@/i18n/loose";
+import { readStored, writeStored } from "@/lib/storage";
 
 /*
  * Tutoriels de l'espace de travail : un par type de projet (le mode de
@@ -56,7 +58,7 @@ import { getExperienceLevel } from "@/lib/preferences";
  * au rendu, il suit la langue courante. `tutorials.test.ts` vérifie les clés.
  */
 export function tutorialText<T = string>(key: string, options?: Record<string, unknown>): T {
-  return (i18n as unknown as { t: (key: string, options?: Record<string, unknown>) => T }).t(`tutorials:${key}`, options);
+  return looseObjects(i18n.t.bind(i18n))(`tutorials:${key}`, options) as T;
 }
 
 export type TutorialId =
@@ -315,8 +317,8 @@ export function showTutorialOnce(id: TutorialId) {
   if (!autoOpenAllowed(id)) return;
   if (useTutorialStore.getState().open || useHelpStore.getState().open) return;
   try {
-    if (localStorage.getItem(SEEN_PREFIX + id)) return;
-    localStorage.setItem(SEEN_PREFIX + id, "1");
+    if (readStored(SEEN_PREFIX + id)) return;
+    writeStored(SEEN_PREFIX + id, "1");
   } catch {
     return; // stockage indisponible : pas d'ouverture automatique
   }

@@ -4,14 +4,17 @@ import type { ThemePalette } from "./ThemePalette";
 /**
  * Données d'un package de type `theme`.
  */
-export type ThemeData = { light: ThemePalette, dark: ThemePalette, 
-/**
- * Arrondi des coins, en rem (0 à 1,5).
- */
-radius: number, 
-/**
- * Couleurs des types de relation entre personnages (`family` →
- * `#RRGGBB`…), les mêmes en mode clair et sombre. Facultatives : un type
- * absent garde sa couleur par défaut. Les thèmes plus anciens n'en ont pas.
- */
-relations?: { [key in string]: string } | null, };
+export type ThemeData = {
+  light: ThemePalette;
+  dark: ThemePalette;
+  /**
+   * Arrondi des coins, en rem (0 à 1,5).
+   */
+  radius: number;
+  /**
+   * Couleurs des types de relation entre personnages (`family` →
+   * `#RRGGBB`…), les mêmes en mode clair et sombre. Facultatives : un type
+   * absent garde sa couleur par défaut. Les thèmes plus anciens n'en ont pas.
+   */
+  relations?: { [key in string]: string } | null;
+};

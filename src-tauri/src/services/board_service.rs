@@ -42,7 +42,9 @@ fn not_found() -> AppError {
 fn clean_name(name: &str) -> AppResult<String> {
     let name = name.trim();
     if name.chars().count() > MAX_NAME_CHARS {
-        return Err(AppError::validation("Nom trop long.").with_key("boards.nameTooLong").with_param("max", MAX_NAME_CHARS));
+        return Err(AppError::validation("Nom trop long.")
+            .with_key("boards.nameTooLong")
+            .with_param("max", MAX_NAME_CHARS));
     }
     Ok(name.to_owned())
 }
@@ -79,19 +81,20 @@ pub async fn create(pool: &SqlitePool, name: &str) -> AppResult<Board> {
     if count >= MAX_BOARDS {
         return Err(AppError::validation("Trop de planches.").with_key("boards.tooMany").with_param("max", MAX_BOARDS));
     }
-    let position: i64 = sqlx::query_scalar("SELECT COALESCE(MAX(position), -1) + 1 FROM inspiration_boards")
-        .fetch_one(pool)
-        .await?;
+    let position: i64 =
+        sqlx::query_scalar("SELECT COALESCE(MAX(position), -1) + 1 FROM inspiration_boards").fetch_one(pool).await?;
     let id = new_id();
     let now = now_utc();
-    sqlx::query("INSERT INTO inspiration_boards (id, name, position, data, created_at, updated_at) VALUES (?, ?, ?, '', ?, ?)")
-        .bind(&id)
-        .bind(&name)
-        .bind(position)
-        .bind(&now)
-        .bind(&now)
-        .execute(pool)
-        .await?;
+    sqlx::query(
+        "INSERT INTO inspiration_boards (id, name, position, data, created_at, updated_at) VALUES (?, ?, ?, '', ?, ?)",
+    )
+    .bind(&id)
+    .bind(&name)
+    .bind(position)
+    .bind(&now)
+    .bind(&now)
+    .execute(pool)
+    .await?;
     get(pool, &id).await
 }
 

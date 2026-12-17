@@ -22,8 +22,8 @@ use std::collections::{BTreeMap, HashSet};
 use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine;
 use serde::{Deserialize, Serialize};
-use sqlx::sqlite::{SqliteArguments, SqliteConnection, SqliteRow};
 use sqlx::query::Query;
+use sqlx::sqlite::{SqliteArguments, SqliteConnection, SqliteRow};
 use sqlx::{Row, Sqlite, SqlitePool};
 
 use crate::error::{AppError, AppResult};
@@ -58,17 +58,16 @@ impl Val {
     }
 }
 
-pub(crate) fn bind<'q>(query: Query<'q, Sqlite, SqliteArguments<'q>>, value: &Val) -> AppResult<Query<'q, Sqlite, SqliteArguments<'q>>> {
+pub(crate) fn bind<'q>(
+    query: Query<'q, Sqlite, SqliteArguments<'q>>,
+    value: &Val,
+) -> AppResult<Query<'q, Sqlite, SqliteArguments<'q>>> {
     Ok(match value {
         Val::Null => query.bind(None::<String>),
         Val::Integer(v) => query.bind(*v),
         Val::Real(v) => query.bind(*v),
         Val::Text(v) => query.bind(v.clone()),
-        Val::Blob(v) => query.bind(
-            BASE64
-                .decode(v)
-                .map_err(|_| AppError::internal("Corbeille : image illisible"))?,
-        ),
+        Val::Blob(v) => query.bind(BASE64.decode(v).map_err(|_| AppError::internal("Corbeille : image illisible"))?),
     })
 }
 
@@ -89,22 +88,10 @@ struct RowCopy {
 #[serde(tag = "op", rename_all = "camelCase")]
 enum Undo {
     /// Remet des colonnes à leur ancienne valeur, si `expect` est toujours vrai.
-    Update {
-        table: String,
-        keys: Vec<(String, Val)>,
-        set: Vec<(String, Val)>,
-        expect: Vec<(String, Val)>,
-    },
+    Update { table: String, keys: Vec<(String, Val)>, set: Vec<(String, Val)>, expect: Vec<(String, Val)> },
     /// Remet une clé d'un champ JSON, si sa valeur actuelle est `expect`
     /// (`Null` : la clé est absente).
-    JsonSet {
-        table: String,
-        keys: Vec<(String, Val)>,
-        column: String,
-        path: String,
-        value: Val,
-        expect: Val,
-    },
+    JsonSet { table: String, keys: Vec<(String, Val)>, column: String, path: String, value: Val, expect: Val },
 }
 
 /// Tout ce qu'il faut pour remettre un élément supprimé.
@@ -179,16 +166,8 @@ pub(crate) async fn select_rows(
     columns: &[String],
     filter: &[(String, Val)],
 ) -> AppResult<Vec<Vec<Val>>> {
-    let select = columns
-        .iter()
-        .map(|c| format!("typeof({0}), {0}", quote(c)))
-        .collect::<Vec<_>>()
-        .join(", ");
-    let condition = filter
-        .iter()
-        .map(|(c, _)| format!("{} IS ?", quote(c)))
-        .collect::<Vec<_>>()
-        .join(" AND ");
+    let select = columns.iter().map(|c| format!("typeof({0}), {0}", quote(c))).collect::<Vec<_>>().join(", ");
+    let condition = filter.iter().map(|(c, _)| format!("{} IS ?", quote(c))).collect::<Vec<_>>().join(" AND ");
     let sql = format!("SELECT {select} FROM {} WHERE {condition}", quote(table));
 
     let mut query = sqlx::query(&sql);
@@ -224,7 +203,13 @@ impl Snapshot {
 
     /// Copie les lignes de `table` où `column = value`, et tout ce qui
     /// disparaîtra avec elles par les clés étrangères.
-    pub async fn capture(&mut self, conn: &mut SqliteConnection, table: &str, column: &str, value: &str) -> AppResult<()> {
+    pub async fn capture(
+        &mut self,
+        conn: &mut SqliteConnection,
+        table: &str,
+        column: &str,
+        value: &str,
+    ) -> AppResult<()> {
         self.capture_where(conn, table, &[(column.to_owned(), Val::text(value))]).await
     }
 
@@ -244,13 +229,8 @@ impl Snapshot {
             let references = references_to(conn, table).await?;
 
             for values in rows {
-                let value_of = |name: &str| {
-                    columns
-                        .iter()
-                        .position(|c| c == name)
-                        .map(|i| values[i].clone())
-                        .unwrap_or(Val::Null)
-                };
+                let value_of =
+                    |name: &str| columns.iter().position(|c| c == name).map(|i| values[i].clone()).unwrap_or(Val::Null);
 
                 // Déjà copiée (boucle dans les données) : rien à refaire.
                 let identity = format!("{table}:{:?}", key.iter().map(|k| value_of(k)).collect::<Vec<_>>());
@@ -261,12 +241,8 @@ impl Snapshot {
                 self.rows.push(RowCopy { table: table.to_owned(), columns: columns.clone(), values: values.clone() });
 
                 for fk in &references {
-                    let child_filter: Vec<(String, Val)> = fk
-                        .from
-                        .iter()
-                        .zip(&fk.to)
-                        .map(|(from, to)| (from.clone(), value_of(to)))
-                        .collect();
+                    let child_filter: Vec<(String, Val)> =
+                        fk.from.iter().zip(&fk.to).map(|(from, to)| (from.clone(), value_of(to))).collect();
                     if child_filter.iter().any(|(_, v)| *v == Val::Null) {
                         continue;
                     }
@@ -296,7 +272,14 @@ impl Snapshot {
 
     /// À la restauration : remet `column` à `old` sur les lignes de
     /// `table` d'identifiant `ids`, si elle vaut toujours `new`.
-    pub fn restore_column(&mut self, table: &str, ids: &[String], column: &str, old: Option<String>, new: Option<String>) {
+    pub fn restore_column(
+        &mut self,
+        table: &str,
+        ids: &[String],
+        column: &str,
+        old: Option<String>,
+        new: Option<String>,
+    ) {
         for id in ids {
             self.undo.push(Undo::Update {
                 table: table.to_owned(),
@@ -394,11 +377,7 @@ pub async fn document_ids_in_trash(pool: &SqlitePool) -> AppResult<Vec<String>> 
             continue;
         };
         for row in snapshot.rows.iter().filter(|row| row.table == "structure_documents") {
-            let id = row
-                .columns
-                .iter()
-                .position(|column| column == "id")
-                .and_then(|index| row.values.get(index));
+            let id = row.columns.iter().position(|column| column == "id").and_then(|index| row.values.get(index));
             if let Some(Val::Text(id)) = id {
                 ids.push(id.clone());
             }
@@ -474,7 +453,8 @@ pub async fn restore(pool: &SqlitePool, id: &str) -> AppResult<TrashItem> {
                 (format!("UPDATE {} SET {sets} WHERE {conditions}", quote(table)), values)
             }
             Undo::JsonSet { table, keys, column, path, value, expect } => {
-                let conditions = keys.iter().map(|(c, _)| format!("{} IS ?", quote(c))).collect::<Vec<_>>().join(" AND ");
+                let conditions =
+                    keys.iter().map(|(c, _)| format!("{} IS ?", quote(c))).collect::<Vec<_>>().join(" AND ");
                 let col = quote(column);
                 let mut values: Vec<&Val> = vec![value];
                 values.extend(keys.iter().map(|(_, v)| v));
@@ -568,7 +548,10 @@ mod tests {
         let trash_id = character_service::delete_character(&pool, "c1").await.unwrap();
         assert_eq!(count(&pool, "SELECT COUNT(*) FROM characters").await, 1);
         assert_eq!(count(&pool, "SELECT COUNT(*) FROM character_relations").await, 0);
-        assert_eq!(count(&pool, "SELECT COUNT(*) FROM locations WHERE json_extract(fields, '$.ruler') IS NULL").await, 1);
+        assert_eq!(
+            count(&pool, "SELECT COUNT(*) FROM locations WHERE json_extract(fields, '$.ruler') IS NULL").await,
+            1
+        );
 
         let items = list(&pool).await.unwrap();
         assert_eq!(items.len(), 1);
@@ -580,7 +563,10 @@ mod tests {
         assert_eq!(count(&pool, "SELECT COUNT(*) FROM characters").await, 2);
         assert_eq!(count(&pool, "SELECT COUNT(*) FROM character_relations").await, 1);
         assert_eq!(count(&pool, "SELECT length(data) FROM character_portraits").await, 4);
-        assert_eq!(count(&pool, "SELECT COUNT(*) FROM locations WHERE json_extract(fields, '$.ruler') = 'c1'").await, 1);
+        assert_eq!(
+            count(&pool, "SELECT COUNT(*) FROM locations WHERE json_extract(fields, '$.ruler') = 'c1'").await,
+            1
+        );
         assert!(list(&pool).await.unwrap().is_empty());
     }
 

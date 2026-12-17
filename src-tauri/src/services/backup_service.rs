@@ -68,7 +68,8 @@ impl Default for BackupSettings {
 
 impl BackupSettings {
     fn is_valid(&self) -> bool {
-        (self.interval_minutes == 0 || INTERVAL_MINUTES.contains(&self.interval_minutes)) && KEEP_RANGE.contains(&self.keep)
+        (self.interval_minutes == 0 || INTERVAL_MINUTES.contains(&self.interval_minutes))
+            && KEEP_RANGE.contains(&self.keep)
     }
 
     /// Écart entre deux copies automatiques (`None` : pas de copie régulière).
@@ -95,18 +96,19 @@ pub fn load_settings(data_dir: &Path) -> BackupSettings {
 /// à la prochaine copie de chaque projet.
 pub fn save_settings(data_dir: &Path, settings: BackupSettings) -> AppResult<BackupSettings> {
     if !settings.is_valid() {
-        return Err(AppError::validation("Réglages des copies de sécurité non valables.").with_key("backup.invalidSettings"));
+        return Err(
+            AppError::validation("Réglages des copies de sécurité non valables.").with_key("backup.invalidSettings")
+        );
     }
 
-    let json = serde_json::to_vec_pretty(&settings).map_err(|e| AppError::internal(format!("Réglages des copies : {e}")))?;
+    let json =
+        serde_json::to_vec_pretty(&settings).map_err(|e| AppError::internal(format!("Réglages des copies : {e}")))?;
     let path = data_dir.join(SETTINGS_FILE);
     let partial = data_dir.join(format!("{SETTINGS_FILE}{PARTIAL_SUFFIX}"));
-    std::fs::write(&partial, json)
-        .and_then(|()| std::fs::rename(&partial, &path))
-        .map_err(|e| {
-            let _ = std::fs::remove_file(&partial);
-            AppError::io(&e).with_detail(format!("Réglages des copies : {e}"))
-        })?;
+    std::fs::write(&partial, json).and_then(|()| std::fs::rename(&partial, &path)).map_err(|e| {
+        let _ = std::fs::remove_file(&partial);
+        AppError::io(&e).with_detail(format!("Réglages des copies : {e}"))
+    })?;
 
     Ok(settings)
 }
@@ -155,8 +157,8 @@ pub fn list_backups(data_dir: &Path, project_id: &str) -> AppResult<Vec<BackupIn
         .filter_map(|entry| {
             let meta = entry.metadata().ok()?;
             let modified = meta.modified().ok()?;
-            let created_at = chrono::DateTime::<chrono::Utc>::from(modified)
-                .to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+            let created_at =
+                chrono::DateTime::<chrono::Utc>::from(modified).to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
 
             Some((
                 modified,
@@ -180,10 +182,7 @@ pub fn list_backups(data_dir: &Path, project_id: &str) -> AppResult<Vec<BackupIn
 fn last_change(project_dir: &Path) -> Option<SystemTime> {
     let wal = project_dir.join(format!("{DB_FILE}-wal"));
 
-    [project_dir.join(DB_FILE), wal]
-        .iter()
-        .filter_map(|path| std::fs::metadata(path).ok()?.modified().ok())
-        .max()
+    [project_dir.join(DB_FILE), wal].iter().filter_map(|path| std::fs::metadata(path).ok()?.modified().ok()).max()
 }
 
 /// Date de la copie la plus récente d'un projet.
@@ -209,10 +208,7 @@ pub fn backup_due(state: &AppState, project_id: &str, min_age: Duration) -> AppR
         return Ok(true);
     };
 
-    let old_enough = SystemTime::now()
-        .duration_since(backed_up)
-        .map(|age| age >= min_age)
-        .unwrap_or(true);
+    let old_enough = SystemTime::now().duration_since(backed_up).map(|age| age >= min_age).unwrap_or(true);
 
     Ok(changed > backed_up && old_enough)
 }
@@ -223,9 +219,7 @@ pub async fn verify_backup(path: &Path, key: &SecretKey) -> AppResult<()> {
     use sqlx::{ConnectOptions, Connection};
 
     let damaged = |detail: String| {
-        AppError::internal("La copie de sécurité est illisible.")
-            .with_key("backup.verifyFailed")
-            .with_detail(detail)
+        AppError::internal("La copie de sécurité est illisible.").with_key("backup.verifyFailed").with_detail(detail)
     };
 
     let options = SqliteConnectOptions::new()
@@ -234,10 +228,7 @@ pub async fn verify_backup(path: &Path, key: &SecretKey) -> AppResult<()> {
         .create_if_missing(false)
         .read_only(true);
 
-    let mut conn = options
-        .connect()
-        .await
-        .map_err(|e| damaged(format!("Ouverture de la copie : {e}")))?;
+    let mut conn = options.connect().await.map_err(|e| damaged(format!("Ouverture de la copie : {e}")))?;
 
     let checked = async {
         let integrity: String = sqlx::query_scalar("PRAGMA integrity_check")
@@ -283,32 +274,22 @@ fn prune(data_dir: &Path, project_id: &str, keep: usize) -> AppResult<()> {
 
 /// Fait une copie de sécurité vérifiée d'un projet accessible au visiteur,
 /// puis ne garde que les plus récentes (voir [`BackupSettings::keep`]).
-pub async fn backup_project(
-    state: &AppState,
-    project_id: &str,
-    viewer: &Viewer,
-) -> AppResult<BackupInfo> {
+pub async fn backup_project(state: &AppState, project_id: &str, viewer: &Viewer) -> AppResult<BackupInfo> {
     let info = write_backup(state, project_id, viewer).await?;
     prune(&state.data_dir, project_id, load_settings(&state.data_dir).keep())?;
     Ok(info)
 }
 
 /// Copie vérifiée, sans faire le tri des anciennes copies.
-async fn write_backup(
-    state: &AppState,
-    project_id: &str,
-    viewer: &Viewer,
-) -> AppResult<BackupInfo> {
-    let project = project_service::find_stored_for_viewer(&state.app_db, project_id, viewer)
-        .await?
-        .ok_or_else(not_found)?;
+async fn write_backup(state: &AppState, project_id: &str, viewer: &Viewer) -> AppResult<BackupInfo> {
+    let project =
+        project_service::find_stored_for_viewer(&state.app_db, project_id, viewer).await?.ok_or_else(not_found)?;
     let key = project_service::project_key_for_viewer(&project, viewer)?;
     let pool = project_storage::pool_for_viewer(state, project_id, viewer).await?;
 
     let dir = backup_dir(&state.data_dir, project_id)?;
-    std::fs::create_dir_all(&dir).map_err(|e| {
-        AppError::io(&e).with_detail(format!("Dossier des copies de sécurité : {e}"))
-    })?;
+    std::fs::create_dir_all(&dir)
+        .map_err(|e| AppError::io(&e).with_detail(format!("Dossier des copies de sécurité : {e}")))?;
 
     let stamp = chrono::Utc::now().format("%Y-%m-%dT%H-%M-%S%.3fZ");
     let name = format!("{stamp}.{BACKUP_EXT}");
@@ -398,9 +379,8 @@ pub async fn backup_before_migration(pool: &sqlx::SqlitePool, db_path: &Path, ke
     };
 
     let dir = backup_dir(data_dir, &project_id.to_string_lossy())?;
-    std::fs::create_dir_all(&dir).map_err(|e| {
-        AppError::io(&e).with_detail(format!("Dossier des copies de sécurité : {e}"))
-    })?;
+    std::fs::create_dir_all(&dir)
+        .map_err(|e| AppError::io(&e).with_detail(format!("Dossier des copies de sécurité : {e}")))?;
 
     let stamp = chrono::Utc::now().format("%Y-%m-%dT%H-%M-%S%.3fZ");
     let name = format!("{stamp}-avant-migration-v{applied}.{BACKUP_EXT}");
@@ -450,9 +430,8 @@ pub async fn restore_backup(
     file_name: &str,
     viewer: &Viewer,
 ) -> AppResult<BackupInfo> {
-    let project = project_service::find_stored_for_viewer(&state.app_db, project_id, viewer)
-        .await?
-        .ok_or_else(not_found)?;
+    let project =
+        project_service::find_stored_for_viewer(&state.app_db, project_id, viewer).await?.ok_or_else(not_found)?;
     let key = project_service::project_key_for_viewer(&project, viewer)?;
     let path = backup_path(&state.data_dir, project_id, file_name)?;
 

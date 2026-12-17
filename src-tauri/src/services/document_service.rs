@@ -93,9 +93,7 @@ fn version_not_found() -> AppError {
 }
 
 pub fn too_large(name: &str) -> AppError {
-    AppError::validation(format!("« {name} » dépasse 300 Mo."))
-        .with_key("documents.tooLarge")
-        .with_param("name", name)
+    AppError::validation(format!("« {name} » dépasse 300 Mo.")).with_key("documents.tooLarge").with_param("name", name)
 }
 
 // ----------------------------------------------------------------------------
@@ -238,9 +236,7 @@ pub async fn list(pool: &SqlitePool, node_id: &str) -> AppResult<Vec<StructureDo
 
 /// Nombre de documents de chaque élément du découpage (plan du récit).
 pub async fn counts(pool: &SqlitePool) -> AppResult<Vec<(String, i64)>> {
-    Ok(sqlx::query_as("SELECT node_id, COUNT(*) FROM structure_documents GROUP BY node_id")
-        .fetch_all(pool)
-        .await?)
+    Ok(sqlx::query_as("SELECT node_id, COUNT(*) FROM structure_documents GROUP BY node_id").fetch_all(pool).await?)
 }
 
 /// Contenu d'un document.
@@ -452,15 +448,17 @@ pub async fn replace_content(
     .await?;
 
     let new_blob = insert_blob(&mut tx, bytes).await?;
-    sqlx::query("UPDATE structure_documents SET blob_id = ?, name = ?, mime = ?, size = ?, updated_at = ? WHERE id = ?")
-        .bind(&new_blob)
-        .bind(&name)
-        .bind(mime_of(&name, bytes))
-        .bind(bytes.len() as i64)
-        .bind(now_utc())
-        .bind(id)
-        .execute(&mut *tx)
-        .await?;
+    sqlx::query(
+        "UPDATE structure_documents SET blob_id = ?, name = ?, mime = ?, size = ?, updated_at = ? WHERE id = ?",
+    )
+    .bind(&new_blob)
+    .bind(&name)
+    .bind(mime_of(&name, bytes))
+    .bind(bytes.len() as i64)
+    .bind(now_utc())
+    .bind(id)
+    .execute(&mut *tx)
+    .await?;
 
     // Les versions les plus anciennes au-delà de 20.
     sqlx::query(
@@ -486,10 +484,8 @@ pub async fn delete(pool: &SqlitePool, id: &str) -> AppResult<String> {
     if snapshot.is_empty() {
         return Err(not_found());
     }
-    let label: String = sqlx::query_scalar("SELECT name FROM structure_documents WHERE id = ?")
-        .bind(id)
-        .fetch_one(&mut *tx)
-        .await?;
+    let label: String =
+        sqlx::query_scalar("SELECT name FROM structure_documents WHERE id = ?").bind(id).fetch_one(&mut *tx).await?;
     sqlx::query("DELETE FROM structure_documents WHERE id = ?").bind(id).execute(&mut *tx).await?;
     let trash_id = snapshot.store(&mut tx, "document", id, &label).await?;
     tx.commit().await?;
@@ -536,13 +532,12 @@ pub async fn restore_version(pool: &SqlitePool, document_id: &str, version_id: &
     let current = get(pool, document_id).await?;
     let mut tx = pool.begin().await?;
 
-    let version: Option<(String, String, String, i64)> = sqlx::query_as(
-        "SELECT blob_id, name, mime, size FROM document_versions WHERE id = ? AND document_id = ?",
-    )
-    .bind(version_id)
-    .bind(document_id)
-    .fetch_optional(&mut *tx)
-    .await?;
+    let version: Option<(String, String, String, i64)> =
+        sqlx::query_as("SELECT blob_id, name, mime, size FROM document_versions WHERE id = ? AND document_id = ?")
+            .bind(version_id)
+            .bind(document_id)
+            .fetch_optional(&mut *tx)
+            .await?;
     let Some((blob_id, name, mime, size)) = version else {
         return Err(version_not_found());
     };
@@ -564,15 +559,17 @@ pub async fn restore_version(pool: &SqlitePool, document_id: &str, version_id: &
     .execute(&mut *tx)
     .await?;
     sqlx::query("DELETE FROM document_versions WHERE id = ?").bind(version_id).execute(&mut *tx).await?;
-    sqlx::query("UPDATE structure_documents SET blob_id = ?, name = ?, mime = ?, size = ?, updated_at = ? WHERE id = ?")
-        .bind(&blob_id)
-        .bind(&name)
-        .bind(&mime)
-        .bind(size)
-        .bind(now_utc())
-        .bind(document_id)
-        .execute(&mut *tx)
-        .await?;
+    sqlx::query(
+        "UPDATE structure_documents SET blob_id = ?, name = ?, mime = ?, size = ?, updated_at = ? WHERE id = ?",
+    )
+    .bind(&blob_id)
+    .bind(&name)
+    .bind(&mime)
+    .bind(size)
+    .bind(now_utc())
+    .bind(document_id)
+    .execute(&mut *tx)
+    .await?;
     tx.commit().await?;
     get(pool, document_id).await
 }
@@ -660,9 +657,7 @@ pub struct ExternalStatus {
 }
 
 fn io_error(context: &str, error: impl std::fmt::Display) -> AppError {
-    AppError::internal(format!("{context} : {error}"))
-        .with_key("documents.fileError")
-        .with_detail(error.to_string())
+    AppError::internal(format!("{context} : {error}")).with_key("documents.fileError").with_detail(error.to_string())
 }
 
 /// Types de documents qui peuvent être ouverts dans une autre application.
@@ -674,6 +669,7 @@ fn io_error(context: &str, error: impl std::fmt::Display) -> AppError {
 /// n'y figurent pas.
 ///
 /// Garder en accord avec `OPENABLE_EXTENSIONS` (src/lib/documents.ts).
+#[rustfmt::skip]
 pub const OPENABLE_EXTENSIONS: &[&str] = &[
     // Textes et mise en page
     "doc", "docx", "odt", "ott", "rtf", "txt", "md", "markdown", "pdf", "epub",
@@ -717,11 +713,14 @@ fn mark_from_internet(path: &Path) {
     #[cfg(windows)]
     {
         let stream = format!("{}:Zone.Identifier", path.display());
-        if let Err(e) = std::fs::write(stream, "[ZoneTransfer]
+        if let Err(e) = std::fs::write(
+            stream,
+            "[ZoneTransfer]
 
 ZoneId=3
 
-") {
+",
+        ) {
             tracing::warn!(error = %e, "Marque « venu d'Internet » non posée");
         }
     }
@@ -741,10 +740,7 @@ pub fn open_root(data_dir: &Path) -> PathBuf {
 /// identifiants de ses documents, et sa copie ne doit jamais être prise
 /// pour celle de l'original.
 pub fn open_dir(data_dir: &Path, user_id: &str, project_id: &str, document_id: &str) -> PathBuf {
-    open_root(data_dir)
-        .join(clean_name(user_id))
-        .join(clean_name(project_id))
-        .join(clean_name(document_id))
+    open_root(data_dir).join(clean_name(user_id)).join(clean_name(project_id)).join(clean_name(document_id))
 }
 
 /// Supprime les copies de travail **sans modification en attente**
@@ -930,11 +926,7 @@ pub fn pending_content(copy: &OpenCopy, key: Option<&SecretKey>) -> AppResult<(S
 
 fn file_stamp(path: &Path) -> std::io::Result<(u128, u64)> {
     let meta = std::fs::metadata(path)?;
-    let modified = meta
-        .modified()?
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_millis())
-        .unwrap_or_default();
+    let modified = meta.modified()?.duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or_default();
     Ok((modified, meta.len()))
 }
 
@@ -980,7 +972,14 @@ pub fn write_open_copy(dir: &Path, project_id: &str, name: &str, bytes: &[u8]) -
     let (modified_ms, len) = file_stamp(&path).map_err(|e| io_error("Copie du document", e))?;
     write_state(
         dir,
-        &OpenState { project_id: project_id.to_owned(), file_name, hash: sha256_hex(bytes), modified_ms, len, sealed: false },
+        &OpenState {
+            project_id: project_id.to_owned(),
+            file_name,
+            hash: sha256_hex(bytes),
+            modified_ms,
+            len,
+            sealed: false,
+        },
     )?;
     Ok(path)
 }

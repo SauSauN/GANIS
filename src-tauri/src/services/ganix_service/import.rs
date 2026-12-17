@@ -34,8 +34,9 @@ pub fn work_dir(data_dir: &Path) -> PathBuf {
 }
 
 pub(super) fn staging_dir(data_dir: &Path, staging_id: &str) -> AppResult<PathBuf> {
-    let id = uuid::Uuid::parse_str(staging_id)
-        .map_err(|_| ganix_error("ganix.stagingMissing", "Cet import n'est plus disponible.", "identifiant invalide"))?;
+    let id = uuid::Uuid::parse_str(staging_id).map_err(|_| {
+        ganix_error("ganix.stagingMissing", "Cet import n'est plus disponible.", "identifiant invalide")
+    })?;
     Ok(staging_root(data_dir).join(id.hyphenated().to_string()))
 }
 
@@ -93,7 +94,11 @@ pub(super) async fn stage_files(dir: &Path, source: &Path) -> AppResult<(Manifes
     stage_files_reporting(dir, source, &no_progress).await
 }
 
-pub(super) async fn stage_files_reporting(dir: &Path, source: &Path, report: Reporter<'_>) -> AppResult<(Manifest, Counts)> {
+pub(super) async fn stage_files_reporting(
+    dir: &Path,
+    source: &Path,
+    report: Reporter<'_>,
+) -> AppResult<(Manifest, Counts)> {
     let mut archive = open_archive(source)?;
     let index = read_index(&mut archive)?;
 
@@ -105,12 +110,7 @@ pub(super) async fn stage_files_reporting(dir: &Path, source: &Path, report: Rep
     let assets_dir = dir.join(STAGED_ASSETS);
     std::fs::create_dir_all(&assets_dir).map_err(|e| io_error("Zone d'attente", e))?;
     let mut assets = BTreeMap::new();
-    let files = index
-        .checksums
-        .files
-        .keys()
-        .filter(|name| parse_asset_name(name).is_some())
-        .count() as u64;
+    let files = index.checksums.files.keys().filter(|name| parse_asset_name(name).is_some()).count() as u64;
     report(Progress { stage: Stage::Files, done: 0, total: files });
 
     for (name, hash) in &index.checksums.files {
@@ -122,9 +122,8 @@ pub(super) async fn stage_files_reporting(dir: &Path, source: &Path, report: Rep
         extract_entry(&mut archive, name, &path, hash)?;
 
         let mut head = [0u8; 16];
-        let read = File::open(&path)
-            .and_then(|mut f| f.read(&mut head))
-            .map_err(|e| io_error("Image en attente", e))?;
+        let read =
+            File::open(&path).and_then(|mut f| f.read(&mut head)).map_err(|e| io_error("Image en attente", e))?;
         // Fichier « bin » (document) : contenu libre, mais jamais une image
         // déguisée (les images ont leur propre extension).
         let real = image_extension(&head[..read]);
@@ -162,9 +161,7 @@ pub(super) async fn stage_import_inner(
     std::fs::write(dir.join(STAGED_MANIFEST), serde_json::to_vec(&manifest)?)
         .map_err(|e| io_error("Zone d'attente", e))?;
 
-    let already_owned = project_service::find_stored(app_db, &manifest.project.id, owner_id)
-        .await?
-        .is_some();
+    let already_owned = project_service::find_stored(app_db, &manifest.project.id, owner_id).await?.is_some();
 
     let project = &manifest.project;
 
@@ -425,10 +422,7 @@ pub(super) async fn replace_project(
     let backup = backup_to_trash(state, owner_id, account_key, &existing).await?;
 
     // 2. Nouvelle base, à côté de l'ancienne.
-    let wrapped = existing
-        .wrapped_key
-        .as_deref()
-        .ok_or_else(|| AppError::internal("Projet sans clé"))?;
+    let wrapped = existing.wrapped_key.as_deref().ok_or_else(|| AppError::internal("Projet sans clé"))?;
     let project_key = project_service::unwrap_project_key(account_key, &existing.id, wrapped)?;
 
     let current = project_storage::project_dir(state, &existing.id)?;
@@ -500,10 +494,7 @@ pub(super) async fn replace_project(
         tracing::warn!(error = %e, "Ancien dossier du projet non supprimé");
     }
 
-    Ok(ImportOutcome {
-        project,
-        backup: Some(backup),
-    })
+    Ok(ImportOutcome { project, backup: Some(backup) })
 }
 
 /// Sauvegarde d'un projet avant son remplacement : une copie complète,

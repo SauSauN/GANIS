@@ -27,7 +27,8 @@ import {
 import { cn } from "@/lib/utils";
 import type { CharacterDetailLevel } from "@/types";
 import { InfoTip } from "@/components/common/InfoTip";
-import { readStored, writeStored } from "@/lib/storage";
+import { readStoredJson, writeStored } from "@/lib/storage";
+import { loose } from "@/i18n/loose";
 
 export interface PortraitControls {
   /** Clé de couleur des initiales (identifiant du personnage, ou provisoire). */
@@ -85,7 +86,7 @@ const COLLAPSED_KEY = "ganis.characterSheet.collapsed";
 
 function loadCollapsed(): Set<CharacterDetailLevel> {
   try {
-    const raw: unknown = JSON.parse(readStored(COLLAPSED_KEY) ?? "[]");
+    const raw: unknown = readStoredJson(COLLAPSED_KEY) ?? [];
     return new Set(Array.isArray(raw) ? (raw as CharacterDetailLevel[]) : []);
   } catch {
     return new Set();
@@ -205,7 +206,7 @@ export function CharacterSheet({
 
   /** Exemple affiché dans un champ vide (`placeholders.<clé>`), s'il existe. */
   const example = (key: string): string | undefined =>
-    (t as unknown as (key: string, options: object) => string)(`placeholders.${key}`, {
+    loose(t)(`placeholders.${key}`, {
       defaultValue: "",
     }) || undefined;
 

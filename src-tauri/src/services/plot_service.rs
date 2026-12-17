@@ -73,10 +73,10 @@ pub async fn save(pool: &SqlitePool, data: &str) -> AppResult<Plot> {
 
 /// Événements de la trame pour la recherche : (identifiant, titre, texte).
 pub async fn search_rows(pool: &SqlitePool) -> AppResult<Vec<(String, String, String)>> {
-    let data: Option<String> = sqlx::query_scalar("SELECT data FROM plot WHERE id = 'default'")
-        .fetch_optional(pool)
-        .await?;
-    let Some(Ok(Value::Object(root))) = data.filter(|d| !d.is_empty()).map(|d| serde_json::from_str::<Value>(&d)) else {
+    let data: Option<String> =
+        sqlx::query_scalar("SELECT data FROM plot WHERE id = 'default'").fetch_optional(pool).await?;
+    let Some(Ok(Value::Object(root))) = data.filter(|d| !d.is_empty()).map(|d| serde_json::from_str::<Value>(&d))
+    else {
         return Ok(Vec::new());
     };
     let text = |value: Option<&Value>| value.and_then(Value::as_str).unwrap_or_default().to_owned();

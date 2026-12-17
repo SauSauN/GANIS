@@ -7,6 +7,9 @@ import { askConfirm } from "@/stores/confirmStore";
 import { toast } from "@/stores/toastStore";
 import type { StructureDocument } from "@/types";
 import { onSessionEnd } from "@/lib/sessionCache";
+import { translate } from "@/i18n/loose";
+import { ignoreError } from "@/lib/problemReport";
+import { onTrashRestored } from "@/lib/trashEvents";
 
 /*
  * Documents rangés dans le découpage : chapitre de manga, PDF, Word,
@@ -234,10 +237,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
     // Les éléments affichés se relisent (voir `useNodeDocuments`).
     const nodes = Object.keys(state.byNode);
     set({ byNode: {} });
-    for (const nodeId of nodes)
-      void get()
-        .fetchNode(projectId, nodeId)
-        .catch(() => undefined);
+    for (const nodeId of nodes) void get().fetchNode(projectId, nodeId).catch(ignoreError);
   },
 
   startExternal: (edit) => set({ external: { ...get().external, [externalKey(edit.projectId, edit.documentId)]: edit } }),
@@ -260,7 +260,7 @@ export function useNodeDocuments(
   const fetchNode = useDocumentStore((state) => state.fetchNode);
 
   useEffect(() => {
-    if (documents === null) void fetchNode(projectId, nodeId).catch(() => undefined);
+    if (documents === null) void fetchNode(projectId, nodeId).catch(ignoreError);
   }, [documents, fetchNode, projectId, nodeId]);
 
   return { documents, reload: () => fetchNode(projectId, nodeId) };
@@ -339,7 +339,7 @@ export async function openExternally(projectId: string, document: StructureDocum
             : null;
       if (!reason) throw error;
 
-      const t = i18n.t.bind(i18n) as unknown as (key: string, options?: Record<string, unknown>) => string;
+      const t = translate;
       const confirmed = await askConfirm({
         title: t(`documents:${reason}.title`),
         description: t(`documents:${reason}.description`, { name: document.name }),
@@ -365,7 +365,7 @@ export async function openExternally(projectId: string, document: StructureDocum
  * Renvoie `true` quand le document n'est plus ouvert ailleurs.
  */
 export async function finishExternal(projectId: string, documentId: string): Promise<boolean> {
-  const t = i18n.t.bind(i18n) as unknown as (key: string, options?: Record<string, unknown>) => string;
+  const t = translate;
   try {
     const updated = await api.closeStructureDocumentExternal(projectId, documentId);
     if (updated) {
@@ -384,3 +384,8 @@ export async function finishExternal(projectId: string, documentId: string): Pro
 
 // Fin de session (déconnexion, autre compte) : plus rien de ce projet en mémoire.
 onSessionEnd(() => useDocumentStore.setState(useDocumentStore.getInitialState(), true));
+
+// Corbeille : documents (et ceux d'un élément du découpage restauré).
+onTrashRestored((projectId, kind) => {
+  if (kind === "document" || kind === "structureNode") useDocumentStore.getState().invalidate(projectId);
+});

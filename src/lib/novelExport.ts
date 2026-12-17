@@ -235,7 +235,11 @@ export async function documentToDocx(document: ExportDocument, layout: ExportLay
     creator: "GANIS",
     title: document.title,
     styles: {
-      default: { document: { run: { font: document.monospace ? "Courier New" : script ? "Times New Roman" : WORD_FONTS[layout.font], size: script ? 24 : layout.fontSize * 2 } } },
+      default: {
+        document: {
+          run: { font: document.monospace ? "Courier New" : script ? "Times New Roman" : WORD_FONTS[layout.font], size: script ? 24 : layout.fontSize * 2 },
+        },
+      },
       paragraphStyles: [
         { id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", run: { size: 36, bold: true } },
         { id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", run: { size: 30, bold: true } },

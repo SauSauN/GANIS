@@ -57,10 +57,7 @@ pub fn project_dir(state: &AppState, project_id: &str) -> AppResult<PathBuf> {
     let id = Uuid::parse_str(project_id)
         .map_err(|_| AppError::not_found("Projet non trouvé.").with_key("project.notFound"))?;
 
-    Ok(state
-        .data_dir
-        .join(PROJECTS_DIR)
-        .join(id.hyphenated().to_string()))
+    Ok(state.data_dir.join(PROJECTS_DIR).join(id.hyphenated().to_string()))
 }
 
 /// Ancien dossier temporaire d'un projet (identifiant déjà validé).
@@ -77,15 +74,11 @@ fn not_found() -> AppError {
 // ----------------------------------------------------------------------------
 
 async fn is_db_ready(state: &AppState, project_id: &str) -> AppResult<bool> {
-    let value: Option<i64> =
-        sqlx::query_scalar("SELECT db_ready FROM projects WHERE id = ?")
-            .bind(project_id)
-            .fetch_optional(&state.app_db)
-            .await
-            .map_err(|e| {
-                AppError::database(&e)
-                    .with_detail(format!("Lecture de db_ready impossible : {e}"))
-            })?;
+    let value: Option<i64> = sqlx::query_scalar("SELECT db_ready FROM projects WHERE id = ?")
+        .bind(project_id)
+        .fetch_optional(&state.app_db)
+        .await
+        .map_err(|e| AppError::database(&e).with_detail(format!("Lecture de db_ready impossible : {e}")))?;
 
     Ok(value.unwrap_or(0) != 0)
 }
@@ -95,10 +88,7 @@ pub(crate) async fn mark_db_ready(state: &AppState, project_id: &str) -> AppResu
         .bind(project_id)
         .execute(&state.app_db)
         .await
-        .map_err(|e| {
-            AppError::database(&e)
-                .with_detail(format!("Écriture de db_ready impossible : {e}"))
-        })?;
+        .map_err(|e| AppError::database(&e).with_detail(format!("Écriture de db_ready impossible : {e}")))?;
 
     Ok(())
 }
@@ -152,8 +142,7 @@ fn remove_db_files(db_path: &Path, wipe: bool) -> AppResult<()> {
             Ok(()) => {}
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
             Err(e) => {
-                return Err(AppError::io(&e)
-                    .with_detail(format!("Suppression d'un fichier de base impossible : {e}")))
+                return Err(AppError::io(&e).with_detail(format!("Suppression d'un fichier de base impossible : {e}")))
             }
         }
     }
@@ -188,9 +177,8 @@ fn swap_in_encrypted_copy(dir: &Path) -> AppResult<()> {
 fn swap_in(dir: &Path, copy: &str) -> AppResult<()> {
     remove_db_files(&dir.join(DB_FILE), true)?;
 
-    retry_locked(|| std::fs::rename(dir.join(copy), dir.join(DB_FILE))).map_err(|e| {
-        AppError::io(&e).with_detail(format!("Mise en place de la base chiffrée impossible : {e}"))
-    })
+    retry_locked(|| std::fs::rename(dir.join(copy), dir.join(DB_FILE)))
+        .map_err(|e| AppError::io(&e).with_detail(format!("Mise en place de la base chiffrée impossible : {e}")))
 }
 
 /// Termine ou annule une restauration interrompue : si la base actuelle est
@@ -277,14 +265,9 @@ pub async fn pool_for_request(state: &AppState, project_id: &str) -> AppResult<S
 /// Connexion à la base d'un projet accessible au visiteur.
 ///
 /// Un projet inexistant ou inaccessible donne la même erreur `NotFound`.
-pub async fn pool_for_viewer(
-    state: &AppState,
-    project_id: &str,
-    viewer: &Viewer,
-) -> AppResult<SqlitePool> {
-    let project = project_service::find_stored_for_viewer(&state.app_db, project_id, viewer)
-        .await?
-        .ok_or_else(not_found)?;
+pub async fn pool_for_viewer(state: &AppState, project_id: &str, viewer: &Viewer) -> AppResult<SqlitePool> {
+    let project =
+        project_service::find_stored_for_viewer(&state.app_db, project_id, viewer).await?.ok_or_else(not_found)?;
 
     // Projet privé : chemin habituel (propriété, chiffrement d'un ancien
     // projet, clé enfermée par la clé du compte).
@@ -312,17 +295,11 @@ pub async fn pool_for_viewer(
 ///
 /// Un projet inexistant ou appartenant à quelqu'un d'autre donne la même
 /// erreur `NotFound`, pour ne pas révéler l'existence de projets tiers.
-pub async fn pool_for_user(
-    state: &AppState,
-    project_id: &str,
-    owner_id: &str,
-) -> AppResult<SqlitePool> {
+pub async fn pool_for_user(state: &AppState, project_id: &str, owner_id: &str) -> AppResult<SqlitePool> {
     let account_key = state.require_account_key().await?;
 
     // 1. Propriété du projet.
-    let project = project_service::find_stored(&state.app_db, project_id, owner_id)
-        .await?
-        .ok_or_else(not_found)?;
+    let project = project_service::find_stored(&state.app_db, project_id, owner_id).await?.ok_or_else(not_found)?;
 
     // 2. Une seule ouverture à la fois : le verrou protège à la fois le
     //    cache et l'ouverture (chiffrement, création, migrations). Deux
@@ -338,9 +315,7 @@ pub async fn pool_for_user(
     let project = if project.wrapped_key.is_none() {
         encrypt_legacy_project(state, &project.id, owner_id, &account_key).await?;
 
-        project_service::find_stored(&state.app_db, project_id, owner_id)
-            .await?
-            .ok_or_else(not_found)?
+        project_service::find_stored(&state.app_db, project_id, owner_id).await?.ok_or_else(not_found)?
     } else {
         project
     };
@@ -353,15 +328,8 @@ pub async fn pool_for_user(
 }
 
 /// Ouvre (ou crée) la base chiffrée d'un projet absente du cache.
-async fn open_storage(
-    state: &AppState,
-    project: &Project,
-    account_key: &SecretKey,
-) -> AppResult<SqlitePool> {
-    let wrapped = project
-        .wrapped_key
-        .as_deref()
-        .ok_or_else(|| AppError::internal("Projet sans clé"))?;
+async fn open_storage(state: &AppState, project: &Project, account_key: &SecretKey) -> AppResult<SqlitePool> {
+    let wrapped = project.wrapped_key.as_deref().ok_or_else(|| AppError::internal("Projet sans clé"))?;
 
     let project_key = project_service::unwrap_project_key(account_key, &project.id, wrapped)?;
 
@@ -391,11 +359,7 @@ async fn apply_pending_template(state: &AppState, project_id: &str, pool: &Sqlit
 }
 
 /// Ouvre (ou crée) la base d'un projet avec sa clé.
-async fn open_with_key(
-    state: &AppState,
-    project_id: &str,
-    project_key: &SecretKey,
-) -> AppResult<SqlitePool> {
+async fn open_with_key(state: &AppState, project_id: &str, project_key: &SecretKey) -> AppResult<SqlitePool> {
     let dir = project_dir(state, project_id)?;
 
     finish_interrupted_encryption(&dir, true)?;
@@ -414,10 +378,9 @@ async fn open_with_key(
     // La base avait été créée mais le fichier a disparu : on le signale
     // plutôt que de repartir d'une base vide qui masquerait la perte.
     if is_db_ready(state, project_id).await? {
-        return Err(AppError::not_found(
-            "Les données de ce projet sont introuvables.",
-        ).with_key("project.dataMissing")
-        .with_detail("project.db absent alors que db_ready = 1"));
+        return Err(AppError::not_found("Les données de ce projet sont introuvables.")
+            .with_key("project.dataMissing")
+            .with_detail("project.db absent alors que db_ready = 1"));
     }
 
     // Projet dont la base n'avait jamais été créée.
@@ -570,16 +533,8 @@ pub async fn change_visibility(
         }
     }
 
-    project_service::set_visibility(
-        &state.app_db,
-        project_id,
-        &user.id,
-        &account_key,
-        visibility,
-        confirm_name,
-        None,
-    )
-    .await
+    project_service::set_visibility(&state.app_db, project_id, &user.id, &account_key, visibility, confirm_name, None)
+        .await
 }
 
 // ----------------------------------------------------------------------------
@@ -607,9 +562,7 @@ async fn encrypt_legacy_project(
     account_key: &SecretKey,
 ) -> AppResult<()> {
     // Relu sous le verrou : le projet a peut-être été chiffré entre-temps.
-    let project = project_service::find_stored(&state.app_db, project_id, owner_id)
-        .await?
-        .ok_or_else(not_found)?;
+    let project = project_service::find_stored(&state.app_db, project_id, owner_id).await?.ok_or_else(not_found)?;
 
     if project.wrapped_key.is_some() {
         return Ok(());
@@ -617,9 +570,8 @@ async fn encrypt_legacy_project(
 
     let dir = project_dir(state, &project.id)?;
 
-    std::fs::create_dir_all(&dir).map_err(|e| {
-        AppError::io(&e).with_detail(format!("Impossible de créer le dossier du projet : {e}"))
-    })?;
+    std::fs::create_dir_all(&dir)
+        .map_err(|e| AppError::io(&e).with_detail(format!("Impossible de créer le dossier du projet : {e}")))?;
 
     // Reste d'une tentative précédente interrompue avant l'étape 2.
     finish_interrupted_encryption(&dir, false)?;
@@ -642,9 +594,7 @@ async fn encrypt_legacy_project(
     // Étape 1 : copie chiffrée.
     if let Some(source) = &source {
         if !project_db::is_plaintext_sqlite(source) {
-            return Err(AppError::internal(
-                "Base de projet ni en clair ni rattachée à une clé",
-            ));
+            return Err(AppError::internal("Base de projet ni en clair ni rattachée à une clé"));
         }
 
         let plain = open_db(source, None).await?;
@@ -659,12 +609,7 @@ async fn encrypt_legacy_project(
 
     // Étape 2 : clé du projet et champs chiffrés.
     let revealed = project_service::reveal(project.clone(), account_key)?;
-    let sealed = project_service::seal_text(
-        account_key,
-        &project.id,
-        &revealed.name,
-        &revealed.description,
-    )?;
+    let sealed = project_service::seal_text(account_key, &project.id, &revealed.name, &revealed.description)?;
     let wrapped_key = project_service::wrap_project_key(account_key, &project.id, &project_key)?;
 
     let result = sqlx::query(
@@ -747,11 +692,7 @@ pub async fn encrypt_legacy_projects(state: &AppState, owner_id: &str, account_k
 ///
 /// En cas d'échec, rien ne reste sur le disque : l'appelant doit alors
 /// annuler la création du projet.
-pub async fn create_storage(
-    state: &AppState,
-    project_id: &str,
-    project_key: &SecretKey,
-) -> AppResult<()> {
+pub async fn create_storage(state: &AppState, project_id: &str, project_key: &SecretKey) -> AppResult<()> {
     let dir = project_dir(state, project_id)?;
 
     let mut pools = state.project_pools.lock().await;
@@ -794,11 +735,8 @@ pub async fn duplicate_storage(
 
     let dir = project_dir(state, target_id)?;
 
-    std::fs::create_dir_all(&dir).map_err(|e| {
-        AppError::io(&e).with_detail(format!(
-            "Impossible de créer le dossier du projet : {e}"
-        ))
-    })?;
+    std::fs::create_dir_all(&dir)
+        .map_err(|e| AppError::io(&e).with_detail(format!("Impossible de créer le dossier du projet : {e}")))?;
 
     let copied = async {
         export_encrypted(&source_pool, &dir.join(DB_FILE), target_key).await?;
@@ -812,11 +750,7 @@ pub async fn duplicate_storage(
 
     match copied {
         Ok(pool) => {
-            state
-                .project_pools
-                .lock()
-                .await
-                .insert(target_id.to_string(), pool);
+            state.project_pools.lock().await.insert(target_id.to_string(), pool);
 
             Ok(())
         }

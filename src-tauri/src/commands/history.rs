@@ -5,12 +5,7 @@ use crate::services::history_service::{self as history, Activity, Version, Versi
 use crate::services::project_storage;
 use crate::services::search_service::{self, SearchHit};
 use crate::state::AppState;
-use sqlx::SqlitePool;
 use tauri::State;
-
-async fn project_pool(state: &AppState, project_id: &str) -> AppResult<SqlitePool> {
-    project_storage::pool_for_request(state, project_id).await
-}
 
 /// Journal du projet (ou d'un seul élément), le plus récent d'abord.
 #[tauri::command(rename_all = "camelCase")]
@@ -21,7 +16,7 @@ pub async fn list_activity(
     item_id: Option<String>,
     limit: Option<i64>,
 ) -> AppResult<Vec<Activity>> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     history::list_activity(&pool, kind.as_deref(), item_id.as_deref(), limit.unwrap_or(300)).await
 }
 
@@ -33,7 +28,7 @@ pub async fn list_versions(
     kind: String,
     item_id: String,
 ) -> AppResult<VersionList> {
-    history::list_versions(&project_pool(&state, &project_id).await?, &kind, &item_id).await
+    history::list_versions(&project_storage::pool_for_request(&state, &project_id).await?, &kind, &item_id).await
 }
 
 /// Version nommée de l'état actuel.
@@ -45,13 +40,19 @@ pub async fn create_version(
     item_id: String,
     name: String,
 ) -> AppResult<Version> {
-    history::create_named_version(&project_pool(&state, &project_id).await?, &kind, &item_id, &name).await
+    history::create_named_version(
+        &project_storage::pool_for_request(&state, &project_id).await?,
+        &kind,
+        &item_id,
+        &name,
+    )
+    .await
 }
 
 /// Remet un élément dans l'état d'une version (l'état actuel est gardé).
 #[tauri::command(rename_all = "camelCase")]
 pub async fn restore_version(state: State<'_, AppState>, project_id: String, version_id: String) -> AppResult<()> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     let (kind, item_id) = history::restore_version(&pool, &version_id).await?;
     history::record(&pool, "versionRestored", &kind, &item_id, "", "").await;
     Ok(())
@@ -60,13 +61,17 @@ pub async fn restore_version(state: State<'_, AppState>, project_id: String, ver
 /// Supprime une version.
 #[tauri::command(rename_all = "camelCase")]
 pub async fn delete_version(state: State<'_, AppState>, project_id: String, version_id: String) -> AppResult<()> {
-    history::delete_version(&project_pool(&state, &project_id).await?, &version_id).await
+    history::delete_version(&project_storage::pool_for_request(&state, &project_id).await?, &version_id).await
 }
 
 /// Recherche globale dans le projet.
 #[tauri::command(rename_all = "camelCase")]
-pub async fn search_project(state: State<'_, AppState>, project_id: String, query: String) -> AppResult<Vec<SearchHit>> {
-    search_service::search(&project_pool(&state, &project_id).await?, &query).await
+pub async fn search_project(
+    state: State<'_, AppState>,
+    project_id: String,
+    query: String,
+) -> AppResult<Vec<SearchHit>> {
+    search_service::search(&project_storage::pool_for_request(&state, &project_id).await?, &query).await
 }
 
 // ----------------------------------------------------------------------------
@@ -133,7 +138,11 @@ pub async fn get_work_calendar(state: State<'_, AppState>, year: i32) -> AppResu
             });
             entry.actions += day.actions;
             entry.minutes += day.minutes;
-            entry.projects.push(ProjectWork { project_id: project.id.clone(), actions: day.actions, minutes: day.minutes });
+            entry.projects.push(ProjectWork {
+                project_id: project.id.clone(),
+                actions: day.actions,
+                minutes: day.minutes,
+            });
         }
     }
 

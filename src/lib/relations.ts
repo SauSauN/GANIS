@@ -149,8 +149,29 @@ export function circleLayout(ids: string[], center: Point = { x: 0, y: 0 }, minR
  * donne toujours le même dessin.
  */
 export function forceLayout(ids: string[], links: Array<{ source: string; target: string; weight?: number }>, iterations = 300): Positions {
+  // Un personnage sans relation n'est que repoussé par les autres : la
+  // gravité ne le retient qu'à une vingtaine d'écarts du groupe, et le
+  // recadrage rend alors tout le dessin minuscule. Les personnages liés
+  // sont disposés par les forces, les isolés sur un anneau autour d'eux.
+  const linked = new Set(links.filter((l) => l.source !== l.target).flatMap((l) => [l.source, l.target]));
+  const connected = ids.filter((id) => linked.has(id));
+  const isolated = ids.filter((id) => !linked.has(id));
+  if (connected.length < 2) return circleLayout(ids);
+
+  const positions = forceCore(connected, links, iterations);
+  if (isolated.length === 0) return positions;
+
+  const points = Object.values(positions);
+  const center = {
+    x: points.reduce((sum, p) => sum + p.x, 0) / points.length,
+    y: points.reduce((sum, p) => sum + p.y, 0) / points.length,
+  };
+  const reach = Math.max(...points.map((p) => Math.hypot(p.x - center.x, p.y - center.y)));
+  return roundPositions({ ...positions, ...circleLayout(isolated, center, reach + SPACING) });
+}
+
+function forceCore(ids: string[], links: Array<{ source: string; target: string; weight?: number }>, iterations: number): Positions {
   const n = ids.length;
-  if (n <= 1) return circleLayout(ids);
 
   const start = circleLayout(ids);
   const pos = ids.map((id) => ({ ...start[id] }));

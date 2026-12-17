@@ -7,14 +7,20 @@
 use crate::error::AppResult;
 use crate::services::history_service as history;
 use crate::services::project_storage;
-use crate::services::series_service::{self, EpisodeFields, FilmDetails, SceneBlock, SceneBreakdown, SceneBreakdownRow, SceneScript, SceneScriptInput};
+use crate::services::series_service::{
+    self, EpisodeFields, FilmDetails, SceneBlock, SceneBreakdown, SceneBreakdownRow, SceneScript, SceneScriptInput,
+};
 use crate::services::structure_service::{self, StructureNode};
 use crate::state::AppState;
 use tauri::State;
 
 /// Scénario d'une scène : en-tête et éléments.
 #[tauri::command(rename_all = "camelCase")]
-pub async fn get_scene_script(state: State<'_, AppState>, project_id: String, scene_id: String) -> AppResult<SceneScript> {
+pub async fn get_scene_script(
+    state: State<'_, AppState>,
+    project_id: String,
+    scene_id: String,
+) -> AppResult<SceneScript> {
     series_service::scene_script(&project_storage::pool_for_request(&state, &project_id).await?, &scene_id).await
 }
 
@@ -27,8 +33,9 @@ pub async fn save_scene_script(
     input: SceneScriptInput,
 ) -> AppResult<SceneScript> {
     let pool = project_storage::pool_for_request(&state, &project_id).await?;
-    history::snapshot_before(&pool, "structureNode", &scene_id).await;
+    let before = history::capture_before(&pool, "structureNode", &scene_id).await;
     let saved = series_service::save_scene_script(&pool, &scene_id, &input).await?;
+    before.save(&pool).await;
     history::record(&pool, "updated", "structureNode", &saved.scene.id, &saved.scene.title, "").await;
     Ok(saved)
 }
@@ -48,8 +55,9 @@ pub async fn set_series_episode(
     fields: EpisodeFields,
 ) -> AppResult<StructureNode> {
     let pool = project_storage::pool_for_request(&state, &project_id).await?;
-    history::snapshot_before(&pool, "structureNode", &node_id).await;
+    let before = history::capture_before(&pool, "structureNode", &node_id).await;
     let saved = series_service::set_episode_fields(&pool, &node_id, &fields).await?;
+    before.save(&pool).await;
     history::record(&pool, "updated", "structureNode", &saved.id, &saved.title, "").await;
     Ok(saved)
 }
@@ -62,7 +70,11 @@ pub async fn get_film_details(state: State<'_, AppState>, project_id: String) ->
 
 /// Enregistre la fiche du film.
 #[tauri::command(rename_all = "camelCase")]
-pub async fn set_film_details(state: State<'_, AppState>, project_id: String, details: FilmDetails) -> AppResult<FilmDetails> {
+pub async fn set_film_details(
+    state: State<'_, AppState>,
+    project_id: String,
+    details: FilmDetails,
+) -> AppResult<FilmDetails> {
     series_service::set_film_details(&project_storage::pool_for_request(&state, &project_id).await?, &details).await
 }
 

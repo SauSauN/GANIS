@@ -29,9 +29,7 @@ where
     T: Send + 'static,
     F: FnOnce() -> AppResult<T> + Send + 'static,
 {
-    tokio::task::spawn_blocking(task)
-        .await
-        .map_err(|e| AppError::internal(e).with_detail("Calcul interrompu"))?
+    tokio::task::spawn_blocking(task).await.map_err(|e| AppError::internal(e).with_detail("Calcul interrompu"))?
 }
 
 /// Tests : supprime un dossier de test. Sous Windows, un fichier de base

@@ -50,7 +50,7 @@ import { useProjectCharacters } from "@/stores/characterStore";
 import { useProjectRelations } from "@/stores/relationStore";
 import type { Character, Relation, RelationInput, RelationType } from "@/types";
 import { TabLoading } from "@/components/common/TabLoading";
-import { readStored, writeStored } from "@/lib/storage";
+import { readStored, readStoredJson, writeStored } from "@/lib/storage";
 
 type ViewMode = "graph" | "matrix" | "list";
 
@@ -79,7 +79,7 @@ const DEFAULT_PREFS: ViewPrefs = { mode: "graph", layout: "force", showLabels: t
 
 function loadPrefs(): ViewPrefs {
   try {
-    const prefs: ViewPrefs = { ...DEFAULT_PREFS, ...JSON.parse(readStored(PREFS_KEY) ?? "{}") };
+    const prefs: ViewPrefs = { ...DEFAULT_PREFS, ...(readStoredJson(PREFS_KEY) ?? {}) };
     // Disposition disparue (l'ancienne « libre ») : retour au réseau.
     return GRAPH_LAYOUTS.includes(prefs.layout) ? prefs : { ...prefs, layout: DEFAULT_PREFS.layout };
   } catch {

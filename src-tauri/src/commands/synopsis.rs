@@ -14,10 +14,7 @@ use tauri::State;
 
 /// Récupère le synopsis du projet.
 #[tauri::command(rename_all = "camelCase")]
-pub async fn get_synopsis(
-    state: State<'_, AppState>,
-    project_id: String,
-) -> AppResult<Synopsis> {
+pub async fn get_synopsis(state: State<'_, AppState>, project_id: String) -> AppResult<Synopsis> {
     let project_pool = project_storage::pool_for_request(&state, &project_id).await?;
 
     synopsis_service::get_synopsis(&project_pool).await
@@ -42,15 +39,11 @@ pub async fn update_synopsis(
 ) -> AppResult<Synopsis> {
     let project_pool = project_storage::pool_for_request(&state, &project_id).await?;
 
-    history::snapshot_before(&project_pool, "synopsis", "default").await;
-    let saved = synopsis_service::update_synopsis(
-        &project_pool,
-        &input.content,
-        &input.genres,
-        &input.subgenres,
-        &input.tone,
-    )
-    .await?;
+    let before = history::capture_before(&project_pool, "synopsis", "default").await;
+    let saved =
+        synopsis_service::update_synopsis(&project_pool, &input.content, &input.genres, &input.subgenres, &input.tone)
+            .await?;
+    before.save(&project_pool).await;
     history::record(&project_pool, "updated", "synopsis", "default", "", "").await;
     Ok(saved)
 }

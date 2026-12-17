@@ -53,12 +53,16 @@ const AVATAR_RADIUS = 40;
  *   `NAME_MIN_ZOOM`, l'étiquette est agrandie d'autant (jusqu'à ×2,2).
  * - Les libellés des liens sont masqués sous `EDGE_LABEL_MIN_ZOOM` plutôt
  *   que réduits à quelques pixels.
- * - Le cadrage automatique ne descend pas sous `FIT_MIN_ZOOM` : un très
- *   grand graphe se parcourt, il ne se réduit pas jusqu'à l'illisible.
+ * - Le cadrage automatique montre toujours tous les personnages, quitte à
+ *   descendre jusqu'au zoom minimal du graphe (`FIT_MIN_ZOOM`) : bridé
+ *   plus haut, un graphe étendu se centrait sur une zone vide et l'on ne
+ *   voyait aucun personnage (seulement dans la mini-carte). Les noms
+ *   réapparaissent en zoomant (`NAME_MIN_ZOOM`).
  */
 const NAME_MIN_ZOOM = 0.85;
 const EDGE_LABEL_MIN_ZOOM = 0.6;
-const FIT_MIN_ZOOM = 0.45;
+const GRAPH_MIN_ZOOM = 0.15;
+const FIT_MIN_ZOOM = GRAPH_MIN_ZOOM;
 
 /** Agrandissement des noms au zoom courant (arrondi : peu de rendus). */
 function useNameScale(): number {
@@ -402,7 +406,7 @@ function GraphCanvas(props: RelationGraphProps) {
       connectionMode={ConnectionMode.Loose}
       connectionLineStyle={{ strokeWidth: 2, strokeDasharray: "4 4" }}
       colorMode={dark ? "dark" : "light"}
-      minZoom={0.15}
+      minZoom={GRAPH_MIN_ZOOM}
       maxZoom={2.5}
       fitView
       fitViewOptions={{ padding: 0.12, minZoom: FIT_MIN_ZOOM }}

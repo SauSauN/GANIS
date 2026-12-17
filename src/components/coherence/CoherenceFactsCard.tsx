@@ -16,10 +16,10 @@ import { Field } from "./Field";
 import { IssueItem } from "./IssueItem";
 import { useCoherenceAnalysis } from "./useCoherenceAnalysis";
 import { fieldClass as sharedField } from "@/components/ui/field";
+import { loose } from "@/i18n/loose";
 
 type Analysis = ReturnType<typeof useCoherenceAnalysis>;
 type Sheet = { kind: "character" | "location" | WorldModule; id: string };
-type LooseT = (key: string, options?: Record<string, unknown>) => string;
 
 const field = sharedField("sm");
 
@@ -38,7 +38,7 @@ interface CoherenceFactsCardProps {
 export function CoherenceFactsCard({ projectId, target, onOpenFeature }: CoherenceFactsCardProps) {
   const { t } = useTranslation("coherence");
   const { t: tLoose } = useTranslation();
-  const loose = tLoose as unknown as LooseT;
+  const looseT = loose(tLoose);
   const [open, setOpen] = useCollapsible(`ganis.sheet.coherence.${target.kind}.collapsed`);
   const analysis = useCoherenceAnalysis(projectId);
   const bare = useBareCards();
@@ -56,8 +56,8 @@ export function CoherenceFactsCard({ projectId, target, onOpenFeature }: Coheren
         : (analysis.world[target.kind].find((e) => e.id === target.id)?.status ?? "");
   const statusLabel =
     target.kind === "location"
-      ? loose(`locations:statuses.${status}`, { defaultValue: status })
-      : loose(`world:${target.kind}.statuses.${status}`, { defaultValue: status });
+      ? looseT(`locations:statuses.${status}`, { defaultValue: status })
+      : looseT(`world:${target.kind}.statuses.${status}`, { defaultValue: status });
   const gone = (target.kind === "location" && PLACE_GONE.has(status)) || (target.kind === "item" && ITEM_GONE.has(status));
 
   const self: CoherenceTarget = { kind: target.kind, id: target.id };

@@ -4,6 +4,7 @@ import { Brain, Eye, Fingerprint, type LucideIcon } from "lucide-react";
 import { DETAIL_LEVELS } from "@/lib/characters";
 import { cn } from "@/lib/utils";
 import type { CharacterDetailLevel } from "@/types";
+import { loose } from "@/i18n/loose";
 
 const ICONS: Record<CharacterDetailLevel, LucideIcon> = {
   basic: Fingerprint,
@@ -28,7 +29,7 @@ interface LevelPickerProps {
  */
 export function LevelPicker({ namespace = "characters", prefix = "", value, onChange, disabled }: LevelPickerProps) {
   const { t: typed } = useTranslation(namespace);
-  const t = (key: string) => (typed as unknown as (key: string) => string)(`${prefix}${key}`);
+  const t = (key: string) => loose(typed)(`${prefix}${key}`);
   const name = useId();
   const selectedIndex = value ? DETAIL_LEVELS.indexOf(value) : -1;
 

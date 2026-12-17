@@ -141,7 +141,12 @@ fn segments(html: &str) -> Vec<Segment> {
         }
         let lower = tag.to_ascii_lowercase();
         let closing = lower.starts_with("</");
-        let name: String = lower.trim_start_matches("</").trim_start_matches('<').chars().take_while(|c| c.is_ascii_alphanumeric()).collect();
+        let name: String = lower
+            .trim_start_matches("</")
+            .trim_start_matches('<')
+            .chars()
+            .take_while(|c| c.is_ascii_alphanumeric())
+            .collect();
         if name == "span" {
             if closing {
                 mention_depth = mention_depth.saturating_sub(1);
@@ -177,7 +182,9 @@ fn decode(raw: &str) -> String {
             "quot" => Some('"'),
             "apos" => Some('\''),
             "nbsp" => Some('\u{a0}'),
-            _ if entity.starts_with("#x") || entity.starts_with("#X") => u32::from_str_radix(&entity[2..], 16).ok().and_then(char::from_u32),
+            _ if entity.starts_with("#x") || entity.starts_with("#X") => {
+                u32::from_str_radix(&entity[2..], 16).ok().and_then(char::from_u32)
+            }
             _ if entity.starts_with('#') => entity[1..].parse().ok().and_then(char::from_u32),
             _ => None,
         };
@@ -239,7 +246,8 @@ fn find_in(text: &[char], query: &[char], options: &FindOptions) -> Vec<usize> {
     while i + query.len() <= text.len() {
         let hit = query.iter().enumerate().all(|(k, &q)| fold(text[i + k], options.case_sensitive) == q);
         let bounded = !options.whole_word
-            || ((i == 0 || !is_word_char(text[i - 1])) && (i + query.len() == text.len() || !is_word_char(text[i + query.len()])));
+            || ((i == 0 || !is_word_char(text[i - 1]))
+                && (i + query.len() == text.len() || !is_word_char(text[i + query.len()])));
         if hit && bounded {
             found.push(i);
             i += query.len();
@@ -291,7 +299,13 @@ fn matches_in(node_id: &str, html: &str, options: &FindOptions, query: &[char]) 
 
 /// Texte d'élément avec les occurrences `indices` remplacées ; renvoie aussi
 /// le nombre de remplacements faits.
-fn replace_in(html: &str, options: &FindOptions, query: &[char], replacement: &str, indices: &[usize]) -> (String, usize) {
+fn replace_in(
+    html: &str,
+    options: &FindOptions,
+    query: &[char],
+    replacement: &str,
+    indices: &[usize],
+) -> (String, usize) {
     let mut out = String::with_capacity(html.len());
     let mut index = 0usize;
     let mut done = 0usize;
@@ -352,7 +366,9 @@ fn checked_query(options: &FindOptions) -> AppResult<Vec<char>> {
 pub async fn find(pool: &SqlitePool, options: &FindOptions) -> AppResult<FindResult> {
     let query = checked_query(options)?;
     let rows: Vec<(String, String, String)> =
-        sqlx::query_as("SELECT id, content, updated_at FROM structure_nodes WHERE content <> ''").fetch_all(pool).await?;
+        sqlx::query_as("SELECT id, content, updated_at FROM structure_nodes WHERE content <> ''")
+            .fetch_all(pool)
+            .await?;
 
     let mut result = FindResult { matches: Vec::new(), nodes: Vec::new(), total: 0, truncated: false };
     for (id, content, updated_at) in rows {
@@ -388,10 +404,11 @@ pub async fn replace(
     // Tout est vérifié et calculé avant d'écrire quoi que ce soit.
     let mut planned = Vec::new();
     for target in targets.iter().filter(|t| !t.indices.is_empty()) {
-        let row: Option<(String, String)> = sqlx::query_as("SELECT content, updated_at FROM structure_nodes WHERE id = ?")
-            .bind(&target.node_id)
-            .fetch_optional(pool)
-            .await?;
+        let row: Option<(String, String)> =
+            sqlx::query_as("SELECT content, updated_at FROM structure_nodes WHERE id = ?")
+                .bind(&target.node_id)
+                .fetch_optional(pool)
+                .await?;
         let Some((before, updated_at)) = row else { return Err(stale()) };
         if updated_at != target.updated_at {
             return Err(stale());
@@ -467,7 +484,8 @@ mod tests {
         assert_eq!(plain_text_of(&out), "a < <c & d>");
 
         // Remplacer par rien supprime l'occurrence.
-        let (out, _) = replace_in("<p>très très bien</p>", &opts("très ", true, false), &q(&opts("très ", true, false)), "", &[1]);
+        let (out, _) =
+            replace_in("<p>très très bien</p>", &opts("très ", true, false), &q(&opts("très ", true, false)), "", &[1]);
         assert_eq!(out, "<p>très bien</p>");
     }
 
@@ -493,7 +511,8 @@ mod tests {
         let found = find(&pool, &o).await.unwrap();
         assert_eq!(found.total, 2);
         assert_eq!(found.nodes.len(), 1);
-        let target = ReplaceTarget { node_id: a.id.clone(), updated_at: found.nodes[0].updated_at.clone(), indices: vec![0, 1] };
+        let target =
+            ReplaceTarget { node_id: a.id.clone(), updated_at: found.nodes[0].updated_at.clone(), indices: vec![0, 1] };
 
         let done = replace(&pool, &o, "Martin", std::slice::from_ref(&target), "Avant remplacement").await.unwrap();
         assert_eq!(done.replaced, 2);

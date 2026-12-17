@@ -2,6 +2,7 @@ import enAff from "@/assets/dictionaries/en.aff?url&no-inline";
 import enDic from "@/assets/dictionaries/en.dic?url&no-inline";
 import frAff from "@/assets/dictionaries/fr.aff?url&no-inline";
 import frDic from "@/assets/dictionaries/fr.dic?url&no-inline";
+import { writeStored, readStoredJson } from "@/lib/storage";
 
 /*
  * Correcteur orthographique des notes, dans la langue du logiciel (et non
@@ -41,7 +42,7 @@ const PERSONAL_KEY = "ganis.spellcheck.personal";
 
 function readPersonal(): Set<string> {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(PERSONAL_KEY) ?? "[]");
+    const raw: unknown = readStoredJson(PERSONAL_KEY) ?? [];
     return new Set(Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : []);
   } catch {
     return new Set();
@@ -59,7 +60,7 @@ export function addPersonalWord(word: string) {
   personal ??= readPersonal();
   personal.add(word.toLowerCase());
   try {
-    localStorage.setItem(PERSONAL_KEY, JSON.stringify([...personal]));
+    writeStored(PERSONAL_KEY, JSON.stringify([...personal]));
   } catch {
     // Stockage indisponible : le mot reste accepté pendant la séance.
   }

@@ -197,10 +197,8 @@ pub const FIELDS: &[FieldDef] = &[
 /// Carte « Pouvoirs » : hors des trois niveaux (leur `level` ne sert pas).
 /// Aussi dans l'interface (`src/lib/characterPowerFields.json`), vérifié par
 /// le test `power_fields_match_the_interface`.
-pub const POWER_FIELDS: &[FieldDef] = &[
-    def("powers", Basic, LongText, LONG),
-    def("powerLimits", Basic, LongText, LONG),
-];
+pub const POWER_FIELDS: &[FieldDef] =
+    &[def("powers", Basic, LongText, LONG), def("powerLimits", Basic, LongText, LONG)];
 
 fn find_field(key: &str) -> Option<&'static FieldDef> {
     FIELDS.iter().chain(POWER_FIELDS).find(|def| def.key == key)
@@ -290,8 +288,7 @@ impl CharacterRow {
     fn into_character(self) -> Character {
         // Valeurs illisibles (base modifiée à la main, version future) :
         // on affiche la fiche quand même plutôt que d'échouer.
-        let fields = serde_json::from_str::<BTreeMap<String, String>>(&self.fields)
-            .unwrap_or_default();
+        let fields = serde_json::from_str::<BTreeMap<String, String>>(&self.fields).unwrap_or_default();
 
         Character {
             id: self.id,
@@ -379,9 +376,7 @@ pub fn clean_palette(value: &str) -> Option<Vec<String>> {
 
 /// Couleur « #rrggbb ».
 fn is_color(value: &str) -> bool {
-    value.len() == 7
-        && value.starts_with('#')
-        && value[1..].chars().all(|c| c.is_ascii_hexdigit())
+    value.len() == 7 && value.starts_with('#') && value[1..].chars().all(|c| c.is_ascii_hexdigit())
 }
 
 /// Nettoie la valeur d'un champ selon sa nature. `None` : champ vide.
@@ -406,8 +401,7 @@ fn clean_value(def: &'static FieldDef, raw: &str) -> AppResult<Option<String>> {
             Ok(Some(value.to_owned()))
         }
         Tags => {
-            let tags: Vec<String> =
-                serde_json::from_str(value).map_err(|_| invalid_field(def.key))?;
+            let tags: Vec<String> = serde_json::from_str(value).map_err(|_| invalid_field(def.key))?;
             let mut cleaned: Vec<String> = Vec::new();
 
             for tag in tags {
@@ -431,8 +425,7 @@ fn clean_value(def: &'static FieldDef, raw: &str) -> AppResult<Option<String>> {
             Ok((!cleaned.is_empty()).then(|| serde_json::to_string(&cleaned)).transpose()?)
         }
         Colors => {
-            let colors: Vec<String> =
-                serde_json::from_str(value).map_err(|_| invalid_field(def.key))?;
+            let colors: Vec<String> = serde_json::from_str(value).map_err(|_| invalid_field(def.key))?;
             let colors: Vec<String> = colors.iter().map(|c| c.trim().to_lowercase()).collect();
 
             if colors.len() > MAX_COLORS || !colors.iter().all(|c| is_color(c)) {
@@ -450,8 +443,9 @@ async fn clean_input(pool: &SqlitePool, input: &CharacterInput) -> AppResult<Cle
     let last_name = clean_name(&input.last_name)?.to_uppercase();
 
     if first_name.is_empty() && last_name.is_empty() {
-        return Err(AppError::validation("Le prénom ou le nom du personnage est requis.")
-            .with_key("character.nameRequired"));
+        return Err(
+            AppError::validation("Le prénom ou le nom du personnage est requis.").with_key("character.nameRequired")
+        );
     }
 
     let role = clean_choice(&input.role, "role", "main")?;
@@ -461,8 +455,7 @@ async fn clean_input(pool: &SqlitePool, input: &CharacterInput) -> AppResult<Cle
 
     for (key, raw) in &input.fields {
         let def = find_field(key).ok_or_else(|| {
-            AppError::validation(format!("Champ de fiche inconnu : {key}."))
-                .with_key("character.unknownField")
+            AppError::validation(format!("Champ de fiche inconnu : {key}.")).with_key("character.unknownField")
         })?;
 
         let Some(value) = clean_value(def, raw)? else {
@@ -472,11 +465,10 @@ async fn clean_input(pool: &SqlitePool, input: &CharacterInput) -> AppResult<Cle
         // Première apparition : un élément du découpage supprimé depuis
         // est simplement retiré (la fiche reste enregistrable).
         if def.kind == Reference {
-            let exists: Option<String> =
-                sqlx::query_scalar("SELECT id FROM structure_nodes WHERE id = ?")
-                    .bind(&value)
-                    .fetch_optional(pool)
-                    .await?;
+            let exists: Option<String> = sqlx::query_scalar("SELECT id FROM structure_nodes WHERE id = ?")
+                .bind(&value)
+                .fetch_optional(pool)
+                .await?;
 
             if exists.is_none() {
                 continue;
@@ -534,20 +526,14 @@ pub(crate) fn decode_image(data: &str) -> AppResult<(Vec<u8>, &'static str)> {
 }
 
 async fn ensure_character(pool: &SqlitePool, id: &str) -> AppResult<()> {
-    let exists: Option<String> = sqlx::query_scalar("SELECT id FROM characters WHERE id = ?")
-        .bind(id)
-        .fetch_optional(pool)
-        .await?;
+    let exists: Option<String> =
+        sqlx::query_scalar("SELECT id FROM characters WHERE id = ?").bind(id).fetch_optional(pool).await?;
 
     exists.map(|_| ()).ok_or_else(not_found)
 }
 
 async fn touch(pool: &SqlitePool, id: &str) -> AppResult<()> {
-    sqlx::query("UPDATE characters SET updated_at = ? WHERE id = ?")
-        .bind(now_utc())
-        .bind(id)
-        .execute(pool)
-        .await?;
+    sqlx::query("UPDATE characters SET updated_at = ? WHERE id = ?").bind(now_utc()).bind(id).execute(pool).await?;
     Ok(())
 }
 
@@ -557,11 +543,10 @@ async fn touch(pool: &SqlitePool, id: &str) -> AppResult<()> {
 
 /// Réglages des personnages du projet.
 pub async fn get_settings(pool: &SqlitePool) -> AppResult<CharacterSettings> {
-    let row: Option<(Option<String>, String, i64)> = sqlx::query_as(
-        "SELECT detail_level, lists, powers_enabled FROM character_settings WHERE id = 'default'",
-    )
-    .fetch_optional(pool)
-    .await?;
+    let row: Option<(Option<String>, String, i64)> =
+        sqlx::query_as("SELECT detail_level, lists, powers_enabled FROM character_settings WHERE id = 'default'")
+            .fetch_optional(pool)
+            .await?;
 
     let (level, lists, powers) = row.unwrap_or((None, "{}".to_owned(), 0));
 
@@ -589,9 +574,8 @@ pub async fn set_powers_enabled(pool: &SqlitePool, enabled: bool) -> AppResult<C
 
 /// Choisit le niveau de détail de toutes les fiches du projet.
 pub async fn set_detail_level(pool: &SqlitePool, level: &str) -> AppResult<CharacterSettings> {
-    let level = DetailLevel::parse(level).ok_or_else(|| {
-        AppError::validation("Niveau de détail inconnu.").with_key("character.invalidLevel")
-    })?;
+    let level = DetailLevel::parse(level)
+        .ok_or_else(|| AppError::validation("Niveau de détail inconnu.").with_key("character.invalidLevel"))?;
 
     sqlx::query(
         "INSERT INTO character_settings (id, detail_level, updated_at) VALUES ('default', ?, ?) \
@@ -606,11 +590,7 @@ pub async fn set_detail_level(pool: &SqlitePool, level: &str) -> AppResult<Chara
 }
 
 /// Remplace une liste personnalisable. `None` : retour aux valeurs par défaut.
-pub async fn set_list(
-    pool: &SqlitePool,
-    list: &str,
-    values: Option<&[String]>,
-) -> AppResult<CharacterSettings> {
+pub async fn set_list(pool: &SqlitePool, list: &str, values: Option<&[String]>) -> AppResult<CharacterSettings> {
     if !LISTS.contains(&list) {
         return Err(AppError::validation("Liste inconnue.").with_key("character.invalidList"));
     }
@@ -677,9 +657,8 @@ const SELECT_CHARACTER: &str = r#"
 
 /// Tous les personnages, par ordre alphabétique (prénom puis nom).
 pub async fn list_characters(pool: &SqlitePool) -> AppResult<Vec<Character>> {
-    let sql = format!(
-        "{SELECT_CHARACTER} ORDER BY TRIM(c.first_name || ' ' || c.last_name) COLLATE NOCASE, c.created_at"
-    );
+    let sql =
+        format!("{SELECT_CHARACTER} ORDER BY TRIM(c.first_name || ' ' || c.last_name) COLLATE NOCASE, c.created_at");
 
     let rows = sqlx::query_as::<_, CharacterRow>(&sql).fetch_all(pool).await?;
 
@@ -730,11 +709,7 @@ pub async fn create_character(pool: &SqlitePool, input: &CharacterInput) -> AppR
 }
 
 /// Remplace la fiche d'un personnage.
-pub async fn update_character(
-    pool: &SqlitePool,
-    id: &str,
-    input: &CharacterInput,
-) -> AppResult<Character> {
+pub async fn update_character(pool: &SqlitePool, id: &str, input: &CharacterInput) -> AppResult<Character> {
     let clean = clean_input(pool, input).await?;
 
     let result = sqlx::query(
@@ -794,10 +769,7 @@ pub async fn delete_character(pool: &SqlitePool, id: &str) -> AppResult<String> 
     // Liens avec des objets et des espèces : supprimés avec lui (corbeille).
     crate::services::world_link_service::detach(&mut tx, &mut snapshot, id).await?;
 
-    let result = sqlx::query("DELETE FROM characters WHERE id = ?")
-        .bind(id)
-        .execute(&mut *tx)
-        .await?;
+    let result = sqlx::query("DELETE FROM characters WHERE id = ?").bind(id).execute(&mut *tx).await?;
 
     if result.rows_affected() == 0 {
         return Err(not_found());
@@ -831,18 +803,13 @@ pub fn place_field_keys() -> impl Iterator<Item = &'static str> {
 
 /// Image principale d'un personnage (`None` : il n'en a pas).
 pub async fn get_portrait(pool: &SqlitePool, id: &str) -> AppResult<Option<Portrait>> {
-    let row: Option<(String, Vec<u8>, String)> = sqlx::query_as(
-        "SELECT mime, data, updated_at FROM character_portraits WHERE character_id = ?",
-    )
-    .bind(id)
-    .fetch_optional(pool)
-    .await?;
+    let row: Option<(String, Vec<u8>, String)> =
+        sqlx::query_as("SELECT mime, data, updated_at FROM character_portraits WHERE character_id = ?")
+            .bind(id)
+            .fetch_optional(pool)
+            .await?;
 
-    Ok(row.map(|(mime, data, updated_at)| Portrait {
-        mime,
-        data: BASE64.encode(data),
-        updated_at,
-    }))
+    Ok(row.map(|(mime, data, updated_at)| Portrait { mime, data: BASE64.encode(data), updated_at }))
 }
 
 /// Remplace l'image principale. `data` : image encodée en base64.
@@ -877,10 +844,7 @@ pub async fn remove_portrait(pool: &SqlitePool, id: &str) -> AppResult<Character
         return Ok(character);
     }
 
-    sqlx::query("DELETE FROM character_portraits WHERE character_id = ?")
-        .bind(id)
-        .execute(pool)
-        .await?;
+    sqlx::query("DELETE FROM character_portraits WHERE character_id = ?").bind(id).execute(pool).await?;
 
     touch(pool, id).await?;
     get_character(pool, id).await
@@ -915,11 +879,7 @@ pub async fn get_gallery_image(pool: &SqlitePool, image_id: &str) -> AppResult<P
 }
 
 /// Ajoute une image à la fin de la galerie.
-pub async fn add_gallery_image(
-    pool: &SqlitePool,
-    character_id: &str,
-    data: &str,
-) -> AppResult<GalleryImage> {
+pub async fn add_gallery_image(pool: &SqlitePool, character_id: &str, data: &str) -> AppResult<GalleryImage> {
     let (bytes, mime) = decode_image(data)?;
     ensure_character(pool, character_id).await?;
 
@@ -959,20 +919,16 @@ pub async fn add_gallery_image(
 
 /// Supprime une image de la galerie.
 pub async fn delete_gallery_image(pool: &SqlitePool, image_id: &str) -> AppResult<()> {
-    let character_id: Option<String> =
-        sqlx::query_scalar("SELECT character_id FROM character_images WHERE id = ?")
-            .bind(image_id)
-            .fetch_optional(pool)
-            .await?;
+    let character_id: Option<String> = sqlx::query_scalar("SELECT character_id FROM character_images WHERE id = ?")
+        .bind(image_id)
+        .fetch_optional(pool)
+        .await?;
 
     let Some(character_id) = character_id else {
         return Err(AppError::not_found("Image introuvable.").with_key("character.imageNotFound"));
     };
 
-    sqlx::query("DELETE FROM character_images WHERE id = ?")
-        .bind(image_id)
-        .execute(pool)
-        .await?;
+    sqlx::query("DELETE FROM character_images WHERE id = ?").bind(image_id).execute(pool).await?;
 
     touch(pool, &character_id).await
 }
@@ -985,11 +941,7 @@ mod tests {
     use sqlx::sqlite::SqlitePoolOptions;
 
     async fn empty_pool() -> SqlitePool {
-        let pool = SqlitePoolOptions::new()
-            .max_connections(1)
-            .connect("sqlite::memory:")
-            .await
-            .unwrap();
+        let pool = SqlitePoolOptions::new().max_connections(1).connect("sqlite::memory:").await.unwrap();
 
         sqlx::query("PRAGMA foreign_keys = ON").execute(&pool).await.unwrap();
         pool
@@ -1004,19 +956,12 @@ mod tests {
     /// Migrations jusqu'à `version` incluse seulement.
     async fn pool_until(version: i64) -> SqlitePool {
         let pool = empty_pool().await;
-        let mut migrator = Migrator::new(std::path::Path::new(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/migrations/project"
-        )))
-        .await
-        .unwrap();
-        migrator.migrations = migrator
-            .migrations
-            .iter()
-            .filter(|m| m.version <= version)
-            .cloned()
-            .collect::<Vec<_>>()
-            .into();
+        let mut migrator =
+            Migrator::new(std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/migrations/project")))
+                .await
+                .unwrap();
+        migrator.migrations =
+            migrator.migrations.iter().filter(|m| m.version <= version).cloned().collect::<Vec<_>>().into();
         migrator.run(&pool).await.unwrap();
         pool
     }
@@ -1027,18 +972,14 @@ mod tests {
             last_name: last.to_owned(),
             role: "main".to_owned(),
             status: "alive".to_owned(),
-            fields: fields
-                .iter()
-                .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
-                .collect(),
+            fields: fields.iter().map(|(k, v)| ((*k).to_owned(), (*v).to_owned())).collect(),
         }
     }
 
     /// Plus petit PNG valide (1 × 1 pixel).
     const PNG: &[u8] = &[
-        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44,
-        0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F,
-        0x15, 0xC4, 0x89,
+        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00,
+        0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89,
     ];
 
     #[test]
@@ -1073,8 +1014,7 @@ mod tests {
             max_length: usize,
         }
 
-        let ui: Vec<UiField> =
-            serde_json::from_str(include_str!("../../../src/lib/characterFields.json")).unwrap();
+        let ui: Vec<UiField> = serde_json::from_str(include_str!("../../../src/lib/characterFields.json")).unwrap();
 
         assert_eq!(ui.len(), FIELDS.len());
 
@@ -1124,9 +1064,12 @@ mod tests {
         assert_eq!(s.detail_level, Some(DetailLevel::Advanced));
         assert!(set_detail_level(&pool, "basic").await.unwrap().powers_enabled);
 
-        let c = create_character(&pool, &input("Lyra", "", &[("powers", "Lit les pensées"), ("powerLimits", "Pas plus d'une minute")]))
-            .await
-            .unwrap();
+        let c = create_character(
+            &pool,
+            &input("Lyra", "", &[("powers", "Lit les pensées"), ("powerLimits", "Pas plus d'une minute")]),
+        )
+        .await
+        .unwrap();
         assert_eq!(c.fields["powers"], "Lit les pensées");
 
         // Carte masquée : les champs restent.
@@ -1225,20 +1168,23 @@ mod tests {
     #[tokio::test]
     async fn first_appearance_points_to_an_existing_structure_node() {
         let pool = pool().await;
-        let node = crate::services::structure_service::create_node(&pool, crate::models::project::ProjectType::Novel, None, 1, "Chapitre 1", None)
-            .await
-            .unwrap();
+        let node = crate::services::structure_service::create_node(
+            &pool,
+            crate::models::project::ProjectType::Novel,
+            None,
+            1,
+            "Chapitre 1",
+            None,
+        )
+        .await
+        .unwrap();
 
-        let c = create_character(&pool, &input("Ana", "", &[("firstAppearance", &node.id)]))
-            .await
-            .unwrap();
+        let c = create_character(&pool, &input("Ana", "", &[("firstAppearance", &node.id)])).await.unwrap();
         assert_eq!(c.fields["firstAppearance"], node.id);
 
         // Élément supprimé depuis : la référence est retirée à l'enregistrement.
         crate::services::structure_service::delete_node(&pool, &node.id).await.unwrap();
-        let c = update_character(&pool, &c.id, &input("Ana", "", &[("firstAppearance", &node.id)]))
-            .await
-            .unwrap();
+        let c = update_character(&pool, &c.id, &input("Ana", "", &[("firstAppearance", &node.id)])).await.unwrap();
         assert!(!c.fields.contains_key("firstAppearance"));
     }
 

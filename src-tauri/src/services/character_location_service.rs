@@ -143,11 +143,7 @@ const COLUMNS: &str = "id, character_id, location_id, type, label, description, 
 async fn find(pool: &SqlitePool, id: &str) -> AppResult<CharacterLocation> {
     let sql = format!("SELECT {COLUMNS} FROM character_locations WHERE id = ?");
 
-    sqlx::query_as::<_, CharacterLocation>(&sql)
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or_else(not_found)
+    sqlx::query_as::<_, CharacterLocation>(&sql).bind(id).fetch_optional(pool).await?.ok_or_else(not_found)
 }
 
 /// Tous les liens du projet.
@@ -157,10 +153,7 @@ pub async fn list_links(pool: &SqlitePool) -> AppResult<Vec<CharacterLocation>> 
 }
 
 /// Crée un lien.
-pub async fn create_link(
-    pool: &SqlitePool,
-    input: &CharacterLocationInput,
-) -> AppResult<CharacterLocation> {
+pub async fn create_link(pool: &SqlitePool, input: &CharacterLocationInput) -> AppResult<CharacterLocation> {
     let clean = clean_input(pool, input).await?;
     let id = new_id();
     let now = now_utc();
@@ -190,11 +183,7 @@ pub async fn create_link(
 }
 
 /// Remplace un lien.
-pub async fn update_link(
-    pool: &SqlitePool,
-    id: &str,
-    input: &CharacterLocationInput,
-) -> AppResult<CharacterLocation> {
+pub async fn update_link(pool: &SqlitePool, id: &str, input: &CharacterLocationInput) -> AppResult<CharacterLocation> {
     let clean = clean_input(pool, input).await?;
 
     let result = sqlx::query(
@@ -256,11 +245,7 @@ mod tests {
     use std::collections::BTreeMap;
 
     async fn pool() -> SqlitePool {
-        let pool = SqlitePoolOptions::new()
-            .max_connections(1)
-            .connect("sqlite::memory:")
-            .await
-            .unwrap();
+        let pool = SqlitePoolOptions::new().max_connections(1).connect("sqlite::memory:").await.unwrap();
 
         sqlx::query("PRAGMA foreign_keys = ON").execute(&pool).await.unwrap();
         run_migrations(&pool, &PROJECT_MIGRATOR).await.unwrap();
@@ -316,7 +301,16 @@ mod tests {
         let pool = pool().await;
         let aldric = character(&pool, "Aldric", &[]).await;
         let valona = place(&pool, "Valona", &[]).await;
-        let chapter = structure_service::create_node(&pool, crate::models::project::ProjectType::Novel, None, 0, "Chapitre 1", None).await.unwrap();
+        let chapter = structure_service::create_node(
+            &pool,
+            crate::models::project::ProjectType::Novel,
+            None,
+            0,
+            "Chapitre 1",
+            None,
+        )
+        .await
+        .unwrap();
 
         let link = create_link(&pool, &input(&aldric, &valona, "born")).await.unwrap();
         assert_eq!(link.label, "Maison familiale");

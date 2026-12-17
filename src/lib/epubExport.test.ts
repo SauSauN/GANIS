@@ -30,9 +30,7 @@ describe("export EPUB", () => {
   it("coupe le livre à chaque titre du plus haut niveau", () => {
     const chapters = splitChapters(book);
     expect(chapters.map((c) => c.title)).toEqual(["Partie 1", "Partie 2"]);
-    expect(splitChapters({ ...book, blocks: [{ type: "paragraph", runs: [{ text: "Seul." }] }] }).map((c) => c.title)).toEqual([
-      "Les Plaques & le verre",
-    ]);
+    expect(splitChapters({ ...book, blocks: [{ type: "paragraph", runs: [{ text: "Seul." }] }] }).map((c) => c.title)).toEqual(["Les Plaques & le verre"]);
   });
 
   it("reprend la mise en page dans la feuille de style", () => {

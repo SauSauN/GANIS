@@ -26,22 +26,15 @@ pub struct ChangePasswordInput {
 /// L'adresse est chiffrée avec la clé du compte. Une valeur vide la
 /// supprime.
 #[tauri::command(rename_all = "camelCase")]
-pub async fn update_profile(
-    state: State<'_, AppState>,
-    input: UpdateProfileInput,
-) -> AppResult<UserPublic> {
+pub async fn update_profile(state: State<'_, AppState>, input: UpdateProfileInput) -> AppResult<UserPublic> {
     let (current, account_key) = state.require_session().await?;
 
     let email = auth_service::normalize_email(input.email.as_deref())?;
 
-    let sealed = email
-        .as_deref()
-        .map(|address| user_service::seal_email(&account_key, &current.id, address))
-        .transpose()?;
+    let sealed =
+        email.as_deref().map(|address| user_service::seal_email(&account_key, &current.id, address)).transpose()?;
 
-    let stored =
-        user_service::update_email(&state.app_db, &current.id, sealed.as_deref())
-            .await?;
+    let stored = user_service::update_email(&state.app_db, &current.id, sealed.as_deref()).await?;
 
     // Garde la session en mémoire synchronisée avec la base.
     let updated = state.refresh_current_user(stored).await?;
@@ -55,17 +48,13 @@ pub async fn update_profile(
 /// Le profil est chiffré avec la clé du compte. Tous les champs vides
 /// l'effacent.
 #[tauri::command(rename_all = "camelCase")]
-pub async fn update_author_profile(
-    state: State<'_, AppState>,
-    profile: AuthorProfile,
-) -> AppResult<UserPublic> {
+pub async fn update_author_profile(state: State<'_, AppState>, profile: AuthorProfile) -> AppResult<UserPublic> {
     let (current, account_key) = state.require_session().await?;
 
     let profile = user_service::normalize_profile(profile)?;
     let sealed = user_service::seal_profile(&account_key, &current.id, &profile)?;
 
-    let stored =
-        user_service::update_profile_sealed(&state.app_db, &current.id, sealed.as_deref()).await?;
+    let stored = user_service::update_profile_sealed(&state.app_db, &current.id, sealed.as_deref()).await?;
 
     // Garde la session en mémoire synchronisée avec la base.
     let updated = state.refresh_current_user(stored).await?;
@@ -75,12 +64,8 @@ pub async fn update_author_profile(
 
 /// Change le mot de passe de l'utilisateur connecté.
 #[tauri::command(rename_all = "camelCase")]
-pub async fn change_password(
-    state: State<'_, AppState>,
-    input: ChangePasswordInput,
-) -> AppResult<()> {
-    auth_service::change_password(&state, &input.current_password, &input.new_password)
-        .await
+pub async fn change_password(state: State<'_, AppState>, input: ChangePasswordInput) -> AppResult<()> {
+    auth_service::change_password(&state, &input.current_password, &input.new_password).await
 }
 
 #[derive(serde::Deserialize)]
@@ -92,10 +77,7 @@ pub struct DeleteAccountInput {
 /// Supprime le compte connecté (mot de passe demandé), ses projets privés
 /// et leurs données. La session est fermée.
 #[tauri::command(rename_all = "camelCase")]
-pub async fn delete_account(
-    state: State<'_, AppState>,
-    input: DeleteAccountInput,
-) -> AppResult<()> {
+pub async fn delete_account(state: State<'_, AppState>, input: DeleteAccountInput) -> AppResult<()> {
     let project_ids = auth_service::delete_own_account(&state, &input.password).await?;
 
     for project_id in project_ids {

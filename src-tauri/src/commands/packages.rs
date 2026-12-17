@@ -87,20 +87,10 @@ pub async fn list_my_packages(state: State<'_, AppState>) -> AppResult<Vec<UserP
 
 /// Crée un thème (développeur).
 #[tauri::command(rename_all = "camelCase")]
-pub async fn create_theme_package(
-    state: State<'_, AppState>,
-    input: ThemePackageInput,
-) -> AppResult<UserPackage> {
+pub async fn create_theme_package(state: State<'_, AppState>, input: ThemePackageInput) -> AppResult<UserPackage> {
     let user = state.require_developer().await?;
 
-    package_service::create_theme(
-        &state.app_db,
-        &user,
-        &input.name,
-        &input.description,
-        input.theme,
-    )
-    .await
+    package_service::create_theme(&state.app_db, &user, &input.name, &input.description, input.theme).await
 }
 
 /// Modifie un thème du compte connecté (développeur).
@@ -112,15 +102,7 @@ pub async fn update_theme_package(
 ) -> AppResult<UserPackage> {
     let user = state.require_developer().await?;
 
-    package_service::update_theme(
-        &state.app_db,
-        &user,
-        &package_id,
-        &input.name,
-        &input.description,
-        input.theme,
-    )
-    .await
+    package_service::update_theme(&state.app_db, &user, &package_id, &input.name, &input.description, input.theme).await
 }
 
 /// Supprime un package du compte connecté.

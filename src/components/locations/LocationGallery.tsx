@@ -7,6 +7,7 @@ import { useLocationStore } from "@/stores/locationStore";
 import type { LocationImage } from "@/types";
 import { errorText } from "@/lib/errors";
 import { sessionMap } from "@/lib/sessionCache";
+import { ignoreError } from "@/lib/problemReport";
 
 /** Images déjà chargées (par identifiant), gardées le temps de la session. */
 const urlCache = sessionMap<string, string>();
@@ -71,7 +72,7 @@ export function LocationGallery({ label, projectId, locationId, disabled }: Loca
           urlCache.set(image.id, url);
           setUrls((current) => ({ ...current, [image.id]: url }));
         })
-        .catch(() => {})
+        .catch(ignoreError)
         .finally(() => inflight.delete(image.id));
     }
   }, [images, projectId, urls]);

@@ -19,6 +19,7 @@ import { useStructureStore } from "@/stores/structureStore";
 import { useWorldStore } from "@/stores/worldStore";
 import type { PlotLane } from "@/lib/plot";
 import type { Character, Location, NoteSummary, StructureNode, WorldEntry, WorldModule } from "@/types";
+import { loose } from "@/i18n/loose";
 
 /*
  * Menus clic droit des lignes du panneau du milieu, un par module. Chacun
@@ -29,7 +30,7 @@ type Row = (onContextMenu: (event: ReactMouseEvent<HTMLElement>) => void) => Rea
 
 function usePanelText() {
   const { t } = useTranslation("common");
-  return t as unknown as (key: string, options?: Record<string, unknown>) => string;
+  return loose(t);
 }
 
 export function CharacterItemMenu({ projectId, character, onOpen, children }: { projectId: string; character: Character; onOpen: () => void; children: Row }) {

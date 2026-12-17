@@ -18,8 +18,8 @@ use serde_json::{Map, Value};
 use sqlx::SqlitePool;
 
 use crate::error::{AppError, AppResult};
-use crate::services::{manga_service, series_service};
 use crate::services::trash_service::{bind, quote, select_rows, table_columns, Val};
+use crate::services::{manga_service, series_service};
 use crate::utils::{new_id, now_utc};
 
 /// Durée de conservation du journal.
@@ -116,18 +116,17 @@ pub async fn record(pool: &SqlitePool, action: &str, kind: &str, item_id: &str, 
         }
     }
 
-    let result = sqlx::query(
-        "INSERT INTO activity (id, at, action, kind, item_id, label, detail) VALUES (?, ?, ?, ?, ?, ?, ?)",
-    )
-    .bind(new_id())
-    .bind(now_utc())
-    .bind(action)
-    .bind(kind)
-    .bind(item_id)
-    .bind(&label)
-    .bind(detail)
-    .execute(pool)
-    .await;
+    let result =
+        sqlx::query("INSERT INTO activity (id, at, action, kind, item_id, label, detail) VALUES (?, ?, ?, ?, ?, ?, ?)")
+            .bind(new_id())
+            .bind(now_utc())
+            .bind(action)
+            .bind(kind)
+            .bind(item_id)
+            .bind(&label)
+            .bind(detail)
+            .execute(pool)
+            .await;
 
     if let Err(error) = result {
         tracing::warn!(%error, "Journal du projet : écriture impossible");
@@ -191,13 +190,12 @@ pub async fn first_work_year(pool: &SqlitePool) -> AppResult<Option<i32>> {
 
 /// Suppression : le nom et l'élément sont lus dans la corbeille.
 pub async fn record_deleted(pool: &SqlitePool, trash_id: &str) {
-    let row: Option<(String, String, String)> =
-        sqlx::query_as("SELECT kind, item_id, label FROM trash WHERE id = ?")
-            .bind(trash_id)
-            .fetch_optional(pool)
-            .await
-            .ok()
-            .flatten();
+    let row: Option<(String, String, String)> = sqlx::query_as("SELECT kind, item_id, label FROM trash WHERE id = ?")
+        .bind(trash_id)
+        .fetch_optional(pool)
+        .await
+        .ok()
+        .flatten();
     if let Some((kind, item_id, label)) = row {
         record(pool, "deleted", &kind, &item_id, &label, trash_id).await;
     }
@@ -314,13 +312,51 @@ async fn insert_version(pool: &SqlitePool, kind: &str, item_id: &str, name: &str
 /// Garde l'état actuel d'un élément avant une modification, sauf si une
 /// version a déjà été prise il y a moins de 10 minutes (même séance).
 /// Une erreur ne fait jamais échouer la modification.
+///
+/// Les commandes utilisent plutôt `capture_before` : la copie n'y est
+/// enregistrée que si la modification réussit.
 pub async fn snapshot_before(pool: &SqlitePool, kind: &str, item_id: &str) {
-    if let Err(error) = try_snapshot(pool, kind, item_id).await {
-        tracing::warn!(%error, kind, "Version : copie impossible");
+    capture_before(pool, kind, item_id).await.save(pool).await;
+}
+
+/// État d'un élément copié avant une modification (voir `capture_before`).
+#[must_use = "la copie n'est gardée qu'après `save`"]
+pub struct PendingSnapshot {
+    kind: String,
+    item_id: String,
+    row: Option<Row>,
+}
+
+/// Copie l'état actuel d'un élément avant une modification, sans l'écrire.
+/// `PendingSnapshot::save`, appelée une fois la modification réussie, en
+/// fait une version : une modification refusée ne laisse ainsi aucune
+/// version orpheline. Rien n'est copié si une version a déjà été prise il y
+/// a moins de 10 minutes (même séance). Une erreur ne fait jamais échouer
+/// la modification.
+pub async fn capture_before(pool: &SqlitePool, kind: &str, item_id: &str) -> PendingSnapshot {
+    let row = match try_capture(pool, kind, item_id).await {
+        Ok(row) => row,
+        Err(error) => {
+            tracing::warn!(%error, kind, "Version : copie impossible");
+            None
+        }
+    };
+    PendingSnapshot { kind: kind.to_owned(), item_id: item_id.to_owned(), row }
+}
+
+impl PendingSnapshot {
+    /// Enregistre la copie comme version (sans effet s'il n'y en a pas).
+    pub async fn save(self, pool: &SqlitePool) {
+        let Some(row) = self.row else {
+            return;
+        };
+        if let Err(error) = insert_version(pool, &self.kind, &self.item_id, "", &row).await {
+            tracing::warn!(%error, kind = %self.kind, "Version : copie impossible");
+        }
     }
 }
 
-async fn try_snapshot(pool: &SqlitePool, kind: &str, item_id: &str) -> AppResult<()> {
+async fn try_capture(pool: &SqlitePool, kind: &str, item_id: &str) -> AppResult<Option<Row>> {
     let recent: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM versions WHERE kind = ? AND item_id = ? \
          AND created_at >= strftime('%Y-%m-%dT%H:%M:%SZ', 'now', ?)",
@@ -331,13 +367,10 @@ async fn try_snapshot(pool: &SqlitePool, kind: &str, item_id: &str) -> AppResult
     .fetch_one(pool)
     .await?;
     if recent > 0 {
-        return Ok(());
+        return Ok(None);
     }
 
-    if let Some(row) = current_row(pool, kind, item_id).await? {
-        insert_version(pool, kind, item_id, "", &row).await?;
-    }
-    Ok(())
+    current_row(pool, kind, item_id).await
 }
 
 /// Crée une version nommée de l'état actuel (« Avant réécriture »).
@@ -378,11 +411,10 @@ pub async fn list_versions(pool: &SqlitePool, kind: &str, item_id: &str) -> AppR
 /// Remet un élément dans l'état d'une version. L'état actuel est d'abord
 /// gardé (version « Avant restauration »). Renvoie le type et l'identifiant.
 pub async fn restore_version(pool: &SqlitePool, version_id: &str) -> AppResult<(String, String)> {
-    let row: Option<(String, String, String)> =
-        sqlx::query_as("SELECT kind, item_id, data FROM versions WHERE id = ?")
-            .bind(version_id)
-            .fetch_optional(pool)
-            .await?;
+    let row: Option<(String, String, String)> = sqlx::query_as("SELECT kind, item_id, data FROM versions WHERE id = ?")
+        .bind(version_id)
+        .fetch_optional(pool)
+        .await?;
     let Some((kind, item_id, data)) = row else {
         return Err(version_not_found());
     };
@@ -394,10 +426,16 @@ pub async fn restore_version(pool: &SqlitePool, version_id: &str) -> AppResult<(
 
     // Colonnes existant encore (le schéma a pu changer depuis la version).
     let table = table_of(&kind)?;
-    let existing: Vec<String> = current.iter().map(|(column, _)| column.clone()).filter(|column| column != PANELS_COLUMN && column != SCREENPLAY_COLUMN).collect();
+    let existing: Vec<String> = current
+        .iter()
+        .map(|(column, _)| column.clone())
+        .filter(|column| column != PANELS_COLUMN && column != SCREENPLAY_COLUMN)
+        .collect();
     let mut sets: Vec<(&str, Val)> = saved
         .iter()
-        .filter(|(column, _)| existing.contains(column) && !KEPT_COLUMNS.contains(&column.as_str()) && column != "updated_at")
+        .filter(|(column, _)| {
+            existing.contains(column) && !KEPT_COLUMNS.contains(&column.as_str()) && column != "updated_at"
+        })
         .map(|(column, value)| (column.as_str(), value.clone()))
         .collect();
     if existing.iter().any(|c| c == "updated_at") {
@@ -415,7 +453,9 @@ pub async fn restore_version(pool: &SqlitePool, version_id: &str) -> AppResult<(
     }
     query = query.bind(&item_id);
     query.execute(pool).await.map_err(|e| {
-        AppError::conflict("Cette version ne peut plus être restaurée.").with_key("history.restoreFailed").with_detail(e)
+        AppError::conflict("Cette version ne peut plus être restaurée.")
+            .with_key("history.restoreFailed")
+            .with_detail(e)
     })?;
 
     // Les cases de la version (absentes des versions anciennes : inchangées).

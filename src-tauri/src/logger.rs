@@ -33,9 +33,8 @@ pub fn init(log_dir: &Path) -> Result<LogGuard, String> {
     // Requêtes SQL jamais journalisées : le texte d'une requête peut
     // contenir une clé de chiffrement (`PRAGMA key = x'…'`, `ATTACH … KEY`)
     // ou des données de l'utilisateur.
-    let filter = tracing_subscriber::filter::Targets::new()
-        .with_default(level)
-        .with_target("sqlx::query", LevelFilter::OFF);
+    let filter =
+        tracing_subscriber::filter::Targets::new().with_default(level).with_target("sqlx::query", LevelFilter::OFF);
 
     tracing_subscriber::registry()
         .with(filter)

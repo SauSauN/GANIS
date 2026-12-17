@@ -135,7 +135,9 @@ async fn clean(pool: &SqlitePool, input: &GlossaryInput) -> AppResult<(String, S
         }
     }
     if links.len() > MAX_LINKS {
-        return Err(AppError::validation("Trop de fiches liées.").with_key("glossary.tooManyLinks").with_param("max", MAX_LINKS));
+        return Err(AppError::validation("Trop de fiches liées.")
+            .with_key("glossary.tooManyLinks")
+            .with_param("max", MAX_LINKS));
     }
     for link in &links {
         let table = LINK_KINDS
@@ -152,7 +154,8 @@ async fn clean(pool: &SqlitePool, input: &GlossaryInput) -> AppResult<(String, S
         }
     }
 
-    let links = serde_json::to_string(&links).map_err(|e| AppError::internal("Glossaire : liens illisibles").with_detail(e))?;
+    let links =
+        serde_json::to_string(&links).map_err(|e| AppError::internal("Glossaire : liens illisibles").with_detail(e))?;
     Ok((term.to_owned(), definition.to_owned(), category.to_owned(), links))
 }
 
@@ -169,12 +172,7 @@ pub async fn list(pool: &SqlitePool) -> AppResult<Vec<GlossaryTerm>> {
 
 pub async fn get(pool: &SqlitePool, id: &str) -> AppResult<GlossaryTerm> {
     let sql = format!("SELECT {COLUMNS} FROM glossary_terms WHERE id = ?");
-    sqlx::query_as::<_, Row>(&sql)
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .map(GlossaryTerm::from)
-        .ok_or_else(not_found)
+    sqlx::query_as::<_, Row>(&sql).bind(id).fetch_optional(pool).await?.map(GlossaryTerm::from).ok_or_else(not_found)
 }
 
 pub async fn create(pool: &SqlitePool, input: &GlossaryInput) -> AppResult<GlossaryTerm> {
@@ -224,10 +222,8 @@ pub async fn delete(pool: &SqlitePool, id: &str) -> AppResult<String> {
     if snapshot.is_empty() {
         return Err(not_found());
     }
-    let label: String = sqlx::query_scalar("SELECT term FROM glossary_terms WHERE id = ?")
-        .bind(id)
-        .fetch_one(&mut *tx)
-        .await?;
+    let label: String =
+        sqlx::query_scalar("SELECT term FROM glossary_terms WHERE id = ?").bind(id).fetch_one(&mut *tx).await?;
 
     sqlx::query("DELETE FROM glossary_terms WHERE id = ?").bind(id).execute(&mut *tx).await?;
 
@@ -275,12 +271,15 @@ mod tests {
         let pool = pool().await;
         create(&pool, &input("  zéphyr ")).await.unwrap();
         create(&pool, &input("Lunéa")).await.unwrap();
-        let ancre = create(&pool, &GlossaryInput {
-            term: "ancre".into(),
-            definition: " Pierre des marées ".into(),
-            category: "Objet".into(),
-            links: vec![],
-        })
+        let ancre = create(
+            &pool,
+            &GlossaryInput {
+                term: "ancre".into(),
+                definition: " Pierre des marées ".into(),
+                category: "Objet".into(),
+                links: vec![],
+            },
+        )
         .await
         .unwrap();
 
@@ -288,7 +287,8 @@ mod tests {
         assert_eq!(terms, ["ancre", "Lunéa", "zéphyr"]);
         assert_eq!(ancre.definition, "Pierre des marées");
 
-        let updated = update(&pool, &ancre.id, &GlossaryInput { term: "Ancre".into(), ..Default::default() }).await.unwrap();
+        let updated =
+            update(&pool, &ancre.id, &GlossaryInput { term: "Ancre".into(), ..Default::default() }).await.unwrap();
         assert_eq!(updated.term, "Ancre");
         assert_eq!(updated.category, "");
         assert!(update(&pool, "absent", &input("x")).await.is_err());
@@ -299,9 +299,17 @@ mod tests {
         let pool = pool().await;
         assert!(create(&pool, &input("   ")).await.is_err());
         assert!(create(&pool, &input(&"a".repeat(MAX_TERM_CHARS + 1))).await.is_err());
-        let bad_kind = GlossaryInput { term: "x".into(), links: vec![GlossaryLink { kind: "plot".into(), id: "1".into() }], ..Default::default() };
+        let bad_kind = GlossaryInput {
+            term: "x".into(),
+            links: vec![GlossaryLink { kind: "plot".into(), id: "1".into() }],
+            ..Default::default()
+        };
         assert!(create(&pool, &bad_kind).await.is_err());
-        let missing = GlossaryInput { term: "x".into(), links: vec![GlossaryLink { kind: "character".into(), id: "absent".into() }], ..Default::default() };
+        let missing = GlossaryInput {
+            term: "x".into(),
+            links: vec![GlossaryLink { kind: "character".into(), id: "absent".into() }],
+            ..Default::default()
+        };
         assert!(create(&pool, &missing).await.is_err());
         assert!(list(&pool).await.unwrap().is_empty());
     }
@@ -311,9 +319,12 @@ mod tests {
         let pool = pool().await;
         let sora = character(&pool).await;
         let link = GlossaryLink { kind: "character".into(), id: sora.clone() };
-        let term = create(&pool, &GlossaryInput { term: "Sans-lune".into(), links: vec![link.clone(), link.clone()], ..Default::default() })
-            .await
-            .unwrap();
+        let term = create(
+            &pool,
+            &GlossaryInput { term: "Sans-lune".into(), links: vec![link.clone(), link.clone()], ..Default::default() },
+        )
+        .await
+        .unwrap();
         assert_eq!(term.links, vec![link]);
 
         // La fiche supprimée reste citée : l'interface l'ignore.
@@ -324,9 +335,12 @@ mod tests {
     #[tokio::test]
     async fn delete_goes_to_trash_and_restores() {
         let pool = pool().await;
-        let term = create(&pool, &GlossaryInput { term: "Ressac".into(), definition: "Premier rang".into(), ..Default::default() })
-            .await
-            .unwrap();
+        let term = create(
+            &pool,
+            &GlossaryInput { term: "Ressac".into(), definition: "Premier rang".into(), ..Default::default() },
+        )
+        .await
+        .unwrap();
         let trash_id = delete(&pool, &term.id).await.unwrap();
         assert!(list(&pool).await.unwrap().is_empty());
         assert!(delete(&pool, &term.id).await.is_err());

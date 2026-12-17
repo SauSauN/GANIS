@@ -7,6 +7,7 @@ import { useStructureStore } from "@/stores/structureStore";
 import type { ExtraPageInput, ExtraPagePlacement, ExtraPageUpdate, MangaExtraPage, MangaSettings, Panel, ProductionStage } from "@/types";
 import { errorText } from "@/lib/errors";
 import { onSessionEnd } from "@/lib/sessionCache";
+import { onTrashRestored } from "@/lib/trashEvents";
 
 /*
  * Scénario de manga du projet ouvert : seuils d'alerte du volume de texte,
@@ -182,3 +183,9 @@ export function useScriptPanelsIf(projectId: string, enabled: boolean) {
 
 // Fin de session (déconnexion, autre compte) : plus rien de ce projet en mémoire.
 onSessionEnd(() => useMangaStore.setState(useMangaStore.getInitialState(), true));
+
+// Corbeille : pages hors récit (et celles d'un tome restauré).
+onTrashRestored((projectId, kind) => {
+  const manga = useMangaStore.getState();
+  if (manga.projectId === projectId && manga.extras && (kind === "mangaExtraPage" || kind === "structureNode")) return manga.fetchExtras(projectId);
+});

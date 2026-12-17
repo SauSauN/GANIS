@@ -5,9 +5,9 @@ import { setRuleEnabled } from "@/lib/coherence/settings";
 import { COHERENCE_FAMILIES, type CoherenceIssue } from "@/lib/coherence/types";
 import { cn } from "@/lib/utils";
 import type { useCoherenceAnalysis } from "./useCoherenceAnalysis";
+import { loose } from "@/i18n/loose";
 
 type Analysis = ReturnType<typeof useCoherenceAnalysis>;
-type LooseT = (key: string, options?: Record<string, unknown>) => string;
 
 const KNOWN = new Set(RULES.map((rule) => rule.id));
 
@@ -50,7 +50,7 @@ export function RulesToggle({ analysis }: { analysis: Analysis }) {
  */
 export function RuleSettings({ analysis }: { analysis: Analysis }) {
   const { t } = useTranslation("coherence");
-  const tAny = t as unknown as LooseT;
+  const tAny = loose(t);
   const { settings, change, result } = analysis;
   const disabled = new Set(settings.disabledRules);
 

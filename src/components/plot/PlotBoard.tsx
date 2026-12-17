@@ -1,16 +1,6 @@
-import { StatusMark, statusProgress } from "@/components/common/StatusMark";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type PointerEvent as ReactPointerEvent,
-} from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, Columns3, Eye, ListX, Plus } from "lucide-react";
+import { Columns3, Eye, ListX, Plus } from "lucide-react";
 import {
   addEvent,
   addEventSmart,
@@ -23,21 +13,7 @@ import {
   nudgeSelected,
   openOrCreateAt,
 } from "@/components/plot/actions";
-import {
-  cardOrigin,
-  cellCenter,
-  clampZoom,
-  ZOOM_MAX,
-  ZOOM_MIN,
-  GUTTER,
-  HEAD,
-  linkPath,
-  metrics,
-  rowAt,
-  rowTop,
-  slotAt,
-  TENSION_W,
-} from "@/components/plot/geometry";
+import { cardOrigin, cellCenter, clampZoom, ZOOM_MAX, ZOOM_MIN, GUTTER, HEAD, metrics, rowAt, slotAt, TENSION_W } from "@/components/plot/geometry";
 import { PlotBoardToolbar } from "@/components/plot/PlotBoardToolbar";
 import { PlotBoardFooter } from "@/components/plot/PlotBoardFooter";
 import { PlotPanel } from "@/components/plot/PlotPanel";
@@ -55,32 +31,24 @@ import {
   firstPlotEvent,
   filterActive,
   matchesFilter,
-  momentNumber,
   occupant,
   pastRowsCount,
   rowsCount,
-  STATUS_COLORS,
-  STATUS_ORDER,
   visibleLanes,
   type PlotEvent,
   type PlotFilter,
 } from "@/lib/plot";
-import { cn } from "@/lib/utils";
 import { usePlotStore, useProjectPlot } from "@/stores/plotStore";
 import { useStatusZoom } from "@/stores/zoomStore";
 import { BoardSvg } from "@/components/plot/BoardSvg";
-import { InlineTitle } from "@/components/plot/InlineTitle";
-import { doubleClickHint } from "@/lib/doubleClick";
 import { INFO_KEY, PANEL_KEY, readView, writeView } from "@/components/plot/plotViewPrefs";
 import { TensionCurve } from "@/components/plot/TensionCurve";
 import { TabLoading } from "@/components/common/TabLoading";
 import { readStored, writeStored } from "@/lib/storage";
-
-type Drag =
-  | { type: "move"; id: string; left: number; top: number; column: number; row: number; moved: boolean }
-  | { type: "link"; from: string; x: number; y: number; over: string | null; slot: { column: number; row: number } | null }
-  | { type: "lane"; id: string; dx: number; target: number; moved: boolean }
-  | null;
+import { PlotEventCard } from "@/components/plot/PlotEventCard";
+import { PlotBoardOverlay, PlotLaneHeaders, PlotMoments } from "@/components/plot/PlotBoardParts";
+import { handlePlotBoardKey } from "@/components/plot/plotBoardKeys";
+import { usePlotAutoScroll, type Drag } from "@/components/plot/usePlotAutoScroll";
 
 interface PlotBoardProps {
   projectId: string;
@@ -111,20 +79,8 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
   const [view, setViewState] = useState<PlotView>(readView);
   const [filter, setFilter] = useState<PlotFilter>(EMPTY_FILTER);
   const [clean, setClean] = useState(false);
-  const [panelOpen, setPanelOpen] = useState(() => {
-    try {
-      return readStored(PANEL_KEY) !== "0";
-    } catch {
-      return true;
-    }
-  });
-  const [infoOpen, setInfoOpen] = useState(() => {
-    try {
-      return readStored(INFO_KEY) === "1";
-    } catch {
-      return false;
-    }
-  });
+  const [panelOpen, setPanelOpen] = useState(() => readStored(PANEL_KEY) !== "0");
+  const [infoOpen, setInfoOpen] = useState(() => readStored(INFO_KEY) === "1");
   const [menuOpen, setMenuOpen] = useState(false);
   const [tour, setTour] = useState<TourState | null>(null);
   const [drag, setDrag] = useState<Drag>(null);
@@ -278,42 +234,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
 
   // --- Glisser : cartes, liens, trames, tension ----------------------------
 
-  const pointer = useRef({ x: 0, y: 0 });
-  const autoScroll = useRef<number | null>(null);
-
-  const stagePoint = useCallback(() => {
-    const rect = stageRef.current!.getBoundingClientRect();
-    return { x: pointer.current.x - rect.left, y: pointer.current.y - rect.top };
-  }, []);
-
-  const startAutoScroll = useCallback((apply: () => void) => {
-    const tick = () => {
-      const scroller = scrollerRef.current;
-      if (scroller) {
-        const r = scroller.getBoundingClientRect();
-        const M = 56;
-        const p = pointer.current;
-        let dx = 0;
-        let dy = 0;
-        if (p.y > r.bottom - M) dy = Math.min(20, (p.y - (r.bottom - M)) / 3 + 2);
-        else if (p.y < r.top + HEAD + M) dy = -Math.min(20, (r.top + HEAD + M - p.y) / 3 + 2);
-        if (p.x > r.right - M) dx = Math.min(20, (p.x - (r.right - M)) / 3 + 2);
-        else if (p.x < r.left + GUTTER + M) dx = -Math.min(20, (r.left + GUTTER + M - p.x) / 3 + 2);
-        if (dx || dy) {
-          scroller.scrollLeft += dx;
-          scroller.scrollTop += dy;
-          apply();
-        }
-      }
-      autoScroll.current = requestAnimationFrame(tick);
-    };
-    autoScroll.current = requestAnimationFrame(tick);
-  }, []);
-
-  const stopAutoScroll = useCallback(() => {
-    if (autoScroll.current !== null) cancelAnimationFrame(autoScroll.current);
-    autoScroll.current = null;
-  }, []);
+  const { pointer, stagePoint, start: startAutoScroll, stop: stopAutoScroll, running: autoScrolling } = usePlotAutoScroll(scrollerRef, stageRef);
 
   function startMove(event: ReactPointerEvent, plotEvent: PlotEvent) {
     if ((event.pointerType === "mouse" && event.button !== 0) || editing === plotEvent.id) return;
@@ -385,7 +306,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
     };
     const onMove = (e: PointerEvent) => {
       pointer.current = { x: e.clientX, y: e.clientY };
-      if (autoScroll.current === null) startAutoScroll(apply);
+      if (!autoScrolling()) startAutoScroll(apply);
       apply();
     };
     const end = (commit: boolean) => {
@@ -549,73 +470,31 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
 
   // --- Clavier -------------------------------------------------------------
 
-  function onKeyDown(event: ReactKeyboardEvent) {
-    const el = event.target as HTMLElement;
-    const typing = el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName);
-    const mod = event.ctrlKey || event.metaKey;
-    const key = event.key.toLowerCase();
-
-    if (mod && !typing && key === "z") {
-      event.preventDefault();
-      event.stopPropagation();
-      if (event.shiftKey) redo();
-      else undo();
-      return;
-    }
-    if (mod && !typing && key === "y") {
-      event.preventDefault();
-      event.stopPropagation();
-      redo();
-      return;
-    }
-    if (mod && key === "b") {
-      event.preventDefault();
-      onPanelButton();
-      return;
-    }
-    if (event.key === "Escape") {
-      if (tour) setTour(null);
-      else if (menuOpen) setMenuOpen(false);
-      else if (selection) select(null);
-      else if (clean) setClean(false);
-      else return;
-      event.stopPropagation();
-      return;
-    }
-    if (typing) return;
-    if (tour && (event.key === "ArrowRight" || event.key === "ArrowLeft")) return; // géré par le parcours
-    if ((event.key === "Delete" || event.key === "Backspace") && selection) {
-      if (selection.type === "event") {
-        event.preventDefault();
-        deleteEvent(projectId, selection.id);
-      } else if (selection.type === "link") {
-        event.preventDefault();
-        deleteLink(projectId, selection.id);
-      }
-      return;
-    }
-    if (event.altKey && selection?.type === "event") {
-      const delta = ({ ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] } as Record<string, [number, number]>)[event.key];
-      if (delta) {
-        event.preventDefault();
-        nudgeSelected(projectId, delta[0], delta[1]);
-        scrollToEvent(selection.id);
-      }
-      return;
-    }
-    if (!mod && !event.altKey) {
-      if (event.key === "+" || event.key === "=") {
-        event.preventDefault();
-        setZoom(view.zoom * 1.15);
-      } else if (event.key === "-" || event.key === "_") {
-        event.preventDefault();
-        setZoom(view.zoom / 1.15);
-      } else if (event.key === "0") {
-        event.preventDefault();
-        fitZoom();
-      }
-    }
-  }
+  const onKeyDown = (event: React.KeyboardEvent) =>
+    handlePlotBoardKey(event, {
+      selection,
+      touring: Boolean(tour),
+      undo,
+      redo,
+      togglePanel: onPanelButton,
+      escape: () => {
+        if (tour) setTour(null);
+        else if (menuOpen) setMenuOpen(false);
+        else if (selection) select(null);
+        else if (clean) setClean(false);
+        else return false;
+        return true;
+      },
+      deleteEvent: (id) => deleteEvent(projectId, id),
+      deleteLink: (id) => deleteLink(projectId, id),
+      nudge: (id, rows, columns) => {
+        nudgeSelected(projectId, rows, columns);
+        scrollToEvent(id);
+      },
+      zoomIn: () => setZoom(view.zoom * 1.15),
+      zoomOut: () => setZoom(view.zoom / 1.15),
+      fitZoom,
+    });
 
   /**
    * Double-clic sur l'en-tête d'une piste : la sélectionne, ouvre le
@@ -651,20 +530,12 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
   /** Ouvre ou ferme le panneau (choix mémorisé sur l'appareil). */
   function setPanel(open: boolean) {
     setPanelOpen(open);
-    try {
-      writeStored(PANEL_KEY, open ? "1" : "0");
-    } catch {
-      // Préférence gardée pour cette séance.
-    }
+    writeStored(PANEL_KEY, open ? "1" : "0");
   }
 
   function toggleInfo() {
     setInfoOpen((open) => {
-      try {
-        writeStored(INFO_KEY, open ? "0" : "1");
-      } catch {
-        // Préférence gardée pour cette séance.
-      }
+      writeStored(INFO_KEY, open ? "0" : "1");
       return !open;
     });
   }
@@ -826,88 +697,30 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
                   <span className="text-xs text-muted-foreground">{t("board.tensionHint")}</span>
                 </div>
               )}
-              {lanes.map((lane, index) => {
-                const dragging = drag?.type === "lane" && drag.id === lane.id;
-                return (
-                  // En-tête de piste : un groupe (pas un bouton) qui contient le
-                  // bouton de sélection (toute la surface) et le bouton « + ».
-                  <div
-                    key={lane.id}
-                    role="group"
-                    aria-label={t("board.laneAria", { name: lane.name, index: index + 1 })}
-                    onPointerDown={(e) => !(e.target as Element).closest("[data-add]") && startLaneDrag(e, lane.id)}
-                    onDoubleClick={(e) => !(e.target as Element).closest("[data-add]") && renameLane(lane.id)}
-                    className={cn(
-                      "group relative flex shrink-0 cursor-pointer flex-col justify-center border-r border-border/60 pr-10 pl-6 select-none hover:bg-muted/50 has-[[data-select]:focus-visible]:ring-2 has-[[data-select]:focus-visible]:ring-ring has-[[data-select]:focus-visible]:ring-inset",
-                      lane.main && "bg-[color-mix(in_oklch,var(--lane)_10%,transparent)]",
-                      selectedLane === lane.id && "shadow-[inset_0_-3px_0_var(--lane)]",
-                      dragging && "z-40 cursor-grabbing bg-card opacity-95 shadow-lg",
-                    )}
-                    style={{
-                      width: m.lane,
-                      borderTop: `${lane.main ? 6 : 4}px solid ${lane.color}`,
-                      ["--lane" as string]: lane.color,
-                      transform: dragging ? `translateX(${drag.dx}px)` : undefined,
-                    }}
-                    title={`${lane.main ? t("board.mainLane") : lane.characterId && links.characterName(lane.characterId) ? t("board.characterLane", { name: links.characterName(lane.characterId) }) : t("board.parallelLane")} · ${t("board.dragLane")} · ${doubleClickHint("renameLane")}`}
-                  >
-                    {/* Clavier : sélectionne la piste. À la souris, le clic est
-                      géré par le glisser (un clic sans déplacement sélectionne). */}
-                    <button
-                      type="button"
-                      data-select
-                      aria-pressed={selectedLane === lane.id}
-                      aria-label={t("board.laneAria", { name: lane.name, index: index + 1 })}
-                      onClick={(e) => e.detail === 0 && select({ type: "lane", id: lane.id })}
-                      className="absolute inset-0 outline-none"
-                    />
-                    <span
-                      className="absolute top-1/2 left-2 h-5 w-2.5 -translate-y-1/2 cursor-grab opacity-40 group-hover:opacity-90"
-                      aria-hidden="true"
-                      style={{ background: "radial-gradient(circle, currentColor 1.2px, transparent 1.6px) 0 0 / 5px 6px" }}
-                    />
-                    <span className={cn("truncate font-semibold", lane.main ? "text-[0.95rem]" : "text-sm")}>{lane.name || t("untitled")}</span>
-                    <button
-                      type="button"
-                      data-add
-                      onClick={() => addEvent(projectId, lane.id)}
-                      style={{ zIndex: 1 }}
-                      aria-label={t("board.addTo", { name: lane.name })}
-                      title={t("board.addTo", { name: lane.name })}
-                      className="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground hover:bg-primary/80 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
-                    >
-                      <Plus className="size-3.5" />
-                    </button>
-                  </div>
-                );
-              })}
+              <PlotLaneHeaders
+                lanes={lanes}
+                m={m}
+                links={links}
+                selectedLane={selectedLane}
+                dragging={drag?.type === "lane" ? { id: drag.id, dx: drag.dx } : null}
+                onStartDrag={startLaneDrag}
+                onRename={renameLane}
+                onSelect={(id) => select({ type: "lane", id })}
+                onAdd={(id) => addEvent(projectId, id)}
+              />
             </div>
 
             <div className="flex w-max min-w-full">
               {/* Moments */}
               <div className="sticky left-0 z-10 shrink-0 border-r bg-background" style={{ width: GUTTER, height }}>
-                {Array.from({ length: total }, (_, index) => {
-                  const row = index - past;
-                  const isRow = selection?.type === "row" && selection.id === row;
-                  const label = data.rowLabels[row];
-                  return (
-                    <button
-                      key={row}
-                      type="button"
-                      onClick={() => select({ type: "row", id: row })}
-                      title={row < 0 ? t("board.pastMoment", { number: momentNumber(row) }) : t("board.moment", { number: momentNumber(row) })}
-                      className={cn(
-                        "absolute inset-x-0 flex flex-col items-center justify-center gap-0.5 px-1 text-center hover:bg-muted",
-                        row < 0 && "text-muted-foreground",
-                        isRow && "bg-muted shadow-[inset_3px_0_0_var(--foreground)]",
-                      )}
-                      style={{ top: index * m.row, height: m.row }}
-                    >
-                      <span className="text-sm font-semibold tabular-nums">{momentNumber(row)}</span>
-                      {label && <span className="line-clamp-2 text-xs leading-tight break-words text-muted-foreground">{label}</span>}
-                    </button>
-                  );
-                })}
+                <PlotMoments
+                  total={total}
+                  past={past}
+                  rowHeight={m.row}
+                  rowLabels={data.rowLabels}
+                  selectedRow={selection?.type === "row" ? selection.id : null}
+                  onSelect={(row) => select({ type: "row", id: row })}
+                />
               </div>
 
               {/* Tension (à gauche, toujours visible) */}
@@ -998,205 +811,57 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
                 {data.events.map((event) => {
                   const column = columnOf(event.laneId);
                   if (column < 0) return null;
-                  const lane = lanes[column];
                   const isDragging = drag?.type === "move" && drag.id === event.id;
-                  const origin = isDragging ? { left: drag.left, top: drag.top } : cardOrigin(m, column, event.row);
                   const selected = selection?.type === "event" && selection.id === event.id;
-                  const people = event.characterIds.map((id) => ({ id, name: links.characterName(id) })).filter((p) => p.name);
-                  const pov = event.povId ? links.characterName(event.povId) : null;
-                  const place = event.locationId ? links.locationName(event.locationId) : null;
-                  const node = event.nodeId ? links.nodeLabel(event.nodeId) : null;
-                  const target = drag?.type === "link" && drag.over === event.id;
                   return (
-                    <div
+                    <PlotEventCard
                       key={event.id}
-                      data-event={event.id}
-                      // Pendant la modification du titre, la carte contient un
-                      // champ : elle cesse alors d'être un bouton.
-                      role={editing === event.id ? "group" : "button"}
-                      tabIndex={editing === event.id ? undefined : 0}
-                      aria-pressed={editing === event.id ? undefined : selected}
-                      aria-label={t("board.eventAria", {
-                        title: event.title || t("untitled"),
-                        lane: lane.name,
-                        moment: momentNumber(event.row),
-                        status: t(`status.${event.status}`),
-                      })}
-                      title={event.note || undefined}
-                      onPointerDown={(e) => {
-                        if ((e.target as Element).closest("[data-handle]") || (e.target as Element).closest("textarea")) return;
-                        startMove(e, event);
-                      }}
-                      onDoubleClick={(e) => {
-                        e.stopPropagation();
-                        setEditing(event.id);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.target !== e.currentTarget) return;
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          select({ type: "event", id: event.id });
-                        } else if (e.key === "F2") {
-                          e.preventDefault();
-                          setEditing(event.id);
+                      event={event}
+                      lane={lanes[column]}
+                      m={m}
+                      origin={isDragging ? { left: drag.left, top: drag.top } : cardOrigin(m, column, event.row)}
+                      links={links}
+                      selected={selected}
+                      dimmed={dimmed(event)}
+                      dragging={isDragging}
+                      linkTarget={drag?.type === "link" && drag.over === event.id}
+                      linkSource={drag?.type === "link" && drag.from === event.id}
+                      editing={editing === event.id}
+                      showNote={view.notes}
+                      onStartMove={(e) => startMove(e, event)}
+                      onStartLink={(e) => startLink(e, event)}
+                      onSelect={() => select({ type: "event", id: event.id })}
+                      onEdit={() => setEditing(event.id)}
+                      onTitleDone={(value) => {
+                        setEditing(null);
+                        if (value !== null && value !== event.title) {
+                          mutate(projectId, (d) => {
+                            const e = eventOf(d, event.id);
+                            if (e) e.title = value || t("untitled");
+                          });
                         }
                       }}
-                      className={cn(
-                        "group/card absolute z-[2] cursor-grab touch-none overflow-visible rounded-md border bg-card shadow-sm transition-[opacity,box-shadow] select-none hover:border-[var(--lane)] focus-visible:outline-none",
-                        lane.main && "bg-[color-mix(in_oklch,var(--lane)_6%,var(--card))]",
-                        selected && "outline-[2.5px] outline-offset-2 outline-[var(--lane)] outline-solid",
-                        dimmed(event) && !selected && "opacity-25",
-                        isDragging && "z-30 cursor-grabbing shadow-xl transition-none",
-                        target && "outline-[3px] outline-offset-[3px] outline-primary outline-solid",
-                      )}
-                      style={{
-                        ...origin,
-                        width: m.node,
-                        height: m.nodeHeight,
-                        borderLeft: `${Math.max(3, Math.round((lane.main ? 8 : 6) * m.zoom))}px solid ${lane.color}`,
-                        padding: `${7 * m.zoom}px ${9 * m.zoom}px ${6 * m.zoom}px ${11 * m.zoom}px`,
-                        ["--lane" as string]: lane.color,
-                      }}
-                    >
-                      {editing === event.id ? (
-                        <InlineTitle
-                          initial={event.title}
-                          fontSize={Math.max(9, 13.5 * m.zoom)}
-                          label={t("board.editTitle")}
-                          onDone={(value) => {
-                            setEditing(null);
-                            if (value !== null && value !== event.title) {
-                              mutate(projectId, (d) => {
-                                const e = eventOf(d, event.id);
-                                if (e) e.title = value || t("untitled");
-                              });
-                            }
-                          }}
-                        />
-                      ) : (
-                        <p
-                          className={cn("leading-tight font-semibold", m.zoom < 0.75 ? "line-clamp-3" : "line-clamp-2")}
-                          style={{ fontSize: Math.max(9, 13.5 * m.zoom) }}
-                        >
-                          {event.title || t("untitled")}
-                        </p>
-                      )}
-                      {view.notes && m.zoom >= 0.75 && event.note && (
-                        <p className="mt-0.5 truncate text-muted-foreground" style={{ fontSize: Math.max(8, 11.5 * m.zoom) }}>
-                          {event.note}
-                        </p>
-                      )}
-                      {m.zoom >= 0.75 && (
-                        <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-muted-foreground" style={{ fontSize: Math.max(8, 10.5 * m.zoom) }}>
-                          <StatusMark
-                            className="size-[0.4375rem]"
-                            color={STATUS_COLORS[event.status]}
-                            progress={statusProgress(STATUS_ORDER, event.status)}
-                            label={t(`status.${event.status}`)}
-                          />
-                          <span className="min-w-0 truncate">
-                            {pov && <b className="font-semibold text-foreground">{pov}</b>}
-                            {people
-                              .filter((p) => p.id !== event.povId)
-                              .map((p, i) => (
-                                <span key={p.id}>
-                                  {pov || i > 0 ? ", " : ""}
-                                  {p.name}
-                                </span>
-                              ))}
-                            {place && <i className="opacity-90"> {place}</i>}
-                            {!pov && !people.length && !place && (node ?? t(`status.${event.status}`))}
-                          </span>
-                        </p>
-                      )}
-                      {event.pivot && (
-                        <span
-                          className="absolute -top-2 -right-2 flex size-5 items-center justify-center rounded-full border-2 border-background text-[0.6rem] text-white"
-                          style={{ backgroundColor: lane.color }}
-                          title={t("board.pivot")}
-                        >
-                          ◆
-                        </span>
-                      )}
-                      {node && m.zoom >= 0.75 && (pov || people.length > 0 || place) && (
-                        <span
-                          className="absolute -bottom-2 left-2 max-w-[70%] truncate rounded-full border bg-background px-1.5 text-[0.6rem] leading-4 text-muted-foreground"
-                          title={node}
-                        >
-                          {node}
-                        </span>
-                      )}
-                      <span
-                        data-handle
-                        onPointerDown={(e) => startLink(e, event)}
-                        title={t("board.handle")}
-                        className={cn(
-                          "absolute top-1/2 -right-2.5 size-[1.125rem] -translate-y-1/2 cursor-crosshair touch-none rounded-full border-[2.5px] border-card opacity-0 transition-opacity group-hover/card:opacity-100 after:absolute after:-inset-2",
-                          (selected || (drag?.type === "link" && drag.from === event.id)) && "opacity-100",
-                        )}
-                        style={{ backgroundColor: lane.color }}
-                      />
-                    </div>
+                    />
                   );
                 })}
 
                 {/* Noms des liens et débuts d'actes */}
-                <div className="pointer-events-none absolute inset-0 z-[3]">
-                  {view.labels &&
-                    data.links.map((link) => {
-                      if (!view.kinds[link.kind] || !link.label) return null;
-                      const a = eventOf(data, link.from);
-                      const b = eventOf(data, link.to);
-                      const ga = a && geometryOf(a);
-                      const gb = b && geometryOf(b);
-                      if (!ga || !gb) return null;
-                      const path = linkPath(m, ga, gb);
-                      const selected = selection?.type === "link" && selection.id === link.id;
-                      const dim =
-                        (focus && !focus.links.has(link.id)) ||
-                        (active && a && b && !(matchesFilter(a, filter, linkedText(a)) && matchesFilter(b, filter, linkedText(b))));
-                      return (
-                        <button
-                          key={link.id}
-                          type="button"
-                          onClick={() => select({ type: "link", id: link.id })}
-                          title={link.label}
-                          className={cn(
-                            "pointer-events-auto absolute max-w-[150px] truncate rounded-full select-none border-[1.5px] bg-card px-2 text-xs leading-[1.55] font-medium shadow-sm transition-opacity",
-                            path.sameColumn ? "-translate-y-1/2" : "-translate-x-1/2 -translate-y-1/2",
-                            dim && "opacity-20",
-                            selected && "text-white",
-                          )}
-                          style={{ left: path.mx, top: path.my, borderColor: ga.color, backgroundColor: selected ? ga.color : undefined }}
-                        >
-                          {link.label}
-                        </button>
-                      );
-                    })}
-                  {/* Début de l'histoire principale (le passé narratif est au-dessus) :
-                    une flèche à gauche, le texte au survol. */}
-                  <span
-                    role="img"
-                    aria-label={t("board.storyStart")}
-                    className="pointer-events-auto absolute left-0 z-[3] flex size-5 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm select-none"
-                    style={{ top: past * m.row }}
-                    title={`${t("board.storyStart")} — ${t("board.storyStartHint")}`}
-                  >
-                    <ArrowRight className="size-3" strokeWidth={3} aria-hidden="true" />
-                  </span>
-                  {Object.entries(data.acts).map(([row, act]) => (
-                    <button
-                      key={row}
-                      type="button"
-                      onClick={() => select({ type: "row", id: Number(row) })}
-                      title={t("board.actHint")}
-                      className="pointer-events-auto absolute left-2 max-w-[260px] truncate rounded-b bg-foreground px-2.5 py-0.5 text-xs font-semibold text-background"
-                      style={{ top: rowTop(m, Number(row)) }}
-                    >
-                      {act}
-                    </button>
-                  ))}
-                </div>
+                <PlotBoardOverlay
+                  data={data}
+                  view={view}
+                  m={m}
+                  past={past}
+                  selectedLink={selection?.type === "link" ? selection.id : null}
+                  geometryOf={geometryOf}
+                  linkDimmed={(link, a, b) =>
+                    Boolean(
+                      (focus && !focus.links.has(link.id)) ||
+                      (active && a && b && !(matchesFilter(a, filter, linkedText(a)) && matchesFilter(b, filter, linkedText(b)))),
+                    )
+                  }
+                  onSelectLink={(id) => select({ type: "link", id })}
+                  onSelectRow={(row) => select({ type: "row", id: row })}
+                />
 
                 {!data.events.length && lanes.length > 0 && (
                   <div className="pointer-events-none absolute top-8 left-6 z-[4] max-w-sm rounded-lg border bg-card/95 p-4 text-sm shadow-sm">

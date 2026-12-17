@@ -11,6 +11,7 @@
 //!   avec l'application associée au type de fichier, reprise dès qu'elle
 //!   est enregistrée (`sync_structure_document_external`).
 
+use super::dialogs;
 use std::collections::HashMap;
 use std::path::PathBuf;
 
@@ -20,6 +21,7 @@ use crate::services::history_service as history;
 use crate::services::project_storage;
 use crate::services::received_documents as received;
 use crate::state::AppState;
+use crate::utils::run_blocking;
 use serde::Serialize;
 use sqlx::SqlitePool;
 use tauri::ipc::{InvokeBody, Request, Response};
@@ -27,14 +29,6 @@ use tauri::State;
 use tauri_plugin_dialog::DialogExt;
 
 const KIND: &str = "document";
-
-async fn project_pool(state: &AppState, project_id: &str) -> AppResult<SqlitePool> {
-    project_storage::pool_for_request(state, project_id).await
-}
-
-fn dialog_title(title: &str) -> String {
-    title.chars().take(100).collect()
-}
 
 fn file_error(error: impl std::fmt::Display) -> AppError {
     AppError::io(error.to_string()).with_key("documents.fileError").with_detail(error)
@@ -88,13 +82,16 @@ pub async fn list_structure_documents(
     project_id: String,
     node_id: String,
 ) -> AppResult<Vec<StructureDocument>> {
-    documents::list(&project_pool(&state, &project_id).await?, &node_id).await
+    documents::list(&project_storage::pool_for_request(&state, &project_id).await?, &node_id).await
 }
 
 /// Nombre de documents de chaque élément du découpage.
 #[tauri::command(rename_all = "camelCase")]
-pub async fn count_structure_documents(state: State<'_, AppState>, project_id: String) -> AppResult<HashMap<String, i64>> {
-    Ok(documents::counts(&project_pool(&state, &project_id).await?).await?.into_iter().collect())
+pub async fn count_structure_documents(
+    state: State<'_, AppState>,
+    project_id: String,
+) -> AppResult<HashMap<String, i64>> {
+    Ok(documents::counts(&project_storage::pool_for_request(&state, &project_id).await?).await?.into_iter().collect())
 }
 
 /// Contenu d'un document, en binaire.
@@ -104,7 +101,8 @@ pub async fn get_structure_document_content(
     project_id: String,
     document_id: String,
 ) -> AppResult<Response> {
-    let (_, data) = documents::content(&project_pool(&state, &project_id).await?, &document_id).await?;
+    let (_, data) =
+        documents::content(&project_storage::pool_for_request(&state, &project_id).await?, &document_id).await?;
     Ok(Response::new(data))
 }
 
@@ -131,7 +129,7 @@ async fn add_files(pool: &SqlitePool, node_id: &str, paths: Vec<PathBuf>) -> App
     let mut added = Vec::with_capacity(paths.len());
     for path in paths {
         let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-        let bytes = std::fs::read(&path).map_err(file_error)?;
+        let bytes = run_blocking(move || std::fs::read(&path).map_err(file_error)).await?;
         let document = documents::add(pool, node_id, &name, &bytes).await?;
         history::record(pool, "created", KIND, &document.id, &document.name, node_id).await;
         added.push(document);
@@ -149,26 +147,11 @@ pub async fn pick_structure_documents(
     node_id: String,
     dialog_title: String,
 ) -> AppResult<Vec<StructureDocument>> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
 
-    let (sender, receiver) = tokio::sync::oneshot::channel();
-    app.dialog()
-        .file()
-        .set_title(self::dialog_title(&dialog_title))
-        .pick_files(move |paths| {
-            let _ = sender.send(paths);
-        });
-
-    let Some(paths) = receiver
-        .await
-        .map_err(|e| AppError::internal(e).with_detail("Fenêtre de fichier interrompue"))?
-    else {
+    let Some(paths) = dialogs::pick_files(app.dialog().file().set_title(dialogs::title(&dialog_title))).await? else {
         return Ok(Vec::new());
     };
-    let paths = paths
-        .into_iter()
-        .map(|p| p.into_path().map_err(|e| AppError::io(e).with_detail("Emplacement choisi invalide")))
-        .collect::<AppResult<Vec<_>>>()?;
 
     add_files(&pool, &node_id, paths).await
 }
@@ -182,7 +165,7 @@ pub async fn add_structure_document(state: State<'_, AppState>, request: Request
     let name = header(&request, "x-name")?;
     let bytes = body(&request)?;
 
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     let document = documents::add(&pool, &node_id, &name, &bytes).await?;
     history::record(&pool, "created", KIND, &document.id, &document.name, &node_id).await;
     Ok(document)
@@ -203,7 +186,7 @@ pub async fn update_structure_document_content(
     let document_id = header(&request, "x-document-id")?;
     let bytes = body(&request)?;
 
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     let document = documents::replace_content(&pool, &document_id, &bytes, None).await?;
     history::record(&pool, "updated", KIND, &document.id, &document.name, &document.node_id).await;
     Ok(document)
@@ -219,29 +202,20 @@ pub async fn pick_structure_document_replacement(
     document_id: String,
     dialog_title: String,
 ) -> AppResult<Option<StructureDocument>> {
-    let pool = project_pool(&state, &project_id).await?;
-    documents::find(&pool, &document_id).await?.ok_or_else(|| AppError::not_found("Document introuvable").with_key("documents.notFound"))?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
+    documents::find(&pool, &document_id)
+        .await?
+        .ok_or_else(|| AppError::not_found("Document introuvable").with_key("documents.notFound"))?;
 
-    let (sender, receiver) = tokio::sync::oneshot::channel();
-    app.dialog()
-        .file()
-        .set_title(self::dialog_title(&dialog_title))
-        .pick_file(move |path| {
-            let _ = sender.send(path);
-        });
-    let Some(path) = receiver
-        .await
-        .map_err(|e| AppError::internal(e).with_detail("Fenêtre de fichier interrompue"))?
-    else {
+    let Some(path) = dialogs::pick_file(app.dialog().file().set_title(dialogs::title(&dialog_title))).await? else {
         return Ok(None);
     };
-    let path = path.into_path().map_err(|e| AppError::io(e).with_detail("Emplacement choisi invalide"))?;
 
     let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     if std::fs::metadata(&path).map_err(file_error)?.len() > documents::MAX_DOCUMENT_BYTES {
         return Err(documents::too_large(&name));
     }
-    let bytes = std::fs::read(&path).map_err(file_error)?;
+    let bytes = run_blocking(move || std::fs::read(&path).map_err(file_error)).await?;
     let document = documents::replace_content(&pool, &document_id, &bytes, Some(&name)).await?;
     // Le fichier vient maintenant de l'utilisateur : plus un document reçu.
     received::clear(&state.app_db, &project_id, &document_id).await?;
@@ -256,7 +230,7 @@ pub async fn rename_structure_document(
     document_id: String,
     name: String,
 ) -> AppResult<StructureDocument> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     let document = documents::rename(&pool, &document_id, &name).await?;
     history::record(&pool, "updated", KIND, &document.id, &document.name, &document.node_id).await;
     Ok(document)
@@ -269,7 +243,7 @@ pub async fn update_structure_document_note(
     document_id: String,
     note: String,
 ) -> AppResult<StructureDocument> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     let document = documents::set_note(&pool, &document_id, &note).await?;
     history::record(&pool, "updated", KIND, &document.id, &document.name, &document.node_id).await;
     Ok(document)
@@ -283,7 +257,7 @@ pub async fn move_structure_document(
     document_id: String,
     node_id: String,
 ) -> AppResult<StructureDocument> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     let document = documents::move_to(&pool, &document_id, &node_id).await?;
     history::record(&pool, "moved", KIND, &document.id, &document.name, &document.node_id).await;
     Ok(document)
@@ -296,7 +270,7 @@ pub async fn reorder_structure_documents(
     node_id: String,
     ids: Vec<String>,
 ) -> AppResult<Vec<StructureDocument>> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     let list = documents::reorder(&pool, &node_id, &ids).await?;
     history::touch_day(&pool).await;
     Ok(list)
@@ -309,7 +283,7 @@ pub async fn delete_structure_document(
     project_id: String,
     document_id: String,
 ) -> AppResult<String> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     let trash_id = documents::delete(&pool, &document_id).await?;
     history::record_deleted(&pool, &trash_id).await;
     Ok(trash_id)
@@ -327,7 +301,7 @@ pub async fn save_structure_document_as(
     version_id: Option<String>,
     dialog_title: String,
 ) -> AppResult<Option<String>> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     let (name, data) = match version_id {
         Some(version_id) => {
             let (version, data) = documents::version_content(&pool, &version_id).await?;
@@ -339,23 +313,14 @@ pub async fn save_structure_document_as(
         }
     };
 
-    let (sender, receiver) = tokio::sync::oneshot::channel();
-    app.dialog()
-        .file()
-        .set_title(self::dialog_title(&dialog_title))
-        .set_file_name(&name)
-        .save_file(move |path| {
-            let _ = sender.send(path);
-        });
-    let Some(path) = receiver
-        .await
-        .map_err(|e| AppError::internal(e).with_detail("Fenêtre de fichier interrompue"))?
+    let Some(target) =
+        dialogs::save_file(app.dialog().file().set_title(dialogs::title(&dialog_title)).set_file_name(&name)).await?
     else {
         return Ok(None);
     };
-    let target = path.into_path().map_err(|e| AppError::io(e).with_detail("Emplacement choisi invalide"))?;
 
-    std::fs::write(&target, data).map_err(file_error)?;
+    let written = target.clone();
+    run_blocking(move || std::fs::write(&written, data).map_err(file_error)).await?;
     Ok(Some(super::exports::remember(&target)))
 }
 
@@ -369,7 +334,7 @@ pub async fn list_document_versions(
     project_id: String,
     document_id: String,
 ) -> AppResult<Vec<DocumentVersion>> {
-    documents::list_versions(&project_pool(&state, &project_id).await?, &document_id).await
+    documents::list_versions(&project_storage::pool_for_request(&state, &project_id).await?, &document_id).await
 }
 
 #[tauri::command(rename_all = "camelCase")]
@@ -378,7 +343,8 @@ pub async fn get_document_version_content(
     project_id: String,
     version_id: String,
 ) -> AppResult<Response> {
-    let (_, data) = documents::version_content(&project_pool(&state, &project_id).await?, &version_id).await?;
+    let (_, data) =
+        documents::version_content(&project_storage::pool_for_request(&state, &project_id).await?, &version_id).await?;
     Ok(Response::new(data))
 }
 
@@ -389,7 +355,7 @@ pub async fn restore_document_version(
     document_id: String,
     version_id: String,
 ) -> AppResult<StructureDocument> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     let document = documents::restore_version(&pool, &document_id, &version_id).await?;
     history::record(&pool, "versionRestored", KIND, &document.id, &document.name, &document.node_id).await;
     Ok(document)
@@ -401,7 +367,7 @@ pub async fn delete_document_version(
     project_id: String,
     version_id: String,
 ) -> AppResult<()> {
-    documents::delete_version(&project_pool(&state, &project_id).await?, &version_id).await
+    documents::delete_version(&project_storage::pool_for_request(&state, &project_id).await?, &version_id).await
 }
 
 // ----------------------------------------------------------------------------
@@ -454,7 +420,7 @@ pub async fn open_structure_document_externally(
     document_id: String,
     confirmed: Option<bool>,
 ) -> AppResult<ExternalStatus> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     let (document, data) = documents::content(&pool, &document_id).await?;
     if !documents::can_open_externally(&document.name) {
         return Err(AppError::validation("Ce type de fichier ne peut pas être ouvert depuis GANIS.")
@@ -480,9 +446,8 @@ pub async fn open_structure_document_externally(
 
     let dir = open_dir(&state, &project_id, &document_id).await?;
     let path = documents::write_open_copy(&dir, &project_id, &document.name, &data)?;
-    tauri_plugin_opener::open_path(&path, None::<&str>).map_err(|e| {
-        AppError::io(e.to_string()).with_key("documents.openFailed").with_detail(e)
-    })?;
+    tauri_plugin_opener::open_path(&path, None::<&str>)
+        .map_err(|e| AppError::io(e.to_string()).with_key("documents.openFailed").with_detail(e))?;
 
     if received {
         received::clear(&state.app_db, &project_id, &document_id).await?;
@@ -492,7 +457,7 @@ pub async fn open_structure_document_externally(
 }
 
 async fn sync(state: &AppState, project_id: &str, document_id: &str) -> AppResult<ExternalSync> {
-    let pool = project_pool(state, project_id).await?;
+    let pool = project_storage::pool_for_request(state, project_id).await?;
     let dir = open_dir(state, project_id, document_id).await?;
     let (status, bytes) = documents::check_open_copy(&dir)?;
 
@@ -547,9 +512,7 @@ pub async fn close_structure_document_external(
 /// Documents modifiés ailleurs dont les modifications n'ont pas été reprises
 /// (compte connecté, ou espace public pour un invité).
 #[tauri::command]
-pub async fn list_pending_external_documents(
-    state: State<'_, AppState>,
-) -> AppResult<Vec<documents::PendingCopy>> {
+pub async fn list_pending_external_documents(state: State<'_, AppState>) -> AppResult<Vec<documents::PendingCopy>> {
     let owner = open_owner(&state).await;
     Ok(documents::pending_copies_of(&state.data_dir, &owner))
 }
@@ -569,7 +532,7 @@ pub async fn recover_external_document(
     document_id: String,
 ) -> AppResult<StructureDocument> {
     let copy = pending_copy(&state, &project_id, &document_id).await?;
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     let viewer = state.viewer().await;
     let (_, bytes) = documents::pending_content(&copy, viewer.account_key())?;
     let document = documents::replace_content(&pool, &document_id, &bytes, None).await?;
@@ -605,25 +568,16 @@ pub async fn save_external_document_as(
     let viewer = state.viewer().await;
     let (file_name, bytes) = documents::pending_content(&copy, viewer.account_key())?;
 
-    let (sender, receiver) = tokio::sync::oneshot::channel();
-    app.dialog()
-        .file()
-        .set_title(dialog_title.chars().take(100).collect::<String>())
-        .set_file_name(file_name)
-        .save_file(move |path| {
-            let _ = sender.send(path);
-        });
-
-    let Some(path) = receiver
-        .await
-        .map_err(|e| AppError::internal(e).with_detail("Fenêtre d'enregistrement interrompue"))?
+    let Some(path) =
+        dialogs::save_file(app.dialog().file().set_title(dialogs::title(&dialog_title)).set_file_name(file_name))
+            .await?
     else {
         return Ok(false);
     };
-    let path = path
-        .into_path()
-        .map_err(|e| AppError::io(e.to_string()).with_detail("Emplacement choisi invalide"))?;
-    std::fs::write(&path, &bytes).map_err(|e| AppError::io(e.to_string()).with_detail("Écriture du document"))?;
+    run_blocking(move || {
+        std::fs::write(&path, &bytes).map_err(|e| AppError::io(e.to_string()).with_detail("Écriture du document"))
+    })
+    .await?;
     Ok(true)
 }
 

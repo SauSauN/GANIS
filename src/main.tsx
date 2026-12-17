@@ -16,6 +16,7 @@ import { initAutoHideScrollbars } from "@/lib/scrollbars";
 import { initErrorLog } from "@/lib/problemReport";
 import { initTheme } from "@/lib/theme";
 import "./index.css";
+import { readStored } from "@/lib/storage";
 
 // Applique le thème (mode et couleurs), l'arrondi et la taille du texte
 // avant le premier rendu pour éviter un flash (aussi dans la fenêtre de
@@ -49,7 +50,7 @@ if (isTauri() && !isStartupWindow) {
   // chargeait : on relit la langue enregistrée quand il se termine.
   void listen(STARTUP_DONE_EVENT, () => {
     try {
-      const saved = localStorage.getItem("ganis-language");
+      const saved = readStored("ganis-language");
       if (isLanguage(saved)) void setLanguage(saved);
     } catch {
       /* stockage indisponible : langue inchangée */
@@ -73,6 +74,7 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
 // démarrage peut se fermer (au lieu d'attendre une durée fixe).
 if (isTauri() && !isStartupWindow) {
   let ready = false;
+  // Fenêtre de démarrage déjà fermée : rien à signaler.
   const signalReady = () => void emitTo(STARTUP_WINDOW, MAIN_READY_EVENT).catch(() => {});
   void listen(ASK_MAIN_READY_EVENT, () => {
     if (ready) signalReady();

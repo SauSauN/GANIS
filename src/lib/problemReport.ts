@@ -56,6 +56,16 @@ export function recordError(error: unknown) {
   recent = [...recent, { at: new Date().toISOString(), message: clean }].slice(-MAX_RECENT_ERRORS);
 }
 
+/**
+ * À passer à `.catch` d'une action secondaire (titre de fenêtre, cadrage
+ * d'une image retirée, aperçu en arrière-plan…) dont l'échec ne doit pas
+ * interrompre l'utilisateur : rien n'est affiché, mais l'erreur reste dans
+ * le rapport de problème au lieu de disparaître.
+ */
+export function ignoreError(error: unknown): void {
+  recordError(error);
+}
+
 /** Derniers messages d'erreur, du plus ancien au plus récent. */
 export function recentErrors(): RecentError[] {
   return recent;

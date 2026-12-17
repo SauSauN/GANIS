@@ -13,9 +13,7 @@ use tauri::State;
 /// Réservé au rôle développeur : le contrôle est
 /// effectué côté Rust, indépendamment de l'interface.
 #[tauri::command]
-pub async fn get_diagnostics(
-    state: State<'_, AppState>,
-) -> AppResult<Diagnostics> {
+pub async fn get_diagnostics(state: State<'_, AppState>) -> AppResult<Diagnostics> {
     state.require_developer().await?;
 
     diagnostics_service::collect(&state.app_db).await

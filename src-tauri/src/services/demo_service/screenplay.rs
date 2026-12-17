@@ -101,7 +101,8 @@ pub fn parse(text: &str) -> AppResult<Vec<SceneDef>> {
                     scene.place = Some(part.to_owned());
                     continue;
                 }
-                let (name, value) = part.split_once(':').ok_or_else(|| invalid(number, format!("« {part} » : nom: valeur attendu")))?;
+                let (name, value) =
+                    part.split_once(':').ok_or_else(|| invalid(number, format!("« {part} » : nom: valeur attendu")))?;
                 let value = value.trim().to_owned();
                 match name.trim() {
                     "dans" => scene.parent = value,
@@ -127,7 +128,8 @@ pub fn parse(text: &str) -> AppResult<Vec<SceneDef>> {
         let Some(scene) = scenes.last_mut() else { continue };
 
         if let Some(spoken) = trimmed.strip_prefix('>') {
-            let (who, content) = spoken.split_once(':').ok_or_else(|| invalid(number, "élément : « > qui: texte » attendu"))?;
+            let (who, content) =
+                spoken.split_once(':').ok_or_else(|| invalid(number, "élément : « > qui: texte » attendu"))?;
             let who = who.trim();
             let content = content.trim().to_owned();
             if content.is_empty() {
@@ -141,7 +143,9 @@ pub fn parse(text: &str) -> AppResult<Vec<SceneDef>> {
                 _ => {
                     let (speaker, parenthetical) = match who.split_once('(') {
                         Some((speaker, rest)) => {
-                            let paren = rest.strip_suffix(')').ok_or_else(|| invalid(number, "didascalie : « qui (didascalie) » attendu"))?;
+                            let paren = rest
+                                .strip_suffix(')')
+                                .ok_or_else(|| invalid(number, "didascalie : « qui (didascalie) » attendu"))?;
                             (speaker.trim(), paren.trim())
                         }
                         None => (who, ""),
@@ -149,14 +153,20 @@ pub fn parse(text: &str) -> AppResult<Vec<SceneDef>> {
                     if speaker.is_empty() {
                         return Err(invalid(number, "réplique sans personnage"));
                     }
-                    BlockDef { kind: "dialogue", speaker: Some(speaker.to_owned()), parenthetical: parenthetical.to_owned(), content }
+                    BlockDef {
+                        kind: "dialogue",
+                        speaker: Some(speaker.to_owned()),
+                        parenthetical: parenthetical.to_owned(),
+                        content,
+                    }
                 }
             };
             scene.blocks.push(block);
             continue;
         }
 
-        let (name, value) = trimmed.split_once(':').ok_or_else(|| invalid(number, format!("ligne incomprise : « {trimmed} »")))?;
+        let (name, value) =
+            trimmed.split_once(':').ok_or_else(|| invalid(number, format!("ligne incomprise : « {trimmed} »")))?;
         let value = value.trim().to_owned();
         if !scene.blocks.is_empty() {
             return Err(invalid(number, format!("« {} » se place avant les éléments de la scène", name.trim())));
@@ -166,7 +176,8 @@ pub fn parse(text: &str) -> AppResult<Vec<SceneDef>> {
             "résumé" => scene.summary = value,
             "état" => {
                 for entry in value.split(';').map(str::trim).filter(|e| !e.is_empty()) {
-                    let (key, state) = entry.split_once('=').ok_or_else(|| invalid(number, "état : « clé = état » attendu"))?;
+                    let (key, state) =
+                        entry.split_once('=').ok_or_else(|| invalid(number, "état : « clé = état » attendu"))?;
                     let key = key.trim();
                     if scene.states.iter().any(|(k, _)| k == key) {
                         return Err(invalid(number, format!("état en double : {key}")));
@@ -191,16 +202,23 @@ mod tests {
         assert_eq!(scenes.len(), 2);
         let s = &scenes[0];
         assert_eq!((s.key.as_str(), s.parent.as_str(), s.title.as_str()), ("s1", "e1", "La cuisine"));
-        assert_eq!((s.place.as_deref(), s.location.as_deref(), s.time.as_deref(), s.pov.as_deref()), (Some("int"), Some("cuisine"), Some("night"), Some("lea")));
+        assert_eq!(
+            (s.place.as_deref(), s.location.as_deref(), s.time.as_deref(), s.pov.as_deref()),
+            (Some("int"), Some("cuisine"), Some("night"), Some("lea"))
+        );
         assert_eq!(s.states, vec![("lea".to_owned(), "Main bandée".to_owned()), ("sam".to_owned(), "Ivre".to_owned())]);
         assert_eq!(s.blocks[0].content, "Léa entre sans bruit.");
         assert_eq!((s.blocks[1].speaker.as_deref(), s.blocks[1].parenthetical.as_str()), (Some("lea"), "à voix basse"));
         let kinds: Vec<&str> = s.blocks.iter().map(|b| b.kind).collect();
         assert_eq!(kinds, ["action", "dialogue", "dialogue", "shot", "transition", "note"]);
         assert!(scenes[1].blocks.is_empty());
-        assert!(parse("Présentation du fichier.
+        assert!(parse(
+            "Présentation du fichier.
 > action: ignorée
-").unwrap().is_empty());
+"
+        )
+        .unwrap()
+        .is_empty());
     }
 
     #[test]

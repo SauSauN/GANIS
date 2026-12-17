@@ -20,6 +20,7 @@ import { confirmGanixExport } from "@/lib/ganixExport";
 import { errorText } from "@/lib/errors";
 import { projectsInSpace, spaceOf } from "@/lib/projectSpace";
 import { showGuideOnce } from "@/lib/shortcuts";
+import { getDashboardListOpen, setDashboardListOpen } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import { usePendingVisibility } from "@/stores/pendingVisibilityStore";
@@ -29,6 +30,7 @@ import { fileNameOf, notifyError, notifyExported, notifyInfo } from "@/lib/notif
 import type { GanixImportMode, GanixPreview, Project } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
 import { SkeletonStatus } from "@/components/ui/skeleton";
+import { ignoreError } from "@/lib/problemReport";
 
 type Filter = "all" | "favorites" | "archived" | "trash";
 
@@ -83,10 +85,12 @@ export default function Dashboard() {
 
   /**
    * Liste « Tous les projets » dépliée (vrai) ou repliée (faux).
-   * Repliée à l'ouverture du tableau de bord ; un clic sur son titre, ou
-   * sur une des cartes de filtre, la déplie.
+   * `null` : rien de choisi pendant cette visite. La liste suit alors le
+   * dernier choix enregistré, sinon elle est dépliée tant que les « Récents »
+   * ne montrent pas déjà une rangée complète : l'écran ne reste jamais sans
+   * aucune carte. Un clic sur une carte de filtre la déplie.
    */
-  const [listOpen, setListOpen] = useState(false);
+  const [listChoice, setListChoice] = useState<boolean | null>(() => getDashboardListOpen());
   /** Explication de l'espace courant (badge « Espace public / privé »). */
   const [spaceInfoOpen, setSpaceInfoOpen] = useState(false);
 
@@ -201,7 +205,19 @@ export default function Dashboard() {
    * doit jamais rester caché derrière une section repliée. Sans aucun
    * projet, elle l'est aussi : elle porte l'invitation à créer le premier.
    */
+  const listOpen = listChoice ?? !(showRecent && recent.length >= RECENT_LIMIT);
+
   const listVisible = listOpen || searching || scoped.length === 0;
+
+  /** Ouvre la liste sans enregistrer de choix (filtre, import). */
+  const setListOpen = (open: boolean) => setListChoice(open);
+
+  /** Clic sur le titre : inverse la liste et retient ce choix. */
+  function toggleList() {
+    const next = !listOpen;
+    setListChoice(next);
+    setDashboardListOpen(next);
+  }
 
   /** Exécute une action sur un projet en gérant l'état et les erreurs. */
   async function run(project: Project, task: () => Promise<unknown>) {
@@ -305,7 +321,7 @@ export default function Dashboard() {
   function handleCancelImport() {
     if (preview) {
       // Rien à signaler si la zone d'attente a déjà disparu.
-      void api.cancelGanixImport(preview.stagingId).catch(() => {});
+      void api.cancelGanixImport(preview.stagingId).catch(ignoreError);
     }
     setPreview(null);
   }
@@ -597,7 +613,7 @@ export default function Dashboard() {
                   aria-expanded={listOpen}
                   aria-controls={listOpen ? "projects-list" : undefined}
                   title={listOpen ? t("list.collapse") : t("list.expand")}
-                  onClick={() => setListOpen((open) => !open)}
+                  onClick={toggleList}
                   className="flex items-center gap-2 rounded-md text-left transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <IconSwap state={listOpen}>

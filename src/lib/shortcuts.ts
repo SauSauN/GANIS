@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { CommandId } from "@/lib/commands";
+import { readStored, writeStored } from "@/lib/storage";
 
 /*
  * Raccourcis clavier de GANIS.
@@ -252,8 +253,8 @@ const GUIDE_SEEN_KEY = "ganis-guide-seen";
  */
 export function showGuideOnce() {
   try {
-    if (localStorage.getItem(GUIDE_SEEN_KEY)) return;
-    localStorage.setItem(GUIDE_SEEN_KEY, "1");
+    if (readStored(GUIDE_SEEN_KEY)) return;
+    writeStored(GUIDE_SEEN_KEY, "1");
   } catch {
     return; // stockage indisponible : pas d'ouverture automatique
   }

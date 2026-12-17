@@ -231,9 +231,7 @@ pub struct LevelInput {
 /// Couleur valide : « #rrggbb » (mise en minuscules).
 pub fn clean_color(color: &str) -> AppResult<String> {
     let color = color.trim();
-    let valid = color.len() == 7
-        && color.starts_with('#')
-        && color[1..].bytes().all(|b| b.is_ascii_hexdigit());
+    let valid = color.len() == 7 && color.starts_with('#') && color[1..].bytes().all(|b| b.is_ascii_hexdigit());
 
     if !valid {
         return Err(AppError::validation("Couleur invalide.").with_key("structure.invalidColor"));
@@ -355,11 +353,9 @@ fn clean_title(title: &str) -> AppResult<String> {
     let title = title.trim();
 
     if title.chars().count() > MAX_TITLE_CHARS {
-        return Err(AppError::validation(format!(
-            "Le titre ne peut pas dépasser {MAX_TITLE_CHARS} caractères."
-        ))
-        .with_key("structure.titleTooLong")
-        .with_param("max", MAX_TITLE_CHARS));
+        return Err(AppError::validation(format!("Le titre ne peut pas dépasser {MAX_TITLE_CHARS} caractères."))
+            .with_key("structure.titleTooLong")
+            .with_param("max", MAX_TITLE_CHARS));
     }
 
     Ok(title.to_owned())
@@ -369,11 +365,9 @@ fn clean_summary(summary: &str) -> AppResult<String> {
     let summary = summary.trim();
 
     if summary.chars().count() > MAX_SUMMARY_CHARS {
-        return Err(AppError::validation(format!(
-            "Le résumé ne peut pas dépasser {MAX_SUMMARY_CHARS} caractères."
-        ))
-        .with_key("structure.summaryTooLong")
-        .with_param("max", MAX_SUMMARY_CHARS));
+        return Err(AppError::validation(format!("Le résumé ne peut pas dépasser {MAX_SUMMARY_CHARS} caractères."))
+            .with_key("structure.summaryTooLong")
+            .with_param("max", MAX_SUMMARY_CHARS));
     }
 
     Ok(summary.to_owned())
@@ -381,8 +375,7 @@ fn clean_summary(summary: &str) -> AppResult<String> {
 
 fn check_level(level: i64, count: usize) -> AppResult<()> {
     if !(0..count as i64).contains(&level) {
-        return Err(AppError::validation("Niveau de découpage invalide.")
-            .with_key("structure.invalidLevel"));
+        return Err(AppError::validation("Niveau de découpage invalide.").with_key("structure.invalidLevel"));
     }
 
     Ok(())
@@ -400,19 +393,15 @@ const NODE_COLUMNS: &str = "id, parent_id, level, title, summary, position, numb
 pub(crate) async fn find_node(pool: &SqlitePool, id: &str) -> AppResult<Option<StructureNode>> {
     let sql = format!("SELECT {NODE_COLUMNS} FROM structure_nodes WHERE id = ?");
 
-    Ok(sqlx::query_as::<_, StructureNode>(&sql)
-        .bind(id)
-        .fetch_optional(pool)
-        .await?)
+    Ok(sqlx::query_as::<_, StructureNode>(&sql).bind(id).fetch_optional(pool).await?)
 }
 
 /// Modèle choisi par l'utilisateur (`None` : il suit le type du projet).
 async fn chosen_template(pool: &SqlitePool) -> AppResult<Option<StructureTemplate>> {
-    let raw: Option<String> =
-        sqlx::query_scalar("SELECT template FROM structure_settings WHERE id = 'default'")
-            .fetch_optional(pool)
-            .await?
-            .flatten();
+    let raw: Option<String> = sqlx::query_scalar("SELECT template FROM structure_settings WHERE id = 'default'")
+        .fetch_optional(pool)
+        .await?
+        .flatten();
 
     // Valeur inconnue (version future ?) : on revient au modèle du type.
     Ok(raw.as_deref().and_then(StructureTemplate::parse))
@@ -420,11 +409,10 @@ async fn chosen_template(pool: &SqlitePool) -> AppResult<Option<StructureTemplat
 
 /// Niveaux personnalisés (`None` : ceux du modèle).
 async fn custom_levels(pool: &SqlitePool) -> AppResult<Option<Vec<StructureLevel>>> {
-    let raw: Option<String> =
-        sqlx::query_scalar("SELECT levels FROM structure_settings WHERE id = 'default'")
-            .fetch_optional(pool)
-            .await?
-            .flatten();
+    let raw: Option<String> = sqlx::query_scalar("SELECT levels FROM structure_settings WHERE id = 'default'")
+        .fetch_optional(pool)
+        .await?
+        .flatten();
 
     let Some(raw) = raw else {
         return Ok(None);
@@ -443,16 +431,12 @@ async fn custom_levels(pool: &SqlitePool) -> AppResult<Option<Vec<StructureLevel
 
 /// Nombre de niveaux en vigueur.
 async fn level_count(pool: &SqlitePool) -> AppResult<usize> {
-    Ok(custom_levels(pool)
-        .await?
-        .map_or(TEMPLATE_LEVELS, |levels| levels.len()))
+    Ok(custom_levels(pool).await?.map_or(TEMPLATE_LEVELS, |levels| levels.len()))
 }
 
 /// Niveau le plus fin utilisé par un élément (`None` : plan vide).
 async fn deepest_used_level(pool: &SqlitePool) -> AppResult<Option<i64>> {
-    Ok(sqlx::query_scalar("SELECT MAX(level) FROM structure_nodes")
-        .fetch_one(pool)
-        .await?)
+    Ok(sqlx::query_scalar("SELECT MAX(level) FROM structure_nodes").fetch_one(pool).await?)
 }
 
 /// Niveaux en vigueur : personnalisés, sinon ceux du modèle.
@@ -467,10 +451,9 @@ async fn levels_in_force(pool: &SqlitePool, project_type: ProjectType) -> AppRes
 }
 
 async fn auto_numbering(pool: &SqlitePool) -> AppResult<bool> {
-    let value: Option<i64> =
-        sqlx::query_scalar("SELECT auto_numbering FROM structure_settings WHERE id = 'default'")
-            .fetch_optional(pool)
-            .await?;
+    let value: Option<i64> = sqlx::query_scalar("SELECT auto_numbering FROM structure_settings WHERE id = 'default'")
+        .fetch_optional(pool)
+        .await?;
 
     Ok(value.unwrap_or(0) != 0)
 }
@@ -704,18 +687,11 @@ pub async fn keep_legacy_template(pool: &SqlitePool, legacy_type: &str) -> AppRe
 /// Les niveaux redeviennent ceux du modèle (noms et numérotation). Refusé si
 /// des éléments sont rangés dans un niveau que le modèle n'a pas. Les
 /// numéros des niveaux dont la numérotation change sont recalculés.
-pub async fn set_template(
-    pool: &SqlitePool,
-    project_type: ProjectType,
-    template: Option<&str>,
-) -> AppResult<()> {
+pub async fn set_template(pool: &SqlitePool, project_type: ProjectType, template: Option<&str>) -> AppResult<()> {
     let template = match template {
-        Some(value) => Some(
-            StructureTemplate::parse(value).ok_or_else(|| {
-                AppError::validation("Modèle de découpage inconnu.")
-                    .with_key("structure.invalidTemplate")
-            })?,
-        ),
+        Some(value) => Some(StructureTemplate::parse(value).ok_or_else(|| {
+            AppError::validation("Modèle de découpage inconnu.").with_key("structure.invalidTemplate")
+        })?),
         None => None,
     };
 
@@ -726,9 +702,7 @@ pub async fn set_template(
     }
 
     let before = levels_in_force(pool, project_type).await?;
-    let after = template
-        .unwrap_or_else(|| StructureTemplate::for_project_type(project_type))
-        .default_levels();
+    let after = template.unwrap_or_else(|| StructureTemplate::for_project_type(project_type)).default_levels();
 
     let mut tx = pool.begin().await?;
 
@@ -779,20 +753,19 @@ async fn forget_numbers(conn: &mut sqlx::SqliteConnection, levels: &[i64]) -> Ap
 }
 
 fn levels_in_use(used: i64) -> AppError {
-    AppError::validation(format!(
-        "Des éléments utilisent {used} niveaux : le modèle n'en a que {TEMPLATE_LEVELS}."
-    ))
-    .with_key("structure.levelsInUse")
-    .with_param("used", used)
-    .with_param("max", TEMPLATE_LEVELS)
+    AppError::validation(format!("Des éléments utilisent {used} niveaux : le modèle n'en a que {TEMPLATE_LEVELS}."))
+        .with_key("structure.levelsInUse")
+        .with_param("used", used)
+        .with_param("max", TEMPLATE_LEVELS)
 }
 
 fn clean_level_name(name: &str, field: &'static str) -> AppResult<String> {
     let name = name.trim();
 
     if name.is_empty() {
-        return Err(AppError::validation("Le nom du niveau ne peut pas être vide.")
-            .with_key("structure.levelNameEmpty"));
+        return Err(
+            AppError::validation("Le nom du niveau ne peut pas être vide.").with_key("structure.levelNameEmpty")
+        );
     }
     if name.chars().count() > MAX_LEVEL_NAME_CHARS {
         return Err(AppError::validation(format!(
@@ -814,17 +787,11 @@ fn clean_level_name(name: &str, field: &'static str) -> AppResult<String> {
 /// éléments suivent leur niveau (insérer un niveau au-dessus des chapitres
 /// ne change pas les chapitres). Les numéros enregistrés d'un niveau dont la
 /// numérotation change (mode, premier numéro) sont recalculés.
-pub async fn set_levels(
-    pool: &SqlitePool,
-    project_type: ProjectType,
-    levels: &[LevelInput],
-) -> AppResult<()> {
+pub async fn set_levels(pool: &SqlitePool, project_type: ProjectType, levels: &[LevelInput]) -> AppResult<()> {
     if levels.is_empty() || levels.len() > MAX_LEVELS {
-        return Err(AppError::validation(format!(
-            "Le découpage compte de 1 à {MAX_LEVELS} niveaux."
-        ))
-        .with_key("structure.levelCount")
-        .with_param("max", MAX_LEVELS));
+        return Err(AppError::validation(format!("Le découpage compte de 1 à {MAX_LEVELS} niveaux."))
+            .with_key("structure.levelCount")
+            .with_param("max", MAX_LEVELS));
     }
 
     let old_levels = levels_in_force(pool, project_type).await?;
@@ -836,21 +803,13 @@ pub async fn set_levels(
 
     for (new_index, input) in levels.iter().enumerate() {
         let one = clean_level_name(&input.one, "one")?;
-        let other = if input.other.trim().is_empty() {
-            one.clone()
-        } else {
-            clean_level_name(&input.other, "other")?
-        };
+        let other = if input.other.trim().is_empty() { one.clone() } else { clean_level_name(&input.other, "other")? };
 
         if !(0..=MAX_START).contains(&input.start) || !(1..=MAX_DIGITS).contains(&input.digits) {
-            return Err(AppError::validation("Numérotation invalide.")
-                .with_key("structure.invalidNumbering"));
+            return Err(AppError::validation("Numérotation invalide.").with_key("structure.invalidNumbering"));
         }
 
-        let kept = input
-            .id
-            .as_deref()
-            .and_then(|id| old_ids.iter().position(|old| old == id));
+        let kept = input.id.as_deref().and_then(|id| old_ids.iter().position(|old| old == id));
 
         let id = match kept {
             Some(old_index) => {
@@ -966,10 +925,8 @@ pub async fn create_node(
         let parent = find_node(pool, parent_id).await?.ok_or_else(node_not_found)?;
 
         if parent.level >= level {
-            return Err(AppError::validation(
-                "Un élément ne peut contenir que des éléments de niveau inférieur.",
-            )
-            .with_key("structure.invalidParent"));
+            return Err(AppError::validation("Un élément ne peut contenir que des éléments de niveau inférieur.")
+                .with_key("structure.invalidParent"));
         }
     }
 
@@ -1056,9 +1013,7 @@ pub async fn create_node(
         }
     }
 
-    find_node(pool, &id)
-        .await?
-        .ok_or_else(|| AppError::internal("Élément introuvable après création"))
+    find_node(pool, &id).await?.ok_or_else(|| AppError::internal("Élément introuvable après création"))
 }
 
 /// Modifie le titre, le résumé et/ou la numérotation d'un élément.
@@ -1093,14 +1048,14 @@ pub async fn update_node(
     sqlx::query(
         "UPDATE structure_nodes SET title = ?, summary = ?, numbered = ?, number = ?, updated_at = ? WHERE id = ?",
     )
-        .bind(&title)
-        .bind(&summary)
-        .bind(numbered)
-        .bind(number)
-        .bind(now_utc())
-        .bind(id)
-        .execute(pool)
-        .await?;
+    .bind(&title)
+    .bind(&summary)
+    .bind(numbered)
+    .bind(number)
+    .bind(now_utc())
+    .bind(id)
+    .execute(pool)
+    .await?;
 
     find_node(pool, id).await?.ok_or_else(node_not_found)
 }
@@ -1108,19 +1063,12 @@ pub async fn update_node(
 /// Échange un élément avec son voisin (même parent) au-dessus ou en dessous.
 ///
 /// Sans voisin dans ce sens (déjà premier ou dernier), rien ne change.
-pub async fn move_node(
-    pool: &SqlitePool,
-    id: &str,
-    direction: MoveDirection,
-) -> AppResult<()> {
+pub async fn move_node(pool: &SqlitePool, id: &str, direction: MoveDirection) -> AppResult<()> {
     let mut tx = pool.begin().await?;
 
     let sql = format!("SELECT {NODE_COLUMNS} FROM structure_nodes WHERE id = ?");
-    let node = sqlx::query_as::<_, StructureNode>(&sql)
-        .bind(id)
-        .fetch_optional(&mut *tx)
-        .await?
-        .ok_or_else(node_not_found)?;
+    let node =
+        sqlx::query_as::<_, StructureNode>(&sql).bind(id).fetch_optional(&mut *tx).await?.ok_or_else(node_not_found)?;
 
     let neighbor_sql = match direction {
         MoveDirection::Up => {
@@ -1164,10 +1112,16 @@ pub async fn move_node(
 ///
 /// Le nouveau parent doit être au niveau juste au-dessus de l'élément (ou
 /// aucun pour le premier niveau) ; les rangs des voisins sont recalculés.
-pub async fn place_node(pool: &SqlitePool, id: &str, parent_id: Option<&str>, index: usize) -> AppResult<StructureNode> {
+pub async fn place_node(
+    pool: &SqlitePool,
+    id: &str,
+    parent_id: Option<&str>,
+    index: usize,
+) -> AppResult<StructureNode> {
     let mut tx = pool.begin().await?;
     let sql = format!("SELECT {NODE_COLUMNS} FROM structure_nodes WHERE id = ?");
-    let node = sqlx::query_as::<_, StructureNode>(&sql).bind(id).fetch_optional(&mut *tx).await?.ok_or_else(node_not_found)?;
+    let node =
+        sqlx::query_as::<_, StructureNode>(&sql).bind(id).fetch_optional(&mut *tx).await?.ok_or_else(node_not_found)?;
 
     let parent_level: Option<i64> = match parent_id {
         Some(parent) => Some(
@@ -1184,21 +1138,32 @@ pub async fn place_node(pool: &SqlitePool, id: &str, parent_id: Option<&str>, in
         None => node.level == 0 || node.parent_id.is_none(),
     };
     if !fits {
-        return Err(AppError::validation("Cet élément ne peut pas aller à cet endroit du plan.").with_key("structure.invalidPlace"));
+        return Err(AppError::validation("Cet élément ne peut pas aller à cet endroit du plan.")
+            .with_key("structure.invalidPlace"));
     }
 
-    let mut siblings: Vec<String> =
-        sqlx::query_scalar("SELECT id FROM structure_nodes WHERE parent_id IS ? AND id <> ? ORDER BY position, created_at")
-            .bind(parent_id)
-            .bind(id)
-            .fetch_all(&mut *tx)
-            .await?;
+    let mut siblings: Vec<String> = sqlx::query_scalar(
+        "SELECT id FROM structure_nodes WHERE parent_id IS ? AND id <> ? ORDER BY position, created_at",
+    )
+    .bind(parent_id)
+    .bind(id)
+    .fetch_all(&mut *tx)
+    .await?;
     siblings.insert(index.min(siblings.len()), id.to_owned());
 
     let now = now_utc();
-    sqlx::query("UPDATE structure_nodes SET parent_id = ?, updated_at = ? WHERE id = ?").bind(parent_id).bind(&now).bind(id).execute(&mut *tx).await?;
+    sqlx::query("UPDATE structure_nodes SET parent_id = ?, updated_at = ? WHERE id = ?")
+        .bind(parent_id)
+        .bind(&now)
+        .bind(id)
+        .execute(&mut *tx)
+        .await?;
     for (position, sibling) in siblings.iter().enumerate() {
-        sqlx::query("UPDATE structure_nodes SET position = ? WHERE id = ?").bind(position as i64).bind(sibling).execute(&mut *tx).await?;
+        sqlx::query("UPDATE structure_nodes SET position = ? WHERE id = ?")
+            .bind(position as i64)
+            .bind(sibling)
+            .execute(&mut *tx)
+            .await?;
     }
     tx.commit().await?;
     find_node(pool, id).await?.ok_or_else(node_not_found)
@@ -1212,10 +1177,8 @@ pub async fn delete_node(pool: &SqlitePool, id: &str) -> AppResult<String> {
     if snapshot.is_empty() {
         return Err(node_not_found());
     }
-    let label: String = sqlx::query_scalar("SELECT title FROM structure_nodes WHERE id = ?")
-        .bind(id)
-        .fetch_one(&mut *tx)
-        .await?;
+    let label: String =
+        sqlx::query_scalar("SELECT title FROM structure_nodes WHERE id = ?").bind(id).fetch_one(&mut *tx).await?;
 
     sqlx::query("DELETE FROM structure_nodes WHERE id = ?").bind(id).execute(&mut *tx).await?;
 
@@ -1232,11 +1195,7 @@ mod tests {
     use sqlx::sqlite::SqlitePoolOptions;
 
     async fn pool() -> SqlitePool {
-        let pool = SqlitePoolOptions::new()
-            .max_connections(1)
-            .connect("sqlite::memory:")
-            .await
-            .unwrap();
+        let pool = SqlitePoolOptions::new().max_connections(1).connect("sqlite::memory:").await.unwrap();
 
         sqlx::query("PRAGMA foreign_keys = ON").execute(&pool).await.unwrap();
         run_migrations(&pool, &PROJECT_MIGRATOR).await.unwrap();
@@ -1258,10 +1217,7 @@ mod tests {
         let pool = pool().await;
 
         let tables: Vec<String> =
-            sqlx::query_scalar("SELECT name FROM sqlite_master WHERE type = 'table'")
-                .fetch_all(&pool)
-                .await
-                .unwrap();
+            sqlx::query_scalar("SELECT name FROM sqlite_master WHERE type = 'table'").fetch_all(&pool).await.unwrap();
 
         assert!(tables.contains(&"structure_nodes".to_owned()));
         assert!(!tables.contains(&"chapters".to_owned()));
@@ -1286,10 +1242,7 @@ mod tests {
         assert_eq!(s.template, StructureTemplate::Series);
 
         assert!(set_template(&pool, ProjectType::Novel, Some("inconnu")).await.is_err());
-        assert_eq!(
-            StructureTemplate::for_project_type(ProjectType::Custom),
-            StructureTemplate::Generic
-        );
+        assert_eq!(StructureTemplate::for_project_type(ProjectType::Custom), StructureTemplate::Generic);
     }
 
     #[tokio::test]
@@ -1357,14 +1310,10 @@ mod tests {
         let pool = pool().await;
         let node = create_node(&pool, ProjectType::Novel, None, 0, "Titre", None).await.unwrap();
 
-        let node = update_node(&pool, &node.id, None, Some("  Le héros part.  "), None, None)
-            .await
-            .unwrap();
+        let node = update_node(&pool, &node.id, None, Some("  Le héros part.  "), None, None).await.unwrap();
         assert_eq!((node.title.as_str(), node.summary.as_str()), ("Titre", "Le héros part."));
 
-        let node = update_node(&pool, &node.id, Some("Nouveau titre"), None, None, None)
-            .await
-            .unwrap();
+        let node = update_node(&pool, &node.id, Some("Nouveau titre"), None, None, None).await.unwrap();
         assert_eq!(node.summary, "Le héros part.");
         assert_eq!(node.title, "Nouveau titre");
 
@@ -1480,7 +1429,9 @@ mod tests {
 
         // Renommage et nouvelle numérotation, plus un niveau « Arc » inséré
         // entre les tomes et les chapitres.
-        set_levels(&pool, ProjectType::Novel,
+        set_levels(
+            &pool,
+            ProjectType::Novel,
             &[
                 level(Some("0"), "Kkhkk", Numbering::Continuous),
                 level(None, "Arc", Numbering::PerParent),
@@ -1502,11 +1453,8 @@ mod tests {
         assert_eq!((level_of(&tome.id), level_of(&chapter.id), level_of(&page.id)), (0, 2, 3));
 
         // Un 5e niveau est accepté, un 6e non.
-        let mut five: Vec<LevelInput> = s
-            .levels
-            .iter()
-            .map(|l| level(Some(&l.id), l.one.as_deref().unwrap(), l.numbering))
-            .collect();
+        let mut five: Vec<LevelInput> =
+            s.levels.iter().map(|l| level(Some(&l.id), l.one.as_deref().unwrap(), l.numbering)).collect();
         five.push(level(None, "Case", Numbering::PerParent));
         set_levels(&pool, ProjectType::Novel, &five).await.unwrap();
         let mut six = five.clone();
@@ -1537,11 +1485,21 @@ mod tests {
             .map(|l| level(Some(&l.id), l.one.as_deref().unwrap(), l.numbering))
             .collect();
         assert!(set_levels(&pool, ProjectType::Novel, &without_chapters).await.is_err());
-        assert!(set_levels(&pool, ProjectType::Novel, &[level(Some(&ids[2]), "A", Numbering::None), level(Some(&ids[0]), "B", Numbering::None)])
-            .await
-            .is_err());
+        assert!(set_levels(
+            &pool,
+            ProjectType::Novel,
+            &[level(Some(&ids[2]), "A", Numbering::None), level(Some(&ids[0]), "B", Numbering::None)]
+        )
+        .await
+        .is_err());
         assert!(set_levels(&pool, ProjectType::Novel, &[level(Some(&ids[0]), "  ", Numbering::None)]).await.is_err());
-        assert!(set_levels(&pool, ProjectType::Novel, &[LevelInput { digits: 9, ..level(None, "X", Numbering::None) }]).await.is_err());
+        assert!(set_levels(
+            &pool,
+            ProjectType::Novel,
+            &[LevelInput { digits: 9, ..level(None, "X", Numbering::None) }]
+        )
+        .await
+        .is_err());
 
         // Retour au modèle impossible tant qu'un élément est au 4e niveau…
         create_node(&pool, ProjectType::Novel, Some(&page.id), 3, "", None).await.unwrap();
@@ -1580,17 +1538,11 @@ mod tests {
 
     #[tokio::test]
     async fn generated_titles_are_cleared_by_the_migration() {
-        let pool = SqlitePoolOptions::new()
-            .max_connections(1)
-            .connect("sqlite::memory:")
-            .await
-            .unwrap();
+        let pool = SqlitePoolOptions::new().max_connections(1).connect("sqlite::memory:").await.unwrap();
 
         // Base d'avant la migration 010.
         let before = sqlx::migrate::Migrator {
-            migrations: std::borrow::Cow::Owned(
-                PROJECT_MIGRATOR.iter().filter(|m| m.version < 10).cloned().collect(),
-            ),
+            migrations: std::borrow::Cow::Owned(PROJECT_MIGRATOR.iter().filter(|m| m.version < 10).cloned().collect()),
             ..sqlx::migrate::Migrator::DEFAULT
         };
         before.run(&pool).await.unwrap();
@@ -1712,7 +1664,11 @@ mod tests {
             novel,
             &[
                 LevelInput { id: Some(s.levels[0].id.clone()), ..level(None, "Livre", Numbering::Continuous) },
-                LevelInput { id: Some(s.levels[1].id.clone()), start: 0, ..level(None, "Chapitre", Numbering::Continuous) },
+                LevelInput {
+                    id: Some(s.levels[1].id.clone()),
+                    start: 0,
+                    ..level(None, "Chapitre", Numbering::Continuous)
+                },
                 LevelInput { id: Some(s.levels[2].id.clone()), ..level(None, "Scène", Numbering::PerParent) },
             ],
         )
@@ -1730,11 +1686,7 @@ mod tests {
         // Couleur d'un niveau, gardée dans les niveaux personnalisés.
         let s = get_structure(&pool, novel).await.unwrap();
         assert!(s.levels.iter().all(|l| l.color.is_none()));
-        let mut inputs: Vec<LevelInput> = s
-            .levels
-            .iter()
-            .map(|l| level(Some(&l.id), "Niveau", l.numbering))
-            .collect();
+        let mut inputs: Vec<LevelInput> = s.levels.iter().map(|l| level(Some(&l.id), "Niveau", l.numbering)).collect();
         inputs[1].color = Some("#16A34A".into());
         set_levels(&pool, novel, &inputs).await.unwrap();
         let s = get_structure(&pool, novel).await.unwrap();

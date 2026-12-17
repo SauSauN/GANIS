@@ -244,6 +244,12 @@ export function SeriesProgressView({ project, feature, onOpenFeature }: SeriesPr
                                       isOverdue(p.episode) ? "font-medium text-destructive" : "text-muted-foreground",
                                     )}
                                   >
+                                    {/* Retard signalé aussi par une icône (pas seulement le rouge, WCAG 1.4.1). */}
+                                    {isOverdue(p.episode) && (
+                                      <AlertTriangle className="mr-1.5 inline size-3.5 -translate-y-px" aria-hidden="true">
+                                        <title>{t("episode.overdue")}</title>
+                                      </AlertTriangle>
+                                    )}
                                     {p.episode.dueDate ? new Date(`${p.episode.dueDate}T00:00:00`).toLocaleDateString() : "—"}
                                     {isOverdue(p.episode) && <span className="sr-only"> — {t("episode.overdue")}</span>}
                                   </td>

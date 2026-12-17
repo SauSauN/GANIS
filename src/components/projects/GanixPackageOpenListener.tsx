@@ -4,6 +4,7 @@ import { useLocation } from "react-router-dom";
 import { listen } from "@tauri-apps/api/event";
 import { api, isTauri } from "@/lib/api";
 import { toast } from "@/stores/toastStore";
+import { ignoreError } from "@/lib/problemReport";
 
 /** Envoyé par Rust quand un `.ganixpkg` est ouvert depuis Windows pendant que GANIS tourne. */
 const OPENED_EVENT = "ganixpkg-opened";
@@ -30,7 +31,7 @@ export function GanixPackageOpenListener() {
       .then((pending) => {
         if (pending) toast({ message: t("ganixpkg.import.openProjectFirst"), tone: "info", duration: 10000, key: "ganixpkg:open" });
       })
-      .catch(() => undefined);
+      .catch(ignoreError);
     // Une seule fois, au démarrage.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

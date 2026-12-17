@@ -4,6 +4,8 @@ import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
 import { announceDeletion, worldLinkLabel } from "@/lib/trash";
 import type { WorldLink, WorldLinkInput } from "@/types";
+import { replaceById } from "@/stores/helpers";
+import { onTrashRestored } from "@/lib/trashEvents";
 
 /*
  * Liens entre éléments (objets, espèces, personnages, lieux) du projet
@@ -31,7 +33,7 @@ let latestFetch = 0;
 export const useWorldLinkStore = create<WorldLinkState>((set, get) => {
   function upsert(projectId: string, link: WorldLink) {
     if (get().projectId !== projectId) return;
-    set({ links: [...get().links.filter((item) => item.id !== link.id), link] });
+    set({ links: replaceById(get().links, link) });
   }
 
   return {
@@ -114,3 +116,14 @@ export function useProjectWorldLinks(projectId: string) {
 
   return { links, loaded, error, reload: () => fetchLinks(projectId) };
 }
+
+// Corbeille : relecture après restauration.
+onTrashRestored((projectId, kind) => {
+  const worldLinks = useWorldLinkStore.getState();
+  if (
+    worldLinks.projectId === projectId &&
+    ["character", "location", "item", "species", "faction", "people", "magic", "worldLink", "structureNode"].includes(kind)
+  ) {
+    return worldLinks.fetchLinks(projectId);
+  }
+});

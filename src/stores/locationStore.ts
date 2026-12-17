@@ -1,12 +1,14 @@
 import i18n from "@/i18n";
 import { useEffect } from "react";
 import { create } from "zustand";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { announceDeletion } from "@/lib/trash";
 import { useCharacterStore } from "@/stores/characterStore";
 import { usePlaceLinkStore } from "@/stores/placeLinkStore";
 import { useWorldLinkStore } from "@/stores/worldLinkStore";
 import type { CharacterDetailLevel, CustomLocationType, Location, LocationInput, LocationSettings } from "@/types";
+import { messageOf, replaceById } from "@/stores/helpers";
+import { onTrashRestored, registerNames } from "@/lib/trashEvents";
 
 /*
  * Lieux du projet ouvert et leurs réglages (types ajoutés, statuts).
@@ -65,8 +67,6 @@ const EMPTY_SETTINGS: LocationSettings = { detailLevel: null, customTypes: [], l
 let latestFetch = 0;
 const loadingPortraits = new Set<string>();
 
-const messageOf = (error: unknown, fallback: string): string => (error instanceof ApiError ? error.message : fallback);
-
 function sortByName(list: Location[]): Location[] {
   return [...list].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) || a.createdAt.localeCompare(b.createdAt));
 }
@@ -75,8 +75,7 @@ export const useLocationStore = create<LocationState>((set, get) => {
   function upsert(projectId: string, location: Location) {
     if (get().projectId !== projectId) return;
 
-    const others = get().locations.filter((item) => item.id !== location.id);
-    set({ locations: sortByName([...others, location]) });
+    set({ locations: sortByName(replaceById(get().locations, location)) });
   }
 
   return {
@@ -305,3 +304,13 @@ export function useLocationImageUrl(projectId: string, location: Location | unde
 
   return url;
 }
+
+// Corbeille : nom des lieux, et relecture après restauration.
+registerNames("location", (projectId, id) => {
+  const store = useLocationStore.getState();
+  return store.projectId === projectId ? store.locations.find((item) => item.id === id)?.name : undefined;
+});
+onTrashRestored((projectId, kind) => {
+  const locations = useLocationStore.getState();
+  if (locations.projectId === projectId && ["character", "location"].includes(kind)) return locations.fetchLocations(projectId);
+});

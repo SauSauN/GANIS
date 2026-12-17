@@ -12,11 +12,12 @@ import { actsInOrder, applyTemplate, customBeats, newId, parseSteps, PLOT_TEMPLA
 import { cn } from "@/lib/utils";
 import { usePlotStore } from "@/stores/plotStore";
 import { toast } from "@/stores/toastStore";
+import { loose, looseObjects } from "@/i18n/loose";
 
 /** Modèles de structure : place les actes et étapes sur les moments (ou rien du tout). */
 export function PlotTemplatesDialog({ open, projectId, data, onClose }: { open: boolean; projectId: string; data: PlotData; onClose: () => void }) {
   const { t: typed } = useTranslation(["plot", "common"]);
-  const t = typed as unknown as (key: string, options?: Record<string, unknown>) => string;
+  const t = loose(typed);
   const mutate = usePlotStore((s) => s.mutate);
   const [rows, setRows] = useState(rowsCount(data));
   const [replace, setReplace] = useState(true);
@@ -39,7 +40,7 @@ export function PlotTemplatesDialog({ open, projectId, data, onClose }: { open: 
   }
 
   function apply(id: string, beats: number[]) {
-    const names = t(`templates.${id}.beats`, { returnObjects: true }) as unknown as string[];
+    const names = looseObjects(typed)(`templates.${id}.beats`, { returnObjects: true }) as string[];
     applyNamed(t(`templates.${id}.name`), beats, Array.isArray(names) ? names : []);
   }
 

@@ -7,6 +7,7 @@ import { GALLERY_MAX_SIDE, PortraitError, preparePortrait } from "@/lib/portrait
 import { useWorldStore } from "@/stores/worldStore";
 import type { WorldImage, WorldModule } from "@/types";
 import { sessionMap } from "@/lib/sessionCache";
+import { ignoreError } from "@/lib/problemReport";
 
 /** Images déjà chargées (par identifiant), gardées le temps de la session. */
 const urlCache = sessionMap<string, string>();
@@ -68,7 +69,7 @@ export function WorldGallery({
           urlCache.set(image.id, url);
           setUrls((current) => ({ ...current, [image.id]: url }));
         })
-        .catch(() => {})
+        .catch(ignoreError)
         .finally(() => inflight.delete(image.id));
     }
   }, [images, projectId, module, urls]);

@@ -5,6 +5,7 @@ import { errorText } from "@/lib/errors";
 import { EMPTY_FILM } from "@/lib/series";
 import type { FilmDetails, SceneBlock, SceneBreakdown, SceneBreakdownRow } from "@/types";
 import { onSessionEnd } from "@/lib/sessionCache";
+import { onTrashRestored } from "@/lib/trashEvents";
 
 /*
  * Scénario de série ou de film du projet ouvert : tous les éléments des scènes (pour
@@ -153,3 +154,8 @@ export function useSceneBreakdowns(projectId: string, enabled = true) {
 // Fin de session (déconnexion, autre compte) : plus rien de ce projet en mémoire.
 onSessionEnd(() => useSeriesStore.setState(useSeriesStore.getInitialState(), true));
 onSessionEnd(() => useBreakdownStore.setState(useBreakdownStore.getInitialState(), true));
+
+// Corbeille : une scène restaurée ramène son scénario, un personnage ses répliques.
+onTrashRestored((projectId, kind) => {
+  if (kind === "structureNode" || kind === "character" || kind === "location") notifySeriesScriptChanged(projectId);
+});

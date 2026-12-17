@@ -1,3 +1,5 @@
+import { onTrashRestored } from "@/lib/trashEvents";
+
 /*
  * Scénario de manga modifié ailleurs (case déplacée, restaurée de la
  * corbeille…) : les pages ouvertes et les vues du scénario se relisent.
@@ -17,3 +19,10 @@ export function onMangaScriptChanged(projectId: string, listener: () => void): (
   window.addEventListener(EVENT, handler);
   return () => window.removeEventListener(EVENT, handler);
 }
+
+// Corbeille : les pages ouvertes et les vues du scénario se relisent.
+onTrashRestored((projectId, kind) => {
+  if (kind === "mangaPanel" || kind === "mangaPanelText" || kind === "structureNode" || kind === "character" || kind === "location") {
+    notifyMangaScriptChanged(projectId);
+  }
+});

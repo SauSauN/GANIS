@@ -38,7 +38,7 @@ import { api, isTauri } from "@/lib/api";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { toast } from "@/stores/toastStore";
 import { checkForUpdate, openReleasePage, setAutoUpdateCheck, shouldAutoCheck, UPDATE_HOST, useAutoUpdateCheck, type UpdateCheck } from "@/lib/updates";
-import { buildReport } from "@/lib/problemReport";
+import { buildReport, ignoreError } from "@/lib/problemReport";
 import { RELEASES, releaseId, shouldShowWhatsNew } from "@/lib/releaseNotes";
 import { useSaveStatusStore } from "@/lib/saveStatus";
 import { useAuthStore } from "@/stores/authStore";
@@ -46,6 +46,7 @@ import { comboParts, REFERENCE, SHORTCUTS, useHelpStore, type AppAction, type Ke
 import { useKeyLabels } from "@/lib/keyLabels";
 import { cn } from "@/lib/utils";
 import { CENTER_SECTIONS, helpSectionOfTab, type CenterSection } from "@/components/layout/helpSection";
+import { loose, looseObjects } from "@/i18n/loose";
 
 // ----------------------------------------------------------------------------
 // Guide de démarrage
@@ -84,7 +85,7 @@ function GuideDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
   }, [open]);
 
   const last = step === STEPS.length - 1;
-  const tt = t as unknown as (key: string, options?: Record<string, unknown>) => string;
+  const tt = loose(t);
   const pointsOf = (id: string) => {
     const points = t(`guide.steps.${id}.points` as never, { returnObjects: true }) as unknown;
     return Array.isArray(points) ? (points as string[]) : [];
@@ -240,7 +241,7 @@ const GROUP_ICONS: Record<"general" | "tabs" | "editor", LucideIcon> = {
 
 function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation(["help", "common"]);
-  const tt = t as unknown as (key: string) => string;
+  const tt = loose(t);
   const keyLabels = useKeyLabels();
   const [query, setQuery] = useState("");
 
@@ -499,7 +500,7 @@ function HelpCenterDialog({ open, onClose }: { open: boolean; onClose: () => voi
   const show = useHelpStore((state) => state.show);
   const [section, setSection] = useState<CenterSection>("workspace");
   const [query, setQuery] = useState("");
-  const tr = t as unknown as (key: string, options?: Record<string, unknown>) => unknown;
+  const tr = looseObjects(t);
 
   // À chaque ouverture : la rubrique de l'onglet affiché (voir `helpSectionOfTab`).
   useEffect(() => {
@@ -635,7 +636,7 @@ function HelpCenterDialog({ open, onClose }: { open: boolean; onClose: () => voi
 
 function WhatsNewDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation(["help", "common"]);
-  const tr = t as unknown as (key: string, options?: Record<string, unknown>) => unknown;
+  const tr = looseObjects(t);
 
   return (
     <Dialog open={open} onOpenChange={(value) => !value && onClose()} className="max-w-5xl" guardInput={false}>
@@ -834,10 +835,10 @@ export function HelpDialogs() {
                 duration: 15000,
               });
             })
-            .catch(() => {}); // hors connexion : rien à signaler
+            .catch(ignoreError); // hors connexion : rien à signaler
         }
       })
-      .catch(() => {});
+      .catch(ignoreError);
   }, [show, t]);
 
   return (

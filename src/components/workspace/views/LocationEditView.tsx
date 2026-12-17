@@ -40,6 +40,7 @@ import { notifyError, notifySaved } from "@/lib/notify";
 import { useSheetPreview } from "@/stores/sheetPreviewStore";
 import { DockShell } from "@/components/common/SheetDock";
 import { SkeletonSheet } from "@/components/ui/skeleton";
+import { loose } from "@/i18n/loose";
 
 interface LocationEditViewProps {
   projectId: string;
@@ -332,7 +333,7 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
    * contenues. Formulaire : des cartes l'une sous l'autre ; second
    * affichage : un sous-onglet chacun.
    */
-  const tr = t as unknown as (key: string) => string;
+  const tr = loose(t);
   const linkTabs = [
     {
       id: "universe",

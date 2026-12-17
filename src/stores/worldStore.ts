@@ -1,11 +1,13 @@
 import i18n from "@/i18n";
 import { useEffect } from "react";
 import { create } from "zustand";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { announceDeletion } from "@/lib/trash";
 import { useCharacterStore } from "@/stores/characterStore";
 import { useWorldLinkStore } from "@/stores/worldLinkStore";
 import type { Character, CharacterDetailLevel, CustomLocationType, SpeciesNature, WorldEntry, WorldEntryInput, WorldModule, WorldSettings } from "@/types";
+import { messageOf, replaceById } from "@/stores/helpers";
+import { onTrashRestored, registerNames } from "@/lib/trashEvents";
 
 /*
  * Objets, faune et flore, factions du projet ouvert : une « tranche » par
@@ -99,8 +101,6 @@ const emptySlice = (): Slice => ({
 const latestFetch: Record<WorldModule, number> = { item: 0, species: 0, faction: 0, people: 0, magic: 0 };
 const loadingPortraits = new Set<string>();
 
-const messageOf = (error: unknown, fallback: string): string => (error instanceof ApiError ? error.message : fallback);
-
 function sortByName(list: WorldEntry[]): WorldEntry[] {
   return [...list].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) || a.createdAt.localeCompare(b.createdAt));
 }
@@ -115,7 +115,7 @@ export const useWorldStore = create<WorldState>((set, get) => {
 
   function upsert(projectId: string, module: WorldModule, entry: WorldEntry) {
     patch(module, projectId, (slice) => ({
-      entries: sortByName([...slice.entries.filter((item) => item.id !== entry.id), entry]),
+      entries: sortByName(replaceById(slice.entries, entry)),
     }));
   }
 
@@ -352,3 +352,29 @@ export function useWorldImageUrl(projectId: string, module: WorldModule, entry: 
 
   return url;
 }
+
+// Corbeille : nom des fiches du monde, et relecture après restauration.
+// Un personnage restauré peut redevenir un animal (faune) ; un élément du
+// découpage restauré ramène ses liens.
+for (const module of ["item", "species", "faction", "people", "magic"] as const) {
+  registerNames(module, (projectId, id) => {
+    const slice = useWorldStore.getState()[module];
+    return slice.projectId === projectId ? slice.entries.find((item) => item.id === id)?.name : undefined;
+  });
+}
+onTrashRestored((projectId, kind) => {
+  const world = useWorldStore.getState();
+  const tasks: Array<Promise<unknown>> = [];
+  if (world.item.projectId === projectId && ["item", "structureNode"].includes(kind)) {
+    tasks.push(world.fetchEntries(projectId, "item"));
+  }
+  if (world.species.projectId === projectId && ["species", "character", "structureNode"].includes(kind)) {
+    tasks.push(world.fetchEntries(projectId, "species"));
+  }
+  for (const module of ["faction", "people", "magic"] as const) {
+    if (world[module].projectId === projectId && [module, "structureNode"].includes(kind)) {
+      tasks.push(world.fetchEntries(projectId, module));
+    }
+  }
+  return Promise.allSettled(tasks);
+});

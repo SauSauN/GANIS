@@ -1,6 +1,6 @@
 import i18n from "@/i18n";
 import { create } from "zustand";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { forgetSessionCaches } from "@/lib/sessionCache";
 import { useCharacterStore } from "@/stores/characterStore";
 import { useLocationStore } from "@/stores/locationStore";
@@ -18,6 +18,8 @@ import { useStructureStore } from "@/stores/structureStore";
 import { useSynopsisStore } from "@/stores/synopsisStore";
 import { useProjectLogoStore } from "@/stores/projectLogoStore";
 import type { GanixImportMode, GanixImportOutcome, Project, ProjectStatus, ProjectType, ProjectVisibility } from "@/types";
+import { messageOf } from "@/stores/helpers";
+import { ignoreError } from "@/lib/problemReport";
 
 interface CreateProjectInput {
   name: string;
@@ -102,11 +104,6 @@ const initial: Pick<ProjectState, "projects" | "currentProjectId" | "lastProject
   trash: [],
   trashLoading: false,
 };
-
-/** Message affichable pour une erreur quelconque. */
-function messageOf(error: unknown, fallback: string): string {
-  return error instanceof ApiError ? error.message : fallback;
-}
 
 /** Remplace un projet existant ou l'ajoute en tête de liste. */
 function upsert(projects: Project[], project: Project): Project[] {
@@ -310,9 +307,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
           error: null,
         }));
         // Le projet est maintenant dans la corbeille : son compteur suit.
-        void get()
-          .fetchTrash()
-          .catch(() => {});
+        void get().fetchTrash().catch(ignoreError);
       } catch (error) {
         fail(error, i18n.t("errors:load.deleteProject"));
       }

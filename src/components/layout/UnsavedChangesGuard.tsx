@@ -5,6 +5,7 @@ import { UnsavedChangesDialog } from "@/components/layout/UnsavedChangesDialog";
 import { useUnsavedQueue } from "@/components/layout/useUnsavedQueue";
 import { isTauri } from "@/lib/api";
 import { useUnsavedStore } from "@/lib/unsavedChanges";
+import { ignoreError } from "@/lib/problemReport";
 
 /** Ferme réellement la fenêtre, sans repasser par la question. */
 function closeWindow() {
@@ -62,7 +63,7 @@ export function UnsavedChangesGuard() {
         if (cancelled) fn();
         else unlisten = fn;
       })
-      .catch(() => {});
+      .catch(ignoreError);
 
     return () => {
       cancelled = true;

@@ -50,6 +50,7 @@ export function StartupApp() {
         void win
           .setSize(WIZARD_SIZE)
           .then(() => win.center())
+          // Taille non appliquée : l'assistant s'ouvre quand même.
           .catch(() => {})
           .finally(() => setPhase("wizard"));
       } else {
@@ -67,7 +68,8 @@ export function StartupApp() {
       mainReady = true;
       if (minElapsed) next();
     });
-    // La fenêtre principale a pu être prête avant que l'on écoute.
+    // La fenêtre principale a pu être prête avant que l'on écoute. Sans
+    // réponse, le délai maximal (`SPLASH_MAX_MS`) ferme quand même l'écran.
     void stop.then(() => emitTo("main", ASK_MAIN_READY_EVENT).catch(() => {}));
 
     return () => {
@@ -86,6 +88,8 @@ export function StartupApp() {
 
 async function finish() {
   // La fenêtre principale relit la langue choisie, puis cette fenêtre se ferme.
+  // Erreurs ignorées : la fermeture de cette fenêtre affiche de toute façon
+  // la fenêtre principale (voir `open_startup_window`, lib.rs).
   await emitTo("main", STARTUP_DONE_EVENT).catch(() => {});
   await getCurrentWindow()
     .close()

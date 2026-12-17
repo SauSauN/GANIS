@@ -13,6 +13,7 @@ import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { PORTRAIT_ACCEPT } from "@/lib/portraitImage";
 import { useImageFrame, useImageFrameStore } from "@/stores/imageFrameStore";
+import { ignoreError } from "@/lib/problemReport";
 
 interface ImageDialogProps {
   open: boolean;
@@ -41,7 +42,7 @@ export function ImageDialog({ open, onClose, projectId, frameKey, url, name, onR
   const setFrame = useImageFrameStore((s) => s.setFrame);
   const removal = useConfirmImageRemoval(async () => {
     await onRemove();
-    if (frameKey) void setFrame(projectId, frameKey, null).catch(() => {});
+    if (frameKey) void setFrame(projectId, frameKey, null).catch(ignoreError);
     onClose();
   });
 
@@ -64,7 +65,7 @@ export function ImageDialog({ open, onClose, projectId, frameKey, url, name, onR
 
   function replace(file: File) {
     // Nouvelle image : l'ancien cadrage ne lui correspond pas.
-    if (frameKey) void setFrame(projectId, frameKey, null).catch(() => {});
+    if (frameKey) void setFrame(projectId, frameKey, null).catch(ignoreError);
     onReplace(file);
     onClose();
   }

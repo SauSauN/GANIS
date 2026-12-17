@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import { useProjectStore } from "@/stores/projectStore";
 import { IconSwap } from "@/components/common/IconSwap";
+import { ignoreError } from "@/lib/problemReport";
 
 const iconButton = "flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground";
 
@@ -61,10 +62,7 @@ export function TitleBar() {
     const title = projectName ? `${projectName} — GANIS` : "GANIS";
 
     document.title = title;
-    if (isTauri())
-      void getCurrentWindow()
-        .setTitle(title)
-        .catch(() => {});
+    if (isTauri()) void getCurrentWindow().setTitle(title).catch(ignoreError);
   }, [projectName]);
 
   const theme = useResolvedTheme();

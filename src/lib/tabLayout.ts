@@ -1,3 +1,5 @@
+import { readStored, writeStored, removeStored } from "@/lib/storage";
+
 /**
  * Disposition des onglets de l'espace de travail : leur ordre, ceux qui
  * sont épinglés et l'onglet « aperçu » (comme VS Code : ouvert d'un simple
@@ -307,7 +309,7 @@ const KEY_PREFIX = "ganis-pinned-tabs:";
  */
 export function loadPinnedTabs(projectId: string, isValid: (id: string) => boolean): string[] {
   try {
-    const raw = localStorage.getItem(KEY_PREFIX + projectId);
+    const raw = readStored(KEY_PREFIX + projectId);
 
     if (!raw) {
       return [];
@@ -329,9 +331,9 @@ export function loadPinnedTabs(projectId: string, isValid: (id: string) => boole
 export function savePinnedTabs(projectId: string, pinned: string[]): void {
   try {
     if (pinned.length === 0) {
-      localStorage.removeItem(KEY_PREFIX + projectId);
+      removeStored(KEY_PREFIX + projectId);
     } else {
-      localStorage.setItem(KEY_PREFIX + projectId, JSON.stringify(pinned));
+      writeStored(KEY_PREFIX + projectId, JSON.stringify(pinned));
     }
   } catch {
     /* stockage indisponible : les onglets ne seront simplement pas mémorisés */

@@ -4,6 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { isTauri } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { ignoreError } from "@/lib/problemReport";
 
 /** Survol du bouton « Agrandir » avant les Snap Layouts (comme Windows 11). */
 const SNAP_DELAY_MS = 600;
@@ -28,7 +29,7 @@ export function WindowControls() {
       win
         .isMaximized()
         .then((m) => !cancelled && setMaximized(m))
-        .catch(() => {});
+        .catch(ignoreError);
     };
 
     sync();
@@ -38,7 +39,7 @@ export function WindowControls() {
         if (cancelled) fn();
         else unlisten = fn;
       })
-      .catch(() => {});
+      .catch(ignoreError);
 
     return () => {
       cancelled = true;
@@ -50,7 +51,7 @@ export function WindowControls() {
   const run = (action: (w: ReturnType<typeof getCurrentWindow>) => Promise<void>) => (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (isTauri()) action(getCurrentWindow()).catch(() => {});
+    if (isTauri()) action(getCurrentWindow()).catch(ignoreError);
   };
 
   // Bloque aussi le mousedown pour éviter tout début de drag
@@ -73,7 +74,7 @@ export function WindowControls() {
     cancelSnap();
     snapTimer.current = window.setTimeout(() => {
       snapTimer.current = null;
-      invoke("show_snap_layouts").catch(() => {});
+      invoke("show_snap_layouts").catch(ignoreError);
     }, SNAP_DELAY_MS);
   };
   useEffect(() => cancelSnap, []);

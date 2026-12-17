@@ -5,6 +5,8 @@ import { errorText } from "@/lib/errors";
 import { sortTerms } from "@/lib/glossary";
 import { announceDeletion } from "@/lib/trash";
 import type { GlossaryInput, GlossaryTerm } from "@/types";
+import { replaceById } from "@/stores/helpers";
+import { onTrashRestored } from "@/lib/trashEvents";
 
 /*
  * Glossaire du projet ouvert (Détails › Glossaire). La liste est chargée
@@ -35,7 +37,7 @@ export const useGlossaryStore = create<GlossaryState>((set, get) => {
   /** Remplace (ou ajoute) un terme, en gardant l'ordre alphabétique. */
   function upsert(projectId: string, term: GlossaryTerm) {
     if (!mine(projectId)) return;
-    set((state) => ({ terms: sortTerms([...state.terms.filter((item) => item.id !== term.id), term]) }));
+    set((state) => ({ terms: sortTerms(replaceById(state.terms, term)) }));
   }
 
   return {
@@ -105,3 +107,9 @@ export function useProjectGlossary(projectId: string) {
 
   return { terms, loaded, loading, error, reload: () => fetchTerms(projectId) };
 }
+
+// Corbeille : relecture après restauration.
+onTrashRestored((projectId, kind) => {
+  const glossary = useGlossaryStore.getState();
+  if (glossary.projectId === projectId && kind === "glossaryTerm") return glossary.fetchTerms(projectId);
+});

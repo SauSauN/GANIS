@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { readStored, writeStored, removeStored } from "@/lib/storage";
 
 /**
  * Préférences d'affichage de l'interface.
@@ -35,7 +36,7 @@ const TEXT_SIZE_EVENT = "ganis:text-size-change";
 
 export function getTextSize(): TextSize {
   try {
-    const saved = localStorage.getItem(TEXT_SIZE_KEY);
+    const saved = readStored(TEXT_SIZE_KEY);
 
     if (saved === "small" || saved === "normal" || saved === "large") {
       return saved;
@@ -65,7 +66,7 @@ export function initTextSize() {
 /** Enregistre la taille du texte et l'applique immédiatement. */
 export function setTextSize(size: TextSize) {
   try {
-    localStorage.setItem(TEXT_SIZE_KEY, size);
+    writeStored(TEXT_SIZE_KEY, size);
   } catch {
     /* ignoré */
   }
@@ -111,7 +112,7 @@ const CORNER_STYLE_EVENT = "ganis:corner-style-change";
 
 export function getCornerStyle(): CornerStyle {
   try {
-    const saved = localStorage.getItem(CORNER_STYLE_KEY);
+    const saved = readStored(CORNER_STYLE_KEY);
 
     if (CORNER_STYLES.includes(saved as CornerStyle)) {
       return saved as CornerStyle;
@@ -143,7 +144,7 @@ export function initCornerStyle() {
 /** Enregistre l'arrondi et l'applique immédiatement. */
 export function setCornerStyle(style: CornerStyle) {
   try {
-    localStorage.setItem(CORNER_STYLE_KEY, style);
+    writeStored(CORNER_STYLE_KEY, style);
   } catch {
     /* ignoré */
   }
@@ -158,6 +159,34 @@ export function useCornerStyle(): CornerStyle {
 }
 
 // ----------------------------------------------------------------------------
+// Tableau de bord : liste « Tous les projets » dépliée ou repliée
+// ----------------------------------------------------------------------------
+
+const DASHBOARD_LIST_KEY = "ganis-dashboard-list-open";
+
+/**
+ * Dernier choix de la personne pour la liste « Tous les projets » :
+ * vrai (dépliée), faux (repliée) ou `null` tant qu'elle n'a rien choisi.
+ */
+export function getDashboardListOpen(): boolean | null {
+  try {
+    const saved = readStored(DASHBOARD_LIST_KEY);
+    return saved === "true" ? true : saved === "false" ? false : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Retient le choix de la personne (clic sur le titre de la liste). */
+export function setDashboardListOpen(open: boolean) {
+  try {
+    writeStored(DASHBOARD_LIST_KEY, String(open));
+  } catch {
+    /* ignoré */
+  }
+}
+
+// ----------------------------------------------------------------------------
 // Barre latérale de l'espace de travail (icônes seules ou icônes + noms)
 // ----------------------------------------------------------------------------
 
@@ -167,7 +196,7 @@ const RAIL_EVENT = "ganis:rail-change";
 /** Vrai si la barre de gauche affiche les noms (valeur par défaut). */
 export function getRailExpanded(): boolean {
   try {
-    return localStorage.getItem(RAIL_KEY) !== "false";
+    return readStored(RAIL_KEY) !== "false";
   } catch {
     return true;
   }
@@ -176,7 +205,7 @@ export function getRailExpanded(): boolean {
 /** Enregistre l'état de la barre de gauche. */
 export function setRailExpanded(expanded: boolean) {
   try {
-    localStorage.setItem(RAIL_KEY, String(expanded));
+    writeStored(RAIL_KEY, String(expanded));
   } catch {
     /* ignoré */
   }
@@ -219,7 +248,7 @@ export function clampPanelWidth(width: number): number {
 /** Largeur enregistrée du panneau du milieu. */
 export function getPanelWidth(): number {
   try {
-    const saved = localStorage.getItem(PANEL_WIDTH_KEY);
+    const saved = readStored(PANEL_WIDTH_KEY);
 
     if (saved !== null) {
       const width = Number(saved);
@@ -238,7 +267,7 @@ export function getPanelWidth(): number {
 /** Enregistre la largeur du panneau du milieu. */
 export function setPanelWidth(width: number) {
   try {
-    localStorage.setItem(PANEL_WIDTH_KEY, String(clampPanelWidth(width)));
+    writeStored(PANEL_WIDTH_KEY, String(clampPanelWidth(width)));
   } catch {
     /* ignoré */
   }
@@ -286,7 +315,7 @@ export function getAutoSave(): AutoSaveSettings {
   let raw: string | null = null;
 
   try {
-    raw = localStorage.getItem(AUTO_SAVE_KEY);
+    raw = readStored(AUTO_SAVE_KEY);
   } catch {
     /* stockage indisponible : réglage par défaut */
   }
@@ -321,7 +350,7 @@ export function setAutoSave(changes: Partial<AutoSaveSettings>) {
   const next = { ...getAutoSave(), ...changes };
 
   try {
-    localStorage.setItem(AUTO_SAVE_KEY, JSON.stringify(next));
+    writeStored(AUTO_SAVE_KEY, JSON.stringify(next));
   } catch {
     /* ignoré */
   }
@@ -359,7 +388,7 @@ export const DEFAULT_IDLE_LOCK: IdleLockDelay = 15;
 /** Délai avant verrouillage (minutes), 0 si désactivé. */
 export function getIdleLock(): IdleLockDelay {
   try {
-    const raw = localStorage.getItem(IDLE_LOCK_KEY);
+    const raw = readStored(IDLE_LOCK_KEY);
     const saved = raw === null ? Number.NaN : Number(raw);
 
     if (isIdleLockDelay(saved)) {
@@ -375,7 +404,7 @@ export function getIdleLock(): IdleLockDelay {
 /** Enregistre le délai avant verrouillage. */
 export function setIdleLock(minutes: IdleLockDelay) {
   try {
-    localStorage.setItem(IDLE_LOCK_KEY, String(minutes));
+    writeStored(IDLE_LOCK_KEY, String(minutes));
   } catch {
     /* ignoré */
   }
@@ -409,7 +438,7 @@ export function clampPanelImageSize(size: number): number {
 
 export function getPanelImageSize(): number {
   try {
-    const saved = localStorage.getItem(PANEL_IMAGE_KEY);
+    const saved = readStored(PANEL_IMAGE_KEY);
     if (saved !== null) return clampPanelImageSize(Number(saved));
   } catch {
     /* stockage indisponible : taille par défaut */
@@ -434,7 +463,7 @@ export function initPanelImageSize() {
 export function setPanelImageSize(size: number) {
   const clamped = clampPanelImageSize(size);
   try {
-    localStorage.setItem(PANEL_IMAGE_KEY, String(clamped));
+    writeStored(PANEL_IMAGE_KEY, String(clamped));
   } catch {
     /* ignoré */
   }
@@ -457,7 +486,7 @@ const PANEL_MENU_EVENT = "ganis:panel-menu-change";
 /** Vrai si le clic droit ouvre le menu d'un élément (valeur par défaut). */
 export function getPanelMenuEnabled(): boolean {
   try {
-    return localStorage.getItem(PANEL_MENU_KEY) !== "false";
+    return readStored(PANEL_MENU_KEY) !== "false";
   } catch {
     return true;
   }
@@ -466,7 +495,7 @@ export function getPanelMenuEnabled(): boolean {
 /** Active ou désactive le menu clic droit du panneau du milieu. */
 export function setPanelMenuEnabled(enabled: boolean) {
   try {
-    localStorage.setItem(PANEL_MENU_KEY, String(enabled));
+    writeStored(PANEL_MENU_KEY, String(enabled));
   } catch {
     /* ignoré */
   }
@@ -493,7 +522,7 @@ const PREVIEW_TABS_EVENT = "ganis:preview-tabs-change";
  */
 export function getPreviewTabsEnabled(): boolean {
   try {
-    return localStorage.getItem(PREVIEW_TABS_KEY) !== "false";
+    return readStored(PREVIEW_TABS_KEY) !== "false";
   } catch {
     return true;
   }
@@ -502,7 +531,7 @@ export function getPreviewTabsEnabled(): boolean {
 /** Active ou désactive les onglets d'aperçu. */
 export function setPreviewTabsEnabled(enabled: boolean) {
   try {
-    localStorage.setItem(PREVIEW_TABS_KEY, String(enabled));
+    writeStored(PREVIEW_TABS_KEY, String(enabled));
   } catch {
     /* ignoré */
   }
@@ -528,7 +557,7 @@ const SHEET_PREVIEW_EACH_EVENT = "ganis:sheet-preview-each-change";
  */
 export function getSheetPreviewEach(): boolean {
   try {
-    return localStorage.getItem(SHEET_PREVIEW_EACH_KEY) === "true";
+    return readStored(SHEET_PREVIEW_EACH_KEY) === "true";
   } catch {
     return false;
   }
@@ -537,7 +566,7 @@ export function getSheetPreviewEach(): boolean {
 /** Aperçu fiche par fiche (vrai) ou pour toutes les fiches (faux). */
 export function setSheetPreviewEach(each: boolean) {
   try {
-    localStorage.setItem(SHEET_PREVIEW_EACH_KEY, String(each));
+    writeStored(SHEET_PREVIEW_EACH_KEY, String(each));
   } catch {
     /* ignoré */
   }
@@ -568,7 +597,7 @@ const SHEET_DEFAULT_VIEW_EVENT = "ganis:sheet-default-view-change";
  */
 export function getSheetDefaultView(): SheetDefaultView {
   try {
-    return localStorage.getItem(SHEET_DEFAULT_VIEW_KEY) === "reading" ? "reading" : "form";
+    return readStored(SHEET_DEFAULT_VIEW_KEY) === "reading" ? "reading" : "form";
   } catch {
     return "form";
   }
@@ -577,7 +606,7 @@ export function getSheetDefaultView(): SheetDefaultView {
 /** Choisit l'affichage des fiches à l'ouverture. */
 export function setSheetDefaultView(view: SheetDefaultView) {
   try {
-    localStorage.setItem(SHEET_DEFAULT_VIEW_KEY, view);
+    writeStored(SHEET_DEFAULT_VIEW_KEY, view);
   } catch {
     /* ignoré */
   }
@@ -620,7 +649,7 @@ let profileFrameCache: ProfileFrame = DEFAULT_PROFILE_FRAME;
 export function getProfileFrame(): ProfileFrame {
   let raw: string | null = null;
   try {
-    raw = localStorage.getItem(PROFILE_FRAME_KEY);
+    raw = readStored(PROFILE_FRAME_KEY);
   } catch {
     /* stockage indisponible : réglage par défaut */
   }
@@ -660,7 +689,7 @@ export function initProfileFrame() {
 export function setProfileFrame(change: Partial<ProfileFrame>) {
   const next = { ...getProfileFrame(), ...change };
   try {
-    localStorage.setItem(PROFILE_FRAME_KEY, JSON.stringify(next));
+    writeStored(PROFILE_FRAME_KEY, JSON.stringify(next));
   } catch {
     /* ignoré */
   }
@@ -690,7 +719,7 @@ let moduleOrderCache: string[] | null = null;
 export function getModuleOrder(): string[] | null {
   let raw: string | null = null;
   try {
-    raw = localStorage.getItem(MODULE_ORDER_KEY);
+    raw = readStored(MODULE_ORDER_KEY);
   } catch {
     /* stockage indisponible : ordre par défaut */
   }
@@ -714,8 +743,8 @@ export function getModuleOrder(): string[] | null {
 /** Enregistre l'ordre des modules ; `null` revient à l'ordre par défaut. */
 export function setModuleOrder(order: string[] | null) {
   try {
-    if (order) localStorage.setItem(MODULE_ORDER_KEY, JSON.stringify(order));
-    else localStorage.removeItem(MODULE_ORDER_KEY);
+    if (order) writeStored(MODULE_ORDER_KEY, JSON.stringify(order));
+    else removeStored(MODULE_ORDER_KEY);
   } catch {
     /* ignoré */
   }
@@ -747,7 +776,7 @@ const LEVEL_EVENT = "ganis:experience-level-change";
 
 export function getExperienceLevel(): ExperienceLevel {
   try {
-    const saved = localStorage.getItem(LEVEL_KEY);
+    const saved = readStored(LEVEL_KEY);
     if (saved === "beginner" || saved === "intermediate" || saved === "expert") return saved;
   } catch {
     /* stockage indisponible : niveau par défaut */
@@ -757,7 +786,7 @@ export function getExperienceLevel(): ExperienceLevel {
 
 export function setExperienceLevel(level: ExperienceLevel) {
   try {
-    localStorage.setItem(LEVEL_KEY, level);
+    writeStored(LEVEL_KEY, level);
   } catch {
     /* ignoré */
   }
@@ -777,7 +806,7 @@ const FIRST_RUN_KEY = "ganis-first-run-done";
 /** Vrai tant que l'assistant du premier lancement n'a pas été terminé sur cet appareil. */
 export function isFirstRun(): boolean {
   try {
-    return localStorage.getItem(FIRST_RUN_KEY) === null;
+    return readStored(FIRST_RUN_KEY) === null;
   } catch {
     // Stockage indisponible : on ne bloque pas l'utilisateur dans l'assistant.
     return false;
@@ -786,7 +815,7 @@ export function isFirstRun(): boolean {
 
 export function markFirstRunDone() {
   try {
-    localStorage.setItem(FIRST_RUN_KEY, "1");
+    writeStored(FIRST_RUN_KEY, "1");
   } catch {
     /* ignoré */
   }
@@ -809,7 +838,7 @@ export type WorkspaceDisplay = "tabs" | "single";
 
 export function getWorkspaceDisplay(): WorkspaceDisplay {
   try {
-    return localStorage.getItem(WORKSPACE_DISPLAY_KEY) === "single" ? "single" : "tabs";
+    return readStored(WORKSPACE_DISPLAY_KEY) === "single" ? "single" : "tabs";
   } catch {
     return "tabs";
   }
@@ -817,7 +846,7 @@ export function getWorkspaceDisplay(): WorkspaceDisplay {
 
 export function setWorkspaceDisplay(display: WorkspaceDisplay) {
   try {
-    localStorage.setItem(WORKSPACE_DISPLAY_KEY, display);
+    writeStored(WORKSPACE_DISPLAY_KEY, display);
   } catch {
     /* ignoré */
   }

@@ -1,10 +1,13 @@
 import { useEffect } from "react";
 import { create } from "zustand";
 import i18n from "@/i18n";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { announceDeletion, announceDeletions } from "@/lib/trash";
 import { folderAndDescendants } from "@/lib/notes";
 import type { Note, NoteFolder, NoteSummary, NoteUpdate, StickyColor, StickyNote, StickyUpdate } from "@/types";
+import { messageOf, replaceById } from "@/stores/helpers";
+import { ignoreError } from "@/lib/problemReport";
+import { onTrashRestored } from "@/lib/trashEvents";
 
 /*
  * Notes du projet ouvert : dossiers, notes (sans leur contenu) et post-it
@@ -61,8 +64,6 @@ interface NoteState {
 let latestFetch = 0;
 let latestStickies = 0;
 
-const messageOf = (error: unknown, fallback: string): string => (error instanceof ApiError ? error.message : fallback);
-
 const summaryOf = ({ content: _content, ...summary }: Note): NoteSummary => summary;
 
 /** Comme Rust : épinglées d'abord, puis les plus récentes. */
@@ -81,7 +82,7 @@ export const useNoteStore = create<NoteState>((set, get) => {
 
   function upsertFolder(projectId: string, folder: NoteFolder) {
     if (!mine(projectId)) return;
-    set({ folders: [...get().folders.filter((item) => item.id !== folder.id), folder] });
+    set({ folders: replaceById(get().folders, folder) });
   }
 
   function upsertSticky(projectId: string, sticky: StickyNote) {
@@ -120,7 +121,7 @@ export const useNoteStore = create<NoteState>((set, get) => {
 
       try {
         // Notes système : titres dans la langue du logiciel, contenu à jour des fiches.
-        await api.syncSystemNotes(projectId, language ?? i18n.language).catch(() => undefined);
+        await api.syncSystemNotes(projectId, language ?? i18n.language).catch(ignoreError);
         const [folders, notes] = await Promise.all([api.listNoteFolders(projectId), api.listNotes(projectId)]);
 
         if (request !== latestFetch) return;
@@ -340,3 +341,11 @@ export function useProjectStickies(projectId: string) {
 
   return { stickies, loaded, error, reload: () => fetchStickies(projectId) };
 }
+
+// Corbeille : relecture après restauration.
+onTrashRestored((projectId, kind) => {
+  const notes = useNoteStore.getState();
+  if (notes.projectId !== projectId) return;
+  if (kind === "note" || kind === "noteFolder") return notes.fetchNotes(projectId);
+  if (kind === "sticky") return notes.fetchStickies(projectId);
+});

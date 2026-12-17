@@ -2,6 +2,7 @@ import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { ChevronRight, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBareCards } from "@/components/workspace/views/CollapsibleCard";
+import { useReadableText } from "@/lib/colorTheme";
 import { cn } from "@/lib/utils";
 
 /*
@@ -108,6 +109,8 @@ interface LinkRowProps {
  */
 export function LinkRow({ thumb, label, labelColor, name, onOpen, detail, secondary, badge, hint, status, onEdit, editLabel, editIcon }: LinkRowProps) {
   const bare = useBareCards();
+  // Couleur de la nature du lien, assombrie ou éclaircie juste assez pour se lire.
+  const readableLabel = useReadableText(labelColor);
   return (
     <li
       className={cn(
@@ -121,7 +124,7 @@ export function LinkRow({ thumb, label, labelColor, name, onOpen, detail, second
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
           {label && (
-            <span className="font-medium text-primary" style={labelColor ? { color: labelColor } : undefined}>
+            <span className="font-medium text-primary" style={readableLabel ? { color: readableLabel } : undefined}>
               {label}
             </span>
           )}

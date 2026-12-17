@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { findType, isBuiltinType, isDefaultStatus, type LocationCategory } from "@/lib/locations";
 import type { CustomLocationType } from "@/types";
+import { loose } from "@/i18n/loose";
 
 /** `t` sans typage des clés : les clés des lieux viennent du catalogue. */
-type LooseT = (key: string, options?: Record<string, unknown>) => string;
 
 /**
  * Libellés des lieux dans la langue courante : catégories, types (par
@@ -11,7 +11,7 @@ type LooseT = (key: string, options?: Record<string, unknown>) => string;
  */
 export function useLocationLabels(customTypes: CustomLocationType[]) {
   const { t: typed } = useTranslation("locations");
-  const t = typed as unknown as LooseT;
+  const t = loose(typed);
 
   return {
     category: (id: LocationCategory) => t(`categories.${id}.label`),

@@ -90,7 +90,8 @@ async fn create_all(
     let mut stack: Vec<(&ImportNode, Option<String>)> = plan.iter().rev().map(|n| (n, None)).collect();
     while let Some((node, parent)) = stack.pop() {
         let title: String = node.title.trim().chars().take(MAX_TITLE_CHARS).collect();
-        let saved = structure_service::create_node(pool, project_type, parent.as_deref(), node.level, &title, None).await?;
+        let saved =
+            structure_service::create_node(pool, project_type, parent.as_deref(), node.level, &title, None).await?;
         created.push(saved.id.clone());
         if parent.is_none() {
             result.roots.push(saved.id.clone());
@@ -128,19 +129,31 @@ mod tests {
         prologue.numbered = false;
         let plan = vec![
             prologue,
-            n(0, "Les registres", "", vec![
-                n(1, "La lettre", "", vec![n(2, "", "<p>Un deux trois.</p>", vec![]), n(2, "", "<p>Quatre cinq.</p>", vec![])]),
-                n(1, "Le bureau", "", vec![n(2, "", "<p>Six.</p>", vec![])]),
-            ]),
+            n(
+                0,
+                "Les registres",
+                "",
+                vec![
+                    n(
+                        1,
+                        "La lettre",
+                        "",
+                        vec![n(2, "", "<p>Un deux trois.</p>", vec![]), n(2, "", "<p>Quatre cinq.</p>", vec![])],
+                    ),
+                    n(1, "Le bureau", "", vec![n(2, "", "<p>Six.</p>", vec![])]),
+                ],
+            ),
         ];
         let done = import(&pool, ProjectType::Novel, &plan).await.unwrap();
         assert_eq!((done.nodes, done.words, done.roots.len()), (8, 8, 2));
 
         let s = structure_service::get_structure(&pool, ProjectType::Novel).await.unwrap();
-        let chapters: Vec<_> = s.nodes.iter().filter(|x| x.level == 1).map(|x| (x.title.as_str(), x.numbered)).collect();
+        let chapters: Vec<_> =
+            s.nodes.iter().filter(|x| x.level == 1).map(|x| (x.title.as_str(), x.numbered)).collect();
         assert!(chapters.contains(&("Prologue", false)));
         let lettre = s.nodes.iter().find(|x| x.title == "La lettre").unwrap();
-        let mut scenes: Vec<_> = s.nodes.iter().filter(|x| x.parent_id.as_deref() == Some(lettre.id.as_str())).collect();
+        let mut scenes: Vec<_> =
+            s.nodes.iter().filter(|x| x.parent_id.as_deref() == Some(lettre.id.as_str())).collect();
         scenes.sort_by_key(|x| x.position);
         assert_eq!(novel_service::get_content(&pool, &scenes[0].id).await.unwrap(), "<p>Un deux trois.</p>");
         assert_eq!(novel_service::writing_stats(&pool).await.unwrap().words_today, 0);

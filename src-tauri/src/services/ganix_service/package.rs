@@ -243,11 +243,7 @@ fn not_package(detail: impl std::fmt::Display) -> AppError {
 }
 
 fn package_damaged(detail: impl std::fmt::Display) -> AppError {
-    ganix_error(
-        "ganixpkg.damaged",
-        "Ce paquet est endommagé ou contient des valeurs non valides.",
-        detail,
-    )
+    ganix_error("ganixpkg.damaged", "Ce paquet est endommagé ou contient des valeurs non valides.", detail)
 }
 
 fn package_too_new(detail: impl std::fmt::Display) -> AppError {
@@ -470,7 +466,11 @@ fn io_other(e: AppError) -> std::io::Error {
 }
 
 fn bool_text(value: bool) -> &'static str {
-    if value { "true" } else { "false" }
+    if value {
+        "true"
+    } else {
+        "false"
+    }
 }
 
 fn package_manifest_xml(info: &PackageInfo) -> AppResult<Vec<u8>> {
@@ -487,11 +487,8 @@ fn package_manifest_xml(info: &PackageInfo) -> AppResult<Vec<u8>> {
             ("createdWith", info.created_with.as_str()),
         ])
         .write_inner_content(|w| {
-            let mut attributes = vec![
-                ("id", info.id.as_str()),
-                ("name", info.name.as_str()),
-                ("createdAt", info.created_at.as_str()),
-            ];
+            let mut attributes =
+                vec![("id", info.id.as_str()), ("name", info.name.as_str()), ("createdAt", info.created_at.as_str())];
             if let Some(kind) = &info.source_project_type {
                 attributes.push(("sourceProjectType", kind.as_str()));
             }
@@ -620,17 +617,16 @@ fn write_sheet<W: Write>(w: &mut XmlWriter<W>, sheet: &PackageSheet) -> AppResul
                 write_text_element(w, "category", &[], category).map_err(io_other)?;
             }
             for custom in &sheet.custom_types {
-                write_text_element(w, "type", &[("category", custom.category.as_str())], &custom.name).map_err(io_other)?;
+                write_text_element(w, "type", &[("category", custom.category.as_str())], &custom.name)
+                    .map_err(io_other)?;
             }
             for list in &sheet.lists {
-                w.create_element("list")
-                    .with_attribute(("key", list.key.as_str()))
-                    .write_inner_content(|w| {
-                        for value in &list.values {
-                            write_text_element(w, "value", &[], value).map_err(io_other)?;
-                        }
-                        Ok(())
-                    })?;
+                w.create_element("list").with_attribute(("key", list.key.as_str())).write_inner_content(|w| {
+                    for value in &list.values {
+                        write_text_element(w, "value", &[], value).map_err(io_other)?;
+                    }
+                    Ok(())
+                })?;
             }
             Ok(())
         })
@@ -666,11 +662,7 @@ pub fn write_package(package: &PackageFile, target: &Path) -> AppResult<()> {
         zip.write_all(&data).map_err(write_err)?;
 
         let writer = zip.finish().map_err(zip_err)?;
-        writer
-            .into_inner()
-            .map_err(|e| io_error("Écriture", e))?
-            .sync_all()
-            .map_err(write_err)?;
+        writer.into_inner().map_err(|e| io_error("Écriture", e))?.sync_all().map_err(write_err)?;
 
         // Relecture : mêmes contrôles qu'à l'ouverture.
         let reread = read_package(&part)?;
@@ -694,19 +686,14 @@ pub fn write_package(package: &PackageFile, target: &Path) -> AppResult<()> {
 
 /// Lit une entrée entière (taille annoncée vérifiée, jamais plus que la limite).
 fn read_entry(archive: &mut zip::ZipArchive<BufReader<File>>, name: &str) -> AppResult<Vec<u8>> {
-    let entry = archive
-        .by_name(name)
-        .map_err(|e| not_package(format!("{name} manquant : {e}")))?;
+    let entry = archive.by_name(name).map_err(|e| not_package(format!("{name} manquant : {e}")))?;
     let declared = entry.size();
     if declared > MAX_PACKAGE_ENTRY_BYTES {
         return Err(unsafe_archive(format!("ZIP_TOO_LARGE : {name}")));
     }
 
     let mut bytes = Vec::with_capacity(declared as usize);
-    entry
-        .take(declared + 1)
-        .read_to_end(&mut bytes)
-        .map_err(|e| package_damaged(format!("{name} illisible : {e}")))?;
+    entry.take(declared + 1).read_to_end(&mut bytes).map_err(|e| package_damaged(format!("{name} illisible : {e}")))?;
     if bytes.len() as u64 != declared {
         return Err(package_damaged(format!("{name} : taille inattendue")));
     }
@@ -754,9 +741,8 @@ fn parse_package_manifest(bytes: &[u8]) -> AppResult<PackageInfo> {
     if root.name != "manifest" || attr(&root, "format") != Some(PACKAGE_FORMAT) {
         return Err(not_package("Format inconnu"));
     }
-    let version: u32 = required_attr(&root, "formatVersion")?
-        .parse()
-        .map_err(|_| not_package("formatVersion invalide"))?;
+    let version: u32 =
+        required_attr(&root, "formatVersion")?.parse().map_err(|_| not_package("formatVersion invalide"))?;
     if version > PACKAGE_FORMAT_VERSION {
         return Err(package_too_new(format!("FORMAT_TOO_NEW : {version}")));
     }
@@ -908,10 +894,8 @@ pub fn read_package(path: &Path) -> AppResult<PackageFile> {
     if checksums.files.len() != 1 {
         return Err(package_damaged("checksums.xml inattendu"));
     }
-    let expected = checksums
-        .files
-        .get(PACKAGE_DATA)
-        .ok_or_else(|| package_damaged("Empreinte de package.xml manquante"))?;
+    let expected =
+        checksums.files.get(PACKAGE_DATA).ok_or_else(|| package_damaged("Empreinte de package.xml manquante"))?;
 
     let data = read_entry(&mut archive, PACKAGE_DATA)?;
     if &sha256_hex(&data) != expected {
@@ -972,7 +956,10 @@ mod package_tests {
                         module: "character".into(),
                         detail_level: Some("advanced".into()),
                         powers_enabled: Some(true),
-                        lists: vec![PackageList { key: "role".into(), values: vec!["Héros".into(), "Rival <&>".into()] }],
+                        lists: vec![PackageList {
+                            key: "role".into(),
+                            values: vec!["Héros".into(), "Rival <&>".into()],
+                        }],
                         display: Some(PackageDisplay { show_story: true, show_plot: false, panel_tree: true }),
                         ..PackageSheet::default()
                     },
@@ -985,7 +972,11 @@ mod package_tests {
                     },
                 ],
                 glossary: vec![
-                    PackageTerm { term: "Ki".into(), definition: "Énergie\nvitale & <secrète>".into(), category: "Magie".into() },
+                    PackageTerm {
+                        term: "Ki".into(),
+                        definition: "Énergie\nvitale & <secrète>".into(),
+                        category: "Magie".into(),
+                    },
                     PackageTerm { term: "Sans-Lune".into(), definition: String::new(), category: String::new() },
                 ],
                 coherence: Some(PackageCoherence { disabled_rules: vec!["time.order".into()] }),
@@ -1056,7 +1047,11 @@ mod package_tests {
         let mut zip = zip::ZipWriter::new(File::create(&path).unwrap());
         for (name, bytes) in files {
             zip.start_file(name.as_str(), zip::write::SimpleFileOptions::default()).unwrap();
-            let bytes = if name == PACKAGE_DATA { String::from_utf8(bytes).unwrap().replace("Ki", "Ko").into_bytes() } else { bytes };
+            let bytes = if name == PACKAGE_DATA {
+                String::from_utf8(bytes).unwrap().replace("Ki", "Ko").into_bytes()
+            } else {
+                bytes
+            };
             zip.write_all(&bytes).unwrap();
         }
         zip.finish().unwrap();

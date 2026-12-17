@@ -26,40 +26,24 @@ async fn env() -> TestEnv {
     let dir = std::env::temp_dir().join(format!("ganis-flow-{}", uuid::Uuid::new_v4()));
     let app_db = init_app_db(&dir).await.unwrap();
 
-    TestEnv {
-        state: AppState::new(app_db, dir.clone()),
-        dir,
-    }
+    TestEnv { state: AppState::new(app_db, dir.clone()), dir }
 }
 
 /// Crée le premier compte puis un utilisateur, et lui crée une clé de
 /// récupération depuis ses paramètres ; retourne cette clé. L'utilisateur
 /// est déconnecté à la fin.
 async fn register_alice(env: &TestEnv) -> String {
-    auth_service::setup_first_account(&env.state.app_db, "admin", "encre-grise-1234", None)
+    auth_service::setup_first_account(&env.state.app_db, "admin", "encre-grise-1234", None).await.unwrap();
+
+    let created = auth_service::register_user(&env.state.app_db, "alice", "plume-violette-1", Some("alice@exemple.fr"))
         .await
         .unwrap();
 
-    let created = auth_service::register_user(
-        &env.state.app_db,
-        "alice",
-        "plume-violette-1",
-        Some("alice@exemple.fr"),
-    )
-    .await
-    .unwrap();
-
     // Clé donnée à l'inscription seulement si l'option est activée.
-    assert_eq!(
-        created.recovery_key.is_some(),
-        keyring_service::RECOVERY_KEY_ON_SIGNUP
-    );
+    assert_eq!(created.recovery_key.is_some(), keyring_service::RECOVERY_KEY_ON_SIGNUP);
 
     login(env, "alice", "plume-violette-1").await;
-    let key = auth_service::regenerate_recovery_key(&env.state, "plume-violette-1")
-        .await
-        .unwrap()
-        .display();
+    let key = auth_service::regenerate_recovery_key(&env.state, "plume-violette-1").await.unwrap().display();
     auth_service::logout_user(&env.state).await.unwrap();
 
     key
@@ -87,55 +71,36 @@ async fn create_project_with_text(env: &TestEnv, name: &str, text: &str) -> Stri
     .await
     .unwrap();
 
-    project_storage::create_storage(&env.state, &project.id, &project_key)
-        .await
-        .unwrap();
+    project_storage::create_storage(&env.state, &project.id, &project_key).await.unwrap();
 
-    let pool = project_storage::pool_for_user(&env.state, &project.id, &user.id)
-        .await
-        .unwrap();
+    let pool = project_storage::pool_for_user(&env.state, &project.id, &user.id).await.unwrap();
 
-    sqlx::query("UPDATE synopsis SET content = ? WHERE id = 'default'")
-        .bind(text)
-        .execute(&pool)
-        .await
-        .unwrap();
+    sqlx::query("UPDATE synopsis SET content = ? WHERE id = 'default'").bind(text).execute(&pool).await.unwrap();
 
     project.id
 }
 
 async fn read_text(env: &TestEnv, project_id: &str) -> String {
     let user = env.state.require_user().await.unwrap();
-    let pool = project_storage::pool_for_user(&env.state, project_id, &user.id)
-        .await
-        .unwrap();
+    let pool = project_storage::pool_for_user(&env.state, project_id, &user.id).await.unwrap();
 
-    sqlx::query_scalar("SELECT content FROM synopsis WHERE id = 'default'")
-        .fetch_one(&pool)
-        .await
-        .unwrap()
+    sqlx::query_scalar("SELECT content FROM synopsis WHERE id = 'default'").fetch_one(&pool).await.unwrap()
 }
 
 fn db_path(env: &TestEnv, project_id: &str) -> PathBuf {
-    project_storage::project_dir(&env.state, project_id)
-        .unwrap()
-        .join(DB_FILE)
+    project_storage::project_dir(&env.state, project_id).unwrap().join(DB_FILE)
 }
 
 /// Vrai si `needle` apparaît en clair dans le fichier.
 fn file_contains(path: &PathBuf, needle: &str) -> bool {
     let bytes = std::fs::read(path).unwrap_or_default();
-    bytes
-        .windows(needle.len())
-        .any(|window| window == needle.as_bytes())
+    bytes.windows(needle.len()).any(|window| window == needle.as_bytes())
 }
 
 /// Vrai si `needle` apparaît en clair dans la base de l'application
 /// (fichier principal et journal WAL).
 fn app_db_contains(env: &TestEnv, needle: &str) -> bool {
-    ["app.db", "app.db-wal"]
-        .iter()
-        .any(|name| file_contains(&env.dir.join(name), needle))
+    ["app.db", "app.db-wal"].iter().any(|name| file_contains(&env.dir.join(name), needle))
 }
 
 // ----------------------------------------------------------------------------
@@ -168,9 +133,7 @@ async fn project_data_is_encrypted_on_disk_and_readable_after_login() {
     let (user, key) = env.state.require_session().await.unwrap();
     assert_eq!(user.email.as_deref(), Some("alice@exemple.fr"));
 
-    let projects = project_service::list_projects_for_user(&env.state.app_db, &user.id, &key)
-        .await
-        .unwrap();
+    let projects = project_service::list_projects_for_user(&env.state.app_db, &user.id, &key).await.unwrap();
     assert_eq!(projects[0].name, "Mon roman secret");
     assert_eq!(projects[0].description, "Une description");
 }
@@ -183,9 +146,7 @@ async fn another_account_cannot_open_the_project() {
     let id = create_project_with_text(&env, "Projet", "Texte").await;
     auth_service::logout_user(&env.state).await.unwrap();
 
-    auth_service::register_user(&env.state.app_db, "bob", "plume-violette-2", None)
-        .await
-        .unwrap();
+    auth_service::register_user(&env.state.app_db, "bob", "plume-violette-2", None).await.unwrap();
     login(&env, "bob", "plume-violette-2").await;
 
     let bob = env.state.require_user().await.unwrap();
@@ -213,34 +174,24 @@ async fn forgotten_password_is_recovered_with_the_recovery_key() {
 
     // Mauvaise clé : refus.
     let wrong = "000000-000000-000000-000000-000000-000000";
-    assert!(auth_service::recover_account(&env.state, "alice", wrong, "encre-sepia-123")
-        .await
-        .is_err());
+    assert!(auth_service::recover_account(&env.state, "alice", wrong, "encre-sepia-123").await.is_err());
 
     // Compte inconnu : même refus.
-    assert!(auth_service::recover_account(&env.state, "inconnu", &recovery_key, "encre-sepia-123")
-        .await
-        .is_err());
+    assert!(auth_service::recover_account(&env.state, "inconnu", &recovery_key, "encre-sepia-123").await.is_err());
 
     // Bonne clé, saisie en minuscules et sans tirets.
     let typed = recovery_key.replace('-', " ").to_lowercase();
-    auth_service::recover_account(&env.state, "alice", &typed, "encre-sepia-123")
-        .await
-        .unwrap();
+    auth_service::recover_account(&env.state, "alice", &typed, "encre-sepia-123").await.unwrap();
 
     // L'ancien mot de passe ne fonctionne plus, le nouveau oui.
-    assert!(auth_service::login_user(&env.state, "alice", "plume-violette-1")
-        .await
-        .is_err());
+    assert!(auth_service::login_user(&env.state, "alice", "plume-violette-1").await.is_err());
     login(&env, "alice", "encre-sepia-123").await;
 
     assert_eq!(read_text(&env, &id).await, "Rien n'est perdu");
 
     // La clé de récupération reste valable.
     auth_service::logout_user(&env.state).await.unwrap();
-    auth_service::recover_account(&env.state, "alice", &recovery_key, "encre-noire-123")
-        .await
-        .unwrap();
+    auth_service::recover_account(&env.state, "alice", &recovery_key, "encre-noire-123").await.unwrap();
     login(&env, "alice", "encre-noire-123").await;
     assert_eq!(read_text(&env, &id).await, "Rien n'est perdu");
 }
@@ -253,21 +204,15 @@ async fn changing_password_keeps_projects_and_recovery_key() {
     login(&env, "alice", "plume-violette-1").await;
     let id = create_project_with_text(&env, "Projet", "Toujours là").await;
 
-    assert!(auth_service::change_password(&env.state, "faux12345", "encre-sepia-123")
-        .await
-        .is_err());
-    auth_service::change_password(&env.state, "plume-violette-1", "encre-sepia-123")
-        .await
-        .unwrap();
+    assert!(auth_service::change_password(&env.state, "faux12345", "encre-sepia-123").await.is_err());
+    auth_service::change_password(&env.state, "plume-violette-1", "encre-sepia-123").await.unwrap();
     auth_service::logout_user(&env.state).await.unwrap();
 
     login(&env, "alice", "encre-sepia-123").await;
     assert_eq!(read_text(&env, &id).await, "Toujours là");
     auth_service::logout_user(&env.state).await.unwrap();
 
-    auth_service::recover_account(&env.state, "alice", &recovery_key, "encre-bleue-1234")
-        .await
-        .unwrap();
+    auth_service::recover_account(&env.state, "alice", &recovery_key, "encre-bleue-1234").await.unwrap();
     login(&env, "alice", "encre-bleue-1234").await;
     assert_eq!(read_text(&env, &id).await, "Toujours là");
 }
@@ -279,24 +224,15 @@ async fn regenerated_recovery_key_replaces_the_old_one() {
     login(&env, "alice", "plume-violette-1").await;
     let id = create_project_with_text(&env, "Projet", "Contenu").await;
 
-    assert!(auth_service::regenerate_recovery_key(&env.state, "mauvais123")
-        .await
-        .is_err());
+    assert!(auth_service::regenerate_recovery_key(&env.state, "mauvais123").await.is_err());
 
-    let new_key = auth_service::regenerate_recovery_key(&env.state, "plume-violette-1")
-        .await
-        .unwrap()
-        .display();
+    let new_key = auth_service::regenerate_recovery_key(&env.state, "plume-violette-1").await.unwrap().display();
     assert_ne!(new_key, old_key);
 
     auth_service::logout_user(&env.state).await.unwrap();
 
-    assert!(auth_service::recover_account(&env.state, "alice", &old_key, "encre-sepia-123")
-        .await
-        .is_err());
-    auth_service::recover_account(&env.state, "alice", &new_key, "encre-sepia-123")
-        .await
-        .unwrap();
+    assert!(auth_service::recover_account(&env.state, "alice", &old_key, "encre-sepia-123").await.is_err());
+    auth_service::recover_account(&env.state, "alice", &new_key, "encre-sepia-123").await.unwrap();
 
     login(&env, "alice", "encre-sepia-123").await;
     assert_eq!(read_text(&env, &id).await, "Contenu");
@@ -310,22 +246,15 @@ async fn duplicated_project_has_its_own_key() {
     let id = create_project_with_text(&env, "Original", "Texte copié").await;
 
     let (user, key) = env.state.require_session().await.unwrap();
-    let (copy, copy_key) =
-        project_service::duplicate_project(&env.state.app_db, &id, &user.id, &key)
-            .await
-            .unwrap();
+    let (copy, copy_key) = project_service::duplicate_project(&env.state.app_db, &id, &user.id, &key).await.unwrap();
     let viewer = env.state.viewer().await;
-    project_storage::duplicate_storage(&env.state, &id, &copy.id, &viewer, &copy_key)
-        .await
-        .unwrap();
+    project_storage::duplicate_storage(&env.state, &id, &copy.id, &viewer, &copy_key).await.unwrap();
 
     assert_eq!(copy.name, "Original (copie)");
     assert_eq!(read_text(&env, &copy.id).await, "Texte copié");
 
-    let wrapped: Vec<Option<String>> = sqlx::query_scalar("SELECT wrapped_key FROM projects")
-        .fetch_all(&env.state.app_db)
-        .await
-        .unwrap();
+    let wrapped: Vec<Option<String>> =
+        sqlx::query_scalar("SELECT wrapped_key FROM projects").fetch_all(&env.state.app_db).await.unwrap();
     assert_eq!(wrapped.len(), 2);
     assert_ne!(wrapped[0], wrapped[1]);
     assert!(!project_db::is_plaintext_sqlite(&db_path(&env, &copy.id)));
@@ -351,11 +280,7 @@ async fn insert_legacy_project(env: &TestEnv, owner_id: &str, name: &str, text: 
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
 
     let plain = open_db(&path, None).await.unwrap();
-    sqlx::query("UPDATE synopsis SET content = ? WHERE id = 'default'")
-        .bind(text)
-        .execute(&plain)
-        .await
-        .unwrap();
+    sqlx::query("UPDATE synopsis SET content = ? WHERE id = 'default'").bind(text).execute(&plain).await.unwrap();
     plain.close().await;
 
     assert!(project_db::is_plaintext_sqlite(&path));
@@ -366,9 +291,7 @@ async fn insert_legacy_project(env: &TestEnv, owner_id: &str, name: &str, text: 
 async fn legacy_account_and_projects_are_encrypted_at_first_login() {
     let env = env().await;
 
-    auth_service::setup_first_account(&env.state.app_db, "admin", "encre-grise-1234", None)
-        .await
-        .unwrap();
+    auth_service::setup_first_account(&env.state.app_db, "admin", "encre-grise-1234", None).await.unwrap();
 
     // Compte sans trousseau, e-mail en clair : comme avant le chiffrement.
     let legacy = auth_service::create_account_without_keyring(
@@ -405,22 +328,18 @@ async fn legacy_account_and_projects_are_encrypted_at_first_login() {
     assert!(!file_contains(&path, "Écrit avant"));
     assert!(!path.with_file_name("project.db.encrypting").exists());
 
-    let (name, email): (String, Option<String>) = sqlx::query_as(
-        "SELECT p.name, u.email FROM projects p JOIN users u ON u.id = p.owner_id WHERE p.id = ?",
-    )
-    .bind(&id)
-    .fetch_one(&env.state.app_db)
-    .await
-    .unwrap();
+    let (name, email): (String, Option<String>) =
+        sqlx::query_as("SELECT p.name, u.email FROM projects p JOIN users u ON u.id = p.owner_id WHERE p.id = ?")
+            .bind(&id)
+            .fetch_one(&env.state.app_db)
+            .await
+            .unwrap();
     assert_eq!(name, "");
     assert_eq!(email, None);
 
     // Plus aucune trace en clair dans la base de l'application, même dans
     // l'espace libéré par les anciennes valeurs.
-    sqlx::query("PRAGMA wal_checkpoint(TRUNCATE)")
-        .execute(&env.state.app_db)
-        .await
-        .unwrap();
+    sqlx::query("PRAGMA wal_checkpoint(TRUNCATE)").execute(&env.state.app_db).await.unwrap();
     assert!(!app_db_contains(&env, "ancien@exemple.fr"));
     assert!(!app_db_contains(&env, "Vieux projet"));
 
@@ -430,22 +349,14 @@ async fn legacy_account_and_projects_are_encrypted_at_first_login() {
 
     let (user, key) = env.state.require_session().await.unwrap();
     assert_eq!(user.email.as_deref(), Some("ancien@exemple.fr"));
-    let project = project_service::find_by_id_for_user(&env.state.app_db, &id, &user.id, &key)
-        .await
-        .unwrap()
-        .unwrap();
+    let project = project_service::find_by_id_for_user(&env.state.app_db, &id, &user.id, &key).await.unwrap().unwrap();
     assert_eq!(project.name, "Vieux projet");
     assert_eq!(project.description, "Ancienne description");
 
     // Une clé de récupération créée ensuite fonctionne pour ce compte.
-    let recovery_key = auth_service::regenerate_recovery_key(&env.state, "plume-violette-1")
-        .await
-        .unwrap()
-        .display();
+    let recovery_key = auth_service::regenerate_recovery_key(&env.state, "plume-violette-1").await.unwrap().display();
     auth_service::logout_user(&env.state).await.unwrap();
-    auth_service::recover_account(&env.state, "ancien", &recovery_key, "encre-sepia-123")
-        .await
-        .unwrap();
+    auth_service::recover_account(&env.state, "ancien", &recovery_key, "encre-sepia-123").await.unwrap();
     login(&env, "ancien", "encre-sepia-123").await;
     assert_eq!(read_text(&env, &id).await, "Écrit avant");
 }
@@ -467,13 +378,9 @@ async fn interrupted_encryption_is_completed() {
     project_storage::retry_locked(|| std::fs::rename(&path, &encrypting)).unwrap();
     std::fs::write(&path, b"ancienne base en clair").unwrap();
 
-    let pool = project_storage::pool_for_user(&env.state, &id, &user.id)
-        .await
-        .unwrap();
-    let text: String = sqlx::query_scalar("SELECT content FROM synopsis WHERE id = 'default'")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let pool = project_storage::pool_for_user(&env.state, &id, &user.id).await.unwrap();
+    let text: String =
+        sqlx::query_scalar("SELECT content FROM synopsis WHERE id = 'default'").fetch_one(&pool).await.unwrap();
 
     assert_eq!(text, "Survit à la panne");
     assert!(!encrypting.exists());
@@ -490,9 +397,7 @@ async fn recovery_attempts_are_limited() {
     }
 
     // Bloqué, même avec la bonne clé.
-    let error = auth_service::recover_account(&env.state, "alice", &recovery_key, "encre-sepia-123")
-        .await
-        .unwrap_err();
+    let error = auth_service::recover_account(&env.state, "alice", &recovery_key, "encre-sepia-123").await.unwrap_err();
     assert_eq!(error.code, crate::error::ErrorCode::Forbidden);
 }
 
@@ -500,12 +405,8 @@ async fn recovery_attempts_are_limited() {
 async fn account_without_recovery_key_cannot_be_recovered() {
     let env = env().await;
 
-    auth_service::setup_first_account(&env.state.app_db, "admin", "encre-grise-1234", None)
-        .await
-        .unwrap();
-    auth_service::register_user(&env.state.app_db, "bob", "plume-violette-2", None)
-        .await
-        .unwrap();
+    auth_service::setup_first_account(&env.state.app_db, "admin", "encre-grise-1234", None).await.unwrap();
+    auth_service::register_user(&env.state.app_db, "bob", "plume-violette-2", None).await.unwrap();
 
     if keyring_service::RECOVERY_KEY_ON_SIGNUP {
         return;
@@ -513,9 +414,7 @@ async fn account_without_recovery_key_cannot_be_recovered() {
 
     // Aucune clé n'existe : toute clé est refusée, avec le message habituel.
     let any_key = crate::security::recovery_key::RecoveryKey::generate().display();
-    let error = auth_service::recover_account(&env.state, "bob", &any_key, "encre-sepia-123")
-        .await
-        .unwrap_err();
+    let error = auth_service::recover_account(&env.state, "bob", &any_key, "encre-sepia-123").await.unwrap_err();
     assert_eq!(error.key, Some("recovery.invalid"));
 
     // Le mot de passe d'origine fonctionne toujours.
@@ -537,9 +436,7 @@ async fn an_unreadable_project_does_not_hide_the_others() {
         .unwrap();
 
     let (user, key) = env.state.require_session().await.unwrap();
-    let projects = project_service::list_projects_for_user(&env.state.app_db, &user.id, &key)
-        .await
-        .unwrap();
+    let projects = project_service::list_projects_for_user(&env.state.app_db, &user.id, &key).await.unwrap();
 
     assert_eq!(projects.len(), 1);
     assert_eq!(projects[0].name, "Intact");
@@ -555,33 +452,21 @@ async fn ganix_export_then_import_gives_a_new_encrypted_project() {
 
     // Export : fichier lisible par tout GANIS, donc non chiffré.
     let (user, key) = env.state.require_session().await.unwrap();
-    let project = project_service::find_by_id_for_user(&env.state.app_db, &id, &user.id, &key)
-        .await
-        .unwrap()
-        .unwrap();
+    let project = project_service::find_by_id_for_user(&env.state.app_db, &id, &user.id, &key).await.unwrap().unwrap();
     let pool = project_storage::pool_for_user(&env.state, &id, &user.id).await.unwrap();
     let file = env.dir.join(ganix_service::suggested_file_name(&project.name));
-    ganix_service::write_ganix(&pool, &project, &file, &ganix_service::work_dir(&env.dir))
-        .await
-        .unwrap();
+    ganix_service::write_ganix(&pool, &project, &file, &ganix_service::work_dir(&env.dir)).await.unwrap();
     assert!(file.ends_with("Exporté.ganix"));
 
     // Import par le même compte : copie, nouvel identifiant.
-    let preview = ganix_service::stage_import(&env.dir, &env.state.app_db, &user.id, &file)
-        .await
-        .unwrap();
+    let preview = ganix_service::stage_import(&env.dir, &env.state.app_db, &user.id, &file).await.unwrap();
     assert!(preview.already_owned);
     assert_eq!(preview.name, "Exporté");
 
-    let outcome = ganix_service::confirm_import(
-        &env.state,
-        &user.id,
-        &key,
-        &preview.staging_id,
-        ganix_service::ImportMode::Copy,
-    )
-    .await
-    .unwrap();
+    let outcome =
+        ganix_service::confirm_import(&env.state, &user.id, &key, &preview.staging_id, ganix_service::ImportMode::Copy)
+            .await
+            .unwrap();
     assert!(outcome.backup.is_none());
     let copy = outcome.project;
     assert_ne!(copy.id, id);
@@ -596,28 +481,38 @@ async fn ganix_export_then_import_gives_a_new_encrypted_project() {
         .is_err());
 
     // Une zone d'attente n'est confirmable que par son propriétaire.
-    let preview = ganix_service::stage_import(&env.dir, &env.state.app_db, &user.id, &file)
-        .await
-        .unwrap();
-    assert!(ganix_service::confirm_import(&env.state, "quelqu-un-d-autre", &key, &preview.staging_id, Default::default())
-        .await
-        .is_err());
+    let preview = ganix_service::stage_import(&env.dir, &env.state.app_db, &user.id, &file).await.unwrap();
+    assert!(ganix_service::confirm_import(
+        &env.state,
+        "quelqu-un-d-autre",
+        &key,
+        &preview.staging_id,
+        Default::default()
+    )
+    .await
+    .is_err());
     ganix_service::cancel_import(&env.dir, &preview.staging_id).unwrap();
     assert!(!env.dir.join("staging").join(&preview.staging_id).exists());
 
     // Remplacement : l'original reçoit le contenu du fichier, même
     // identifiant, après une sauvegarde automatique.
-    sqlx::query("UPDATE synopsis SET content = 'Modifié depuis' WHERE id = 'default'")
-        .execute(&pool)
-        .await
-        .unwrap();
-    project_service::update_project(&env.state.app_db, &id, &user.id, &key, Some("Renommé"), None, None, None, None, None)
-        .await
-        .unwrap();
+    sqlx::query("UPDATE synopsis SET content = 'Modifié depuis' WHERE id = 'default'").execute(&pool).await.unwrap();
+    project_service::update_project(
+        &env.state.app_db,
+        &id,
+        &user.id,
+        &key,
+        Some("Renommé"),
+        None,
+        None,
+        None,
+        None,
+        None,
+    )
+    .await
+    .unwrap();
 
-    let preview = ganix_service::stage_import(&env.dir, &env.state.app_db, &user.id, &file)
-        .await
-        .unwrap();
+    let preview = ganix_service::stage_import(&env.dir, &env.state.app_db, &user.id, &file).await.unwrap();
     let outcome = ganix_service::confirm_import(
         &env.state,
         &user.id,
@@ -683,26 +578,16 @@ fn interrupted_replacement_is_undone_at_startup() {
 
 /// Crée un projet public (sans connexion) et écrit un texte dans son synopsis.
 async fn create_public_project_with_text(env: &TestEnv, name: &str, text: &str) -> String {
-    let (project, project_key) = project_service::create_public_project(
-        &env.state.app_db,
-        name,
-        "Projet ouvert",
-        ProjectType::Manga,
-    )
-    .await
-    .unwrap();
+    let (project, project_key) =
+        project_service::create_public_project(&env.state.app_db, name, "Projet ouvert", ProjectType::Manga)
+            .await
+            .unwrap();
 
-    project_storage::create_storage(&env.state, &project.id, &project_key)
-        .await
-        .unwrap();
+    project_storage::create_storage(&env.state, &project.id, &project_key).await.unwrap();
 
     let pool = project_storage::pool_for_request(&env.state, &project.id).await.unwrap();
 
-    sqlx::query("UPDATE synopsis SET content = ? WHERE id = 'default'")
-        .bind(text)
-        .execute(&pool)
-        .await
-        .unwrap();
+    sqlx::query("UPDATE synopsis SET content = ? WHERE id = 'default'").bind(text).execute(&pool).await.unwrap();
 
     project.id
 }
@@ -710,10 +595,7 @@ async fn create_public_project_with_text(env: &TestEnv, name: &str, text: &str) 
 async fn read_text_as_viewer(env: &TestEnv, project_id: &str) -> Option<String> {
     let pool = project_storage::pool_for_request(&env.state, project_id).await.ok()?;
 
-    sqlx::query_scalar("SELECT content FROM synopsis WHERE id = 'default'")
-        .fetch_one(&pool)
-        .await
-        .ok()
+    sqlx::query_scalar("SELECT content FROM synopsis WHERE id = 'default'").fetch_one(&pool).await.ok()
 }
 
 #[tokio::test]
@@ -735,7 +617,15 @@ async fn guest_creates_and_reopens_a_public_project_without_account() {
 
     // Renommage par l'invité : le nom reste en clair.
     let renamed = project_service::update_for_viewer(
-        &env.state.app_db, &id, &viewer, Some("Projet renommé"), None, None, None, Some(true), None,
+        &env.state.app_db,
+        &id,
+        &viewer,
+        Some("Projet renommé"),
+        None,
+        None,
+        None,
+        Some(true),
+        None,
     )
     .await
     .unwrap();
@@ -792,13 +682,18 @@ async fn public_project_can_become_private_and_back() {
 
     // Public → privé : rattaché à Alice, nom chiffré, données intactes.
     // Sans le nom retapé, rien ne change : le projet reste public.
-    let refused = project_service::set_visibility(
-        &env.state.app_db, &id, &user.id, &key, ProjectVisibility::Private, None, None,
-    )
-    .await;
+    let refused =
+        project_service::set_visibility(&env.state.app_db, &id, &user.id, &key, ProjectVisibility::Private, None, None)
+            .await;
     assert!(refused.is_err());
     let refused = project_service::set_visibility(
-        &env.state.app_db, &id, &user.id, &key, ProjectVisibility::Private, Some("autre nom"), None,
+        &env.state.app_db,
+        &id,
+        &user.id,
+        &key,
+        ProjectVisibility::Private,
+        Some("autre nom"),
+        None,
     )
     .await;
     assert!(refused.is_err());
@@ -809,7 +704,13 @@ async fn public_project_can_become_private_and_back() {
         .is_public());
 
     let private = project_service::set_visibility(
-        &env.state.app_db, &id, &user.id, &key, ProjectVisibility::Private, Some("  à ADOPTER "), None,
+        &env.state.app_db,
+        &id,
+        &user.id,
+        &key,
+        ProjectVisibility::Private,
+        Some("  à ADOPTER "),
+        None,
     )
     .await
     .unwrap();
@@ -849,19 +750,13 @@ async fn public_project_made_private_gets_a_new_key() {
     login(&env, "alice", "plume-violette-1").await;
 
     // Sans le nom retapé : refusé, la base garde sa clé.
-    assert!(project_storage::change_visibility(&env.state, &id, ProjectVisibility::Private, None)
-        .await
-        .is_err());
+    assert!(project_storage::change_visibility(&env.state, &id, ProjectVisibility::Private, None).await.is_err());
     assert!(project_db::opens_with_key(&db_path(&env, &id), &old_key).await);
 
-    let private = project_storage::change_visibility(
-        &env.state,
-        &id,
-        ProjectVisibility::Private,
-        Some("secret partagé"),
-    )
-    .await
-    .unwrap();
+    let private =
+        project_storage::change_visibility(&env.state, &id, ProjectVisibility::Private, Some("secret partagé"))
+            .await
+            .unwrap();
     assert!(!private.is_public());
 
     // L'ancienne clé n'ouvre plus rien ; les données sont intactes.
@@ -975,8 +870,7 @@ async fn projects_older_than_thirty_days_in_trash_are_purged() {
     project_service::trash_for_viewer(db, &recent_id, &guest).await.unwrap();
 
     // Le premier a été supprimé il y a 31 jours.
-    let old = (chrono::Utc::now() - chrono::Duration::days(31))
-        .to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+    let old = (chrono::Utc::now() - chrono::Duration::days(31)).to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
     sqlx::query("UPDATE projects SET deleted_at = ? WHERE id = ?")
         .bind(&old)
         .bind(&public_id)
@@ -1004,14 +898,8 @@ async fn project_restored_before_the_purge_keeps_its_folder() {
     let db = &env.state.app_db;
 
     project_service::trash_for_viewer(db, &id, &guest).await.unwrap();
-    let old = (chrono::Utc::now() - chrono::Duration::days(31))
-        .to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
-    sqlx::query("UPDATE projects SET deleted_at = ? WHERE id = ?")
-        .bind(&old)
-        .bind(&id)
-        .execute(db)
-        .await
-        .unwrap();
+    let old = (chrono::Utc::now() - chrono::Duration::days(31)).to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+    sqlx::query("UPDATE projects SET deleted_at = ? WHERE id = ?").bind(&old).bind(&id).execute(db).await.unwrap();
 
     // Restauré entre l'expiration et la purge.
     project_service::restore_for_viewer(db, &id, &guest).await.unwrap();
@@ -1057,9 +945,7 @@ async fn email_recovery_keeps_the_projects() {
     register_alice(&env).await;
 
     // Activée juste après l'inscription, sans session (mot de passe vérifié).
-    let escrow = auth_service::enable_email_recovery(&env.state, "alice", "plume-violette-1")
-        .await
-        .unwrap();
+    let escrow = auth_service::enable_email_recovery(&env.state, "alice", "plume-violette-1").await.unwrap();
     assert!(auth_service::enable_email_recovery(&env.state, "alice", "mauvais123").await.is_err());
     // Secret déposé sur le serveur : le verrou en attente devient actif.
     auth_service::confirm_email_recovery(&env.state, &escrow.user_id, &escrow.secret).await.unwrap();
@@ -1073,24 +959,18 @@ async fn email_recovery_keeps_the_projects() {
     let other = crate::security::crypto::SecretKey::generate().to_base64().to_string();
     let secrets = vec![other.clone(), escrow.secret.to_string()];
 
-    auth_service::recover_with_email(&env.state, "alice", &secrets, "encre-sepia-123")
-        .await
-        .unwrap();
+    auth_service::recover_with_email(&env.state, "alice", &secrets, "encre-sepia-123").await.unwrap();
     login(&env, "alice", "encre-sepia-123").await;
     assert_eq!(read_text(&env, &id).await, "Gardé par e-mail");
 
     // Désactivée : le secret du serveur n'ouvre plus rien.
     auth_service::disable_email_recovery(&env.state).await.unwrap();
     auth_service::logout_user(&env.state).await.unwrap();
-    let error = auth_service::recover_with_email(&env.state, "alice", &secrets, "encre-noire-123")
-        .await
-        .unwrap_err();
+    let error = auth_service::recover_with_email(&env.state, "alice", &secrets, "encre-noire-123").await.unwrap_err();
     assert_eq!(error.key, Some("emailRecovery.invalid"));
 
     // Mauvais secrets seulement : refusé, mot de passe inchangé.
-    let error = auth_service::recover_with_email(&env.state, "alice", &[other], "encre-noire-123")
-        .await
-        .unwrap_err();
+    let error = auth_service::recover_with_email(&env.state, "alice", &[other], "encre-noire-123").await.unwrap_err();
     assert_eq!(error.key, Some("emailRecovery.invalid"));
     login(&env, "alice", "encre-sepia-123").await;
 }
@@ -1100,15 +980,11 @@ async fn first_account_is_a_plain_user_and_anyone_can_register() {
     let env = env().await;
 
     // Inscription possible sans configuration préalable : pas d'administrateur.
-    let created = auth_service::register_user(&env.state.app_db, "bea", "plume-violette-1", None)
-        .await
-        .unwrap();
+    let created = auth_service::register_user(&env.state.app_db, "bea", "plume-violette-1", None).await.unwrap();
     assert_eq!(created.user.role, Role::User);
 
     // Le premier compte n'est plus possible une fois un compte créé.
-    assert!(auth_service::setup_first_account(&env.state.app_db, "autre", "plume-violette-1", None)
-        .await
-        .is_err());
+    assert!(auth_service::setup_first_account(&env.state.app_db, "autre", "plume-violette-1", None).await.is_err());
 }
 
 // ----------------------------------------------------------------------------
@@ -1140,10 +1016,8 @@ async fn read_backup_text(path: &std::path::Path, key: &crate::security::crypto:
 
 async fn project_key(env: &TestEnv, project_id: &str) -> crate::security::crypto::SecretKey {
     let viewer = env.state.viewer().await;
-    let project = project_service::find_stored_for_viewer(&env.state.app_db, project_id, &viewer)
-        .await
-        .unwrap()
-        .unwrap();
+    let project =
+        project_service::find_stored_for_viewer(&env.state.app_db, project_id, &viewer).await.unwrap().unwrap();
     project_service::project_key_for_viewer(&project, &viewer).unwrap()
 }
 
@@ -1197,11 +1071,8 @@ async fn only_the_latest_backups_are_kept() {
         tokio::time::sleep(Duration::from_millis(5)).await;
     }
 
-    let kept: Vec<String> = backup_service::list_backups(&env.dir, &id)
-        .unwrap()
-        .into_iter()
-        .map(|b| b.file_name)
-        .collect();
+    let kept: Vec<String> =
+        backup_service::list_backups(&env.dir, &id).unwrap().into_iter().map(|b| b.file_name).collect();
     assert_eq!(kept.len(), backup_service::KEEP_BACKUPS);
     // Les plus récentes, de la plus récente à la plus ancienne.
     let expected: Vec<String> = names.iter().rev().take(backup_service::KEEP_BACKUPS).cloned().collect();
@@ -1272,10 +1143,7 @@ async fn a_backup_is_due_only_after_a_change() {
 
     tokio::time::sleep(Duration::from_millis(50)).await;
     let pool = project_storage::pool_for_request(&env.state, &id).await.unwrap();
-    sqlx::query("UPDATE synopsis SET content = 'Nouveau texte' WHERE id = 'default'")
-        .execute(&pool)
-        .await
-        .unwrap();
+    sqlx::query("UPDATE synopsis SET content = 'Nouveau texte' WHERE id = 'default'").execute(&pool).await.unwrap();
 
     // Modifié : due, mais pas avant l'écart minimal entre deux copies.
     assert!(backup_service::backup_due(&env.state, &id, Duration::ZERO).unwrap());
@@ -1415,25 +1283,15 @@ async fn a_project_behind_on_migrations_is_backed_up_first() {
     // Comme une base créée par une version précédente de GANIS : la
     // dernière migration n'y est pas encore appliquée.
     let pool = project_storage::pool_for_request(&env.state, &id).await.unwrap();
-    let latest: i64 = sqlx::query_scalar("SELECT max(version) FROM _sqlx_migrations")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
-    sqlx::query("DELETE FROM _sqlx_migrations WHERE version = ?")
-        .bind(latest)
-        .execute(&pool)
-        .await
-        .unwrap();
+    let latest: i64 = sqlx::query_scalar("SELECT max(version) FROM _sqlx_migrations").fetch_one(&pool).await.unwrap();
+    sqlx::query("DELETE FROM _sqlx_migrations WHERE version = ?").bind(latest).execute(&pool).await.unwrap();
     project_storage::close_pool(&env.state, &id).await;
 
     // Réouverture : copie d'abord (que la migration réussisse ou non).
     let _ = project_storage::pool_for_request(&env.state, &id).await;
 
     let backups = backup_service::list_backups(&env.dir, &id).unwrap();
-    let before = backups
-        .iter()
-        .find(|b| b.file_name.contains("avant-migration"))
-        .expect("copie avant migration");
+    let before = backups.iter().find(|b| b.file_name.contains("avant-migration")).expect("copie avant migration");
     let path = backup_service::backup_dir(&env.dir, &id).unwrap().join(&before.file_name);
     backup_service::verify_backup(&path, &key).await.unwrap();
     assert_eq!(read_backup_text(&path, &key).await.as_deref(), Some("Texte d'avant"));
@@ -1451,19 +1309,12 @@ async fn an_up_to_date_project_is_not_backed_up_on_opening() {
 
 async fn set_text(env: &TestEnv, id: &str, text: &str) {
     let pool = project_storage::pool_for_request(&env.state, id).await.unwrap();
-    sqlx::query("UPDATE synopsis SET content = ? WHERE id = 'default'")
-        .bind(text)
-        .execute(&pool)
-        .await
-        .unwrap();
+    sqlx::query("UPDATE synopsis SET content = ? WHERE id = 'default'").bind(text).execute(&pool).await.unwrap();
 }
 
 async fn current_text(env: &TestEnv, id: &str) -> String {
     let pool = project_storage::pool_for_request(&env.state, id).await.unwrap();
-    sqlx::query_scalar("SELECT content FROM synopsis WHERE id = 'default'")
-        .fetch_one(&pool)
-        .await
-        .unwrap()
+    sqlx::query_scalar("SELECT content FROM synopsis WHERE id = 'default'").fetch_one(&pool).await.unwrap()
 }
 
 #[tokio::test]
@@ -1546,7 +1397,11 @@ async fn an_interrupted_restore_is_finished_at_the_next_opening() {
 
     // Arrêt pendant la restauration : ancienne base effacée, copie prête.
     let dir = project_storage::project_dir(&env.state, &id).unwrap();
-    std::fs::copy(backup_service::backup_dir(&env.dir, &id).unwrap().join(&copy.file_name), dir.join("project.db.restoring")).unwrap();
+    std::fs::copy(
+        backup_service::backup_dir(&env.dir, &id).unwrap().join(&copy.file_name),
+        dir.join("project.db.restoring"),
+    )
+    .unwrap();
     for suffix in ["", "-wal", "-shm"] {
         // Fichier absent (-wal, -shm) : rien à faire ; encore ouvert : réessayé.
         let _ = project_storage::retry_locked(|| std::fs::remove_file(dir.join(format!("project.db{suffix}"))));

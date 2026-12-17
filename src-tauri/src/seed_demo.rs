@@ -121,7 +121,12 @@ async fn seed_large_roman() {
     let started = std::time::Instant::now();
     match large::create(&state, &Viewer::Guest, scale).await {
         Ok(outcome) if outcome.created => {
-            println!("Projet créé en {:.0} s : « {} » ({}).", started.elapsed().as_secs_f64(), outcome.project.name, outcome.project.id);
+            println!(
+                "Projet créé en {:.0} s : « {} » ({}).",
+                started.elapsed().as_secs_f64(),
+                outcome.project.name,
+                outcome.project.id
+            );
             println!("Ouvrez GANIS, cliquez sur « Commencer » : il est dans l'espace public.");
         }
         Ok(outcome) => {

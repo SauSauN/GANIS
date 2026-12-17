@@ -15,6 +15,7 @@ import { useMediaQuery } from "@/lib/useMediaQuery";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import { toast } from "@/stores/toastStore";
+import { ignoreError } from "@/lib/problemReport";
 
 /** `all` : fenêtre étroite (ou zoom fort), tous les menus dans un seul. */
 type MenuId = "file" | "edit" | "view" | "project" | "help" | "all";
@@ -154,10 +155,7 @@ export function MenuBar() {
         label: t("file.quit"),
         shortcut: "Alt+F4",
         disabled: !isTauri(),
-        onSelect: () =>
-          void getCurrentWindow()
-            .close()
-            .catch(() => {}),
+        onSelect: () => void getCurrentWindow().close().catch(ignoreError),
       },
     ],
     edit: [

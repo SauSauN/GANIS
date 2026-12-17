@@ -1,11 +1,9 @@
 import { invoke, type InvokeArgs, type InvokeOptions } from "@tauri-apps/api/core";
 import i18n from "@/i18n";
+import { translate } from "@/i18n/loose";
 import { recordError } from "@/lib/problemReport";
 import { isWriteCommand, useSaveStatusStore } from "@/lib/saveStatus";
 import type { ApiErrorPayload, ErrorCode } from "@/types";
-
-/** `t` sans typage des clés : les clés d'erreur viennent de Rust, à l'exécution. */
-const translate = i18n.t.bind(i18n) as unknown as (key: string, options?: Record<string, unknown>) => string;
 
 /**
  * Message d'une erreur Rust dans la langue de l'interface.

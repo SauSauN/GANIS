@@ -14,6 +14,7 @@ import { forgetSessionCaches } from "@/lib/sessionCache";
 import { saveEntries, useUnsavedStore } from "@/lib/unsavedChanges";
 import { useAuthStore } from "@/stores/authStore";
 import { usePlotStore } from "@/stores/plotStore";
+import { ignoreError } from "@/lib/problemReport";
 
 /** Gestes qui comptent comme une activité. */
 const ACTIVITY_EVENTS = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"] as const;
@@ -203,7 +204,7 @@ export function IdleLock() {
       setPassword("");
       lastActivity.current = Date.now();
       // Nouvelle session : le délai du moteur repart du réglage.
-      void api.setSessionIdleLimit(minutes).catch(() => {});
+      void api.setSessionIdleLimit(minutes).catch(ignoreError);
     } catch (e) {
       setError(errorText(e, "settings:lock.failed"));
       setPassword("");
