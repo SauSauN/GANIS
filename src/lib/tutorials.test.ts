@@ -48,7 +48,7 @@ describe("registre", () => {
     expect(tutorialForProject("novel")).toBe("novel");
     expect(tutorialForProject("manga")).toBe("manga");
     expect(tutorialForProject("film")).toBe("film");
-    for (const type of ["series", "game", "rpg", "custom"]) expect(tutorialForProject(type)).toBe("story");
+    for (const type of ["series", "custom"]) expect(tutorialForProject(type)).toBe("story");
   });
 
   it("les modules du roman et du manga mènent à leur mode de démarrage", () => {

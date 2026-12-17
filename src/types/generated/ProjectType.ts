@@ -3,4 +3,4 @@
 /**
  * Type de projet narratif.
  */
-export type ProjectType = "manga" | "webtoon" | "novel" | "film" | "series" | "game" | "rpg" | "custom";
+export type ProjectType = "manga" | "webtoon" | "novel" | "film" | "series" | "custom";

@@ -10,7 +10,7 @@
     "steps": {
       "projects": {
         "title": "Your projects",
-        "text": "The dashboard gathers your projects: novel, manga, film, series, game, tabletop RPG… Create one with “New project” (Ctrl+N); it opens right away.",
+        "text": "The dashboard gathers your projects: novel, manga, webtoon, film, series… Create one with “New project” (Ctrl+N); it opens right away.",
         "points": [
           "Recently opened projects are at the top of the page.",
           "Star a project to find it under “Favorites”.",
@@ -321,7 +321,7 @@
         "title": "Getting started",
         "intro": "The dashboard gathers your projects: everything starts with “New project”.",
         "items": [
-          "“New project”: choose the kind of story (novel, manga / comic, film, series, video game, role-playing game or custom project). The kind decides the proposed structure (chapters, pages, scenes…) and the writing tools shown in the left bar.",
+          "“New project”: choose the kind of story (novel, manga / comic, webtoon, film, series or custom project). The kind decides the proposed structure (chapters, pages, scenes…) and the writing tools shown in the left bar.",
           "Signed in to your account, a project is private and encrypted with your password. In the “Public space” (without an account), it is not encrypted: anyone using GANIS on this computer can open it.",
           "The dashboard: search, recently opened projects, favourites (star), archived projects for those on hold, and the project trash, where a deleted project stays 30 days.",
           "Help › Getting started guide tours the workspace in a few steps; Help › Tutorial walks you through your first moves; Help › Keyboard shortcuts lists them all.",
@@ -499,7 +499,7 @@
           "Novel: the continuous manuscript, chapter after chapter.",
           "Manga / comic: the story chapter by chapter, like a novel: what each chapter is about (its summary), then what its pages show, one after the other. Panel details (framing, balloons, sound effects…) stay in the page sheets.",
           "Film: the script in standard format, scene by scene, numbered across the whole film.",
-          "Series, video game, role-playing game, custom project: each outline item with its summary, its text or documents, or failing that the plot events attached to it.",
+          "Series, custom project: each outline item with its summary, its text or documents, or failing that the plot events attached to it.",
           "F5 does the same. Press again (or the ■ button) to return to the editing layout.",
           "The reading updates itself: moving a scene in the outline moves it in the reading. It exports to Word, PDF or text."
         ]
@@ -584,7 +584,7 @@
         "title": "About GANIS",
         "intro": "GANIS is the workshop for authors and screenwriters: one place to build a story, from the first idea to a readable version.",
         "items": [
-          "For every kind of story: novel, manga / comic, film, series, video game, role-playing game, or a custom project with your own outline.",
+          "For every kind of story: novel, manga / comic, webtoon, film, series, or a custom project with your own outline.",
           "Characters, places, relations, outline, plot, notes and documents stay linked: what changes in one place shows everywhere.",
           "Offline: GANIS relies on no online service. Your projects stay on this computer (private projects encrypted with your account, public projects unencrypted); a project travels elsewhere as a .ganix file.",
           "Spell checking: Hunspell dictionaries for French (Grammalecte, MPL 2.0 licence) and English (SCOWL, wordlist.sourceforge.net).",

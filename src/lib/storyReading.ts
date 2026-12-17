@@ -9,7 +9,7 @@
  *   l'image du roman : l'explication de chaque chapitre, puis ce que
  *   montrent ses pages, sans les détails de case (cadrage, bulles…).
  * - Film : le scénario au format du long métrage (`film.read`).
- * - Série, jeu vidéo, JDR, projet libre : `structure.read`, compilé
+ * - Série, projet libre : `structure.read`, compilé
  *   ici. Chaque élément du découpage donne son titre (« Acte I »,
  *   « Épisode 3 — Le retour »…), son résumé, son texte (fiche, sinon
  *   documents texte) et, à défaut de texte, ce qui s'y passe d'après la

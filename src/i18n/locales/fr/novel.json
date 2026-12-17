@@ -106,6 +106,7 @@
     "personChange": "Personne différente du reste du roman ({{usual}})",
     "tenseChange": "Temps différent du reste du roman ({{usual}})",
     "narrationSummary": "Narration la plus fréquente : {{person}}, {{tense}}.",
+    "dismissNarration": "Masquer ce message",
     "narrationNone": "Personne et temps non renseignés.",
     "changes_one": "{{count}} scène s'en écarte.",
     "changes_other": "{{count}} scènes s'en écartent.",

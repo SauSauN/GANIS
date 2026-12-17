@@ -1201,8 +1201,6 @@ export const PROJECT_TYPE_LABELS: Record<ProjectType, string> = {
   novel: "Roman",
   film: "Film",
   series: "Série",
-  game: "Jeu vidéo",
-  rpg: "Jeu de rôle",
   custom: "Personnalisé",
 };
 

@@ -74,8 +74,6 @@ pub enum ProjectType {
     Novel,
     Film,
     Series,
-    Game,
-    Rpg,
     Custom,
 }
 
@@ -94,8 +92,6 @@ impl ProjectType {
             ProjectType::Novel => "novel",
             ProjectType::Film => "film",
             ProjectType::Series => "series",
-            ProjectType::Game => "game",
-            ProjectType::Rpg => "rpg",
             ProjectType::Custom => "custom",
         }
     }
@@ -109,8 +105,6 @@ impl ProjectType {
             "novel" => ProjectType::Novel,
             "film" => ProjectType::Film,
             "series" => ProjectType::Series,
-            "game" => ProjectType::Game,
-            "rpg" => ProjectType::Rpg,
             _ => ProjectType::Custom,
         }
     }

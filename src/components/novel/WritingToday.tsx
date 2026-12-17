@@ -166,12 +166,9 @@ export function WritingTodayCard({ projectId }: { projectId: string }) {
         </div>
 
         {percent !== null && goal ? (
-          <div className="space-y-1.5">
-            {!reached && <ProgressBar percent={percent} className="h-2" />}
-            <p className={cn("text-sm tabular-nums", reached ? "text-success" : "text-muted-foreground")}>
-              {reached ? t("today.reached") : t("today.remaining", { value: (goal - words).toLocaleString() })}
-            </p>
-          </div>
+          <p className={cn("text-sm tabular-nums", reached ? "text-success" : "text-muted-foreground")}>
+            {reached ? t("today.reached") : t("today.remaining", { value: (goal - words).toLocaleString() })}
+          </p>
         ) : null}
 
         {/* 30 derniers jours : rien tant qu'aucun mot n'a été écrit. */}

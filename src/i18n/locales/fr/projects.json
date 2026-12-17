@@ -5,8 +5,6 @@
     "novel": "Roman",
     "film": "Film",
     "series": "Série",
-    "game": "Jeu vidéo",
-    "rpg": "Jeu de rôle",
     "custom": "Personnalisé"
   },
   "statuses": {

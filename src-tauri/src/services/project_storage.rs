@@ -22,7 +22,7 @@ use crate::db::project_db::{self, export_encrypted, init_project_db, open_db, DB
 use crate::error::{AppError, AppResult};
 use crate::models::project::{Project, ProjectVisibility};
 use crate::security::crypto::SecretKey;
-use crate::services::project_service;
+use crate::services::{project_service, structure_service};
 use crate::state::{AppState, Viewer};
 use sqlx::SqlitePool;
 use std::path::{Path, PathBuf};
@@ -368,6 +368,28 @@ async fn open_storage(
     open_with_key(state, &project.id, &project_key).await
 }
 
+/// Découpage d'un ancien projet « jeu vidéo » ou « jeu de rôle », devenu
+/// projet libre (migration 014 de l'application) : appliqué à la première
+/// ouverture de sa base, puis oublié.
+async fn apply_pending_template(state: &AppState, project_id: &str, pool: &SqlitePool) -> AppResult<()> {
+    let pending: Option<String> =
+        sqlx::query_scalar("SELECT template FROM pending_structure_templates WHERE project_id = ?")
+            .bind(project_id)
+            .fetch_optional(&state.app_db)
+            .await?;
+
+    if let Some(template) = pending {
+        structure_service::keep_legacy_template(pool, &template).await?;
+
+        sqlx::query("DELETE FROM pending_structure_templates WHERE project_id = ?")
+            .bind(project_id)
+            .execute(&state.app_db)
+            .await?;
+    }
+
+    Ok(())
+}
+
 /// Ouvre (ou crée) la base d'un projet avec sa clé.
 async fn open_with_key(
     state: &AppState,
@@ -384,6 +406,7 @@ async fn open_with_key(
     if dir.join(DB_FILE).exists() {
         let pool = init_project_db(&dir, project_key).await?;
         mark_db_ready(state, project_id).await?;
+        apply_pending_template(state, project_id, &pool).await?;
 
         return Ok(pool);
     }

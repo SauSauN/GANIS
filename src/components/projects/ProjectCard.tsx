@@ -111,7 +111,7 @@ export function ProjectCard({ project, busy = false, onOpen, onToggleFavorite, o
           </button>
         </CardTitle>
 
-        <CardDescription className="line-clamp-2">{project.description || t("card.noDescription")}</CardDescription>
+        <CardDescription className="line-clamp-2 min-h-[2lh]">{project.description || t("card.noDescription")}</CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-1 text-xs text-muted-foreground">

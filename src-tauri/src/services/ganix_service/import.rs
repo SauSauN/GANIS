@@ -385,6 +385,7 @@ pub(super) async fn import_as_new(
 
     let installed = async {
         let pool = prepare_database(&dir.join(STAGED_DB), &target_dir, &project_key).await?;
+        crate::services::structure_service::keep_legacy_template(&pool, &info.kind).await?;
         project_storage::mark_db_ready(state, &project.id).await?;
         state.project_pools.lock().await.insert(project.id.clone(), pool);
         AppResult::Ok(())
@@ -437,7 +438,14 @@ pub(super) async fn replace_project(
     let _ = std::fs::remove_dir_all(&replaced);
 
     match prepare_database(&staged.join(STAGED_DB), &incoming, &project_key).await {
-        Ok(new_pool) => new_pool.close().await,
+        Ok(new_pool) => {
+            let kept = crate::services::structure_service::keep_legacy_template(&new_pool, &info.kind).await;
+            new_pool.close().await;
+            if let Err(error) = kept {
+                let _ = std::fs::remove_dir_all(&incoming);
+                return Err(error);
+            }
+        }
         Err(error) => {
             let _ = std::fs::remove_dir_all(&incoming);
             return Err(error);

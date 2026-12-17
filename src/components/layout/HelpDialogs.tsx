@@ -471,7 +471,7 @@ function AboutDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
 }
 
 /** Types de projets présentés dans « À propos ». */
-const ABOUT_TYPES = ["novel", "manga", "webtoon", "film", "series", "game", "rpg", "custom"] as const;
+const ABOUT_TYPES = ["novel", "manga", "webtoon", "film", "series", "custom"] as const;
 
 // ----------------------------------------------------------------------------
 // Aide intégrée (une rubrique par module + questions fréquentes)

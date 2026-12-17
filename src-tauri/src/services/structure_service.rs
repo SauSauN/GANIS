@@ -14,6 +14,9 @@
 //! | series   | Saison   | Épisode  | Scène     |
 //! | game     | Acte     | Quête    | Mission   |
 //! | rpg      | Scénario | Session  | Rencontre |
+//!
+//! (« game » et « rpg » étaient aussi des types de projet, retirés : ils
+//! restent des découpages au choix, voir `keep_legacy_template`.)
 //! | generic  | Partie   | Section  | Élément   |
 //!
 //! Chaque niveau a une couleur (paramètres du projet) : tous ses éléments la
@@ -127,8 +130,6 @@ impl StructureTemplate {
             ProjectType::Webtoon => StructureTemplate::Webtoon,
             ProjectType::Film => StructureTemplate::Film,
             ProjectType::Series => StructureTemplate::Series,
-            ProjectType::Game => StructureTemplate::Game,
-            ProjectType::Rpg => StructureTemplate::Rpg,
             ProjectType::Custom => StructureTemplate::Generic,
         }
     }
@@ -674,6 +675,29 @@ pub async fn get_structure(pool: &SqlitePool, project_type: ProjectType) -> AppR
 // ----------------------------------------------------------------------------
 // Modèle
 // ----------------------------------------------------------------------------
+
+/// Garde le découpage d'un ancien projet « jeu vidéo » (`game`) ou « jeu de
+/// rôle » (`rpg`), devenu projet libre : son modèle est enregistré comme
+/// choisi, sauf si l'utilisateur en avait déjà choisi un. Les niveaux
+/// personnalisés sont gardés. Sans effet pour un autre type.
+pub async fn keep_legacy_template(pool: &SqlitePool, legacy_type: &str) -> AppResult<()> {
+    let template = match legacy_type {
+        "game" => StructureTemplate::Game,
+        "rpg" => StructureTemplate::Rpg,
+        _ => return Ok(()),
+    };
+
+    sqlx::query(
+        "INSERT INTO structure_settings (id, template, updated_at) VALUES ('default', ?, ?) \
+         ON CONFLICT (id) DO UPDATE SET template = COALESCE(structure_settings.template, excluded.template)",
+    )
+    .bind(template.as_str())
+    .bind(now_utc())
+    .execute(pool)
+    .await?;
+
+    Ok(())
+}
 
 /// Choisit le modèle de découpage. `None` : le modèle suit le type du projet.
 ///
@@ -1258,14 +1282,36 @@ mod tests {
         assert!(s.template_chosen);
 
         set_template(&pool, ProjectType::Novel, None).await.unwrap();
-        let s = get_structure(&pool, ProjectType::Rpg).await.unwrap();
-        assert_eq!(s.template, StructureTemplate::Rpg);
+        let s = get_structure(&pool, ProjectType::Series).await.unwrap();
+        assert_eq!(s.template, StructureTemplate::Series);
 
         assert!(set_template(&pool, ProjectType::Novel, Some("inconnu")).await.is_err());
         assert_eq!(
             StructureTemplate::for_project_type(ProjectType::Custom),
             StructureTemplate::Generic
         );
+    }
+
+    #[tokio::test]
+    async fn legacy_game_and_rpg_projects_keep_their_template() {
+        let db = pool().await;
+
+        keep_legacy_template(&db, "rpg").await.unwrap();
+        let s = get_structure(&db, ProjectType::Custom).await.unwrap();
+        assert_eq!(s.template, StructureTemplate::Rpg);
+        assert!(s.template_chosen);
+
+        // Un modèle déjà choisi n'est pas remplacé.
+        keep_legacy_template(&db, "game").await.unwrap();
+        let s = get_structure(&db, ProjectType::Custom).await.unwrap();
+        assert_eq!(s.template, StructureTemplate::Rpg);
+
+        // Autre type : rien ne change.
+        let other = pool().await;
+        keep_legacy_template(&other, "novel").await.unwrap();
+        let s = get_structure(&other, ProjectType::Custom).await.unwrap();
+        assert_eq!(s.template, StructureTemplate::Generic);
+        assert!(!s.template_chosen);
     }
 
     #[tokio::test]

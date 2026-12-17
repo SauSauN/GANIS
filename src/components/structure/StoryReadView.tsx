@@ -37,7 +37,7 @@ const TOC_KEY = "ganis.story.toc";
 type Heading = Extract<StoryEntry, { kind: "heading" }>;
 
 /**
- * Lecture complète (film, série, jeu vidéo, JDR, projet libre) : toute
+ * Lecture complète (film, série, projet libre) : toute
  * l'histoire d'un seul tenant, compilée dans l'ordre du découpage. Chaque
  * élément donne son titre, son résumé, son texte (fiche, sinon documents
  * texte) ou, s'il n'est pas encore écrit, ce qui s'y passe d'après la

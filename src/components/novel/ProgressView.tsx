@@ -3,7 +3,7 @@ import { StatusMark, statusProgress } from "@/components/common/StatusMark";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { doubleClickHint, onRowDoubleClick } from "@/lib/doubleClick";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, ChevronDown, ChevronRight, Settings2 } from "lucide-react";
+import { AlertTriangle, ChevronDown, ChevronRight, Settings2, X } from "lucide-react";
 import { ProgressBar } from "@/components/novel/NovelSheetCards";
 import { useManuscript } from "@/components/novel/useManuscript";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
@@ -15,6 +15,7 @@ import { api } from "@/lib/api";
 import { fullName } from "@/lib/characters";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
+import { readStored, writeStored } from "@/lib/storage";
 import { chapterLevel, goalPercent, narrationReport, sceneLevel, STATUS_COLORS, statusOf } from "@/lib/novel";
 import { buildStructureTree, structureNodeTabId, type StructureTreeNode } from "@/lib/structure";
 import { cn } from "@/lib/utils";
@@ -46,6 +47,9 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
 
   const [filter, setFilter] = useState<WritingStatus | "all">("all");
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  // Message de narration masqué : il revient si la narration change.
+  const narrationKey = `ganis-narration-dismissed:${project.id}`;
+  const [narrationDismissed, setNarrationDismissed] = useState(() => readStored(narrationKey));
   // Erreurs en notification : la page ne bouge pas.
   const setError = (message: string | null) => {
     if (message) notifyError(message, "novel:progress");
@@ -133,6 +137,11 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
   const personLabel = report.person ? t(`personShort.${report.person}`) : "";
   const tenseLabel = report.tense ? t(`tense.${report.tense}`).toLowerCase() : "";
   const changes = new Set([...report.personChanges, ...report.tenseChanges]).size;
+  const narrationSignature = `${report.person ?? ""}|${report.tense ?? ""}|${changes}`;
+  const dismissNarration = () => {
+    writeStored(narrationKey, narrationSignature);
+    setNarrationDismissed(narrationSignature);
+  };
 
   return (
     <PageShell title={feature.label}>
@@ -160,19 +169,33 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
         </section>
 
         {/* Narration */}
-        <p className="flex items-start gap-2 rounded-lg border bg-muted/30 px-4 py-2.5 text-sm text-muted-foreground">
-          {report.person || report.tense ? (
-            <>
-              {changes > 0 && <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />}
-              <span>
-                {t("progress.narrationSummary", { person: personLabel || t("notSet"), tense: tenseLabel || t("notSet").toLowerCase() })}{" "}
-                {changes > 0 && t("progress.changes", { count: changes })}
-              </span>
-            </>
-          ) : (
-            t("progress.narrationNone")
-          )}
-        </p>
+        {narrationDismissed !== narrationSignature && (
+          <div className="flex items-start gap-2 rounded-lg border bg-muted/30 py-1.5 pr-1.5 pl-4 text-sm text-muted-foreground">
+            <p className="flex flex-1 items-start gap-2 py-1">
+              {report.person || report.tense ? (
+                <>
+                  {changes > 0 && <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />}
+                  <span>
+                    {t("progress.narrationSummary", { person: personLabel || t("notSet"), tense: tenseLabel || t("notSet").toLowerCase() })}{" "}
+                    {changes > 0 && t("progress.changes", { count: changes })}
+                  </span>
+                </>
+              ) : (
+                t("progress.narrationNone")
+              )}
+            </p>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="shrink-0"
+              onClick={dismissNarration}
+              aria-label={t("progress.dismissNarration")}
+              title={t("progress.dismissNarration")}
+            >
+              <X aria-hidden="true" />
+            </Button>
+          </div>
+        )}
 
         {/* Tableau */}
         {chapterNodes.length === 0 && nodes.length === 0 ? (

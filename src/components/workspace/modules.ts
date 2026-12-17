@@ -507,12 +507,12 @@ function defaultModulesFor(projectType: string | null | undefined, world: Enable
   return [...base.slice(0, index + 1), extra, ...base.slice(index + 1)];
 }
 
-/** Lecture complète des types sans module dédié (jeu vidéo, jeu de rôle, projet libre). */
+/** Lecture complète des types sans module dédié (projet libre). */
 export const STORY_READ_FEATURE = "structure.read";
 
 /**
- * Continuité des types sans module dédié (jeu vidéo, jeu de rôle,
- * personnalisé), dans le Découpage. Le roman l'a dans son Manuscrit
+ * Continuité des projets libres (sans module dédié),
+ * dans le Découpage. Le roman l'a dans son Manuscrit
  * (`manuscript.continuity`), la série et le film dans leur Scénario
  * (`screenplay.continuity`, `film.continuity`) ; le manga a la sienne, case
  * par case (`script.continuity`). Toutes sauf celle du manga ouvrent la

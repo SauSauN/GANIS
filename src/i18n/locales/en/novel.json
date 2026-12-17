@@ -106,6 +106,7 @@
     "personChange": "Person differs from the rest of the novel ({{usual}})",
     "tenseChange": "Tense differs from the rest of the novel ({{usual}})",
     "narrationSummary": "Most frequent narration: {{person}}, {{tense}}.",
+    "dismissNarration": "Hide this message",
     "narrationNone": "Person and tense not set.",
     "changes_one": "{{count}} scene departs from it.",
     "changes_other": "{{count}} scenes depart from it.",
