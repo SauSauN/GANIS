@@ -85,7 +85,7 @@ describe("lecture complète", () => {
     expect(readingFeatureFor("novel")).toBe("manuscript.read");
     expect(readingFeatureFor("manga")).toBe("script.read");
     expect(readingFeatureFor("film")).toBe("film.read");
-    for (const type of ["series", "game", "rpg", "custom"]) expect(readingFeatureFor(type)).toBe("structure.read");
+    for (const type of ["series", "custom"]) expect(readingFeatureFor(type)).toBe("structure.read");
   });
 
   it("suit l'ordre du plan et omet les éléments vides", () => {

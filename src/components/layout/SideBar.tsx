@@ -13,6 +13,8 @@ import { SideBarPlot } from "@/components/plot/SideBarPlot";
 import { featureAvailable, getModule, type ModuleId } from "@/components/workspace/modules";
 import { PANEL_CLOSE_THRESHOLD, PANEL_DEFAULT_WIDTH, PANEL_MAX_WIDTH, PANEL_MIN_WIDTH, clampPanelWidth, setPanelWidth, usePanelWidth } from "@/lib/preferences";
 import { tutorialForModule, tutorialText, useTutorialStore } from "@/lib/tutorials";
+import { handlePanelKey } from "@/lib/panelKeyboard";
+import { FitLabel } from "@/components/common/FitLabel";
 import { cn } from "@/lib/utils";
 import { worldModuleOfWorkspace } from "@/lib/world";
 import { useProjectStore } from "@/stores/projectStore";
@@ -189,6 +191,11 @@ export function SideBar({ module: moduleId, projectId, projectName, activeTab, o
       <aside
         aria-label={t("label")}
         onDoubleClick={keepOnDoubleClick}
+        // Flèches haut / bas (et Début, Fin, gauche, droite dans les arbres) :
+        // passer d'un élément à l'autre au clavier (voir `panelKeyboard`).
+        onKeyDown={(event) => {
+          if (handlePanelKey(event.currentTarget, event)) event.preventDefault();
+        }}
         aria-hidden={collapsing || undefined}
         className={cn("flex min-w-0 flex-1 flex-col overflow-hidden bg-sidebar text-sidebar-foreground", !collapsing && "border-r border-sidebar-border")}
       >
@@ -216,7 +223,7 @@ export function SideBar({ module: moduleId, projectId, projectName, activeTab, o
           <ul className="px-2">
             {module.features
               .filter((feature) => featureAvailable(feature.id, projectType))
-              .map(({ id, label, icon: Icon }) => (
+              .map(({ id, label, shortLabel, icon: Icon }) => (
                 <li key={id}>
                   <button
                     type="button"
@@ -228,7 +235,7 @@ export function SideBar({ module: moduleId, projectId, projectName, activeTab, o
                     )}
                   >
                     <Icon className={cn("h-4 w-4 shrink-0", activeTab === id ? "text-primary" : "text-muted-foreground")} />
-                    <span className="flex-1 truncate text-left">{label}</span>
+                    <FitLabel labels={[label, shortLabel]} className="flex-1 text-left" />
                   </button>
                 </li>
               ))}

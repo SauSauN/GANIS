@@ -20,5 +20,7 @@ export function useKeyLabels(): KeyLabels {
     backspace: t("keys.backspace"),
     enter: t("keys.enter"),
     space: t("keys.space"),
+    home: t("keys.home"),
+    end: t("keys.end"),
   };
 }

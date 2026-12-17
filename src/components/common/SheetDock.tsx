@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { BareCards } from "@/components/workspace/views/CollapsibleCard";
 import { InspectorSlotContext, type InspectorPending } from "@/components/ui/inspectorSlot";
 import { cn } from "@/lib/utils";
+import { readStored, writeStored } from "@/lib/storage";
 
 /*
  * Second affichage des fiches (bouton livre de la barre d'onglets) :
@@ -62,7 +63,7 @@ const INSPECTOR_KEY = "ganis.sheet.inspector";
 function loadInspectorOpen(): boolean {
   try {
     // Ancienne clé (fiche personnage seule) reprise si elle existe.
-    const value = localStorage.getItem(INSPECTOR_KEY) ?? localStorage.getItem("ganis.characterSheet.inspector");
+    const value = readStored(INSPECTOR_KEY) ?? readStored("ganis.characterSheet.inspector");
     return value !== "closed";
   } catch {
     return true;
@@ -71,7 +72,7 @@ function loadInspectorOpen(): boolean {
 
 function saveInspectorOpen(open: boolean) {
   try {
-    localStorage.setItem(INSPECTOR_KEY, open ? "open" : "closed");
+    writeStored(INSPECTOR_KEY, open ? "open" : "closed");
   } catch {
     // Stockage indisponible : le choix vaut pour cette fiche seulement.
   }

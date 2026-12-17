@@ -207,6 +207,20 @@
       "on": "On: right-clicking opens the element's menu.",
       "off": "Off: right-clicking does nothing; left-clicking still opens the sheet."
     },
+    "workspaceDisplay": {
+      "title": "Screen display",
+      "description": "Choose how screens open in the workspace. This setting applies to all your projects.",
+      "options": {
+        "tabs": {
+          "label": "Tabs",
+          "description": "Each screen opens in a tab; switch between them."
+        },
+        "single": {
+          "label": "Single screen",
+          "description": "One screen at a time, no tabs: opening another one replaces the previous one."
+        }
+      }
+    },
     "previewTabs": {
       "title": "Preview tabs",
       "description": "Like VS Code: a single click on an item in the middle panel opens it in a temporary tab (italic title), replaced by the next item opened the same way. Double-clicking the item or the tab, editing it or pinning it keeps it open.",

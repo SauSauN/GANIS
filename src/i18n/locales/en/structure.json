@@ -143,7 +143,7 @@
     "hint": "The template sets the starting levels and their numbering. You can then rename them and add more.",
     "custom": "Custom levels",
     "replaceTitle": "Go back to the template levels?",
-    "replaceDescription": "Your custom names and numbering will be replaced by those of the “{{name}}” template. No element of the plan is deleted.",
+    "replaceDescription": "Your custom names and numbering will be replaced by those of the “{{name}}” template. No outline item is deleted.",
     "replaceConfirm": "Use the template"
   },
   "plan": {
@@ -228,36 +228,37 @@
   },
   "numbering": {
     "title": "Automatic numbering",
-    "description": "When on, numbers follow the order of the plan: they change by themselves when you add, move or delete an element. When off, each element keeps the number it got when created; you can change it by hand and “Renumber” puts all numbers back in order.",
+    "description": "When on, numbers follow the order of the outline: they change by themselves when you add, move or delete an element. When off, each element keeps the number it got when created; you can change it by hand and “Renumber” puts all numbers back in order.",
     "toggle": "Update numbers automatically",
     "autoOn": "Automatic numbering",
     "autoOff": "Fixed numbers",
     "renumber": "Renumber",
-    "renumberHint": "Put all numbers back in the order of the plan",
-    "confirmTitle": "Renumber the whole plan?",
-    "confirmDescription": "All numbers are put back in the order of the plan, following each level's numbering. Numbers chosen by hand are replaced.",
+    "renumberHint": "Put all numbers back in the order of the outline",
+    "confirmTitle": "Renumber the whole outline?",
+    "confirmDescription": "All numbers are put back in the order of the outline, following each level's numbering. Numbers chosen by hand are replaced.",
     "saved": "Setting saved.",
-    "statusOn": "On: numbers follow the order of the plan. When turned off, each element keeps the number it shows.",
+    "statusOn": "On: numbers follow the order of the outline. When turned off, each element keeps the number it shows.",
     "statusOff": "Off: each element keeps its number."
   },
   "sidebar": {
     "title": "Outline",
     "loading": "Loading…",
-    "empty": "The plan is empty.",
+    "empty": "The outline is empty.",
     "expand": "Expand",
     "collapse": "Collapse"
   },
   "node": {
-    "fallback": "Plan element",
+    "fallback": "Outline item",
     "loading": "Loading…",
     "notFound": {
       "title": "Element not found",
-      "description": "It may have been deleted from the plan.",
+      "description": "It may have been deleted from the outline.",
       "close": "Close tab"
     },
     "profile": {
       "unnumbered": "Not numbered",
-      "openPlan": "Show in the plan",
+      "openPlan": "Show in the outline",
+      "path": "Location in the outline",
       "noSummary": "No summary yet."
     },
     "sections": {
@@ -335,8 +336,8 @@
   },
   "story": {
     "title": "Story",
-    "characterDescription": "The plan elements where this character appears.",
-    "locationDescription": "The plan elements that take place in this location or mention it.",
+    "characterDescription": "The outline items where this character appears.",
+    "locationDescription": "The outline items that take place in this location or mention it.",
     "empty": "Not linked to the outline yet.",
     "firstAppearance": "First appearance",
     "link": "Link to a structure item",

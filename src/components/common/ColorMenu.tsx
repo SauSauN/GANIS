@@ -199,7 +199,7 @@ export function ColorMenu({ id, label, options, value, onSelect, current, none, 
               event.preventDefault();
             }}
             style={{ top: position?.top ?? -9999, left: position?.left ?? -9999 }}
-            className="fixed z-[60] w-60 rounded-lg border bg-popover p-2 text-popover-foreground shadow-lg"
+            className="fixed z-(--z-popover) w-60 rounded-lg border bg-popover p-2 text-popover-foreground shadow-lg"
           >
             <div role="radiogroup" aria-label={label} className="grid grid-cols-6 gap-1.5 p-1">
               {options.map((option) => {

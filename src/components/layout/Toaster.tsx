@@ -125,7 +125,7 @@ export function Toaster() {
   const toasts = useToastStore((state) => state.toasts);
 
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-9 z-[60] flex flex-col items-center gap-2 px-4">
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-9 z-(--z-popover) flex flex-col items-center gap-2 px-4">
       {toasts.map((item) => (
         <ToastItem key={item.id} toast={item} />
       ))}

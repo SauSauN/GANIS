@@ -84,6 +84,7 @@
   "create": {
     "title": "Que voulez-vous créer ?",
     "description": "Choisissez avec la souris ou tapez le chiffre.",
+    "last": "Dernier choix",
     "character": "Un personnage",
     "location": "Un lieu",
     "structure": "Un élément du découpage",

@@ -25,9 +25,9 @@ import type { Structure, StructureNumbering } from "@/types";
 import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { IconSwap } from "@/components/common/IconSwap";
+import { fieldBase } from "@/components/ui/field";
 
-const fieldClass =
-  "w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+const fieldClass = fieldBase;
 
 /** Niveau en cours de modification. */
 interface DraftLevel {

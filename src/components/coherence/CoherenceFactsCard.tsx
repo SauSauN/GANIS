@@ -15,12 +15,13 @@ import type { WorldModule } from "@/types";
 import { Field } from "./Field";
 import { IssueItem } from "./IssueItem";
 import { useCoherenceAnalysis } from "./useCoherenceAnalysis";
+import { fieldClass as sharedField } from "@/components/ui/field";
 
 type Analysis = ReturnType<typeof useCoherenceAnalysis>;
 type Sheet = { kind: "character" | "location" | WorldModule; id: string };
 type LooseT = (key: string, options?: Record<string, unknown>) => string;
 
-const field = "h-8 w-full min-w-0 rounded-lg border border-input bg-background px-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring";
+const field = sharedField("sm");
 
 interface CoherenceFactsCardProps {
   projectId: string;

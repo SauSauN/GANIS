@@ -3,11 +3,11 @@ import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Folder, NotebookText, Pin, Plus, Search, Trash2 } from "lucide-react";
 import { SelectionBar, SelectionCheckbox } from "@/components/common/SelectionBar";
-import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { formatNoteDate, useFolderOptions } from "@/components/notes/FolderSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { TabLoading } from "@/components/common/TabLoading";
+import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { fieldClass, PageShell } from "@/components/workspace/views/PageShell";
 import { folderAndDescendants, folderPath, matchesNote, noteTabId } from "@/lib/notes";
@@ -144,7 +144,7 @@ export function NotesListView({ projectId, feature, onOpenFeature }: NotesListVi
   return (
     <PageShell
       title={feature.label}
-      description={loaded ? t("list.count", { count: notes.length }) : undefined}
+      description={loaded ? t("list.count", { count: notes.length }) : <SkeletonLine className="text-sm leading-6" width="w-24" />}
       actions={
         <div className="relative flex items-center">
           {/* Sélection : seulement quand une note est cochée, à côté de « Nouvelle note ».
@@ -222,7 +222,26 @@ export function NotesListView({ projectId, feature, onOpenFeature }: NotesListVi
       )}
 
       {!loaded && !error ? (
-        <TabLoading label={t("sidebar.loading")} />
+        // Mêmes cartes que les notes : titre, extrait sur trois lignes, pied (dossier, date).
+        <SkeletonStatus label={t("sidebar.loading")} className={gridClass}>
+          {Array.from({ length: 6 }, (_, index) => (
+            <div key={index} className="flex h-full flex-col gap-2.5 rounded-xl border bg-card p-5 shadow-sm">
+              <div className="flex items-center gap-2">
+                <SkeletonLine className="min-w-0 flex-1 text-base" width={widthAt(index)} />
+                <Skeleton className="size-4 shrink-0 rounded" />
+              </div>
+              <div className="h-[3lh] text-sm">
+                <SkeletonLine width="w-full" />
+                <SkeletonLine width="w-11/12" />
+                <SkeletonLine width={widthAt(index + 3)} />
+              </div>
+              <div className="mt-auto flex items-center justify-between gap-2 border-t pt-3 text-xs">
+                <SkeletonLine width="w-20" />
+                <SkeletonLine width="w-14" />
+              </div>
+            </div>
+          ))}
+        </SkeletonStatus>
       ) : loaded && visible.length === 0 ? (
         <div className="rounded-xl border border-dashed px-6 py-14 text-center text-sm text-muted-foreground">
           <NotebookText className="mx-auto mb-3 size-8 opacity-40" />

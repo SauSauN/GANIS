@@ -12,6 +12,7 @@ import { fileNameOf } from "@/lib/notify";
 import { toast } from "@/stores/toastStore";
 import type { Project } from "@/types";
 import { sectionSummary } from "./ganixPackageSummary";
+import { textareaClass as sharedArea } from "@/components/ui/field";
 
 interface GanixPackageExportDialogProps {
   /** Projet dont on exporte les modèles ; `null` ferme la fenêtre. */
@@ -19,8 +20,7 @@ interface GanixPackageExportDialogProps {
   onClose: () => void;
 }
 
-const textareaClass =
-  "min-h-20 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-border/30";
+const textareaClass = sharedArea("min-h-20 px-2.5");
 
 /**
  * Export d'un paquet `.ganixpkg` : l'auteur coche les parties (et les mots

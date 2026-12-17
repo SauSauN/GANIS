@@ -7,6 +7,7 @@ import { DEFAULT_LANGUAGE, isLanguage, LANGUAGE_NAMES, LANGUAGES, setLanguage } 
 import { cn } from "@/lib/utils";
 import { useUnsavedStore } from "@/lib/unsavedChanges";
 import { useAuthStore } from "@/stores/authStore";
+import { moveMenuFocus } from "@/lib/menuKeys";
 
 const itemClass = "flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-accent";
 
@@ -141,11 +142,12 @@ export function UserMenu() {
       {open && (
         <div
           role="menu"
+          onKeyDown={(event) => moveMenuFocus(event, event.currentTarget, "button:not(:disabled)")}
           onClick={(event) => {
             // Un choix ferme le menu (pas la langue, qui reste visible).
             if ((event.target as HTMLElement).closest("[data-close]")) setOpen(false);
           }}
-          className="absolute right-0 top-full z-50 mt-1 flex w-56 flex-col rounded-lg border bg-popover p-1 text-popover-foreground shadow-md"
+          className="absolute right-0 top-full z-(--z-popover) mt-1 flex w-56 flex-col rounded-lg border bg-popover p-1 text-popover-foreground shadow-md"
         >
           <button type="button" data-close onClick={() => navigate("/settings")} className={itemClass}>
             <Settings className="h-4 w-4" />

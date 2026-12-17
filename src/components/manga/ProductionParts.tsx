@@ -268,7 +268,7 @@ export function ExtraPageDialog({ projectId, volumeId, extra, volumeExtras, onCl
               {(art || (art === undefined && currentArt)) && (
                 <span className="relative block aspect-[5/7] w-16 overflow-hidden rounded-sm border bg-white">
                   {art ? (
-                    <span className="absolute inset-0 flex items-center justify-center p-1 text-center text-[0.6rem] break-all text-muted-foreground">
+                    <span className="absolute inset-0 flex items-center justify-center p-1 text-center text-xs break-all text-muted-foreground">
                       {art.name}
                     </span>
                   ) : (
@@ -382,7 +382,7 @@ export function ExtrasManager({ projectId, volumeId, extras }: { projectId: stri
               {group.items.length === 0 ? (
                 <p className="text-sm text-muted-foreground">—</p>
               ) : (
-                <ol className="divide-y rounded-lg border bg-card">
+                <ol className="divide-y rounded-xl border bg-card">
                   {group.items.map((extra, index) => {
                     const name = nameOf(extra);
                     return (
@@ -494,6 +494,8 @@ export function useScriptExportLabels(): ScriptExportLabels {
     },
     frontMatter: t("export.frontMatter"),
     backMatter: t("export.backMatter"),
+    letteringSubtitle: t("export.letteringSubtitle"),
+    noText: t("export.noText"),
   };
 }
 
@@ -501,11 +503,14 @@ export function useScriptExportLabels(): ScriptExportLabels {
 export function ScriptExportMenu({
   fileBase,
   build,
+  buildLettering,
   disabled,
   compact,
 }: {
   fileBase: string;
   build: () => ExportDocument;
+  /** Script pour le lettreur : seulement les textes, numérotés page par page. */
+  buildLettering?: () => ExportDocument;
   disabled?: boolean;
   compact?: boolean;
 }) {
@@ -517,6 +522,7 @@ export function ScriptExportMenu({
       fileBase={`${fileBase} — ${t("export.fileSuffix")}`}
       build={build}
       disabled={disabled}
+      alternate={buildLettering ? { label: t("export.lettering"), fileBase: `${fileBase} — ${t("export.letteringSuffix")}`, build: buildLettering } : undefined}
     />
   );
 }

@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { Globe, Lock, LogIn } from "lucide-react";
+import { CircleAlert, Globe, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -15,7 +15,9 @@ import { useSetupStore } from "@/stores/setupStore";
 import { toast } from "@/stores/toastStore";
 import type { Project } from "@/types";
 import { errorText } from "@/lib/errors";
+import { cn } from "@/lib/utils";
 import { IconSwap } from "@/components/common/IconSwap";
+import { LoadingDots } from "@/components/common/LoadingDots";
 
 interface VisibilityCardProps {
   project: Project;
@@ -136,23 +138,24 @@ export function VisibilityCard({ project, cardClass, cardHeaderClass }: Visibili
             <DialogDescription>{t("visibility.confirmDescription")}</DialogDescription>
           </DialogHeader>
 
-          <DialogFooter className="mt-6 gap-2">
+          <DialogFooter className={FOOTER_BAND}>
             <Button type="button" variant="outline" disabled={busy} onClick={() => setConfirmOpen(false)}>
               {t("common:actions.cancel")}
             </Button>
             <Button type="button" disabled={busy} onClick={() => void apply("public")}>
-              <Globe className="mr-2 h-4 w-4" />
               {t("visibility.makePublic")}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Confirmation renforcée : public → privé */}
+      {/* Confirmation renforcée : public → privé. Sans connexion, la
+          connexion suit (« Continuer »). */}
       <Dialog
         role="alertdialog"
         open={privateOpen}
         guardInput={false}
+        className="max-w-md"
         onOpenChange={(open) => {
           if (!busy) setPrivateOpen(open);
         }}
@@ -163,26 +166,30 @@ export function VisibilityCard({ project, cardClass, cardHeaderClass }: Visibili
             confirmMakePrivate();
           }}
         >
-          <DialogHeader>
-            <DialogTitle>{t("visibility.privateConfirm.title")}</DialogTitle>
-            <DialogDescription>{t("visibility.privateConfirm.description")}</DialogDescription>
-          </DialogHeader>
+          <SimpleDialogHeader title={t("visibility.privateConfirm.title")} description={t("visibility.privateConfirm.description")} />
 
           <TypedConfirmation
-            label={t("visibility.privateConfirm.typeName", { name: project.name })}
+            label={t("visibility.privateConfirm.typeName")}
+            expected={project.name}
             value={typedName}
             onChange={setTypedName}
             disabled={busy}
           />
 
-          <DialogFooter className="mt-6 gap-2">
+          <DialogFooter className={FOOTER_BAND}>
             <Button type="button" variant="outline" disabled={busy} onClick={() => setPrivateOpen(false)}>
               {t("common:actions.cancel")}
             </Button>
-            <Button type="submit" disabled={busy || !nameConfirmed}>
-              <Lock />
-              {t("visibility.makePrivate")}
-            </Button>
+            {signedIn ? (
+              <Button type="submit" disabled={busy || !nameConfirmed}>
+                {busy && <LoadingDots />}
+                {t("visibility.makePrivate")}
+              </Button>
+            ) : (
+              <Button type="submit" disabled={!nameConfirmed}>
+                {t("visibility.privateConfirm.continue")}
+              </Button>
+            )}
           </DialogFooter>
         </form>
       </Dialog>
@@ -190,6 +197,26 @@ export function VisibilityCard({ project, cardClass, cardHeaderClass }: Visibili
       {/* Sans connexion : public → privé demande de se connecter */}
       <SignInToMakePrivate project={project} confirmName={confirmedName} open={signInOpen} onOpenChange={setSignInOpen} />
     </Card>
+  );
+}
+
+/**
+ * Pied des fenêtres de visibilité : un bandeau collé aux bords, sur un fond
+ * un peu différent, séparé par un trait (comme le pied de la page de
+ * connexion). Les marges négatives compensent celles de la fenêtre (p-6).
+ */
+const FOOTER_BAND = "-mx-6 -mb-6 mt-6 gap-2 rounded-b-xl border-t bg-muted/50 px-6 py-4 sm:justify-between sm:space-x-0";
+
+/**
+ * En-tête des deux fenêtres du passage en privé : le titre et une
+ * explication courte, sans icône.
+ */
+function SimpleDialogHeader({ title, description }: { title: string; description: ReactNode }) {
+  return (
+    <DialogHeader>
+      <DialogTitle className="leading-snug">{title}</DialogTitle>
+      <DialogDescription className="leading-relaxed">{description}</DialogDescription>
+    </DialogHeader>
   );
 }
 
@@ -295,70 +322,81 @@ function SignInToMakePrivate({
   const shownError = localError ?? authError;
 
   return (
-    <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>{t("visibility.signIn.title")}</DialogTitle>
-          <DialogDescription>{t("visibility.signIn.description")}</DialogDescription>
-        </DialogHeader>
+    <Dialog open={open} className="max-w-md" onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
+      <SimpleDialogHeader title={t("visibility.signIn.title")} description={t("visibility.signIn.description", { name: project.name })} />
 
-        {needsSetup ? (
-          <DialogFooter className="mt-6 gap-2">
-            <Button type="button" variant="outline" onClick={close}>
-              {t("common:actions.cancel")}
-            </Button>
-            <Button type="button" onClick={() => continueElsewhere("/setup")}>
-              {t("visibility.signIn.setupFirst")}
-            </Button>
-          </DialogFooter>
-        ) : (
-          <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="visibility-username">{t("login:username")}</Label>
-              <Input
-                id="visibility-username"
-                placeholder={t("common:placeholders.username")}
-                autoComplete="username"
-                autoFocus
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-              />
-            </div>
+      {needsSetup ? (
+        <DialogFooter className={FOOTER_BAND}>
+          <Button type="button" variant="outline" onClick={close}>
+            {t("common:actions.cancel")}
+          </Button>
+          <Button type="button" onClick={() => continueElsewhere("/setup")}>
+            {t("visibility.signIn.setupFirst")}
+          </Button>
+        </DialogFooter>
+      ) : (
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="visibility-username">{t("login:username")}</Label>
+            <Input
+              id="visibility-username"
+              placeholder={t("common:placeholders.username")}
+              autoComplete="username"
+              autoFocus
+              value={username}
+              disabled={busy}
+              onChange={(e) => setUsername(e.target.value)}
+            />
+          </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="visibility-password">{t("login:password")}</Label>
-              <Input
-                id="visibility-password"
-                placeholder={t("common:placeholders.password")}
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="visibility-password">{t("login:password")}</Label>
+            <Input
+              id="visibility-password"
+              placeholder={t("common:placeholders.password")}
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              disabled={busy}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
 
-            {shownError && (
-              <p role="alert" className="text-sm text-destructive">
-                {shownError}
-              </p>
-            )}
+          {shownError && (
+            <p role="alert" className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+              <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              {shownError}
+            </p>
+          )}
 
-            <Button type="submit" className="w-full" disabled={busy}>
-              <LogIn />
-              {busy ? t("visibility.signIn.submitting") : t("visibility.signIn.submit")}
-            </Button>
-
-            <div className="flex items-center justify-between gap-2 text-sm">
-              <button type="button" onClick={close} disabled={busy} className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+          {/* Bandeau du bas, comme le pied de la page de connexion :
+              Annuler tout à gauche, se connecter à droite, puis le lien
+              pour créer un compte. */}
+          <div className={cn(FOOTER_BAND, "!mt-2 space-y-3")}>
+            <DialogFooter className="gap-2 sm:justify-between sm:space-x-0">
+              <Button type="button" variant="outline" disabled={busy} onClick={close}>
                 {t("common:actions.cancel")}
+              </Button>
+              <Button type="submit" disabled={busy}>
+                {busy && <LoadingDots />}
+                {t("visibility.signIn.submit")}
+              </Button>
+            </DialogFooter>
+
+            <p className="text-center text-sm text-muted-foreground">
+              {t("login:noAccount")}{" "}
+              <button
+                type="button"
+                onClick={() => continueElsewhere("/register")}
+                disabled={busy}
+                className="text-primary underline-offset-4 hover:underline disabled:opacity-50"
+              >
+                {t("login:createAccount")}
               </button>
-              <button type="button" onClick={() => continueElsewhere("/register")} disabled={busy} className="font-medium underline-offset-4 hover:underline">
-                {t("visibility.signIn.createAccount")}
-              </button>
-            </div>
-          </form>
-        )}
-      </DialogContent>
+            </p>
+          </div>
+        </form>
+      )}
     </Dialog>
   );
 }

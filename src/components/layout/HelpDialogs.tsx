@@ -31,6 +31,7 @@ import {
 import ganisLogo from "@/assets/ganis-logo.png";
 import { SameWidth } from "@/components/common/SameWidth";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { writeText as writeNativeClipboard } from "@tauri-apps/plugin-clipboard-manager";
 import { api, isTauri } from "@/lib/api";
@@ -41,7 +42,7 @@ import { buildReport } from "@/lib/problemReport";
 import { RELEASES, releaseId, shouldShowWhatsNew } from "@/lib/releaseNotes";
 import { useSaveStatusStore } from "@/lib/saveStatus";
 import { useAuthStore } from "@/stores/authStore";
-import { formatCombo, REFERENCE, SHORTCUTS, useHelpStore, type AppAction, type KeyCombo } from "@/lib/shortcuts";
+import { comboParts, REFERENCE, SHORTCUTS, useHelpStore, type AppAction, type KeyCombo, type KeyLabels } from "@/lib/shortcuts";
 import { useKeyLabels } from "@/lib/keyLabels";
 import { cn } from "@/lib/utils";
 import { CENTER_SECTIONS, helpSectionOfTab, type CenterSection } from "@/components/layout/helpSection";
@@ -173,89 +174,177 @@ function GuideDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
 // Raccourcis clavier
 // ----------------------------------------------------------------------------
 
-function Keys({ keys }: { keys: string[] }) {
+/** Une touche de clavier dessinée. */
+function Key({ children }: { children: string }) {
   return (
-    <span className="flex flex-wrap justify-end gap-1">
-      {keys.map((key) => (
-        <kbd key={key} className="rounded border border-b-2 bg-muted px-1.5 py-0.5 text-[0.7rem] font-medium text-foreground">
-          {key}
-        </kbd>
+    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-b-2 bg-muted/60 px-1.5 font-sans text-xs font-medium text-foreground">
+      {children}
+    </kbd>
+  );
+}
+
+/**
+ * Les raccourcis d'une ligne : chaque combinaison en touches séparées
+ * (« Ctrl » « Maj » « T »), les combinaisons possibles séparées par « / ».
+ */
+function Keys({ combos }: { combos: string[][] }) {
+  return (
+    <span className="flex flex-wrap items-center justify-end gap-x-1.5 gap-y-1">
+      {combos.map((parts, index) => (
+        <span key={parts.join("+")} className="flex items-center gap-1.5">
+          {index > 0 && (
+            <span className="text-xs text-muted-foreground" aria-hidden="true">
+              /
+            </span>
+          )}
+          <span className="flex items-center gap-0.5">
+            {parts.map((part) => (
+              <Key key={part}>{part}</Key>
+            ))}
+          </span>
+        </span>
       ))}
     </span>
   );
 }
 
+/**
+ * Combinaisons qui ne diffèrent que par un chiffre qui se suit
+ * (Ctrl+Alt+1, 2, 3) : regroupées en une seule, « Ctrl » « Alt » « 1–3 ».
+ */
+function compactCombos(combos: KeyCombo[], labels: KeyLabels): string[][] {
+  const sameMods = combos.every((c) => c.ctrl === combos[0].ctrl && c.alt === combos[0].alt && c.shift === combos[0].shift);
+  const digits = combos.map((c) => Number(c.key));
+  const consecutive = digits.every((d, i) => /^\d$/.test(combos[i].key) && (i === 0 || d === digits[i - 1] + 1));
+  if (combos.length >= 3 && sameMods && consecutive) {
+    const parts = comboParts(combos[0], labels);
+    parts[parts.length - 1] = `${combos[0].key}–${combos[combos.length - 1].key}`;
+    return [parts];
+  }
+  return combos.map((combo) => comboParts(combo, labels));
+}
+
+/** Texte comparable : minuscules, sans accents. */
+function plain(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+}
+
+const GROUP_ICONS: Record<"general" | "tabs" | "editor", LucideIcon> = {
+  general: Keyboard,
+  tabs: LayoutPanelLeft,
+  editor: PenLine,
+};
+
 function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation(["help", "common"]);
   const tt = t as unknown as (key: string) => string;
   const keyLabels = useKeyLabels();
-  const format = (combos: KeyCombo[]) => combos.map((combo) => formatCombo(combo, keyLabels));
+  const [query, setQuery] = useState("");
 
-  const commands: Array<{ action: AppAction; keys: string[] }> = SHORTCUTS.map((shortcut) => ({
+  // La recherche repart de zéro à chaque ouverture.
+  useEffect(() => {
+    if (open) setQuery("");
+  }, [open]);
+
+  const TAB_ACTIONS: AppAction[] = ["closeTab", "reopenTab", "nextTab", "previousTab"];
+  const commands = SHORTCUTS.map((shortcut) => ({
     action: shortcut.action,
     // « Ctrl+: » (claviers AZERTY) fait la même chose que « Ctrl+/ » : pas répété.
-    keys: format(shortcut.combos.filter((combo) => combo.key !== ":")),
+    combos: shortcut.combos.filter((combo) => combo.key !== ":"),
   }));
+  const reference = (group: "general" | "tabs" | "editor") =>
+    REFERENCE.filter((r) => r.group === group).map((r) => ({ label: tt(`shortcuts.reference.${r.id}`), combos: r.keys }));
 
-  const groups: Array<{ id: "general" | "tabs" | "editor"; rows: Array<{ label: string; keys: string[] }> }> = [
+  const groups: Array<{ id: "general" | "tabs" | "editor"; rows: Array<{ label: string; combos: KeyCombo[] }> }> = [
     {
       id: "general",
       rows: [
-        ...commands
-          .filter((c) => !["closeTab", "reopenTab", "nextTab", "previousTab"].includes(c.action))
-          .map((c) => ({ label: tt(`shortcuts.actions.${c.action}`), keys: c.keys })),
-        ...REFERENCE.filter((r) => r.group === "general").map((r) => ({ label: tt(`shortcuts.reference.${r.id}`), keys: format(r.keys) })),
+        ...commands.filter((c) => !TAB_ACTIONS.includes(c.action)).map((c) => ({ label: tt(`shortcuts.actions.${c.action}`), combos: c.combos })),
+        ...reference("general"),
       ],
     },
     {
       id: "tabs",
       rows: [
-        ...commands
-          .filter((c) => ["closeTab", "reopenTab", "nextTab", "previousTab"].includes(c.action))
-          .map((c) => ({ label: tt(`shortcuts.actions.${c.action}`), keys: c.keys })),
-        ...REFERENCE.filter((r) => r.group === "tabs").map((r) => ({ label: tt(`shortcuts.reference.${r.id}`), keys: format(r.keys) })),
+        ...commands.filter((c) => TAB_ACTIONS.includes(c.action)).map((c) => ({ label: tt(`shortcuts.actions.${c.action}`), combos: c.combos })),
+        ...reference("tabs"),
       ],
     },
-    {
-      id: "editor",
-      rows: REFERENCE.filter((r) => r.group === "editor").map((r) => ({ label: tt(`shortcuts.reference.${r.id}`), keys: format(r.keys) })),
-    },
+    { id: "editor", rows: reference("editor") },
   ];
+
+  // Filtre : sur le libellé et sur les touches (« maj », « f5 »…).
+  const needle = plain(query.trim());
+  const shown = groups.map((group) => ({
+    ...group,
+    rows: group.rows
+      .map((row) => ({ ...row, parts: compactCombos(row.combos, keyLabels) }))
+      .filter((row) => !needle || plain(`${row.label} ${row.parts.flat().join(" ")}`).includes(needle)),
+  }));
+  const total = shown.reduce((sum, group) => sum + group.rows.length, 0);
 
   return (
     <Dialog open={open} onOpenChange={(value) => !value && onClose()} className="max-w-6xl" guardInput={false}>
-      <div className="flex items-start justify-between gap-4">
-        <DialogHeader>
+      <div className="flex flex-wrap items-center gap-3">
+        <DialogHeader className="mr-auto">
           <DialogTitle>{t("shortcuts.title")}</DialogTitle>
-          <DialogDescription>{t("shortcuts.description")}</DialogDescription>
         </DialogHeader>
+        <div className="relative w-full sm:w-64">
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t("shortcuts.search")}
+            aria-label={t("shortcuts.search")}
+            className="h-9 pl-8"
+            autoFocus
+          />
+        </div>
         <button
           type="button"
           onClick={onClose}
           aria-label={t("common:actions.close")}
           title={t("common:actions.close")}
-          className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
         >
           <X className="size-4" />
         </button>
       </div>
 
-      <div className="mt-5 grid gap-6 lg:grid-cols-3">
-        {groups.map((group) => (
-          <section key={group.id}>
-            <h3 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{tt(`shortcuts.groups.${group.id}`)}</h3>
-            <dl className="divide-y rounded-lg border">
-              {group.rows.map((row) => (
-                <div key={row.label} className="flex items-center justify-between gap-3 px-3 py-1.5 text-sm">
-                  <dt className="min-w-0">{row.label}</dt>
-                  <dd>
-                    <Keys keys={row.keys} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        ))}
+      {/* Seule la liste défile : l’en-tête (titre, recherche, fermer) reste en
+          place, et le titre de chaque colonne reste collé en haut. Hauteur
+          fixe et trois colonnes toujours là : la fenêtre ne change pas de
+          taille pendant la recherche. */}
+      <div className="-mx-6 mt-4 h-[min(40rem,calc(100vh-10rem))] overflow-y-auto overscroll-contain border-t px-6">
+        <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-3">
+          {shown.map((group) => {
+            const GroupIcon = GROUP_ICONS[group.id];
+            return (
+              <section key={group.id} aria-labelledby={`shortcuts-${group.id}`}>
+                <h3 id={`shortcuts-${group.id}`} className="sticky top-0 z-10 flex items-center gap-2 border-b bg-card px-2 py-2.5 text-sm font-semibold">
+                  <GroupIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+                  {tt(`shortcuts.groups.${group.id}`)}
+                </h3>
+                <dl className="divide-y divide-border/50">
+                  {group.rows.map((row) => (
+                    <div key={row.label} className="flex min-h-10 items-center justify-between gap-4 px-2 py-1.5 text-sm hover:bg-muted/50">
+                      {/* Le libellé reste sur une ligne ; ce sont les touches qui passent à la ligne. */}
+                      <dt className="shrink-0 whitespace-nowrap text-foreground/90">{row.label}</dt>
+                      <dd className="min-w-0">
+                        <Keys combos={row.parts} />
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            );
+          })}
+        </div>
+        {total === 0 && <p className="py-16 text-center text-sm text-muted-foreground">{t("shortcuts.none")}</p>}
       </div>
     </Dialog>
   );
@@ -382,7 +471,7 @@ function AboutDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
 }
 
 /** Types de projets présentés dans « À propos ». */
-const ABOUT_TYPES = ["novel", "manga", "webtoon", "film", "series", "game", "rpg", "custom"] as const;
+const ABOUT_TYPES = ["novel", "manga", "webtoon", "film", "series", "custom"] as const;
 
 // ----------------------------------------------------------------------------
 // Aide intégrée (une rubrique par module + questions fréquentes)
@@ -479,7 +568,7 @@ function HelpCenterDialog({ open, onClose }: { open: boolean; onClose: () => voi
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("center.search")}
             aria-label={t("center.search")}
-            className="h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+            className="h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
           <ul className="min-h-0 flex-1 overflow-y-auto">
             {visible.map((id) => (
@@ -682,7 +771,7 @@ function ReportDialog({ open, onClose }: { open: boolean; onClose: () => void })
             onChange={(event) => setDescription(event.target.value)}
             placeholder={t("report.whatPlaceholder")}
             rows={8}
-            className="w-full flex-1 resize-none rounded-lg border border-input bg-background px-3 py-2 text-sm leading-6 outline-none focus:ring-2 focus:ring-ring"
+            className="w-full flex-1 resize-none rounded-lg border border-input bg-background px-3 py-2 text-sm leading-6 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
           <p className="text-sm text-muted-foreground">{t("report.howToSend")}</p>
         </div>
@@ -697,7 +786,7 @@ function ReportDialog({ open, onClose }: { open: boolean; onClose: () => void })
             value={report}
             rows={11}
             aria-describedby="report-privacy"
-            className="w-full resize-none rounded-lg border border-input bg-muted/40 px-3 py-2 text-xs leading-5 outline-none focus:ring-2 focus:ring-ring"
+            className="w-full resize-none rounded-lg border border-input bg-muted/40 px-3 py-2 text-xs leading-5 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
           <p id="report-privacy" className="text-xs text-muted-foreground">
             {t("report.privacy")}

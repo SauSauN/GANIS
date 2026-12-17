@@ -140,7 +140,7 @@ export function WorkCalendarCard({ projects, expanded = false }: WorkCalendarCar
           aria-label={t("project")}
           value={projectId}
           onChange={(event) => setProjectId(event.target.value)}
-          className="h-8 max-w-48 rounded-md border-0 bg-transparent px-2 text-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus:ring-2 focus:ring-ring"
+          className="h-8 max-w-48 rounded-md border-0 bg-transparent px-2 text-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <option value="">{t("allProjects")}</option>
           {projects.map((project) => (
@@ -189,7 +189,7 @@ export function WorkCalendarCard({ projects, expanded = false }: WorkCalendarCar
           <div className="relative overflow-x-auto pb-1" ref={gridRef}>
             <div className="inline-flex flex-col gap-1">
               {/* Mois */}
-              <div className="relative ml-8 h-4 text-[0.7rem] text-muted-foreground" style={{ width }} aria-hidden>
+              <div className="relative ml-8 h-4 text-xs text-muted-foreground" style={{ width }} aria-hidden>
                 {monthStarts.map((week, month) => (
                   <span key={month} className="absolute top-0" style={{ left: week * (CELL + GAP) }}>
                     {monthNames[month]}
@@ -199,7 +199,7 @@ export function WorkCalendarCard({ projects, expanded = false }: WorkCalendarCar
 
               <div className="flex gap-2">
                 {/* Jours de la semaine (lundi, mercredi, vendredi) */}
-                <div className="flex w-6 flex-col justify-between text-[0.65rem] leading-none text-muted-foreground" style={{ height }} aria-hidden>
+                <div className="flex w-6 flex-col justify-between text-xs leading-none text-muted-foreground" style={{ height }} aria-hidden>
                   {weekdayNames.map((name, index) => (
                     <span key={index} className={cn("h-3", index % 2 === 1 && "invisible")}>
                       {name}
@@ -364,12 +364,12 @@ export function WorkCalendarCard({ projects, expanded = false }: WorkCalendarCar
                         >
                           {/* Valeur affichée seulement pour le mois le plus chargé (les autres : au survol). */}
                           {month === summary.busiestMonth && (
-                            <span className="absolute bottom-full left-1/2 mb-0.5 -translate-x-1/2 text-[0.65rem] font-medium whitespace-nowrap text-foreground tabular-nums">
+                            <span className="absolute bottom-full left-1/2 mb-0.5 -translate-x-1/2 text-xs font-medium whitespace-nowrap text-foreground tabular-nums">
                               {formatDuration(minutes)}
                             </span>
                           )}
                         </span>
-                        <span className="text-[0.65rem] text-muted-foreground">{monthNames[month].replace(".", "")}</span>
+                        <span className="text-xs text-muted-foreground">{monthNames[month].replace(".", "")}</span>
                       </div>
                     ))}
                   </div>

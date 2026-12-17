@@ -10,7 +10,7 @@
     "steps": {
       "projects": {
         "title": "Vos projets",
-        "text": "Le tableau de bord rassemble vos projets : roman, manga, film, série, jeu, jeu de rôle… Créez-en un avec « Nouveau projet » (Ctrl+N) ; il s'ouvre aussitôt.",
+        "text": "Le tableau de bord rassemble vos projets : roman, manga, webtoon, film, série… Créez-en un avec « Nouveau projet » (Ctrl+N) ; il s'ouvre aussitôt.",
         "points": [
           "Les projets récemment ouverts sont en tête de page.",
           "Étoile : mettez un projet en favori pour le retrouver dans « Favoris ».",
@@ -185,14 +185,13 @@
   },
   "shortcuts": {
     "title": "Raccourcis clavier",
-    "description": "Les raccourcis de GANIS. Ceux de l'éditeur s'utilisent dans une note.",
     "groups": {
       "general": "Général",
       "tabs": "Onglets",
       "editor": "Éditeur de note"
     },
     "actions": {
-      "new": "Créer (selon le module)",
+      "new": "Créer",
       "save": "Enregistrer l'onglet",
       "saveAll": "Tout enregistrer",
       "closeTab": "Fermer l'onglet",
@@ -201,14 +200,16 @@
       "previousTab": "Onglet précédent",
       "guide": "Guide de démarrage",
       "shortcuts": "Raccourcis clavier",
-      "palette": "Palette : pages, actions, recherche",
-      "togglePanel": "Replier ou déplier le panneau du milieu (hors de l'éditeur)",
-      "search": "Rechercher dans le projet (loupe)",
+      "palette": "Palette de commandes",
+      "togglePanel": "Replier le panneau du milieu",
+      "search": "Rechercher dans le projet",
       "center": "Aide de GANIS",
-      "readStory": "Lire toute l'histoire / quitter la lecture"
+      "readStory": "Lire toute l'histoire"
     },
     "reference": {
-      "undoDeletion": "Annuler la dernière suppression (hors d'un champ)",
+      "undoDeletion": "Annuler une suppression",
+      "panelNavigate": "Panneau du milieu : se déplacer",
+      "panelTree": "Panneau du milieu : replier un dossier",
       "escape": "Fermer une fenêtre ou un menu",
       "quit": "Quitter GANIS",
       "moveTab": "Déplacer l'onglet",
@@ -221,15 +222,17 @@
       "strike": "Barré",
       "highlight": "Surligner",
       "code": "Code",
-      "headings": "Titre 1, 2, 3",
+      "headings": "Titres 1 à 3",
       "paragraph": "Paragraphe",
       "orderedList": "Liste numérotée",
       "bulletList": "Liste à puces",
-      "taskList": "Liste de cases à cocher",
+      "taskList": "Cases à cocher",
       "quote": "Citation",
-      "align": "Aligner : gauche, centre, droite, justifié",
-      "indent": "Augmenter / diminuer le retrait d'une liste"
-    }
+      "align": "Aligner le texte",
+      "indent": "Retrait d'une liste"
+    },
+    "search": "Rechercher un raccourci",
+    "none": "Aucun raccourci."
   },
   "about": {
     "tagline": "L'atelier des auteurs et des scénaristes.",
@@ -318,7 +321,7 @@
         "title": "Bien démarrer",
         "intro": "Le tableau de bord rassemble vos projets : tout commence par « Nouveau projet ».",
         "items": [
-          "« Nouveau projet » : choisissez le type d'histoire (roman, manga / BD, film, série, jeu vidéo, jeu de rôle ou projet personnalisé). Le type décide du découpage proposé (chapitres, pages, scènes…) et des outils d'écriture qui apparaissent dans la barre de gauche.",
+          "« Nouveau projet » : choisissez le type d'histoire (roman, manga / BD, webtoon, film, série ou projet personnalisé). Le type décide du découpage proposé (chapitres, pages, scènes…) et des outils d'écriture qui apparaissent dans la barre de gauche.",
           "Connecté à votre compte, un projet est privé et chiffré avec votre mot de passe. Dans l'« Espace public » (sans compte), il n'est pas chiffré : toute personne qui utilise GANIS sur cet ordinateur peut l'ouvrir.",
           "Le tableau de bord : recherche, projets récemment ouverts, favoris (étoile), projets archivés pour ceux en pause, et corbeille des projets, où un projet supprimé reste 30 jours.",
           "Aide › Guide de démarrage fait le tour de l'espace de travail en quelques étapes ; Aide › Tutoriel accompagne vos premiers gestes ; Aide › Raccourcis clavier les liste tous.",
@@ -496,7 +499,7 @@
           "Roman : le manuscrit continu, chapitre après chapitre.",
           "Manga / BD : l'histoire chapitre par chapitre, à l'image du roman : l'explication de chaque chapitre (son résumé), puis ce que montrent ses pages, à la suite. Les détails des cases (cadrage, bulles, onomatopées…) restent dans les fiches des pages.",
           "Film : le scénario au format standard, scène par scène, numérotées dans tout le film.",
-          "Série, jeu vidéo, jeu de rôle, projet personnalisé : chaque élément du plan avec son résumé, son texte ou ses documents, ou à défaut les événements de la trame qui s'y rattachent.",
+          "Série, projet personnalisé : chaque élément du plan avec son résumé, son texte ou ses documents, ou à défaut les événements de la trame qui s'y rattachent.",
           "F5 fait la même chose. Un second appui (ou le bouton ■) rend la disposition d'édition.",
           "La lecture se met à jour d'elle-même : déplacer une scène dans le plan la déplace dans la lecture. Elle s'exporte en Word, PDF ou texte."
         ]
@@ -581,7 +584,7 @@
         "title": "À propos de GANIS",
         "intro": "GANIS est l'atelier des auteurs et des scénaristes : un seul endroit pour construire une histoire, de l'idée à la version lisible.",
         "items": [
-          "Pour tous les récits : roman, manga / BD, film, série, jeu vidéo, jeu de rôle, ou un projet personnalisé avec votre propre découpage.",
+          "Pour tous les récits : roman, manga / BD, webtoon, film, série, ou un projet personnalisé avec votre propre découpage.",
           "Personnages, lieux, relations, découpage, trame, notes et documents restent liés entre eux : ce qui change à un endroit se retrouve partout.",
           "Hors ligne : GANIS ne dépend d'aucun service en ligne. Vos projets restent sur cet ordinateur (les projets privés chiffrés avec votre compte, les projets publics en clair) ; un projet s'emporte ailleurs au format .ganix.",
           "Correction orthographique : dictionnaires Hunspell français (Grammalecte, licence MPL 2.0) et anglais (SCOWL, wordlist.sourceforge.net).",

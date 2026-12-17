@@ -30,7 +30,9 @@
     "delete": "Suppr",
     "backspace": "Retour arrière",
     "enter": "Entrée",
-    "space": "Espace"
+    "space": "Espace",
+    "home": "Début",
+    "end": "Fin"
   },
   "validation": {
     "usernameTooShort": "Le nom d'utilisateur doit contenir au moins 3 caractères.",
@@ -98,7 +100,7 @@
   },
   "placeholders": {
     "username": "Votre nom d'utilisateur",
-    "chooseUsername": "Ex. nelly_auteure (3 caractères minimum)",
+    "chooseUsername": "Ex. plume_noire (3 caractères minimum)",
     "password": "Votre mot de passe",
     "currentPassword": "Votre mot de passe actuel",
     "newPassword": "12 caractères minimum",

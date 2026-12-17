@@ -391,6 +391,7 @@
     "invalidStatus": "Statut invalide.",
     "invalidPageGoal": "Nombre de pages invalide ({{max}} au maximum).",
     "invalidThreshold": "Seuil invalide.",
+    "invalidEpisodeTarget": "La longueur visée d'un épisode doit être comprise entre 1 et 1 000 cases.",
     "unknownCharacter": "Un personnage de cette page n'existe plus.",
     "unknownLocation": "Le lieu choisi n'existe plus.",
     "panelNotFound": "Cette case n'existe plus.",
@@ -481,5 +482,9 @@
     "verifyFailed": "La copie de sécurité n'a pas pu être vérifiée : elle a été écartée.",
     "beforeMigrationFailed": "La copie de sécurité faite avant la mise à jour du projet a échoué : le projet n'a pas été modifié.",
     "invalidSettings": "Réglages des copies de sécurité non valables."
+  },
+  "publishing": {
+    "tooLarge": "Les réglages de publication dépassent 256 Ko.",
+    "invalid": "Les réglages de publication reçus sont illisibles."
   }
 }

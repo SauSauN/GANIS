@@ -791,3 +791,41 @@ export function markFirstRunDone() {
     /* ignoré */
   }
 }
+
+// ----------------------------------------------------------------------------
+// Affichage des écrans : onglets ou écran unique
+// ----------------------------------------------------------------------------
+
+const WORKSPACE_DISPLAY_KEY = "ganis-workspace-display";
+const WORKSPACE_DISPLAY_EVENT = "ganis:workspace-display-change";
+
+/**
+ * `tabs` (par défaut) : chaque écran s'ouvre dans un onglet.
+ * `single` : un seul écran à la fois, sans barre d'onglets ; en ouvrir un
+ * autre remplace le précédent (des modifications non enregistrées sont
+ * d'abord proposées à l'enregistrement).
+ */
+export type WorkspaceDisplay = "tabs" | "single";
+
+export function getWorkspaceDisplay(): WorkspaceDisplay {
+  try {
+    return localStorage.getItem(WORKSPACE_DISPLAY_KEY) === "single" ? "single" : "tabs";
+  } catch {
+    return "tabs";
+  }
+}
+
+export function setWorkspaceDisplay(display: WorkspaceDisplay) {
+  try {
+    localStorage.setItem(WORKSPACE_DISPLAY_KEY, display);
+  } catch {
+    /* ignoré */
+  }
+
+  window.dispatchEvent(new Event(WORKSPACE_DISPLAY_EVENT));
+}
+
+/** Affichage des écrans, mis à jour dès qu'il change. */
+export function useWorkspaceDisplay(): WorkspaceDisplay {
+  return useSyncExternalStore(subscribeTo(WORKSPACE_DISPLAY_EVENT), getWorkspaceDisplay);
+}

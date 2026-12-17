@@ -34,8 +34,9 @@ import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { doubleClickHint, onRowDoubleClick } from "@/lib/doubleClick";
 import { IconSwap } from "@/components/common/IconSwap";
-import { TabLoading } from "@/components/common/TabLoading";
+import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
+import { fieldBase } from "@/components/ui/field";
 
 /**
  * Au-delà de ce nombre de lignes affichées, le plan ne crée que les lignes
@@ -47,8 +48,7 @@ const VIRTUAL_FROM = 300;
 /** Hauteur d'une ligne repliée (40 px et son trait), avant mesure. */
 const ROW_HEIGHT = 41;
 
-const fieldClass =
-  "w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+const fieldClass = fieldBase;
 
 interface StructurePlanViewProps {
   project: Project;
@@ -430,7 +430,37 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
   if (!structure) {
     return (
       <Shell feature={feature} scrollRef={scrollRef}>
-        <TabLoading label={t("plan.loading")} />
+        {/* Même bloc que le plan : modèle et niveaux, boutons d’ajout, puis lignes. */}
+        <SkeletonStatus label={t("plan.loading")} className="space-y-5">
+          <div className="space-y-4 rounded-xl border bg-card p-4">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="min-w-56 flex-1 space-y-2">
+                <SkeletonLine className="text-sm" width="w-24" />
+                <Skeleton className="h-9 rounded-md" />
+              </div>
+              <Skeleton className="h-8 w-40 rounded-md" />
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[0, 1, 2].map((level) => (
+                <Skeleton key={level} className="h-7 w-28 rounded-md" />
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {[0, 1, 2].map((level) => (
+              <Skeleton key={level} className="h-8 w-32 rounded-md" />
+            ))}
+          </div>
+          <div className="divide-y rounded-xl border bg-card">
+            {[0, 1, 1, 2, 2, 1, 0, 1, 2].map((depth, index) => (
+              <div key={index} className="flex min-h-10 items-center gap-2 pr-2" style={{ paddingLeft: `${0.5 + depth * 1.5}rem` }}>
+                <span className="w-6 shrink-0" />
+                <Skeleton className="size-2.5 shrink-0 rounded-full" />
+                <SkeletonLine className="min-w-0 flex-1 text-sm" width={widthAt(index)} />
+              </div>
+            ))}
+          </div>
+        </SkeletonStatus>
       </Shell>
     );
   }
@@ -507,7 +537,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
                 <span className={cn("truncate font-semibold", !heading.title && "font-normal text-muted-foreground italic")}>
                   {heading.title || newNodeName(levelName(node.level), i18n.language) || heading.label}
                 </span>
-                <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[0.7rem] font-normal text-muted-foreground">{t("plan.unnumbered")}</span>
+                <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-xs font-normal text-muted-foreground">{t("plan.unnumbered")}</span>
               </>
             )}
           </button>
@@ -532,7 +562,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
                     {events > 0 ? (
                       <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
                     ) : noEvents ? (
-                      <span className="size-1.5 rounded-full bg-amber-500" title={`${tp("plan.noEvents")} — ${tp("plan.noEventsHint")}`}>
+                      <span className="size-1.5 rounded-full bg-warning" title={`${tp("plan.noEvents")} — ${tp("plan.noEventsHint")}`}>
                         <span className="sr-only">{tp("plan.noEvents")}</span>
                       </span>
                     ) : null}
@@ -693,7 +723,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
       {/* =====================================================================
           MODÈLE ET NIVEAUX
           ===================================================================== */}
-      <section className="space-y-4 rounded-lg border bg-card p-4">
+      <section className="space-y-4 rounded-xl border bg-card p-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <StructureTemplatePicker
             structure={structure}
@@ -786,7 +816,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
           ref={treeRef}
           role="tree"
           aria-label={feature.label}
-          className={cn("rounded-lg border bg-card", !virtual && "divide-y")}
+          className={cn("rounded-xl border bg-card", !virtual && "divide-y")}
           style={virtual ? { position: "relative", height: virtualizer.getTotalSize() } : undefined}
         >
           {virtual

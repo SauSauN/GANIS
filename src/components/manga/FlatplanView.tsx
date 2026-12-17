@@ -1,4 +1,5 @@
 import { NumberStepper } from "@/components/common/NumberStepper";
+import { StatusMark, statusProgress } from "@/components/common/StatusMark";
 import { useMemo, useState, type ReactNode } from "react";
 import { SEGMENTED_GROUP, SEGMENTED_ITEM, SEGMENTED_ON } from "@/components/common/segmented";
 import { useTranslation } from "react-i18next";
@@ -30,6 +31,7 @@ import {
   useScriptExportLabels,
 } from "@/components/manga/ProductionParts";
 import { Thumbnail, useThumbnails, type ThumbnailLoader } from "@/components/manga/Thumbnail";
+import { useArtExportItems } from "@/components/manga/artExportMenu";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import { ActionMenu } from "@/components/documents/ActionMenu";
 import { Button } from "@/components/ui/button";
@@ -67,8 +69,18 @@ import { cn } from "@/lib/utils";
 import { useProjectCharacters } from "@/stores/characterStore";
 import { useProjectLocations } from "@/stores/locationStore";
 import { useExtraPages, useMangaSettings, useScriptPanels } from "@/stores/mangaStore";
-import type { MangaExtraPage, MangaSettings, Panel, ProductionStage, Project, StructureDocument, StructureNode } from "@/types";
-import { TabLoading } from "@/components/common/TabLoading";
+import {
+  SCRIPT_STATUSES,
+  type MangaExtraPage,
+  type MangaSettings,
+  type Panel,
+  type ProductionStage,
+  type Project,
+  type StructureDocument,
+  type StructureNode,
+} from "@/types";
+import { Skeleton, SkeletonLine, SkeletonStatus } from "@/components/ui/skeleton";
+import { readStored, writeStored } from "@/lib/storage";
 
 interface FlatplanViewProps {
   project: Project;
@@ -78,7 +90,7 @@ interface FlatplanViewProps {
 
 function recall(key: string): string | null {
   try {
-    return localStorage.getItem(key);
+    return readStored(key);
   } catch {
     return null;
   }
@@ -86,7 +98,7 @@ function recall(key: string): string | null {
 
 function remember(key: string, value: string) {
   try {
-    localStorage.setItem(key, value);
+    writeStored(key, value);
   } catch {
     // Préférence gardée pour cette séance seulement.
   }
@@ -165,8 +177,9 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
   }
 
   /** Scénario du tome affiché, avec ses folios et ses pages hors récit. */
-  const buildExport = () =>
+  const buildExport = (lettering = false) =>
     buildScriptExport({
+      lettering,
       project,
       entries: entries ?? [],
       panels: byPage,
@@ -195,6 +208,25 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
   const control = cn(fieldClass, "h-8 w-auto");
   const ready = !loading && items.length > 0;
   const extrasCount = volumeExtras.front.length + volumeExtras.back.length + (volumeExtras.cover ? 1 : 0) + (volumeExtras.backCover ? 1 : 0);
+
+  /** Planches dessinées : PDF, dessins d'origine, bande verticale du webtoon. */
+  const artExportItems = useArtExportItems({
+    projectId: project.id,
+    fileBase: group?.volume ? `${project.name} — ${labelOf(group.volume)}` : project.name,
+    items,
+    extras: volumeExtras,
+    art,
+    pageLabel: (item) =>
+      isExtraItem(item)
+        ? (exportLabels.extraHeading?.(item.extra, item.folio) ?? item.extra.title)
+        : webtoon || !exportLabels.folio
+          ? labelOf(item.page)
+          : exportLabels.folio(item.folio, labelOf(item.page)),
+    extraLabel: (extra, folio) => exportLabels.extraHeading?.(extra, folio) ?? extra.title,
+    webtoon,
+    labelOf,
+    disabled: loading || drawn === 0,
+  });
 
   return (
     <main className="flex min-h-0 flex-1 flex-col">
@@ -279,12 +311,14 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
                     },
                     { id: "folio", label: t("flatplan.firstFolioMenu", { folio: firstFolio }), icon: Hash, separated: true, run: () => setEditingFolio(true) },
                   ]),
+              ...artExportItems,
             ]}
           />
           <ScriptExportMenu
             compact
             fileBase={group?.volume ? `${project.name} — ${labelOf(group.volume)}` : project.name}
-            build={buildExport}
+            build={() => buildExport()}
+            buildLettering={() => buildExport(true)}
             disabled={loading || pages.length === 0}
           />
         </div>
@@ -348,7 +382,29 @@ export function FlatplanView({ project, feature, onOpenFeature }: FlatplanViewPr
             {error}
           </p>
         ) : loading ? (
-          <TabLoading />
+          // Même planche : couvertures, puis pages par double page (étiquette au-dessus, format 5/7).
+          <SkeletonStatus label={t("common:loading")} className="space-y-6 px-6 py-6 pb-24">
+            <div className="flex flex-wrap gap-4">
+              {[0, 1].map((cover) => (
+                <div key={cover} className="w-28">
+                  <SkeletonLine className="h-5 px-0.5 text-xs" width="w-2/3" />
+                  <Skeleton className="aspect-[5/7] w-full rounded-sm" />
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-x-6 gap-y-5">
+              {Array.from({ length: 8 }, (_, spread) => (
+                <div key={spread} className="flex gap-0.5">
+                  {[0, 1].map((side) => (
+                    <div key={side} className="w-28">
+                      <SkeletonLine className="h-5 px-0.5 text-xs" width={side === 0 ? "w-1/2" : "w-1/4"} />
+                      <Skeleton className="aspect-[5/7] w-full rounded-sm" />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </SkeletonStatus>
         ) : items.length === 0 ? (
           <div className="mx-auto flex max-w-md flex-col items-center px-6 py-20 text-center">
             <ScrollText className="size-8 text-muted-foreground/60" aria-hidden="true" />
@@ -583,7 +639,11 @@ function PageCard({ projectId, page, mode, chapterStart, chapterLabel, label, pa
       <div className="flex h-5 items-center gap-1 px-0.5 text-xs font-medium">
         {chapterStart && (
           <>
-            <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: SCRIPT_STATUS_COLORS[scriptStatusOf(chapterStart)] }} aria-hidden="true" />
+            <StatusMark
+              color={SCRIPT_STATUS_COLORS[scriptStatusOf(chapterStart)]}
+              progress={statusProgress(SCRIPT_STATUSES, scriptStatusOf(chapterStart))}
+              label={t(`status.${scriptStatusOf(chapterStart)}`)}
+            />
             <span className="truncate" title={chapterLabel}>
               {chapterLabel}
             </span>
@@ -638,7 +698,7 @@ function StageBand({ stage }: { stage: ProductionStage | null }) {
   const { t } = useTranslation("manga");
   return (
     <span
-      className="absolute bottom-1 left-1 max-w-[calc(100%-2.5rem)] truncate rounded-sm px-1 text-[0.65rem] leading-4 font-medium text-white"
+      className="absolute bottom-1 left-1 max-w-[calc(100%-2.5rem)] truncate rounded-sm px-1 text-xs leading-4 font-medium text-white"
       style={{ backgroundColor: PRODUCTION_STAGE_COLORS[stage ?? "none"] }}
     >
       {t(`production.stages.${stage ?? "none"}`)}

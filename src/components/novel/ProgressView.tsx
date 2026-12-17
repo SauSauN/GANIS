@@ -1,18 +1,21 @@
 import { NumberStepper } from "@/components/common/NumberStepper";
+import { StatusMark, statusProgress } from "@/components/common/StatusMark";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { doubleClickHint, onRowDoubleClick } from "@/lib/doubleClick";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, ChevronDown, ChevronRight } from "lucide-react";
+import { AlertTriangle, ChevronDown, ChevronRight, Settings2, X } from "lucide-react";
 import { ProgressBar } from "@/components/novel/NovelSheetCards";
 import { useManuscript } from "@/components/novel/useManuscript";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import { PageShell } from "@/components/workspace/views/PageShell";
 import { WritingTodayCard } from "@/components/novel/WritingToday";
-import type { WorkspaceFeature } from "@/components/workspace/modules";
+import { SETTINGS_PREFIX, type WorkspaceFeature } from "@/components/workspace/modules";
+import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { fullName } from "@/lib/characters";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
+import { readStored, writeStored } from "@/lib/storage";
 import { chapterLevel, goalPercent, narrationReport, sceneLevel, STATUS_COLORS, statusOf } from "@/lib/novel";
 import { buildStructureTree, structureNodeTabId, type StructureTreeNode } from "@/lib/structure";
 import { cn } from "@/lib/utils";
@@ -20,7 +23,7 @@ import { useProjectCharacters } from "@/stores/characterStore";
 import { useProjectStructureLinks, useStructureStore } from "@/stores/structureStore";
 import { WRITING_STATUSES, type NovelFields, type Project, type StructureNode, type WritingStatus } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
-import { TabLoading } from "@/components/common/TabLoading";
+import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 
 interface ProgressViewProps {
   project: Project;
@@ -41,18 +44,18 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
   const links = useProjectStructureLinks(project.id);
   const { characters } = useProjectCharacters(project.id);
   const applyNode = useStructureStore((s) => s.applyNode);
-  const setManuscriptGoal = useStructureStore((s) => s.setManuscriptGoal);
 
   const [filter, setFilter] = useState<WritingStatus | "all">("all");
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  // Message de narration masqué : il revient si la narration change.
+  const narrationKey = `ganis-narration-dismissed:${project.id}`;
+  const [narrationDismissed, setNarrationDismissed] = useState(() => readStored(narrationKey));
   // Erreurs en notification : la page ne bouge pas.
   const setError = (message: string | null) => {
     if (message) notifyError(message, "novel:progress");
   };
-  const [goalDraft, setGoalDraft] = useState("");
 
   const goal = structure?.manuscriptGoal ?? null;
-  useEffect(() => setGoalDraft(goal ? String(goal) : ""), [goal]);
 
   const levelCount = structure?.levels.length ?? 0;
   const chapters = chapterLevel(levelCount);
@@ -94,17 +97,6 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
     }
   }
 
-  async function commitManuscriptGoal(text = goalDraft) {
-    const value = text.trim() === "" ? null : Number.parseInt(text, 10);
-    if (value !== null && (!Number.isFinite(value) || value < 0)) return setGoalDraft(goal ? String(goal) : "");
-    if ((value || null) === goal) return;
-    try {
-      await setManuscriptGoal(project.id, value || null);
-    } catch (e) {
-      setError(errorText(e));
-    }
-  }
-
   /** Un élément est montré si le filtre retient un chapitre en lui ou au-dessus. */
   const matches = useCallback(
     (node: StructureTreeNode): boolean => {
@@ -119,7 +111,7 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
   if (!structure || !manuscript.ready) {
     return (
       <PageShell title={feature.label}>
-        <TabLoading label={t("text.loading")} />
+        <ProgressSkeleton label={t("text.loading")} />
       </PageShell>
     );
   }
@@ -145,48 +137,17 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
   const personLabel = report.person ? t(`personShort.${report.person}`) : "";
   const tenseLabel = report.tense ? t(`tense.${report.tense}`).toLowerCase() : "";
   const changes = new Set([...report.personChanges, ...report.tenseChanges]).size;
+  const narrationSignature = `${report.person ?? ""}|${report.tense ?? ""}|${changes}`;
+  const dismissNarration = () => {
+    writeStored(narrationKey, narrationSignature);
+    setNarrationDismissed(narrationSignature);
+  };
 
   return (
     <PageShell title={feature.label}>
       <div className="space-y-6">
-        {/* Manuscrit et objectif */}
-        <section className="grid gap-4 rounded-xl border bg-card p-5 shadow-sm md:grid-cols-[1fr_auto]">
-          <div className="min-w-0">
-            <p className="text-sm text-muted-foreground">{t("progress.manuscript")}</p>
-            <p className="mt-1 text-3xl font-semibold tabular-nums">
-              {total.toLocaleString()}
-              {goal ? <span className="text-lg font-normal text-muted-foreground"> / {goal.toLocaleString()}</span> : null}
-            </p>
-            {percent !== null && goal ? (
-              <div className="mt-3 max-w-xl space-y-1.5">
-                <ProgressBar percent={percent} className="h-2" />
-                <p className="text-sm text-muted-foreground tabular-nums">
-                  {t("percent", { value: percent })} ·{" "}
-                  {total >= goal ? t("progress.reached") : t("progress.remaining", { value: (goal - total).toLocaleString() })}
-                </p>
-              </div>
-            ) : (
-              <p className="mt-2 text-sm text-muted-foreground">{t("progress.noGoal")}</p>
-            )}
-          </div>
-          <label className="flex flex-col gap-1.5 text-sm font-medium md:items-end">
-            {t("progress.goal")}
-            <NumberStepper
-              value={goal ?? 0}
-              min={0}
-              step={1000}
-              allowEmpty
-              placeholder={t("progress.goalPlaceholder")}
-              aria-label={t("progress.goal")}
-              onChange={(value) => {
-                const text = value === null ? "" : String(Math.round(value));
-                setGoalDraft(text);
-                void commitManuscriptGoal(text);
-              }}
-              valueClassName="w-24"
-            />
-          </label>
-        </section>
+        {/* Manuscrit et objectif (l'objectif se règle dans les paramètres du projet) */}
+        <ManuscriptGoalCard total={total} goal={goal} percent={percent} onEditGoal={() => onOpenFeature(`${SETTINGS_PREFIX}status`)} />
 
         {/* Aujourd'hui : objectif quotidien, séance, série */}
         <WritingTodayCard projectId={project.id} />
@@ -208,19 +169,33 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
         </section>
 
         {/* Narration */}
-        <p className="flex items-start gap-2 rounded-lg border bg-muted/30 px-4 py-2.5 text-sm text-muted-foreground">
-          {report.person || report.tense ? (
-            <>
-              {changes > 0 && <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />}
-              <span>
-                {t("progress.narrationSummary", { person: personLabel || t("notSet"), tense: tenseLabel || t("notSet").toLowerCase() })}{" "}
-                {changes > 0 && t("progress.changes", { count: changes })}
-              </span>
-            </>
-          ) : (
-            t("progress.narrationNone")
-          )}
-        </p>
+        {narrationDismissed !== narrationSignature && (
+          <div className="flex items-start gap-2 rounded-lg border bg-muted/30 py-1.5 pr-1.5 pl-4 text-sm text-muted-foreground">
+            <p className="flex flex-1 items-start gap-2 py-1">
+              {report.person || report.tense ? (
+                <>
+                  {changes > 0 && <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />}
+                  <span>
+                    {t("progress.narrationSummary", { person: personLabel || t("notSet"), tense: tenseLabel || t("notSet").toLowerCase() })}{" "}
+                    {changes > 0 && t("progress.changes", { count: changes })}
+                  </span>
+                </>
+              ) : (
+                t("progress.narrationNone")
+              )}
+            </p>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="shrink-0"
+              onClick={dismissNarration}
+              aria-label={t("progress.dismissNarration")}
+              title={t("progress.dismissNarration")}
+            >
+              <X aria-hidden="true" />
+            </Button>
+          </div>
+        )}
 
         {/* Tableau */}
         {chapterNodes.length === 0 && nodes.length === 0 ? (
@@ -300,12 +275,12 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
                       <td className="px-3 py-1.5">
                         {isChapter && (
                           <span className="inline-flex items-center gap-1.5">
-                            <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: STATUS_COLORS[statusOf(node)] }} aria-hidden="true" />
+                            <StatusMark color={STATUS_COLORS[statusOf(node)]} progress={statusProgress(WRITING_STATUSES, statusOf(node))} />
                             <select
                               aria-label={`${t("progress.statusColumn")} — ${labelOf(node)}`}
                               value={statusOf(node)}
                               onChange={(e) => void saveFields(node, { writingStatus: e.target.value as WritingStatus })}
-                              className="h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+                              className="h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                             >
                               {WRITING_STATUSES.map((status) => (
                                 <option key={status} value={status}>
@@ -401,5 +376,118 @@ function GoalInput({ value, onCommit, label }: { value: number | null; onCommit:
       size="sm"
       valueClassName="w-16"
     />
+  );
+}
+
+/**
+ * Manuscrit face à l'objectif du roman : mots écrits, objectif, reste (ou
+ * dépassement) et barre. L'objectif se règle dans Paramètres du projet ›
+ * Statut et organisation ; le bouton, en haut à droite, y mène.
+ */
+function ManuscriptGoalCard({ total, goal, percent, onEditGoal }: { total: number; goal: number | null; percent: number | null; onEditGoal: () => void }) {
+  const { t } = useTranslation("novel");
+  const reached = goal !== null && total >= goal;
+  const stat = "min-w-0 space-y-1";
+  const statLabel = "text-xs font-medium uppercase tracking-wide text-muted-foreground";
+  const statValue = "truncate text-2xl font-semibold tabular-nums";
+
+  return (
+    <section className="rounded-xl border bg-card shadow-sm">
+      <header className="flex items-center justify-between gap-3 border-b px-5 py-3">
+        <h2 className="font-semibold">{t("progress.manuscript")}</h2>
+        <Button type="button" variant="outline" size="sm" onClick={onEditGoal}>
+          <Settings2 />
+          {goal ? t("progress.editGoal") : t("progress.setGoal")}
+        </Button>
+      </header>
+      <div className="space-y-4 px-5 py-5">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className={stat}>
+            <p className={statLabel}>{t("progress.written")}</p>
+            <p className={statValue}>{total.toLocaleString()}</p>
+          </div>
+          <div className={stat}>
+            <p className={statLabel}>{t("progress.goal")}</p>
+            <p className={cn(statValue, !goal && "text-muted-foreground")}>{goal ? goal.toLocaleString() : "—"}</p>
+          </div>
+          {goal ? (
+            <div className={stat}>
+              <p className={statLabel}>{reached ? t("progress.beyond") : t("progress.left")}</p>
+              <p className={cn(statValue, reached && "text-success")}>{reached ? `+${(total - goal).toLocaleString()}` : (goal - total).toLocaleString()}</p>
+            </div>
+          ) : null}
+        </div>
+        {goal && percent !== null ? (
+          <div className="space-y-1.5">
+            {/* Objectif atteint : plus de barre, le texte suffit. */}
+            {!reached && <ProgressBar percent={percent} className="h-2" />}
+            <p className={cn("text-sm tabular-nums", reached ? "text-success" : "text-muted-foreground")}>
+              {reached
+                ? t("progress.reachedTimes", { times: (total / goal).toLocaleString(undefined, { maximumFractionDigits: 1 }) })
+                : t("percent", { value: percent })}
+            </p>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">{t("progress.noGoal")}</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Carte à chiffres (Manuscrit, Aujourd'hui) : en-tête, trois chiffres, barre et légende. */
+function StatCardSkeleton({ action }: { action: string }) {
+  return (
+    <div className="rounded-xl border bg-card shadow-sm">
+      <div className="flex items-center justify-between gap-3 border-b px-5 py-3">
+        <SkeletonLine className="text-base" width="w-28" />
+        <Skeleton className={cn("h-8 rounded-md", action)} />
+      </div>
+      <div className="space-y-4 px-5 py-5">
+        <div className="grid gap-4 sm:grid-cols-3">
+          {[0, 1, 2].map((stat) => (
+            <div key={stat} className="space-y-1">
+              <SkeletonLine className="text-xs" width="w-24" />
+              <SkeletonLine className="text-2xl" width="w-20" />
+            </div>
+          ))}
+        </div>
+        <div className="space-y-1.5">
+          <Skeleton className="h-2 rounded-full" />
+          <SkeletonLine className="text-sm" width="w-28" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Chargement du suivi de rédaction : mêmes blocs que la page (deux cartes, filtres, tableau des chapitres). */
+function ProgressSkeleton({ label }: { label: string }) {
+  return (
+    <SkeletonStatus label={label} className="space-y-6">
+      <StatCardSkeleton action="w-40" />
+      <StatCardSkeleton action="w-44" />
+      <div className="flex flex-wrap items-center gap-2">
+        <SkeletonLine className="mr-1 text-sm" width="w-14" />
+        {[0, 1, 2, 3].map((chip) => (
+          <Skeleton key={chip} className="h-7 w-24 rounded-full" />
+        ))}
+      </div>
+      <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+        <div className="flex gap-10 border-b bg-muted/40 px-4 py-4 text-xs">
+          <SkeletonLine width="w-16" />
+          <SkeletonLine className="ml-auto" width="w-10" />
+          <SkeletonLine width="w-12" />
+        </div>
+        {Array.from({ length: 6 }, (_, index) => (
+          <div key={index} className="flex min-h-9 items-center gap-3 border-b px-4 text-sm last:border-0">
+            <span className="w-5 shrink-0" />
+            <SkeletonLine className="min-w-0 flex-1" width={widthAt(index)} />
+            <SkeletonLine className="w-16" width="w-full" />
+            <Skeleton className="h-1.5 w-32 rounded-full" />
+          </div>
+        ))}
+      </div>
+    </SkeletonStatus>
   );
 }

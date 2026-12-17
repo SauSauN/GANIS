@@ -14,7 +14,19 @@ interface ConfirmDialogProps {
   onConfirm: () => Promise<void>;
 }
 
-/** Question avant une suppression (dossier, note). */
+/**
+ * Question avant une suppression (dossier, note, image…), avec l'erreur
+ * affichée dans la fenêtre si l'action échoue.
+ *
+ * Les confirmations de GANIS, selon le besoin :
+ * - `ConfirmDialog` : supprimer un élément (action asynchrone, bouton rouge) ;
+ * - `askConfirm` (`stores/confirmStore`) : une question posée depuis du code
+ *   hors composant, avec « Ne plus demander » au besoin ;
+ * - `TypedConfirmation` : champ à ajouter dans la fenêtre d'une action
+ *   définitive et lourde, où l'on retape un nom.
+ * Toutes passent par `Dialog` (`role="alertdialog"`), avec « Annuler » à
+ * gauche et l'action à droite.
+ */
 export function ConfirmDialog({ open, title, description, confirmLabel, onCancel, onConfirm }: ConfirmDialogProps) {
   const { t } = useTranslation("common");
   const [busy, setBusy] = useState(false);

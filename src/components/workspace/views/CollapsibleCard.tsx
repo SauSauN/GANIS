@@ -5,6 +5,7 @@ import { InfoTip } from "@/components/common/InfoTip";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cardClass, cardContentClass, cardHeaderClass } from "@/components/workspace/views/PageShell";
 import { cn } from "@/lib/utils";
+import { readStored, writeStored } from "@/lib/storage";
 
 /**
  * Cartes sans cadre : dans un sous-onglet qui porte déjà leur titre (second
@@ -30,7 +31,7 @@ export function useBareCards(): boolean {
 export function useCollapsible(storageKey: string): [boolean, (open: boolean) => void] {
   const [open, setOpenState] = useState(() => {
     try {
-      return localStorage.getItem(storageKey) !== "1";
+      return readStored(storageKey) !== "1";
     } catch {
       return true;
     }
@@ -40,7 +41,7 @@ export function useCollapsible(storageKey: string): [boolean, (open: boolean) =>
     (next: boolean) => {
       setOpenState(next);
       try {
-        localStorage.setItem(storageKey, next ? "0" : "1");
+        writeStored(storageKey, next ? "0" : "1");
       } catch {
         // Stockage indisponible : le choix vaut pour cette session.
       }

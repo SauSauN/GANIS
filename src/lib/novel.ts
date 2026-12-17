@@ -10,6 +10,7 @@
 
 import type { NarrativePerson, NarrativeTense, Project, StructureNode, WritingStatus } from "@/types";
 import { buildStructureTree, type StructureTreeNode } from "@/lib/structure";
+import { STATUS_PALETTE } from "@/lib/statusPalette";
 
 /** Vrai pour un projet de roman : seuls ceux-là voient les outils du romancier. */
 export function isNovelProject(project: Pick<Project, "type"> | null | undefined): boolean {
@@ -207,11 +208,11 @@ export const statusOf = (node: Pick<StructureNode, "writingStatus">): WritingSta
 
 /** Couleurs des états, du gris (à écrire) au vert (corrigé). */
 export const STATUS_COLORS: Record<WritingStatus, string> = {
-  todo: "#94a3b8",
-  draft: "#e3a21a",
-  revision: "#e0483d",
-  proofread: "#2b7de9",
-  corrected: "#1fa37a",
+  todo: STATUS_PALETTE.idle,
+  draft: STATUS_PALETTE.draft,
+  revision: STATUS_PALETTE.review,
+  proofread: STATUS_PALETTE.checked,
+  corrected: STATUS_PALETTE.done,
 };
 
 // ----------------------------------------------------------------------------

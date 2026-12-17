@@ -86,7 +86,7 @@ export default function Packages() {
                   <Icon className={cn("h-4 w-4 shrink-0", view === id ? "text-primary" : "text-muted-foreground")} />
                   <span className="flex-1 truncate text-left">{t(`views.${id}.label`)}</span>
                   {soon ? (
-                    <span className="rounded-full bg-muted px-1.5 text-[0.65rem] text-muted-foreground">{t("nav.soon")}</span>
+                    <span className="rounded-full bg-muted px-1.5 text-xs text-muted-foreground">{t("nav.soon")}</span>
                   ) : (
                     <span className="text-xs tabular-nums text-muted-foreground">
                       {/* Thèmes système + créations */}

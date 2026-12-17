@@ -38,6 +38,8 @@ import { isSafeLink } from "@/components/notes/editor/extensions";
 import { HIGHLIGHT_COLORS, NOTE_FONT_SIZES, NOTE_FONTS, TEXT_COLORS } from "@/lib/notes";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { fieldClass as sharedField } from "@/components/ui/field";
+import { moveMenuFocus } from "@/lib/menuKeys";
 
 // ----------------------------------------------------------------------------
 // Éléments de base
@@ -191,6 +193,7 @@ function ToolMenu({
         <div
           ref={popupRef}
           role="menu"
+          onKeyDown={(event) => moveMenuFocus(event, event.currentTarget)}
           style={{ transform: shift ? `translateX(${shift}px)` : undefined, maxWidth: maxWidth ?? undefined }}
           className={cn(
             "absolute top-full z-40 mt-1 rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-lg",
@@ -253,7 +256,7 @@ function Swatches({ colors, onPick, onClear, clearLabel }: { colors: string[]; o
   );
 }
 
-const selectClass = "h-7 shrink-0 rounded-lg border border-input bg-background px-1.5 text-xs outline-none focus:ring-2 focus:ring-ring";
+const selectClass = sharedField("xs", "w-auto shrink-0");
 
 // ----------------------------------------------------------------------------
 // Barre d'outils
@@ -382,7 +385,7 @@ export function NoteToolbar({ editor, system = false, history = true }: { editor
         onFocus={(event) => setLinkDraft(event.target.value)}
         placeholder="https://…"
         aria-label={t("editor.link.url")}
-        className="h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+        className="h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
       />
       <div className="flex justify-end gap-2">
         {state.link && (

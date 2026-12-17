@@ -110,10 +110,17 @@ export interface KeyLabels {
   backspace: string;
   enter: string;
   space: string;
+  home: string;
+  end: string;
 }
 
 /** Texte d'un raccourci (« Ctrl+Maj+S », « Ctrl+Shift+S »). */
 export function formatCombo(combo: KeyCombo, labels: KeyLabels): string {
+  return comboParts(combo, labels).join("+");
+}
+
+/** Touches d'un raccourci, une par une (« Ctrl », « Maj », « S ») : pour les dessiner en touches de clavier. */
+export function comboParts(combo: KeyCombo, labels: KeyLabels): string[] {
   const parts: string[] = [];
   if (combo.ctrl) parts.push(labels.ctrl);
   if (combo.alt) parts.push(labels.alt);
@@ -127,13 +134,15 @@ export function formatCombo(combo: KeyCombo, labels: KeyLabels): string {
     backspace: labels.backspace,
     enter: labels.enter,
     " ": labels.space,
+    home: labels.home,
+    end: labels.end,
     arrowleft: "←",
     arrowright: "→",
     arrowup: "↑",
     arrowdown: "↓",
   };
   parts.push(named[combo.key] ?? combo.key.toUpperCase());
-  return parts.join("+");
+  return parts;
 }
 
 /** Premier raccourci d'une action, pour l'afficher dans les menus. */
@@ -150,6 +159,16 @@ export const REFERENCE: Array<{ group: "general" | "tabs" | "editor"; id: string
   { group: "general", id: "undoDeletion", keys: [{ ctrl: true, key: "z" }] },
   { group: "general", id: "escape", keys: [{ key: "escape" }] },
   { group: "general", id: "quit", keys: [{ alt: true, key: "f4" }] },
+  {
+    group: "general",
+    id: "panelNavigate",
+    keys: [{ key: "arrowup" }, { key: "arrowdown" }, { key: "home" }, { key: "end" }],
+  },
+  {
+    group: "general",
+    id: "panelTree",
+    keys: [{ key: "arrowleft" }, { key: "arrowright" }],
+  },
   {
     group: "tabs",
     id: "moveTab",

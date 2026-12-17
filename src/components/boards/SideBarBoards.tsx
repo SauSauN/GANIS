@@ -7,6 +7,7 @@ import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { cn } from "@/lib/utils";
 import { useBoardStore, useProjectBoards } from "@/stores/boardStore";
+import { SkeletonTree } from "@/components/ui/skeleton";
 
 interface SideBarBoardsProps {
   projectId: string;
@@ -37,7 +38,7 @@ export function SideBarBoards({ projectId, activeTab, onOpenFeature }: SideBarBo
   return (
     <section aria-labelledby="sidebar-boards" className="mt-4 flex min-h-0 flex-1 flex-col">
       <div className="flex items-center gap-1 px-4 pb-1">
-        <h3 id="sidebar-boards" className="flex-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
+        <h3 id="sidebar-boards" className="flex-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           {t("boards.boards")}
           {loaded && ` (${boards.length})`}
         </h3>
@@ -56,7 +57,7 @@ export function SideBarBoards({ projectId, activeTab, onOpenFeature }: SideBarBo
           {error}
         </p>
       ) : !loaded ? (
-        <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("boards.loading")}</p>
+        <SkeletonTree label={t("boards.loading")} trailing />
       ) : boards.length === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t("boards.empty")}</p>
       ) : (

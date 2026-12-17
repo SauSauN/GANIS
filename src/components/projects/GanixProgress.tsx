@@ -79,7 +79,7 @@ export function GanixProgress() {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed bottom-9 left-3 z-[65] w-80 rounded-lg border bg-popover p-3 text-sm text-popover-foreground shadow-lg"
+      className="pointer-events-none fixed bottom-9 left-3 z-(--z-notice) w-80 rounded-lg border bg-popover p-3 text-sm text-popover-foreground shadow-lg"
     >
       <div className="flex items-center gap-2">
         <Icon className="size-4 shrink-0 text-primary" aria-hidden="true" />

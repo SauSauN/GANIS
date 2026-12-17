@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import { createPortal } from "react-dom";
 import type { MenuItem } from "@/components/documents/ActionMenu";
 import { cn } from "@/lib/utils";
+import { moveMenuFocus } from "@/lib/menuKeys";
 
 /** Position d'un menu ouvert au clic droit (ou au clavier : sous l'élément). */
 export function contextMenuPoint(event: ReactMouseEvent<HTMLElement>): { x: number; y: number } {
@@ -77,22 +78,11 @@ export function ContextMenu({
   }, []);
 
   function onMenuKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const buttons = Array.from(ref.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? []);
-    if (buttons.length === 0) return;
-    const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    let next: number | null = null;
-    if (event.key === "ArrowDown") next = current < 0 ? 0 : (current + 1) % buttons.length;
-    else if (event.key === "ArrowUp") next = current < 0 ? buttons.length - 1 : (current - 1 + buttons.length) % buttons.length;
-    else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = buttons.length - 1;
-    else if (event.key === "Tab") {
+    if (moveMenuFocus(event, ref.current)) return;
+    if (event.key === "Tab") {
       event.preventDefault();
       onDismiss(true);
       return;
-    }
-    if (next !== null) {
-      event.preventDefault();
-      buttons[next].focus();
     }
   }
 
@@ -104,7 +94,7 @@ export function ContextMenu({
       onKeyDown={onMenuKeyDown}
       onContextMenu={(event) => event.preventDefault()}
       style={{ left: position.left, top: position.top }}
-      className="fixed z-[60] min-w-56 rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg"
+      className="fixed z-(--z-popover) min-w-56 rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg"
     >
       {items.map((item) => {
         const Icon = item.icon;
@@ -126,7 +116,7 @@ export function ContextMenu({
             >
               {Icon ? <Icon className="size-4 shrink-0" /> : <span className="size-4" />}
               <span className="flex-1 truncate">{item.label}</span>
-              {item.hint && <kbd className="shrink-0 text-[0.7rem] text-muted-foreground">{item.hint}</kbd>}
+              {item.hint && <kbd className="shrink-0 text-xs text-muted-foreground">{item.hint}</kbd>}
             </button>
           </div>
         );

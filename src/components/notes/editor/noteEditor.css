@@ -425,3 +425,10 @@
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
+
+/* Commentaire de relecture : passage souligné, la remarque au survol. */
+.note-content .review-comment {
+  background-color: color-mix(in oklab, var(--color-warning, #e3a21a) 18%, transparent);
+  border-bottom: 2px solid color-mix(in oklab, var(--color-warning, #e3a21a) 70%, transparent);
+  cursor: help;
+}

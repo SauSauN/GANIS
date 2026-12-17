@@ -55,6 +55,7 @@ describe("ordre des modules", () => {
       "factions",
       "peoples",
       "magic",
+      "publishing",
       "backups",
       "danger",
     ]);
@@ -88,7 +89,7 @@ describe("module du film", () => {
     expect(list).not.toContain("screenplay");
     expect(ids("series")).not.toContain("film");
     expect(projectTypeModuleId("film")).toBe("film");
-    expect(projectTypeModuleId("game")).toBeNull();
+    expect(projectTypeModuleId("custom")).toBeNull();
   });
 
   it("ses outils remplacent la lecture et la continuité génériques", () => {
@@ -99,7 +100,7 @@ describe("module du film", () => {
     expect(featureAvailable("structure.read", "film")).toBe(false);
     expect(featureAvailable("structure.continuity", "film")).toBe(false);
     expect(featureAvailable("screenplay.read", "film")).toBe(false);
-    expect(featureAvailable("structure.read", "game")).toBe(true);
+    expect(featureAvailable("structure.read", "custom")).toBe(true);
     for (const id of ["screenplay.board", "screenplay.breakdown", "screenplay.import"]) {
       expect(featureAvailable(id, "series")).toBe(true);
       expect(featureAvailable(id, "film")).toBe(false);

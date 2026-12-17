@@ -45,7 +45,8 @@ function isTextEntry(target: EventTarget): boolean {
   return target instanceof HTMLElement && target.isContentEditable;
 }
 
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+export const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
  * Fenêtre modale accessible (§31) :
@@ -55,6 +56,32 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
  * - Échap ou un clic sur le fond ferment la fenêtre ; si une saisie a été
  *   faite, une confirmation est demandée d'abord (`guardInput`).
  */
+/**
+ * Piège à focus d'une fenêtre modale : Tab et Maj+Tab tournent dans
+ * `panel` sans en sortir. À appeler sur la touche Tab.
+ */
+export function keepFocusInside(e: KeyboardEvent, panel: HTMLElement) {
+  const items = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE));
+
+  if (items.length === 0) {
+    e.preventDefault();
+    panel.focus();
+    return;
+  }
+
+  const first = items[0];
+  const last = items[items.length - 1];
+  const active = document.activeElement;
+
+  if (e.shiftKey && (active === first || !panel.contains(active))) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && (active === last || !panel.contains(active))) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
 function Dialog({ open, onOpenChange, children, className, guardInput = true, role = "dialog", inspector = false }: DialogProps) {
   const { t } = useTranslation("common");
   const panelRef = React.useRef<HTMLDivElement>(null);
@@ -137,25 +164,7 @@ function Dialog({ open, onOpenChange, children, className, guardInput = true, ro
       // Dans l'inspecteur, le reste de la page reste utilisable : pas de piège à focus.
       if (e.key !== "Tab" || !panel || inPanel) return;
 
-      const items = focusables();
-
-      if (items.length === 0) {
-        e.preventDefault();
-        panel.focus();
-        return;
-      }
-
-      const first = items[0];
-      const last = items[items.length - 1];
-      const active = document.activeElement;
-
-      if (e.shiftKey && (active === first || !panel.contains(active))) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && (active === last || !panel.contains(active))) {
-        e.preventDefault();
-        first.focus();
-      }
+      keepFocusInside(e, panel);
     };
 
     document.addEventListener("keydown", onKeyDown);
@@ -178,7 +187,10 @@ function Dialog({ open, onOpenChange, children, className, guardInput = true, ro
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm" onClick={() => requestCloseRef.current()}>
+    <div
+      className="fixed inset-0 z-(--z-dialog) flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm"
+      onClick={() => requestCloseRef.current()}
+    >
       <div
         ref={panelRef}
         role={role}

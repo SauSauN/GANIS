@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { Archive, ChevronDown, ChevronRight, Clock, FileUp, FolderOpen, Globe, Info, Lock, Plus, Search, Star, Trash2 } from "lucide-react";
 import { GanixImportDialog } from "@/components/projects/GanixImportDialog";
 import { GANIX_OPENED_HERE } from "@/components/projects/GanixOpenListener";
-import { ProjectCard } from "@/components/projects/ProjectCard";
+import { ProjectCard, ProjectCardSkeleton } from "@/components/projects/ProjectCard";
 import { ProjectTrashList } from "@/components/projects/ProjectTrashList";
 import { SpaceInfoDialog } from "@/components/projects/SpaceInfoDialog";
 import { useSetupStore } from "@/stores/setupStore";
@@ -28,6 +28,7 @@ import { toast } from "@/stores/toastStore";
 import { fileNameOf, notifyError, notifyExported, notifyInfo } from "@/lib/notify";
 import type { GanixImportMode, GanixPreview, Project } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
+import { SkeletonStatus } from "@/components/ui/skeleton";
 
 type Filter = "all" | "favorites" | "archived" | "trash";
 
@@ -619,7 +620,11 @@ export default function Dashboard() {
             {listVisible && filter !== "trash" && (
               <div id="projects-list">
                 {loading && projects.length === 0 ? (
-                  <p className="loading-delayed text-sm text-muted-foreground">{t("list.loading")}</p>
+                  <SkeletonStatus label={t("list.loading")} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 min-[137.5rem]:grid-cols-5">
+                    {Array.from({ length: 6 }, (_, index) => (
+                      <ProjectCardSkeleton key={index} index={index} />
+                    ))}
+                  </SkeletonStatus>
                 ) : visible.length === 0 ? (
                   <Card>
                     <CardHeader>

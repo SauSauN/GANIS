@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS, type Project, type ProjectStatus, type ProjectType } from "@/types";
+import { fieldBase } from "@/components/ui/field";
 
 export interface ProjectFormValues {
   name: string;
@@ -31,7 +32,7 @@ const MAX_DESCRIPTION_LENGTH = 5000;
  */
 type FormError = { key: "nameRequired" | "nameTooLong" | "descriptionTooLong" | "failed" } | { text: string };
 
-const fieldClass = "w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring";
+const fieldClass = fieldBase;
 
 interface ProjectFormDialogProps {
   open: boolean;

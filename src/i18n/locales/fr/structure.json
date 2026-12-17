@@ -258,6 +258,7 @@
     "profile": {
       "unnumbered": "Hors numérotation",
       "openPlan": "Voir dans le plan",
+      "path": "Emplacement dans le découpage",
       "noSummary": "Pas encore de résumé."
     },
     "sections": {

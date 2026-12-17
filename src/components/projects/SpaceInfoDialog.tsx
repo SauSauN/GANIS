@@ -4,6 +4,7 @@ import { Globe, Lock, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { ProjectSpace } from "@/lib/projectSpace";
+import { readStored, removeStored, writeStored } from "@/lib/storage";
 
 /*
  * Petite fenêtre qui explique un espace de projets (public ou privé).
@@ -24,7 +25,7 @@ const HIDE_ON_START_KEY = "ganis-public-space-info-hidden";
 /** Vrai si la fenêtre doit s'ouvrir au clic sur « Commencer ». */
 export function showPublicInfoOnStart(): boolean {
   try {
-    return localStorage.getItem(HIDE_ON_START_KEY) !== "1";
+    return readStored(HIDE_ON_START_KEY) !== "1";
   } catch {
     return true;
   }
@@ -32,8 +33,8 @@ export function showPublicInfoOnStart(): boolean {
 
 function hidePublicInfoOnStart(hidden: boolean) {
   try {
-    if (hidden) localStorage.setItem(HIDE_ON_START_KEY, "1");
-    else localStorage.removeItem(HIDE_ON_START_KEY);
+    if (hidden) writeStored(HIDE_ON_START_KEY, "1");
+    else removeStored(HIDE_ON_START_KEY);
   } catch {
     /* préférence non retenue : la fenêtre se rouvrira, rien de grave */
   }

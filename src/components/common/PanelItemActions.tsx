@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Copy, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { ContextMenu, contextMenuPoint } from "@/components/common/ContextMenu";
 import type { MenuItem } from "@/components/documents/ActionMenu";
-import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";

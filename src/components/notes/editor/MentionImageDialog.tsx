@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
+import { Skeleton } from "@/components/ui/skeleton";
 import { IMAGE_ACTIONS_CLASS, IMAGE_DIALOG_WIDTH_CLASS, IMAGE_STAGE_CLASS } from "@/components/common/FrameEditor";
 import { ImageDownloadButton } from "@/components/common/ImageDownloadButton";
 import { Button } from "@/components/ui/button";
@@ -66,7 +66,7 @@ export function MentionImageDialog({ projectId, image, onClose, onOpenGallery }:
           ) : failed ? (
             <p className="text-sm text-muted-foreground">{t("notes:mentions.imageMissing")}</p>
           ) : (
-            <LoadingDots aria-hidden className="size-6 text-muted-foreground" />
+            <Skeleton className="size-full" />
           )}
         </div>
         <div className={cn(IMAGE_ACTIONS_CLASS, "justify-end gap-2")}>

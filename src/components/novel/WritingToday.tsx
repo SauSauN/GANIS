@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Flame, PenLine, RotateCcw } from "lucide-react";
 import { ProgressBar } from "@/components/novel/NovelSheetCards";
-import { Button } from "@/components/ui/button";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { goalPercent } from "@/lib/novel";
@@ -100,91 +99,110 @@ export function WritingTodayCard({ projectId }: { projectId: string }) {
   const dayLabel = (day: string) =>
     new Intl.DateTimeFormat(i18n.language, { weekday: "short", day: "numeric", month: "short" }).format(new Date(`${day}T12:00:00`));
 
-  return (
-    <section className="grid gap-5 rounded-xl border bg-card p-5 shadow-sm lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-      <div className="min-w-0 space-y-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-sm text-muted-foreground">{t("today.title")}</p>
-            <p className="mt-1 text-3xl font-semibold tabular-nums">
-              {words.toLocaleString()}
-              {goal ? <span className="text-lg font-normal text-muted-foreground"> / {goal.toLocaleString()}</span> : null}
-            </p>
-          </div>
-          <label className="flex flex-col gap-1.5 text-sm font-medium sm:items-end">
-            {t("today.goal")}
-            <NumberStepper
-              value={goal ?? 0}
-              min={0}
-              step={100}
-              allowEmpty
-              placeholder={t("today.goalPlaceholder")}
-              aria-label={t("today.goal")}
-              onChange={(value) => {
-                const text = value === null ? "" : String(Math.round(value));
-                setDraft(text);
-                void commit(text);
-              }}
-              valueClassName="w-20"
-            />
-          </label>
-        </div>
-        {percent !== null && goal ? (
-          <div className="space-y-1.5">
-            <ProgressBar percent={percent} className="h-2" />
-            <p className="text-sm text-muted-foreground tabular-nums">
-              {words >= goal ? t("today.reached") : t("today.remaining", { value: (goal - words).toLocaleString() })}
-            </p>
-          </div>
-        ) : null}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-          <span className="tabular-nums">
-            {t("today.session", { count: sessionCount, words: sessionCount.toLocaleString() })}
-            {session && <span className="text-muted-foreground"> · {t("today.since", { time: clock(session.startedAt, i18n.language) })}</span>}
-          </span>
-          <Button variant="ghost" size="sm" className="-ml-2 h-7" onClick={newSession} title={t("today.newSessionHint")}>
-            <RotateCcw />
-            {t("today.newSession")}
-          </Button>
-          {goal ? (
-            <span className={cn("flex items-center gap-1 tabular-nums", stats.streak > 0 ? "text-foreground" : "text-muted-foreground")}>
-              <Flame className={cn("size-4", stats.streak > 0 ? "text-warning" : "text-muted-foreground")} aria-hidden="true" />
-              {t("today.streak", { count: stats.streak })}
-              {stats.bestStreak > stats.streak && <span className="text-muted-foreground"> · {t("today.best", { count: stats.bestStreak })}</span>}
-            </span>
-          ) : null}
-        </div>
-      </div>
+  const active = stats.days.some((d) => d.words > 0);
+  const reached = goal !== null && words >= goal;
+  const stat = "min-w-0 space-y-1";
+  const statLabel = "text-xs font-medium uppercase tracking-wide text-muted-foreground";
+  const statValue = "truncate text-2xl font-semibold tabular-nums";
 
-      {/* 30 derniers jours */}
-      <figure className="min-w-0">
-        <figcaption className="mb-2 text-sm text-muted-foreground">{t("today.recent")}</figcaption>
-        <div className="relative flex h-28 items-end gap-[3px]" role="img" aria-label={t("today.recent")}>
-          {goal ? (
-            <div
-              className="pointer-events-none absolute inset-x-0 border-t border-dashed border-muted-foreground/40"
-              style={{ bottom: `${(goal / max) * 100}%` }}
-              aria-hidden="true"
-            />
-          ) : null}
-          {stats.days.map((day) => {
-            const value = Math.max(0, day.words);
-            const met = goal !== null && value >= goal;
-            return (
-              <div key={day.day} className="group relative flex h-full flex-1 items-end" title={`${dayLabel(day.day)} · ${t("words", { count: value })}`}>
-                <div
-                  className={cn(
-                    "w-full rounded-t-sm",
-                    met ? "bg-success" : value > 0 ? "bg-primary/70" : "bg-muted",
-                    day.day === stats.today && "ring-2 ring-primary/40 ring-offset-1 ring-offset-card",
-                  )}
-                  style={{ height: value > 0 ? `${Math.max(4, (value / max) * 100)}%` : "3px" }}
-                />
-              </div>
-            );
-          })}
+  // Même structure que la carte « Manuscrit » : en-tête, chiffres, barre.
+  return (
+    <section className="rounded-xl border bg-card shadow-sm">
+      <header className="flex items-center justify-between gap-3 border-b px-5 py-3">
+        <h2 className="font-semibold">{t("today.title")}</h2>
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          {t("today.goal")}
+          <NumberStepper
+            value={goal ?? 0}
+            min={0}
+            step={100}
+            allowEmpty
+            placeholder={t("today.goalPlaceholder")}
+            aria-label={t("today.goal")}
+            onChange={(value) => {
+              const text = value === null ? "" : String(Math.round(value));
+              setDraft(text);
+              void commit(text);
+            }}
+            size="sm"
+            valueClassName="w-14"
+          />
+        </label>
+      </header>
+
+      <div className="space-y-4 px-5 py-5">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className={stat}>
+            <p className={statLabel}>{t("today.written")}</p>
+            <p className={cn(statValue, reached && "text-success")}>{words.toLocaleString()}</p>
+          </div>
+          <div className={stat}>
+            <p className={cn(statLabel, "flex items-center gap-1")}>
+              {t("today.sessionLabel")}
+              <button
+                type="button"
+                onClick={newSession}
+                aria-label={t("today.newSession")}
+                title={t("today.newSessionHint")}
+                className="-my-1 flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <RotateCcw className="size-3" />
+              </button>
+            </p>
+            <p className={statValue} title={session ? t("today.since", { time: clock(session.startedAt, i18n.language) }) : undefined}>
+              {sessionCount.toLocaleString()}
+            </p>
+          </div>
+          <div className={stat}>
+            <p className={statLabel}>{t("today.streakLabel")}</p>
+            <p
+              className={cn(statValue, "flex items-center gap-1.5", stats.streak === 0 && "text-muted-foreground")}
+              title={stats.bestStreak > stats.streak ? t("today.best", { count: stats.bestStreak }) : undefined}
+            >
+              {stats.streak > 0 && <Flame className="size-5 text-warning" aria-hidden="true" />}
+              {t("today.days", { count: stats.streak })}
+            </p>
+          </div>
         </div>
-      </figure>
+
+        {percent !== null && goal ? (
+          <p className={cn("text-sm tabular-nums", reached ? "text-success" : "text-muted-foreground")}>
+            {reached ? t("today.reached") : t("today.remaining", { value: (goal - words).toLocaleString() })}
+          </p>
+        ) : null}
+
+        {/* 30 derniers jours : rien tant qu'aucun mot n'a été écrit. */}
+        {active && (
+          <figure className="border-t pt-4">
+            <figcaption className="mb-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">{t("today.recent")}</figcaption>
+            <div className="relative flex h-20 items-end gap-[3px]" role="img" aria-label={t("today.recent")}>
+              {goal ? (
+                <div
+                  className="pointer-events-none absolute inset-x-0 border-t border-dashed border-muted-foreground/30"
+                  style={{ bottom: `${(goal / max) * 100}%` }}
+                  aria-hidden="true"
+                />
+              ) : null}
+              {stats.days.map((day) => {
+                const value = Math.max(0, day.words);
+                const met = goal !== null && value >= goal;
+                return (
+                  <div key={day.day} className="relative flex h-full flex-1 items-end" title={`${dayLabel(day.day)} · ${t("words", { count: value })}`}>
+                    <div
+                      className={cn(
+                        "w-full rounded-t-sm",
+                        met ? "bg-success" : value > 0 ? "bg-primary/70" : "bg-transparent",
+                        day.day === stats.today && value > 0 && "ring-2 ring-primary/40 ring-offset-1 ring-offset-card",
+                      )}
+                      style={{ height: value > 0 ? `${Math.max(4, (value / max) * 100)}%` : "0" }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </figure>
+        )}
+      </div>
     </section>
   );
 }

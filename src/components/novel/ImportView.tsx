@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils";
 import { useStructureStore } from "@/stores/structureStore";
 import type { ImportResult, Project } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
+import { fieldClass as sharedField } from "@/components/ui/field";
 
 interface ImportViewProps {
   project: Project;
@@ -33,7 +34,7 @@ interface ImportViewProps {
   onOpenFeature: (featureId: string) => void;
 }
 
-const fieldClass = "h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring disabled:opacity-50";
+const fieldClass = sharedField("sm", "w-auto");
 
 /**
  * Import d'un manuscrit existant (roman) : le fichier est lu sur

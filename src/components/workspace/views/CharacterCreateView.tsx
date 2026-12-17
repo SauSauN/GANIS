@@ -19,7 +19,7 @@ import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
 import { IconSwap } from "@/components/common/IconSwap";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonSheet } from "@/components/ui/skeleton";
 
 interface CharacterCreateViewProps {
   projectId: string;
@@ -177,7 +177,7 @@ export function CharacterCreateView({ projectId, feature, onOpenFeature }: Chara
             </Button>
           </div>
         ) : (
-          <TabLoading label={t("list.loading")} />
+          <SkeletonSheet label={t("list.loading")} />
         )}
       </PageShell>
     );

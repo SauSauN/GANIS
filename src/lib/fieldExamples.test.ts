@@ -31,6 +31,8 @@ function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) return sourceFiles(path);
+    // Les composants de base (`ui/`) transmettent l'exemple reçu : ce sont leurs usages qui comptent.
+    if (path.includes(`${join("components", "ui")}`)) return [];
     return path.endsWith(".tsx") && !path.endsWith(".test.tsx") ? [path] : [];
   });
 }
@@ -55,7 +57,7 @@ describe("exemples dans les champs de texte", () => {
   it("chaque champ de saisie a un exemple", () => {
     const missing = sourceFiles(SRC).flatMap((file) => {
       const source = readFileSync(file, "utf8");
-      return [...source.matchAll(/<(?:Input|input|textarea)\b/g)].flatMap((match) => {
+      return [...source.matchAll(/<(?:Input|input|Textarea|textarea)\b/g)].flatMap((match) => {
         const tag = tagAt(source, match.index);
         if (READ_ONLY.test(tag) || NOT_TEXT.test(tag) || /\bplaceholder\b/.test(tag)) return [];
         return [`${relative(SRC, file)}:${source.slice(0, match.index).split("\n").length}`];

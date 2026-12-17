@@ -2,7 +2,6 @@
   "homeTab": "Accueil du projet",
   "loading": "Chargement du projet…",
   "empty": {
-    "title": "Aucun onglet ouvert",
-    "description": "Choisissez un élément à gauche pour commencer."
+    "title": "Aucun onglet ouvert"
   }
 }

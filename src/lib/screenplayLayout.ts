@@ -288,7 +288,7 @@ export function pagesToText(pages: Page[], options: RenderOptions = {}): string 
 // Polices standard du PDF : Courier (sans fichier de police à embarquer).
 // Leurs métriques (fichiers AFM d'Adobe, libres de diffusion) sont lues par
 // pdfmake dans son système de fichiers virtuel.
-async function courierFiles(): Promise<Record<string, string>> {
+export async function courierFiles(): Promise<Record<string, string>> {
   const [regular, bold, italic, boldItalic] = await Promise.all([
     import("@/assets/fonts/courier/Courier.afm?raw"),
     import("@/assets/fonts/courier/Courier-Bold.afm?raw"),
@@ -325,13 +325,18 @@ export async function pagesToPdf(pages: Page[], title: string, options: RenderOp
   const pdfMake = (pdfMakeModule.default ?? pdfMakeModule) as unknown as {
     vfs: Record<string, string>;
     fonts: Record<string, Record<string, string>>;
-    createPdf: (definition: unknown) => { getBuffer: (cb: (buffer: ArrayBuffer | Uint8Array) => void) => void };
+    createPdf: (
+      definition: unknown,
+      tableLayouts?: unknown,
+      fonts?: Record<string, Record<string, string>>,
+      vfs?: Record<string, string>,
+    ) => { getBuffer: (cb: (buffer: ArrayBuffer | Uint8Array) => void) => void };
   };
-  pdfMake.vfs = { ...(pdfMake.vfs ?? {}), ...(await courierFiles()) };
-  pdfMake.fonts = {
-    ...(pdfMake.fonts ?? {}),
-    Courier: { normal: "Courier", bold: "Courier-Bold", italics: "Courier-Oblique", bolditalics: "Courier-BoldOblique" },
-  };
+  // Polices et fichiers passés à chaque PDF : pdfmake garde sinon le système
+  // de fichiers chargé avec ses polices Roboto (export du manuscrit), qui
+  // l'emporte sur `pdfMake.vfs`, et ne trouve plus les métriques de Courier.
+  const vfs = await courierFiles();
+  const fonts = { Courier: { normal: "Courier", bold: "Courier-Bold", italics: "Courier-Oblique", bolditalics: "Courier-BoldOblique" } };
 
   const content: Record<string, unknown>[] = [];
   const at = (text: string, x: number, y: number, extra: Record<string, unknown> = {}) =>
@@ -382,7 +387,7 @@ export async function pagesToPdf(pages: Page[], title: string, options: RenderOp
   };
   return new Promise((resolve, reject) => {
     try {
-      pdfMake.createPdf(definition).getBuffer((buffer) => resolve(buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer)));
+      pdfMake.createPdf(definition, undefined, fonts, vfs).getBuffer((buffer) => resolve(buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer)));
     } catch (error) {
       reject(error);
     }

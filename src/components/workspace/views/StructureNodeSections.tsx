@@ -15,7 +15,7 @@ import { cardContentClass, fieldClass } from "@/components/workspace/views/PageS
 import { cn } from "@/lib/utils";
 import type { StructureNode } from "@/types";
 import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
-import { TabLoading } from "@/components/common/TabLoading";
+import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 
 // ----------------------------------------------------------------------------
 // Sections
@@ -139,7 +139,27 @@ export function UniverseLinksSection({ name, loading, groups, labelOfNode, onOpe
       }
     >
       {loading ? (
-        <TabLoading label={t("node.loading")} />
+        // Mêmes groupes de liens : titre souligné, puis lignes (vignette, nom, détail).
+        <SkeletonStatus label={t("node.loading")} className="space-y-5">
+          {[3, 2].map((rows, group) => (
+            <section key={group}>
+              <div className="border-b pb-3">
+                <SkeletonLine className="text-lg" width="w-40" />
+              </div>
+              <div className="divide-y divide-border/60 border-b border-border/60">
+                {Array.from({ length: rows }, (_, index) => (
+                  <div key={index} className="flex items-center gap-3 py-3">
+                    <Skeleton className="size-8 shrink-0 rounded-md" />
+                    <div className="min-w-0 flex-1">
+                      <SkeletonLine className="text-sm" width={widthAt(group * 3 + index)} />
+                      <SkeletonLine className="mt-0.5 text-xs" width="w-1/3" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+        </SkeletonStatus>
       ) : (
         <>
           {visible.length === 0 && (

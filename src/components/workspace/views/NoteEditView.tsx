@@ -3,7 +3,7 @@ import { VersionsButton } from "@/components/history/VersionsDialog";
 import { useTranslation } from "react-i18next";
 import type { Editor } from "@tiptap/react";
 import { Folder, FolderLock, Pin, RefreshCw, Trash2 } from "lucide-react";
-import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { FolderSelect, formatNoteDate } from "@/components/notes/FolderSelect";
 import { NoteEditor } from "@/components/notes/editor/NoteEditor";
 import { NoteHistoryButtons, Separator } from "@/components/notes/editor/NoteToolbar";
@@ -19,7 +19,7 @@ import type { Note } from "@/types";
 import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { SaveButton } from "@/components/common/SaveButton";
-import { TabLoading } from "@/components/common/TabLoading";
+import { Skeleton, SkeletonEditor, SkeletonLine, SkeletonStatus } from "@/components/ui/skeleton";
 
 interface NoteEditViewProps {
   projectId: string;
@@ -196,6 +196,29 @@ export function NoteEditView({ projectId, noteId, onClose, onOpenFeature }: Note
     return <main className="flex flex-1 items-center justify-center p-8 text-sm text-muted-foreground">{t("edit.notFound")}</main>;
   }
 
+  if (!note && !loadError) {
+    // Même bloc que la note : en-tête (titre, dossier, date, boutons), puis l’éditeur (barre d’outils, texte).
+    return (
+      <main className="screen-scroll relative flex min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
+        <SkeletonStatus label={t("edit.loading")} className="mx-auto w-full max-w-5xl px-6 py-6 pb-24 lg:px-10">
+          <div className="mb-4 space-y-3 rounded-xl border bg-card px-6 py-4 shadow-sm sm:px-10">
+            <SkeletonLine className="text-2xl font-bold" width="w-1/2" />
+            <div className="flex h-7 items-center gap-2 text-xs">
+              <SkeletonLine width="w-24" />
+              <SkeletonLine width="w-32" />
+              <div className="ml-auto flex gap-1.5">
+                {[0, 1, 2, 3].map((slot) => (
+                  <Skeleton key={slot} className="size-5 rounded" />
+                ))}
+              </div>
+            </div>
+          </div>
+          <SkeletonEditor />
+        </SkeletonStatus>
+      </main>
+    );
+  }
+
   if (!note) {
     return (
       <main className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-sm text-muted-foreground">
@@ -209,9 +232,7 @@ export function NoteEditView({ projectId, noteId, onClose, onOpenFeature }: Note
               {t("edit.retry")}
             </Button>
           </>
-        ) : (
-          <TabLoading label={t("edit.loading")} />
-        )}
+        ) : null}
       </main>
     );
   }

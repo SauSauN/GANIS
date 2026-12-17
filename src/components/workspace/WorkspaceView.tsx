@@ -71,7 +71,7 @@ const FilmBreakdownView = lazy(() => import("@/components/series/FilmBreakdownVi
 const FilmBoardView = lazy(() => import("@/components/series/FilmBoardView").then((module) => ({ default: module.FilmBoardView })));
 const FilmImportView = lazy(() => import("@/components/series/FilmImportView").then((module) => ({ default: module.FilmImportView })));
 const ContinuityView = lazy(() => import("@/components/manga/ContinuityView").then((module) => ({ default: module.ContinuityView })));
-// Lecture complète (film, série, jeu vidéo, JDR, projet libre).
+// Lecture complète (film, série, projet libre).
 const StoryReadView = lazy(() => import("@/components/structure/StoryReadView").then((module) => ({ default: module.StoryReadView })));
 const EditorialView = lazy(() => import("@/components/novel/EditorialView").then((module) => ({ default: module.EditorialView })));
 

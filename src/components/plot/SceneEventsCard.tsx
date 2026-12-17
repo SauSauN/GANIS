@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { usePlotStore, useProjectPlot } from "@/stores/plotStore";
 import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
+import { readStored, writeStored } from "@/lib/storage";
 
 interface SceneEventsCardProps {
   projectId: string;
@@ -56,7 +57,7 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
   /** Conseil « reliez plutôt aux scènes » fermé par sa croix : il ne revient plus. */
   const [tipClosed, setTipClosed] = useState(() => {
     try {
-      return localStorage.getItem(PREFER_SCENES_KEY) === "1";
+      return readStored(PREFER_SCENES_KEY) === "1";
     } catch {
       return false;
     }
@@ -64,7 +65,7 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
   function closeTip() {
     setTipClosed(true);
     try {
-      localStorage.setItem(PREFER_SCENES_KEY, "1");
+      writeStored(PREFER_SCENES_KEY, "1");
     } catch {
       // Stockage indisponible : fermé pour cette fois seulement.
     }
@@ -226,7 +227,7 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
       }
     >
       {hasChildren && !tipClosed && (
-        <div className="mb-4 flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 py-2 pr-1.5 pl-3 text-xs leading-5">
+        <div className="mb-4 flex items-start gap-2 rounded-md border border-warning/40 bg-warning/10 py-2 pr-1.5 pl-3 text-xs leading-5">
           <p className="flex-1">{t("scene.preferScenes")}</p>
           <Button
             type="button"
@@ -301,7 +302,7 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
             <input type="checkbox" className="mt-0.5 size-4 accent-primary" checked={retold} onChange={(e) => setRetold(e.target.checked)} />
             <span>
               {t("scene.asRetold")}
-              <span className="mt-0.5 block text-[0.7rem] leading-4 text-muted-foreground">{t("scene.asRetoldHint")}</span>
+              <span className="mt-0.5 block text-xs leading-4 text-muted-foreground">{t("scene.asRetoldHint")}</span>
             </span>
           </label>
         </div>

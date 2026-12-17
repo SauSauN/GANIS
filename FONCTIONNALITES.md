@@ -217,7 +217,8 @@ Masqués par défaut ; à activer dans **Paramètres du projet**. Les désactive
 | Fonctionnalité | À quoi ça sert |
 |---|---|
 | **Écriture dans les scènes** | Carte « Texte » de chaque scène (ou document Word/texte rangé sur la scène). Carte « Écriture » : objectif de mots, état de rédaction, point de vue, narration (personne, temps). Correction orthographique (FR Grammalecte, EN SCOWL). |
-| **Manuscrit** | Tout le livre d'un seul tenant dans l'ordre du plan, avec sommaire, nombre de mots et temps de lecture ; **export Word, PDF, texte**. |
+| **Manuscrit** | Tout le livre d'un seul tenant dans l'ordre du plan, avec sommaire, nombre de mots et temps de lecture ; **export Word, PDF, texte, EPUB** (liseuse). La mise en page des exports se règle dans les paramètres du projet. |
+| **Commentaires de relecture** | Clic droit sur une sélection › « Commenter la sélection » : le passage est surligné, la remarque se lit au survol et dans la liste sous le texte (modifier, « Voir », « Résolu »). Les commentaires restent dans le texte chiffré et n'apparaissent dans aucun export. Aussi dans les notes. |
 | **Suivi de rédaction (Progression)** | Mots par chapitre, objectif du roman et mots restants, états de rédaction, point de vue ; signale les scènes dont la narration s'écarte du reste. |
 | **« Aujourd'hui »** | Objectif de mots par jour, séance en cours (« Nouvelle séance »), jours d'affilée, 30 derniers jours ; mots du jour dans la barre d'état. |
 | **Rechercher et remplacer** | Corriger un nom ou un mot dans toutes les scènes (casse, mot entier), occurrences cochables ; une version de chaque scène est gardée et « Annuler » défait tout. |
@@ -236,9 +237,10 @@ Masqués par défaut ; à activer dans **Paramètres du projet**. Les désactive
 | **Chemin de fer** | Toutes les pages d'un tome en planches, dans le sens de lecture choisi ; gestion des vis-à-vis et alerte quand une révélation tombe sur une page paire (au tourné). |
 | **Pages hors récit** | Couverture, page de titre, sommaire, crédits, bonus, postface… placées dans les planches et les folios (couvertures sans folio). |
 | **Suivi de fabrication** | Étape de chaque page (storyboard, crayonné, encrage, trames, lettrage, validée), page par page ou par sélection ; affichage en couleur sur le chemin de fer. |
-| **Exporter le scénario** | Scénario du tome pour le dessinateur (Word, PDF, texte) : personnages et lieux, pages hors récit, folios, cases et textes. |
+| **Exporter le scénario** | Scénario du tome pour le dessinateur (Word, PDF, texte) : personnages et lieux, pages hors récit, folios, cases et textes. **Script de lettrage** à part : seulement les textes, page par page et case par case, bulles numérotées. |
+| **Exporter les planches** | Menu « … » du chemin de fer : PDF des planches dessinées (une page blanche marquée pour celles sans dessin), ou archive .zip des dessins d'origine, nommés dans l'ordre. Webtoon : **bande verticale par épisode** (800 px de large, en morceaux de 1 280 px). |
 | **Lecture de l'histoire** | Chapitre par chapitre : résumé puis contenu des pages. |
-| **Suivi du scénario** | Pages prévues/écrites, statuts, volume de texte. |
+| **Suivi du scénario** | Pages prévues/écrites, statuts, volume de texte. Webtoon : **longueur visée d'un épisode en cases** (signalée si l'épisode est trop court ou trop long, à un quart près) et part de **cases muettes**, qui donne le rythme du défilement. |
 | **Continuité** | Où apparaît chaque personnage et dans quel état, case par case. |
 
 **Détail d'une case** : action, décor utile, lieu, moment, personnages (et leur état), indications pour le dessinateur (expression, angle, ambiance), continuité avec ce qui précède, et textes (bulles, narration, onomatopées) attribués à un personnage. Alerte « case chargée » au-delà d'un seuil de mots.
@@ -284,6 +286,7 @@ Mêmes outils que le film, adaptés aux épisodes :
 | **Import Fountain / Final Draft** | Reprendre un épisode. |
 | **Révisions et numéros verrouillés** | Numérotation épisode.scène (2.5, puis 2.5A). |
 | **Suivi des épisodes** | Statuts, scènes écrites, durée estimée vs visée, échéance de chaque épisode (en rouge si dépassée), temps de parole par épisode. |
+| **Arcs de la saison** | Sous chaque saison : une ligne par trame de la Trame, une colonne par épisode, une pastille quand la trame y avance ; les épisodes où un arc disparaît en cours de route sont signalés. Rien ne se crée ici : un clic ouvre l'événement dans la Trame. |
 | **Exporter la bible** | Concept, personnages, saisons et leurs épisodes assemblés en un document. |
 | **Lecture du scénario** | Épisode par épisode ; export Word, PDF, texte, Fountain. |
 | **Continuité** | Tableau des présences par épisode. |
@@ -386,12 +389,13 @@ Mêmes outils que le film, adaptés aux épisodes :
 | Section | À quoi ça sert |
 |---|---|
 | **Informations** | Nom, description, type, logo. |
-| **Statut et organisation** | Statut d'avancement, visibilité publique/privée. |
+| **Statut et organisation** | Statut d'avancement, visibilité publique/privée ; pour un roman, **objectif de mots** (suivi dans « Suivi de rédaction »). |
 | **Personnages** | Niveau de détail des fiches, listes (rôles, statuts…), carte « Pouvoirs ». |
 | **Lieux** | Types et statuts personnalisés. |
 | **Découpage** | Nom, numérotation et couleur de chaque niveau, numérotation automatique. |
 | **Trame** | Couleurs des trames, précision des dates (année, mois, jour, heure) et nom des années de la frise. |
 | **Notes** | Activation des notes système. |
+| **Mise en page des exports** | Présentation « Livre » ou « Soumission » (Times 12, double interligne, en-tête auteur / titre / page), ou réglages à la main : police, taille, interligne, justification, alinéa, page de titre, chapitre en nouvelle page, séparateur de scènes. Appliquée aux exports Word, PDF, texte et EPUB du roman. |
 | **Objets, Faune et flore, Factions, Peuples, Magie** | Activer le module et choisir ses catégories. |
 | **Sections des fiches** | Afficher/masquer « Trame » et « Récit » sur chaque sorte de fiche ; panneau du milieu en arborescence ou liste alphabétique. |
 | **Zone de danger** | Actions irréversibles sur le projet (suppression…). |

@@ -3,6 +3,7 @@ import { SEGMENTED_GROUP, SEGMENTED_ITEM, SEGMENTED_ON } from "@/components/comm
 import { Grid3x3, ListOrdered, type LucideIcon } from "lucide-react";
 import { InfoTip } from "@/components/common/InfoTip";
 import { cn } from "@/lib/utils";
+import { fieldClass as sharedField } from "@/components/ui/field";
 
 /*
  * Commandes des vues Continuité (manga et autres types) : le choix de la vue
@@ -12,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 export type ContinuityMode = "path" | "presence";
 
-export const continuitySelect = "h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring";
+export const continuitySelect = sharedField("sm", "w-auto");
 
 interface ModeSwitchProps {
   mode: ContinuityMode;

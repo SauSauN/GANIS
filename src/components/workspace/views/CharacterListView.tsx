@@ -16,7 +16,8 @@ import { cn } from "@/lib/utils";
 import { usePortraitUrl, useProjectCharacters } from "@/stores/characterStore";
 import { useProjectRelations } from "@/stores/relationStore";
 import type { Character, CharacterDetailLevel } from "@/types";
-import { TabLoading } from "@/components/common/TabLoading";
+import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
+import { readStored, writeStored } from "@/lib/storage";
 
 interface CharacterListViewProps {
   projectId: string;
@@ -37,7 +38,7 @@ interface Prefs {
 
 function loadPrefs(): Prefs {
   try {
-    return { layout: "grid", sort: "name", ...JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}") };
+    return { layout: "grid", sort: "name", ...JSON.parse(readStored(PREFS_KEY) ?? "{}") };
   } catch {
     return { layout: "grid", sort: "name" };
   }
@@ -45,7 +46,7 @@ function loadPrefs(): Prefs {
 
 function savePrefs(prefs: Prefs) {
   try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    writeStored(PREFS_KEY, JSON.stringify(prefs));
   } catch {
     // Stockage indisponible : réglages pour cette session seulement.
   }
@@ -168,8 +169,9 @@ export function CharacterListView({ projectId, feature, onOpenFeature }: Charact
   // ---------------------------------------------------------------------------
 
   if (!loaded) {
+    // Même en-tête que la liste chargée (nombre et bouton « Créer ») : rien ne bouge à l’arrivée.
     return (
-      <PageShell title={feature.label}>
+      <PageShell title={feature.label} description={error ? undefined : <SkeletonLine className="text-sm leading-6" width="w-28" />} actions={createButton}>
         {error ? (
           <div className="space-y-3">
             <p role="alert" className="text-sm text-destructive">
@@ -180,7 +182,7 @@ export function CharacterListView({ projectId, feature, onOpenFeature }: Charact
             </Button>
           </div>
         ) : (
-          <TabLoading label={t("list.loading")} />
+          <CharacterListSkeleton label={t("list.loading")} layout={prefs.layout === "grid" ? "grid" : "table"} />
         )}
       </PageShell>
     );
@@ -476,5 +478,66 @@ function CharacterTable({
         </tbody>
       </table>
     </div>
+  );
+}
+
+/**
+ * Chargement de la liste des personnages : la vraie barre de filtres, puis
+ * les vraies cartes (bandeau, photo, nom, description, avancement) ou le
+ * vrai tableau, selon l'affichage choisi.
+ */
+function CharacterListSkeleton({ label, layout }: { label: string; layout: "grid" | "table" }) {
+  return (
+    <SkeletonStatus label={label}>
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <Skeleton className="h-9 min-w-56 flex-1 rounded-md" />
+        <Skeleton className="h-9 w-52 rounded-md" />
+        <Skeleton className="h-9 w-52 rounded-md" />
+        <Skeleton className="h-9 w-[4.5rem] rounded-md" />
+      </div>
+      {layout === "grid" ? (
+        <div className="grid auto-rows-fr gap-5 sm:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4">
+          {Array.from({ length: 6 }, (_, index) => (
+            <div key={index} className="flex h-full flex-col overflow-hidden rounded-xl border bg-card shadow-sm">
+              <Skeleton className="h-24 rounded-none opacity-60" />
+              <div className="-mt-10 flex flex-1 flex-col gap-3 px-5 pb-5">
+                <Skeleton className="relative size-20 rounded-full border-4 border-card" />
+                <div>
+                  <SkeletonLine className="text-lg" width={widthAt(index)} />
+                  <SkeletonLine className="text-sm" width="w-1/3" />
+                </div>
+                <div className="text-sm leading-6">
+                  <SkeletonLine width="w-full" />
+                  <SkeletonLine width={widthAt(index + 2)} />
+                </div>
+                <div className="mt-auto space-y-3 pt-1">
+                  <div className="flex items-center gap-2">
+                    <Skeleton className="h-1.5 flex-1 rounded-full" />
+                    <SkeletonLine className="w-9 text-xs" width="w-full" />
+                  </div>
+                  <SkeletonLine className="text-xs" width="w-10" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+          <div className="flex gap-8 border-b bg-muted/40 px-5 py-4 text-xs">
+            <SkeletonLine width="w-20" />
+            <SkeletonLine width="w-12" />
+            <SkeletonLine width="w-16" />
+          </div>
+          {Array.from({ length: 8 }, (_, index) => (
+            <div key={index} className="flex items-center gap-3 border-b px-5 py-3 text-sm last:border-0">
+              <Skeleton className="size-12 shrink-0 rounded-full" />
+              <SkeletonLine className="w-48" width={widthAt(index)} />
+              <Skeleton className="ml-6 h-5 w-20 rounded-full" />
+              <SkeletonLine className="ml-auto w-8" width="w-full" />
+            </div>
+          ))}
+        </div>
+      )}
+    </SkeletonStatus>
   );
 }

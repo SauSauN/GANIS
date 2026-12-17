@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { LaneItemMenu } from "@/components/common/PanelItemMenus";
 import { useProjectPlot, usePlotStore } from "@/stores/plotStore";
 import { cn } from "@/lib/utils";
+import { SkeletonTree } from "@/components/ui/skeleton";
 
 interface SideBarPlotProps {
   projectId: string;
@@ -22,12 +23,12 @@ export function SideBarPlot({ projectId, activeTab, onOpenFeature }: SideBarPlot
 
   return (
     <section aria-labelledby="sidebar-plot" className="mt-4 flex min-h-0 flex-1 flex-col">
-      <h3 id="sidebar-plot" className="px-4 pb-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
+      <h3 id="sidebar-plot" className="px-4 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         {t("sidebar.title")}
         {data && ` (${data.lanes.length})`}
       </h3>
       {!data ? (
-        <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("loading")}</p>
+        <SkeletonTree label={t("loading")} marker="dot" trailing />
       ) : (
         <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
           {data.lanes.map((lane) => {

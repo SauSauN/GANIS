@@ -412,6 +412,8 @@ export interface PageScriptInput {
 export interface MangaSettings {
   panelWordsMax: number | null;
   pageWordsMax: number | null;
+  /** Webtoon : longueur visée d'un épisode, en cases (`null` : aucun objectif). */
+  episodePanelsTarget: number | null;
 }
 
 /**
@@ -1199,8 +1201,6 @@ export const PROJECT_TYPE_LABELS: Record<ProjectType, string> = {
   novel: "Roman",
   film: "Film",
   series: "Série",
-  game: "Jeu vidéo",
-  rpg: "Jeu de rôle",
   custom: "Personnalisé",
 };
 

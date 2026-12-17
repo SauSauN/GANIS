@@ -1,6 +1,19 @@
 import { useTranslation } from "react-i18next";
 import { Drama, Flag, ListTree, MapPin, NotebookText, Package, PawPrint, StickyNote, UserPlus, Zap, type LucideIcon } from "lucide-react";
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
+import { readStored, writeStored } from "@/lib/storage";
+
+/** Dernier type créé depuis cette fenêtre : proposé en premier la fois suivante. */
+const LAST_KEY = "ganis.createChooser.last";
+
+function readLast(): string | null {
+  try {
+    return readStored(LAST_KEY);
+  } catch {
+    return null;
+  }
+}
 
 const CHOICES: Array<{ id: string; feature: string; icon: LucideIcon; key: string }> = [
   { id: "character", feature: "characters.create", icon: UserPlus, key: "1" },
@@ -43,7 +56,17 @@ export function CreateChooser({ world = {}, open, onClose, onOpenFeature }: Crea
   const { t } = useTranslation("menus");
   const tt = t as unknown as (key: string) => string;
 
+  // Choix mis en avant (le dernier fait) : il a le focus, Entrée le valide.
+  const last = readLast();
+  const suggested = choices.some((choice) => choice.id === last) ? last : null;
+
   function choose(feature: string) {
+    const choice = choices.find((item) => item.feature === feature);
+    try {
+      if (choice) writeStored(LAST_KEY, choice.id);
+    } catch {
+      /* stockage indisponible : pas de suggestion */
+    }
     onClose();
     onOpenFeature(feature);
   }
@@ -70,12 +93,17 @@ export function CreateChooser({ world = {}, open, onClose, onOpenFeature }: Crea
               <li key={choice.id}>
                 <button
                   type="button"
+                  autoFocus={choice.id === suggested}
                   onClick={() => choose(choice.feature)}
-                  className="flex h-11 w-full items-center gap-3 rounded-lg border px-3 text-left text-sm hover:border-primary/50 hover:bg-accent"
+                  className={cn(
+                    "flex h-11 w-full items-center gap-3 rounded-lg border px-3 text-left text-sm hover:border-primary/50 hover:bg-accent",
+                    choice.id === suggested && "border-primary/60 bg-primary/5",
+                  )}
                 >
-                  <Icon className="size-4 text-muted-foreground" />
+                  <Icon className={cn("size-4", choice.id === suggested ? "text-primary" : "text-muted-foreground")} />
                   <span className="flex-1">{tt(`create.${choice.id}`)}</span>
-                  <kbd className="rounded border bg-muted px-1.5 text-[0.7rem] text-muted-foreground">{choice.key}</kbd>
+                  {choice.id === suggested && <span className="text-xs text-muted-foreground">{t("create.last")}</span>}
+                  <kbd className="rounded border bg-muted px-1.5 text-xs text-muted-foreground">{choice.key}</kbd>
                 </button>
               </li>
             );

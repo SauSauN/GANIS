@@ -26,6 +26,9 @@ import {
   usePanelImageSize,
   usePanelMenuEnabled,
   usePreviewTabsEnabled,
+  setWorkspaceDisplay,
+  useWorkspaceDisplay,
+  type WorkspaceDisplay,
   useSheetPreviewEach,
   SHEET_DEFAULT_VIEWS,
   setSheetDefaultView,
@@ -67,6 +70,9 @@ const tileClass = (selected: boolean) =>
     selected ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-input hover:bg-accent/50",
   );
 
+/** Les deux affichages des écrans proposés. */
+const WORKSPACE_DISPLAYS: WorkspaceDisplay[] = ["tabs", "single"];
+
 /**
  * Section « Apparence » : thème, arrondi, taille du texte et affichage.
  *
@@ -74,6 +80,7 @@ const tileClass = (selected: boolean) =>
  * cet appareil. Ils n'affectent jamais les données des projets.
  */
 export function AppearanceSection() {
+  const display = useWorkspaceDisplay();
   const { t } = useTranslation("settings");
   const themeMode = useThemeMode();
   const textSize = useTextSize();
@@ -211,7 +218,9 @@ export function AppearanceSection() {
 
       <ProfileFrameCard />
 
-      <PreviewTabsCard />
+      <WorkspaceDisplayCard />
+      {/* Les aperçus n’ont de sens qu’avec les onglets. */}
+      {display === "tabs" && <PreviewTabsCard />}
       <SheetPreviewCard />
 
       <ModuleOrderCard />
@@ -476,6 +485,80 @@ function ProfileFrameCard() {
   );
 }
 
+/** Les deux affichages, dessinés en miniature (barre d'onglets ou titre seul). */
+function WorkspaceDisplaySample({ display }: { display: WorkspaceDisplay }) {
+  return (
+    <span className="flex h-9 w-14 flex-col overflow-hidden rounded-md border bg-background" aria-hidden="true">
+      <span className="flex h-2.5 shrink-0 items-end gap-px border-b bg-muted/60 px-0.5">
+        {display === "tabs" ? (
+          <>
+            <span className="h-2 w-3 rounded-t-[2px] bg-background" />
+            <span className="h-1.5 w-3 rounded-t-[2px] bg-muted-foreground/30" />
+            <span className="h-1.5 w-3 rounded-t-[2px] bg-muted-foreground/30" />
+          </>
+        ) : (
+          <span className="mb-0.5 h-1 w-5 rounded-full bg-muted-foreground/40" />
+        )}
+      </span>
+      <span className="flex-1 space-y-0.5 p-1">
+        <span className="block h-0.5 w-full rounded-full bg-muted-foreground/30" />
+        <span className="block h-0.5 w-2/3 rounded-full bg-muted-foreground/30" />
+      </span>
+    </span>
+  );
+}
+
+/**
+ * Affichage des écrans : onglets (par défaut) ou un seul écran à la fois,
+ * sans barre d'onglets.
+ */
+function WorkspaceDisplayCard() {
+  const { t } = useTranslation("settings");
+  const display = useWorkspaceDisplay();
+
+  return (
+    <Card className={cardClass}>
+      <CardHeader className={cardHeaderClass}>
+        <TitleWithInfo info={t("appearance.workspaceDisplay.description")}>{t("appearance.workspaceDisplay.title")}</TitleWithInfo>
+      </CardHeader>
+
+      <CardContent className="px-6 py-6">
+        <div role="radiogroup" aria-label={t("appearance.workspaceDisplay.title")} className="grid gap-3 sm:grid-cols-2">
+          {WORKSPACE_DISPLAYS.map((option) => {
+            const selected = display === option;
+            const label = t(`appearance.workspaceDisplay.options.${option}.label`);
+
+            return (
+              <button
+                key={option}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                aria-label={label}
+                aria-describedby={`workspace-display-${option}-description`}
+                onClick={() => setWorkspaceDisplay(option)}
+                className={tileClass(selected)}
+              >
+                <span className="flex w-full items-center justify-between">
+                  <WorkspaceDisplaySample display={option} />
+                  {selected && <Check className="h-4 w-4 text-primary" />}
+                </span>
+
+                <span>
+                  <span className="block text-sm font-medium">{label}</span>
+                  <span id={`workspace-display-${option}-description`} className="mt-1 block text-xs leading-5 text-muted-foreground">
+                    {t(`appearance.workspaceDisplay.options.${option}.description`)}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 /**
  * Onglets d'aperçu (comme VS Code) : un simple clic dans le panneau du
  * milieu ouvre un onglet provisoire, remplacé par le suivant ; le
@@ -618,7 +701,7 @@ function PanelImageCard() {
 
         {/* Aperçu : trois lignes comme dans le panneau du milieu. */}
         <div className="rounded-lg border bg-sidebar p-2" aria-hidden="true">
-          <p className="mb-1 px-2 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">{t("appearance.preview.title")}</p>
+          <p className="mb-1 px-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("appearance.preview.title")}</p>
           {rows.map(({ key, label, icon: Icon }) => (
             <div key={key} className="flex items-center gap-2 rounded-md px-2 py-1 text-sm">
               {Icon ? (

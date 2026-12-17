@@ -23,7 +23,8 @@ import { useProjectPlot } from "@/stores/plotStore";
 import { usesMangaTools, type Project, type StructureNode } from "@/types";
 import "@/components/novel/manuscript.css";
 import { IconSwap } from "@/components/common/IconSwap";
-import { TabLoading } from "@/components/common/TabLoading";
+import { ManuscriptSkeleton } from "@/components/novel/ManuscriptView";
+import { readStored, writeStored } from "@/lib/storage";
 
 interface StoryReadViewProps {
   project: Project;
@@ -36,7 +37,7 @@ const TOC_KEY = "ganis.story.toc";
 type Heading = Extract<StoryEntry, { kind: "heading" }>;
 
 /**
- * Lecture complète (film, série, jeu vidéo, JDR, projet libre) : toute
+ * Lecture complète (film, série, projet libre) : toute
  * l'histoire d'un seul tenant, compilée dans l'ordre du découpage. Chaque
  * élément donne son titre, son résumé, son texte (fiche, sinon documents
  * texte) ou, s'il n'est pas encore écrit, ce qui s'y passe d'après la
@@ -45,7 +46,7 @@ type Heading = Extract<StoryEntry, { kind: "heading" }>;
  * Ouverte par le bouton ▶ de la barre de titre (voir `readStory`).
  */
 export function StoryReadView({ project, feature, onOpenFeature }: StoryReadViewProps) {
-  const { t } = useTranslation("structure");
+  const { t, i18n } = useTranslation("structure");
   const { structure, labelOf } = useProjectStructure(project.id);
   const label = useCallback((node: StructureNode) => labelOf(node), [labelOf]);
   const manuscript = useManuscript(project.id, label);
@@ -56,7 +57,7 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
   const scrollRef = useRef<HTMLDivElement>(null);
   const [toc, setToc] = useState(() => {
     try {
-      return localStorage.getItem(TOC_KEY) !== "0";
+      return readStored(TOC_KEY) !== "0";
     } catch {
       return true;
     }
@@ -85,7 +86,7 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
   function toggleToc() {
     setToc(!toc);
     try {
-      localStorage.setItem(TOC_KEY, toc ? "0" : "1");
+      writeStored(TOC_KEY, toc ? "0" : "1");
     } catch {
       // Préférence gardée pour cette séance.
     }
@@ -118,15 +119,18 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
         if (entry.event.note.trim()) blocks.push(...htmlToBlocks(textToHtml(entry.event.note)));
       }
     }
-    return { title: project.name, subtitle: username ? [username] : [], titlePage: true, blocks };
+    return {
+      title: project.name,
+      author: username || undefined,
+      language: i18n.language.slice(0, 2),
+      subtitle: username ? [username] : [],
+      titlePage: true,
+      blocks,
+    };
   }
 
   if (!structure || !manuscript.ready) {
-    return (
-      <main className="flex min-h-0 flex-1 items-center justify-center text-sm text-muted-foreground">
-        <TabLoading label={t("reading.loading")} />
-      </main>
-    );
+    return <ManuscriptSkeleton label={t("reading.loading")} toc={toc} summary={false} />;
   }
 
   const empty = entries.length === 0;
@@ -151,7 +155,15 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
             <RefreshCw />
             {t("reading.refresh")}
           </Button>
-          <ExportMenu label={t("reading.export")} dialogTitle={t("reading.dialogTitle")} fileBase={project.name} build={buildExport} disabled={empty} />
+          <ExportMenu
+            label={t("reading.export")}
+            dialogTitle={t("reading.dialogTitle")}
+            fileBase={project.name}
+            build={buildExport}
+            disabled={empty}
+            projectId={project.id}
+            epub
+          />
         </div>
       </div>
 
@@ -256,7 +268,7 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
                         {/* Texte déjà nettoyé (fiche ou document) : rendu tel quel. */}
                         <div className="manuscript-text" dangerouslySetInnerHTML={{ __html: entry.html }} />
                         {entry.source === "documents" && (
-                          <p className="mt-1 flex items-center justify-end gap-1 font-sans text-[0.65rem] text-muted-foreground">
+                          <p className="mt-1 flex items-center justify-end gap-1 font-sans text-xs text-muted-foreground">
                             <FileText className="size-3" aria-hidden="true" />
                             {t("reading.fromDocuments")}
                           </p>

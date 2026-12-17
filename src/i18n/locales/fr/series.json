@@ -342,5 +342,18 @@
     "seasons": "Saisons et épisodes",
     "export": "Exporter la bible",
     "exportTitle": "Exporter la bible de la série"
+  },
+  "arcs": {
+    "title": "Arcs de la saison",
+    "lane": "Trame",
+    "openBoard": "Ouvrir la trame",
+    "empty": "Aucune trame n'avance encore dans ces épisodes. Reliez les événements de la Trame aux scènes depuis leur fiche.",
+    "unplaced_one": "{{count}} événement raconté dans aucun épisode",
+    "unplaced_other": "{{count}} événements racontés dans aucun épisode",
+    "gaps_one": "absente d'{{count}} épisode en cours d'arc",
+    "gaps_other": "absente de {{count}} épisodes en cours d'arc",
+    "untitled": "Sans titre",
+    "cell_one": "{{lane}}, {{episode}} : {{count}} événement",
+    "cell_other": "{{lane}}, {{episode}} : {{count}} événements"
   }
 }

@@ -48,7 +48,7 @@ export function BoardLinks({ inline = false, projectId, links, onChange }: Board
         {/* Toujours affiché (même 0), sur une largeur fixe de trois chiffres : le bouton ne bouge pas quand le nombre grandit. */}
         <span
           className={cn(
-            "inline-flex w-[calc(3ch+0.75rem)] justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums",
+            "inline-flex w-[calc(3ch+0.75rem)] justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums",
             shown.length > 0 ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
           )}
         >
@@ -127,7 +127,7 @@ function LinkPicker({
           <>
             {chosen.length > 0 && (
               <section aria-labelledby="link-group-chosen" className="rounded-lg border border-primary/30 bg-primary/5 p-1.5">
-                <h3 id="link-group-chosen" className="mb-1 flex items-center gap-1.5 px-1 text-[0.7rem] font-semibold tracking-wide text-primary uppercase">
+                <h3 id="link-group-chosen" className="mb-1 flex items-center gap-1.5 px-1 text-xs font-semibold tracking-wide text-primary uppercase">
                   <Check className="size-3.5" aria-hidden="true" />
                   {t("boards.links.chosen", { count: chosen.length })}
                 </h3>
@@ -161,7 +161,7 @@ function LinkPicker({
                 <section key={group.kind} aria-labelledby={`link-group-${group.kind}`}>
                   <h3
                     id={`link-group-${group.kind}`}
-                    className="mb-1 flex items-center gap-1.5 px-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase"
+                    className="mb-1 flex items-center gap-1.5 px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
                   >
                     <Icon className="size-3.5" aria-hidden="true" />
                     {t(`boards.links.kinds.${group.kind}`)}

@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { BookOpenText, FileText, ListTree, PanelLeftClose, PanelLeftOpen, PenLine, RefreshCw, FileUp } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { ExportMenu } from "@/components/novel/ExportMenu";
-import { ProgressBar } from "@/components/novel/NovelSheetCards";
 import { useManuscript } from "@/components/novel/useManuscript";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import { Button } from "@/components/ui/button";
@@ -17,7 +16,8 @@ import { useAuthStore } from "@/stores/authStore";
 import type { Project, StructureNode } from "@/types";
 import "@/components/novel/manuscript.css";
 import { IconSwap } from "@/components/common/IconSwap";
-import { TabLoading } from "@/components/common/TabLoading";
+import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
+import { readStored, writeStored } from "@/lib/storage";
 
 interface ManuscriptViewProps {
   project: Project;
@@ -33,14 +33,14 @@ const TOC_KEY = "ganis.manuscript.toc";
  * copie n'est gardée : déplacer une scène dans le plan la déplace ici.
  */
 export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptViewProps) {
-  const { t } = useTranslation("novel");
+  const { t, i18n } = useTranslation("novel");
   const { structure, labelOf } = useProjectStructure(project.id);
   const username = useAuthStore((s) => s.user?.username ?? null);
   const label = useCallback((node: StructureNode) => labelOf(node), [labelOf]);
   const manuscript = useManuscript(project.id, label);
   const [toc, setToc] = useState(() => {
     try {
-      return localStorage.getItem(TOC_KEY) !== "0";
+      return readStored(TOC_KEY) !== "0";
     } catch {
       return true;
     }
@@ -55,7 +55,7 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
   function toggleToc() {
     setToc(!toc);
     try {
-      localStorage.setItem(TOC_KEY, toc ? "0" : "1");
+      writeStored(TOC_KEY, toc ? "0" : "1");
     } catch {
       // Préférence gardée pour cette séance.
     }
@@ -87,6 +87,8 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
     const rounded = total < 1000 ? total : Math.round(total / 1000) * 1000;
     return {
       title: project.name,
+      author: username || undefined,
+      language: i18n.language.slice(0, 2),
       subtitle: [...(username ? [username] : []), t("manuscript.approxWords", { words: rounded.toLocaleString() })],
       titlePage: true,
       blocks,
@@ -94,11 +96,7 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
   }
 
   if (!structure || !manuscript.ready) {
-    return (
-      <main className="flex min-h-0 flex-1 items-center justify-center text-sm text-muted-foreground">
-        <TabLoading label={t("text.loading")} />
-      </main>
-    );
+    return <ManuscriptSkeleton label={t("text.loading")} toc={toc} />;
   }
 
   const empty = !manuscript.entries.some((e) => e.kind === "text");
@@ -112,20 +110,22 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
         <Button variant="ghost" size="icon-sm" onClick={toggleToc} aria-label={t("manuscript.toc")} aria-expanded={toc} title={t("manuscript.toc")}>
           <IconSwap state={toc}>{toc ? <PanelLeftClose /> : <PanelLeftOpen />}</IconSwap>
         </Button>
-        {/* Une seule ligne (résumé puis objectif) : même hauteur que les autres barres. */}
+        {/* Une seule ligne, sobre : le nombre de mots. Durée de lecture et
+            objectif sont dans l’info-bulle. */}
         <div className="flex min-w-0 items-center gap-3">
-          <p className="truncate text-sm font-medium tabular-nums">
-            {t("manuscript.summary", { words: t("words", { count: total }), minutes: readingMinutes(total) })}
+          <p
+            className="truncate text-sm font-medium tabular-nums"
+            title={[
+              t("manuscript.reading", { minutes: readingMinutes(total).toLocaleString(i18n.language) }),
+              percent !== null && goal
+                ? t("manuscript.goalLine", { percent: t("percent", { value: percent }), goal: goal.toLocaleString(i18n.language) })
+                : null,
+            ]
+              .filter(Boolean)
+              .join("\n")}
+          >
+            {t("manuscript.words", { count: total, value: total.toLocaleString(i18n.language) })}
           </p>
-          {percent !== null && goal && (
-            <div
-              className="flex shrink-0 items-center gap-2"
-              title={t("manuscript.goalLine", { percent: t("percent", { value: percent }), goal: goal.toLocaleString() })}
-            >
-              <ProgressBar percent={percent} className="w-28" />
-              <span className="text-xs text-muted-foreground tabular-nums">{t("percent", { value: percent })}</span>
-            </div>
-          )}
         </div>
         <div className="ml-auto flex items-center gap-2">
           {manuscript.loading && (
@@ -138,7 +138,15 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
             <RefreshCw />
             {t("manuscript.refresh")}
           </Button>
-          <ExportMenu label={t("manuscript.export")} dialogTitle={t("manuscript.dialogTitle")} fileBase={project.name} build={buildExport} disabled={empty} />
+          <ExportMenu
+            label={t("manuscript.export")}
+            dialogTitle={t("manuscript.dialogTitle")}
+            fileBase={project.name}
+            build={buildExport}
+            disabled={empty}
+            projectId={project.id}
+            epub
+          />
         </div>
       </div>
 
@@ -224,7 +232,7 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
                           {labelOf(entry.node)}
                         </button>
                         {entry.source === "documents" && (
-                          <p className="mt-1 max-w-56 text-right text-[0.65rem] leading-tight text-muted-foreground">{t("manuscript.fromDocuments")}</p>
+                          <p className="mt-1 max-w-56 text-right text-xs leading-tight text-muted-foreground">{t("manuscript.fromDocuments")}</p>
                         )}
                       </div>
                     </section>
@@ -235,6 +243,68 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
           )}
         </div>
       </div>
+    </main>
+  );
+}
+
+/** Un paragraphe du manuscrit : lignes à l'interligne du livre, la première en retrait. */
+function ManuscriptParagraphSkeleton({ lines, indent = true }: { lines: number; indent?: boolean }) {
+  return (
+    <div>
+      {Array.from({ length: lines }, (_, line) => (
+        <SkeletonLine key={line} className={cn(line === 0 && indent && "pl-[1.5em]")} width={line === lines - 1 ? widthAt(lines) : "w-full"} />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Chargement du manuscrit (et de la lecture de l'histoire) : même barre, même sommaire et même page de livre
+ * (titre, titre de chapitre centré, paragraphes justifiés avec retrait).
+ */
+export function ManuscriptSkeleton({ label, toc, summary = true }: { label: string; toc: boolean; summary?: boolean }) {
+  return (
+    <main className="flex min-h-0 flex-1 flex-col">
+      <SkeletonStatus label={label} className="flex min-h-0 flex-1 flex-col">
+        <div className="flex items-center gap-3 border-b bg-card/60 px-3 py-2">
+          <Skeleton className="size-7 rounded-md" />
+          {summary && <SkeletonLine className="text-sm" width="w-28" />}
+          <div className="ml-auto flex items-center gap-2">
+            <Skeleton className="h-8 w-28 rounded-md" />
+            <Skeleton className="h-8 w-24 rounded-md" />
+          </div>
+        </div>
+        <div className="flex min-h-0 flex-1 overflow-hidden">
+          {toc && (
+            <div className="w-60 shrink-0 border-r bg-card/40 py-2">
+              {Array.from({ length: 8 }, (_, index) => (
+                <div
+                  key={index}
+                  className="flex items-center justify-between gap-2 py-1.5 pr-3 text-sm"
+                  style={{ paddingLeft: `${0.75 + (index % 3 === 0 ? 0 : 0.75)}rem` }}
+                >
+                  <SkeletonLine className="min-w-0 flex-1" width={widthAt(index)} />
+                  <SkeletonLine className="text-xs" width="w-8" />
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="min-h-0 flex-1 overflow-hidden">
+            <div className="manuscript mx-auto max-w-[42rem] px-8 py-12">
+              <div className="mb-16">
+                <SkeletonLine className="manuscript-title justify-center" width="w-1/2" />
+                <SkeletonLine className="mt-2 justify-center text-sm" width="w-24" />
+              </div>
+              <div className="manuscript-heading depth-0">
+                <SkeletonLine className="justify-center" width="w-1/3" />
+              </div>
+              <ManuscriptParagraphSkeleton lines={5} indent={false} />
+              <ManuscriptParagraphSkeleton lines={4} />
+              <ManuscriptParagraphSkeleton lines={6} />
+            </div>
+          </div>
+        </div>
+      </SkeletonStatus>
     </main>
   );
 }

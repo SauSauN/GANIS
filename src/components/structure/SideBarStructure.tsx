@@ -9,6 +9,7 @@ import { buildStructureTree, flattenVisible, structureNodeTabId } from "@/lib/st
 import { activeGuide } from "@/lib/treeGuides";
 import { cn } from "@/lib/utils";
 import { IconSwap } from "@/components/common/IconSwap";
+import { SkeletonTree } from "@/components/ui/skeleton";
 
 /** Au-delà, seules les lignes visibles de l'arborescence sont créées (voir `StructurePlanView`). */
 const VIRTUAL_FROM = 300;
@@ -67,13 +68,13 @@ export function SideBarStructure({ projectId, activeTab, onOpenFeature }: SideBa
 
   return (
     <section aria-labelledby="sidebar-structure" className="mt-4 flex min-h-0 flex-1 flex-col">
-      <h3 id="sidebar-structure" className="px-4 pb-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
+      <h3 id="sidebar-structure" className="px-4 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         {t("sidebar.title")}
         {total > 0 && ` (${total})`}
       </h3>
 
       {!structure ? (
-        <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
+        <SkeletonTree label={t("sidebar.loading")} tree />
       ) : total === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t("sidebar.empty")}</p>
       ) : (

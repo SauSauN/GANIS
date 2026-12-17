@@ -84,6 +84,7 @@
   "create": {
     "title": "What do you want to create?",
     "description": "Pick with the mouse or type the number.",
+    "last": "Last choice",
     "character": "A character",
     "location": "A location",
     "structure": "A structure item",

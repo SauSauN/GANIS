@@ -28,7 +28,7 @@ import {
 import { CoherenceTrashSection } from "@/components/coherence/CoherenceTrashSection";
 import { useCoherenceAnalysis } from "@/components/coherence/useCoherenceAnalysis";
 import { SelectionBar, SelectionCheckbox } from "@/components/common/SelectionBar";
-import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { PageShell } from "@/components/workspace/views/PageShell";
@@ -37,7 +37,7 @@ import { useSelection } from "@/lib/useSelection";
 import { cn } from "@/lib/utils";
 import { useTrashStore } from "@/stores/trashStore";
 import type { TrashItem, TrashKind } from "@/types";
-import { TabLoading } from "@/components/common/TabLoading";
+import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 
 const NO_ITEMS: TrashItem[] = [];
 
@@ -176,7 +176,28 @@ export function TrashView({ projectId, feature }: TrashViewProps) {
       )}
 
       {!loaded && !error ? (
-        <TabLoading label={t("view.loading")} />
+        // Même bloc que la corbeille : jours, puis lignes (case, pastille, nom et date, boutons).
+        <SkeletonStatus label={t("view.loading")} className="space-y-6">
+          {[4, 2].map((rows, group) => (
+            <section key={group}>
+              <SkeletonLine className="mb-2 text-xs" width="w-24" />
+              <div className="divide-y overflow-hidden rounded-xl border bg-card shadow-sm">
+                {Array.from({ length: rows }, (_, index) => (
+                  <div key={index} className="flex items-center gap-3 px-4 py-3">
+                    <Skeleton className="size-4 shrink-0 rounded" />
+                    <Skeleton className="size-9 shrink-0 rounded-lg" />
+                    <div className="min-w-0 flex-1">
+                      <SkeletonLine width={widthAt(group * 4 + index)} />
+                      <SkeletonLine className="text-xs" width="w-40" />
+                    </div>
+                    <Skeleton className="h-8 w-28 shrink-0 rounded-md" />
+                    <Skeleton className="size-8 shrink-0 rounded-md" />
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+        </SkeletonStatus>
       ) : items.length === 0 ? (
         // Rien de supprimé mais des signalements ignorés : seule leur liste s'affiche.
         hasDismissed ? null : (

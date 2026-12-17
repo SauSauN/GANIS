@@ -85,7 +85,7 @@ export function WorldTypePicker({
             const selected = types.some((item) => item.id === value);
 
             return (
-              <section key={category} className="flex flex-col rounded-lg border bg-card p-4" aria-label={labels.category(category)}>
+              <section key={category} className="flex flex-col rounded-xl border bg-card p-4" aria-label={labels.category(category)}>
                 <div className="mb-3 flex items-start gap-3">
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-md" style={categoryTint(module, category)}>
                     <CategoryIcon className="size-4.5" aria-hidden="true" />
@@ -104,7 +104,7 @@ export function WorldTypePicker({
                   className={cn(
                     // En bas de la carte : les listes restent alignées, même sous une description courte.
                     "mt-auto h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none",
-                    "focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+                    "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50",
                     selected && "border-primary",
                   )}
                 >

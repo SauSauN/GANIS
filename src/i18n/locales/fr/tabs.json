@@ -29,5 +29,8 @@
     "closeRight": "Fermer les onglets à droite",
     "closeAll": "Fermer tous les onglets",
     "pinnedNote": "Les onglets épinglés restent ouverts."
+  },
+  "screen": {
+    "closeHint": "Fermer l'écran : {{keys}}"
   }
 }

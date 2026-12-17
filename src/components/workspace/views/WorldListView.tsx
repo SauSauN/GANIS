@@ -21,7 +21,8 @@ import { buildWorldTree, catalogOf, createFeatureOf, defaultStatus, findType, fl
 import { useWorldEntries, useWorldImageUrl, useWorldStore } from "@/stores/worldStore";
 import type { CustomLocationType, SpeciesNature, WorldEntry, WorldModule } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonFilterBar, SkeletonLine, SkeletonProfileGrid, SkeletonStatus, SkeletonTreeRows } from "@/components/ui/skeleton";
+import { readStored, writeStored } from "@/lib/storage";
 
 type Layout = "tree" | "grid";
 
@@ -33,7 +34,7 @@ const layoutKey = (module: WorldModule) => `ganis.world.${module}.layout`;
 
 function loadLayout(module: WorldModule): Layout {
   try {
-    return localStorage.getItem(layoutKey(module)) === "grid" ? "grid" : "tree";
+    return readStored(layoutKey(module)) === "grid" ? "grid" : "tree";
   } catch {
     return "tree";
   }
@@ -41,7 +42,7 @@ function loadLayout(module: WorldModule): Layout {
 
 function saveLayout(module: WorldModule, layout: Layout) {
   try {
-    localStorage.setItem(layoutKey(module), layout);
+    writeStored(layoutKey(module), layout);
   } catch {
     // Stockage indisponible : choix gardé pour cette session seulement.
   }
@@ -175,7 +176,7 @@ export function WorldListView({
 
   if (!loaded) {
     return (
-      <PageShell title={feature.label}>
+      <PageShell title={feature.label} description={error ? undefined : <SkeletonLine className="text-sm leading-6" width="w-28" />} actions={createButton}>
         {error ? (
           <div className="space-y-3">
             <p role="alert" className="text-sm text-destructive">
@@ -186,7 +187,11 @@ export function WorldListView({
             </Button>
           </div>
         ) : (
-          <TabLoading label={t("list.loading")} />
+          // Même bloc que la liste chargée : barre de filtres, puis cartes ou arborescence.
+          <SkeletonStatus label={t("list.loading")}>
+            <SkeletonFilterBar selects={["w-52", "w-48"]} />
+            {layout === "grid" ? <SkeletonProfileGrid /> : <SkeletonTreeRows />}
+          </SkeletonStatus>
         )}
       </PageShell>
     );

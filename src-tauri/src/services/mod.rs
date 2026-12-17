@@ -15,6 +15,7 @@ pub mod glossary_service;
 pub mod board_service;
 pub mod character_arc_service;
 pub mod coherence_service;
+pub mod publishing_service;
 pub mod history_service;
 pub mod keyring_service;
 pub mod location_service;

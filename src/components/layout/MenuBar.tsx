@@ -466,7 +466,7 @@ export function MenuBar() {
               role="menu"
               aria-label={id === "all" ? t("label") : t(`menus.${id}`)}
               className={cn(
-                "absolute top-full left-0 z-[70] mt-1 min-w-64 rounded-lg border bg-popover p-1 text-popover-foreground shadow-xl",
+                "absolute top-full left-0 z-(--z-popover) mt-1 min-w-64 rounded-lg border bg-popover p-1 text-popover-foreground shadow-xl",
                 id === "all" && "max-h-[calc(100vh-3rem)] overflow-y-auto",
               )}
             >

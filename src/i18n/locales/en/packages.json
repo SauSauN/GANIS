@@ -76,7 +76,7 @@
     },
     "ganis.editeur": {
       "name": "Editor",
-      "description": "The calm colors of a code editor: neutral greys and blue."
+      "description": "The calm colors of a code editor: neutral greys and GANIS blue."
     }
   },
   "mine": {
@@ -134,7 +134,7 @@
       "light": "Light",
       "dark": "Dark",
       "copyFrom": "Copy from {{mode}} mode",
-      "invalid": "Invalid color (format: #RRGGBB).",
+      "invalid": "Color not recognized. Examples: #5B65DC, #ABC or rgb(91, 101, 220).",
       "groups": {
         "surfaces": "Surfaces",
         "text": "Text",

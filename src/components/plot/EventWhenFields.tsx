@@ -186,7 +186,7 @@ function DateFields({
 function FieldBlock({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
     <div className="min-w-0 space-y-1.5">
-      <Label htmlFor={id} className="text-[0.8rem] font-normal text-muted-foreground [overflow-wrap:anywhere]">
+      <Label htmlFor={id} className="text-xs font-normal text-muted-foreground [overflow-wrap:anywhere]">
         {label}
       </Label>
       {children}

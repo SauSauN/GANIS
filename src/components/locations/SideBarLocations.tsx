@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { useProjectLocations } from "@/stores/locationStore";
 import { useSheetDisplay } from "@/stores/sheetDisplayStore";
 import { IconSwap } from "@/components/common/IconSwap";
+import { SkeletonTree } from "@/components/ui/skeleton";
 
 interface SideBarLocationsProps {
   projectId: string;
@@ -54,7 +55,7 @@ export function SideBarLocations({ projectId, activeTab, onOpenFeature }: SideBa
 
   return (
     <section aria-labelledby="sidebar-locations" className="mt-4 flex min-h-0 flex-1 flex-col">
-      <h3 id="sidebar-locations" className="px-4 pb-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
+      <h3 id="sidebar-locations" className="px-4 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         {t("sidebar.title")}
         {loaded && locations.length > 0 && ` (${locations.length})`}
       </h3>
@@ -64,7 +65,7 @@ export function SideBarLocations({ projectId, activeTab, onOpenFeature }: SideBa
           {error}
         </p>
       ) : !loaded ? (
-        <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
+        <SkeletonTree label={t("sidebar.loading")} tree />
       ) : locations.length === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t("sidebar.empty")}</p>
       ) : (

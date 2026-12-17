@@ -25,6 +25,7 @@ import { errorText } from "@/lib/errors";
 import { InfoTip } from "@/components/common/InfoTip";
 import { IconSwap } from "@/components/common/IconSwap";
 import { useInspectorSlot } from "@/components/ui/inspectorSlot";
+import { keepFocusInside } from "@/components/ui/dialog";
 
 interface RelationDialogProps {
   projectId: string;
@@ -140,6 +141,16 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
     setTabPanel(anchorRef.current?.closest<HTMLElement>('[role="tabpanel"]') ?? null);
   }, [open, fullscreen, inPanel]);
   const relationColors = useRelationColors();
+
+  // Panneau modal (hors inspecteur) : Tab reste dans le panneau.
+  useEffect(() => {
+    if (!open || inPanel) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Tab" && panelRef.current) keepFocusInside(event, panelRef.current);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open, inPanel]);
 
   const { characters: cast } = useProjectCharacters(projectId);
   const [draft, setDraft] = useState<RelationInput>(emptyRelation());
@@ -305,7 +316,7 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
                 >
                   <IconSwap state={draft.directed}>{draft.directed ? <ArrowRight className="size-4" /> : <ArrowLeftRight className="size-4" />}</IconSwap>
                 </button>
-                <span className="text-[0.7rem] font-medium text-muted-foreground">{draft.directed ? t("form.oneWay") : t("form.mutual")}</span>
+                <span className="text-xs font-medium text-muted-foreground">{draft.directed ? t("form.oneWay") : t("form.mutual")}</span>
                 <Button
                   type="button"
                   variant="ghost"
@@ -541,7 +552,7 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
   );
 
   const drawer = (
-    <div className={cn("z-50 flex justify-end", host ? "absolute inset-0" : "fixed inset-0")}>
+    <div className={cn("z-(--z-dialog) flex justify-end", host ? "absolute inset-0" : "fixed inset-0")}>
       {/* Voile léger : un clic à côté ferme le panneau. */}
       <button type="button" aria-label={t("form.cancel")} tabIndex={-1} onClick={() => !busy && onClose()} className="flex-1 cursor-default bg-background/30" />
       {panel}

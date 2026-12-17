@@ -8,6 +8,7 @@ import { useInspectorSave } from "@/components/ui/inspectorSlot";
 import { LinkList, LinkRow } from "@/components/links/LinkRow";
 import { CollapsibleCard, useBareCards, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
 import { boardLinksTo, boardTabId, type BoardLinkKind } from "@/lib/boards";
+import { cn } from "@/lib/utils";
 import { useBoardStore, useProjectBoards } from "@/stores/boardStore";
 
 interface LinkedBoardsCardProps {
@@ -76,8 +77,9 @@ export function LinkedBoardsCard({ projectId, target, name, onOpenFeature }: Lin
       <DialogHeader>
         <DialogTitle>{t("boards.links.link")}</DialogTitle>
       </DialogHeader>
-      {/* Liste à cocher : on peut en relier plusieurs d'un coup. */}
-      <div className="mt-4 max-h-80 space-y-1 overflow-y-auto pr-1">
+      {/* Liste à cocher : on peut en relier plusieurs d'un coup. Dans l'inspecteur,
+          elle prend toute la largeur et défile avec lui (pas de cadre limité). */}
+      <div className={cn("mt-4 space-y-1", !inPanel && "max-h-80 overflow-y-auto pr-1")}>
         {others.map((board) => (
           <label key={board.id} className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-sm hover:bg-muted/60">
             <input type="checkbox" className="size-4 shrink-0 accent-primary" checked={checked.has(board.id)} onChange={() => toggle(board.id)} />

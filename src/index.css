@@ -63,6 +63,14 @@
  * Les valeurs marquées (dérivé) ne figurent pas dans ta table : ajustables.
  */
 :root {
+  /* Couches (z-index), du plus bas au plus haut. Les valeurs 0 à 40 de
+     Tailwind restent pour l'empilement à l'intérieur d'un écran. */
+  --z-dialog: 50; /* fenêtres et panneaux modaux */
+  --z-popover: 60; /* menus, listes, popovers, notifications */
+  --z-notice: 65; /* progression d'une tâche longue, au-dessus des notifications */
+  --z-tooltip: 70; /* infobulles */
+  --z-lock: 100; /* verrouillage après inactivité */
+
   /* Images du panneau du milieu (Paramètres › Apparence). */
   --panel-thumb: 1.5rem;
   --background: #fafafd;
@@ -509,6 +517,31 @@
   }
 }
 
+/* Squelettes de chargement (components/ui/skeleton.tsx) : blocs gris qui
+   respirent doucement. La teinte vient du texte, pas d'une couleur fixe :
+   le bloc reste visible sur tous les thèmes, clairs comme sombres. */
+@keyframes skeleton-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+/* Dans une couche : une classe utilitaire (bg-…) peut changer la teinte. */
+@layer components {
+  .skeleton {
+    background-color: color-mix(in oklab, var(--foreground) 12%, transparent);
+    animation: skeleton-breathe 1.6s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none !important;
+  }
+}
+
 /* Démarrage : cinq points qui traversent l'écran de gauche à droite, comme
    le chargement de Windows. Chaque point part un peu après le précédent,
    arrive vite, ralentit au milieu (les points se regroupent), puis repart
@@ -754,6 +787,28 @@
    remplacer. Hors couche Tailwind : l'emporte sur `p-8`, `pb-8`… */
 .screen-scroll {
   padding-bottom: calc(var(--screen-scroll-pad, 0px) + 80px);
+}
+
+/* ============================================================
+   GANIS — ZONE CLIQUABLE DES PETITS BOUTONS (loi de Fitts)
+   ============================================================
+   Les boutons de 20 à 28 px (icônes des barres, croix, « … ») gardent
+   leur dessin, mais leur zone cliquable fait au moins 32 × 32 px : un
+   pseudo-élément invisible, centré, la prolonge. Couche de base : un
+   bouton placé en `absolute` par un utilitaire le reste. */
+@layer base {
+  :where(button, a, [role="button"]):where(.size-5, .size-6, .size-7, .h-5, .h-6, .h-7) {
+    position: relative;
+  }
+  :where(button, a, [role="button"]):where(.size-5, .size-6, .size-7, .h-5, .h-6, .h-7)::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 2rem);
+    height: max(100%, 2rem);
+    translate: -50% -50%;
+  }
 }
 
 /* ============================================================

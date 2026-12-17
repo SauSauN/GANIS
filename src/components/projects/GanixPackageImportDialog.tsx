@@ -142,7 +142,7 @@ export function GanixPackageImportDialog({ project, pkg, onClose, onApplied }: G
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
                       {t(`ganixpkg.sections.${section}`)}
-                      <span className="rounded border px-1.5 py-px text-[0.7rem] font-normal text-muted-foreground">
+                      <span className="rounded border px-1.5 py-px text-xs font-normal text-muted-foreground">
                         {replaces ? t("ganixpkg.effects.replace") : t("ganixpkg.effects.merge")}
                       </span>
                     </span>

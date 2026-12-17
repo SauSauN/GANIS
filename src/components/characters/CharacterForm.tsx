@@ -27,6 +27,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { CharacterDetailLevel } from "@/types";
 import { InfoTip } from "@/components/common/InfoTip";
+import { readStored, writeStored } from "@/lib/storage";
 
 export interface PortraitControls {
   /** Clé de couleur des initiales (identifiant du personnage, ou provisoire). */
@@ -84,7 +85,7 @@ const COLLAPSED_KEY = "ganis.characterSheet.collapsed";
 
 function loadCollapsed(): Set<CharacterDetailLevel> {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? "[]");
+    const raw: unknown = JSON.parse(readStored(COLLAPSED_KEY) ?? "[]");
     return new Set(Array.isArray(raw) ? (raw as CharacterDetailLevel[]) : []);
   } catch {
     return new Set();
@@ -93,7 +94,7 @@ function loadCollapsed(): Set<CharacterDetailLevel> {
 
 function saveCollapsed(collapsed: Set<CharacterDetailLevel>) {
   try {
-    localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsed]));
+    writeStored(COLLAPSED_KEY, JSON.stringify([...collapsed]));
   } catch {
     // Stockage indisponible : le choix vaut pour cette fiche seulement.
   }
@@ -121,7 +122,7 @@ function Field({
   if (compact) {
     return (
       <div className="space-y-1.5">
-        <Label htmlFor={id} className="min-w-0 text-[0.8rem] font-normal text-muted-foreground [overflow-wrap:anywhere]">
+        <Label htmlFor={id} className="min-w-0 text-xs font-normal text-muted-foreground [overflow-wrap:anywhere]">
           {label}
         </Label>
         <div className="min-w-0">{children(id)}</div>
@@ -277,7 +278,7 @@ export function CharacterSheet({
     return (
       <>
         <div className="space-y-2 @md:col-span-2">
-          <p className={cn("text-sm font-medium", compact && "text-[0.8rem] font-normal text-muted-foreground")}>{label("fullName")}</p>
+          <p className={cn("text-sm font-medium", compact && "text-xs font-normal text-muted-foreground")}>{label("fullName")}</p>
           <div className={cn("grid gap-4", compact ? "gap-2" : "@md:grid-cols-2")}>
             <Input
               aria-label={label("firstName")}

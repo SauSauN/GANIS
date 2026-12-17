@@ -1,10 +1,24 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, ChevronRight, FilePlus2, Folder, FolderLock, FolderOpen, FolderPlus, NotebookText, Pencil, Pin, Trash2 } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  FilePlus2,
+  Folder,
+  FolderLock,
+  FolderOpen,
+  FolderPlus,
+  MoreHorizontal,
+  NotebookText,
+  Pencil,
+  Pin,
+  Trash2,
+} from "lucide-react";
+import { ActionMenu } from "@/components/documents/ActionMenu";
 import { TreeGuides } from "@/components/common/TreeGuides";
 import { NoteItemMenu } from "@/components/common/PanelItemMenus";
-import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { activeGuide } from "@/lib/treeGuides";
 import { buildFolderTree, folderAndDescendants, MAX_FOLDER_NAME, noteTabId, notesIn, type FolderNode } from "@/lib/notes";
 import { cn } from "@/lib/utils";
@@ -17,6 +31,7 @@ const VIRTUAL_FROM = 300;
 /** Hauteur d'une ligne de l'arbre, avant mesure. */
 const ROW_HEIGHT = 28;
 import { IconSwap } from "@/components/common/IconSwap";
+import { SkeletonTree } from "@/components/ui/skeleton";
 
 interface SideBarNotesProps {
   projectId: string;
@@ -93,7 +108,7 @@ function FolderNameInput({
       onKeyDown={onKeyDown}
       onBlur={() => void submit()}
       onFocus={(event) => event.target.select()}
-      className="h-6 min-w-0 flex-1 rounded-lg border border-input bg-background px-1.5 text-sm outline-none focus:ring-2 focus:ring-ring"
+      className="h-6 min-w-0 flex-1 rounded-lg border border-input bg-background px-1.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
     />
   );
 }
@@ -312,7 +327,7 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
         onDragLeave={() => setDropTarget(null)}
         onDrop={(event) => void onDrop(event, null)}
       >
-        <h3 id="sidebar-notes" className="flex-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
+        <h3 id="sidebar-notes" className="flex-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           {t("sidebar.title")}
           {loaded && notes.length > 0 && ` (${notes.length})`}
         </h3>
@@ -331,7 +346,7 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
           {loadError}
         </p>
       ) : !loaded ? (
-        <p className="loading-delayed px-4 text-xs text-muted-foreground">{t("sidebar.loading")}</p>
+        <SkeletonTree label={t("sidebar.loading")} tree />
       ) : rows.length === 0 ? (
         <p className="px-4 text-xs text-muted-foreground">{t("sidebar.empty")}</p>
       ) : (
@@ -421,18 +436,27 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
                   </button>
 
                   {!folder.system && (
-                    <div
-                      role="group"
-                      aria-label={t("sidebar.actions")}
-                      className="pointer-events-none absolute inset-y-0 right-0 flex items-center rounded-r-md bg-sidebar pl-1 opacity-0 transition-opacity group-focus-within/folder:pointer-events-auto group-focus-within/folder:opacity-100 group-hover/folder:pointer-events-auto group-hover/folder:opacity-100"
-                    >
-                      {iconButton(t("sidebar.newNoteIn"), <FilePlus2 className="size-3.5" />, () => void newNote(folder.id))}
-                      {iconButton(t("sidebar.newSubfolder"), <FolderPlus className="size-3.5" />, () => startFolder(folder.id))}
-                      {iconButton(t("sidebar.rename"), <Pencil className="size-3" />, () => {
-                        setDraftParent(undefined);
-                        setRenaming(folder.id);
-                      })}
-                      {iconButton(t("sidebar.delete"), <Trash2 className="size-3" />, () => setDeleting(folder))}
+                    // Un seul bouton « ⋯ » au survol ; il reste visible tant que son menu est ouvert.
+                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center rounded-r-md bg-sidebar pl-1 opacity-0 transition-opacity group-focus-within/folder:pointer-events-auto group-focus-within/folder:opacity-100 group-hover/folder:pointer-events-auto group-hover/folder:opacity-100 has-[[aria-expanded=true]]:pointer-events-auto has-[[aria-expanded=true]]:opacity-100">
+                      <ActionMenu
+                        label={t("sidebar.actions")}
+                        className="size-6 hover:bg-sidebar-accent"
+                        trigger={<MoreHorizontal className="size-3.5" />}
+                        items={[
+                          { id: "note", label: t("sidebar.newNoteIn"), icon: FilePlus2, run: () => void newNote(folder.id) },
+                          { id: "folder", label: t("sidebar.newSubfolder"), icon: FolderPlus, run: () => startFolder(folder.id) },
+                          {
+                            id: "rename",
+                            label: t("sidebar.rename"),
+                            icon: Pencil,
+                            run: () => {
+                              setDraftParent(undefined);
+                              setRenaming(folder.id);
+                            },
+                          },
+                          { id: "delete", label: t("sidebar.delete"), icon: Trash2, danger: true, separated: true, run: () => setDeleting(folder) },
+                        ]}
+                      />
                     </div>
                   )}
                 </li>

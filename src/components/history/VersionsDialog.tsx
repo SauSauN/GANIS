@@ -259,7 +259,7 @@ export function VersionsDialog({ open, onClose, projectId, kind, itemId, name }:
               onChange={(event) => setNewName(event.target.value)}
               placeholder={t("namePlaceholder")}
               aria-label={t("namePlaceholder")}
-              className="h-8 min-w-0 flex-1 rounded-lg border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+              className="h-8 min-w-0 flex-1 rounded-lg border border-input bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             />
             <Button type="submit" size="sm" variant="outline" disabled={busy || !newName.trim()} title={t("create")}>
               <Bookmark className="size-3.5" />

@@ -17,6 +17,7 @@ pub mod ganixpkg;
 pub mod glossary;
 pub mod arcs_boards;
 pub mod coherence;
+pub mod publishing;
 pub mod history;
 pub mod image_frames;
 pub mod locations;

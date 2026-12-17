@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { usePlotStore, useProjectPlot } from "@/stores/plotStore";
 import { EventPanel, LegendItem } from "./PlotTimelineParts";
 import { TabLoading } from "@/components/common/TabLoading";
+import { readStored, writeStored } from "@/lib/storage";
 const PANEL_KEY = "ganis.plot.timeline.panel";
 const LEGEND_KEY = "ganis.plot.timeline.legend";
 
@@ -71,18 +72,14 @@ interface PlotTimelineViewProps {
   onOpenFeature: (featureId: string) => void;
 }
 
-function readStored<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
-  try {
-    const value = localStorage.getItem(key) as T | null;
-    return value && allowed.includes(value) ? value : fallback;
-  } catch {
-    return fallback;
-  }
+function readChoice<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
+  const value = readStored(key) as T | null;
+  return value && allowed.includes(value) ? value : fallback;
 }
 
 function store(key: string, value: string) {
   try {
-    localStorage.setItem(key, value);
+    writeStored(key, value);
   } catch {
     // Sans stockage : le réglage vaut pour cette séance.
   }
@@ -140,7 +137,7 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
   const [zoom, setZoom] = useState<number | null>(null);
   /** Panneau de droite : l'événement choisi, les époques, ou fermé (souvenu pour ce poste). */
   const [panel, setPanelState] = useState<Panel | null>(() => {
-    const saved = readStored(PANEL_KEY, ["event", "eras", "closed", "open"] as const, "event");
+    const saved = readChoice(PANEL_KEY, ["event", "eras", "closed", "open"] as const, "event");
     return saved === "closed" ? null : saved === "eras" ? "eras" : "event";
   });
   const panelOpen = panel !== null;
@@ -150,7 +147,7 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
   }, []);
   const [undatedOpen, setUndatedOpen] = useState(true);
   /** Légende cachée par défaut, affichée à la demande (souvenue pour ce poste). */
-  const [legendOpen, setLegendOpen] = useState(() => readStored(LEGEND_KEY, ["open", "closed"] as const, "closed") === "open");
+  const [legendOpen, setLegendOpen] = useState(() => readChoice(LEGEND_KEY, ["open", "closed"] as const, "closed") === "open");
   const toggleLegend = () =>
     setLegendOpen((open) => {
       store(LEGEND_KEY, open ? "closed" : "open");

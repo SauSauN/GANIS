@@ -220,5 +220,16 @@
     "banner": "System note: it mirrors the sheet. Headings are fixed; text written under a heading is saved to the sheet, as plain text. Formatting (font, size, lists) stays in the note, and is lost for a section whose text is changed from the sheet.",
     "folder": "System folder"
   },
-  "colorLabel": "Color"
+  "colorLabel": "Color",
+  "comments": {
+    "title": "Review comments",
+    "addMenu": "Comment on the selection",
+    "note": "Remark",
+    "placeholder": "E.g. To revisit: the pace slows down here. (Ctrl+Enter to add)",
+    "add": "Add",
+    "cancel": "Cancel",
+    "show": "Show",
+    "resolve": "Resolved",
+    "resolveHint": "Removes the comment; the text does not change."
+  }
 }

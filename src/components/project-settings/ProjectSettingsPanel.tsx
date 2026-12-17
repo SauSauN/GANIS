@@ -14,8 +14,10 @@ import { WorldSettingsSection } from "@/components/world/WorldSettingsSection";
 import { StructureSettingsSection } from "@/components/structure/StructureSettingsSection";
 import { PlotSettingsSection } from "@/components/plot/PlotSettingsSection";
 import { NoteSettingsSection } from "@/components/notes/NoteSettingsSection";
+import { PublishingSection } from "@/components/project-settings/PublishingSection";
 import { PROJECT_SETTINGS_SECTIONS, type ProjectSettingsId } from "@/components/project-settings/sections";
 import { VisibilityCard } from "@/components/project-settings/VisibilityCard";
+import { NovelGoalCard } from "@/components/project-settings/NovelGoalCard";
 import { BackupsSection } from "@/components/project-settings/BackupsSection";
 import { api } from "@/lib/api";
 import { confirmGanixExport } from "@/lib/ganixExport";
@@ -27,6 +29,7 @@ import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS, type Project, type ProjectS
 import { errorText } from "@/lib/errors";
 import { PageTitleWithInfo, TitleWithInfo } from "@/components/common/TitleWithInfo";
 import { IconSwap } from "@/components/common/IconSwap";
+import { fieldBase } from "@/components/ui/field";
 
 // Les libellés français de `@/types` ne servent plus qu'à lister les valeurs ;
 // le texte affiché vient de `projects.json` (types.* et statuses.*).
@@ -37,8 +40,7 @@ const PROJECT_STATUSES = Object.keys(PROJECT_STATUS_LABELS) as ProjectStatus[];
 const MAX_NAME_LENGTH = 200;
 const MAX_DESCRIPTION_LENGTH = 5000;
 
-const fieldClass =
-  "w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+const fieldClass = fieldBase;
 
 /**
  * Cartes à couleur de fond unique (`bg-card`), en-tête et pied compris.
@@ -170,6 +172,8 @@ export function ProjectSettingsPanel({ project, section }: ProjectSettingsPanelP
         {section === "plot" && <PlotSettingsSection projectId={project.id} />}
 
         {section === "notes" && <NoteSettingsSection projectId={project.id} />}
+
+        {section === "publishing" && <PublishingSection projectId={project.id} />}
 
         {section === "backups" && <BackupsSection projectId={project.id} />}
 
@@ -376,6 +380,9 @@ function StatusSection({ project }: { project: Project }) {
           </select>
         </CardContent>
       </Card>
+
+      {/* Roman : objectif de mots, suivi dans « Suivi de rédaction ». */}
+      {project.type === "novel" && <NovelGoalCard projectId={project.id} cardClass={cardClass} cardHeaderClass={cardHeaderClass} />}
 
       {/* Organisation */}
       <Card className={cardClass}>

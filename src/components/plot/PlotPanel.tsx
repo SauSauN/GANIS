@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { StatusMark, statusProgress } from "@/components/common/StatusMark";
 import {
   ArrowLeft,
   EyeOff,
@@ -244,7 +245,7 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = 
                 event.status === s && "bg-background text-foreground shadow-sm",
               )}
             >
-              <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: STATUS_COLORS[s] }} />
+              <StatusMark color={STATUS_COLORS[s]} progress={statusProgress(STATUS_ORDER, s as PlotStatus)} />
               <span className="truncate">{t(`status.${s}`)}</span>
             </button>
           ))}
@@ -399,7 +400,7 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = 
             )}
           </div>
           {event.nodeId && links.nodes.some((n) => n.parentId === event.nodeId) && (
-            <span className="mt-1 block text-xs text-amber-700 dark:text-amber-400">{t("event.preferScene")}</span>
+            <span className="mt-1 block text-xs text-warning">{t("event.preferScene")}</span>
           )}
         </Field>
 
@@ -611,7 +612,7 @@ function LinkPanel({ projectId, data, link }: PlotPanelProps & { link: PlotLink 
     >
       {end(a, t("link.from"), la?.color)}
       {end(b, t("link.to"), lb?.color)}
-      {back && <p className="rounded-r-md border-l-[3px] border-amber-500 bg-amber-500/10 px-2.5 py-2 text-xs">{t("link.backInTime")}</p>}
+      {back && <p className="rounded-r-md border-l-[3px] border-warning bg-warning/10 px-2.5 py-2 text-xs">{t("link.backInTime")}</p>}
       <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label={t("link.kind")}>
         {LINK_KINDS.map((kind) => (
           <button

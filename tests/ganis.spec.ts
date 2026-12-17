@@ -133,8 +133,14 @@ const card = (name: string) =>
     .getByRole("main")
     .locator("div, article, li")
     .filter({ has: page.getByRole("button", { name, exact: true }) })
-    .filter({ has: page.getByRole("button", { name: "Dupliquer le projet" }) })
+    .filter({ has: page.getByRole("button", { name: "Plus d'actions" }) })
     .last();
+
+/** Action rangée dans le menu « ⋯ » de la carte d'un projet. */
+async function cardAction(name: string, action: string) {
+  await card(name).getByRole("button", { name: "Plus d'actions" }).click();
+  await page.getByRole("menuitem", { name: action }).click();
+}
 
 async function openProject(name: string) {
   await go("/dashboard");
@@ -289,10 +295,10 @@ test.describe("Tableau de bord", () => {
   });
 
   test("archiver puis désarchiver un projet", async () => {
-    await card(ROMAN).getByRole("button", { name: "Archiver le projet" }).click();
+    await cardAction(ROMAN, "Archiver le projet");
     await expect(page.getByRole("button", { name: /Archivés 1/ })).toBeVisible();
     await page.getByRole("button", { name: /Archivés 1/ }).click();
-    await card(ROMAN).getByRole("button", { name: "Désarchiver le projet" }).click();
+    await cardAction(ROMAN, "Désarchiver le projet");
     await expect(page.getByRole("button", { name: /Archivés 0/ })).toBeVisible();
     await page.getByRole("button", { name: /Projets actifs/ }).click();
     await expect(card(ROMAN)).toBeVisible();
@@ -300,11 +306,11 @@ test.describe("Tableau de bord", () => {
 
   test("dupliquer, mettre à la corbeille et restaurer un projet", async () => {
     const copie = `${MANGA} (copie)`;
-    await card(MANGA).getByRole("button", { name: "Dupliquer le projet" }).click();
+    await cardAction(MANGA, "Dupliquer le projet");
     await expect(page.getByRole("button", { name: /Projets actifs 3/ })).toBeVisible();
     await expect(card(copie)).toBeVisible();
 
-    await card(copie).getByRole("button", { name: "Supprimer le projet" }).click();
+    await cardAction(copie, "Supprimer le projet");
     await confirm("Mettre à la corbeille");
     await expect(page.getByRole("button", { name: /Corbeille 1/ })).toBeVisible();
     await expect(page.getByRole("button", { name: /Projets actifs 2/ })).toBeVisible();

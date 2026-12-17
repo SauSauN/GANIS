@@ -53,10 +53,12 @@
     },
     "peoples": {
       "label": "Peuples",
+      "full": "Peuples, cultures et religions",
       "empty": "Aucun peuple, aucune culture ni religion pour l'instant."
     },
     "magic": {
       "label": "Magie",
+      "full": "Magie et pouvoirs",
       "empty": "Aucune magie ni aucun pouvoir pour l'instant."
     }
   },

@@ -29,6 +29,7 @@ import Settings from "@/pages/Settings";
 import Packages from "@/pages/Packages";
 import Activity from "@/pages/Activity";
 import ThemeEditor from "@/pages/ThemeEditor";
+import { TitleTooltips } from "@/components/layout/TitleTooltips";
 
 export default function App() {
   return (
@@ -48,6 +49,7 @@ export default function App() {
       <HelpDialogs />
       <Toaster />
       <GlobalConfirm />
+      <TitleTooltips />
 
       {/* Avancement de l'export / import .ganix */}
       <GanixProgress />

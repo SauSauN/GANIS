@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight, Folder, Image as ImageIcon, ImagePlus, Pencil, Trash2, X } from "lucide-react";
 import { PORTRAIT_ACCEPT } from "@/lib/portraitImage";
 import { LoadingDots } from "@/components/common/LoadingDots";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ImageDownloadButton } from "@/components/common/ImageDownloadButton";
 import { useConfirmImageRemoval } from "@/components/common/useConfirmImageRemoval";
 import { useFolderOptions } from "@/components/notes/FolderSelect";
@@ -180,9 +181,7 @@ export function PhotoTile({ image, url, position, onOpen }: { image: ProjectImag
           <PhotoCaption name={name} />
         </>
       ) : (
-        <span className="flex size-full items-center justify-center">
-          <LoadingDots className="size-5 text-muted-foreground" />
-        </span>
+        <Skeleton className="size-full rounded-none" />
       )}
     </button>
   );
@@ -414,7 +413,7 @@ export function GalleryImageDialog({ image, url, folders, isFull, index, total, 
                   id="gallery-image-folder"
                   value={folderId}
                   onChange={(e) => setFolderId(e.target.value)}
-                  className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+                  className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   {/* Un dossier plein (sauf celui de l'image) ne peut pas être choisi. */}
                   <option value="" disabled={image.folderId !== null && isFull(null)}>

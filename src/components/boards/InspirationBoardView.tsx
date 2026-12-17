@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
+import { Skeleton } from "@/components/ui/skeleton";
 import { NumberStepper } from "@/components/common/NumberStepper";
 import { BoardLinks } from "@/components/boards/BoardLinks";
 import { type LinkTarget, useLinkTargets } from "@/components/boards/useLinkTargets";
@@ -26,7 +27,7 @@ import { FilterResults } from "@/components/common/FilterResults";
 import { Input } from "@/components/ui/input";
 import { ColorMenu } from "@/components/common/ColorMenu";
 import { COLOR_CHOICES } from "@/lib/structure";
-import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
@@ -669,9 +670,7 @@ function ItemFace({ item, url, known }: { item: BoardItem; url: string | undefin
         ) : url ? (
           <img src={url} alt={item.text} draggable={false} className="block w-full rounded-md" />
         ) : (
-          <div className="flex aspect-[4/3] items-center justify-center rounded-md bg-muted">
-            <LoadingDots className="size-5 text-muted-foreground" />
-          </div>
+          <Skeleton className="aspect-[4/3] w-full" />
         )}
         {item.text && <p className="truncate px-0.5 pt-1.5 text-xs text-muted-foreground">{item.text}</p>}
       </div>
@@ -684,7 +683,7 @@ function ItemFace({ item, url, known }: { item: BoardItem; url: string | undefin
           {item.colors.map((color, index) => (
             <div
               key={index}
-              className="flex h-14 flex-1 items-end justify-center rounded-md pb-1 font-mono text-[9px] text-white/90 uppercase"
+              className="flex h-14 flex-1 items-end justify-center rounded-md pb-1 font-mono text-xs text-white/90 uppercase"
               style={{ background: color }}
             >
               {color.slice(1)}
@@ -751,7 +750,7 @@ function ItemEditor({
           <KindIcon className="size-4" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">{t("boards.edit")}</p>
+          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("boards.edit")}</p>
           <h2 className="truncate text-sm font-semibold">{t(`boards.kinds.${item.kind}`)}</h2>
         </div>
         <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label={tc("actions.close")} title={`${tc("actions.close")} (Échap)`}>
@@ -761,7 +760,7 @@ function ItemEditor({
 
       {/* Contenu */}
       <section className="space-y-3">
-        <p className="text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">{t("boards.content")}</p>
+        <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("boards.content")}</p>
         <label className="block space-y-1.5 text-xs font-medium">
           {textLabel}
           {item.kind === "quote" || item.kind === "note" ? (
@@ -836,7 +835,7 @@ function ItemEditor({
 
       {/* Disposition */}
       <section className="space-y-3">
-        <p className="text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">{t("boards.layout")}</p>
+        <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("boards.layout")}</p>
         {/* Libellé au-dessus du champ, comme « Texte ». */}
         <div className="space-y-1.5">
           <p className="text-xs font-medium">{t("boards.width")}</p>
@@ -909,13 +908,7 @@ function GalleryChoice({ image, url, onVisible, onPick }: { image: ProjectImage;
         title={image.caption ?? undefined}
         className="block aspect-square w-full overflow-hidden rounded-lg bg-muted shadow-sm hover:ring-2 hover:ring-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
-        {url ? (
-          <img src={url} alt={image.caption ?? ""} className="size-full object-cover" />
-        ) : (
-          <span className="flex size-full items-center justify-center">
-            <LoadingDots className="size-4 text-muted-foreground" />
-          </span>
-        )}
+        {url ? <img src={url} alt={image.caption ?? ""} className="size-full object-cover" /> : <Skeleton className="size-full rounded-none" />}
       </button>
     </li>
   );

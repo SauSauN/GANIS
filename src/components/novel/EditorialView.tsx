@@ -14,10 +14,9 @@ import { notifyError, notifySaved } from "@/lib/notify";
 import { countWordsPlain, plainText } from "@/lib/novel";
 import type { ExportDocument } from "@/lib/novelExport";
 import { useUnsavedChanges } from "@/lib/unsavedChanges";
-import { cn } from "@/lib/utils";
 import type { Editorial, Project } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
-import { TabLoading } from "@/components/common/TabLoading";
+import { Skeleton, SkeletonLine, SkeletonStatus } from "@/components/ui/skeleton";
 
 interface EditorialViewProps {
   project: Project;
@@ -130,7 +129,21 @@ export function EditorialView({ project, feature }: EditorialViewProps) {
             {error}
           </p>
         ) : (
-          <TabLoading label={t("text.loading")} />
+          // Mêmes trois cartes (pitch, résumés) : en-tête, zone de texte à sa hauteur, compteur.
+          <SkeletonStatus label={t("text.loading")} className="space-y-6">
+            {[3, 6, 16].map((rows, index) => (
+              <div key={index} className="rounded-xl border bg-card shadow-sm">
+                <div className="flex items-center justify-between gap-3 border-b px-5 py-4">
+                  <SkeletonLine className="text-base" width={["w-40", "w-28", "w-28"][index]} />
+                  <Skeleton className="h-8 w-24 rounded-md" />
+                </div>
+                <div className="px-5 py-4">
+                  <Skeleton className="rounded-lg opacity-50" style={{ height: `calc(${rows} * 1.5rem + 1rem + 2px)` }} />
+                  <SkeletonLine className="mt-1.5 text-xs" width="w-16" />
+                </div>
+              </div>
+            ))}
+          </SkeletonStatus>
         )}
       </PageShell>
     );
@@ -161,6 +174,7 @@ export function EditorialView({ project, feature }: EditorialViewProps) {
               fileBase={`${project.name} - ${t(`editorial.fileSuffix.${key}`)}`}
               build={() => exportOf(field)}
               disabled={!value.trim()}
+              projectId={project.id}
             />
           </div>
         </header>
@@ -172,10 +186,8 @@ export function EditorialView({ project, feature }: EditorialViewProps) {
             value={value}
             placeholder={t(`editorial.${key}Placeholder`)}
             onChange={(e) => setDraft({ ...draft, [field]: e.target.value })}
-            className={cn(
-              "w-full resize-y rounded-lg border border-input bg-background px-3 py-2 leading-7 outline-none focus:ring-2 focus:ring-ring",
-              field === "pitch" && "text-lg",
-            )}
+            // Même taille que le synopsis du projet.
+            className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm leading-6 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
           <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
             {t("words", { count: words })} · {t("editorial.characters", { count: value.length })}

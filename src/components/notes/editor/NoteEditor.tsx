@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import { useTranslation } from "react-i18next";
-import { BookPlus, ClipboardPaste, Copy, EyeOff, Scissors, TextSelect } from "lucide-react";
+import { BookPlus, ClipboardPaste, Copy, EyeOff, MessageSquarePlus, Scissors, TextSelect } from "lucide-react";
 import { ContextMenu } from "@/components/common/ContextMenu";
 import { runEditAction, type EditAction } from "@/lib/editCommands";
 import { toast } from "@/stores/toastStore";
@@ -9,9 +9,11 @@ import { noteExtensions } from "@/components/notes/editor/extensions";
 import { MentionImageDialog } from "@/components/notes/editor/MentionImageDialog";
 import { NoteLinksContext, useNoteLinks, type MentionItem } from "@/components/notes/editor/noteLinks";
 import { NoteToolbar } from "@/components/notes/editor/NoteToolbar";
+import { ReviewCommentsPanel } from "@/components/notes/editor/ReviewCommentsPanel";
 import { ignoreWord, refreshSpelling, type SpellMenuRequest } from "@/components/notes/editor/SpellCheck";
 import { addPersonalWord, spellLanguage, suggestWords } from "@/lib/spellcheck";
 import "@/components/notes/editor/noteEditor.css";
+import { moveMenuFocus } from "@/lib/menuKeys";
 
 interface NoteEditorProps {
   projectId: string;
@@ -59,6 +61,8 @@ export function NoteEditor({ projectId, initialContent, onChange, onReady, onOpe
   const [menu, setMenu] = useState<SpellMenuRequest | null>(null);
   /** Menu du clic droit dans le texte (à la place de celui du navigateur). */
   const [editMenu, setEditMenu] = useState<{ x: number; y: number } | null>(null);
+  /** Passage choisi pour un commentaire de relecture. */
+  const [commentDraft, setCommentDraft] = useState<{ from: number; to: number } | null>(null);
   const { t: tMenus } = useTranslation("menus");
 
   const editor = useEditor({
@@ -131,6 +135,7 @@ export function NoteEditor({ projectId, initialContent, onChange, onReady, onOpe
         >
           <EditorContent editor={editor} />
         </div>
+        {!system && <ReviewCommentsPanel editor={editor} draft={commentDraft} onDraftDone={() => setCommentDraft(null)} />}
       </div>
       {menu && <SpellMenu editor={editor} request={menu} language={spellLanguage(i18n.language)} onClose={() => setMenu(null)} />}
       {editMenu && (
@@ -144,6 +149,18 @@ export function NoteEditor({ projectId, initialContent, onChange, onReady, onOpe
             { id: "copy", label: tMenus("edit.copy"), icon: Copy, hint: "Ctrl+C", disabled: empty, run: () => edit("copy") },
             { id: "paste", label: tMenus("edit.paste"), icon: ClipboardPaste, hint: "Ctrl+V", disabled: !editable, run: () => edit("paste") },
             { id: "selectAll", label: tMenus("edit.selectAll"), icon: TextSelect, hint: "Ctrl+A", separated: true, run: () => edit("selectAll") },
+            ...(system
+              ? []
+              : [
+                  {
+                    id: "comment",
+                    label: t("comments.addMenu"),
+                    icon: MessageSquarePlus,
+                    separated: true,
+                    disabled: empty || !editable,
+                    run: () => setCommentDraft({ from: editor.state.selection.from, to: editor.state.selection.to }),
+                  },
+                ]),
           ]}
         />
       )}
@@ -211,7 +228,8 @@ function SpellMenu({ editor, request, language, onClose }: { editor: Editor; req
       ref={ref}
       role="menu"
       aria-label={t("spell.menu")}
-      className="fixed z-[70] w-60 rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg"
+      onKeyDown={(event) => moveMenuFocus(event, event.currentTarget)}
+      className="fixed z-(--z-popover) w-60 rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg"
       style={position}
     >
       {suggestions === null && <p className="loading-delayed px-2 py-1.5 text-xs text-muted-foreground">{t("spell.loading")}</p>}

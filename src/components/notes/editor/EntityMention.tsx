@@ -123,7 +123,7 @@ const MentionList = forwardRef<ListHandle, ListProps>(function MentionList({ ite
           >
             <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1 truncate">{item.label}</span>
-            <span className="shrink-0 text-[0.7rem] text-muted-foreground">{t(`mentions.kinds.${item.kind}`)}</span>
+            <span className="shrink-0 text-xs text-muted-foreground">{t(`mentions.kinds.${item.kind}`)}</span>
           </button>
         );
       })}

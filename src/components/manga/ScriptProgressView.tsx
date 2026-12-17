@@ -1,4 +1,5 @@
 import { NumberStepper } from "@/components/common/NumberStepper";
+import { StatusMark, statusProgress } from "@/components/common/StatusMark";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, CheckCircle2, MessageSquareOff } from "lucide-react";
@@ -7,11 +8,22 @@ import { ProgressBar } from "@/components/novel/NovelSheetCards";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { PageShell } from "@/components/workspace/views/PageShell";
-import { TabLoading } from "@/components/common/TabLoading";
+import { SkeletonStats } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
-import { mangaLevels, pagesInOrder, pageStats, pageVolume, panelsByPage, panelVolume, textStats } from "@/lib/manga";
+import {
+  episodeLength,
+  isWebtoonProject,
+  mangaLevels,
+  pagesInOrder,
+  pageStats,
+  pageVolume,
+  panelsByPage,
+  panelVolume,
+  silentShare,
+  textStats,
+} from "@/lib/manga";
 import { goalPercent } from "@/lib/novel";
 import { structureNodeTabId } from "@/lib/structure";
 import { cn } from "@/lib/utils";
@@ -45,6 +57,9 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
   const settings = useMangaSettings(project.id);
   const saveSettings = useMangaStore((s) => s.saveSettings);
   const applyNode = useStructureStore((s) => s.applyNode);
+  // Webtoon : un épisode se mesure en cases à faire défiler, pas en pages.
+  const webtoon = isWebtoonProject(project);
+  const episodeTarget = webtoon ? (settings?.episodePanelsTarget ?? null) : null;
   // Erreurs en notification : la page ne bouge pas.
   const setError = (message: string | null) => {
     if (message) notifyError(message, "manga:progress");
@@ -66,8 +81,9 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
     const pages = entries.filter((e) => e.chapter?.id === chapter.id);
     const written = pages.filter((e) => (byPage.get(e.page.id)?.length ?? 0) > 0).length;
     const panelCount = pages.reduce((sum, e) => sum + (byPage.get(e.page.id)?.length ?? 0), 0);
-    const words = pageStats(pages.flatMap((e) => byPage.get(e.page.id) ?? [])).words;
-    return { chapter, pages: pages.length, written, panelCount, words };
+    const chapterPanels = pages.flatMap((e) => byPage.get(e.page.id) ?? []);
+    const words = pageStats(chapterPanels).words;
+    return { chapter, pages: pages.length, written, panelCount, words, silent: silentShare(chapterPanels) };
   });
   const all = pageStats(panels ?? []);
   const writtenPages = entries.filter((e) => (byPage.get(e.page.id)?.length ?? 0) > 0).length;
@@ -118,14 +134,20 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
     }
   }
 
-  /** Seuils de mots (case, page) ; `null` : aucun seuil. */
-  async function commitThresholds(change: { panelWordsMax?: number | null; pageWordsMax?: number | null }) {
+  /** Seuils de mots (case, page) et longueur visée d'un épisode (webtoon) ; `null` : aucun. */
+  async function commitThresholds(change: { panelWordsMax?: number | null; pageWordsMax?: number | null; episodePanelsTarget?: number | null }) {
     const clean = (v: number | null | undefined) => (v === null || v === undefined ? null : Math.max(0, Math.round(v)) || null);
     const next = {
       panelWordsMax: "panelWordsMax" in change ? clean(change.panelWordsMax) : (settings?.panelWordsMax ?? null),
       pageWordsMax: "pageWordsMax" in change ? clean(change.pageWordsMax) : (settings?.pageWordsMax ?? null),
+      episodePanelsTarget: "episodePanelsTarget" in change ? clean(change.episodePanelsTarget) : (settings?.episodePanelsTarget ?? null),
     };
-    if (next.panelWordsMax === settings?.panelWordsMax && next.pageWordsMax === settings?.pageWordsMax) return;
+    if (
+      next.panelWordsMax === settings?.panelWordsMax &&
+      next.pageWordsMax === settings?.pageWordsMax &&
+      next.episodePanelsTarget === settings?.episodePanelsTarget
+    )
+      return;
     setError(null);
     try {
       await saveSettings(project.id, next);
@@ -140,7 +162,7 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
   if ((!structure || panels === null) && !panelsError) {
     return (
       <PageShell title={feature.label}>
-        <TabLoading />
+        <SkeletonStats label={t("loading", { ns: "common" })} />
       </PageShell>
     );
   }
@@ -205,12 +227,18 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
                   <th className="px-3 py-4 text-right font-medium">{t("progress.pages")}</th>
                   <th className="w-32 px-3 py-4 font-medium" />
                   <th className="px-3 py-4 text-right font-medium">{t("progress.panels")}</th>
+                  {webtoon && (
+                    <th className="px-3 py-4 text-right font-medium" title={t("progress.silentShareHint")}>
+                      {t("progress.silentShare")}
+                    </th>
+                  )}
                   <th className="px-3 py-4 text-right font-medium">{t("progress.words")}</th>
                   <th className="px-3 py-4 font-medium">{t("progress.status")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {rows.map(({ chapter, pages, written, panelCount, words }) => {
+                {rows.map(({ chapter, pages, written, panelCount, words, silent }) => {
+                  const length = episodeLength(panelCount, episodeTarget);
                   const p = goalPercent(written, chapter.pageGoal);
                   const status = scriptStatusOf(chapter);
                   return (
@@ -225,19 +253,28 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
                         <span className="text-muted-foreground"> / {chapter.pageGoal ?? pages}</span>
                       </td>
                       <td className="px-3 py-2">{p !== null && <ProgressBar percent={p} />}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">
+                      <td
+                        className={cn("px-3 py-2 text-right tabular-nums", length && length !== "ok" && "text-warning")}
+                        title={length ? t(`progress.episodeLength.${length}`, { count: panelCount, target: episodeTarget }) : undefined}
+                      >
                         {panelCount}
-                        {written > 0 && <span className="text-xs text-muted-foreground"> ({(panelCount / written).toFixed(1)})</span>}
+                        {/* Webtoon : les cases de l'épisode face à la longueur visée ; sinon, la moyenne par page. */}
+                        {episodeTarget ? (
+                          <span className="text-muted-foreground"> / {episodeTarget}</span>
+                        ) : (
+                          written > 0 && <span className="text-xs text-muted-foreground"> ({(panelCount / written).toFixed(1)})</span>
+                        )}
                       </td>
+                      {webtoon && <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">{silent === null ? "—" : `${silent} %`}</td>}
                       <td className="px-3 py-2 text-right tabular-nums">{words.toLocaleString()}</td>
                       <td className="px-3 py-2">
                         <span className="flex items-center gap-1.5">
-                          <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: SCRIPT_STATUS_COLORS[status] }} aria-hidden="true" />
+                          <StatusMark color={SCRIPT_STATUS_COLORS[status]} progress={statusProgress(SCRIPT_STATUSES, status)} />
                           <select
                             aria-label={t("progress.status")}
                             value={status}
                             onChange={(e) => void setStatus(chapter, e.target.value as ScriptStatus)}
-                            className="h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+                            className="h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                           >
                             {SCRIPT_STATUSES.map((s) => (
                               <option key={s} value={s}>
@@ -259,7 +296,23 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
         <section className="rounded-xl border bg-card shadow-sm">
           <header className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b px-5 py-3">
             <h2 className="font-semibold">{t("progress.volume")}</h2>
-            <label className="ml-auto flex items-center gap-2 text-sm">
+            {webtoon && (
+              <label className="ml-auto flex items-center gap-2 text-sm" title={t("progress.episodeTargetHint")}>
+                {t("progress.episodeTarget")}
+                <NumberStepper
+                  value={settings?.episodePanelsTarget ?? null}
+                  min={0}
+                  step={5}
+                  allowEmpty
+                  placeholder={t("progress.none")}
+                  aria-label={t("progress.episodeTarget")}
+                  onChange={(value) => void commitThresholds({ episodePanelsTarget: value })}
+                  size="sm"
+                  valueClassName="w-16"
+                />
+              </label>
+            )}
+            <label className={cn("flex items-center gap-2 text-sm", !webtoon && "ml-auto")}>
               {t("progress.panelMax")}
               <NumberStepper
                 value={settings?.panelWordsMax ?? null}

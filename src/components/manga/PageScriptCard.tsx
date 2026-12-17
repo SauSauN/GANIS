@@ -45,15 +45,15 @@ import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { IconSwap } from "@/components/common/IconSwap";
 import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
-import { TabLoading } from "@/components/common/TabLoading";
+import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 import { useInspectorSlot } from "@/components/ui/inspectorSlot";
-import { ConfirmDialog } from "@/components/notes/ConfirmDialog";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { CheckListSelect } from "@/components/common/CheckListSelect";
+import { fieldClass as sharedField, textareaClass as sharedArea } from "@/components/ui/field";
 
-const field = "w-full rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
-const select = cn(field, "h-8 pr-7");
-const area = cn(field, "resize-y py-1.5 leading-6");
+const select = sharedField("sm", "pr-7");
+const area = sharedArea("py-1.5");
 
 interface PageScriptCardProps {
   draft: PageDraft | null;
@@ -160,7 +160,19 @@ export function PageScriptCard({ draft, failed, onChange, characters, locations,
           {t("page.failed")}
         </p>
       ) : !draft || !stats ? (
-        <TabLoading label={t("page.loading")} />
+        // Mêmes cases repliées : cadre, flèche, « Case n », résumé, boutons.
+        <SkeletonStatus label={t("page.loading")} className="space-y-3">
+          {Array.from({ length: 4 }, (_, index) => (
+            <div key={index} className="flex items-center gap-2 rounded-xl border bg-card py-2 pr-2 pl-3">
+              <div className="flex min-w-0 flex-1 items-center gap-2 px-1 py-1 text-sm">
+                <Skeleton className="size-4 shrink-0 rounded" />
+                <SkeletonLine className="shrink-0" width="w-12" />
+                <SkeletonLine className="min-w-0 flex-1" width={widthAt(index)} />
+              </div>
+              <Skeleton className="size-7 shrink-0 rounded-md opacity-60" />
+            </div>
+          ))}
+        </SkeletonStatus>
       ) : (
         <div className="space-y-4">
           {volume === "high" && settings?.pageWordsMax && (
@@ -376,7 +388,7 @@ function PanelEditor(props: PanelEditorProps) {
               onChange={(e) =>
                 onChange((p) => ({ ...p, characters: p.characters.map((x) => (x.characterId === c.characterId ? { ...x, state: e.target.value } : x)) }))
               }
-              className={cn(field, "h-8 min-w-0 flex-1")}
+              className={sharedField("sm", "flex-1")}
             />
             <IconButton
               label={t("panel.removeCharacter", { name: nameOf(c.characterId) })}
@@ -497,7 +509,7 @@ function PanelEditor(props: PanelEditorProps) {
               maxLength={300}
               placeholder={t("panel.momentPlaceholder")}
               onChange={(e) => set("moment", e.target.value)}
-              className={cn(field, "h-8")}
+              className={sharedField("sm")}
             />
           </Labeled>
           <Labeled label={t("panel.setting")} help={t("panel.settingPlaceholder")}>
