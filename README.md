@@ -12,6 +12,8 @@
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB" />
 </p>
 
+<p align="center"><b>English</b> · <a href="README.fr.md">Français</a></p>
+
 GANIS gathers everything an author or screenwriter needs to build a story in one workspace: characters, places, world-building, the story outline, parallel plotlines, notes and working documents, all linked to one another, up to a readable and exportable version of the work.
 
 It is a desktop application built with **Tauri 2** (Rust back end) and **React 19** (TypeScript interface). Projects stay on the user's computer, private projects are encrypted, and the interface is available in **French and English**.
