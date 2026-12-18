@@ -86,11 +86,20 @@ export function WorldThumb({
   const frame = useImageFrame(projectId, portraitFrameKey(module, entry.id));
   const category = findType(module, entry.type, customTypes)?.category;
   const Icon = typeIcon(module, entry.type, category);
+  // Panneau du milieu : teinte douce (fond transparent, icône colorée) au
+  // lieu du dégradé plein, pour une liste calme et homogène.
+  const soft = size === "panel" && !url;
+  const tint = soft ? categoryTint(module, category) : null;
 
   return (
     <span
-      className={cn("flex shrink-0 items-center justify-center overflow-hidden text-white", THUMB_SIZES[size], className)}
-      style={url ? undefined : categoryBackdrop(module, category)}
+      className={cn(
+        "flex shrink-0 items-center justify-center overflow-hidden",
+        tint ? (tint.color ? "" : "bg-muted text-muted-foreground") : "text-white",
+        THUMB_SIZES[size],
+        className,
+      )}
+      style={url ? undefined : (tint ?? categoryBackdrop(module, category))}
       aria-hidden="true"
     >
       {url ? <img src={url} alt="" className="size-full object-cover" style={frameStyle(frame)} /> : <Icon className={THUMB_ICONS[size]} />}

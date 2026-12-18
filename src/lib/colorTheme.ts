@@ -741,6 +741,16 @@ export function useReadableText(color: string | undefined): string | undefined {
 }
 
 /**
+ * Couleur libre (trame, niveau du découpage…) adoucie pour le panneau du
+ * milieu : mêlée au gris du texte secondaire du thème, elle perd son éclat
+ * sans changer de teinte, et reste accordée au thème clair comme sombre.
+ * La couleur enregistrée, elle, ne change pas.
+ */
+export function softColor(color: string): string {
+  return `color-mix(in oklch, ${color} 70%, var(--muted-foreground))`;
+}
+
+/**
  * Couleur du texte posé SUR une couleur libre (pastille, bandeau) : blanc ou
  * presque noir, celui qui contraste le plus avec elle.
  */

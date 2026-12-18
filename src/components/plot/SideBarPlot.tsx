@@ -1,3 +1,4 @@
+import { softColor } from "@/lib/colorTheme";
 import { useTranslation } from "react-i18next";
 import { LaneItemMenu } from "@/components/common/PanelItemMenus";
 import { useProjectPlot, usePlotStore } from "@/stores/plotStore";
@@ -55,7 +56,7 @@ export function SideBarPlot({ projectId, activeTab, onOpenFeature }: SideBarPlot
                     >
                       <span
                         className={cn("size-2.5 shrink-0 rounded-full", lane.main && "ring-2 ring-offset-1 ring-offset-sidebar")}
-                        style={{ backgroundColor: lane.color, ["--tw-ring-color" as string]: lane.color }}
+                        style={{ backgroundColor: softColor(lane.color), ["--tw-ring-color" as string]: softColor(lane.color) }}
                       />
                       <span className="min-w-0 flex-1 truncate text-left">{lane.name}</span>
                       <span className="text-xs text-muted-foreground tabular-nums">{count}</span>

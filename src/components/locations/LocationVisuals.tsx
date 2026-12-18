@@ -82,11 +82,19 @@ export function LocationThumb({
   const frame = useImageFrame(projectId, portraitFrameKey("location", location.id));
   const category = findType(location.type, customTypes)?.category;
   const Icon = typeIcon(location.type, category);
+  // Panneau du milieu : teinte douce (fond transparent, icône colorée) au
+  // lieu du dégradé plein, pour une liste calme et homogène.
+  const soft = size === "panel" && !url;
 
   return (
     <span
-      className={cn("flex shrink-0 items-center justify-center overflow-hidden text-white", THUMB_SIZES[size], className)}
-      style={url ? undefined : categoryBackdrop(category)}
+      className={cn(
+        "flex shrink-0 items-center justify-center overflow-hidden",
+        soft ? (category ? "" : "bg-muted text-muted-foreground") : "text-white",
+        THUMB_SIZES[size],
+        className,
+      )}
+      style={url ? undefined : soft ? categoryTint(category) : categoryBackdrop(category)}
       aria-hidden="true"
     >
       {url ? <img src={url} alt="" className="size-full object-cover" style={frameStyle(frame)} /> : <Icon className={THUMB_ICONS[size]} />}

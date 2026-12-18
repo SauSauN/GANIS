@@ -25,7 +25,7 @@ export type TextSize = "small" | "normal" | "large";
 export const TEXT_SIZES: TextSize[] = ["small", "normal", "large"];
 
 /** Taille de base de l'interface, en pixels (toute l'interface est en rem). */
-const TEXT_SIZE_PX: Record<TextSize, number> = {
+export const TEXT_SIZE_PX: Record<TextSize, number> = {
   small: 14,
   normal: 16,
   large: 18,

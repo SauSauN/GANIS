@@ -1,3 +1,4 @@
+import { softColor } from "@/lib/colorTheme";
 import { useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useTranslation } from "react-i18next";
@@ -133,7 +134,7 @@ export function SideBarStructure({ projectId, activeTab, onOpenFeature }: SideBa
                         active && "bg-sidebar-accent",
                       )}
                     >
-                      <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: colorOf(node) }} />
+                      <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: softColor(colorOf(node)) }} />
                       <span className="min-w-0 flex-1 truncate text-left">
                         {heading.number !== null ? (
                           <>
