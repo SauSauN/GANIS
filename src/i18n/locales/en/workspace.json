@@ -3,6 +3,7 @@
   "loading": "Loading project…",
   "empty": {
     "title": "No open tabs",
-    "hint": "Pick a feature in the left panel, or find it with Ctrl+K."
+    "reminder": "To get started, pick a feature in the left panel.",
+    "neverShow": "Don't show again"
   }
 }

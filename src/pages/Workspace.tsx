@@ -26,6 +26,7 @@ import {
 import { WorkspaceScreenBar, WorkspaceTabs, type TabInfo } from "@/components/workspace/WorkspaceTabs";
 import { WorkspaceView } from "@/components/workspace/WorkspaceView";
 import { CreateChooser } from "@/components/workspace/CreateChooser";
+import { useEmptyTabsReminder } from "@/components/workspace/useEmptyTabsReminder";
 import { ProjectPrefetch } from "@/components/workspace/ProjectPrefetch";
 import { TutorialDialog } from "@/components/workspace/TutorialDialog";
 import { CommandPalette } from "@/components/search/CommandPalette";
@@ -578,6 +579,9 @@ export default function Workspace() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [maximized, activeTab]);
 
+  /** Aucun onglet ouvert depuis 45 s : rappel « Ne plus revoir ». */
+  useEmptyTabsReminder(Boolean(project) && layout.tabs.length === 0);
+
   /**
    * Si le projet est inexistant ou a été supprimé,
    * retour au tableau de bord.
@@ -1030,15 +1034,13 @@ export default function Workspace() {
                ----------------------------------------------------- */
             <main className="flex flex-1 items-center justify-center p-6">
               {/* Cadre vide : le logo de GANIS au trait (sans le « G ») et un
-                  texte qui dit quoi faire, sans bouton. */}
+                  titre, sans bouton. La consigne arrive en rappel au bout de
+                  45 s (`useEmptyTabsReminder`). */}
               <div className="flex select-none flex-col items-center gap-4 text-center">
                 {/* Couleur des icônes de la barre de gauche, un tout petit peu plus
                     foncée ; elle suit le thème. */}
                 <GanisMark letter={false} className="size-32 text-[color-mix(in_oklab,var(--muted-foreground)_88%,black)] sm:size-40" />
-                <div className="space-y-1">
-                  <p className="text-base font-medium">{t("empty.title")}</p>
-                  <p className="max-w-sm text-sm text-muted-foreground">{t("empty.hint")}</p>
-                </div>
+                <p className="text-base font-medium">{t("empty.title")}</p>
               </div>
             </main>
           )}
