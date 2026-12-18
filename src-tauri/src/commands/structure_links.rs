@@ -8,21 +8,12 @@ use crate::error::AppResult;
 use crate::services::project_storage;
 use crate::services::structure_link_service::{self, StructureLinks};
 use crate::state::AppState;
-use sqlx::SqlitePool;
 use tauri::State;
-
-/// Base du projet, après vérification du propriétaire.
-async fn project_pool(state: &AppState, project_id: &str) -> AppResult<SqlitePool> {
-    project_storage::pool_for_request(state, project_id).await
-}
 
 /// Tous les personnages et lieux liés aux éléments du découpage.
 #[tauri::command(rename_all = "camelCase")]
-pub async fn list_structure_links(
-    state: State<'_, AppState>,
-    project_id: String,
-) -> AppResult<StructureLinks> {
-    let pool = project_pool(&state, &project_id).await?;
+pub async fn list_structure_links(state: State<'_, AppState>, project_id: String) -> AppResult<StructureLinks> {
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     structure_link_service::list_links(&pool).await
 }
 
@@ -35,7 +26,7 @@ pub async fn link_structure_character(
     character_id: String,
     role: String,
 ) -> AppResult<()> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     structure_link_service::link_character(&pool, &node_id, &character_id, &role).await
 }
 
@@ -48,7 +39,7 @@ pub async fn set_structure_character_state(
     character_id: String,
     value: String,
 ) -> AppResult<()> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     structure_link_service::set_character_state(&pool, &node_id, &character_id, &value).await
 }
 
@@ -60,7 +51,7 @@ pub async fn unlink_structure_character(
     node_id: String,
     character_id: String,
 ) -> AppResult<()> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     structure_link_service::unlink_character(&pool, &node_id, &character_id).await
 }
 
@@ -73,7 +64,7 @@ pub async fn link_structure_location(
     location_id: String,
     role: String,
 ) -> AppResult<()> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     structure_link_service::link_location(&pool, &node_id, &location_id, &role).await
 }
 
@@ -85,7 +76,7 @@ pub async fn unlink_structure_location(
     node_id: String,
     location_id: String,
 ) -> AppResult<()> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     structure_link_service::unlink_location(&pool, &node_id, &location_id).await
 }
 
@@ -100,7 +91,7 @@ pub async fn link_structure_entry(
     entry_id: String,
     role: String,
 ) -> AppResult<()> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     structure_link_service::link_entry(&pool, &node_id, &kind, &entry_id, &role).await
 }
 
@@ -113,6 +104,6 @@ pub async fn unlink_structure_entry(
     kind: String,
     entry_id: String,
 ) -> AppResult<()> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     structure_link_service::unlink_entry(&pool, &node_id, &kind, &entry_id).await
 }

@@ -20,6 +20,7 @@ import type { GalleryImage } from "@/types";
 import { errorText } from "@/lib/errors";
 import { sessionMap } from "@/lib/sessionCache";
 import { IconSwap } from "@/components/common/IconSwap";
+import { ignoreError } from "@/lib/problemReport";
 
 /** Nombre maximal d'images (identique à Rust). */
 export const MAX_GALLERY_IMAGES = 30;
@@ -61,11 +62,7 @@ export function GalleryGrid({ label, items, busy, error, disabled, onAdd, onRemo
   const locked = disabled || busy || full;
   const removal = useConfirmImageRemoval<string>(async (id) => {
     await onRemove(id);
-    if (projectId)
-      void useImageFrameStore
-        .getState()
-        .setFrame(projectId, imageFrameKey(id), null)
-        .catch(() => {});
+    if (projectId) void useImageFrameStore.getState().setFrame(projectId, imageFrameKey(id), null).catch(ignoreError);
     // L'image affichée en grand vient d'être retirée : on referme.
     setZoomed(null);
   });
@@ -400,7 +397,7 @@ export function CharacterGallery({ label, projectId, characterId, disabled }: Ch
           urlCache.set(image.id, url);
           setUrls((current) => ({ ...current, [image.id]: url }));
         })
-        .catch(() => {})
+        .catch(ignoreError)
         .finally(() => inflight.delete(image.id));
     }
   }, [images, projectId, urls]);

@@ -136,10 +136,8 @@ fn invalid() -> AppError {
 }
 
 async fn exists(pool: &SqlitePool, table: &str, id: &str) -> AppResult<bool> {
-    let found: Option<String> = sqlx::query_scalar(&format!("SELECT id FROM {table} WHERE id = ?"))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?;
+    let found: Option<String> =
+        sqlx::query_scalar(&format!("SELECT id FROM {table} WHERE id = ?")).bind(id).fetch_optional(pool).await?;
     Ok(found.is_some())
 }
 

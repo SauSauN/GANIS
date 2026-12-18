@@ -13,21 +13,14 @@ use tauri::State;
 
 /// Logo du projet (`None` : il n'en a pas).
 #[tauri::command(rename_all = "camelCase")]
-pub async fn get_project_logo(
-    state: State<'_, AppState>,
-    project_id: String,
-) -> AppResult<Option<Portrait>> {
+pub async fn get_project_logo(state: State<'_, AppState>, project_id: String) -> AppResult<Option<Portrait>> {
     let pool = project_storage::pool_for_request(&state, &project_id).await?;
     project_image_service::get_logo(&pool).await
 }
 
 /// Remplace le logo du projet (`data` : image en base64).
 #[tauri::command(rename_all = "camelCase")]
-pub async fn set_project_logo(
-    state: State<'_, AppState>,
-    project_id: String,
-    data: String,
-) -> AppResult<Portrait> {
+pub async fn set_project_logo(state: State<'_, AppState>, project_id: String, data: String) -> AppResult<Portrait> {
     let pool = project_storage::pool_for_request(&state, &project_id).await?;
     project_image_service::set_logo(&pool, &data).await
 }
@@ -41,10 +34,7 @@ pub async fn remove_project_logo(state: State<'_, AppState>, project_id: String)
 
 /// Images de la galerie de l'univers (sans leur contenu).
 #[tauri::command(rename_all = "camelCase")]
-pub async fn list_project_gallery(
-    state: State<'_, AppState>,
-    project_id: String,
-) -> AppResult<Vec<ProjectImage>> {
+pub async fn list_project_gallery(state: State<'_, AppState>, project_id: String) -> AppResult<Vec<ProjectImage>> {
     let pool = project_storage::pool_for_request(&state, &project_id).await?;
     project_image_service::list_gallery(&pool).await
 }

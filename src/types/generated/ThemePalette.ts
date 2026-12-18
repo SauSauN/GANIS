@@ -10,4 +10,17 @@
  * `deny_unknown_fields` : une clé inconnue fait refuser le thème, au lieu
  * d'être ignorée en silence.
  */
-export type ThemePalette = { background: string, foreground: string, card: string, sidebar: string, primary: string, primaryForeground: string, secondary: string, mutedForeground: string, border: string, destructive: string, success: string, warning: string, };
+export type ThemePalette = {
+  background: string;
+  foreground: string;
+  card: string;
+  sidebar: string;
+  primary: string;
+  primaryForeground: string;
+  secondary: string;
+  mutedForeground: string;
+  border: string;
+  destructive: string;
+  success: string;
+  warning: string;
+};

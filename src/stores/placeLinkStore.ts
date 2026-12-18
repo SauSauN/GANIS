@@ -4,6 +4,8 @@ import { api } from "@/lib/api";
 import { announceDeletion, placeLinkLabel } from "@/lib/trash";
 import type { CharacterLocation, CharacterLocationInput } from "@/types";
 import { errorText } from "@/lib/errors";
+import { replaceById } from "@/stores/helpers";
+import { onTrashRestored } from "@/lib/trashEvents";
 
 /*
  * Liens personnage ↔ lieu du projet ouvert. Comme les autres stores du
@@ -32,7 +34,7 @@ let latestFetch = 0;
 export const usePlaceLinkStore = create<PlaceLinkState>((set, get) => {
   function upsert(projectId: string, link: CharacterLocation) {
     if (get().projectId !== projectId) return;
-    set({ links: [...get().links.filter((item) => item.id !== link.id), link] });
+    set({ links: replaceById(get().links, link) });
   }
 
   return {
@@ -120,3 +122,9 @@ export function useProjectPlaceLinks(projectId: string) {
 
   return { links, loaded, error, reload: () => fetchLinks(projectId) };
 }
+
+// Corbeille : relecture après restauration.
+onTrashRestored((projectId, kind) => {
+  const links = usePlaceLinkStore.getState();
+  if (links.projectId === projectId && ["character", "location", "placeLink", "structureNode"].includes(kind)) return links.fetchLinks(projectId);
+});

@@ -434,11 +434,7 @@ async fn is_ancestor_or_self(pool: &SqlitePool, module: Module, ancestor: &str, 
         if node == ancestor {
             return Ok(true);
         }
-        current = sqlx::query_scalar::<_, Option<String>>(&sql)
-            .bind(&node)
-            .fetch_optional(pool)
-            .await?
-            .flatten();
+        current = sqlx::query_scalar::<_, Option<String>>(&sql).bind(&node).fetch_optional(pool).await?.flatten();
     }
 
     Ok(true)
@@ -449,11 +445,7 @@ fn category_of<'a>(module: Module, kind: &str, settings: &'a WorldSettings) -> O
     if let Some(def) = module.catalog().builtin_type(kind) {
         return Some(def.category.as_str());
     }
-    settings
-        .custom_types
-        .iter()
-        .find(|item| item.id == kind)
-        .map(|item| item.category.as_str())
+    settings.custom_types.iter().find(|item| item.id == kind).map(|item| item.category.as_str())
 }
 
 async fn clean_value(pool: &SqlitePool, def: &FieldDef, raw: &str) -> AppResult<Option<String>> {
@@ -471,9 +463,8 @@ async fn clean_value(pool: &SqlitePool, def: &FieldDef, raw: &str) -> AppResult<
             Ok(Some(value.to_owned()))
         }
         FieldKind::Tags => {
-            let tags: Vec<String> = serde_json::from_str(value).map_err(|_| {
-                AppError::validation("Liste d'étiquettes illisible.").with_key("world.invalidValue")
-            })?;
+            let tags: Vec<String> = serde_json::from_str(value)
+                .map_err(|_| AppError::validation("Liste d'étiquettes illisible.").with_key("world.invalidValue"))?;
             let mut cleaned: Vec<String> = Vec::new();
 
             for tag in tags {
@@ -572,8 +563,7 @@ async fn clean_input(
         None => None,
         Some(parent) => {
             if !entry_exists(pool, module, parent).await? {
-                return Err(AppError::not_found("L'élément parent est introuvable.")
-                    .with_key("world.parentNotFound"));
+                return Err(AppError::not_found("L'élément parent est introuvable.").with_key("world.parentNotFound"));
             }
 
             // Un animal précis ne contient rien : seule une espèce peut en
@@ -644,21 +634,14 @@ pub async fn get_settings(pool: &SqlitePool, module: Module) -> AppResult<WorldS
         "SELECT enabled, categories, detail_level, custom_types, lists FROM {} WHERE id = 'default'",
         module.spec().settings
     );
-    let row: Option<(i64, String, Option<String>, String, String)> =
-        sqlx::query_as(&sql).fetch_optional(pool).await?;
+    let row: Option<(i64, String, Option<String>, String, String)> = sqlx::query_as(&sql).fetch_optional(pool).await?;
 
     let (enabled, categories, level, custom_types, lists) =
         row.unwrap_or_else(|| (0, "[]".to_owned(), None, "[]".to_owned(), "{}".to_owned()));
 
     // Catégories connues seulement, dans l'ordre du catalogue.
     let chosen: Vec<String> = serde_json::from_str(&categories).unwrap_or_default();
-    let categories = module
-        .catalog()
-        .categories
-        .iter()
-        .filter(|category| chosen.contains(category))
-        .cloned()
-        .collect();
+    let categories = module.catalog().categories.iter().filter(|category| chosen.contains(category)).cloned().collect();
 
     Ok(WorldSettings {
         enabled: enabled != 0,
@@ -672,12 +655,10 @@ pub async fn get_settings(pool: &SqlitePool, module: Module) -> AppResult<WorldS
 /// Enregistre une colonne des réglages (la ligne est créée au besoin).
 async fn save_setting(pool: &SqlitePool, module: Module, column: &'static str, value: &str) -> AppResult<()> {
     let table = module.spec().settings;
-    sqlx::query(&format!(
-        "INSERT INTO {table} (id, updated_at) VALUES ('default', ?) ON CONFLICT (id) DO NOTHING"
-    ))
-    .bind(now_utc())
-    .execute(pool)
-    .await?;
+    sqlx::query(&format!("INSERT INTO {table} (id, updated_at) VALUES ('default', ?) ON CONFLICT (id) DO NOTHING"))
+        .bind(now_utc())
+        .execute(pool)
+        .await?;
 
     sqlx::query(&format!("UPDATE {table} SET {column} = ?, updated_at = ? WHERE id = 'default'"))
         .bind(value)
@@ -698,12 +679,10 @@ pub async fn set_enabled(pool: &SqlitePool, module: Module, enabled: bool) -> Ap
     }
 
     let table = module.spec().settings;
-    sqlx::query(&format!(
-        "INSERT INTO {table} (id, updated_at) VALUES ('default', ?) ON CONFLICT (id) DO NOTHING"
-    ))
-    .bind(now_utc())
-    .execute(pool)
-    .await?;
+    sqlx::query(&format!("INSERT INTO {table} (id, updated_at) VALUES ('default', ?) ON CONFLICT (id) DO NOTHING"))
+        .bind(now_utc())
+        .execute(pool)
+        .await?;
     sqlx::query(&format!("UPDATE {table} SET enabled = ?, updated_at = ? WHERE id = 'default'"))
         .bind(i64::from(enabled))
         .bind(now_utc())
@@ -857,11 +836,7 @@ pub async fn set_list(
 
 fn select_sql(module: Module) -> String {
     let spec = module.spec();
-    let (nature, character) = if module.has_nature() {
-        ("e.nature", "e.character_id")
-    } else {
-        ("NULL", "NULL")
-    };
+    let (nature, character) = if module.has_nature() { ("e.nature", "e.character_id") } else { ("NULL", "NULL") };
 
     format!(
         "SELECT e.id, e.name, e.type, {nature} AS nature, e.parent_id, {character} AS character_id, \
@@ -880,12 +855,7 @@ fn select_sql(module: Module) -> String {
 pub async fn list_entries(pool: &SqlitePool, module: Module) -> AppResult<Vec<WorldEntry>> {
     let sql = format!("{} ORDER BY e.name COLLATE NOCASE, e.created_at", select_sql(module));
 
-    Ok(sqlx::query_as::<_, EntryRow>(&sql)
-        .fetch_all(pool)
-        .await?
-        .into_iter()
-        .map(EntryRow::into_entry)
-        .collect())
+    Ok(sqlx::query_as::<_, EntryRow>(&sql).fetch_all(pool).await?.into_iter().map(EntryRow::into_entry).collect())
 }
 
 /// Un élément.
@@ -969,10 +939,8 @@ pub async fn update_entry(
         }
 
         if clean.nature.as_deref() == Some("individual") {
-            let members: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM species WHERE parent_id = ?")
-                .bind(id)
-                .fetch_one(pool)
-                .await?;
+            let members: i64 =
+                sqlx::query_scalar("SELECT COUNT(*) FROM species WHERE parent_id = ?").bind(id).fetch_one(pool).await?;
             if members > 0 {
                 return Err(AppError::validation(
                     "D'autres fiches appartiennent à cette espèce : elle ne peut pas devenir un individu.",
@@ -1034,10 +1002,8 @@ pub async fn delete_entry(pool: &SqlitePool, module: Module, id: &str) -> AppRes
 
     let mut snapshot = Snapshot::new();
 
-    let children: Vec<String> = sqlx::query_scalar(&format!("SELECT id FROM {table} WHERE parent_id = ?"))
-        .bind(id)
-        .fetch_all(&mut *tx)
-        .await?;
+    let children: Vec<String> =
+        sqlx::query_scalar(&format!("SELECT id FROM {table} WHERE parent_id = ?")).bind(id).fetch_all(&mut *tx).await?;
     snapshot.restore_column(table, &children, "parent_id", Some(id.to_owned()), parent.clone());
 
     sqlx::query(&format!("UPDATE {table} SET parent_id = ?, updated_at = ? WHERE parent_id = ?"))
@@ -1051,10 +1017,7 @@ pub async fn delete_entry(pool: &SqlitePool, module: Module, id: &str) -> AppRes
     snapshot.capture(&mut tx, table, "id", id).await?;
     world_link_service::detach(&mut tx, &mut snapshot, id).await?;
 
-    sqlx::query(&format!("DELETE FROM {table} WHERE id = ?"))
-        .bind(id)
-        .execute(&mut *tx)
-        .await?;
+    sqlx::query(&format!("DELETE FROM {table} WHERE id = ?")).bind(id).execute(&mut *tx).await?;
 
     let trash_id = snapshot.store(&mut tx, module.kind(), id, &name).await?;
     tx.commit().await?;
@@ -1109,12 +1072,11 @@ pub async fn set_character(
             return Err(AppError::not_found("Personnage introuvable.").with_key("character.notFound"));
         }
 
-        let taken: Option<String> =
-            sqlx::query_scalar("SELECT name FROM species WHERE character_id = ? AND id <> ?")
-                .bind(character)
-                .bind(id)
-                .fetch_optional(pool)
-                .await?;
+        let taken: Option<String> = sqlx::query_scalar("SELECT name FROM species WHERE character_id = ? AND id <> ?")
+            .bind(character)
+            .bind(id)
+            .fetch_optional(pool)
+            .await?;
         if let Some(other) = taken {
             return Err(AppError::conflict("Ce personnage est déjà associé à un autre animal.")
                 .with_key("world.characterTaken")
@@ -1149,8 +1111,7 @@ pub async fn create_character(
         .with_key("world.characterNeedsIndividual"));
     }
     if entry.character_id.is_some() {
-        return Err(AppError::conflict("Cet animal a déjà une fiche de personnage.")
-            .with_key("world.alreadyCharacter"));
+        return Err(AppError::conflict("Cet animal a déjà une fiche de personnage.").with_key("world.alreadyCharacter"));
     }
 
     let mut fields = BTreeMap::new();
@@ -1186,13 +1147,11 @@ pub async fn create_character(
 
 pub async fn get_portrait(pool: &SqlitePool, module: Module, id: &str) -> AppResult<Option<Portrait>> {
     let spec = module.spec();
-    let row: Option<(String, Vec<u8>, String)> = sqlx::query_as(&format!(
-        "SELECT mime, data, updated_at FROM {} WHERE {} = ?",
-        spec.portraits, spec.fk
-    ))
-    .bind(id)
-    .fetch_optional(pool)
-    .await?;
+    let row: Option<(String, Vec<u8>, String)> =
+        sqlx::query_as(&format!("SELECT mime, data, updated_at FROM {} WHERE {} = ?", spec.portraits, spec.fk))
+            .bind(id)
+            .fetch_optional(pool)
+            .await?;
 
     Ok(row.map(|(mime, data, updated_at)| Portrait { mime, data: BASE64.encode(data), updated_at }))
 }
@@ -1229,10 +1188,7 @@ pub async fn remove_portrait(pool: &SqlitePool, module: Module, id: &str) -> App
     }
 
     let spec = module.spec();
-    sqlx::query(&format!("DELETE FROM {} WHERE {} = ?", spec.portraits, spec.fk))
-        .bind(id)
-        .execute(pool)
-        .await?;
+    sqlx::query(&format!("DELETE FROM {} WHERE {} = ?", spec.portraits, spec.fk)).bind(id).execute(pool).await?;
 
     touch(pool, module, id).await?;
     get_entry(pool, module, id).await
@@ -1267,13 +1223,11 @@ pub async fn list_gallery(pool: &SqlitePool, module: Module, id: &str) -> AppRes
 }
 
 pub async fn get_gallery_image(pool: &SqlitePool, module: Module, image_id: &str) -> AppResult<Portrait> {
-    let row: Option<(String, Vec<u8>, String)> = sqlx::query_as(&format!(
-        "SELECT mime, data, created_at FROM {} WHERE id = ?",
-        module.spec().images
-    ))
-    .bind(image_id)
-    .fetch_optional(pool)
-    .await?;
+    let row: Option<(String, Vec<u8>, String)> =
+        sqlx::query_as(&format!("SELECT mime, data, created_at FROM {} WHERE id = ?", module.spec().images))
+            .bind(image_id)
+            .fetch_optional(pool)
+            .await?;
 
     row.map(|(mime, data, updated_at)| Portrait { mime, data: BASE64.encode(data), updated_at })
         .ok_or_else(image_not_found)
@@ -1356,20 +1310,16 @@ pub async fn set_gallery_caption(
 
 pub async fn delete_gallery_image(pool: &SqlitePool, module: Module, image_id: &str) -> AppResult<()> {
     let spec = module.spec();
-    let owner: Option<String> =
-        sqlx::query_scalar(&format!("SELECT {} FROM {} WHERE id = ?", spec.fk, spec.images))
-            .bind(image_id)
-            .fetch_optional(pool)
-            .await?;
+    let owner: Option<String> = sqlx::query_scalar(&format!("SELECT {} FROM {} WHERE id = ?", spec.fk, spec.images))
+        .bind(image_id)
+        .fetch_optional(pool)
+        .await?;
 
     let Some(owner) = owner else {
         return Err(image_not_found());
     };
 
-    sqlx::query(&format!("DELETE FROM {} WHERE id = ?", spec.images))
-        .bind(image_id)
-        .execute(pool)
-        .await?;
+    sqlx::query(&format!("DELETE FROM {} WHERE id = ?", spec.images)).bind(image_id).execute(pool).await?;
 
     touch(pool, module, &owner).await
 }
@@ -1494,19 +1444,27 @@ mod tests {
         let mut ids = Vec::new();
         let mut parent: Option<String> = None;
         for level in 1..=15 {
-            let entry = create_entry(&pool, m, &WorldEntryInput { parent_id: parent.clone(), ..input(&format!("N{level}"), "guard") })
-                .await
-                .unwrap();
+            let entry = create_entry(
+                &pool,
+                m,
+                &WorldEntryInput { parent_id: parent.clone(), ..input(&format!("N{level}"), "guard") },
+            )
+            .await
+            .unwrap();
             parent = Some(entry.id.clone());
             ids.push(entry.id);
         }
 
         // Un 16e niveau : refusé.
-        assert!(create_entry(&pool, m, &WorldEntryInput { parent_id: parent.clone(), ..input("N16", "guard") }).await.is_err());
+        assert!(create_entry(&pool, m, &WorldEntryInput { parent_id: parent.clone(), ..input("N16", "guard") })
+            .await
+            .is_err());
 
         // Une branche de 2 niveaux ne peut pas descendre sous le niveau 14.
         let top = create_entry(&pool, m, &input("Haut", "guard")).await.unwrap();
-        create_entry(&pool, m, &WorldEntryInput { parent_id: Some(top.id.clone()), ..input("Bas", "guard") }).await.unwrap();
+        create_entry(&pool, m, &WorldEntryInput { parent_id: Some(top.id.clone()), ..input("Bas", "guard") })
+            .await
+            .unwrap();
         let moved = |p: &str| WorldEntryInput { parent_id: Some(p.to_owned()), ..input("Haut", "guard") };
         assert!(update_entry(&pool, m, &top.id, &moved(&ids[13])).await.is_err());
         assert!(update_entry(&pool, m, &top.id, &moved(&ids[12])).await.is_ok());
@@ -1540,10 +1498,15 @@ mod tests {
 
         // Une branche ; pas de boucle ; l'ordre supprimé, la branche remonte
         // puis revient sous lui avec la corbeille.
-        let branch = create_entry(&pool, m, &WorldEntryInput { parent_id: Some(order.id.clone()), ..input("Garde du Nord", "guard") })
-            .await
-            .unwrap();
-        let loop_input = WorldEntryInput { parent_id: Some(branch.id.clone()), ..input("L'Ordre d'Aval", "knightOrder") };
+        let branch = create_entry(
+            &pool,
+            m,
+            &WorldEntryInput { parent_id: Some(order.id.clone()), ..input("Garde du Nord", "guard") },
+        )
+        .await
+        .unwrap();
+        let loop_input =
+            WorldEntryInput { parent_id: Some(branch.id.clone()), ..input("L'Ordre d'Aval", "knightOrder") };
         assert!(update_entry(&pool, m, &order.id, &loop_input).await.is_err());
 
         let trash = delete_entry(&pool, m, &order.id).await.unwrap();
@@ -1570,17 +1533,25 @@ mod tests {
         assert!(create_entry(&pool, Module::People, &bad).await.is_err());
         // Un type d'un autre module (tribu : faction) est refusé.
         assert!(create_entry(&pool, Module::People, &input("X", "tribe")).await.is_err());
-        let wood = create_entry(&pool, Module::People, &WorldEntryInput { parent_id: Some(elves.id.clone()), ..input("Elfes des bois", "fantasyRace") })
-            .await
-            .unwrap();
+        let wood = create_entry(
+            &pool,
+            Module::People,
+            &WorldEntryInput { parent_id: Some(elves.id.clone()), ..input("Elfes des bois", "fantasyRace") },
+        )
+        .await
+        .unwrap();
         assert_eq!(wood.parent_id.as_deref(), Some(elves.id.as_str()));
 
         // Magie : un système, une école dedans, une technique dans l'école.
         let nen = create_entry(&pool, Module::Magic, &input("Nen", "energySystem")).await.unwrap();
         assert_eq!(nen.status, "active");
-        let school = create_entry(&pool, Module::Magic, &WorldEntryInput { parent_id: Some(nen.id.clone()), ..input("Renforcement", "school") })
-            .await
-            .unwrap();
+        let school = create_entry(
+            &pool,
+            Module::Magic,
+            &WorldEntryInput { parent_id: Some(nen.id.clone()), ..input("Renforcement", "school") },
+        )
+        .await
+        .unwrap();
         let mut spell = WorldEntryInput { parent_id: Some(school.id.clone()), ..input("Poing de fer", "technique") };
         spell.fields.insert("power".to_owned(), "major".to_owned());
         spell.fields.insert("cost".to_owned(), "Épuise l'aura".to_owned());
@@ -1632,9 +1603,14 @@ mod tests {
         let key = create_entry(&pool, m, &WorldEntryInput { parent_id: Some(chest.id.clone()), ..input("Clé", "key") })
             .await
             .unwrap();
-        assert!(update_entry(&pool, m, &chest.id, &WorldEntryInput { parent_id: Some(key.id.clone()), ..input("Coffre", "container") })
-            .await
-            .is_err());
+        assert!(update_entry(
+            &pool,
+            m,
+            &chest.id,
+            &WorldEntryInput { parent_id: Some(key.id.clone()), ..input("Coffre", "container") }
+        )
+        .await
+        .is_err());
 
         let trash = delete_entry(&pool, m, &chest.id).await.unwrap();
         assert_eq!(get_entry(&pool, m, &key.id).await.unwrap().parent_id, None);
@@ -1747,9 +1723,16 @@ mod tests {
         assert_eq!(settings.lists["status"], ["Neuf", "Rouillé"]);
         assert!(set_list(&pool, m, "genre", None).await.is_err());
 
-        let node = structure_service::create_node(&pool, crate::models::project::ProjectType::Novel, None, 0, "Chapitre 1", None)
-            .await
-            .unwrap();
+        let node = structure_service::create_node(
+            &pool,
+            crate::models::project::ProjectType::Novel,
+            None,
+            0,
+            "Chapitre 1",
+            None,
+        )
+        .await
+        .unwrap();
         let mut sword = input("Excalibur", "sword");
         sword.fields.insert("firstAppearance".to_owned(), node.id.clone());
         let saved = create_entry(&pool, m, &sword).await.unwrap();

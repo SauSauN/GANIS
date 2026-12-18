@@ -25,18 +25,16 @@ import { onNovelTextChanged } from "@/lib/novelEvents";
 import { refreshWriting } from "@/stores/writingStore";
 import type { Editor } from "@tiptap/react";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, FileQuestion, Info, ListTree, MapPinned, Trash2, Users } from "lucide-react";
-import { LoadingDots } from "@/components/common/LoadingDots";
+import { FileQuestion, Info, MapPinned, Trash2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CharacterAvatar } from "@/components/characters/CharacterAvatar";
 import { LocationThumb, TypeBadge } from "@/components/locations/LocationVisuals";
 import { useLocationLabels } from "@/components/locations/useLocationLabels";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
-import { PageShell, cardClass, cardContentClass, cardHeaderClass, fieldClass, profileCardClass } from "@/components/workspace/views/PageShell";
+import { PageShell, cardClass, cardContentClass, cardHeaderClass, fieldClass } from "@/components/workspace/views/PageShell";
 import { api } from "@/lib/api";
 import { announceDeletion } from "@/lib/trash";
 import { characterTabId, fullName } from "@/lib/characters";
@@ -62,6 +60,9 @@ import { SheetReading } from "@/components/common/SheetReading";
 import { useSheetPreview } from "@/stores/sheetPreviewStore";
 import { ChildrenCard, InfoCard, LinkGroupSpec, UniverseLinksSection } from "@/components/workspace/views/StructureNodeSections";
 import { SkeletonSheet } from "@/components/ui/skeleton";
+import { loose } from "@/i18n/loose";
+import { NodeDeleteDialog, NodeLevelBadges, NodeNumberMark, NodeProfileCard } from "@/components/workspace/views/StructureNodeProfile";
+
 const CHARACTER_ROLES: NodeCharacterRole[] = ["present", "pov", "mentioned"];
 const LOCATION_ROLES: NodeLocationRole[] = ["setting", "mentioned"];
 
@@ -295,7 +296,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
   const pageDirty =
     isMangaPage && script.draft !== null && savedPage !== null && (script.draft.rhythm !== savedPage.rhythm || script.draft.pageTurn !== savedPage.pageTurn);
   /** Clés du module manga (composées : hors du typage des clés). */
-  const tm = t as unknown as (key: string) => string;
+  const tm = loose(t);
   const dirty = infoDirty || textDirty || script.dirty || sceneScript.dirty;
 
   /** Enregistre ce qui a changé : informations, texte (roman), cases (manga). */
@@ -675,7 +676,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
     </div>
   );
 
-  const tr = t as unknown as (key: string) => string;
+  const tr = loose(t);
 
   /**
    * Les cartes de la fiche. Formulaire : l'une sous l'autre, l'écriture
@@ -940,23 +941,14 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
   ];
 
   const deleteDialog = (
-    <Dialog role="alertdialog" open={confirmDelete} onOpenChange={(open) => !open && !deleting && setConfirmDelete(false)}>
-      <DialogHeader>
-        <DialogTitle>{t("plan.delete.title", { title: name })}</DialogTitle>
-        <DialogDescription>
-          {contained > 0 ? t("plan.delete.withChildren", { count: contained }) : null} {t("plan.delete.description")}
-        </DialogDescription>
-      </DialogHeader>
-      <DialogFooter className="mt-6 gap-2">
-        <Button variant="ghost" disabled={deleting} onClick={() => setConfirmDelete(false)}>
-          {t("common:actions.cancel")}
-        </Button>
-        <Button variant="destructive" disabled={deleting} onClick={() => void onDelete()}>
-          {deleting && <LoadingDots />}
-          {t("plan.delete.confirm")}
-        </Button>
-      </DialogFooter>
-    </Dialog>
+    <NodeDeleteDialog
+      open={confirmDelete}
+      name={name}
+      contained={contained}
+      deleting={deleting}
+      onCancel={() => setConfirmDelete(false)}
+      onConfirm={() => void onDelete()}
+    />
   );
 
   // ---------------------------------------------------------------------------
@@ -977,9 +969,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
                 // (le bouton « Autre disposition » est avec les étiquettes, à côté).
                 <PageLayoutPreview projectId={projectId} pageId={nodeId} framings={script.draft.panels.map((panel) => panel.framing)} switcher={false} />
               ) : (
-                <span className="flex size-24 items-center justify-center rounded-xl" style={{ backgroundColor: `${color}1f`, color }} aria-hidden="true">
-                  {heading.number !== null ? <span className="text-3xl font-semibold tabular-nums">{heading.number}</span> : <ListTree className="size-10" />}
-                </span>
+                <NodeNumberMark heading={heading} color={color} />
               )}
             </div>
           }
@@ -987,11 +977,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
           subtitle={heading.number !== null && heading.title ? heading.title : undefined}
           badges={
             <>
-              <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs">
-                <span className="size-2 rounded-full" style={{ backgroundColor: level?.color }} />
-                {level?.one}
-              </span>
-              {heading.number === null && <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{t("node.profile.unnumbered")}</span>}
+              <NodeLevelBadges level={level} heading={heading} />
               {!pageArt && isMangaPage && script.draft && script.draft.panels.length > 0 && (
                 <PageLayoutSwitch pageId={nodeId} panels={script.draft.panels.length} className="h-6 rounded-full px-2.5 text-xs" />
               )}
@@ -1038,81 +1024,48 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
     );
   }
 
+  /**
+   * Fiche avec une zone d'écriture (texte de scène, scénario) : la carte de
+   * présentation ne reste à gauche que sur une page large (`@5xl`). Plus
+   * étroite, elle devient un bandeau compact au-dessus et l'écriture prend
+   * toute la largeur (sinon, à 1280 px, le texte n'avait qu'environ 370 px).
+   * Les pages de manga gardent leur dessin à côté des cases.
+   */
+  const banner = writingTabs.length > 0 && !isMangaPage;
+
   return (
     <PageShell>
-      <div className="grid items-start gap-8 @xl:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className={cn("grid items-start", banner ? "gap-6 @5xl:gap-8 @5xl:grid-cols-[17rem_minmax(0,1fr)]" : "gap-8 @xl:grid-cols-[17rem_minmax(0,1fr)]")}>
         {/* ================================================================
             CARTE DE PRÉSENTATION
             ================================================================
             Figée à gauche comme sur les autres fiches (même hauteur) : seule
             la colonne de droite défile. Un long résumé défile dans la carte. */}
-        <Card className={cn(cardClass, profileCardClass, "flex flex-col")}>
-          {/* « Voir dans le plan » reste toujours en bas de la carte, à la
-              même place pour tous les éléments (page, chapitre, épilogue…) ;
-              le reste défile au-dessus si besoin. */}
-          <CardContent className="flex min-h-0 flex-1 flex-col px-5 py-6 text-center">
-            <div className="-mx-1 flex min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto px-1">
-              {/* Page de manga dessinée : le dessin reste visible à côté des cases */}
-              {pageArt ? (
-                <PageArtPreview projectId={projectId} document={pageArt} title={heading.label} />
-              ) : isMangaPage && script.draft && script.draft.panels.length > 0 ? (
-                // Pas encore de dessin : le modèle de page selon le nombre de cases.
-                <PageLayoutPreview projectId={projectId} pageId={nodeId} framings={script.draft.panels.map((panel) => panel.framing)} />
-              ) : (
-                <span className="flex size-24 items-center justify-center rounded-xl" style={{ backgroundColor: `${color}1f`, color }} aria-hidden="true">
-                  {heading.number !== null ? <span className="text-3xl font-semibold tabular-nums">{heading.number}</span> : <ListTree className="size-10" />}
-                </span>
-              )}
-
-              <div className="w-full min-w-0 space-y-2">
-                <p className="break-words text-lg font-semibold">{heading.prefix}</p>
-                {heading.number !== null && heading.title && <p className="break-words text-base">{heading.title}</p>}
-
-                <div className="flex flex-wrap justify-center gap-1.5">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs">
-                    <span className="size-2 rounded-full" style={{ backgroundColor: level?.color }} />
-                    {level?.one}
-                  </span>
-                  {heading.number === null && (
-                    <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{t("node.profile.unnumbered")}</span>
-                  )}
-                </div>
-
-                {/* Emplacement dans le découpage (fil d'Ariane) : on sait où l'on est sans le retenir. */}
-                {ancestors.length > 0 && (
-                  <nav aria-label={t("node.profile.path")} className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0.5 text-xs">
-                    {ancestors.map((item, index) => (
-                      <span key={item.id} className="inline-flex items-center gap-1">
-                        {index > 0 && <ChevronRight className="size-3 text-muted-foreground" aria-hidden="true" />}
-                        <button type="button" onClick={() => openNode(item.id)} className="rounded text-primary underline-offset-4 hover:underline">
-                          {headingOf(item).label}
-                        </button>
-                      </span>
-                    ))}
-                  </nav>
-                )}
-              </div>
-
-              {node.summary && !isMangaPage && (
-                <p className="w-full border-t pt-4 text-left text-sm leading-6 whitespace-pre-line text-muted-foreground">{node.summary}</p>
-              )}
-            </div>
-
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="mt-4 w-full shrink-0"
-              onClick={() => {
-                focusNode(node.id);
-                onOpenFeature(PLAN_FEATURE);
-              }}
-            >
-              <ListTree />
-              {t("node.profile.openPlan")}
-            </Button>
-          </CardContent>
-        </Card>
+        <NodeProfileCard
+          node={node}
+          heading={heading}
+          level={level}
+          visual={
+            // Page de manga dessinée : le dessin reste visible à côté des cases
+            pageArt ? (
+              <PageArtPreview projectId={projectId} document={pageArt} title={heading.label} />
+            ) : isMangaPage && script.draft && script.draft.panels.length > 0 ? (
+              // Pas encore de dessin : le modèle de page selon le nombre de cases.
+              <PageLayoutPreview projectId={projectId} pageId={nodeId} framings={script.draft.panels.map((panel) => panel.framing)} />
+            ) : (
+              <NodeNumberMark heading={heading} color={color} banner={banner} />
+            )
+          }
+          ancestors={ancestors}
+          headingLabel={(item) => headingOf(item).label}
+          banner={banner}
+          showSummary={!isMangaPage}
+          onOpenNode={openNode}
+          onOpenPlan={() => {
+            focusNode(node.id);
+            onOpenFeature(PLAN_FEATURE);
+          }}
+        />
 
         {/* ================================================================
             SECTIONS

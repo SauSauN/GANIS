@@ -76,9 +76,7 @@ fn verify_legacy_password(password: &str, hash: &str) -> bool {
         return false;
     };
 
-    Argon2::default()
-        .verify_password(password.as_bytes(), &parsed)
-        .is_ok()
+    Argon2::default().verify_password(password.as_bytes(), &parsed).is_ok()
 }
 
 /// [`verify_legacy_password`] sur un fil dédié (Argon2 bloquerait le moteur
@@ -167,18 +165,15 @@ pub fn validate_username(username: &str) -> AppResult<()> {
     let length = username.chars().count();
 
     if !(USERNAME_MIN_CHARS..=USERNAME_MAX_CHARS).contains(&length) {
-        return Err(AppError::validation(
-            "Le nom d'utilisateur doit contenir entre 3 et 50 caractères.",
-        ).with_key("auth.usernameLength"));
+        return Err(AppError::validation("Le nom d'utilisateur doit contenir entre 3 et 50 caractères.")
+            .with_key("auth.usernameLength"));
     }
 
-    if !username
-        .chars()
-        .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
-    {
+    if !username.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') {
         return Err(AppError::validation(
             "Le nom d'utilisateur ne peut contenir que des lettres, des chiffres, « _ » et « - ».",
-        ).with_key("auth.usernameChars"));
+        )
+        .with_key("auth.usernameChars"));
     }
 
     Ok(())
@@ -196,30 +191,28 @@ pub fn validate_new_password(password: &str, username: &str) -> AppResult<()> {
     let length = password.chars().count();
 
     if length < PASSWORD_MIN_CHARS {
-        return Err(AppError::validation(
-            "Le mot de passe doit contenir au moins 12 caractères.",
-        ).with_key("auth.passwordTooShort"));
+        return Err(AppError::validation("Le mot de passe doit contenir au moins 12 caractères.")
+            .with_key("auth.passwordTooShort"));
     }
 
     if length > PASSWORD_MAX_CHARS {
-        return Err(AppError::validation(
-            "Le mot de passe ne peut pas dépasser 128 caractères.",
-        ).with_key("auth.passwordTooLong"));
+        return Err(AppError::validation("Le mot de passe ne peut pas dépasser 128 caractères.")
+            .with_key("auth.passwordTooLong"));
     }
 
     let has_letter = password.chars().any(|c| c.is_alphabetic());
     let has_digit = password.chars().any(|c| c.is_ascii_digit());
 
     if !has_letter || !has_digit {
-        return Err(AppError::validation(
-            "Le mot de passe doit contenir au moins une lettre et un chiffre.",
-        ).with_key("auth.passwordLetterDigit"));
+        return Err(AppError::validation("Le mot de passe doit contenir au moins une lettre et un chiffre.")
+            .with_key("auth.passwordLetterDigit"));
     }
 
     if crate::security::weak_passwords::is_weak(password, username) {
         return Err(AppError::validation(
             "Ce mot de passe est trop facile à deviner : évitez les mots courants et votre nom d'utilisateur.",
-        ).with_key("auth.passwordWeak"));
+        )
+        .with_key("auth.passwordWeak"));
     }
 
     Ok(())
@@ -247,10 +240,7 @@ pub fn normalize_email(email: Option<&str>) -> AppResult<Option<String>> {
         && trimmed
             .split_once('@')
             .map(|(local, domain)| {
-                !local.is_empty()
-                    && domain.contains('.')
-                    && !domain.starts_with('.')
-                    && !domain.ends_with('.')
+                !local.is_empty() && domain.contains('.') && !domain.starts_with('.') && !domain.ends_with('.')
             })
             .unwrap_or(false);
 
@@ -284,9 +274,7 @@ impl Precondition {
 
     fn failure(self) -> AppError {
         match self {
-            Precondition::None => {
-                AppError::internal("Insertion d'utilisateur ignorée sans condition")
-            }
+            Precondition::None => AppError::internal("Insertion d'utilisateur ignorée sans condition"),
             Precondition::NoUserYet => already_configured(),
         }
     }
@@ -311,16 +299,11 @@ fn email_taken() -> AppError {
 fn map_insert_error(error: sqlx::Error) -> AppError {
     if let Some(db_error) = error.as_database_error() {
         if db_error.is_unique_violation() {
-            return if db_error.message().contains("users.email") {
-                email_taken()
-            } else {
-                username_taken()
-            };
+            return if db_error.message().contains("users.email") { email_taken() } else { username_taken() };
         }
     }
 
-    AppError::database(&error)
-        .with_detail(format!("Échec de l'insertion de l'utilisateur : {error}"))
+    AppError::database(&error).with_detail(format!("Échec de l'insertion de l'utilisateur : {error}"))
 }
 
 /// Compte créé, avec sa clé de récupération éventuelle, à montrer une seule
@@ -377,23 +360,13 @@ async fn create_account(
     let (password_hash, password_salt) = (String::new(), String::new());
 
     let new_keyring: Option<NewKeyring> = if keyring {
-        Some(
-            keyring_service::build_keyring_off_thread(
-                &id,
-                password,
-                keyring_service::RECOVERY_KEY_ON_SIGNUP,
-            )
-            .await?,
-        )
+        Some(keyring_service::build_keyring_off_thread(&id, password, keyring_service::RECOVERY_KEY_ON_SIGNUP).await?)
     } else {
         None
     };
 
     let (plain_email, sealed_email) = match (&new_keyring, email.as_deref()) {
-        (Some(k), Some(address)) => (
-            None,
-            Some(user_service::seal_email(&k.account_key, &id, address)?),
-        ),
+        (Some(k), Some(address)) => (None, Some(user_service::seal_email(&k.account_key, &id, address)?)),
         (Some(_), None) => (None, None),
         (None, address) => (address.map(str::to_owned), None),
     };
@@ -448,9 +421,7 @@ async fn create_account(
     Ok((user, new_keyring.and_then(|k| k.recovery_key)))
 }
 
-fn with_recovery_key(
-    (user, recovery_key): (UserPublic, Option<RecoveryKey>),
-) -> AppResult<CreatedAccount> {
+fn with_recovery_key((user, recovery_key): (UserPublic, Option<RecoveryKey>)) -> AppResult<CreatedAccount> {
     Ok(CreatedAccount { user, recovery_key })
 }
 
@@ -469,18 +440,7 @@ pub async fn setup_first_account(
         return Err(already_configured());
     }
 
-    with_recovery_key(
-        create_account(
-            pool,
-            username,
-            password,
-            email,
-            Role::User,
-            Precondition::NoUserYet,
-            true,
-        )
-        .await?,
-    )
+    with_recovery_key(create_account(pool, username, password, email, Role::User, Precondition::NoUserYet, true).await?)
 }
 
 /// Inscription publique : crée toujours un compte « Utilisateur ».
@@ -490,18 +450,7 @@ pub async fn register_user(
     password: &str,
     email: Option<&str>,
 ) -> AppResult<CreatedAccount> {
-    with_recovery_key(
-        create_account(
-            pool,
-            username,
-            password,
-            email,
-            Role::User,
-            Precondition::None,
-            true,
-        )
-        .await?,
-    )
+    with_recovery_key(create_account(pool, username, password, email, Role::User, Precondition::None, true).await?)
 }
 
 /// Tests : compte sans trousseau, comme ceux d'avant le chiffrement.
@@ -513,9 +462,7 @@ pub async fn create_account_without_keyring(
     email: Option<&str>,
     role: Role,
 ) -> AppResult<UserPublic> {
-    create_account(pool, username, password, email, role, Precondition::None, false)
-        .await
-        .map(|(user, _)| user)
+    create_account(pool, username, password, email, role, Precondition::None, false).await.map(|(user, _)| user)
 }
 
 // ----------------------------------------------------------------------------
@@ -523,8 +470,7 @@ pub async fn create_account_without_keyring(
 // ----------------------------------------------------------------------------
 
 fn current_password_wrong() -> AppError {
-    AppError::validation("Le mot de passe actuel est incorrect.")
-        .with_key("auth.currentPasswordWrong")
+    AppError::validation("Le mot de passe actuel est incorrect.").with_key("auth.currentPasswordWrong")
 }
 
 /// Change le mot de passe de l'utilisateur connecté après vérification de
@@ -533,25 +479,18 @@ fn current_password_wrong() -> AppError {
 /// Seul le verrou « mot de passe » est remplacé : la clé du compte, et
 /// donc tous les projets, restent les mêmes. Le hash et le verrou sont
 /// changés dans une même transaction.
-pub async fn change_password(
-    state: &AppState,
-    current_password: &str,
-    new_password: &str,
-) -> AppResult<()> {
+pub async fn change_password(state: &AppState, current_password: &str, new_password: &str) -> AppResult<()> {
     let (session_user, account_key) = state.require_session().await?;
 
-    let user = user_service::find_by_id(&state.app_db, &session_user.id)
-        .await?
-        .ok_or_else(AppError::unauthorized)?;
+    let user = user_service::find_by_id(&state.app_db, &session_user.id).await?.ok_or_else(AppError::unauthorized)?;
 
     confirm_current_password(state, &user, current_password).await?;
 
     validate_new_password(new_password, &user.username)?;
 
     if new_password == current_password {
-        return Err(AppError::validation(
-            "Le nouveau mot de passe doit être différent de l'ancien.",
-        ).with_key("auth.passwordUnchanged"));
+        return Err(AppError::validation("Le nouveau mot de passe doit être différent de l'ancien.")
+            .with_key("auth.passwordUnchanged"));
     }
 
     set_password(&state.app_db, &user.id, new_password, &account_key).await?;
@@ -564,20 +503,9 @@ pub async fn change_password(
 /// Remplace le mot de passe d'un compte : nouveau verrou de la clé du
 /// compte, et effacement d'un éventuel ancien hash, dans une même
 /// transaction.
-async fn set_password(
-    pool: &SqlitePool,
-    user_id: &str,
-    new_password: &str,
-    account_key: &SecretKey,
-) -> AppResult<()> {
+async fn set_password(pool: &SqlitePool, user_id: &str, new_password: &str, account_key: &SecretKey) -> AppResult<()> {
     let (password_hash, password_salt) = ("", "");
-    let slot = NewSlot::seal_off_thread(
-        user_id,
-        SlotKind::Password,
-        new_password.as_bytes(),
-        account_key,
-    )
-    .await?;
+    let slot = NewSlot::seal_off_thread(user_id, SlotKind::Password, new_password.as_bytes(), account_key).await?;
 
     let mut tx = pool.begin().await?;
 
@@ -602,14 +530,11 @@ async fn set_password(
 pub async fn delete_own_account(state: &AppState, password: &str) -> AppResult<Vec<String>> {
     let (session_user, _account_key) = state.require_session().await?;
 
-    let user = user_service::find_by_id(&state.app_db, &session_user.id)
-        .await?
-        .ok_or_else(AppError::unauthorized)?;
+    let user = user_service::find_by_id(&state.app_db, &session_user.id).await?.ok_or_else(AppError::unauthorized)?;
 
     confirm_current_password(state, &user, password).await?;
 
-    let project_ids =
-        crate::services::project_service::list_project_ids_for_user(&state.app_db, &user.id).await?;
+    let project_ids = crate::services::project_service::list_project_ids_for_user(&state.app_db, &user.id).await?;
 
     session_service::delete_user_sessions(&state.app_db, &user.id).await?;
     user_service::delete_by_id(&state.app_db, &user.id).await?;
@@ -641,11 +566,7 @@ pub struct LoginOutcome {
 ///   le même temps, pour ne pas révéler quels comptes existent.
 /// - Un compte sans trousseau (antérieur au chiffrement) reçoit le sien
 ///   maintenant, et ses projets sont chiffrés.
-pub async fn login_user(
-    state: &AppState,
-    username: &str,
-    password: &str,
-) -> AppResult<LoginOutcome> {
+pub async fn login_user(state: &AppState, username: &str, password: &str) -> AppResult<LoginOutcome> {
     let username = username.trim();
 
     state.login_throttle.check(username)?;
@@ -691,10 +612,7 @@ pub async fn login_user(
 
     tracing::info!("Connexion réussie");
 
-    Ok(LoginOutcome {
-        user: user.into(),
-        recovery_key,
-    })
+    Ok(LoginOutcome { user: user.into(), recovery_key })
 }
 
 /// Crée le trousseau d'un compte qui n'en a pas encore, et chiffre son
@@ -708,12 +626,8 @@ async fn create_missing_keyring(
     user: &User,
     password: &str,
 ) -> AppResult<(SecretKey, Option<RecoveryKey>)> {
-    let keyring = keyring_service::build_keyring_off_thread(
-        &user.id,
-        password,
-        keyring_service::RECOVERY_KEY_ON_SIGNUP,
-    )
-    .await?;
+    let keyring =
+        keyring_service::build_keyring_off_thread(&user.id, password, keyring_service::RECOVERY_KEY_ON_SIGNUP).await?;
 
     let sealed_email = match user.email.as_deref() {
         Some(address) => Some(user_service::seal_email(&keyring.account_key, &user.id, address)?),
@@ -731,10 +645,10 @@ async fn create_missing_keyring(
         "UPDATE users SET email = NULL, email_sealed = ?, password_hash = '', password_salt = '' \
          WHERE id = ?",
     )
-        .bind(sealed_email.as_deref())
-        .bind(&user.id)
-        .execute(&mut *tx)
-        .await?;
+    .bind(sealed_email.as_deref())
+    .bind(&user.id)
+    .execute(&mut *tx)
+    .await?;
 
     tx.commit().await?;
 
@@ -831,11 +745,8 @@ async fn reclaim_open_document(state: &AppState, copy: &document_service::OpenCo
 // ----------------------------------------------------------------------------
 
 fn invalid_recovery() -> AppError {
-    AppError::new(
-        crate::error::ErrorCode::Unauthorized,
-        "Nom d'utilisateur ou clé de récupération incorrect.",
-    )
-    .with_key("recovery.invalid")
+    AppError::new(crate::error::ErrorCode::Unauthorized, "Nom d'utilisateur ou clé de récupération incorrect.")
+        .with_key("recovery.invalid")
 }
 
 /// Mot de passe oublié : la clé de récupération ouvre la clé du compte, et
@@ -862,13 +773,8 @@ pub async fn recover_account(
 
     let unlocked = match &candidate {
         Some(user) => {
-            match keyring_service::unlock(
-                &state.app_db,
-                &user.id,
-                SlotKind::Recovery,
-                recovery_key.secret_bytes(),
-            )
-            .await?
+            match keyring_service::unlock(&state.app_db, &user.id, SlotKind::Recovery, recovery_key.secret_bytes())
+                .await?
             {
                 Some(result) => result,
                 None => {
@@ -913,26 +819,16 @@ pub async fn recover_account(
 /// perdue ou exposée). L'ancienne cesse aussitôt de fonctionner.
 ///
 /// Le mot de passe actuel est demandé, comme pour toute opération sensible.
-pub async fn regenerate_recovery_key(
-    state: &AppState,
-    current_password: &str,
-) -> AppResult<RecoveryKey> {
+pub async fn regenerate_recovery_key(state: &AppState, current_password: &str) -> AppResult<RecoveryKey> {
     let (session_user, account_key) = state.require_session().await?;
 
-    let user = user_service::find_by_id(&state.app_db, &session_user.id)
-        .await?
-        .ok_or_else(AppError::unauthorized)?;
+    let user = user_service::find_by_id(&state.app_db, &session_user.id).await?.ok_or_else(AppError::unauthorized)?;
 
     confirm_current_password(state, &user, current_password).await?;
 
     let recovery_key = RecoveryKey::generate();
-    let slot = NewSlot::seal_off_thread(
-        &user.id,
-        SlotKind::Recovery,
-        recovery_key.secret_bytes(),
-        &account_key,
-    )
-    .await?;
+    let slot =
+        NewSlot::seal_off_thread(&user.id, SlotKind::Recovery, recovery_key.secret_bytes(), &account_key).await?;
 
     let mut conn = state.app_db.acquire().await?;
     keyring_service::replace_slot(&mut conn, &user.id, &slot).await?;
@@ -959,10 +855,8 @@ pub struct EmailRecoverySecret {
 }
 
 fn email_recovery_login_first() -> AppError {
-    AppError::validation(
-        "Connectez-vous une première fois avant d'activer la récupération par e-mail.",
-    )
-    .with_key("emailRecovery.loginFirst")
+    AppError::validation("Connectez-vous une première fois avant d'activer la récupération par e-mail.")
+        .with_key("emailRecovery.loginFirst")
 }
 
 fn invalid_email_recovery() -> AppError {
@@ -983,11 +877,7 @@ fn invalid_email_recovery() -> AppError {
 /// Ne demande pas de session : sert aussi juste après l'inscription, avant
 /// la première connexion. Mêmes protections que la connexion (tentatives
 /// limitées, même message que le compte existe ou non).
-pub async fn enable_email_recovery(
-    state: &AppState,
-    username: &str,
-    password: &str,
-) -> AppResult<EmailRecoverySecret> {
+pub async fn enable_email_recovery(state: &AppState, username: &str, password: &str) -> AppResult<EmailRecoverySecret> {
     let username = username.trim();
 
     state.login_throttle.check(username)?;
@@ -996,14 +886,7 @@ pub async fn enable_email_recovery(
 
     let unlocked = match &candidate {
         Some(user) => {
-            match keyring_service::unlock(
-                &state.app_db,
-                &user.id,
-                SlotKind::Password,
-                password.as_bytes(),
-            )
-            .await?
-            {
+            match keyring_service::unlock(&state.app_db, &user.id, SlotKind::Password, password.as_bytes()).await? {
                 Some(result) => result,
                 // Compte sans trousseau (créé avant le chiffrement) : il
                 // doit d'abord se connecter une fois.
@@ -1029,19 +912,14 @@ pub async fn enable_email_recovery(
     // que le serveur n'a pas confirmé le dépôt du nouveau secret
     // (`confirm_email_recovery`).
     let secret = SecretKey::generate();
-    let slot =
-        NewSlot::seal_off_thread(&user.id, SlotKind::EmailPending, secret.as_bytes(), &account_key)
-            .await?;
+    let slot = NewSlot::seal_off_thread(&user.id, SlotKind::EmailPending, secret.as_bytes(), &account_key).await?;
 
     let mut conn = state.app_db.acquire().await?;
     keyring_service::replace_slot(&mut conn, &user.id, &slot).await?;
 
     tracing::info!("Récupération par e-mail en cours d'activation");
 
-    Ok(EmailRecoverySecret {
-        user_id: user.id,
-        secret: secret.to_base64(),
-    })
+    Ok(EmailRecoverySecret { user_id: user.id, secret: secret.to_base64() })
 }
 
 /// Termine l'activation, une fois le secret déposé sur le serveur : le
@@ -1054,23 +932,21 @@ pub async fn enable_email_recovery(
 pub async fn confirm_email_recovery(state: &AppState, user_id: &str, secret: &str) -> AppResult<()> {
     let secret = SecretKey::from_base64(secret.trim()).map_err(|_| invalid_email_recovery())?;
 
-    let account_key =
-        match keyring_service::unlock(&state.app_db, user_id, SlotKind::EmailPending, secret.as_bytes()).await? {
-            Some(Some(key)) => key,
-            Some(None) => return Err(invalid_email_recovery()),
-            None => {
-                // Déjà basculé (confirmation rejouée) ?
-                return match keyring_service::unlock(&state.app_db, user_id, SlotKind::Email, secret.as_bytes())
-                    .await?
-                {
-                    Some(Some(_)) => Ok(()),
-                    _ => Err(invalid_email_recovery()),
-                };
-            }
-        };
+    let account_key = match keyring_service::unlock(&state.app_db, user_id, SlotKind::EmailPending, secret.as_bytes())
+        .await?
+    {
+        Some(Some(key)) => key,
+        Some(None) => return Err(invalid_email_recovery()),
+        None => {
+            // Déjà basculé (confirmation rejouée) ?
+            return match keyring_service::unlock(&state.app_db, user_id, SlotKind::Email, secret.as_bytes()).await? {
+                Some(Some(_)) => Ok(()),
+                _ => Err(invalid_email_recovery()),
+            };
+        }
+    };
 
-    let slot =
-        NewSlot::seal_off_thread(user_id, SlotKind::Email, secret.as_bytes(), &account_key).await?;
+    let slot = NewSlot::seal_off_thread(user_id, SlotKind::Email, secret.as_bytes(), &account_key).await?;
 
     let mut tx = state.app_db.begin().await?;
     keyring_service::replace_slot(&mut tx, user_id, &slot).await?;
@@ -1212,56 +1088,29 @@ mod tests {
 
     #[tokio::test]
     async fn accounts_keep_no_password_hash() {
-        let pool = sqlx::sqlite::SqlitePoolOptions::new()
-            .max_connections(1)
-            .connect("sqlite::memory:")
-            .await
-            .unwrap();
-        crate::db::migrations::run_migrations(&pool, &crate::db::migrations::APP_MIGRATOR)
-            .await
-            .unwrap();
+        let pool = sqlx::sqlite::SqlitePoolOptions::new().max_connections(1).connect("sqlite::memory:").await.unwrap();
+        crate::db::migrations::run_migrations(&pool, &crate::db::migrations::APP_MIGRATOR).await.unwrap();
 
         let created = register_user(&pool, "alice", "plume-violette-1", None).await.unwrap();
         let stored = user_service::find_by_id(&pool, &created.user.id).await.unwrap().unwrap();
 
         assert!(stored.password_hash.is_empty());
         assert!(stored.password_salt.is_empty());
-        assert!(matches!(
-            check_password(&pool, &stored, "plume-violette-1").await.unwrap(),
-            PasswordCheck::Valid(..)
-        ));
-        assert!(matches!(
-            check_password(&pool, &stored, "plume-violette-2").await.unwrap(),
-            PasswordCheck::Invalid
-        ));
+        assert!(matches!(check_password(&pool, &stored, "plume-violette-1").await.unwrap(), PasswordCheck::Valid(..)));
+        assert!(matches!(check_password(&pool, &stored, "plume-violette-2").await.unwrap(), PasswordCheck::Invalid));
     }
 
     #[tokio::test]
     async fn legacy_hash_is_erased_once_the_keyring_exists() {
-        let pool = sqlx::sqlite::SqlitePoolOptions::new()
-            .max_connections(1)
-            .connect("sqlite::memory:")
-            .await
-            .unwrap();
-        crate::db::migrations::run_migrations(&pool, &crate::db::migrations::APP_MIGRATOR)
-            .await
-            .unwrap();
+        let pool = sqlx::sqlite::SqlitePoolOptions::new().max_connections(1).connect("sqlite::memory:").await.unwrap();
+        crate::db::migrations::run_migrations(&pool, &crate::db::migrations::APP_MIGRATOR).await.unwrap();
 
-        let created =
-            create_account_without_keyring(&pool, "bob", "plume-violette-1", None, Role::User)
-                .await
-                .unwrap();
+        let created = create_account_without_keyring(&pool, "bob", "plume-violette-1", None, Role::User).await.unwrap();
         let legacy = user_service::find_by_id(&pool, &created.id).await.unwrap().unwrap();
         assert!(!legacy.password_hash.is_empty());
 
-        assert!(matches!(
-            check_password(&pool, &legacy, "mauvais-essai-1").await.unwrap(),
-            PasswordCheck::Invalid
-        ));
-        assert!(matches!(
-            check_password(&pool, &legacy, "plume-violette-1").await.unwrap(),
-            PasswordCheck::Valid(..)
-        ));
+        assert!(matches!(check_password(&pool, &legacy, "mauvais-essai-1").await.unwrap(), PasswordCheck::Invalid));
+        assert!(matches!(check_password(&pool, &legacy, "plume-violette-1").await.unwrap(), PasswordCheck::Valid(..)));
 
         let migrated = user_service::find_by_id(&pool, &created.id).await.unwrap().unwrap();
         assert!(migrated.password_hash.is_empty());
@@ -1270,23 +1119,15 @@ mod tests {
 
     #[tokio::test]
     async fn logout_erases_the_key_even_if_sessions_table_fails() {
-        let pool = sqlx::sqlite::SqlitePoolOptions::new()
-            .max_connections(1)
-            .connect("sqlite::memory:")
-            .await
-            .unwrap();
-        crate::db::migrations::run_migrations(&pool, &crate::db::migrations::APP_MIGRATOR)
-            .await
-            .unwrap();
+        let pool = sqlx::sqlite::SqlitePoolOptions::new().max_connections(1).connect("sqlite::memory:").await.unwrap();
+        crate::db::migrations::run_migrations(&pool, &crate::db::migrations::APP_MIGRATOR).await.unwrap();
 
         let created = register_user(&pool, "carole", "plume-violette-1", None).await.unwrap();
         let user = user_service::find_by_id(&pool, &created.user.id).await.unwrap().unwrap();
 
         let data_dir = std::env::temp_dir().join(format!("ganis-logout-{}", uuid::Uuid::new_v4()));
         let state = AppState::new(pool.clone(), data_dir.clone());
-        state
-            .open_session(user, crate::security::crypto::SecretKey::generate())
-            .await;
+        state.open_session(user, crate::security::crypto::SecretKey::generate()).await;
         assert!(state.session_open().await);
 
         // Panne de stockage : la table des sessions n'existe plus.
@@ -1301,14 +1142,8 @@ mod tests {
 
     #[tokio::test]
     async fn email_recovery_switches_only_after_confirmation() {
-        let pool = sqlx::sqlite::SqlitePoolOptions::new()
-            .max_connections(1)
-            .connect("sqlite::memory:")
-            .await
-            .unwrap();
-        crate::db::migrations::run_migrations(&pool, &crate::db::migrations::APP_MIGRATOR)
-            .await
-            .unwrap();
+        let pool = sqlx::sqlite::SqlitePoolOptions::new().max_connections(1).connect("sqlite::memory:").await.unwrap();
+        crate::db::migrations::run_migrations(&pool, &crate::db::migrations::APP_MIGRATOR).await.unwrap();
         register_user(&pool, "denise", "plume-violette-1", None).await.unwrap();
         let data_dir = std::env::temp_dir().join(format!("ganis-email-{}", uuid::Uuid::new_v4()));
         let state = AppState::new(pool.clone(), data_dir.clone());
@@ -1350,10 +1185,7 @@ mod tests {
     fn email_rules() {
         assert_eq!(normalize_email(None).unwrap(), None);
         assert_eq!(normalize_email(Some("   ")).unwrap(), None);
-        assert_eq!(
-            normalize_email(Some(" Alice@Exemple.FR ")).unwrap(),
-            Some("alice@exemple.fr".to_string())
-        );
+        assert_eq!(normalize_email(Some(" Alice@Exemple.FR ")).unwrap(), Some("alice@exemple.fr".to_string()));
         assert!(normalize_email(Some("alice@exemple")).is_err());
         assert!(normalize_email(Some("a b@exemple.fr")).is_err());
         assert!(normalize_email(Some("a@@exemple.fr")).is_err());

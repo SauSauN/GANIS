@@ -3,6 +3,7 @@ import { Drama, Flag, ListTree, MapPin, NotebookText, Package, PawPrint, StickyN
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { readStored, writeStored } from "@/lib/storage";
+import { loose } from "@/i18n/loose";
 
 /** Dernier type créé depuis cette fenêtre : proposé en premier la fois suivante. */
 const LAST_KEY = "ganis.createChooser.last";
@@ -54,7 +55,7 @@ export function CreateChooser({ world = {}, open, onClose, onOpenFeature }: Crea
     ...(world.magic ? [WORLD_CHOICES.magic] : []),
   ];
   const { t } = useTranslation("menus");
-  const tt = t as unknown as (key: string) => string;
+  const tt = loose(t);
 
   // Choix mis en avant (le dernier fait) : il a le focus, Entrée le valide.
   const last = readLast();

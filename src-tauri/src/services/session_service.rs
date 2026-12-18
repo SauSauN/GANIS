@@ -4,7 +4,7 @@
 //! Le token brut n'est jamais stocké.
 
 use crate::error::{AppError, AppResult};
-use crate::utils::{new_id, now_utc, now_unix};
+use crate::utils::{new_id, now_unix, now_utc};
 use sha2::{Digest, Sha256};
 use sqlx::SqlitePool;
 use uuid::Uuid;

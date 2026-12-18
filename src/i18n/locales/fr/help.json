@@ -567,16 +567,22 @@
           "Chaque projet privé est chiffré : sans votre mot de passe, ses données sont illisibles. Les projets publics (créés sans compte) ne sont pas chiffrés et sont accessibles à toute personne qui utilise GANIS sur cet ordinateur.",
           "Exporter en .ganix (Fichier › Exporter) crée une copie complète du projet, à garder en sauvegarde ou à ouvrir sur un autre ordinateur. Attention : ce fichier n'est pas chiffré.",
           "Importer un .ganix (Fichier › Importer) ajoute le projet, ou remplace celui qui existe (l'ancienne version va d'abord dans la corbeille des projets, chiffrée, pendant 30 jours).",
+          "Copies de sécurité (Paramètres du projet › Copies de sécurité) : GANIS copie le projet tout seul quand il a changé, à la fréquence choisie dans Paramètres › Enregistrement, à la déconnexion et avant chaque mise à jour. Les copies restent chiffrées. « Faire une copie maintenant » en crée une tout de suite ; « Restaurer » ramène le projet à l'état d'une copie, après avoir copié son état actuel pour pouvoir y revenir.",
           "GANIS fonctionne entièrement hors ligne."
         ]
       },
       "settings": {
         "title": "Paramètres",
-        "intro": "Deux niveaux de réglages.",
+        "intro": "Deux niveaux de réglages : ceux du projet ouvert, et ceux de toute l'application. Le petit ⓘ à côté du titre de chaque carte explique ce qu'elle règle.",
         "items": [
-          "Paramètres du projet (en bas de la barre de gauche) : informations, statuts, niveau de détail des personnages, types de lieux, découpage et couleurs, et Trame (couleurs des trames, précision des dates et nom des années de la frise).",
-          "Objets, Faune et flore, Factions, Peuples, Magie : activer ces modules facultatifs et choisir leurs catégories.",
-          "Paramètres généraux (roue dentée en haut) : compte, mot de passe, clé de récupération, langue, thème, enregistrement automatique.",
+          "Paramètres du projet : l'icône en bas de la barre de gauche. Chaque section se règle à part, et chaque changement est enregistré tout de suite.",
+          "Informations ; Statut et organisation : nom, description et type du projet ; son avancement, favori, archivage et visibilité.",
+          "Personnages, Lieux, Objets, Faune et flore, Factions, Peuples, Magie : les réglages communs viennent toujours dans le même ordre. Niveau de détail des fiches (Basique, Moyen ou Avancé : le nombre de champs proposés ; changer de niveau n'efface rien) ; Sections des fiches (afficher les sections « Trame » et « Récit », et ranger le panneau du milieu en arborescence ou par ordre alphabétique) ; Types personnalisés (vos propres types, chacun dans une catégorie) ; Statuts (les valeurs proposées, avec une barre d'ajout en haut).",
+          "Ce qui est propre à un module vient ensuite, en bas : pour les Personnages, les listes de rôles, genres et corpulences et la carte « Pouvoirs » ; pour les modules facultatifs, les catégories utilisées. Ces modules (Objets, Faune et flore, Factions, Peuples, Magie) s'activent d'abord en haut de leur section : les désactiver n'efface rien.",
+          "Découpage : les niveaux du plan (Partie, Chapitre, Scène…), leurs noms, leur numérotation et leur couleur. Trame : la couleur des trames, la précision des dates et le nom des années de la frise. Notes : les notes système, qui permettent de modifier depuis les notes les descriptions des fiches.",
+          "Mise en page des exports : un seul réglage pour le manuscrit, la lecture complète et le dossier éditorial (Word, PDF, EPUB, texte). Partez d'un préréglage (« Livre » ou « Manuscrit pour éditeur »), puis ajustez police, taille, interligne, justification, retrait, page de titre, chapitres sur une nouvelle page, en-têtes et séparateur de scènes. Le scénario d'un film, d'une série ou d'un manga garde son format standard.",
+          "Copies de sécurité : les copies automatiques du projet, à restaurer en un clic (voir « Projets, fichiers et sécurité »). Gestion du projet : exporter en .ganix, dupliquer le projet ou le mettre à la corbeille (30 jours pour changer d'avis).",
+          "Paramètres généraux (roue dentée en haut) : compte, mot de passe, clé de récupération, langue, apparence, enregistrement automatique ou manuel.",
           "Packages : des thèmes de couleurs pour toute l'application."
         ]
       },
@@ -682,6 +688,18 @@
         {
           "q": "Comment suivre les indices d'un mystère ?",
           "a": "Sur le plateau de la trame, créez un mystère (sa question), plantez ses indices dans des événements et choisissez l'événement où la réponse est révélée."
+        },
+        {
+          "q": "Comment revenir à une ancienne copie de mon projet ?",
+          "a": "Paramètres du projet › Copies de sécurité : choisissez la copie à sa date et cliquez sur « Restaurer ». L'état actuel du projet est d'abord copié : vous pourrez y revenir depuis la même liste. Pour une seule fiche, « Versions » dans la fiche suffit."
+        },
+        {
+          "q": "Comment régler l'apparence de mes exports (police, interligne, page de titre) ?",
+          "a": "Paramètres du projet › Mise en page des exports. Choisissez « Livre » ou « Manuscrit pour éditeur », puis ajustez ce que vous voulez : le réglage vaut pour le manuscrit, la lecture complète et le dossier éditorial."
+        },
+        {
+          "q": "Les sections « Trame » et « Récit » n'apparaissent pas sur mes fiches.",
+          "a": "Elles sont masquées par défaut. Paramètres du projet › la section du module (Personnages, Lieux…) › Sections des fiches : activez celles que vous voulez voir. Les liens avec le plan et la trame sont gardés même quand elles sont masquées."
         }
       ]
     }

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { readStored, writeStored } from "@/lib/storage";
 
 /*
  * Question de confirmation posée depuis du code hors React (ouverture d'un
@@ -33,7 +34,7 @@ const DONT_ASK_PREFIX = "ganis-dont-ask:";
 function alreadyAccepted(key: string | undefined): boolean {
   if (!key) return false;
   try {
-    return localStorage.getItem(DONT_ASK_PREFIX + key) === "1";
+    return readStored(DONT_ASK_PREFIX + key) === "1";
   } catch {
     return false;
   }
@@ -48,7 +49,7 @@ export const useConfirmStore = create<ConfirmState>((set, get) => ({
 
     if (confirmed && dontAskAgain && pending.dontAskAgainKey) {
       try {
-        localStorage.setItem(DONT_ASK_PREFIX + pending.dontAskAgainKey, "1");
+        writeStored(DONT_ASK_PREFIX + pending.dontAskAgainKey, "1");
       } catch {
         /* stockage indisponible : la question reviendra */
       }

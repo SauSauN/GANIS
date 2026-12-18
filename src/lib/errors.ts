@@ -1,6 +1,6 @@
-import i18n from "@/i18n";
 import { ApiError } from "@/lib/api";
 import { recordError } from "@/lib/problemReport";
+import { translate } from "@/i18n/loose";
 
 /*
  * Message d'erreur à montrer à l'utilisateur, dans sa langue.
@@ -13,5 +13,5 @@ export function errorText(error: unknown, fallbackKey = "errors:unexpected"): st
   if (error instanceof ApiError) return error.message;
   console.error(error);
   recordError(error);
-  return (i18n.t as unknown as (key: string) => string)(fallbackKey);
+  return translate(fallbackKey);
 }

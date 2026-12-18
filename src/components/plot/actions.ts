@@ -1,4 +1,3 @@
-import i18n from "@/i18n";
 import {
   eventOf,
   laneIndex,
@@ -16,6 +15,7 @@ import {
 } from "@/lib/plot";
 import { usePlotStore } from "@/stores/plotStore";
 import { toast } from "@/stores/toastStore";
+import { translate } from "@/i18n/loose";
 
 /*
  * Gestes sur la trame, partagés par le plateau, le panneau et le parcours.
@@ -23,7 +23,7 @@ import { toast } from "@/stores/toastStore";
  * propose « Annuler » dans un message.
  */
 
-const t = i18n.t.bind(i18n) as unknown as (key: string, options?: Record<string, unknown>) => string;
+const t = translate;
 
 const store = () => usePlotStore.getState();
 

@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { normalizePlot, type PlotData, type PlotSelection } from "@/lib/plot";
 import { toast } from "@/stores/toastStore";
 import { errorText } from "@/lib/errors";
+import { ignoreError } from "@/lib/problemReport";
 
 /*
  * Trame du projet ouvert (voir `lib/plot.ts`).
@@ -184,7 +185,7 @@ export const usePlotStore = create<PlotState>((set, get) => ({
     const { projectId, data, pending } = get();
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = null;
-    if (pending && projectId && data) void send(projectId, data).catch(() => undefined);
+    if (pending && projectId && data) void send(projectId, data).catch(ignoreError);
     requestId++;
     lastKey = null;
     set({

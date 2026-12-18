@@ -311,7 +311,9 @@ pub async fn script_panels(pool: &SqlitePool) -> AppResult<Vec<Panel>> {
 pub async fn save_page_script(pool: &SqlitePool, page_id: &str, input: &PageScriptInput) -> AppResult<PageScript> {
     // Tout est vérifié avant d'écrire.
     if input.panels.len() > MAX_PANELS_PER_PAGE {
-        return Err(AppError::validation("Trop de cases sur cette page.").with_key("manga.tooManyPanels").with_param("max", MAX_PANELS_PER_PAGE));
+        return Err(AppError::validation("Trop de cases sur cette page.")
+            .with_key("manga.tooManyPanels")
+            .with_param("max", MAX_PANELS_PER_PAGE));
     }
     let page_rhythm = choice(input.rhythm.as_deref(), &RHYTHMS, "manga.invalidRhythm")?;
     struct Clean {
@@ -330,20 +332,30 @@ pub async fn save_page_script(pool: &SqlitePool, page_id: &str, input: &PageScri
     let mut clean = Vec::with_capacity(input.panels.len());
     for panel in &input.panels {
         if panel.texts.len() > MAX_TEXTS_PER_PANEL {
-            return Err(AppError::validation("Trop de textes dans une case.").with_key("manga.tooManyTexts").with_param("max", MAX_TEXTS_PER_PANEL));
+            return Err(AppError::validation("Trop de textes dans une case.")
+                .with_key("manga.tooManyTexts")
+                .with_param("max", MAX_TEXTS_PER_PANEL));
         }
         let mut seen = HashSet::new();
         let mut characters = Vec::new();
         for c in &panel.characters {
             if seen.insert(c.character_id.clone()) {
-                characters.push(PanelCharacter { character_id: c.character_id.clone(), state: text(&c.state, MAX_SHORT_CHARS, "manga.fieldTooLong")? });
+                characters.push(PanelCharacter {
+                    character_id: c.character_id.clone(),
+                    state: text(&c.state, MAX_SHORT_CHARS, "manga.fieldTooLong")?,
+                });
             }
         }
         let mut texts = Vec::with_capacity(panel.texts.len());
         for t in &panel.texts {
-            let kind = choice(Some(&t.kind), &TEXT_KINDS, "manga.invalidTextKind")?.ok_or_else(|| invalid("manga.invalidTextKind"))?;
+            let kind = choice(Some(&t.kind), &TEXT_KINDS, "manga.invalidTextKind")?
+                .ok_or_else(|| invalid("manga.invalidTextKind"))?;
             // Seuls un dialogue et une pensée ont un locuteur.
-            let speaker = if kind == "dialogue" || kind == "thought" { t.character_id.clone().filter(|c| !c.is_empty()) } else { None };
+            let speaker = if kind == "dialogue" || kind == "thought" {
+                t.character_id.clone().filter(|c| !c.is_empty())
+            } else {
+                None
+            };
             texts.push((t.id.clone(), kind, speaker, text(&t.content, MAX_FIELD_CHARS, "manga.fieldTooLong")?));
         }
         let framing = choice(Some(&panel.framing), &FRAMINGS, "manga.invalidFraming")?.unwrap_or_default();
@@ -363,7 +375,10 @@ pub async fn save_page_script(pool: &SqlitePool, page_id: &str, input: &PageScri
     }
 
     let mut tx = pool.begin().await?;
-    let exists: Option<String> = sqlx::query_scalar("SELECT id FROM structure_nodes WHERE id = ?").bind(page_id).fetch_optional(&mut *tx).await?;
+    let exists: Option<String> = sqlx::query_scalar("SELECT id FROM structure_nodes WHERE id = ?")
+        .bind(page_id)
+        .fetch_optional(&mut *tx)
+        .await?;
     if exists.is_none() {
         return Err(node_not_found());
     }
@@ -371,7 +386,10 @@ pub async fn save_page_script(pool: &SqlitePool, page_id: &str, input: &PageScri
 
     // Cases retirées : à la corbeille, une par une.
     let existing: Vec<(String, String)> =
-        sqlx::query_as("SELECT id, action FROM manga_panels WHERE page_id = ? ORDER BY position").bind(page_id).fetch_all(&mut *tx).await?;
+        sqlx::query_as("SELECT id, action FROM manga_panels WHERE page_id = ? ORDER BY position")
+            .bind(page_id)
+            .fetch_all(&mut *tx)
+            .await?;
     let kept: HashSet<&str> = clean.iter().filter_map(|p| p.id.as_deref()).collect();
     for (index, (id, action)) in existing.iter().enumerate() {
         if kept.contains(id.as_str()) {
@@ -388,7 +406,8 @@ pub async fn save_page_script(pool: &SqlitePool, page_id: &str, input: &PageScri
         snapshot.store(&mut tx, "mangaPanel", id, &label).await?;
         sqlx::query("DELETE FROM manga_panels WHERE id = ?").bind(id).execute(&mut *tx).await?;
     }
-    let existing_ids: HashSet<String> = existing.into_iter().map(|(id, _)| id).filter(|id| kept.contains(id.as_str())).collect();
+    let existing_ids: HashSet<String> =
+        existing.into_iter().map(|(id, _)| id).filter(|id| kept.contains(id.as_str())).collect();
 
     for (position, panel) in clean.into_iter().enumerate() {
         let id = match panel.id.filter(|id| existing_ids.contains(id)) {
@@ -440,18 +459,25 @@ pub async fn save_page_script(pool: &SqlitePool, page_id: &str, input: &PageScri
 
         sqlx::query("DELETE FROM manga_panel_characters WHERE panel_id = ?").bind(&id).execute(&mut *tx).await?;
         for (index, character) in panel.characters.iter().enumerate() {
-            sqlx::query("INSERT INTO manga_panel_characters (panel_id, character_id, position, state) VALUES (?, ?, ?, ?)")
-                .bind(&id)
-                .bind(&character.character_id)
-                .bind(index as i64)
-                .bind(&character.state)
-                .execute(&mut *tx)
-                .await
-                .map_err(|e| reference_error(e, "manga.unknownCharacter"))?;
+            sqlx::query(
+                "INSERT INTO manga_panel_characters (panel_id, character_id, position, state) VALUES (?, ?, ?, ?)",
+            )
+            .bind(&id)
+            .bind(&character.character_id)
+            .bind(index as i64)
+            .bind(&character.state)
+            .execute(&mut *tx)
+            .await
+            .map_err(|e| reference_error(e, "manga.unknownCharacter"))?;
         }
 
         let existing_texts: HashSet<String> =
-            sqlx::query_scalar::<_, String>("SELECT id FROM manga_panel_texts WHERE panel_id = ?").bind(&id).fetch_all(&mut *tx).await?.into_iter().collect();
+            sqlx::query_scalar::<_, String>("SELECT id FROM manga_panel_texts WHERE panel_id = ?")
+                .bind(&id)
+                .fetch_all(&mut *tx)
+                .await?
+                .into_iter()
+                .collect();
         let mut kept_texts = HashSet::new();
         for (index, (text_id, kind, speaker, content)) in panel.texts.into_iter().enumerate() {
             match text_id.filter(|t| existing_texts.contains(t)) {
@@ -491,8 +517,10 @@ pub async fn save_page_script(pool: &SqlitePool, page_id: &str, input: &PageScri
         }
         // Textes retirés d'une case gardée : à la corbeille, un par un (on peut les restaurer).
         for gone in existing_texts.difference(&kept_texts) {
-            let content: String =
-                sqlx::query_scalar("SELECT content FROM manga_panel_texts WHERE id = ?").bind(gone).fetch_one(&mut *tx).await?;
+            let content: String = sqlx::query_scalar("SELECT content FROM manga_panel_texts WHERE id = ?")
+                .bind(gone)
+                .fetch_one(&mut *tx)
+                .await?;
             let mut snapshot = Snapshot::new();
             snapshot.capture(&mut tx, "manga_panel_texts", "id", gone).await?;
             let excerpt: String = content.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(60).collect();
@@ -534,8 +562,10 @@ pub async fn panels_snapshot(pool: &SqlitePool, page_id: &str) -> AppResult<Stri
 pub async fn restore_panels(pool: &SqlitePool, page_id: &str, snapshot: &str) -> AppResult<()> {
     let mut panels: Vec<PanelInput> = serde_json::from_str(snapshot)
         .map_err(|_| AppError::internal("Version illisible").with_key("history.unreadable"))?;
-    let characters: HashSet<String> = sqlx::query_scalar("SELECT id FROM characters").fetch_all(pool).await?.into_iter().collect();
-    let locations: HashSet<String> = sqlx::query_scalar("SELECT id FROM locations").fetch_all(pool).await?.into_iter().collect();
+    let characters: HashSet<String> =
+        sqlx::query_scalar("SELECT id FROM characters").fetch_all(pool).await?.into_iter().collect();
+    let locations: HashSet<String> =
+        sqlx::query_scalar("SELECT id FROM locations").fetch_all(pool).await?.into_iter().collect();
     for panel in &mut panels {
         panel.location_id = panel.location_id.take().filter(|id| locations.contains(id));
         panel.characters.retain(|c| characters.contains(&c.character_id));
@@ -580,14 +610,21 @@ pub async fn search_rows(pool: &SqlitePool) -> AppResult<HashMap<String, String>
 // ----------------------------------------------------------------------------
 
 /// Ajoute `count` pages à la fin d'un chapitre.
-pub async fn create_pages(pool: &SqlitePool, project_type: ProjectType, chapter_id: &str, count: i64) -> AppResult<Vec<StructureNode>> {
+pub async fn create_pages(
+    pool: &SqlitePool,
+    project_type: ProjectType,
+    chapter_id: &str,
+    count: i64,
+) -> AppResult<Vec<StructureNode>> {
     if !(1..=MAX_NEW_PAGES).contains(&count) {
         return Err(invalid("manga.invalidPageCount").with_param("max", MAX_NEW_PAGES));
     }
     let chapter = find_node(pool, chapter_id).await?.ok_or_else(node_not_found)?;
     let mut created = Vec::with_capacity(count as usize);
     for _ in 0..count {
-        created.push(structure_service::create_node(pool, project_type, Some(chapter_id), chapter.level + 1, "", None).await?);
+        created.push(
+            structure_service::create_node(pool, project_type, Some(chapter_id), chapter.level + 1, "", None).await?,
+        );
     }
     Ok(created)
 }
@@ -605,7 +642,10 @@ fn reference_error(error: sqlx::Error, key: &'static str) -> AppError {
 /// Déplace une case à la fin d'une autre page.
 pub async fn move_panel(pool: &SqlitePool, panel_id: &str, page_id: &str) -> AppResult<()> {
     let mut tx = pool.begin().await?;
-    let target: Option<String> = sqlx::query_scalar("SELECT id FROM structure_nodes WHERE id = ?").bind(page_id).fetch_optional(&mut *tx).await?;
+    let target: Option<String> = sqlx::query_scalar("SELECT id FROM structure_nodes WHERE id = ?")
+        .bind(page_id)
+        .fetch_optional(&mut *tx)
+        .await?;
     if target.is_none() {
         return Err(node_not_found());
     }
@@ -624,7 +664,11 @@ pub async fn move_panel(pool: &SqlitePool, panel_id: &str, page_id: &str) -> App
     if moved.rows_affected() == 0 {
         return Err(AppError::not_found("Case introuvable.").with_key("manga.panelNotFound"));
     }
-    sqlx::query("UPDATE structure_nodes SET updated_at = ? WHERE id = ?").bind(&now).bind(page_id).execute(&mut *tx).await?;
+    sqlx::query("UPDATE structure_nodes SET updated_at = ? WHERE id = ?")
+        .bind(&now)
+        .bind(page_id)
+        .execute(&mut *tx)
+        .await?;
     tx.commit().await?;
     Ok(())
 }
@@ -640,16 +684,19 @@ pub async fn set_chapter_fields(pool: &SqlitePool, id: &str, fields: &ChapterFie
         Some(_) => return Err(invalid("manga.invalidPageGoal").with_param("max", MAX_PAGE_GOAL)),
     };
     // « À préparer » est l'état par défaut : rien à enregistrer.
-    let status = choice(fields.script_status.as_deref(), &SCRIPT_STATUSES, "manga.invalidStatus")?.filter(|s| s != "todo");
+    let status =
+        choice(fields.script_status.as_deref(), &SCRIPT_STATUSES, "manga.invalidStatus")?.filter(|s| s != "todo");
     let narrative_goal = text(&fields.narrative_goal, MAX_FIELD_CHARS, "manga.fieldTooLong")?;
-    let result = sqlx::query("UPDATE structure_nodes SET narrative_goal = ?, page_goal = ?, script_status = ?, updated_at = ? WHERE id = ?")
-        .bind(&narrative_goal)
-        .bind(goal)
-        .bind(&status)
-        .bind(now_utc())
-        .bind(id)
-        .execute(pool)
-        .await?;
+    let result = sqlx::query(
+        "UPDATE structure_nodes SET narrative_goal = ?, page_goal = ?, script_status = ?, updated_at = ? WHERE id = ?",
+    )
+    .bind(&narrative_goal)
+    .bind(goal)
+    .bind(&status)
+    .bind(now_utc())
+    .bind(id)
+    .execute(pool)
+    .await?;
     if result.rows_affected() == 0 {
         return Err(node_not_found());
     }
@@ -657,10 +704,11 @@ pub async fn set_chapter_fields(pool: &SqlitePool, id: &str, fields: &ChapterFie
 }
 
 pub async fn settings(pool: &SqlitePool) -> AppResult<MangaSettings> {
-    let row: Option<(Option<i64>, Option<i64>, Option<i64>)> =
-        sqlx::query_as("SELECT panel_words_max, page_words_max, episode_panels_target FROM manga_settings WHERE id = 'default'")
-            .fetch_optional(pool)
-            .await?;
+    let row: Option<(Option<i64>, Option<i64>, Option<i64>)> = sqlx::query_as(
+        "SELECT panel_words_max, page_words_max, episode_panels_target FROM manga_settings WHERE id = 'default'",
+    )
+    .fetch_optional(pool)
+    .await?;
     let (panel_words_max, page_words_max, episode_panels_target) = row.unwrap_or((Some(35), Some(150), Some(50)));
     Ok(MangaSettings { panel_words_max, page_words_max, episode_panels_target })
 }
@@ -737,10 +785,15 @@ mod tests {
     async fn saves_reorders_and_trashes_panels() {
         let pool = pool().await;
         character(&pool, "lea").await;
-        let chapter = structure_service::create_node(&pool, ProjectType::Manga, None, 1, "Le départ", None).await.unwrap();
-        let page = structure_service::create_node(&pool, ProjectType::Manga, Some(&chapter.id), 2, "", None).await.unwrap();
+        let chapter =
+            structure_service::create_node(&pool, ProjectType::Manga, None, 1, "Le départ", None).await.unwrap();
+        let page =
+            structure_service::create_node(&pool, ProjectType::Manga, Some(&chapter.id), 2, "", None).await.unwrap();
 
-        let mut first = panel("Léa ouvre la porte.", vec![t("dialogue", Some("lea"), "Il y a quelqu'un ?"), t("sfx", Some("lea"), "GRIIIN")]);
+        let mut first = panel(
+            "Léa ouvre la porte.",
+            vec![t("dialogue", Some("lea"), "Il y a quelqu'un ?"), t("sfx", Some("lea"), "GRIIIN")],
+        );
         first.characters = vec![PanelCharacter { character_id: "lea".into(), state: "bras bandé".into() }];
         let input = PageScriptInput {
             rhythm: Some("suspense".into()),
@@ -754,7 +807,10 @@ mod tests {
         let a = &saved.panels[0];
         assert_eq!(a.characters, vec![PanelCharacter { character_id: "lea".into(), state: "bras bandé".into() }]);
         // Une onomatopée n'a pas de locuteur.
-        assert_eq!(a.texts.iter().map(|x| (x.kind.as_str(), x.character_id.as_deref())).collect::<Vec<_>>(), vec![("dialogue", Some("lea")), ("sfx", None)]);
+        assert_eq!(
+            a.texts.iter().map(|x| (x.kind.as_str(), x.character_id.as_deref())).collect::<Vec<_>>(),
+            vec![("dialogue", Some("lea")), ("sfx", None)]
+        );
 
         // Inversion des cases, une case retirée → corbeille, textes gardés par identifiant.
         let b = &saved.panels[1];
@@ -763,7 +819,12 @@ mod tests {
             page_turn: false,
             panels: vec![PanelInput {
                 id: Some(a.id.clone()),
-                texts: vec![TextInput { id: Some(a.texts[0].id.clone()), kind: "thought".into(), character_id: Some("lea".into()), content: "Personne…".into() }],
+                texts: vec![TextInput {
+                    id: Some(a.texts[0].id.clone()),
+                    kind: "thought".into(),
+                    character_id: Some("lea".into()),
+                    content: "Personne…".into(),
+                }],
                 characters: a.characters.clone(),
                 ..panel("Léa ouvre la porte.", vec![])
             }],
@@ -788,7 +849,8 @@ mod tests {
         assert!(back.panels.iter().any(|p| p.id == b.id));
 
         // Déplacement vers une autre page.
-        let page2 = structure_service::create_node(&pool, ProjectType::Manga, Some(&chapter.id), 2, "", None).await.unwrap();
+        let page2 =
+            structure_service::create_node(&pool, ProjectType::Manga, Some(&chapter.id), 2, "", None).await.unwrap();
         move_panel(&pool, &b.id, &page2.id).await.unwrap();
         assert_eq!(page_script(&pool, &page2.id).await.unwrap().panels.len(), 1);
         assert_eq!(script_panels(&pool).await.unwrap().len(), 2);
@@ -807,7 +869,8 @@ mod tests {
         let pool = pool().await;
         character(&pool, "lea").await;
         let chapter = structure_service::create_node(&pool, ProjectType::Manga, None, 1, "", None).await.unwrap();
-        let page = structure_service::create_node(&pool, ProjectType::Manga, Some(&chapter.id), 2, "", None).await.unwrap();
+        let page =
+            structure_service::create_node(&pool, ProjectType::Manga, Some(&chapter.id), 2, "", None).await.unwrap();
         let script = |text: &str, who: Option<&str>| PageScriptInput {
             rhythm: None,
             page_turn: false,
@@ -817,7 +880,13 @@ mod tests {
 
         save_page_script(&pool, &page.id, &script("Première réplique", Some("lea"))).await.unwrap();
         history_service::snapshot_before(&pool, "structureNode", &page.id).await;
-        save_page_script(&pool, &page.id, &PageScriptInput { rhythm: Some("action".into()), page_turn: true, ..script("Réécrite", None) }).await.unwrap();
+        save_page_script(
+            &pool,
+            &page.id,
+            &PageScriptInput { rhythm: Some("action".into()), page_turn: true, ..script("Réécrite", None) },
+        )
+        .await
+        .unwrap();
 
         let list = history_service::list_versions(&pool, "structureNode", &page.id).await.unwrap();
         let version = &list.versions[0];
@@ -836,25 +905,36 @@ mod tests {
         sqlx::query("DELETE FROM characters WHERE id = 'lea'").execute(&pool).await.unwrap();
         history_service::restore_version(&pool, &version.id).await.unwrap();
         let back = page_script(&pool, &page.id).await.unwrap();
-        assert_eq!((back.panels[0].texts[0].content.as_str(), back.panels[0].texts[0].character_id.as_deref()), ("Première réplique", None));
+        assert_eq!(
+            (back.panels[0].texts[0].content.as_str(), back.panels[0].texts[0].character_id.as_deref()),
+            ("Première réplique", None)
+        );
     }
 
     #[tokio::test]
     async fn the_search_finds_the_text_of_panels() {
         let pool = pool().await;
         let chapter = structure_service::create_node(&pool, ProjectType::Manga, None, 1, "", None).await.unwrap();
-        let page = structure_service::create_node(&pool, ProjectType::Manga, Some(&chapter.id), 2, "", None).await.unwrap();
+        let page =
+            structure_service::create_node(&pool, ProjectType::Manga, Some(&chapter.id), 2, "", None).await.unwrap();
         let input = PageScriptInput {
             rhythm: None,
             page_turn: false,
-            panels: vec![panel("Léa ouvre le coffre.", vec![t("sfx", None, "GRIIIN")]), panel("Couloir.", vec![t("dialogue", None, "Où est le phare ?")])],
+            panels: vec![
+                panel("Léa ouvre le coffre.", vec![t("sfx", None, "GRIIIN")]),
+                panel("Couloir.", vec![t("dialogue", None, "Où est le phare ?")]),
+            ],
             page_label: String::new(),
         };
         save_page_script(&pool, &page.id, &input).await.unwrap();
 
         for query in ["griiin", "ou est le phare", "coffre"] {
             let hits = search_service::search(&pool, query).await.unwrap();
-            assert_eq!(hits.iter().map(|h| (h.kind.as_str(), h.id.as_str())).collect::<Vec<_>>(), vec![("structureNode", page.id.as_str())], "{query}");
+            assert_eq!(
+                hits.iter().map(|h| (h.kind.as_str(), h.id.as_str())).collect::<Vec<_>>(),
+                vec![("structureNode", page.id.as_str())],
+                "{query}"
+            );
             assert!(!hits[0].snippet.is_empty());
         }
     }
@@ -874,30 +954,78 @@ mod tests {
     async fn validates_values_and_chapter_fields() {
         let pool = pool().await;
         let chapter = structure_service::create_node(&pool, ProjectType::Manga, None, 1, "A", None).await.unwrap();
-        let bad = PageScriptInput { rhythm: Some("dance".into()), page_turn: false, panels: vec![], page_label: String::new() };
+        let bad = PageScriptInput {
+            rhythm: Some("dance".into()),
+            page_turn: false,
+            panels: vec![],
+            page_label: String::new(),
+        };
         assert!(save_page_script(&pool, &chapter.id, &bad).await.is_err());
-        let bad_kind = PageScriptInput { rhythm: None, page_turn: false, panels: vec![panel("x", vec![t("song", None, "la")])], page_label: String::new() };
+        let bad_kind = PageScriptInput {
+            rhythm: None,
+            page_turn: false,
+            panels: vec![panel("x", vec![t("song", None, "la")])],
+            page_label: String::new(),
+        };
         assert!(save_page_script(&pool, &chapter.id, &bad_kind).await.is_err());
         let ghost = PageScriptInput {
             rhythm: None,
             page_turn: false,
-            panels: vec![PanelInput { characters: vec![PanelCharacter { character_id: "ghost".into(), state: String::new() }], ..panel("x", vec![]) }],
+            panels: vec![PanelInput {
+                characters: vec![PanelCharacter { character_id: "ghost".into(), state: String::new() }],
+                ..panel("x", vec![])
+            }],
             page_label: String::new(),
         };
         assert!(save_page_script(&pool, &chapter.id, &ghost).await.is_err());
-        assert!(page_script(&pool, &chapter.id).await.unwrap().panels.is_empty(), "rien n'est gardé d'un enregistrement refusé");
+        assert!(
+            page_script(&pool, &chapter.id).await.unwrap().panels.is_empty(),
+            "rien n'est gardé d'un enregistrement refusé"
+        );
 
-        let saved = set_chapter_fields(&pool, &chapter.id, &ChapterFields { narrative_goal: "Présenter Léa.".into(), page_goal: Some(20), script_status: Some("review".into()) }).await.unwrap();
-        assert_eq!((saved.page_goal, saved.script_status.as_deref(), saved.narrative_goal.as_str()), (Some(20), Some("review"), "Présenter Léa."));
-        let saved = set_chapter_fields(&pool, &chapter.id, &ChapterFields { narrative_goal: String::new(), page_goal: Some(0), script_status: Some("todo".into()) }).await.unwrap();
+        let saved = set_chapter_fields(
+            &pool,
+            &chapter.id,
+            &ChapterFields {
+                narrative_goal: "Présenter Léa.".into(),
+                page_goal: Some(20),
+                script_status: Some("review".into()),
+            },
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            (saved.page_goal, saved.script_status.as_deref(), saved.narrative_goal.as_str()),
+            (Some(20), Some("review"), "Présenter Léa.")
+        );
+        let saved = set_chapter_fields(
+            &pool,
+            &chapter.id,
+            &ChapterFields { narrative_goal: String::new(), page_goal: Some(0), script_status: Some("todo".into()) },
+        )
+        .await
+        .unwrap();
         assert_eq!((saved.page_goal, saved.script_status), (None, None));
 
         assert_eq!(
             settings(&pool).await.unwrap(),
             MangaSettings { panel_words_max: Some(35), page_words_max: Some(150), episode_panels_target: Some(50) }
         );
-        let s = set_settings(&pool, &MangaSettings { panel_words_max: Some(25), page_words_max: None, episode_panels_target: Some(60) }).await.unwrap();
-        assert_eq!(s, MangaSettings { panel_words_max: Some(25), page_words_max: None, episode_panels_target: Some(60) });
-        assert!(set_settings(&pool, &MangaSettings { panel_words_max: None, page_words_max: None, episode_panels_target: Some(5_000) }).await.is_err());
+        let s = set_settings(
+            &pool,
+            &MangaSettings { panel_words_max: Some(25), page_words_max: None, episode_panels_target: Some(60) },
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            s,
+            MangaSettings { panel_words_max: Some(25), page_words_max: None, episode_panels_target: Some(60) }
+        );
+        assert!(set_settings(
+            &pool,
+            &MangaSettings { panel_words_max: None, page_words_max: None, episode_panels_target: Some(5_000) }
+        )
+        .await
+        .is_err());
     }
 }

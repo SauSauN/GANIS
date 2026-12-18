@@ -3,6 +3,8 @@ import { create } from "zustand";
 import { api } from "@/lib/api";
 import type { NodeCharacterRole, NodeEntryRole, NodeLocationRole, Structure, StructureLinks, StructureNode, WorldModule } from "@/types";
 import { errorText } from "@/lib/errors";
+import { ignoreError } from "@/lib/problemReport";
+import { onTrashRestored } from "@/lib/trashEvents";
 
 /*
  * Découpage du projet ouvert, partagé par le plan, l'arborescence du
@@ -83,10 +85,7 @@ export const useStructureStore = create<StructureState>()((set, get) => ({
           links: state.projectId === projectId ? state.links : null,
         }));
         // Un élément supprimé emporte ses liens : on les relit.
-        if (sameProject && get().links)
-          void get()
-            .fetchLinks(projectId)
-            .catch(() => {});
+        if (sameProject && get().links) void get().fetchLinks(projectId).catch(ignoreError);
         return structure;
       })
       .catch((e: unknown) => {
@@ -202,9 +201,17 @@ export function useProjectStructureLinks(projectId: string) {
 
   useEffect(() => {
     if (structure && !links) {
-      void fetchLinks(projectId).catch(() => {});
+      void fetchLinks(projectId).catch(ignoreError);
     }
   }, [projectId, structure, links, fetchLinks]);
 
   return links;
 }
+
+// Corbeille : relecture après restauration.
+onTrashRestored((projectId, kind) => {
+  const structure = useStructureStore.getState();
+  if (structure.projectId === projectId && ["character", "location", "structureNode"].includes(kind)) {
+    return Promise.allSettled([structure.fetchStructure(projectId), structure.fetchLinks(projectId)]);
+  }
+});

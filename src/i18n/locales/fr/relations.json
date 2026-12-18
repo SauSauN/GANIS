@@ -127,8 +127,9 @@
     "create": "Créer la relation",
     "save": "Enregistrer",
     "cancel": "Annuler",
-    "delete": "Supprimer",
-    "deleteConfirm": "Supprimer définitivement cette relation ?",
+    "delete": "Rompre",
+    "deleteConfirm": "Rompre cette relation ?",
+    "deleteDescription": "Le lien entre ces deux personnages disparaît de leurs fiches et du graphe. Vous pourrez le restaurer depuis la corbeille pendant 30 jours.",
     "missingCharacters": "Choisissez les deux personnages.",
     "sameCharacter": "Choisissez deux personnages différents.",
     "moreDetails": "Plus de détails"

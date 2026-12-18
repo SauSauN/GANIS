@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Check, MoreHorizontal, type LucideIcon } from "lucide-react";
+import { useCloseOnScroll } from "@/lib/useCloseOnScroll";
 import { cn } from "@/lib/utils";
 import { moveMenuFocus } from "@/lib/menuKeys";
 
@@ -47,23 +48,21 @@ export function ActionMenu({ label, items, trigger, className }: ActionMenuProps
     const top = below ? button.bottom + 4 : Math.max(8, button.top - 4 - menu.height);
     const left = Math.min(Math.max(8, button.right - menu.width), window.innerWidth - menu.width - 8);
     setPosition({ top, left });
-    menuRef.current.querySelector<HTMLButtonElement>("button:not([disabled])")?.focus();
+    menuRef.current.querySelector<HTMLButtonElement>("button:not([disabled])")?.focus({ preventScroll: true });
   }, [open]);
+
+  // Défiler la page ferme le menu.
+  useCloseOnScroll(open, menuRef, () => dismiss(false));
 
   useEffect(() => {
     if (!open) return;
     const close = (event: MouseEvent) => {
       if (!menuRef.current?.contains(event.target as Node) && !buttonRef.current?.contains(event.target as Node)) {
-        setOpen(false);
+        dismiss(false);
       }
     };
-    const onScroll = () => setOpen(false);
     document.addEventListener("mousedown", close);
-    window.addEventListener("resize", onScroll);
-    return () => {
-      document.removeEventListener("mousedown", close);
-      window.removeEventListener("resize", onScroll);
-    };
+    return () => document.removeEventListener("mousedown", close);
   }, [open]);
 
   function dismiss(focusButton: boolean) {

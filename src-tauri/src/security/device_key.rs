@@ -79,10 +79,7 @@ mod system {
     const ENTROPY: &[u8] = b"GANIS device key v1";
 
     fn blob(bytes: &[u8]) -> CRYPT_INTEGER_BLOB {
-        CRYPT_INTEGER_BLOB {
-            cbData: bytes.len() as u32,
-            pbData: bytes.as_ptr() as *mut u8,
-        }
+        CRYPT_INTEGER_BLOB { cbData: bytes.len() as u32, pbData: bytes.as_ptr() as *mut u8 }
     }
 
     /// Copie le résultat de DPAPI puis l'efface et le libère.
@@ -196,9 +193,7 @@ pub fn load(data_dir: &Path) -> Result<Option<SecretKey>, DeviceKeyIssue> {
     })?;
 
     let encoded = Zeroizing::new(base64::engine::general_purpose::STANDARD_NO_PAD.encode(&*raw));
-    SecretKey::from_base64(&encoded)
-        .map(Some)
-        .map_err(|_| DeviceKeyIssue::Unreadable)
+    SecretKey::from_base64(&encoded).map(Some).map_err(|_| DeviceKeyIssue::Unreadable)
 }
 
 /// Enregistre la clé d'appareil (protégée par le système).
@@ -212,13 +207,9 @@ pub fn save(data_dir: &Path, key: &SecretKey) -> AppResult<()> {
     let protected = system::protect(key.as_bytes())
         .map_err(|e| AppError::internal("Protection de la clé d'appareil impossible").with_detail(e))?;
 
-    let text = format!(
-        "{HEADER}\n{}\n",
-        base64::engine::general_purpose::STANDARD.encode(protected)
-    );
+    let text = format!("{HEADER}\n{}\n", base64::engine::general_purpose::STANDARD.encode(protected));
 
-    std::fs::create_dir_all(data_dir)
-        .map_err(|e| AppError::io(&e).with_detail(format!("Dossier de données : {e}")))?;
+    std::fs::create_dir_all(data_dir).map_err(|e| AppError::io(&e).with_detail(format!("Dossier de données : {e}")))?;
 
     let path = key_path(data_dir);
     let temp = data_dir.join(format!("{DEVICE_KEY_FILE}.tmp"));
@@ -310,8 +301,7 @@ pub fn parse_backup(text: &str) -> AppResult<SecretKey> {
         .find_map(|line| line.trim().strip_prefix(BACKUP_PREFIX))
         .and_then(|encoded| SecretKey::from_base64(encoded.trim()).ok())
         .ok_or_else(|| {
-            AppError::validation("Ce fichier n'est pas une clé de secours GANIS.")
-                .with_key("deviceKey.invalidBackup")
+            AppError::validation("Ce fichier n'est pas une clé de secours GANIS.").with_key("deviceKey.invalidBackup")
         })
 }
 

@@ -5,8 +5,18 @@ import type { ThemeData } from "./ThemeData";
 /**
  * Package tel qu'envoyé à l'interface.
  */
-export type UserPackage = { id: string, packageId: string, type: PackageType, name: string, description: string, version: string, 
-/**
- * Nom d'utilisateur de l'auteur.
- */
-author: string, theme: ThemeData, createdAt: string, updatedAt: string, };
+export type UserPackage = {
+  id: string;
+  packageId: string;
+  type: PackageType;
+  name: string;
+  description: string;
+  version: string;
+  /**
+   * Nom d'utilisateur de l'auteur.
+   */
+  author: string;
+  theme: ThemeData;
+  createdAt: string;
+  updatedAt: string;
+};

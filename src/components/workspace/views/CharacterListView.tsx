@@ -17,7 +17,7 @@ import { usePortraitUrl, useProjectCharacters } from "@/stores/characterStore";
 import { useProjectRelations } from "@/stores/relationStore";
 import type { Character, CharacterDetailLevel } from "@/types";
 import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
-import { readStored, writeStored } from "@/lib/storage";
+import { readStoredJson, writeStored } from "@/lib/storage";
 
 interface CharacterListViewProps {
   projectId: string;
@@ -38,7 +38,7 @@ interface Prefs {
 
 function loadPrefs(): Prefs {
   try {
-    return { layout: "grid", sort: "name", ...JSON.parse(readStored(PREFS_KEY) ?? "{}") };
+    return { layout: "grid", sort: "name", ...(readStoredJson(PREFS_KEY) ?? {}) };
   } catch {
     return { layout: "grid", sort: "name" };
   }

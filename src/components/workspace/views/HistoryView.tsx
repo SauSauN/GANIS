@@ -39,6 +39,7 @@ import { useTrashStore } from "@/stores/trashStore";
 import type { Activity, HistoryKind } from "@/types";
 import { errorText } from "@/lib/errors";
 import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
+import { loose } from "@/i18n/loose";
 
 const ICONS: Record<HistoryKind, LucideIcon> = {
   character: UserRound,
@@ -88,7 +89,7 @@ function timeOf(iso: string, language: string) {
  */
 export function HistoryView({ projectId, feature, onOpenFeature }: HistoryViewProps) {
   const { t, i18n } = useTranslation(["history", "trash"]);
-  const tt = t as unknown as (key: string, options?: Record<string, unknown>) => string;
+  const tt = loose(t);
   const [items, setItems] = useState<Activity[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [kind, setKind] = useState<HistoryKind | "">("");

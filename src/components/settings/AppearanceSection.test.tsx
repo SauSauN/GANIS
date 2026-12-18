@@ -79,7 +79,7 @@ describe("Apparence › boutons « par défaut » dans l'en-tête", () => {
   it("cadre des photos : bouton à droite du titre, seulement après une modification", () => {
     localStorage.removeItem("ganis-profile-frame");
     renderSection();
-    const reset = () => screen.queryByRole("button", { name: /cadre blanc par défaut/ });
+    const reset = () => screen.queryByRole("button", { name: /^Par défaut$/ });
     expect(reset()).toBeNull();
 
     fireEvent.click(screen.getByRole("radio", { name: "Épais" }));

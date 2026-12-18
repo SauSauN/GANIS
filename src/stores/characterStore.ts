@@ -1,7 +1,7 @@
 import i18n from "@/i18n";
 import { useEffect } from "react";
 import { create } from "zustand";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { announceDeletion } from "@/lib/trash";
 import { fullName } from "@/lib/characters";
 import { useLocationStore } from "@/stores/locationStore";
@@ -10,6 +10,8 @@ import { useWorldLinkStore } from "@/stores/worldLinkStore";
 import { useWorldStore } from "@/stores/worldStore";
 import { useRelationStore } from "@/stores/relationStore";
 import type { Character, CharacterDetailLevel, CharacterInput, CharacterListKey, CharacterSettings } from "@/types";
+import { messageOf, replaceById } from "@/stores/helpers";
+import { onTrashRestored, registerNames } from "@/lib/trashEvents";
 
 /*
  * Personnages du projet ouvert, et niveau de détail de leurs fiches
@@ -74,8 +76,6 @@ let latestFetch = 0;
 /** Photos en cours de chargement (`id@version`) : pas de demande en double. */
 const loadingPortraits = new Set<string>();
 
-const messageOf = (error: unknown, fallback: string): string => (error instanceof ApiError ? error.message : fallback);
-
 /** Liste triée comme Rust la renvoie : par nom, sans tenir compte de la casse. */
 function sortByName(list: Character[]): Character[] {
   return [...list].sort((a, b) => fullName(a).localeCompare(fullName(b), undefined, { sensitivity: "base" }) || a.createdAt.localeCompare(b.createdAt));
@@ -86,8 +86,7 @@ export const useCharacterStore = create<CharacterState>((set, get) => {
   function upsert(projectId: string, character: Character) {
     if (get().projectId !== projectId) return;
 
-    const others = get().characters.filter((item) => item.id !== character.id);
-    set({ characters: sortByName([...others, character]) });
+    set({ characters: sortByName(replaceById(get().characters, character)) });
   }
 
   return {
@@ -347,3 +346,15 @@ export function usePortraitUrl(projectId: string, character: Character | undefin
 
   return url;
 }
+
+// Corbeille : nom des personnages, et relecture après restauration (un lieu
+// restauré ramène ses habitants).
+registerNames("character", (projectId, id) => {
+  const store = useCharacterStore.getState();
+  const found = store.projectId === projectId ? store.characters.find((item) => item.id === id) : undefined;
+  return found ? fullName(found) : undefined;
+});
+onTrashRestored((projectId, kind) => {
+  const characters = useCharacterStore.getState();
+  if (characters.projectId === projectId && ["character", "location"].includes(kind)) return characters.fetchCharacters(projectId);
+});

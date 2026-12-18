@@ -116,7 +116,8 @@ pub fn parse(text: &str) -> AppResult<Vec<PageDef>> {
                     page.page_turn = true;
                     continue;
                 }
-                let (name, value) = part.split_once(':').ok_or_else(|| invalid(number, format!("« {part} » : nom: valeur attendu")))?;
+                let (name, value) =
+                    part.split_once(':').ok_or_else(|| invalid(number, format!("« {part} » : nom: valeur attendu")))?;
                 let value = value.trim().to_owned();
                 match name.trim() {
                     "chapitre" => page.chapter = value,
@@ -150,7 +151,8 @@ pub fn parse(text: &str) -> AppResult<Vec<PageDef>> {
         let panel = page.panels.last_mut().ok_or_else(|| invalid(number, "champ de case avant « --- case »"))?;
 
         if let Some(spoken) = trimmed.strip_prefix('>') {
-            let (who, content) = spoken.split_once(':').ok_or_else(|| invalid(number, "texte de case : « > qui: texte » attendu"))?;
+            let (who, content) =
+                spoken.split_once(':').ok_or_else(|| invalid(number, "texte de case : « > qui: texte » attendu"))?;
             let who = who.trim();
             let content = content.trim().to_owned();
             if content.is_empty() {
@@ -171,7 +173,8 @@ pub fn parse(text: &str) -> AppResult<Vec<PageDef>> {
             continue;
         }
 
-        let (name, value) = trimmed.split_once(':').ok_or_else(|| invalid(number, format!("ligne incomprise : « {trimmed} »")))?;
+        let (name, value) =
+            trimmed.split_once(':').ok_or_else(|| invalid(number, format!("ligne incomprise : « {trimmed} »")))?;
         let value = value.trim().to_owned();
         match name.trim() {
             "plan" => {

@@ -12,6 +12,7 @@ import { Field } from "./Field";
 import type { useCoherenceAnalysis } from "./useCoherenceAnalysis";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 import { fieldClass as sharedField } from "@/components/ui/field";
+import { loose } from "@/i18n/loose";
 
 type Analysis = ReturnType<typeof useCoherenceAnalysis>;
 
@@ -30,7 +31,7 @@ const blank = (kind: UniverseRuleKind = "onlyGroup"): Draft => ({ id: newId(), k
  */
 export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
   const { t } = useTranslation("coherence");
-  const tAny = t as unknown as (key: string, options?: Record<string, unknown>) => string;
+  const tAny = loose(t);
   const { settings, change, characters, locations, world, plot, structure, labelOf, snapshot } = analysis;
   const [draft, setDraft] = useState<Draft | null>(null);
   const [error, setError] = useState(false);

@@ -27,21 +27,28 @@ pub struct PublishingSettings {
 /// Vérifie le document : vide, ou un objet JSON de 256 Ko au plus.
 pub fn validate(data: &str) -> AppResult<()> {
     if data.len() > MAX_BYTES {
-        return Err(AppError::validation("Les réglages de publication dépassent 256 Ko.").with_key("publishing.tooLarge"));
+        return Err(
+            AppError::validation("Les réglages de publication dépassent 256 Ko.").with_key("publishing.tooLarge")
+        );
     }
     if data.trim().is_empty() {
         return Ok(());
     }
     match serde_json::from_str::<Value>(data) {
         Ok(Value::Object(_)) => Ok(()),
-        _ => Err(AppError::validation("Les réglages de publication reçus sont illisibles.").with_key("publishing.invalid")),
+        _ => {
+            Err(AppError::validation("Les réglages de publication reçus sont illisibles.")
+                .with_key("publishing.invalid"))
+        }
     }
 }
 
 pub async fn get(pool: &SqlitePool) -> AppResult<PublishingSettings> {
-    let row = sqlx::query_as::<_, PublishingSettings>("SELECT data, updated_at FROM publishing_settings WHERE id = 'default'")
-        .fetch_optional(pool)
-        .await?;
+    let row = sqlx::query_as::<_, PublishingSettings>(
+        "SELECT data, updated_at FROM publishing_settings WHERE id = 'default'",
+    )
+    .fetch_optional(pool)
+    .await?;
     Ok(row.unwrap_or_else(|| PublishingSettings { data: String::new(), updated_at: now_utc() }))
 }
 

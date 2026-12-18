@@ -80,9 +80,7 @@ pub(super) fn parse_tree(bytes: &[u8]) -> AppResult<XmlNode> {
     let mut buf = Vec::new();
 
     loop {
-        let event = reader
-            .read_event_into(&mut buf)
-            .map_err(|e| damaged(format!("XML invalide : {e}")))?;
+        let event = reader.read_event_into(&mut buf).map_err(|e| damaged(format!("XML invalide : {e}")))?;
 
         match event {
             Event::Decl(_) | Event::Comment(_) => {}
@@ -144,9 +142,7 @@ pub(super) fn xml_error(e: impl std::fmt::Display) -> AppError {
 }
 
 pub(super) fn write_decl<W: Write>(writer: &mut XmlWriter<W>) -> AppResult<()> {
-    writer
-        .write_event(Event::Decl(BytesDecl::new("1.0", Some("UTF-8"), None)))
-        .map_err(xml_error)
+    writer.write_event(Event::Decl(BytesDecl::new("1.0", Some("UTF-8"), None))).map_err(xml_error)
 }
 
 /// `<name attr…>texte</name>` (ou vide).
@@ -156,9 +152,7 @@ pub(super) fn write_text_element<W: Write>(
     attributes: &[(&str, &str)],
     text: &str,
 ) -> AppResult<()> {
-    let element = writer
-        .create_element(name)
-        .with_attributes(attributes.iter().copied());
+    let element = writer.create_element(name).with_attributes(attributes.iter().copied());
 
     if text.is_empty() {
         element.write_empty().map_err(xml_error)?;
@@ -177,11 +171,7 @@ pub(super) fn write_empty_element<W: Write>(
     name: &str,
     attributes: &[(&str, &str)],
 ) -> AppResult<()> {
-    writer
-        .create_element(name)
-        .with_attributes(attributes.iter().copied())
-        .write_empty()
-        .map_err(xml_error)?;
+    writer.create_element(name).with_attributes(attributes.iter().copied()).write_empty().map_err(xml_error)?;
     Ok(())
 }
 
@@ -220,8 +210,7 @@ pub(super) fn manifest_xml(manifest: &Manifest) -> AppResult<Vec<u8>> {
                 ])
                 .write_inner_content(|w| {
                     write_text_element(w, "name", &[], &p.name).map_err(std::io::Error::other)?;
-                    write_text_element(w, "description", &[], &p.description)
-                        .map_err(std::io::Error::other)?;
+                    write_text_element(w, "description", &[], &p.description).map_err(std::io::Error::other)?;
                     Ok(())
                 })?;
 
@@ -292,8 +281,7 @@ pub(super) fn checksums_xml(checksums: &Checksums) -> AppResult<Vec<u8>> {
         .with_attribute(("algorithm", "sha256"))
         .write_inner_content(|w| {
             for (path, hash) in &checksums.files {
-                write_empty_element(w, "file", &[("path", path), ("sha256", hash)])
-                    .map_err(std::io::Error::other)?;
+                write_empty_element(w, "file", &[("path", path), ("sha256", hash)]).map_err(std::io::Error::other)?;
             }
             Ok(())
         })
@@ -307,8 +295,7 @@ pub(super) fn checksums_xml(checksums: &Checksums) -> AppResult<Vec<u8>> {
 // ----------------------------------------------------------------------------
 
 pub(super) fn required<'a>(node: &'a XmlNode, attribute: &str) -> AppResult<&'a str> {
-    node.attr(attribute)
-        .ok_or_else(|| not_ganix(format!("MANIFEST_INVALID : {}@{attribute} manquant", node.name)))
+    node.attr(attribute).ok_or_else(|| not_ganix(format!("MANIFEST_INVALID : {}@{attribute} manquant", node.name)))
 }
 
 pub(super) fn number<T: std::str::FromStr>(node: &XmlNode, attribute: &str) -> AppResult<T> {
@@ -319,9 +306,7 @@ pub(super) fn number<T: std::str::FromStr>(node: &XmlNode, attribute: &str) -> A
 }
 
 pub(super) fn optional_number<T: std::str::FromStr + Default>(node: Option<&XmlNode>, attribute: &str) -> T {
-    node.and_then(|n| n.attr(attribute))
-        .and_then(|v| v.trim().parse().ok())
-        .unwrap_or_default()
+    node.and_then(|n| n.attr(attribute)).and_then(|v| v.trim().parse().ok()).unwrap_or_default()
 }
 
 pub(super) fn parse_manifest(bytes: &[u8]) -> AppResult<Manifest> {
@@ -347,14 +332,9 @@ pub(super) fn parse_manifest(bytes: &[u8]) -> AppResult<Manifest> {
     let content = root.child("content");
     let counts = content.and_then(|c| c.child("counts"));
     let assets = content.and_then(|c| c.child("assets"));
-    let data = content
-        .and_then(|c| c.child("data"))
-        .ok_or_else(|| not_ganix("MANIFEST_INVALID : data"))?;
+    let data = content.and_then(|c| c.child("data")).ok_or_else(|| not_ganix("MANIFEST_INVALID : data"))?;
 
-    let encryption_enabled = root
-        .child("encryption")
-        .and_then(|e| e.attr("enabled"))
-        .is_some_and(|v| v == "true");
+    let encryption_enabled = root.child("encryption").and_then(|e| e.attr("enabled")).is_some_and(|v| v == "true");
 
     Ok(Manifest {
         format,
@@ -377,10 +357,7 @@ pub(super) fn parse_manifest(bytes: &[u8]) -> AppResult<Manifest> {
             updated_at: project.attr("updatedAt").unwrap_or_default().to_owned(),
         },
         author: AuthorInfo {
-            display_name: root
-                .child("author")
-                .map(|a| a.text.trim().to_owned())
-                .filter(|a| !a.is_empty()),
+            display_name: root.child("author").map(|a| a.text.trim().to_owned()).filter(|a| !a.is_empty()),
         },
         content: ContentInfo {
             counts: Counts {
@@ -428,4 +405,3 @@ pub(super) fn parse_checksums(bytes: &[u8]) -> AppResult<Checksums> {
 
     Ok(checksums)
 }
-

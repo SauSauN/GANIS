@@ -6,6 +6,7 @@ import { KindIcon } from "@/components/plot/KindIcon";
 import type { PlotLinks } from "@/components/plot/usePlotLinks";
 import { fieldClass } from "@/components/workspace/views/PageShell";
 import { allTags, EMPTY_FILTER, LINK_KINDS, STATUS_ORDER, visibleLanes, type PlotData, type PlotFilter, type PlotLinkKind } from "@/lib/plot";
+import { useCloseOnScroll } from "@/lib/useCloseOnScroll";
 import { cn } from "@/lib/utils";
 import { usePlotStore } from "@/stores/plotStore";
 
@@ -47,6 +48,9 @@ export function PlotViewMenu({ projectId, data, links, view, onView, filter, onF
     const rect = anchor.getBoundingClientRect();
     setPosition({ top: rect.bottom + 6, right: Math.max(8, window.innerWidth - rect.right) });
   }, [anchor]);
+
+  // Défiler la page ferme le panneau (pas le défilement du panneau lui-même).
+  useCloseOnScroll(true, ref, onClose);
 
   useEffect(() => {
     const onDown = (event: PointerEvent) => {

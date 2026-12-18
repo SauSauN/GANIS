@@ -1,5 +1,6 @@
 //! Commandes Tauri liées à l'authentification et à la clé de récupération.
 
+use super::dialogs;
 use crate::error::AppResult;
 use crate::models::user::UserPublic;
 use crate::services::auth_service::{self, CreatedAccount, LoginOutcome};
@@ -23,10 +24,7 @@ pub struct AccountCreatedResponse {
 
 impl From<CreatedAccount> for AccountCreatedResponse {
     fn from(created: CreatedAccount) -> Self {
-        Self {
-            user: created.user,
-            recovery_key: created.recovery_key.map(|key| key.display()),
-        }
+        Self { user: created.user, recovery_key: created.recovery_key.map(|key| key.display()) }
     }
 }
 
@@ -44,10 +42,7 @@ pub struct LoginResponse {
 
 impl From<LoginOutcome> for LoginResponse {
     fn from(outcome: LoginOutcome) -> Self {
-        Self {
-            user: outcome.user,
-            recovery_key: outcome.recovery_key.map(|key| key.display()),
-        }
+        Self { user: outcome.user, recovery_key: outcome.recovery_key.map(|key| key.display()) }
     }
 }
 
@@ -55,31 +50,18 @@ impl From<LoginOutcome> for LoginResponse {
 ///
 /// Crée toujours un compte « Utilisateur ».
 #[tauri::command]
-pub async fn register(
-    state: State<'_, AppState>,
-    input: RegisterInput,
-) -> AppResult<AccountCreatedResponse> {
-    auth_service::register_user(
-        &state.app_db,
-        &input.username,
-        &input.password,
-        input.email.as_deref(),
-    )
-    .await
-    .map(Into::into)
+pub async fn register(state: State<'_, AppState>, input: RegisterInput) -> AppResult<AccountCreatedResponse> {
+    auth_service::register_user(&state.app_db, &input.username, &input.password, input.email.as_deref())
+        .await
+        .map(Into::into)
 }
 
 /// Connecte un utilisateur existant.
 ///
 /// Les tentatives sont limitées (voir `services::login_throttle`).
 #[tauri::command]
-pub async fn login(
-    state: State<'_, AppState>,
-    input: LoginInput,
-) -> AppResult<LoginResponse> {
-    auth_service::login_user(&state, &input.username, &input.password)
-        .await
-        .map(Into::into)
+pub async fn login(state: State<'_, AppState>, input: LoginInput) -> AppResult<LoginResponse> {
+    auth_service::login_user(&state, &input.username, &input.password).await.map(Into::into)
 }
 
 /// Déconnecte l'utilisateur actuel.
@@ -136,30 +118,16 @@ pub async fn setup_first_account(
     state: State<'_, AppState>,
     input: RegisterInput,
 ) -> AppResult<AccountCreatedResponse> {
-    auth_service::setup_first_account(
-        &state.app_db,
-        &input.username,
-        &input.password,
-        input.email.as_deref(),
-    )
-    .await
-    .map(Into::into)
+    auth_service::setup_first_account(&state.app_db, &input.username, &input.password, input.email.as_deref())
+        .await
+        .map(Into::into)
 }
 
 /// Mot de passe oublié : choisit un nouveau mot de passe grâce à la clé
 /// de récupération. Tous les projets sont conservés.
 #[tauri::command]
-pub async fn recover_account(
-    state: State<'_, AppState>,
-    input: RecoverAccountInput,
-) -> AppResult<()> {
-    auth_service::recover_account(
-        &state,
-        &input.username,
-        &input.recovery_key,
-        &input.new_password,
-    )
-    .await
+pub async fn recover_account(state: State<'_, AppState>, input: RecoverAccountInput) -> AppResult<()> {
+    auth_service::recover_account(&state, &input.username, &input.recovery_key, &input.new_password).await
 }
 
 /// Remplace la clé de récupération du compte connecté et retourne la
@@ -169,9 +137,7 @@ pub async fn regenerate_recovery_key(
     state: State<'_, AppState>,
     input: RegenerateRecoveryKeyInput,
 ) -> AppResult<String> {
-    auth_service::regenerate_recovery_key(&state, &input.current_password)
-        .await
-        .map(|key| key.display())
+    auth_service::regenerate_recovery_key(&state, &input.current_password).await.map(|key| key.display())
 }
 
 /// Secret de récupération par e-mail, à envoyer au serveur puis à oublier.
@@ -189,22 +155,15 @@ pub async fn enable_email_recovery(
     state: State<'_, AppState>,
     input: LoginInput,
 ) -> AppResult<EmailRecoverySecretResponse> {
-    let created =
-        auth_service::enable_email_recovery(&state, &input.username, &input.password).await?;
+    let created = auth_service::enable_email_recovery(&state, &input.username, &input.password).await?;
 
-    Ok(EmailRecoverySecretResponse {
-        user_id: created.user_id,
-        secret: created.secret.to_string(),
-    })
+    Ok(EmailRecoverySecretResponse { user_id: created.user_id, secret: created.secret.to_string() })
 }
 
 /// Termine l'activation de la récupération par e-mail, une fois le secret
 /// déposé sur le serveur.
 #[tauri::command]
-pub async fn confirm_email_recovery(
-    state: State<'_, AppState>,
-    input: ConfirmEmailRecoveryInput,
-) -> AppResult<()> {
+pub async fn confirm_email_recovery(state: State<'_, AppState>, input: ConfirmEmailRecoveryInput) -> AppResult<()> {
     auth_service::confirm_email_recovery(&state, &input.user_id, &input.secret).await
 }
 
@@ -230,12 +189,8 @@ pub async fn has_email_recovery(state: State<'_, AppState>) -> AppResult<bool> {
 /// Mot de passe oublié, par e-mail : choisit un nouveau mot de passe avec
 /// les secrets rendus par le serveur après vérification du code.
 #[tauri::command]
-pub async fn recover_with_email(
-    state: State<'_, AppState>,
-    input: RecoverWithEmailInput,
-) -> AppResult<()> {
-    auth_service::recover_with_email(&state, &input.username, &input.secrets, &input.new_password)
-        .await
+pub async fn recover_with_email(state: State<'_, AppState>, input: RecoverWithEmailInput) -> AppResult<()> {
+    auth_service::recover_with_email(&state, &input.username, &input.secrets, &input.new_password).await
 }
 
 // ----------------------------------------------------------------------------
@@ -338,10 +293,7 @@ fn recovery_file_text(language: &str, username: &str, key: &str, date: &str) -> 
 /// construit ici : l'interface ne choisit ni l'emplacement ni le texte
 /// écrit, seulement une clé qui doit avoir le bon format.
 #[tauri::command]
-pub async fn save_recovery_key_file(
-    app: tauri::AppHandle,
-    input: SaveRecoveryKeyInput,
-) -> AppResult<bool> {
+pub async fn save_recovery_key_file(app: tauri::AppHandle, input: SaveRecoveryKeyInput) -> AppResult<bool> {
     use crate::error::AppError;
     use crate::security::recovery_key::RecoveryKey;
     use tauri_plugin_dialog::DialogExt;
@@ -349,35 +301,21 @@ pub async fn save_recovery_key_file(
     let key = RecoveryKey::parse(&input.recovery_key)?;
     auth_service::validate_username(input.username.trim())?;
 
-    let (sender, receiver) = tokio::sync::oneshot::channel();
-
-    app.dialog()
-        .file()
-        .set_title(input.dialog_title.chars().take(100).collect::<String>())
-        .set_file_name(format!("GANIS-{}-recovery-key.txt", input.username.trim()))
-        .add_filter("Texte", &["txt"])
-        .save_file(move |path| {
-            let _ = sender.send(path);
-        });
-
-    let Some(path) = receiver
-        .await
-        .map_err(|e| AppError::internal(e).with_detail("Fenêtre d'enregistrement interrompue"))?
+    let Some(path) = dialogs::save_file(
+        app.dialog()
+            .file()
+            .set_title(dialogs::title(&input.dialog_title))
+            .set_file_name(format!("GANIS-{}-recovery-key.txt", input.username.trim()))
+            .add_filter("Texte", &["txt"]),
+    )
+    .await?
     else {
         return Ok(false);
     };
 
-    let path = path
-        .into_path()
-        .map_err(|e| AppError::io(e).with_detail("Emplacement choisi invalide"))?;
-
     let date = chrono::Local::now().format("%Y-%m-%d").to_string();
-    let text = zeroize::Zeroizing::new(recovery_file_text(
-        &input.language,
-        input.username.trim(),
-        &key.display(),
-        &date,
-    ));
+    let text =
+        zeroize::Zeroizing::new(recovery_file_text(&input.language, input.username.trim(), &key.display(), &date));
 
     std::fs::write(&path, text.as_bytes())
         .map_err(|e| AppError::io(&e).with_detail(format!("Écriture du fichier de clé : {e}")))?;

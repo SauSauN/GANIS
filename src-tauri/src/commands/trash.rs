@@ -5,23 +5,18 @@ use crate::services::history_service as history;
 use crate::services::project_storage;
 use crate::services::trash_service::{self, TrashItem};
 use crate::state::AppState;
-use sqlx::SqlitePool;
 use tauri::State;
-
-async fn project_pool(state: &AppState, project_id: &str) -> AppResult<SqlitePool> {
-    project_storage::pool_for_request(state, project_id).await
-}
 
 /// Contenu de la corbeille (les entrées de plus de 30 jours sont retirées).
 #[tauri::command(rename_all = "camelCase")]
 pub async fn list_trash(state: State<'_, AppState>, project_id: String) -> AppResult<Vec<TrashItem>> {
-    trash_service::list(&project_pool(&state, &project_id).await?).await
+    trash_service::list(&project_storage::pool_for_request(&state, &project_id).await?).await
 }
 
 /// Remet un élément de la corbeille à sa place.
 #[tauri::command(rename_all = "camelCase")]
 pub async fn restore_trash(state: State<'_, AppState>, project_id: String, trash_id: String) -> AppResult<TrashItem> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
     let item = trash_service::restore(&pool, &trash_id).await?;
     // Document : l'élément du découpage qui le contient (lien du journal).
     let detail = if item.kind == "document" {
@@ -41,11 +36,11 @@ pub async fn restore_trash(state: State<'_, AppState>, project_id: String, trash
 /// Supprime définitivement un élément de la corbeille.
 #[tauri::command(rename_all = "camelCase")]
 pub async fn purge_trash(state: State<'_, AppState>, project_id: String, trash_id: String) -> AppResult<()> {
-    trash_service::purge(&project_pool(&state, &project_id).await?, &trash_id).await
+    trash_service::purge(&project_storage::pool_for_request(&state, &project_id).await?, &trash_id).await
 }
 
 /// Vide la corbeille.
 #[tauri::command(rename_all = "camelCase")]
 pub async fn empty_trash(state: State<'_, AppState>, project_id: String) -> AppResult<()> {
-    trash_service::empty(&project_pool(&state, &project_id).await?).await
+    trash_service::empty(&project_storage::pool_for_request(&state, &project_id).await?).await
 }

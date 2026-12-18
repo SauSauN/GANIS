@@ -21,6 +21,7 @@ import { IconSwap } from "@/components/common/IconSwap";
 import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 import { readStored, writeStored } from "@/lib/storage";
+import { ignoreError } from "@/lib/problemReport";
 /** Nombre maximal d'images par dossier, « Sans dossier » compris (le même que côté Rust, `MAX_GALLERY_IMAGES`). */
 export const MAX_PER_FOLDER = 30;
 
@@ -174,7 +175,7 @@ export function ProjectGalleryBoard({ projectId, info }: { projectId: string; /*
           urlCache.set(image.id, url);
           setUrls((current) => ({ ...current, [image.id]: url }));
         })
-        .catch(() => {})
+        .catch(ignoreError)
         .finally(() => inflight.delete(image.id));
     }
   }, [images, projectId, urls]);

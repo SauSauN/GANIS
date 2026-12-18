@@ -20,7 +20,7 @@ import { useProjectLocations } from "@/stores/locationStore";
 import { useStructureStore } from "@/stores/structureStore";
 import type { StructureNode } from "@/types";
 import { toast } from "@/stores/toastStore";
-import { readStored, writeStored } from "@/lib/storage";
+import { readStoredJson, writeStored } from "@/lib/storage";
 
 /** Acte en cours à un moment (le dernier qui commence avant ou à ce moment). */
 function actAt(data: PlotData, row: number): string | null {
@@ -59,7 +59,7 @@ const DEFAULT_OPEN: Record<string, boolean> = { cast: true, place: true, node: t
 
 function readFolds(): Record<string, boolean> {
   try {
-    const raw: unknown = JSON.parse(readStored(FOLD_KEY) ?? "{}");
+    const raw: unknown = readStoredJson(FOLD_KEY) ?? {};
     return raw && typeof raw === "object" ? (raw as Record<string, boolean>) : {};
   } catch {
     return {};

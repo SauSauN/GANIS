@@ -1,23 +1,10 @@
-import i18n from "@/i18n";
 import { api } from "@/lib/api";
-import { useCharacterStore } from "@/stores/characterStore";
-import { useLocationStore } from "@/stores/locationStore";
-import { useNoteStore } from "@/stores/noteStore";
-import { usePlaceLinkStore } from "@/stores/placeLinkStore";
-import { useRelationStore } from "@/stores/relationStore";
-import { useStructureStore } from "@/stores/structureStore";
 import { toast, useToastStore } from "@/stores/toastStore";
 import { useTrashStore } from "@/stores/trashStore";
-import { useWorldLinkStore } from "@/stores/worldLinkStore";
-import { useWorldStore } from "@/stores/worldStore";
-import { fullName } from "@/lib/characters";
-import { useDocumentStore } from "@/lib/documents";
-import { useGlossaryStore } from "@/stores/glossaryStore";
-import { useMangaStore } from "@/stores/mangaStore";
-import { notifyMangaScriptChanged } from "@/lib/mangaEvents";
-import { notifySeriesScriptChanged } from "@/stores/seriesStore";
-import type { CharacterLocation, Relation, TrashKind, WorldLink, WorldLinkKind } from "@/types";
+import type { CharacterLocation, Relation, TrashKind, WorldLink } from "@/types";
 import { errorText } from "@/lib/errors";
+import { translate } from "@/i18n/loose";
+import { elementName, refreshAfterRestore } from "@/lib/trashEvents";
 
 /*
  * Corbeille : « Annuler » juste après une suppression, et restauration.
@@ -30,7 +17,7 @@ import { errorText } from "@/lib/errors";
  */
 
 /** `t` sans vérification des clés (type d'élément connu à l'exécution). */
-const t = i18n.t.bind(i18n) as unknown as (key: string, options?: Record<string, unknown>) => string;
+const t = translate;
 
 /** Nom à afficher pour un élément (« Sans titre » si vide). */
 export function trashLabel(kind: TrashKind, label: string): string {
@@ -39,34 +26,15 @@ export function trashLabel(kind: TrashKind, label: string): string {
   return label.trim() || t(`trash:untitled.${kind}`);
 }
 
-function characterName(projectId: string, id: string): string {
-  const store = useCharacterStore.getState();
-  const found = store.projectId === projectId ? store.characters.find((item) => item.id === id) : undefined;
-  return found ? fullName(found) : "?";
-}
-
 /** « Aldric – Mira » pour une relation. */
 export function relationLabel(projectId: string, relation: Relation | undefined): string {
-  return relation ? `${characterName(projectId, relation.sourceId)} – ${characterName(projectId, relation.targetId)}` : "";
+  return relation ? `${elementName(projectId, "character", relation.sourceId)} – ${elementName(projectId, "character", relation.targetId)}` : "";
 }
 
 /** « Aldric – Valona » pour un lien personnage ↔ lieu. */
 export function placeLinkLabel(projectId: string, link: CharacterLocation | undefined): string {
   if (!link) return "";
-  const store = useLocationStore.getState();
-  const place = store.projectId === projectId ? store.locations.find((item) => item.id === link.locationId) : undefined;
-  return `${characterName(projectId, link.characterId)} – ${place?.name ?? "?"}`;
-}
-
-/** Nom d'un élément quelconque (lien du monde). */
-function elementName(projectId: string, kind: WorldLinkKind, id: string): string {
-  if (kind === "character") return characterName(projectId, id);
-  if (kind === "location") {
-    const store = useLocationStore.getState();
-    return (store.projectId === projectId ? store.locations.find((item) => item.id === id)?.name : undefined) ?? "?";
-  }
-  const slice = useWorldStore.getState()[kind];
-  return (slice.projectId === projectId ? slice.entries.find((item) => item.id === id)?.name : undefined) ?? "?";
+  return `${elementName(projectId, "character", link.characterId)} – ${elementName(projectId, "location", link.locationId)}`;
 }
 
 /** « Aldric – Excalibur » pour un lien entre éléments. */
@@ -130,84 +98,6 @@ export function undoLastDeletion(): boolean {
   }
   void undo.run();
   return true;
-}
-
-/** Relit les données du projet que la restauration a pu changer. */
-async function refreshAfterRestore(projectId: string, kind: TrashKind) {
-  const tasks: Array<Promise<unknown>> = [];
-
-  const characters = useCharacterStore.getState();
-  if (characters.projectId === projectId && ["character", "location"].includes(kind)) {
-    tasks.push(characters.fetchCharacters(projectId));
-  }
-
-  const locations = useLocationStore.getState();
-  if (locations.projectId === projectId && ["character", "location"].includes(kind)) {
-    tasks.push(locations.fetchLocations(projectId));
-  }
-
-  const relations = useRelationStore.getState();
-  if (relations.projectId === projectId && ["character", "relation", "structureNode"].includes(kind)) {
-    tasks.push(relations.fetchRelations(projectId));
-  }
-
-  const links = usePlaceLinkStore.getState();
-  if (links.projectId === projectId && ["character", "location", "placeLink", "structureNode"].includes(kind)) {
-    tasks.push(links.fetchLinks(projectId));
-  }
-
-  const structure = useStructureStore.getState();
-  if (structure.projectId === projectId && ["character", "location", "structureNode"].includes(kind)) {
-    tasks.push(structure.fetchStructure(projectId), structure.fetchLinks(projectId));
-  }
-
-  // Objets, faune et flore, factions, et leurs liens. Un personnage restauré peut
-  // redevenir un animal (faune) ; un personnage ou un lieu restauré
-  // ramène ses liens avec des objets et des espèces.
-  const world = useWorldStore.getState();
-  if (world.item.projectId === projectId && ["item", "structureNode"].includes(kind)) {
-    tasks.push(world.fetchEntries(projectId, "item"));
-  }
-  if (world.species.projectId === projectId && ["species", "character", "structureNode"].includes(kind)) {
-    tasks.push(world.fetchEntries(projectId, "species"));
-  }
-  for (const module of ["faction", "people", "magic"] as const) {
-    if (world[module].projectId === projectId && [module, "structureNode"].includes(kind)) {
-      tasks.push(world.fetchEntries(projectId, module));
-    }
-  }
-
-  const worldLinks = useWorldLinkStore.getState();
-  if (
-    worldLinks.projectId === projectId &&
-    ["character", "location", "item", "species", "faction", "people", "magic", "worldLink", "structureNode"].includes(kind)
-  ) {
-    tasks.push(worldLinks.fetchLinks(projectId));
-  }
-
-  // Documents (et ceux d'un élément du découpage restauré).
-  if (kind === "document" || kind === "structureNode") useDocumentStore.getState().invalidate(projectId);
-
-  const notes = useNoteStore.getState();
-  if (notes.projectId === projectId) {
-    if (kind === "note" || kind === "noteFolder") tasks.push(notes.fetchNotes(projectId));
-    if (kind === "sticky") tasks.push(notes.fetchStickies(projectId));
-  }
-
-  // Pages hors récit (et celles d'un tome restauré).
-  const manga = useMangaStore.getState();
-  if (manga.projectId === projectId && manga.extras && (kind === "mangaExtraPage" || kind === "structureNode")) tasks.push(manga.fetchExtras(projectId));
-
-  const glossary = useGlossaryStore.getState();
-  if (glossary.projectId === projectId && kind === "glossaryTerm") tasks.push(glossary.fetchTerms(projectId));
-
-  // Scénario de manga : les pages ouvertes et les vues du scénario se relisent.
-  if (kind === "mangaPanel" || kind === "mangaPanelText" || kind === "structureNode" || kind === "character" || kind === "location")
-    notifyMangaScriptChanged(projectId);
-  // Scénario de série : une scène restaurée ramène son scénario, un personnage ses répliques.
-  if (kind === "structureNode" || kind === "character" || kind === "location") notifySeriesScriptChanged(projectId);
-
-  await Promise.allSettled(tasks);
 }
 
 /** Restaure un élément de la corbeille ; affiche le résultat. */

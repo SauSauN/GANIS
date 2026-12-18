@@ -38,7 +38,9 @@ fn is_remembered(path: &Path) -> bool {
 pub fn reveal_exported_file(path: String) -> AppResult<()> {
     let path = PathBuf::from(path);
     if !is_remembered(&path) {
-        return Err(AppError::validation("Ce fichier n'a pas été exporté pendant cette séance.").with_key("exports.unknown"));
+        return Err(
+            AppError::validation("Ce fichier n'a pas été exporté pendant cette séance.").with_key("exports.unknown")
+        );
     }
     if !path.exists() {
         return Err(AppError::not_found("Le fichier n'existe plus à cet emplacement.").with_key("exports.missing"));

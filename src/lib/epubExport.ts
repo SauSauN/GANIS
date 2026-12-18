@@ -157,7 +157,12 @@ export async function documentToEpub(document: ExportDocument, layout: ExportLay
   const navItems = files.map((file) => `<li><a href="${file.href}">${escapeXml(file.title)}</a></li>`).join("\n");
   oebps.file(
     "nav.xhtml",
-    xhtmlPage(document.title, language, `<nav epub:type="toc" id="toc">\n<h1>${escapeXml(document.title)}</h1>\n<ol>\n${navItems}\n</ol>\n</nav>`, ` xmlns:epub="http://www.idpf.org/2007/ops"`),
+    xhtmlPage(
+      document.title,
+      language,
+      `<nav epub:type="toc" id="toc">\n<h1>${escapeXml(document.title)}</h1>\n<ol>\n${navItems}\n</ol>\n</nav>`,
+      ` xmlns:epub="http://www.idpf.org/2007/ops"`,
+    ),
   );
 
   const manifest = [

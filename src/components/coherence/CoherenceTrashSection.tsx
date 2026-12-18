@@ -3,8 +3,7 @@ import { RotateCcw, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { restore } from "@/lib/coherence/settings";
 import { useCoherenceAnalysis } from "./useCoherenceAnalysis";
-
-type LooseT = (key: string, options?: Record<string, unknown>) => string;
+import { loose } from "@/i18n/loose";
 
 /**
  * Signalements de cohérence ignorés, dans la Corbeille du projet : même
@@ -14,7 +13,7 @@ type LooseT = (key: string, options?: Record<string, unknown>) => string;
  */
 export function CoherenceTrashSection({ projectId }: { projectId: string }) {
   const { t } = useTranslation("coherence");
-  const tAny = t as unknown as LooseT;
+  const tAny = loose(t);
   const analysis = useCoherenceAnalysis(projectId);
   const dismissed = analysis.result?.dismissed ?? [];
 

@@ -100,41 +100,8 @@ export function LocationSettingsSection({ projectId }: { projectId: string }) {
           <TitleWithInfo info={t("settings.types.description")}>{t("settings.types.title")}</TitleWithInfo>
         </CardHeader>
 
+        {/* Barre d'ajout en haut : elle ne bouge pas quand la liste grandit. */}
         <CardContent className={`${cardContentClass} space-y-5`}>
-          {types.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("settings.types.empty")}</p>
-          ) : (
-            <ul className="divide-y rounded-lg border">
-              {types.map((item) => {
-                const itemCategory = item.category as LocationCategory;
-                const Icon = CATEGORY_ICONS[itemCategory];
-
-                return (
-                  <li key={item.id} className="flex items-center gap-3 px-3 py-2">
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-md" style={categoryTint(itemCategory)}>
-                      {Icon && <Icon className="size-3.5" aria-hidden="true" />}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">{item.name}</span>
-                      <span className="block truncate text-xs text-muted-foreground">{labels.category(itemCategory)}</span>
-                    </span>
-                    <Button
-                      type="button"
-                      size="icon-sm"
-                      variant="ghost"
-                      disabled={locked}
-                      onClick={() => void save(types.filter((other) => other.id !== item.id))}
-                      aria-label={t("settings.types.remove", { name: item.name })}
-                      title={t("settings.types.remove", { name: item.name })}
-                    >
-                      <X />
-                    </Button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-
           <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_14rem_auto]">
             <Input
               value={name}
@@ -168,6 +135,40 @@ export function LocationSettingsSection({ projectId }: { projectId: string }) {
               {t("settings.types.add")}
             </Button>
           </div>
+
+          {types.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t("settings.types.empty")}</p>
+          ) : (
+            <ul className="divide-y rounded-lg border">
+              {types.map((item) => {
+                const itemCategory = item.category as LocationCategory;
+                const Icon = CATEGORY_ICONS[itemCategory];
+
+                return (
+                  <li key={item.id} className="flex items-center gap-3 px-3 py-2">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-md" style={categoryTint(itemCategory)}>
+                      {Icon && <Icon className="size-3.5" aria-hidden="true" />}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">{item.name}</span>
+                      <span className="block truncate text-xs text-muted-foreground">{labels.category(itemCategory)}</span>
+                    </span>
+                    <Button
+                      type="button"
+                      size="icon-sm"
+                      variant="ghost"
+                      disabled={locked}
+                      onClick={() => void save(types.filter((other) => other.id !== item.id))}
+                      aria-label={t("settings.types.remove", { name: item.name })}
+                      title={t("settings.types.remove", { name: item.name })}
+                    >
+                      <X />
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </CardContent>
       </Card>
 
@@ -236,7 +237,29 @@ function StatusListCard({ projectId }: { projectId: string }) {
         )}
       </CardHeader>
 
-      <CardContent className={`${cardContentClass} space-y-3`}>
+      {/* Barre d'ajout en haut : elle ne bouge pas quand la liste grandit. */}
+      <CardContent className={`${cardContentClass} space-y-4`}>
+        <div className="flex gap-2">
+          <Input
+            value={draft}
+            maxLength={60}
+            placeholder={t("settings.statuses.placeholder")}
+            aria-label={t("settings.statuses.title")}
+            disabled={locked}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                void add();
+              }
+            }}
+          />
+          <Button type="button" disabled={locked || !draft.trim()} onClick={() => void add()}>
+            <Plus />
+            {t("settings.statuses.add")}
+          </Button>
+        </div>
+
         <div className="flex flex-wrap gap-1.5">
           {values.map((value) => (
             <span key={value} className="inline-flex items-center gap-1 rounded-md border bg-muted/40 px-2 py-1 text-xs font-medium">
@@ -252,26 +275,6 @@ function StatusListCard({ projectId }: { projectId: string }) {
               </button>
             </span>
           ))}
-        </div>
-
-        <div className="flex gap-2">
-          <Input
-            value={draft}
-            maxLength={60}
-            placeholder={t("settings.statuses.placeholder")}
-            disabled={locked}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                void add();
-              }
-            }}
-          />
-          <Button type="button" disabled={locked || !draft.trim()} onClick={() => void add()}>
-            <Plus />
-            {t("settings.statuses.add")}
-          </Button>
         </div>
       </CardContent>
     </Card>

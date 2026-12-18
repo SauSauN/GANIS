@@ -22,6 +22,7 @@ import {
   type StructureNode,
   usesMangaTools,
 } from "@/types";
+import { readStored, writeStored } from "@/lib/storage";
 
 /*
  * Scénario de manga / BD : brouillon d'une page, comptes de texte, alertes
@@ -370,7 +371,7 @@ export const MAX_FIRST_FOLIO = 99;
 export function storedFirstFolio(groupId: string): number {
   let value = Number.NaN;
   try {
-    value = Number.parseInt(localStorage.getItem(firstFolioKey(groupId)) ?? "", 10);
+    value = Number.parseInt(readStored(firstFolioKey(groupId)) ?? "", 10);
   } catch {
     // Stockage indisponible : la première page porte le numéro 1.
   }
@@ -379,7 +380,7 @@ export function storedFirstFolio(groupId: string): number {
 
 export function rememberFirstFolio(groupId: string, value: number) {
   try {
-    localStorage.setItem(firstFolioKey(groupId), String(value));
+    writeStored(firstFolioKey(groupId), String(value));
   } catch {
     // Préférence gardée pour cette séance seulement.
   }
@@ -640,8 +641,7 @@ export function buildScriptExport(input: ScriptExportInput): ExportDocument {
       if (entry.chapter) {
         blocks.push({ type: "heading", level: 1, text: input.labelOf(entry.chapter), pageBreakBefore: blocks.length > 0 });
         // Le lettreur n'a besoin que du titre du chapitre.
-        if (!lettering && entry.chapter.summary.trim())
-          blocks.push({ type: "paragraph", runs: [{ text: entry.chapter.summary.trim(), italics: true }] });
+        if (!lettering && entry.chapter.summary.trim()) blocks.push({ type: "paragraph", runs: [{ text: entry.chapter.summary.trim(), italics: true }] });
         if (!lettering && entry.chapter.narrativeGoal.trim())
           blocks.push({ type: "paragraph", runs: [{ text: `${labels.goal} `, bold: true }, { text: entry.chapter.narrativeGoal.trim() }] });
       }

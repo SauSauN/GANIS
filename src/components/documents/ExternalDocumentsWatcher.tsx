@@ -1,13 +1,13 @@
 import { useEffect } from "react";
-import i18n from "@/i18n";
 import { api } from "@/lib/api";
 import { useDocumentStore } from "@/lib/documents";
 import { toast } from "@/stores/toastStore";
+import { translate } from "@/i18n/loose";
 
 /** Intervalle entre deux vérifications d'un document ouvert ailleurs. */
 const POLL_MS = 2500;
 
-const t = i18n.t.bind(i18n) as unknown as (key: string, options?: Record<string, unknown>) => string;
+const t = translate;
 
 /**
  * Documents ouverts dans une autre application (Word, Acrobat, Clip

@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { buildYear, formatDuration, isoDay, levelOf, levelThresholds, summarize, type DayWork, type Level } from "@/lib/workCalendar";
 import type { Project, WorkCalendar } from "@/types";
 import { errorText } from "@/lib/errors";
+import { loose } from "@/i18n/loose";
 
 /** Teinte unique (primaire), du plus clair au plus foncé ; 0 = case vide. */
 const LEVEL_STYLE: Record<Level, string> = {
@@ -36,7 +37,7 @@ interface WorkCalendarCardProps {
  */
 export function WorkCalendarCard({ projects, expanded = false }: WorkCalendarCardProps) {
   const { t, i18n } = useTranslation("workCalendar");
-  const tt = t as unknown as (key: string, options?: Record<string, unknown>) => string;
+  const tt = loose(t);
   const navigate = useNavigate();
   const currentYear = new Date().getFullYear();
 

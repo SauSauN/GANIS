@@ -6,6 +6,7 @@
 //! l'export, et reçoit le contenu contrôlé à l'ouverture ; elle l'applique
 //! ensuite au projet par les commandes habituelles, qui revalident tout.
 
+use super::dialogs;
 use crate::error::{AppError, AppResult};
 use crate::services::ganix_service::{self, PackageDraft, PackageFile, PACKAGE_EXTENSION};
 use std::path::{Path, PathBuf};
@@ -18,25 +19,6 @@ const FILTER_NAME: &str = "Paquet GANIS";
 /// Événement envoyé à l'interface quand un `.ganixpkg` est ouvert alors que
 /// GANIS tourne déjà.
 pub const OPENED_EVENT: &str = "ganixpkg-opened";
-
-fn dialog_title(title: &str) -> String {
-    title.chars().take(100).collect()
-}
-
-async fn wait_for_path(
-    receiver: tokio::sync::oneshot::Receiver<Option<tauri_plugin_dialog::FilePath>>,
-) -> AppResult<Option<PathBuf>> {
-    let Some(path) = receiver
-        .await
-        .map_err(|e| AppError::internal(e).with_detail("Fenêtre de fichier interrompue"))?
-    else {
-        return Ok(None);
-    };
-
-    path.into_path()
-        .map(Some)
-        .map_err(|e| AppError::io(e).with_detail("Emplacement choisi invalide"))
-}
 
 fn has_package_extension(path: &Path) -> bool {
     path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case(PACKAGE_EXTENSION))
@@ -55,22 +37,21 @@ pub async fn export_package(
     // n'arrive jamais jusqu'au choix de l'emplacement.
     let package = draft.into_file().cleaned();
     if package.content.is_empty() {
-        return Err(AppError::validation("Choisissez au moins un élément à mettre dans le paquet.")
-            .with_key("ganixpkg.empty"));
+        return Err(
+            AppError::validation("Choisissez au moins un élément à mettre dans le paquet.").with_key("ganixpkg.empty")
+        );
     }
     ganix_service::validate_package(&package)?;
 
-    let (sender, receiver) = tokio::sync::oneshot::channel();
-    app.dialog()
-        .file()
-        .set_title(self::dialog_title(&dialog_title))
-        .set_file_name(ganix_service::suggested_package_file_name(&package.info.name))
-        .add_filter(FILTER_NAME, &[PACKAGE_EXTENSION])
-        .save_file(move |path| {
-            let _ = sender.send(path);
-        });
-
-    let Some(mut target) = wait_for_path(receiver).await? else {
+    let Some(mut target) = dialogs::save_file(
+        app.dialog()
+            .file()
+            .set_title(dialogs::title(&dialog_title))
+            .set_file_name(ganix_service::suggested_package_file_name(&package.info.name))
+            .add_filter(FILTER_NAME, &[PACKAGE_EXTENSION]),
+    )
+    .await?
+    else {
         return Ok(None);
     };
 
@@ -95,16 +76,11 @@ pub async fn export_package(
 /// n'est encore appliqué), ou `None` si l'utilisateur a annulé.
 #[tauri::command]
 pub async fn open_package(app: tauri::AppHandle, dialog_title: String) -> AppResult<Option<PackageFile>> {
-    let (sender, receiver) = tokio::sync::oneshot::channel();
-    app.dialog()
-        .file()
-        .set_title(self::dialog_title(&dialog_title))
-        .add_filter(FILTER_NAME, &[PACKAGE_EXTENSION])
-        .pick_file(move |path| {
-            let _ = sender.send(path);
-        });
-
-    let Some(source) = wait_for_path(receiver).await? else {
+    let Some(source) = dialogs::pick_file(
+        app.dialog().file().set_title(dialogs::title(&dialog_title)).add_filter(FILTER_NAME, &[PACKAGE_EXTENSION]),
+    )
+    .await?
+    else {
         return Ok(None);
     };
 
@@ -112,9 +88,7 @@ pub async fn open_package(app: tauri::AppHandle, dialog_title: String) -> AppRes
 }
 
 async fn read(source: PathBuf) -> AppResult<PackageFile> {
-    tokio::task::spawn_blocking(move || ganix_service::read_package(&source))
-        .await
-        .map_err(AppError::internal)?
+    tokio::task::spawn_blocking(move || ganix_service::read_package(&source)).await.map_err(AppError::internal)?
 }
 
 // ----------------------------------------------------------------------------

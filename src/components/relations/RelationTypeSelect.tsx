@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, ChevronDown } from "lucide-react";
+import { Check } from "lucide-react";
 import { useRelationColors } from "@/components/relations/useRelationColors";
 import { RELATION_TYPES } from "@/lib/relations";
 import { cn } from "@/lib/utils";
@@ -147,7 +147,10 @@ export function RelationTypeSelect({ id, value, onChange, disabled = false }: Re
       >
         <span className="size-3 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
         <span className="min-w-0 flex-1 truncate font-medium">{t(`types.${value}`)}</span>
-        <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} aria-hidden="true" />
+        {/* Même flèche que les listes déroulantes voisines (triangle plein du moteur), retournée à l'ouverture. */}
+        <span className={cn("shrink-0 text-xs leading-none text-muted-foreground transition-transform", open && "rotate-180")} aria-hidden="true">
+          ▼
+        </span>
       </button>
 
       {open && (

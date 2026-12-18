@@ -1,6 +1,7 @@
 //! Clé d'appareil : état au démarrage, clé de secours (voir
 //! `security::device_key`).
 
+use super::dialogs;
 use crate::db::app_db;
 use crate::error::{AppError, AppResult};
 use crate::security::device_key::{self, DeviceKeyIssue};
@@ -53,10 +54,6 @@ fn is_inside(path: &std::path::Path, dir: &std::path::Path) -> bool {
     }
 }
 
-fn dialog_title(title: &str) -> String {
-    title.chars().take(100).collect()
-}
-
 /// Données verrouillées : l'utilisateur choisit son fichier de clé de
 /// secours. S'il ouvre bien la base, il devient la clé d'appareil de cet
 /// ordinateur et l'application redémarre. Renvoie `false` si la fenêtre a
@@ -68,31 +65,19 @@ pub async fn restore_device_key(app: tauri::AppHandle, dialog_title: String) -> 
         None => return Err(AppError::conflict("Les données ne sont pas verrouillées.")),
     };
 
-    let (sender, receiver) = tokio::sync::oneshot::channel();
-    app.dialog()
-        .file()
-        .set_title(self::dialog_title(&dialog_title))
-        .add_filter("Texte", &["txt"])
-        .pick_file(move |path| {
-            let _ = sender.send(path);
-        });
-
-    let Some(picked) = receiver
-        .await
-        .map_err(|e| AppError::internal(e).with_detail("Fenêtre de fichier interrompue"))?
+    let Some(path) =
+        dialogs::pick_file(app.dialog().file().set_title(dialogs::title(&dialog_title)).add_filter("Texte", &["txt"]))
+            .await?
     else {
         return Ok(false);
     };
 
-    let path = picked
-        .into_path()
-        .map_err(|e| AppError::io(e).with_detail("Emplacement choisi invalide"))?;
-
     // Un fichier de secours fait quelques centaines d'octets.
     let size = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(u64::MAX);
     if size > 64 * 1024 {
-        return Err(AppError::validation("Ce fichier n'est pas une clé de secours GANIS.")
-            .with_key("deviceKey.invalidBackup"));
+        return Err(
+            AppError::validation("Ce fichier n'est pas une clé de secours GANIS.").with_key("deviceKey.invalidBackup")
+        );
     }
 
     let text = zeroize::Zeroizing::new(
@@ -137,26 +122,17 @@ pub async fn save_device_key_backup(
         .flatten()
         .ok_or_else(|| AppError::internal("Clé d'appareil introuvable"))?;
 
-    let (sender, receiver) = tokio::sync::oneshot::channel();
-    app.dialog()
-        .file()
-        .set_title(dialog_title(&input.dialog_title))
-        .set_file_name("GANIS-cle-de-secours.txt")
-        .add_filter("Texte", &["txt"])
-        .save_file(move |path| {
-            let _ = sender.send(path);
-        });
-
-    let Some(picked) = receiver
-        .await
-        .map_err(|e| AppError::internal(e).with_detail("Fenêtre d'enregistrement interrompue"))?
+    let Some(path) = dialogs::save_file(
+        app.dialog()
+            .file()
+            .set_title(dialogs::title(&input.dialog_title))
+            .set_file_name("GANIS-cle-de-secours.txt")
+            .add_filter("Texte", &["txt"]),
+    )
+    .await?
     else {
         return Ok(None);
     };
-
-    let path = picked
-        .into_path()
-        .map_err(|e| AppError::io(e).with_detail("Emplacement choisi invalide"))?;
 
     // Jamais dans le dossier de données : la clé à côté des données
     // chiffrées ne protégerait plus rien.

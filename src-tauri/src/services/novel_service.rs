@@ -39,9 +39,8 @@ fn node_not_found() -> AppError {
 // ----------------------------------------------------------------------------
 
 /// Balises qui séparent deux mots (fin de paragraphe, saut de ligne…).
-const BLOCK_TAGS: [&str; 17] = [
-    "p", "br", "div", "li", "ul", "ol", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "td", "th", "tr", "hr",
-];
+const BLOCK_TAGS: [&str; 17] =
+    ["p", "br", "div", "li", "ul", "ol", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "td", "th", "tr", "hr"];
 
 /// Texte brut d'un HTML de l'éditeur : balises retirées (celles de bloc
 /// laissent une espace), entités courantes décodées.
@@ -83,9 +82,7 @@ pub fn plain_text(html: &str) -> String {
 /// contiennent au moins une lettre ou un chiffre (« l'homme », « peut-être »
 /// et « 1984 » comptent pour un mot ; un tiret seul ou « … » ne compte pas).
 pub fn count_words_plain(text: &str) -> i64 {
-    text.split_whitespace()
-        .filter(|token| token.chars().any(|c| c.is_alphanumeric()))
-        .count() as i64
+    text.split_whitespace().filter(|token| token.chars().any(|c| c.is_alphanumeric())).count() as i64
 }
 
 /// Nombre de mots d'un HTML de l'éditeur.
@@ -99,10 +96,8 @@ pub fn count_words(html: &str) -> i64 {
 
 /// Texte d'un élément (HTML de l'éditeur ; vide s'il n'a pas de texte).
 pub async fn get_content(pool: &SqlitePool, id: &str) -> AppResult<String> {
-    let content: Option<String> = sqlx::query_scalar("SELECT content FROM structure_nodes WHERE id = ?")
-        .bind(id)
-        .fetch_optional(pool)
-        .await?;
+    let content: Option<String> =
+        sqlx::query_scalar("SELECT content FROM structure_nodes WHERE id = ?").bind(id).fetch_optional(pool).await?;
     content.ok_or_else(node_not_found)
 }
 
@@ -114,7 +109,12 @@ pub async fn set_content(pool: &SqlitePool, id: &str, content: &str) -> AppResul
 
 /// Enregistre le texte d'un élément. `count_today` : ajouter la différence
 /// de mots aux mots écrits aujourd'hui (faux pour un import).
-pub(crate) async fn write_content(pool: &SqlitePool, id: &str, content: &str, count_today: bool) -> AppResult<StructureNode> {
+pub(crate) async fn write_content(
+    pool: &SqlitePool,
+    id: &str,
+    content: &str,
+    count_today: bool,
+) -> AppResult<StructureNode> {
     if content.chars().count() > MAX_CONTENT_CHARS {
         return Err(AppError::validation("Le texte de cet élément est trop long.")
             .with_key("novel.contentTooLong")
@@ -198,9 +198,8 @@ pub async fn writing_stats(pool: &SqlitePool) -> AppResult<WritingStats> {
         .fetch_optional(pool)
         .await?
         .flatten();
-    let rows: Vec<(String, i64)> = sqlx::query_as("SELECT day, words FROM work_days WHERE words <> 0 ORDER BY day")
-        .fetch_all(pool)
-        .await?;
+    let rows: Vec<(String, i64)> =
+        sqlx::query_as("SELECT day, words FROM work_days WHERE words <> 0 ORDER BY day").fetch_all(pool).await?;
     Ok(stats_from(today(), goal, &rows))
 }
 
@@ -398,7 +397,12 @@ pub async fn get_editorial(pool: &SqlitePool) -> AppResult<Editorial> {
                 .bind(&now)
                 .execute(pool)
                 .await?;
-            Ok(Editorial { pitch: String::new(), summary_short: String::new(), summary_long: String::new(), updated_at: now })
+            Ok(Editorial {
+                pitch: String::new(),
+                summary_short: String::new(),
+                summary_long: String::new(),
+                updated_at: now,
+            })
         }
     }
 }
@@ -415,15 +419,18 @@ fn limited(value: Option<String>, max: usize, key: &'static str) -> AppResult<Op
 pub async fn update_editorial(pool: &SqlitePool, update: EditorialUpdate) -> AppResult<Editorial> {
     let current = get_editorial(pool).await?;
     let pitch = limited(update.pitch, MAX_PITCH_CHARS, "novel.pitchTooLong")?.unwrap_or(current.pitch);
-    let short = limited(update.summary_short, MAX_SUMMARY_CHARS, "novel.summaryTooLong")?.unwrap_or(current.summary_short);
+    let short =
+        limited(update.summary_short, MAX_SUMMARY_CHARS, "novel.summaryTooLong")?.unwrap_or(current.summary_short);
     let long = limited(update.summary_long, MAX_SUMMARY_CHARS, "novel.summaryTooLong")?.unwrap_or(current.summary_long);
-    sqlx::query("UPDATE editorial SET pitch = ?, summary_short = ?, summary_long = ?, updated_at = ? WHERE id = 'default'")
-        .bind(&pitch)
-        .bind(&short)
-        .bind(&long)
-        .bind(now_utc())
-        .execute(pool)
-        .await?;
+    sqlx::query(
+        "UPDATE editorial SET pitch = ?, summary_short = ?, summary_long = ?, updated_at = ? WHERE id = 'default'",
+    )
+    .bind(&pitch)
+    .bind(&short)
+    .bind(&long)
+    .bind(now_utc())
+    .execute(pool)
+    .await?;
     get_editorial(pool).await
 }
 
@@ -432,10 +439,18 @@ mod tests {
     #[test]
     fn writing_streaks_and_recent_days() {
         let d = |s: &str| chrono::NaiveDate::parse_from_str(s, "%Y-%m-%d").unwrap();
-        let rows: Vec<(String, i64)> = [("2026-10-10", 1200), ("2026-10-11", 1500), ("2026-10-12", 300), ("2026-10-15", 1000), ("2026-10-16", 1100), ("2026-10-17", 1000), ("2026-10-18", 200)]
-            .iter()
-            .map(|(a, b)| (a.to_string(), *b))
-            .collect();
+        let rows: Vec<(String, i64)> = [
+            ("2026-10-10", 1200),
+            ("2026-10-11", 1500),
+            ("2026-10-12", 300),
+            ("2026-10-15", 1000),
+            ("2026-10-16", 1100),
+            ("2026-10-17", 1000),
+            ("2026-10-18", 200),
+        ]
+        .iter()
+        .map(|(a, b)| (a.to_string(), *b))
+        .collect();
         // Aujourd'hui pas encore atteint : la série d'hier compte toujours.
         let s = stats_from(d("2026-10-18"), Some(1000), &rows);
         assert_eq!((s.words_today, s.streak, s.best_streak), (200, 3, 3));
@@ -534,14 +549,20 @@ mod tests {
         assert_eq!(node.narrative_tense.as_deref(), Some("past"));
 
         // Effacer : objectif 0, « à écrire », valeurs vides.
-        let node = set_fields(&pool, &id, NovelFields { word_goal: Some(0), writing_status: Some("todo".into()), ..Default::default() })
-            .await
-            .unwrap();
+        let node = set_fields(
+            &pool,
+            &id,
+            NovelFields { word_goal: Some(0), writing_status: Some("todo".into()), ..Default::default() },
+        )
+        .await
+        .unwrap();
         assert_eq!(node.word_goal, None);
         assert_eq!(node.writing_status, None);
         assert_eq!(node.narrative_person, None);
 
-        assert!(set_fields(&pool, &id, NovelFields { writing_status: Some("fini".into()), ..Default::default() }).await.is_err());
+        assert!(set_fields(&pool, &id, NovelFields { writing_status: Some("fini".into()), ..Default::default() })
+            .await
+            .is_err());
         assert!(set_fields(&pool, &id, NovelFields { word_goal: Some(-5), ..Default::default() }).await.is_err());
     }
 
@@ -555,11 +576,14 @@ mod tests {
 
         let empty = get_editorial(&pool).await.unwrap();
         assert!(empty.pitch.is_empty());
-        let saved = update_editorial(&pool, EditorialUpdate { pitch: Some("Une archiviste…".into()), ..Default::default() })
-            .await
-            .unwrap();
+        let saved =
+            update_editorial(&pool, EditorialUpdate { pitch: Some("Une archiviste…".into()), ..Default::default() })
+                .await
+                .unwrap();
         assert_eq!(saved.pitch, "Une archiviste…");
         assert!(saved.summary_short.is_empty());
-        assert!(update_editorial(&pool, EditorialUpdate { pitch: Some("x".repeat(1001)), ..Default::default() }).await.is_err());
+        assert!(update_editorial(&pool, EditorialUpdate { pitch: Some("x".repeat(1001)), ..Default::default() })
+            .await
+            .is_err());
     }
 }

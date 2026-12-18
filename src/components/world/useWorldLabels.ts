@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { findType, isBuiltinType, isDefaultStatus } from "@/lib/world";
 import type { CustomLocationType, SpeciesNature, WorldLinkKind, WorldModule } from "@/types";
+import { loose } from "@/i18n/loose";
 
 /** `t` sans typage des clés : les clés viennent des catalogues. */
-type LooseT = (key: string, options?: Record<string, unknown>) => string;
 
 /**
  * Libellés d'un module dans la langue courante : catégories, types (par
@@ -12,7 +12,7 @@ type LooseT = (key: string, options?: Record<string, unknown>) => string;
  */
 export function useWorldLabels(module: WorldModule, customTypes: CustomLocationType[]) {
   const { t: typed } = useTranslation("world");
-  const t = typed as unknown as LooseT;
+  const t = loose(typed);
   const p = `${module}.`;
 
   return {
@@ -37,7 +37,7 @@ export type WorldLabels = ReturnType<typeof useWorldLabels>;
 /** Libellés des liens entre éléments (nature, dans un sens ou dans l'autre ; sortes). */
 export function useWorldLinkLabels() {
   const { t: typed } = useTranslation("world");
-  const t = typed as unknown as LooseT;
+  const t = loose(typed);
 
   return {
     type: (type: string, forward: boolean) => t(`links.types.${type}.${forward ? "forward" : "backward"}`),

@@ -20,6 +20,7 @@ import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { SaveButton } from "@/components/common/SaveButton";
 import { Skeleton, SkeletonEditor, SkeletonLine, SkeletonStatus } from "@/components/ui/skeleton";
+import { ignoreError } from "@/lib/problemReport";
 
 interface NoteEditViewProps {
   projectId: string;
@@ -98,7 +99,7 @@ export function NoteEditView({ projectId, noteId, onClose, onOpenFeature }: Note
     if (!note?.system || dirty) return;
     void api
       .syncSystemNotes(projectId, language)
-      .catch(() => undefined)
+      .catch(ignoreError)
       .then(load)
       .then(() => setEditorKey((key) => key + 1));
   };

@@ -21,7 +21,18 @@ pub const PRODUCTION_STAGES: [&str; 6] = ["storyboard", "pencils", "inks", "tone
 
 /// Sortes de pages hors récit.
 pub const EXTRA_KINDS: [&str; 12] = [
-    "cover", "title", "toc", "credits", "cast", "foreword", "bonus", "afterword", "preview", "blank", "backCover", "other",
+    "cover",
+    "title",
+    "toc",
+    "credits",
+    "cast",
+    "foreword",
+    "bonus",
+    "afterword",
+    "preview",
+    "blank",
+    "backCover",
+    "other",
 ];
 
 pub const PLACEMENTS: [&str; 2] = ["front", "back"];
@@ -129,16 +140,22 @@ fn check_place(kind: &str, placement: &str) -> AppResult<()> {
 }
 
 /// Une seule couverture (et une seule quatrième) par tome.
-async fn check_single_cover(pool: &SqlitePool, volume_id: Option<&str>, kind: &str, except: Option<&str>) -> AppResult<()> {
+async fn check_single_cover(
+    pool: &SqlitePool,
+    volume_id: Option<&str>,
+    kind: &str,
+    except: Option<&str>,
+) -> AppResult<()> {
     if kind != "cover" && kind != "backCover" {
         return Ok(());
     }
-    let count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM manga_extra_pages WHERE volume_id IS ? AND kind = ? AND id IS NOT ?")
-        .bind(volume_id)
-        .bind(kind)
-        .bind(except)
-        .fetch_one(pool)
-        .await?;
+    let count: i64 =
+        sqlx::query_scalar("SELECT COUNT(*) FROM manga_extra_pages WHERE volume_id IS ? AND kind = ? AND id IS NOT ?")
+            .bind(volume_id)
+            .bind(kind)
+            .bind(except)
+            .fetch_one(pool)
+            .await?;
     if count > 0 {
         return Err(AppError::conflict("Ce tome a déjà cette couverture.").with_key("manga.coverExists"));
     }
@@ -169,22 +186,28 @@ pub async fn create_extra_page(pool: &SqlitePool, input: &ExtraPageInput) -> App
     let volume_id = input.volume_id.as_deref().filter(|v| !v.is_empty());
 
     if let Some(volume) = volume_id {
-        let exists: Option<i64> = sqlx::query_scalar("SELECT 1 FROM structure_nodes WHERE id = ?").bind(volume).fetch_optional(pool).await?;
+        let exists: Option<i64> =
+            sqlx::query_scalar("SELECT 1 FROM structure_nodes WHERE id = ?").bind(volume).fetch_optional(pool).await?;
         if exists.is_none() {
             return Err(AppError::not_found("Ce tome n'existe plus.").with_key("structure.notFound"));
         }
     }
-    let count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM manga_extra_pages WHERE volume_id IS ?").bind(volume_id).fetch_one(pool).await?;
+    let count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM manga_extra_pages WHERE volume_id IS ?")
+        .bind(volume_id)
+        .fetch_one(pool)
+        .await?;
     if count >= MAX_EXTRAS_PER_VOLUME {
         return Err(invalid("manga.tooManyExtras").with_param("max", MAX_EXTRAS_PER_VOLUME));
     }
     check_single_cover(pool, volume_id, &kind, None).await?;
 
-    let position: i64 = sqlx::query_scalar("SELECT COALESCE(MAX(position) + 1, 0) FROM manga_extra_pages WHERE volume_id IS ? AND placement = ?")
-        .bind(volume_id)
-        .bind(&input.placement)
-        .fetch_one(pool)
-        .await?;
+    let position: i64 = sqlx::query_scalar(
+        "SELECT COALESCE(MAX(position) + 1, 0) FROM manga_extra_pages WHERE volume_id IS ? AND placement = ?",
+    )
+    .bind(volume_id)
+    .bind(&input.placement)
+    .fetch_one(pool)
+    .await?;
     let id = new_id();
     let now = now_utc();
     sqlx::query(
@@ -226,7 +249,12 @@ pub async fn update_extra_page(pool: &SqlitePool, id: &str, update: &ExtraPageUp
 /// Nouvel ordre d'un groupe (tome + placement) : `ids` dans l'ordre voulu.
 /// Une page d'un autre placement du même tome y est déplacée ; les pages
 /// absentes de la liste gardent leur groupe, renuméroté.
-pub async fn reorder_extra_pages(pool: &SqlitePool, volume_id: Option<&str>, placement: &str, ids: &[String]) -> AppResult<Vec<ExtraPage>> {
+pub async fn reorder_extra_pages(
+    pool: &SqlitePool,
+    volume_id: Option<&str>,
+    placement: &str,
+    ids: &[String],
+) -> AppResult<Vec<ExtraPage>> {
     if !PLACEMENTS.contains(&placement) {
         return Err(invalid("manga.invalidPlacement"));
     }
@@ -234,10 +262,11 @@ pub async fn reorder_extra_pages(pool: &SqlitePool, volume_id: Option<&str>, pla
     let mut tx = pool.begin().await?;
     let now = now_utc();
     for (position, id) in ids.iter().enumerate() {
-        let row: Option<(Option<String>, String)> = sqlx::query_as("SELECT volume_id, kind FROM manga_extra_pages WHERE id = ?")
-            .bind(id)
-            .fetch_optional(&mut *tx)
-            .await?;
+        let row: Option<(Option<String>, String)> =
+            sqlx::query_as("SELECT volume_id, kind FROM manga_extra_pages WHERE id = ?")
+                .bind(id)
+                .fetch_optional(&mut *tx)
+                .await?;
         let Some((volume, kind)) = row else { return Err(not_found()) };
         if volume.as_deref() != volume_id {
             return Err(invalid("manga.extraOtherVolume"));
@@ -253,13 +282,19 @@ pub async fn reorder_extra_pages(pool: &SqlitePool, volume_id: Option<&str>, pla
     }
     // L'autre groupe du tome : positions resserrées.
     let other = if placement == "front" { "back" } else { "front" };
-    let rest: Vec<String> = sqlx::query_scalar("SELECT id FROM manga_extra_pages WHERE volume_id IS ? AND placement = ? ORDER BY position, created_at")
-        .bind(volume_id)
-        .bind(other)
-        .fetch_all(&mut *tx)
-        .await?;
+    let rest: Vec<String> = sqlx::query_scalar(
+        "SELECT id FROM manga_extra_pages WHERE volume_id IS ? AND placement = ? ORDER BY position, created_at",
+    )
+    .bind(volume_id)
+    .bind(other)
+    .fetch_all(&mut *tx)
+    .await?;
     for (position, id) in rest.iter().enumerate() {
-        sqlx::query("UPDATE manga_extra_pages SET position = ? WHERE id = ?").bind(position as i64).bind(id).execute(&mut *tx).await?;
+        sqlx::query("UPDATE manga_extra_pages SET position = ? WHERE id = ?")
+            .bind(position as i64)
+            .bind(id)
+            .execute(&mut *tx)
+            .await?;
     }
     tx.commit().await?;
     list_extra_pages(pool).await
@@ -273,7 +308,8 @@ pub async fn delete_extra_page(pool: &SqlitePool, id: &str) -> AppResult<String>
     if snapshot.is_empty() {
         return Err(not_found());
     }
-    let (kind, title): (String, String) = sqlx::query_as("SELECT kind, title FROM manga_extra_pages WHERE id = ?").bind(id).fetch_one(&mut *tx).await?;
+    let (kind, title): (String, String) =
+        sqlx::query_as("SELECT kind, title FROM manga_extra_pages WHERE id = ?").bind(id).fetch_one(&mut *tx).await?;
     sqlx::query("DELETE FROM manga_extra_pages WHERE id = ?").bind(id).execute(&mut *tx).await?;
     // Libellé : le titre, sinon la sorte (traduite par l'interface).
     let label = if title.is_empty() { format!("@{kind}") } else { title };
@@ -296,14 +332,16 @@ pub async fn set_extra_art(pool: &SqlitePool, id: &str, _name: &str, bytes: &[u8
     }
     let mime = crate::services::character_service::sniff_image(bytes).ok_or_else(|| invalid("manga.artNotImage"))?;
     let now = now_utc();
-    let result = sqlx::query("UPDATE manga_extra_pages SET art = ?, art_mime = ?, art_updated_at = ?, updated_at = ? WHERE id = ?")
-        .bind(bytes)
-        .bind(mime)
-        .bind(&now)
-        .bind(&now)
-        .bind(id)
-        .execute(pool)
-        .await?;
+    let result = sqlx::query(
+        "UPDATE manga_extra_pages SET art = ?, art_mime = ?, art_updated_at = ?, updated_at = ? WHERE id = ?",
+    )
+    .bind(bytes)
+    .bind(mime)
+    .bind(&now)
+    .bind(&now)
+    .bind(id)
+    .execute(pool)
+    .await?;
     if result.rows_affected() == 0 {
         return Err(not_found());
     }
@@ -312,12 +350,14 @@ pub async fn set_extra_art(pool: &SqlitePool, id: &str, _name: &str, bytes: &[u8
 
 pub async fn remove_extra_art(pool: &SqlitePool, id: &str) -> AppResult<ExtraPage> {
     let now = now_utc();
-    let result = sqlx::query("UPDATE manga_extra_pages SET art = NULL, art_mime = NULL, art_updated_at = ?, updated_at = ? WHERE id = ?")
-        .bind(&now)
-        .bind(&now)
-        .bind(id)
-        .execute(pool)
-        .await?;
+    let result = sqlx::query(
+        "UPDATE manga_extra_pages SET art = NULL, art_mime = NULL, art_updated_at = ?, updated_at = ? WHERE id = ?",
+    )
+    .bind(&now)
+    .bind(&now)
+    .bind(id)
+    .execute(pool)
+    .await?;
     if result.rows_affected() == 0 {
         return Err(not_found());
     }
@@ -326,7 +366,8 @@ pub async fn remove_extra_art(pool: &SqlitePool, id: &str) -> AppResult<ExtraPag
 
 /// Contenu du dessin d'une page.
 pub async fn extra_art(pool: &SqlitePool, id: &str) -> AppResult<Vec<u8>> {
-    let row: Option<(Option<Vec<u8>>,)> = sqlx::query_as("SELECT art FROM manga_extra_pages WHERE id = ?").bind(id).fetch_optional(pool).await?;
+    let row: Option<(Option<Vec<u8>>,)> =
+        sqlx::query_as("SELECT art FROM manga_extra_pages WHERE id = ?").bind(id).fetch_optional(pool).await?;
     match row {
         Some((Some(bytes),)) => Ok(bytes),
         Some((None,)) => Err(AppError::not_found("Cette page n'a pas de dessin.").with_key("manga.noArt")),
@@ -342,14 +383,23 @@ pub async fn extra_art(pool: &SqlitePool, id: &str) -> AppResult<Vec<u8>> {
 /// récit (`extra_ids`). Les pages du récit gardent leur date de
 /// modification : l'avancement du dessin n'est pas une modification du
 /// scénario.
-pub async fn set_production_stage(pool: &SqlitePool, page_ids: &[String], extra_ids: &[String], value: Option<&str>) -> AppResult<()> {
+pub async fn set_production_stage(
+    pool: &SqlitePool,
+    page_ids: &[String],
+    extra_ids: &[String],
+    value: Option<&str>,
+) -> AppResult<()> {
     let value = stage(value)?;
     if page_ids.len() + extra_ids.len() > MAX_STAGE_IDS {
         return Err(invalid("manga.tooManyPages").with_param("max", MAX_STAGE_IDS));
     }
     let mut tx = pool.begin().await?;
     for id in page_ids {
-        let result = sqlx::query("UPDATE structure_nodes SET production_stage = ? WHERE id = ?").bind(&value).bind(id).execute(&mut *tx).await?;
+        let result = sqlx::query("UPDATE structure_nodes SET production_stage = ? WHERE id = ?")
+            .bind(&value)
+            .bind(id)
+            .execute(&mut *tx)
+            .await?;
         if result.rows_affected() == 0 {
             return Err(AppError::not_found("Élément du découpage introuvable.").with_key("structure.notFound"));
         }
@@ -398,7 +448,13 @@ mod tests {
     }
 
     fn input(volume: Option<&str>, placement: &str, kind: &str) -> ExtraPageInput {
-        ExtraPageInput { volume_id: volume.map(str::to_owned), placement: placement.into(), kind: kind.into(), title: String::new(), notes: String::new() }
+        ExtraPageInput {
+            volume_id: volume.map(str::to_owned),
+            placement: placement.into(),
+            kind: kind.into(),
+            title: String::new(),
+            notes: String::new(),
+        }
     }
 
     #[tokio::test]
@@ -429,9 +485,21 @@ mod tests {
         assert_eq!((moved.placement.as_str(), moved.position), ("back", 0));
         assert!(reorder_extra_pages(&pool, Some(&tome), "back", &[loose.id.clone()]).await.is_err());
 
-        let updated = update_extra_page(&pool, &title.id, &ExtraPageUpdate { kind: "credits".into(), title: " Mentions ".into(), notes: String::new() }).await.unwrap();
+        let updated = update_extra_page(
+            &pool,
+            &title.id,
+            &ExtraPageUpdate { kind: "credits".into(), title: " Mentions ".into(), notes: String::new() },
+        )
+        .await
+        .unwrap();
         assert_eq!((updated.kind.as_str(), updated.title.as_str()), ("credits", "Mentions"));
-        assert!(update_extra_page(&pool, &title.id, &ExtraPageUpdate { kind: "cover".into(), title: String::new(), notes: String::new() }).await.is_err());
+        assert!(update_extra_page(
+            &pool,
+            &title.id,
+            &ExtraPageUpdate { kind: "cover".into(), title: String::new(), notes: String::new() }
+        )
+        .await
+        .is_err());
     }
 
     #[tokio::test]

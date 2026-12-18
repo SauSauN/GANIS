@@ -6,13 +6,18 @@ import { SameWidth } from "@/components/common/SameWidth";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { featureAvailable, findFeature } from "@/components/workspace/modules";
 import { templateForProjectType } from "@/lib/structure";
-import { TUTORIALS, tutorialText as text, useTutorialStore } from "@/lib/tutorials";
+import { TUTORIALS, tutorialText as text, useTutorialStore, type TutorialId } from "@/lib/tutorials";
 import { cn } from "@/lib/utils";
 import type { ProjectType } from "@/types";
 
 interface TutorialDialogProps {
   projectType: ProjectType;
   onOpenFeature: (featureId: string) => void;
+  /**
+   * Vrai si le module facultatif de ce tutoriel est déjà activé dans le
+   * projet : l'étape « Activez le module » est alors sautée.
+   */
+  isModuleEnabled?: (id: TutorialId) => boolean;
 }
 
 /**
@@ -20,7 +25,7 @@ interface TutorialDialogProps {
  * les étapes une à une ; une étape peut ouvrir la fonctionnalité dont elle
  * parle, et le tutoriel se reprend ensuite à la même étape.
  */
-export function TutorialDialog({ projectType, onOpenFeature }: TutorialDialogProps) {
+export function TutorialDialog({ projectType, onOpenFeature, isModuleEnabled }: TutorialDialogProps) {
   const { t } = useTranslation(["structure", "projects"]);
   const id = useTutorialStore((state) => state.open);
   const startStep = useTutorialStore((state) => state.step);
@@ -33,10 +38,12 @@ export function TutorialDialog({ projectType, onOpenFeature }: TutorialDialogPro
   }, [id, startStep]);
 
   const tutorial = id ? TUTORIALS[id] : null;
-  const current = tutorial?.steps[step] ?? tutorial?.steps[0];
+  // Étape « Activez le module » inutile quand on y est déjà.
+  const steps = tutorial && id ? tutorial.steps.filter((item) => !(item.id === "enable" && isModuleEnabled?.(id))) : [];
+  const current = steps[step] ?? steps[0];
   if (!id || !tutorial || !current) return null;
 
-  const last = step === tutorial.steps.length - 1;
+  const last = step === steps.length - 1;
 
   // Noms du découpage de ce type de projet : « Actes, séquences, scènes ».
   const template = templateForProjectType(projectType);
@@ -51,7 +58,7 @@ export function TutorialDialog({ projectType, onOpenFeature }: TutorialDialogPro
   return (
     <Dialog open onOpenChange={(value) => !value && close()} className="max-w-3xl" guardInput={false}>
       <DialogHeader>
-        <p className="text-xs font-medium text-primary">{text("progress", { current: step + 1, total: tutorial.steps.length })}</p>
+        <p className="text-xs font-medium text-primary">{text("progress", { current: step + 1, total: steps.length })}</p>
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{text(`${id}.intro`, options)}</DialogDescription>
       </DialogHeader>
@@ -59,7 +66,7 @@ export function TutorialDialog({ projectType, onOpenFeature }: TutorialDialogPro
       {/* Toutes les étapes dans la même case, une seule visible : la fenêtre
           garde la hauteur de la plus longue, et les boutons ne bougent pas. */}
       <div className="mt-5 grid rounded-lg border bg-muted/30">
-        {tutorial.steps.map(({ id: stepId, icon: Icon, open }, index) => {
+        {steps.map(({ id: stepId, icon: Icon, open }, index) => {
           const stepKey = `${id}.steps.${stepId}`;
           const points = text<unknown>(`${stepKey}.points`, { ...options, returnObjects: true });
           const pointList = Array.isArray(points) ? (points as string[]) : [];
@@ -105,7 +112,7 @@ export function TutorialDialog({ projectType, onOpenFeature }: TutorialDialogPro
 
       {/* Points de progression : un clic va directement à l'étape. */}
       <div className="mt-4 flex justify-center gap-1" role="tablist" aria-label={title}>
-        {tutorial.steps.map((item, index) => {
+        {steps.map((item, index) => {
           const label = text(`${id}.steps.${item.id}.title`, options);
           return (
             <button
@@ -125,7 +132,8 @@ export function TutorialDialog({ projectType, onOpenFeature }: TutorialDialogPro
       </div>
 
       <DialogFooter className="mt-6 gap-2">
-        <Button variant="ghost" onClick={close}>
+        {/* « Fermer » à gauche, loin de la navigation. */}
+        <Button variant="ghost" className="sm:mr-auto" onClick={close}>
           {text("close")}
         </Button>
         <Button variant="outline" disabled={step === 0} onClick={() => setStep(step - 1)}>

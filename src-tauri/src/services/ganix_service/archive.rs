@@ -17,7 +17,10 @@ pub(super) struct ArchiveIndex {
     pub(super) checksums: Checksums,
 }
 
-pub(super) fn read_small_entry(archive: &mut zip::ZipArchive<BufReader<File>>, name: &str) -> AppResult<Option<Vec<u8>>> {
+pub(super) fn read_small_entry(
+    archive: &mut zip::ZipArchive<BufReader<File>>,
+    name: &str,
+) -> AppResult<Option<Vec<u8>>> {
     let entry = match archive.by_name(name) {
         Ok(entry) => entry,
         Err(zip::result::ZipError::FileNotFound) => return Ok(None),
@@ -29,10 +32,7 @@ pub(super) fn read_small_entry(archive: &mut zip::ZipArchive<BufReader<File>>, n
     }
 
     let mut bytes = Vec::new();
-    entry
-        .take(MAX_MANIFEST_BYTES)
-        .read_to_end(&mut bytes)
-        .map_err(|e| damaged(format!("{name:?} illisible : {e}")))?;
+    entry.take(MAX_MANIFEST_BYTES).read_to_end(&mut bytes).map_err(|e| damaged(format!("{name:?} illisible : {e}")))?;
 
     Ok(Some(bytes))
 }
@@ -88,9 +88,7 @@ pub(super) fn read_index(archive: &mut zip::ZipArchive<BufReader<File>>) -> AppR
     }
 
     // Manifeste.
-    let manifest = parse_manifest(
-        &read_small_entry(archive, MANIFEST)?.ok_or_else(|| not_ganix("MANIFEST_MISSING"))?,
-    )?;
+    let manifest = parse_manifest(&read_small_entry(archive, MANIFEST)?.ok_or_else(|| not_ganix("MANIFEST_MISSING"))?)?;
 
     if manifest.format_version > FORMAT_VERSION {
         return Err(too_new(format!("FORMAT_TOO_NEW : {}", manifest.format_version)));
@@ -174,7 +172,6 @@ pub fn verify_archive(path: &Path) -> AppResult<Manifest> {
 
     Ok(index.manifest)
 }
-
 
 /// Lecteur qui compte les octets lus.
 struct CountingReader<R> {

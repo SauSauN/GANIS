@@ -20,12 +20,7 @@ pub(super) struct DataExport {
 /// Écrit le `.ganix` d'un projet à `target`. `source` : base du projet
 /// (déjà ouverte), `work_dir` : dossier de travail vide, supprimé ensuite.
 #[cfg(test)]
-pub async fn write_ganix(
-    source: &SqlitePool,
-    project: &Project,
-    target: &Path,
-    work_dir: &Path,
-) -> AppResult<()> {
+pub async fn write_ganix(source: &SqlitePool, project: &Project, target: &Path, work_dir: &Path) -> AppResult<()> {
     write_ganix_reporting(source, project, target, work_dir, &no_progress).await
 }
 
@@ -172,41 +167,30 @@ pub(super) async fn write_data(
         if !columns.is_empty() {
             // typeof(col) puis col, pour chaque colonne : le type réel de
             // chaque valeur (SQLite autorise des types mélangés).
-            let select = columns
-                .iter()
-                .map(|c| format!("typeof({0}), {0}", quote_ident(c)))
-                .collect::<Vec<_>>()
-                .join(", ");
+            let select =
+                columns.iter().map(|c| format!("typeof({0}), {0}", quote_ident(c))).collect::<Vec<_>>().join(", ");
             let sql = format!("SELECT {select} FROM {}", quote_ident(table));
 
             let mut rows = sqlx::query(&sql).fetch(&mut *tx);
 
             while let Some(row) = rows.try_next().await? {
-                writer
-                    .write_event(Event::Start(BytesStart::new("row")))
-                    .map_err(xml_error)?;
+                writer.write_event(Event::Start(BytesStart::new("row"))).map_err(xml_error)?;
 
                 for (i, column) in columns.iter().enumerate() {
                     let kind: String = row.try_get(2 * i)?;
                     write_value(&mut writer, column, &kind, &row, 2 * i + 1, work_dir, &mut export)?;
                 }
 
-                writer
-                    .write_event(Event::End(BytesEnd::new("row")))
-                    .map_err(xml_error)?;
+                writer.write_event(Event::End(BytesEnd::new("row"))).map_err(xml_error)?;
                 export.rows += 1;
                 report(Progress { stage: Stage::Data, done: export.rows, total: total_rows.max(export.rows) });
             }
         }
 
-        writer
-            .write_event(Event::End(BytesEnd::new("table")))
-            .map_err(xml_error)?;
+        writer.write_event(Event::End(BytesEnd::new("table"))).map_err(xml_error)?;
     }
 
-    writer
-        .write_event(Event::End(BytesEnd::new("project")))
-        .map_err(xml_error)?;
+    writer.write_event(Event::End(BytesEnd::new("project"))).map_err(xml_error)?;
 
     tx.rollback().await?;
 
@@ -260,16 +244,8 @@ pub(super) async fn write_ganix_inner(
         author: AuthorInfo::default(),
         content: ContentInfo {
             counts: export.counts.clone(),
-            assets: AssetsInfo {
-                count: export.assets.len() as u64,
-                total_bytes: export.assets_bytes,
-            },
-            data: DataInfo {
-                file: DATA.to_owned(),
-                size_bytes: data_size,
-                tables: export.tables,
-                rows: export.rows,
-            },
+            assets: AssetsInfo { count: export.assets.len() as u64, total_bytes: export.assets_bytes },
+            data: DataInfo { file: DATA.to_owned(), size_bytes: data_size, tables: export.tables, rows: export.rows },
         },
         encryption: EncryptionInfo { enabled: false },
     };
@@ -283,8 +259,7 @@ pub(super) async fn write_ganix_inner(
         let deflated = zip::write::SimpleFileOptions::default()
             .compression_method(zip::CompressionMethod::Deflated)
             .large_file(data_size > u32::MAX as u64);
-        let stored = zip::write::SimpleFileOptions::default()
-            .compression_method(zip::CompressionMethod::Stored);
+        let stored = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
 
         let zip_err = |e: zip::result::ZipError| io_error("Écriture de l'archive", e);
         let write_err = |e: std::io::Error| io_error("Écriture de l'archive", e);
@@ -310,11 +285,7 @@ pub(super) async fn write_ganix_inner(
         }
 
         let writer = zip.finish().map_err(zip_err)?;
-        writer
-            .into_inner()
-            .map_err(|e| io_error("Écriture", e))?
-            .sync_all()
-            .map_err(write_err)?;
+        writer.into_inner().map_err(|e| io_error("Écriture", e))?.sync_all().map_err(write_err)?;
     }
 
     // 7. Relecture : mêmes contrôles qu'à l'import (niveaux 1 et 2).
@@ -326,4 +297,3 @@ pub(super) async fn write_ganix_inner(
 
     Ok(())
 }
-

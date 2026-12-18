@@ -29,7 +29,7 @@ import type { RelationType, ThemeData, ThemePalette } from "@/types";
 import { errorText } from "@/lib/errors";
 import { CollapsibleCard, ColorField, ContrastRow, type SectionId } from "./FormFields";
 import { EditorFrame } from "./EditorFrame";
-import { readStored, writeStored } from "@/lib/storage";
+import { readStoredJson, writeStored } from "@/lib/storage";
 
 /** Formulaire de l'éditeur de thème : informations, couleurs, relations, forme et aperçu. */
 type Mode = "light" | "dark";
@@ -62,7 +62,7 @@ const SECTION_IDS: SectionId[] = ["colors", "relations", "shape"];
 
 function loadCollapsed(): Set<SectionId> {
   try {
-    const raw: unknown = JSON.parse(readStored(COLLAPSED_KEY) ?? "[]");
+    const raw: unknown = readStoredJson(COLLAPSED_KEY) ?? [];
     return new Set(Array.isArray(raw) ? SECTION_IDS.filter((id) => raw.includes(id)) : []);
   } catch {
     return new Set();

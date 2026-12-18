@@ -4,19 +4,14 @@
 //! qui vérifie d'abord que le projet est public ou appartient au compte connecté.
 
 use crate::error::{AppError, AppResult};
-use crate::services::history_service as history;
 use crate::models::project::ProjectType;
+use crate::services::history_service as history;
 use crate::services::structure_service::{self, LevelInput, MoveDirection, Structure, StructureNode};
 use crate::services::{project_service, project_storage};
 use crate::state::AppState;
 use serde::Deserialize;
 use sqlx::SqlitePool;
 use tauri::State;
-
-/// Base du projet, après vérification du propriétaire.
-async fn project_pool(state: &AppState, project_id: &str) -> AppResult<SqlitePool> {
-    project_storage::pool_for_request(state, project_id).await
-}
 
 /// Base du projet et type du projet (qui donne le modèle par défaut).
 pub(crate) async fn project_pool_and_type(state: &AppState, project_id: &str) -> AppResult<(SqlitePool, ProjectType)> {
@@ -33,10 +28,7 @@ pub(crate) async fn project_pool_and_type(state: &AppState, project_id: &str) ->
 
 /// Découpage complet du projet (modèle et éléments).
 #[tauri::command(rename_all = "camelCase")]
-pub async fn get_structure(
-    state: State<'_, AppState>,
-    project_id: String,
-) -> AppResult<Structure> {
+pub async fn get_structure(state: State<'_, AppState>, project_id: String) -> AppResult<Structure> {
     let (pool, project_type) = project_pool_and_type(&state, &project_id).await?;
 
     structure_service::get_structure(&pool, project_type).await
@@ -56,10 +48,7 @@ pub async fn set_structure_auto_numbering(
 
 /// Remet tous les numéros dans l'ordre du plan (« Renuméroter »).
 #[tauri::command(rename_all = "camelCase")]
-pub async fn renumber_structure(
-    state: State<'_, AppState>,
-    project_id: String,
-) -> AppResult<()> {
+pub async fn renumber_structure(state: State<'_, AppState>, project_id: String) -> AppResult<()> {
     let (pool, project_type) = project_pool_and_type(&state, &project_id).await?;
 
     structure_service::renumber(&pool, project_type).await
@@ -143,9 +132,9 @@ pub async fn update_structure_node(
     node_id: String,
     input: UpdateStructureNodeInput,
 ) -> AppResult<StructureNode> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
 
-    history::snapshot_before(&pool, "structureNode", &node_id).await;
+    let before = history::capture_before(&pool, "structureNode", &node_id).await;
     let saved = structure_service::update_node(
         &pool,
         &node_id,
@@ -155,6 +144,7 @@ pub async fn update_structure_node(
         input.number,
     )
     .await?;
+    before.save(&pool).await;
     history::record(&pool, "updated", "structureNode", &saved.id, &saved.title, "").await;
     Ok(saved)
 }
@@ -167,7 +157,7 @@ pub async fn move_structure_node(
     node_id: String,
     direction: MoveDirection,
 ) -> AppResult<()> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
 
     let result = structure_service::move_node(&pool, &node_id, direction).await;
     if result.is_ok() {
@@ -183,7 +173,7 @@ pub async fn delete_structure_node(
     project_id: String,
     node_id: String,
 ) -> AppResult<String> {
-    let pool = project_pool(&state, &project_id).await?;
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
 
     let trash_id = structure_service::delete_node(&pool, &node_id).await?;
     history::record_deleted(&pool, &trash_id).await;

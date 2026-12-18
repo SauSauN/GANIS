@@ -151,11 +151,7 @@ impl Catalog {
 
 /// Clés des champs de lieu qui désignent un personnage (« Dirigeant »…).
 pub fn character_field_keys() -> impl Iterator<Item = &'static str> {
-    catalog()
-        .fields
-        .iter()
-        .filter(|field| field.kind == FieldKind::Character)
-        .map(|field| field.key.as_str())
+    catalog().fields.iter().filter(|field| field.kind == FieldKind::Character).map(|field| field.key.as_str())
 }
 
 /// Catalogue partagé avec l'interface, lu une fois.
@@ -337,21 +333,12 @@ fn category_of<'a>(kind: &str, settings: &'a LocationSettings) -> Option<&'a str
         return Some(def.category.as_str());
     }
 
-    settings
-        .custom_types
-        .iter()
-        .find(|item| item.id == kind)
-        .map(|item| item.category.as_str())
+    settings.custom_types.iter().find(|item| item.id == kind).map(|item| item.category.as_str())
 }
 
 /// Vérifie et nettoie une valeur de champ (`None` : champ vide ou référence
 /// vers un élément qui n'existe plus, simplement retiré).
-async fn clean_value(
-    pool: &SqlitePool,
-    def: &FieldDef,
-    raw: &str,
-    self_id: Option<&str>,
-) -> AppResult<Option<String>> {
+async fn clean_value(pool: &SqlitePool, def: &FieldDef, raw: &str, self_id: Option<&str>) -> AppResult<Option<String>> {
     let value = raw.trim();
 
     if value.is_empty() {
@@ -366,9 +353,8 @@ async fn clean_value(
             Ok(Some(value.to_owned()))
         }
         FieldKind::Tags => {
-            let tags: Vec<String> = serde_json::from_str(value).map_err(|_| {
-                AppError::validation("Liste d'étiquettes illisible.").with_key("location.invalidValue")
-            })?;
+            let tags: Vec<String> = serde_json::from_str(value)
+                .map_err(|_| AppError::validation("Liste d'étiquettes illisible.").with_key("location.invalidValue"))?;
 
             let mut cleaned: Vec<String> = Vec::new();
 
@@ -424,11 +410,7 @@ async fn clean_value(
 }
 
 /// Vérifie une fiche. `self_id` : lieu modifié (`None` à la création).
-async fn clean_input(
-    pool: &SqlitePool,
-    input: &LocationInput,
-    self_id: Option<&str>,
-) -> AppResult<CleanInput> {
+async fn clean_input(pool: &SqlitePool, input: &LocationInput, self_id: Option<&str>) -> AppResult<CleanInput> {
     let name = input.name.trim();
 
     if name.is_empty() {
@@ -459,8 +441,7 @@ async fn clean_input(
         None => None,
         Some(parent) => {
             if !location_exists(pool, parent).await? {
-                return Err(AppError::not_found("Le lieu parent est introuvable.")
-                    .with_key("location.parentNotFound"));
+                return Err(AppError::not_found("Le lieu parent est introuvable.").with_key("location.parentNotFound"));
             }
 
             if let Some(id) = self_id {
@@ -489,8 +470,7 @@ async fn clean_input(
 
     for (key, raw) in &input.fields {
         let def = catalog().field(key).ok_or_else(|| {
-            AppError::validation(format!("Champ de fiche inconnu : {key}."))
-                .with_key("location.unknownField")
+            AppError::validation(format!("Champ de fiche inconnu : {key}.")).with_key("location.unknownField")
         })?;
 
         if let Some(value) = clean_value(pool, def, raw, self_id).await? {
@@ -498,13 +478,7 @@ async fn clean_input(
         }
     }
 
-    Ok(CleanInput {
-        name: name.to_owned(),
-        kind: input.kind.clone(),
-        parent_id,
-        status: status.to_owned(),
-        fields,
-    })
+    Ok(CleanInput { name: name.to_owned(), kind: input.kind.clone(), parent_id, status: status.to_owned(), fields })
 }
 
 // ----------------------------------------------------------------------------
@@ -513,11 +487,10 @@ async fn clean_input(
 
 /// Réglages des lieux du projet.
 pub async fn get_settings(pool: &SqlitePool) -> AppResult<LocationSettings> {
-    let row: Option<(Option<String>, String, String)> = sqlx::query_as(
-        "SELECT detail_level, custom_types, lists FROM location_settings WHERE id = 'default'",
-    )
-    .fetch_optional(pool)
-    .await?;
+    let row: Option<(Option<String>, String, String)> =
+        sqlx::query_as("SELECT detail_level, custom_types, lists FROM location_settings WHERE id = 'default'")
+            .fetch_optional(pool)
+            .await?;
 
     let (level, custom_types, lists) = row.unwrap_or_else(|| (None, "[]".to_owned(), "{}".to_owned()));
 
@@ -565,10 +538,7 @@ pub async fn set_detail_level(pool: &SqlitePool, level: &str) -> AppResult<Locat
 ///
 /// Un type encore utilisé par un lieu ne peut pas être retiré (ses lieux
 /// perdraient leur catégorie) : il faut d'abord changer leur type.
-pub async fn set_custom_types(
-    pool: &SqlitePool,
-    inputs: &[CustomTypeInput],
-) -> AppResult<LocationSettings> {
+pub async fn set_custom_types(pool: &SqlitePool, inputs: &[CustomTypeInput]) -> AppResult<LocationSettings> {
     let mut settings = get_settings(pool).await?;
     let known: HashSet<&str> = settings.custom_types.iter().map(|item| item.id.as_str()).collect();
 
@@ -584,8 +554,7 @@ pub async fn set_custom_types(
         let name = input.name.trim();
 
         if name.is_empty() {
-            return Err(AppError::validation("Le nom du type est requis.")
-                .with_key("location.typeNameRequired"));
+            return Err(AppError::validation("Le nom du type est requis.").with_key("location.typeNameRequired"));
         }
         if name.chars().count() > MAX_CHOICE_CHARS {
             return Err(too_long(MAX_CHOICE_CHARS));
@@ -605,18 +574,10 @@ pub async fn set_custom_types(
             _ => format!("{CUSTOM_PREFIX}{}", new_id()),
         };
 
-        cleaned.push(CustomType {
-            id,
-            name: name.to_owned(),
-            category: input.category.clone(),
-        });
+        cleaned.push(CustomType { id, name: name.to_owned(), category: input.category.clone() });
     }
 
-    for removed in settings
-        .custom_types
-        .iter()
-        .filter(|old| !cleaned.iter().any(|item| item.id == old.id))
-    {
+    for removed in settings.custom_types.iter().filter(|old| !cleaned.iter().any(|item| item.id == old.id)) {
         let used: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM locations WHERE type = ?")
             .bind(&removed.id)
             .fetch_one(pool)
@@ -637,11 +598,7 @@ pub async fn set_custom_types(
 }
 
 /// Remplace une liste personnalisable. `None` : retour aux valeurs par défaut.
-pub async fn set_list(
-    pool: &SqlitePool,
-    list: &str,
-    values: Option<&[String]>,
-) -> AppResult<LocationSettings> {
+pub async fn set_list(pool: &SqlitePool, list: &str, values: Option<&[String]>) -> AppResult<LocationSettings> {
     if !LISTS.contains(&list) {
         return Err(AppError::validation("Liste inconnue.").with_key("location.invalidList"));
     }
@@ -752,11 +709,7 @@ pub async fn create_location(pool: &SqlitePool, input: &LocationInput) -> AppRes
 }
 
 /// Remplace la fiche d'un lieu.
-pub async fn update_location(
-    pool: &SqlitePool,
-    id: &str,
-    input: &LocationInput,
-) -> AppResult<Location> {
+pub async fn update_location(pool: &SqlitePool, id: &str, input: &LocationInput) -> AppResult<Location> {
     if !location_exists(pool, id).await? {
         return Err(not_found());
     }
@@ -790,10 +743,7 @@ pub async fn delete_location(pool: &SqlitePool, id: &str) -> AppResult<String> {
     let mut tx = pool.begin().await?;
 
     let parent: Option<Option<String>> =
-        sqlx::query_scalar("SELECT parent_id FROM locations WHERE id = ?")
-            .bind(id)
-            .fetch_optional(&mut *tx)
-            .await?;
+        sqlx::query_scalar("SELECT parent_id FROM locations WHERE id = ?").bind(id).fetch_optional(&mut *tx).await?;
 
     let Some(parent) = parent else {
         return Err(not_found());
@@ -801,10 +751,8 @@ pub async fn delete_location(pool: &SqlitePool, id: &str) -> AppResult<String> {
 
     // Corbeille : les lieux contenus reviendront dans celui-ci.
     let mut snapshot = crate::services::trash_service::Snapshot::new();
-    let children: Vec<String> = sqlx::query_scalar("SELECT id FROM locations WHERE parent_id = ?")
-        .bind(id)
-        .fetch_all(&mut *tx)
-        .await?;
+    let children: Vec<String> =
+        sqlx::query_scalar("SELECT id FROM locations WHERE parent_id = ?").bind(id).fetch_all(&mut *tx).await?;
     snapshot.restore_column("locations", &children, "parent_id", Some(id.to_owned()), parent.clone());
 
     sqlx::query("UPDATE locations SET parent_id = ?, updated_at = ? WHERE parent_id = ?")
@@ -815,10 +763,8 @@ pub async fn delete_location(pool: &SqlitePool, id: &str) -> AppResult<String> {
         .await?;
 
     // « Origine » des personnages : le lieu disparaît, son nom reste (texte).
-    let name: String = sqlx::query_scalar("SELECT name FROM locations WHERE id = ?")
-        .bind(id)
-        .fetch_one(&mut *tx)
-        .await?;
+    let name: String =
+        sqlx::query_scalar("SELECT name FROM locations WHERE id = ?").bind(id).fetch_one(&mut *tx).await?;
 
     for key in crate::services::character_service::place_field_keys() {
         let path = format!("$.{key}");
@@ -847,10 +793,7 @@ pub async fn delete_location(pool: &SqlitePool, id: &str) -> AppResult<String> {
     // Copiés après le lieu : à la restauration, le lieu revient d'abord.
     crate::services::world_link_service::detach(&mut tx, &mut snapshot, id).await?;
 
-    sqlx::query("DELETE FROM locations WHERE id = ?")
-        .bind(id)
-        .execute(&mut *tx)
-        .await?;
+    sqlx::query("DELETE FROM locations WHERE id = ?").bind(id).execute(&mut *tx).await?;
 
     let trash_id = snapshot.store(&mut tx, "location", id, &name).await?;
     tx.commit().await?;
@@ -859,11 +802,7 @@ pub async fn delete_location(pool: &SqlitePool, id: &str) -> AppResult<String> {
 }
 
 async fn touch(pool: &SqlitePool, id: &str) -> AppResult<()> {
-    sqlx::query("UPDATE locations SET updated_at = ? WHERE id = ?")
-        .bind(now_utc())
-        .bind(id)
-        .execute(pool)
-        .await?;
+    sqlx::query("UPDATE locations SET updated_at = ? WHERE id = ?").bind(now_utc()).bind(id).execute(pool).await?;
     Ok(())
 }
 
@@ -873,18 +812,13 @@ async fn touch(pool: &SqlitePool, id: &str) -> AppResult<()> {
 
 /// Image principale d'un lieu (`None` : il n'en a pas).
 pub async fn get_portrait(pool: &SqlitePool, id: &str) -> AppResult<Option<Portrait>> {
-    let row: Option<(String, Vec<u8>, String)> = sqlx::query_as(
-        "SELECT mime, data, updated_at FROM location_portraits WHERE location_id = ?",
-    )
-    .bind(id)
-    .fetch_optional(pool)
-    .await?;
+    let row: Option<(String, Vec<u8>, String)> =
+        sqlx::query_as("SELECT mime, data, updated_at FROM location_portraits WHERE location_id = ?")
+            .bind(id)
+            .fetch_optional(pool)
+            .await?;
 
-    Ok(row.map(|(mime, data, updated_at)| Portrait {
-        mime,
-        data: BASE64.encode(data),
-        updated_at,
-    }))
+    Ok(row.map(|(mime, data, updated_at)| Portrait { mime, data: BASE64.encode(data), updated_at }))
 }
 
 /// Remplace l'image principale. `data` : image encodée en base64.
@@ -922,10 +856,7 @@ pub async fn remove_portrait(pool: &SqlitePool, id: &str) -> AppResult<Location>
         return Ok(location);
     }
 
-    sqlx::query("DELETE FROM location_portraits WHERE location_id = ?")
-        .bind(id)
-        .execute(pool)
-        .await?;
+    sqlx::query("DELETE FROM location_portraits WHERE location_id = ?").bind(id).execute(pool).await?;
 
     touch(pool, id).await?;
     get_location(pool, id).await
@@ -1031,11 +962,7 @@ pub async fn add_gallery_image(
 }
 
 /// Change la légende d'une image.
-pub async fn set_gallery_caption(
-    pool: &SqlitePool,
-    image_id: &str,
-    caption: Option<&str>,
-) -> AppResult<()> {
+pub async fn set_gallery_caption(pool: &SqlitePool, image_id: &str, caption: Option<&str>) -> AppResult<()> {
     let caption = clean_caption(caption)?;
 
     let result = sqlx::query("UPDATE location_images SET caption = ? WHERE id = ?")
@@ -1053,20 +980,16 @@ pub async fn set_gallery_caption(
 
 /// Supprime une image de la galerie.
 pub async fn delete_gallery_image(pool: &SqlitePool, image_id: &str) -> AppResult<()> {
-    let location_id: Option<String> =
-        sqlx::query_scalar("SELECT location_id FROM location_images WHERE id = ?")
-            .bind(image_id)
-            .fetch_optional(pool)
-            .await?;
+    let location_id: Option<String> = sqlx::query_scalar("SELECT location_id FROM location_images WHERE id = ?")
+        .bind(image_id)
+        .fetch_optional(pool)
+        .await?;
 
     let Some(location_id) = location_id else {
         return Err(image_not_found());
     };
 
-    sqlx::query("DELETE FROM location_images WHERE id = ?")
-        .bind(image_id)
-        .execute(pool)
-        .await?;
+    sqlx::query("DELETE FROM location_images WHERE id = ?").bind(image_id).execute(pool).await?;
 
     touch(pool, &location_id).await
 }
@@ -1079,11 +1002,7 @@ mod tests {
     use sqlx::sqlite::SqlitePoolOptions;
 
     async fn pool() -> SqlitePool {
-        let pool = SqlitePoolOptions::new()
-            .max_connections(1)
-            .connect("sqlite::memory:")
-            .await
-            .unwrap();
+        let pool = SqlitePoolOptions::new().max_connections(1).connect("sqlite::memory:").await.unwrap();
 
         sqlx::query("PRAGMA foreign_keys = ON").execute(&pool).await.unwrap();
         run_migrations(&pool, &PROJECT_MIGRATOR).await.unwrap();
@@ -1105,9 +1024,7 @@ mod tests {
         create_location(pool, &input(name, kind, parent)).await.unwrap()
     }
 
-    const PNG: &[u8] = &[
-        0x89, b'P', b'N', b'G', b'\r', b'\n', 0x1a, b'\n', 0, 0, 0, 0,
-    ];
+    const PNG: &[u8] = &[0x89, b'P', b'N', b'G', b'\r', b'\n', 0x1a, b'\n', 0, 0, 0, 0];
 
     #[test]
     fn catalog_is_consistent() {
@@ -1248,9 +1165,16 @@ mod tests {
         )
         .await
         .unwrap();
-        let node = structure_service::create_node(&pool, crate::models::project::ProjectType::Novel, None, 0, "Chapitre 1", None)
-            .await
-            .unwrap();
+        let node = structure_service::create_node(
+            &pool,
+            crate::models::project::ProjectType::Novel,
+            None,
+            0,
+            "Chapitre 1",
+            None,
+        )
+        .await
+        .unwrap();
 
         let mut update = input("Valmor", "kingdom", None);
         update.fields.insert("capital".to_owned(), capital.id.clone());
@@ -1277,7 +1201,11 @@ mod tests {
 
         let settings = set_custom_types(
             &pool,
-            &[CustomTypeInput { id: Some("inventé".to_owned()), name: " Tour de mage ".to_owned(), category: "built".to_owned() }],
+            &[CustomTypeInput {
+                id: Some("inventé".to_owned()),
+                name: " Tour de mage ".to_owned(),
+                category: "built".to_owned(),
+            }],
         )
         .await
         .unwrap();
@@ -1294,7 +1222,11 @@ mod tests {
         // Renommé : même identifiant.
         let renamed = set_custom_types(
             &pool,
-            &[CustomTypeInput { id: Some(tower_type.id.clone()), name: "Tour".to_owned(), category: "built".to_owned() }],
+            &[CustomTypeInput {
+                id: Some(tower_type.id.clone()),
+                name: "Tour".to_owned(),
+                category: "built".to_owned(),
+            }],
         )
         .await
         .unwrap();
@@ -1316,9 +1248,8 @@ mod tests {
         .await
         .is_err());
 
-        let settings = set_list(&pool, "status", Some(&["Existant".to_owned(), " Englouti ".to_owned()]))
-            .await
-            .unwrap();
+        let settings =
+            set_list(&pool, "status", Some(&["Existant".to_owned(), " Englouti ".to_owned()])).await.unwrap();
         assert_eq!(settings.lists["status"], ["Existant", "Englouti"]);
         assert!(set_list(&pool, "genre", None).await.is_err());
         let settings = set_list(&pool, "status", None).await.unwrap();
@@ -1353,10 +1284,7 @@ mod tests {
 
         // Le lieu supprimé emporte ses images.
         delete_location(&pool, &place.id).await.unwrap();
-        let left: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM location_images")
-            .fetch_one(&pool)
-            .await
-            .unwrap();
+        let left: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM location_images").fetch_one(&pool).await.unwrap();
         assert_eq!(left, 0);
     }
 

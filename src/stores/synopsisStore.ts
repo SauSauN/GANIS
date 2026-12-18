@@ -1,7 +1,8 @@
 import i18n from "@/i18n";
 import { create } from "zustand";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import type { Synopsis } from "@/types";
+import { messageOf } from "@/stores/helpers";
 
 /*
  * Store du synopsis du projet actuellement ouvert.
@@ -59,8 +60,6 @@ interface SynopsisState {
  * est toujours le dernier.
  */
 let latestRequest = 0;
-
-const messageOf = (error: unknown, fallback: string): string => (error instanceof ApiError ? error.message : fallback);
 
 export const useSynopsisStore = create<SynopsisState>((set, get) => ({
   projectId: null,

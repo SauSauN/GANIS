@@ -5,6 +5,7 @@ import { normalizeArc, type CharacterArcData } from "@/lib/arcs";
 import { errorText } from "@/lib/errors";
 import { onSessionEnd } from "@/lib/sessionCache";
 import { toast } from "@/stores/toastStore";
+import { readStored, writeStored } from "@/lib/storage";
 
 /*
  * Arcs des personnages du projet ouvert (voir `lib/arcs.ts`). Chaque
@@ -33,7 +34,7 @@ const SELECTED_KEY = "ganis.arcs.character";
 
 function savedCharacter(): string | null {
   try {
-    return localStorage.getItem(SELECTED_KEY);
+    return readStored(SELECTED_KEY);
   } catch {
     return null;
   }
@@ -59,7 +60,7 @@ export const useArcStore = create<ArcState>((set, get) => ({
   selectCharacter: (characterId) => {
     set({ selectedCharacterId: characterId });
     try {
-      localStorage.setItem(SELECTED_KEY, characterId);
+      writeStored(SELECTED_KEY, characterId);
     } catch {
       // Sans stockage : le choix vaut pour cette séance.
     }

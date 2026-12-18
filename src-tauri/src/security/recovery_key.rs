@@ -88,10 +88,8 @@ impl RecoveryKey {
 }
 
 fn invalid_format() -> AppError {
-    AppError::validation(
-        "La clé de récupération doit contenir 6 groupes de 6 caractères (lettres et chiffres).",
-    )
-    .with_key("recovery.invalidFormat")
+    AppError::validation("La clé de récupération doit contenir 6 groupes de 6 caractères (lettres et chiffres).")
+        .with_key("recovery.invalidFormat")
 }
 
 #[cfg(test)]
@@ -106,9 +104,7 @@ mod tests {
         assert_eq!(shown.len(), TOTAL_LEN + GROUPS - 1);
         assert_eq!(shown.split('-').count(), GROUPS);
         assert!(shown.split('-').all(|g| g.len() == GROUP_LEN));
-        assert!(shown
-            .chars()
-            .all(|c| c == '-' || ALPHABET.contains(&(c as u8))));
+        assert!(shown.chars().all(|c| c == '-' || ALPHABET.contains(&(c as u8))));
     }
 
     #[test]

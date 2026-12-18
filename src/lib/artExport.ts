@@ -97,7 +97,12 @@ export async function artToPdf(items: ArtItem[], title: string, missingText: (la
   const pdfMakeModule = await import("pdfmake/build/pdfmake");
   const fontsModule = await import("pdfmake/build/vfs_fonts");
   const pdfMake = (pdfMakeModule.default ?? pdfMakeModule) as unknown as {
-    createPdf: (definition: unknown, tableLayouts?: unknown, fonts?: unknown, vfs?: unknown) => { getBuffer: (cb: (buffer: ArrayBuffer | Uint8Array) => void) => void };
+    createPdf: (
+      definition: unknown,
+      tableLayouts?: unknown,
+      fonts?: unknown,
+      vfs?: unknown,
+    ) => { getBuffer: (cb: (buffer: ArrayBuffer | Uint8Array) => void) => void };
   };
   const fonts = (fontsModule.default ?? fontsModule) as unknown as Record<string, string> & { vfs?: Record<string, string> };
   const vfs = fonts.vfs ?? fonts;
@@ -139,9 +144,7 @@ export async function artToPdf(items: ArtItem[], title: string, missingText: (la
   };
   const bytes = await new Promise<Uint8Array>((resolve, reject) => {
     try {
-      pdfMake
-        .createPdf(definition, undefined, fontSet, vfs)
-        .getBuffer((buffer) => resolve(buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer)));
+      pdfMake.createPdf(definition, undefined, fontSet, vfs).getBuffer((buffer) => resolve(buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer)));
     } catch (error) {
       reject(error);
     }

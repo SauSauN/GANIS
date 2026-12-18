@@ -36,41 +36,30 @@ const SLUG_MAX: usize = 40;
 pub fn is_hex_color(value: &str) -> bool {
     let bytes = value.as_bytes();
 
-    bytes.len() == 7
-        && bytes[0] == b'#'
-        && bytes[1..].iter().all(|b| b.is_ascii_hexdigit())
+    bytes.len() == 7 && bytes[0] == b'#' && bytes[1..].iter().all(|b| b.is_ascii_hexdigit())
 }
 
 /// Vérifie et normalise le nom, la description et les couleurs d'un thème.
 ///
 /// Les couleurs sont mises en majuscules (`#5b65dc` → `#5B65DC`).
-pub fn normalize_theme(
-    name: &str,
-    description: &str,
-    mut theme: ThemeData,
-) -> AppResult<(String, String, ThemeData)> {
+pub fn normalize_theme(name: &str, description: &str, mut theme: ThemeData) -> AppResult<(String, String, ThemeData)> {
     let name = name.trim().to_owned();
     let description = description.trim().to_owned();
 
     if name.is_empty() {
-        return Err(AppError::validation("Le nom du thème ne peut pas être vide.")
-            .with_key("package.nameEmpty"));
+        return Err(AppError::validation("Le nom du thème ne peut pas être vide.").with_key("package.nameEmpty"));
     }
 
     if name.chars().count() > NAME_MAX {
-        return Err(AppError::validation(format!(
-            "Le nom du thème ne peut pas dépasser {NAME_MAX} caractères."
-        ))
-        .with_key("package.nameTooLong")
-        .with_param("max", NAME_MAX));
+        return Err(AppError::validation(format!("Le nom du thème ne peut pas dépasser {NAME_MAX} caractères."))
+            .with_key("package.nameTooLong")
+            .with_param("max", NAME_MAX));
     }
 
     if description.chars().count() > DESCRIPTION_MAX {
-        return Err(AppError::validation(format!(
-            "La description ne peut pas dépasser {DESCRIPTION_MAX} caractères."
-        ))
-        .with_key("package.descriptionTooLong")
-        .with_param("max", DESCRIPTION_MAX));
+        return Err(AppError::validation(format!("La description ne peut pas dépasser {DESCRIPTION_MAX} caractères."))
+            .with_key("package.descriptionTooLong")
+            .with_param("max", DESCRIPTION_MAX));
     }
 
     for palette in [&theme.light, &theme.dark] {
@@ -128,11 +117,9 @@ pub fn normalize_theme(
     }
 
     if !theme.radius.is_finite() || !(0.0..=RADIUS_MAX).contains(&theme.radius) {
-        return Err(AppError::validation(format!(
-            "L'arrondi doit être compris entre 0 et {RADIUS_MAX} rem."
-        ))
-        .with_key("package.invalidRadius")
-        .with_param("max", RADIUS_MAX));
+        return Err(AppError::validation(format!("L'arrondi doit être compris entre 0 et {RADIUS_MAX} rem."))
+            .with_key("package.invalidRadius")
+            .with_param("max", RADIUS_MAX));
     }
 
     // Trois décimales suffisent et évitent les valeurs du type 0.30000000000000004.
@@ -198,11 +185,7 @@ pub fn base_package_id(username: &str, name: &str) -> String {
 /// Version suivante après une modification : le correctif augmente
 /// (`1.0.0` → `1.0.1`). Une version illisible repart de `1.0.1`.
 pub fn bump_patch(version: &str) -> String {
-    let parts: Vec<u64> = version
-        .split('.')
-        .map(|p| p.parse::<u64>())
-        .collect::<Result<_, _>>()
-        .unwrap_or_default();
+    let parts: Vec<u64> = version.split('.').map(|p| p.parse::<u64>()).collect::<Result<_, _>>().unwrap_or_default();
 
     match parts.as_slice() {
         [major, minor, patch] => format!("{major}.{minor}.{}", patch + 1),
@@ -219,10 +202,7 @@ const SELECT_COLUMNS: &str = "id, owner_id, package_id, package_type, name, desc
 
 fn to_public(row: PackageRow, author: &str) -> AppResult<UserPackage> {
     let theme: ThemeData = serde_json::from_str(&row.data).map_err(|e| {
-        AppError::internal(e).with_detail(format!(
-            "Données illisibles pour le package {}",
-            row.package_id
-        ))
+        AppError::internal(e).with_detail(format!("Données illisibles pour le package {}", row.package_id))
     })?;
 
     Ok(UserPackage {
@@ -246,15 +226,13 @@ fn not_found() -> AppError {
 /// Package d'un utilisateur, ou `NOT_FOUND` s'il n'existe pas ou
 /// appartient à quelqu'un d'autre (on ne révèle pas son existence).
 async fn find_owned(pool: &SqlitePool, owner_id: &str, id: &str) -> AppResult<PackageRow> {
-    sqlx::query_as::<_, PackageRow>(&format!(
-        "SELECT {SELECT_COLUMNS} FROM packages WHERE id = ? AND owner_id = ?"
-    ))
-    .bind(id)
-    .bind(owner_id)
-    .fetch_optional(pool)
-    .await
-    .map_err(|e| AppError::database(e).with_detail("Échec de la lecture du package"))?
-    .ok_or_else(not_found)
+    sqlx::query_as::<_, PackageRow>(&format!("SELECT {SELECT_COLUMNS} FROM packages WHERE id = ? AND owner_id = ?"))
+        .bind(id)
+        .bind(owner_id)
+        .fetch_optional(pool)
+        .await
+        .map_err(|e| AppError::database(e).with_detail("Échec de la lecture du package"))?
+        .ok_or_else(not_found)
 }
 
 /// Packages créés par un utilisateur, du plus récent au plus ancien.
@@ -298,9 +276,7 @@ async fn free_package_id(pool: &SqlitePool, base: &str) -> AppResult<String> {
             .bind(&candidate)
             .fetch_one(pool)
             .await
-            .map_err(|e| {
-                AppError::database(e).with_detail("Échec de la vérification de l'identifiant")
-            })?;
+            .map_err(|e| AppError::database(e).with_detail("Échec de la vérification de l'identifiant"))?;
 
         if taken == 0 {
             return Ok(candidate);
@@ -479,8 +455,7 @@ mod tests {
 
     #[test]
     fn normalize_trims_and_uppercases() {
-        let (name, description, data) =
-            normalize_theme("  Aube  ", " Doux ", theme(" #5b65dc ")).unwrap();
+        let (name, description, data) = normalize_theme("  Aube  ", " Doux ", theme(" #5b65dc ")).unwrap();
         assert_eq!(name, "Aube");
         assert_eq!(description, "Doux");
         assert_eq!(data.light.primary, "#5B65DC");
@@ -495,8 +470,7 @@ mod tests {
         let err = normalize_theme(&"a".repeat(NAME_MAX + 1), "", theme("#000000")).unwrap_err();
         assert_eq!(err.key, Some("package.nameTooLong"));
 
-        let err =
-            normalize_theme("A", &"a".repeat(DESCRIPTION_MAX + 1), theme("#000000")).unwrap_err();
+        let err = normalize_theme("A", &"a".repeat(DESCRIPTION_MAX + 1), theme("#000000")).unwrap_err();
         assert_eq!(err.key, Some("package.descriptionTooLong"));
 
         let mut bad = theme("#000000");
@@ -547,17 +521,9 @@ mod tests {
 
     async fn pool_with_user(id: &str, username: &str) -> (SqlitePool, User) {
         // Une seule connexion : chaque connexion `:memory:` a sa propre base.
-        let options = sqlx::sqlite::SqliteConnectOptions::new()
-            .in_memory(true)
-            .foreign_keys(true);
-        let pool = sqlx::sqlite::SqlitePoolOptions::new()
-            .max_connections(1)
-            .connect_with(options)
-            .await
-            .unwrap();
-        crate::db::migrations::run_migrations(&pool, &crate::db::migrations::APP_MIGRATOR)
-            .await
-            .unwrap();
+        let options = sqlx::sqlite::SqliteConnectOptions::new().in_memory(true).foreign_keys(true);
+        let pool = sqlx::sqlite::SqlitePoolOptions::new().max_connections(1).connect_with(options).await.unwrap();
+        crate::db::migrations::run_migrations(&pool, &crate::db::migrations::APP_MIGRATOR).await.unwrap();
 
         let user = add_user(&pool, id, username).await;
         (pool, user)
@@ -595,18 +561,14 @@ mod tests {
         assert_eq!(b.package_id, "alice.aube-2");
 
         // Modification : identifiant stable, version augmentée.
-        let a2 = update_theme(&pool, &alice, &a.id, "Aube dorée", "x", theme("#333333"))
-            .await
-            .unwrap();
+        let a2 = update_theme(&pool, &alice, &a.id, "Aube dorée", "x", theme("#333333")).await.unwrap();
         assert_eq!(a2.package_id, "alice.aube");
         assert_eq!(a2.version, "1.0.1");
         assert_eq!(a2.theme.light.primary, "#333333");
 
         // Bob ne voit ni ne modifie les thèmes d'Alice.
         assert!(list_for_owner(&pool, &bob).await.unwrap().is_empty());
-        let err = update_theme(&pool, &bob, &a.id, "Vol", "", theme("#000000"))
-            .await
-            .unwrap_err();
+        let err = update_theme(&pool, &bob, &a.id, "Vol", "", theme("#000000")).await.unwrap_err();
         assert_eq!(err.key, Some("package.notFound"));
         let err = delete(&pool, &bob.id, &a.id).await.unwrap_err();
         assert_eq!(err.key, Some("package.notFound"));

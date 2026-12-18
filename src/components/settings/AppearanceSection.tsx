@@ -1,4 +1,5 @@
 import { NumberStepper } from "@/components/common/NumberStepper";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Blocks, Check, Info, MapPin, Monitor, Moon, Package, RotateCcw, Sun, type LucideIcon } from "lucide-react";
@@ -40,6 +41,7 @@ import {
   setProfileFrame,
   useProfileFrame,
   useTextSize,
+  TEXT_SIZE_PX,
   type TextSize,
 } from "@/lib/preferences";
 import { setThemeMode, useResolvedTheme, useThemeMode, type ThemeMode } from "@/lib/theme";
@@ -81,9 +83,12 @@ const WORKSPACE_DISPLAYS: WorkspaceDisplay[] = ["tabs", "single"];
  */
 export function AppearanceSection() {
   const display = useWorkspaceDisplay();
-  const { t } = useTranslation("settings");
+  const { t } = useTranslation(["settings", "common"]);
   const themeMode = useThemeMode();
   const textSize = useTextSize();
+  /** Taille montrée dans l'aperçu : elle ne s'applique à l'interface qu'avec « Appliquer ». */
+  const [pendingSize, setPendingSize] = useState<TextSize | null>(null);
+  const shownSize = pendingSize ?? textSize;
 
   return (
     <div className="space-y-8">
@@ -160,7 +165,7 @@ export function AppearanceSection() {
         <CardContent className="space-y-6 px-6 py-6">
           <div role="radiogroup" aria-label={t("appearance.textSize.title")} className="grid gap-3 sm:grid-cols-3">
             {TEXT_SIZES.map((size) => {
-              const selected = textSize === size;
+              const selected = shownSize === size;
               const label = t(`appearance.textSize.options.${size}.label`);
 
               return (
@@ -171,7 +176,7 @@ export function AppearanceSection() {
                   aria-checked={selected}
                   aria-label={label}
                   aria-describedby={`text-size-${size}-description`}
-                  onClick={() => setTextSize(size)}
+                  onClick={() => setPendingSize(size === textSize ? null : size)}
                   className={tileClass(selected)}
                 >
                   <span className="flex w-full items-center justify-between">
@@ -199,7 +204,32 @@ export function AppearanceSection() {
           <div className="rounded-lg border bg-muted/40 p-4">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("appearance.preview.title")}</p>
 
-            <p className="text-sm leading-7">{t("appearance.preview.text")}</p>
+            {/* En pixels : l'aperçu montre la taille choisie, quelle que soit celle de l'interface. */}
+            <p className="leading-[1.75]" style={{ fontSize: TEXT_SIZE_PX[shownSize] * 0.875 }}>
+              {t("appearance.preview.text")}
+            </p>
+          </div>
+
+          <div className="flex min-h-9 flex-wrap items-center gap-3">
+            {pendingSize ? (
+              <>
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setTextSize(pendingSize);
+                    setPendingSize(null);
+                  }}
+                >
+                  <Check />
+                  {t("appearance.preview.apply")}
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => setPendingSize(null)}>
+                  {t("common:actions.cancel")}
+                </Button>
+              </>
+            ) : (
+              <p className="text-sm text-muted-foreground">{t("appearance.preview.hint")}</p>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -252,7 +282,7 @@ export function AppearanceSection() {
  * L'aperçu suit le mode affiché (clair ou sombre).
  */
 function ColorThemeCard() {
-  const { t } = useTranslation("settings");
+  const { t } = useTranslation(["settings", "common"]);
   const navigate = useNavigate();
   const resolved = useResolvedTheme();
   const activeId = useActiveColorThemeId();
@@ -302,7 +332,7 @@ function ColorThemeCard() {
  * prononcé, ou aucun. S'applique quel que soit le thème de couleurs.
  */
 function CornerStyleCard() {
-  const { t } = useTranslation("settings");
+  const { t } = useTranslation(["settings", "common"]);
   const current = useCornerStyle();
 
   return (
@@ -361,7 +391,7 @@ function CornerStyleCard() {
  * ajouter dedans, dupliquer, supprimer) : activé par défaut.
  */
 function PanelMenuCard() {
-  const { t } = useTranslation("settings");
+  const { t } = useTranslation(["settings", "common"]);
   const enabled = usePanelMenuEnabled();
 
   return (
@@ -403,7 +433,7 @@ const FRAME_COLOR_KEYS: Record<(typeof FRAME_COLORS)[number], "white" | "cream" 
  * et son épaisseur. Un aperçu montre le résultat.
  */
 function ProfileFrameCard() {
-  const { t } = useTranslation("settings");
+  const { t } = useTranslation(["settings", "common"]);
   const frame = useProfileFrame();
   const changed = frame.enabled !== DEFAULT_PROFILE_FRAME.enabled || frame.color !== DEFAULT_PROFILE_FRAME.color || frame.width !== DEFAULT_PROFILE_FRAME.width;
 
@@ -513,7 +543,7 @@ function WorkspaceDisplaySample({ display }: { display: WorkspaceDisplay }) {
  * sans barre d'onglets.
  */
 function WorkspaceDisplayCard() {
-  const { t } = useTranslation("settings");
+  const { t } = useTranslation(["settings", "common"]);
   const display = useWorkspaceDisplay();
 
   return (
@@ -565,7 +595,7 @@ function WorkspaceDisplayCard() {
  * double-clic le garde. Activé par défaut.
  */
 function PreviewTabsCard() {
-  const { t } = useTranslation("settings");
+  const { t } = useTranslation(["settings", "common"]);
   const enabled = usePreviewTabsEnabled();
 
   return (
@@ -595,7 +625,7 @@ function PreviewTabsCard() {
  * d'onglets) : pour toutes les fiches (par défaut) ou fiche par fiche.
  */
 function SheetPreviewCard() {
-  const { t } = useTranslation("settings");
+  const { t } = useTranslation(["settings", "common"]);
   const each = useSheetPreviewEach();
   const view = useSheetDefaultView();
 
@@ -654,7 +684,7 @@ function SheetPreviewCard() {
  * objets, faune et flore) : un seul réglage pour toutes, borné.
  */
 function PanelImageCard() {
-  const { t } = useTranslation("settings");
+  const { t } = useTranslation(["settings", "common"]);
   const size = usePanelImageSize();
   const rows = [
     { key: "character", label: t("appearance.panelImage.sample.character") },

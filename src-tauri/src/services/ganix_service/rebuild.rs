@@ -9,13 +9,7 @@ use super::*;
 /// Migrations jusqu'à `version` incluse : le schéma de la version du fichier.
 pub(super) fn migrator_up_to(version: i64) -> Migrator {
     Migrator {
-        migrations: Cow::Owned(
-            PROJECT_MIGRATOR
-                .iter()
-                .filter(|m| m.version <= version)
-                .cloned()
-                .collect(),
-        ),
+        migrations: Cow::Owned(PROJECT_MIGRATOR.iter().filter(|m| m.version <= version).cloned().collect()),
         ..Migrator::DEFAULT
     }
 }
@@ -63,18 +57,15 @@ impl DataReader<'_> {
 
         match (self.level, name.as_str()) {
             (Level::Document, "project") => {
-                let version = attributes_of(start)?
-                    .get("schemaVersion")
-                    .and_then(|v| v.parse::<i64>().ok());
+                let version = attributes_of(start)?.get("schemaVersion").and_then(|v| v.parse::<i64>().ok());
                 if version != Some(self.schema_version) {
                     return Err(damaged("project.xml : version du schéma différente du manifeste"));
                 }
                 self.level = Level::Project;
             }
             (Level::Project, "table") => {
-                let table = attributes_of(start)?
-                    .remove("name")
-                    .ok_or_else(|| damaged("project.xml : table sans nom"))?;
+                let table =
+                    attributes_of(start)?.remove("name").ok_or_else(|| damaged("project.xml : table sans nom"))?;
                 if !self.tables.contains_key(&table) {
                     return Err(unsafe_archive(format!("DB_SCHEMA_UNEXPECTED : table {table}")));
                 }
@@ -193,10 +184,7 @@ pub(super) async fn insert_row(conn: &mut SqliteConnection, table: &str, row: Ve
         };
     }
 
-    query
-        .execute(&mut *conn)
-        .await
-        .map_err(|e| damaged(format!("DB_INCONSISTENT : {table} : {e}")))?;
+    query.execute(&mut *conn).await.map_err(|e| damaged(format!("DB_INCONSISTENT : {table} : {e}")))?;
 
     Ok(())
 }
@@ -230,9 +218,8 @@ pub(super) async fn load_data(
 
     loop {
         let pending = {
-            let event = reader
-                .read_event_into(&mut buf)
-                .map_err(|e| damaged(format!("project.xml : XML invalide : {e}")))?;
+            let event =
+                reader.read_event_into(&mut buf).map_err(|e| damaged(format!("project.xml : XML invalide : {e}")))?;
 
             match event {
                 Event::Decl(_) | Event::Comment(_) => None,
@@ -308,9 +295,7 @@ pub(super) async fn build_database_inner(
     // Les migrations peuvent créer des lignes par défaut : seules comptent
     // celles du fichier.
     for table in tables.keys() {
-        sqlx::query(&format!("DELETE FROM {}", quote_ident(table)))
-            .execute(&mut *tx)
-            .await?;
+        sqlx::query(&format!("DELETE FROM {}", quote_ident(table))).execute(&mut *tx).await?;
     }
 
     let total_rows = manifest.content.data.rows;
@@ -345,10 +330,7 @@ pub(super) async fn build_database_inner(
 
 /// Objets (type, nom) du schéma de référence : base neuve, toutes migrations.
 pub(super) async fn reference_schema() -> AppResult<BTreeSet<(String, String)>> {
-    let pool = SqlitePoolOptions::new()
-        .max_connections(1)
-        .connect("sqlite::memory:")
-        .await?;
+    let pool = SqlitePoolOptions::new().max_connections(1).connect("sqlite::memory:").await?;
     run_migrations(&pool, &PROJECT_MIGRATOR).await?;
     let objects = schema_objects(&pool).await?;
     pool.close().await;
@@ -356,11 +338,8 @@ pub(super) async fn reference_schema() -> AppResult<BTreeSet<(String, String)>> 
 }
 
 pub(super) async fn schema_objects(pool: &SqlitePool) -> AppResult<BTreeSet<(String, String)>> {
-    let rows: Vec<(String, String)> = sqlx::query_as(
-        "SELECT type, name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'",
-    )
-    .fetch_all(pool)
-    .await?;
+    let rows: Vec<(String, String)> =
+        sqlx::query_as("SELECT type, name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'").fetch_all(pool).await?;
 
     Ok(rows.into_iter().collect())
 }
@@ -377,4 +356,3 @@ pub(super) async fn check_schema(pool: &SqlitePool) -> AppResult<()> {
 
     Ok(())
 }
-

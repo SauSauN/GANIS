@@ -1,5 +1,6 @@
 import { clampZoom } from "@/components/plot/geometry";
 import { type PlotView } from "@/components/plot/PlotViewMenu";
+import { writeStored, readStoredJson } from "@/lib/storage";
 
 /** Réglages d'affichage du plateau, mémorisés sur l'appareil. */
 // v2 : la colonne de tension est désormais cachée par défaut.
@@ -19,7 +20,7 @@ const DEFAULT_VIEW: PlotView = {
 
 export function readView(): PlotView {
   try {
-    const raw = JSON.parse(localStorage.getItem(VIEW_KEY) ?? "null") as Partial<PlotView> | null;
+    const raw = (readStoredJson(VIEW_KEY) ?? null) as Partial<PlotView> | null;
     if (!raw || typeof raw !== "object") return DEFAULT_VIEW;
     return {
       zoom: typeof raw.zoom === "number" ? clampZoom(raw.zoom) : 1,
@@ -36,7 +37,7 @@ export function readView(): PlotView {
 
 export function writeView(view: PlotView) {
   try {
-    localStorage.setItem(VIEW_KEY, JSON.stringify(view));
+    writeStored(VIEW_KEY, JSON.stringify(view));
   } catch {
     // Préférence gardée pour cette séance.
   }

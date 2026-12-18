@@ -47,7 +47,7 @@ export function SideBarBoards({ projectId, activeTab, onOpenFeature }: SideBarBo
           onClick={() => void createBoard()}
           title={t("boards.newBoard")}
           aria-label={t("boards.newBoard")}
-          className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/80"
+          className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
         >
           <Plus className="size-4" />
         </button>

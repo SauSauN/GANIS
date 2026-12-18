@@ -157,7 +157,9 @@
     },
     "preview": {
       "title": "Aperçu",
-      "text": "L'inspiration vient en écrivant : chaque projet commence par une première phrase."
+      "text": "L'inspiration vient en écrivant : chaque projet commence par une première phrase.",
+      "apply": "Appliquer",
+      "hint": "Choisissez une taille pour la voir ici, puis appliquez-la à toute l'interface."
     },
     "note": {
       "title": "Enregistré sur cet appareil",
@@ -250,7 +252,7 @@
         "black": "Noir",
         "gold": "Or"
       },
-      "reset": "Revenir au cadre blanc par défaut"
+      "reset": "Par défaut"
     },
     "moduleOrder": {
       "title": "Ordre des modules",

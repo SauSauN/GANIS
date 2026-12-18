@@ -167,9 +167,7 @@ const INTERNAL_TABLE: &str = "_sqlx_migrations";
 // ----------------------------------------------------------------------------
 
 fn ganix_error(key: &'static str, message: &str, detail: impl std::fmt::Display) -> AppError {
-    AppError::validation(message.to_owned())
-        .with_key(key)
-        .with_detail(detail)
+    AppError::validation(message.to_owned()).with_key(key).with_detail(detail)
 }
 
 fn unreadable(detail: impl std::fmt::Display) -> AppError {
@@ -177,19 +175,11 @@ fn unreadable(detail: impl std::fmt::Display) -> AppError {
 }
 
 fn damaged(detail: impl std::fmt::Display) -> AppError {
-    ganix_error(
-        "ganix.damaged",
-        "Ce fichier est endommagé ou incomplet. Essayez de le télécharger à nouveau.",
-        detail,
-    )
+    ganix_error("ganix.damaged", "Ce fichier est endommagé ou incomplet. Essayez de le télécharger à nouveau.", detail)
 }
 
 fn unsafe_archive(detail: impl std::fmt::Display) -> AppError {
-    ganix_error(
-        "ganix.unsafe",
-        "Ce fichier contient des éléments non autorisés et a été refusé.",
-        detail,
-    )
+    ganix_error("ganix.unsafe", "Ce fichier contient des éléments non autorisés et a été refusé.", detail)
 }
 
 fn not_ganix(detail: impl std::fmt::Display) -> AppError {
@@ -304,9 +294,8 @@ pub fn app_version() -> &'static str {
 
 /// Compare deux versions « majeur.mineur.correctif » (parties manquantes : 0).
 fn version_le(a: &str, b: &str) -> bool {
-    let parse = |v: &str| -> Vec<u64> {
-        v.split('.').map(|part| part.trim().parse::<u64>().unwrap_or(u64::MAX)).collect()
-    };
+    let parse =
+        |v: &str| -> Vec<u64> { v.split('.').map(|part| part.trim().parse::<u64>().unwrap_or(u64::MAX)).collect() };
     let (mut a, mut b) = (parse(a), parse(b));
     a.resize(3, 0);
     b.resize(3, 0);
@@ -349,10 +338,8 @@ fn b64() -> base64::engine::GeneralPurpose {
 /// Nom de fichier proposé : `<nom du projet>.ganix`, sans caractère
 /// interdit par Windows.
 pub fn suggested_file_name(project_name: &str) -> String {
-    let cleaned: String = project_name
-        .chars()
-        .map(|c| if "<>:\"/\\|?*".contains(c) || c.is_control() { '_' } else { c })
-        .collect();
+    let cleaned: String =
+        project_name.chars().map(|c| if "<>:\"/\\|?*".contains(c) || c.is_control() { '_' } else { c }).collect();
     let cleaned = cleaned.trim().trim_matches('.').trim();
     let base: String = cleaned.chars().take(120).collect();
 
@@ -402,10 +389,7 @@ fn parse_asset_name(name: &str) -> Option<(&str, &str)> {
 /// Un texte peut être écrit tel quel en XML 1.0 (sinon : base64). Les
 /// retours chariot sont aussi encodés : un lecteur XML les convertirait.
 fn xml_safe(text: &str) -> bool {
-    text.chars().all(|c| {
-        matches!(c, '\t' | '\n')
-            || (c >= '\u{20}' && c != '\u{FFFE}' && c != '\u{FFFF}')
-    })
+    text.chars().all(|c| matches!(c, '\t' | '\n') || (c >= '\u{20}' && c != '\u{FFFE}' && c != '\u{FFFF}'))
 }
 
 /// Base SQLite en clair, sans migration : zone d'attente ou préparation de
@@ -426,10 +410,7 @@ async fn open_plain(path: &Path) -> AppResult<SqlitePool> {
 }
 
 async fn count(conn: &mut SqliteConnection, table: &str) -> i64 {
-    sqlx::query_scalar::<_, i64>(&format!("SELECT COUNT(*) FROM {table}"))
-        .fetch_one(&mut *conn)
-        .await
-        .unwrap_or(0)
+    sqlx::query_scalar::<_, i64>(&format!("SELECT COUNT(*) FROM {table}")).fetch_one(&mut *conn).await.unwrap_or(0)
 }
 
 async fn counts(conn: &mut SqliteConnection) -> Counts {
@@ -463,11 +444,10 @@ async fn user_tables(conn: &mut SqliteConnection) -> AppResult<BTreeMap<String, 
     let mut tables = BTreeMap::new();
 
     for name in names {
-        let columns: Vec<String> =
-            sqlx::query_scalar("SELECT name FROM pragma_table_info(?) ORDER BY cid")
-                .bind(&name)
-                .fetch_all(&mut *conn)
-                .await?;
+        let columns: Vec<String> = sqlx::query_scalar("SELECT name FROM pragma_table_info(?) ORDER BY cid")
+            .bind(&name)
+            .fetch_all(&mut *conn)
+            .await?;
         tables.insert(name, columns);
     }
 
@@ -476,8 +456,8 @@ async fn user_tables(conn: &mut SqliteConnection) -> AppResult<BTreeMap<String, 
 
 mod archive;
 mod export;
-mod package;
 mod import;
+mod package;
 mod rebuild;
 mod xml;
 

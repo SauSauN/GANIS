@@ -33,6 +33,7 @@ import { usePlotStore } from "@/stores/plotStore";
 import { toast } from "@/stores/toastStore";
 import type { useCoherenceAnalysis } from "./useCoherenceAnalysis";
 import { readStored, writeStored } from "@/lib/storage";
+import { loose } from "@/i18n/loose";
 
 type Analysis = ReturnType<typeof useCoherenceAnalysis>;
 
@@ -176,7 +177,7 @@ export function IssueItem({ issue, dismissed, analysis, onOpenFeature, self, com
   const { t, i18n } = useTranslation("coherence");
   const { t: tPlot } = useTranslation("plot");
   // Clés composées à l'exécution (règle, repère de la trame) : hors du typage des clés.
-  const tAny = t as unknown as (key: string, options?: Record<string, unknown>) => string;
+  const tAny = loose(t);
   const open = useOpenTarget(onOpenFeature);
   const untitled = tPlot("untitled");
 

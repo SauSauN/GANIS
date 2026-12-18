@@ -61,11 +61,19 @@ export function AvatarFace({ colorKey, name, url, size = "md", square = false, c
     return <img src={url} alt={t("portrait.alt", { name })} draggable={false} className={cn(shape, "bg-muted object-cover")} style={style} />;
   }
 
+  // Panneau du milieu : initiales colorées sur une teinte douce, comme les
+  // vignettes des lieux et du monde ; ailleurs, sur la couleur pleine.
+  const color = avatarColor(colorKey);
+  const soft = size === "panel";
+
   return (
     <span
       aria-hidden="true"
-      className={cn(shape, "inline-flex items-center justify-center font-semibold text-white select-none")}
-      style={{ backgroundColor: avatarColor(colorKey), ...style }}
+      className={cn(shape, "inline-flex items-center justify-center font-semibold select-none", !soft && "text-white")}
+      style={{
+        ...(soft ? { backgroundColor: `color-mix(in oklch, ${color} 18%, transparent)`, color } : { backgroundColor: color }),
+        ...style,
+      }}
     >
       {initials(name)}
     </span>

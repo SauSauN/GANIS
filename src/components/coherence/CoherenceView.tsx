@@ -16,6 +16,7 @@ import { UniverseRulesCard } from "./UniverseRulesCard";
 import { useCoherenceAnalysis } from "./useCoherenceAnalysis";
 import { TabLoading } from "@/components/common/TabLoading";
 import { fieldClass as sharedField } from "@/components/ui/field";
+import { loose } from "@/i18n/loose";
 
 interface CoherenceViewProps {
   project: Project;
@@ -24,7 +25,6 @@ interface CoherenceViewProps {
 }
 
 type Tab = "issues" | "universe" | "settings";
-type LooseT = (key: string, options?: Record<string, unknown>) => string;
 
 const TABS: Array<{ id: Tab; icon: LucideIcon }> = [
   { id: "issues", icon: ShieldCheck },
@@ -48,7 +48,7 @@ const select = sharedField("sm", "w-auto");
  */
 export function CoherenceView({ project, feature, onOpenFeature }: CoherenceViewProps) {
   const { t } = useTranslation("coherence");
-  const tAny = t as unknown as LooseT;
+  const tAny = loose(t);
   const analysis = useCoherenceAnalysis(project.id);
   const { loading, failed, result, snapshot, settings, change } = analysis;
 

@@ -316,7 +316,7 @@ export function StructureLevelsEditor({ projectId, structure, levels, onSaved, o
                 type="button"
                 aria-expanded={expanded.has(level.key)}
                 onClick={() => toggleMore(level.key)}
-                className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="mt-2 ml-auto flex w-fit items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <IconSwap state={expanded.has(level.key)}>
                   {expanded.has(level.key) ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}

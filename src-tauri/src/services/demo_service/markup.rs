@@ -17,17 +17,13 @@
 //! (JSON Tiptap). Les mentions désignent une fiche par sa clé :
 //! `char:` personnage, `loc:` lieu, `node:` élément du découpage.
 
-
 use serde_json::{json, Value};
 
-use crate::error::{AppError, AppResult};
+use super::invalid;
+use crate::error::AppResult;
 
 /// Trouve l'identifiant d'une fiche : (sorte, clé) → identifiant.
 pub type Resolve<'a> = dyn Fn(&str, &str) -> AppResult<String> + 'a;
-
-fn invalid(message: impl Into<String>) -> AppError {
-    AppError::internal(format!("Données d'exemple : {}", message.into()))
-}
 
 // ----------------------------------------------------------------------------
 // Sections
@@ -128,9 +124,12 @@ fn inline(text: &str, resolve: &Resolve) -> AppResult<Vec<Inline>> {
             let rest: String = chars[i + 2..].iter().collect();
             let end = rest.find("]]").ok_or_else(|| invalid(format!("mention non fermée dans « {text} »")))?;
             let inner = &rest[..end];
-            let (target, label) = inner.split_once('|').ok_or_else(|| invalid(format!("mention sans libellé : [[{inner}]]")))?;
-            let (short, key) = target.split_once(':').ok_or_else(|| invalid(format!("mention sans sorte : [[{inner}]]")))?;
-            let kind = mention_kind(short.trim()).ok_or_else(|| invalid(format!("sorte de mention inconnue : [[{inner}]]")))?;
+            let (target, label) =
+                inner.split_once('|').ok_or_else(|| invalid(format!("mention sans libellé : [[{inner}]]")))?;
+            let (short, key) =
+                target.split_once(':').ok_or_else(|| invalid(format!("mention sans sorte : [[{inner}]]")))?;
+            let kind = mention_kind(short.trim())
+                .ok_or_else(|| invalid(format!("sorte de mention inconnue : [[{inner}]]")))?;
             let id = resolve(short.trim(), key.trim())?;
             flush(&mut buffer, &mut out, bold, italic);
             out.push(Inline::Mention { kind, id, label: label.trim().to_owned() });
@@ -404,7 +403,9 @@ fn blocks(lines: &[&str], resolve: &Resolve) -> AppResult<Vec<Value>> {
                 "enchaînement" => {
                     let mut items = Vec::new();
                     for item in inner.iter().map(|l| l.trim()).filter(|l| !l.is_empty()) {
-                        let text = item.strip_prefix("- ").ok_or_else(|| invalid("enchaînement : une case par ligne « - »"))?;
+                        let text = item
+                            .strip_prefix("- ")
+                            .ok_or_else(|| invalid("enchaînement : une case par ligne « - »"))?;
                         items.push(json!({ "type": "chainItem", "content": [paragraph(&inline(text, resolve)?)] }));
                     }
                     if items.is_empty() {
@@ -413,7 +414,8 @@ fn blocks(lines: &[&str], resolve: &Resolve) -> AppResult<Vec<Value>> {
                     out.push(json!({ "type": "chain", "content": items }));
                 }
                 "schéma" => {
-                    let data: Value = serde_json::from_str(&inner.join("\n")).map_err(|e| invalid(format!("schéma illisible : {e}")))?;
+                    let data: Value = serde_json::from_str(&inner.join("\n"))
+                        .map_err(|e| invalid(format!("schéma illisible : {e}")))?;
                     let height = if arg.trim() == "grand" { "large" } else { "small" };
                     out.push(json!({ "type": "diagram", "attrs": { "data": data, "height": height } }));
                 }
@@ -424,7 +426,9 @@ fn blocks(lines: &[&str], resolve: &Resolve) -> AppResult<Vec<Value>> {
         }
 
         // Titres
-        let heading = [("### ", 3), ("## ", 2), ("# ", 1)].into_iter().find_map(|(p, level)| trimmed.strip_prefix(p).map(|t| (t, level)));
+        let heading = [("### ", 3), ("## ", 2), ("# ", 1)]
+            .into_iter()
+            .find_map(|(p, level)| trimmed.strip_prefix(p).map(|t| (t, level)));
         if let Some((title, level)) = heading {
             flush_paragraph!();
             let parts = inline(title.trim(), resolve)?;
@@ -598,7 +602,19 @@ mod tests {
         let types: Vec<&str> = doc["content"].as_array().unwrap().iter().map(|b| b["type"].as_str().unwrap()).collect();
         assert_eq!(
             types,
-            ["heading", "paragraph", "bulletList", "orderedList", "taskList", "blockquote", "table", "callout", "chain", "diagram", "paragraph"]
+            [
+                "heading",
+                "paragraph",
+                "bulletList",
+                "orderedList",
+                "taskList",
+                "blockquote",
+                "table",
+                "callout",
+                "chain",
+                "diagram",
+                "paragraph"
+            ]
         );
         assert_eq!(note.excerpt, "Intro avec le port.");
         assert_eq!(doc["content"][6]["content"][0]["content"][0]["type"], "tableHeader");

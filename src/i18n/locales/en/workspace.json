@@ -2,6 +2,7 @@
   "homeTab": "Project home",
   "loading": "Loading project…",
   "empty": {
-    "title": "No open tabs"
+    "title": "No open tabs",
+    "hint": "Pick a feature in the left panel, or find it with Ctrl+K."
   }
 }

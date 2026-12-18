@@ -22,6 +22,7 @@ import type { Version, VersionKind, VersionList } from "@/types";
 import { errorText } from "@/lib/errors";
 import { notifyMangaScriptChanged } from "@/lib/mangaEvents";
 import { notifySeriesScriptChanged } from "@/stores/seriesStore";
+import { loose } from "@/i18n/loose";
 
 interface VersionsDialogProps {
   open: boolean;
@@ -120,7 +121,7 @@ function Diff({ change }: { change: FieldChange }) {
  */
 export function VersionsDialog({ open, onClose, projectId, kind, itemId, name }: VersionsDialogProps) {
   const { t, i18n } = useTranslation(["versions", "common", "characters", "locations", "synopsis"]);
-  const tt = t as unknown as (key: string, options?: Record<string, unknown>) => string;
+  const tt = loose(t);
   const tab = useContext(UnsavedTabContext);
   const dirty = useUnsavedStore((state) => (tab ? tab.id in state.entries : false));
   const bump = useReloadStore((state) => state.bump);

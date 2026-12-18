@@ -85,10 +85,8 @@ fn not_found(key: &'static str, message: &str) -> AppError {
 }
 
 async fn exists(pool: &SqlitePool, table: &str, id: &str) -> AppResult<bool> {
-    let found: Option<i64> = sqlx::query_scalar(&format!("SELECT 1 FROM {table} WHERE id = ?"))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?;
+    let found: Option<i64> =
+        sqlx::query_scalar(&format!("SELECT 1 FROM {table} WHERE id = ?")).bind(id).fetch_optional(pool).await?;
 
     Ok(found.is_some())
 }
@@ -267,11 +265,7 @@ mod tests {
     use sqlx::sqlite::SqlitePoolOptions;
 
     async fn pool() -> SqlitePool {
-        let pool = SqlitePoolOptions::new()
-            .max_connections(1)
-            .connect("sqlite::memory:")
-            .await
-            .unwrap();
+        let pool = SqlitePoolOptions::new().max_connections(1).connect("sqlite::memory:").await.unwrap();
         sqlx::query("PRAGMA foreign_keys = ON").execute(&pool).await.unwrap();
         run_migrations(&pool, &PROJECT_MIGRATOR).await.unwrap();
         pool

@@ -71,8 +71,7 @@ pub fn seal_profile(key: &SecretKey, user_id: &str, profile: &AuthorProfile) -> 
         return Ok(None);
     }
 
-    let json = serde_json::to_string(profile)
-        .map_err(|e| AppError::internal(format!("Profil illisible : {e}")))?;
+    let json = serde_json::to_string(profile).map_err(|e| AppError::internal(format!("Profil illisible : {e}")))?;
     Ok(Some(crypto::seal_text(key, &profile_aad(user_id), &json)?))
 }
 
@@ -90,9 +89,7 @@ pub async fn update_profile_sealed(pool: &SqlitePool, id: &str, profile_sealed: 
         return Err(AppError::not_found("Utilisateur non trouvé.").with_key("user.notFound"));
     }
 
-    find_by_id(pool, id)
-        .await?
-        .ok_or_else(|| AppError::internal("Utilisateur introuvable après la mise à jour."))
+    find_by_id(pool, id).await?.ok_or_else(|| AppError::internal("Utilisateur introuvable après la mise à jour."))
 }
 
 /// Récupère un utilisateur par son identifiant.
@@ -117,19 +114,13 @@ pub async fn find_by_id(pool: &SqlitePool, id: &str) -> AppResult<Option<User>> 
     .bind(id)
     .fetch_optional(pool)
     .await
-    .map_err(|e| {
-        AppError::database(e)
-            .with_detail("Échec de la recherche de l'utilisateur par identifiant")
-    })?;
+    .map_err(|e| AppError::database(e).with_detail("Échec de la recherche de l'utilisateur par identifiant"))?;
 
     Ok(user)
 }
 
 /// Récupère un utilisateur par son nom d'utilisateur.
-pub async fn find_by_username(
-    pool: &SqlitePool,
-    username: &str,
-) -> AppResult<Option<User>> {
+pub async fn find_by_username(pool: &SqlitePool, username: &str) -> AppResult<Option<User>> {
     let user = sqlx::query_as::<_, User>(
         r#"
         SELECT
@@ -150,20 +141,13 @@ pub async fn find_by_username(
     .bind(username)
     .fetch_optional(pool)
     .await
-    .map_err(|e| {
-        AppError::database(e)
-            .with_detail("Échec de la recherche de l'utilisateur par nom")
-    })?;
+    .map_err(|e| AppError::database(e).with_detail("Échec de la recherche de l'utilisateur par nom"))?;
 
     Ok(user)
 }
 
 /// Met à jour le rôle d'un utilisateur (mode développeur).
-pub async fn update_role(
-    pool: &SqlitePool,
-    id: &str,
-    role: Role,
-) -> AppResult<User> {
+pub async fn update_role(pool: &SqlitePool, id: &str, role: Role) -> AppResult<User> {
     let result = sqlx::query(
         r#"
         UPDATE users
@@ -176,26 +160,18 @@ pub async fn update_role(
     .bind(id)
     .execute(pool)
     .await
-    .map_err(|e| {
-        AppError::database(e).with_detail("Échec de la mise à jour du rôle")
-    })?;
+    .map_err(|e| AppError::database(e).with_detail("Échec de la mise à jour du rôle"))?;
 
     if result.rows_affected() == 0 {
         return Err(AppError::not_found("Utilisateur non trouvé.").with_key("user.notFound"));
     }
 
-    find_by_id(pool, id)
-        .await?
-        .ok_or_else(|| AppError::internal("Utilisateur introuvable après la mise à jour."))
+    find_by_id(pool, id).await?.ok_or_else(|| AppError::internal("Utilisateur introuvable après la mise à jour."))
 }
 
 /// Met à jour l'adresse e-mail chiffrée d'un utilisateur (`None` la
 /// supprime). La colonne en clair est vidée.
-pub async fn update_email(
-    pool: &SqlitePool,
-    id: &str,
-    email_sealed: Option<&str>,
-) -> AppResult<User> {
+pub async fn update_email(pool: &SqlitePool, id: &str, email_sealed: Option<&str>) -> AppResult<User> {
     let result = sqlx::query(
         r#"
         UPDATE users
@@ -208,17 +184,13 @@ pub async fn update_email(
     .bind(id)
     .execute(pool)
     .await
-    .map_err(|e| {
-        AppError::database(e).with_detail("Échec de la mise à jour de l'e-mail")
-    })?;
+    .map_err(|e| AppError::database(e).with_detail("Échec de la mise à jour de l'e-mail"))?;
 
     if result.rows_affected() == 0 {
         return Err(AppError::not_found("Utilisateur non trouvé.").with_key("user.notFound"));
     }
 
-    find_by_id(pool, id)
-        .await?
-        .ok_or_else(|| AppError::internal("Utilisateur introuvable après la mise à jour."))
+    find_by_id(pool, id).await?.ok_or_else(|| AppError::internal("Utilisateur introuvable après la mise à jour."))
 }
 
 /// Remplace le hash du mot de passe d'un utilisateur.
@@ -244,10 +216,7 @@ pub async fn update_password(
     .bind(id)
     .execute(conn)
     .await
-    .map_err(|e| {
-        AppError::database(e)
-            .with_detail("Échec de la mise à jour du mot de passe")
-    })?;
+    .map_err(|e| AppError::database(e).with_detail("Échec de la mise à jour du mot de passe"))?;
 
     if result.rows_affected() == 0 {
         return Err(AppError::not_found("Utilisateur non trouvé.").with_key("user.notFound"));
@@ -265,10 +234,7 @@ pub async fn delete_by_id(pool: &SqlitePool, id: &str) -> AppResult<()> {
         .bind(id)
         .execute(pool)
         .await
-        .map_err(|e| {
-            AppError::database(e)
-                .with_detail("Échec de la suppression de l'utilisateur")
-        })?;
+        .map_err(|e| AppError::database(e).with_detail("Échec de la suppression de l'utilisateur"))?;
 
     Ok(())
 }

@@ -9,6 +9,7 @@
 //! le place dans une zone d'attente, puis `confirm_ganix_import` (ou
 //! `cancel_ganix_import`) après l'aperçu.
 
+use super::dialogs;
 use crate::error::{AppError, AppResult};
 use crate::services::{ganix_service, project_service, project_storage};
 use crate::state::AppState;
@@ -36,10 +37,7 @@ struct ProgressEvent {
 
 /// Transmet l'avancement à l'interface, au plus une fois par pour cent et
 /// par étape (pas un événement par ligne).
-fn progress_reporter(
-    app: tauri::AppHandle,
-    operation: &'static str,
-) -> impl Fn(ganix_service::Progress) + Send + Sync {
+fn progress_reporter(app: tauri::AppHandle, operation: &'static str) -> impl Fn(ganix_service::Progress) + Send + Sync {
     let last = Mutex::new(None::<(ganix_service::Stage, u64)>);
 
     move |progress: ganix_service::Progress| {
@@ -63,25 +61,6 @@ fn progress_done(app: &tauri::AppHandle, operation: &'static str) {
     let _ = app.emit(PROGRESS_EVENT, ProgressEvent { operation, stage: None, done: 0, total: 0 });
 }
 
-fn dialog_title(title: &str) -> String {
-    title.chars().take(100).collect()
-}
-
-async fn wait_for_path(
-    receiver: tokio::sync::oneshot::Receiver<Option<tauri_plugin_dialog::FilePath>>,
-) -> AppResult<Option<PathBuf>> {
-    let Some(path) = receiver
-        .await
-        .map_err(|e| AppError::internal(e).with_detail("Fenêtre de fichier interrompue"))?
-    else {
-        return Ok(None);
-    };
-
-    path.into_path()
-        .map(Some)
-        .map_err(|e| AppError::io(e).with_detail("Emplacement choisi invalide"))
-}
-
 /// Exporte un projet accessible (public, ou privé du compte connecté) dans un fichier `.ganix` choisi par
 /// lui (nom proposé : `<nom du projet>.ganix`). Retourne le chemin du fichier
 /// écrit, ou `None` si l'utilisateur a annulé.
@@ -101,25 +80,20 @@ pub async fn export_project(
         .await?
         .ok_or_else(|| AppError::not_found("Projet introuvable"))?;
 
-    let (sender, receiver) = tokio::sync::oneshot::channel();
-
-    app.dialog()
-        .file()
-        .set_title(self::dialog_title(&dialog_title))
-        .set_file_name(ganix_service::suggested_file_name(&project.name))
-        .add_filter(FILTER_NAME, &[EXTENSION])
-        .save_file(move |path| {
-            let _ = sender.send(path);
-        });
-
-    let Some(mut target) = wait_for_path(receiver).await? else {
+    let Some(mut target) = dialogs::save_file(
+        app.dialog()
+            .file()
+            .set_title(dialogs::title(&dialog_title))
+            .set_file_name(ganix_service::suggested_file_name(&project.name))
+            .add_filter(FILTER_NAME, &[EXTENSION]),
+    )
+    .await?
+    else {
         return Ok(None);
     };
 
     // Extension imposée (certaines fenêtres la retirent).
-    let has_extension = target
-        .extension()
-        .is_some_and(|ext| ext.eq_ignore_ascii_case(EXTENSION));
+    let has_extension = target.extension().is_some_and(|ext| ext.eq_ignore_ascii_case(EXTENSION));
     if !has_extension {
         let mut name = target.file_name().unwrap_or_default().to_os_string();
         name.push(".");
@@ -158,24 +132,17 @@ pub async fn inspect_ganix(
 ) -> AppResult<Option<ganix_service::ImportPreview>> {
     let user = state.require_user().await?;
 
-    let (sender, receiver) = tokio::sync::oneshot::channel();
-
-    app.dialog()
-        .file()
-        .set_title(self::dialog_title(&dialog_title))
-        .add_filter(FILTER_NAME, &[EXTENSION])
-        .pick_file(move |path| {
-            let _ = sender.send(path);
-        });
-
-    let Some(source) = wait_for_path(receiver).await? else {
+    let Some(source) = dialogs::pick_file(
+        app.dialog().file().set_title(dialogs::title(&dialog_title)).add_filter(FILTER_NAME, &[EXTENSION]),
+    )
+    .await?
+    else {
         return Ok(None);
     };
 
     let report = progress_reporter(app.clone(), "import");
     let staged =
-        ganix_service::stage_import_reporting(&state.data_dir, &state.app_db, &user.id, &source, &report)
-            .await;
+        ganix_service::stage_import_reporting(&state.data_dir, &state.app_db, &user.id, &source, &report).await;
     progress_done(&app, "import");
 
     staged.map(Some)
@@ -290,22 +257,12 @@ pub async fn confirm_ganix_import(
 ) -> AppResult<ganix_service::ImportOutcome> {
     let (user, account_key) = state.require_session().await?;
 
-    ganix_service::confirm_import(
-        &state,
-        &user.id,
-        &account_key,
-        &staging_id,
-        mode.unwrap_or_default(),
-    )
-    .await
+    ganix_service::confirm_import(&state, &user.id, &account_key, &staging_id, mode.unwrap_or_default()).await
 }
 
 /// Abandonne un import : la zone d'attente est supprimée.
 #[tauri::command]
-pub async fn cancel_ganix_import(
-    state: State<'_, AppState>,
-    staging_id: String,
-) -> AppResult<()> {
+pub async fn cancel_ganix_import(state: State<'_, AppState>, staging_id: String) -> AppResult<()> {
     state.require_user().await?;
 
     ganix_service::cancel_import(&state.data_dir, &staging_id)

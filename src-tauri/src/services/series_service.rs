@@ -117,7 +117,9 @@ pub struct EpisodeFields {
 fn text(value: &str, max: usize) -> AppResult<String> {
     let value = value.trim_end();
     if value.chars().count() > max {
-        return Err(AppError::validation("Ce texte est trop long.").with_key("series.fieldTooLong").with_param("max", max));
+        return Err(AppError::validation("Ce texte est trop long.")
+            .with_key("series.fieldTooLong")
+            .with_param("max", max));
     }
     Ok(value.to_owned())
 }
@@ -178,14 +180,16 @@ pub async fn save_scene_script(pool: &SqlitePool, scene_id: &str, input: &SceneS
     let time = choice(input.time.as_deref(), &SCENE_TIMES, "series.invalidTime")?;
     let location_id = input.location_id.clone().filter(|l| !l.is_empty());
     if let Some(location) = &location_id {
-        let found: Option<String> = sqlx::query_scalar("SELECT id FROM locations WHERE id = ?").bind(location).fetch_optional(pool).await?;
+        let found: Option<String> =
+            sqlx::query_scalar("SELECT id FROM locations WHERE id = ?").bind(location).fetch_optional(pool).await?;
         if found.is_none() {
             return Err(AppError::validation("Ce lieu n'existe plus.").with_key("series.unknownLocation"));
         }
     }
     let mut clean = Vec::with_capacity(input.blocks.len());
     for block in &input.blocks {
-        let kind = choice(Some(&block.kind), &BLOCK_KINDS, "series.invalidBlockKind")?.ok_or_else(|| invalid("series.invalidBlockKind"))?;
+        let kind = choice(Some(&block.kind), &BLOCK_KINDS, "series.invalidBlockKind")?
+            .ok_or_else(|| invalid("series.invalidBlockKind"))?;
         // Seul un dialogue a un personnage et une didascalie.
         let dialogue = kind == "dialogue";
         let character = if dialogue { block.character_id.clone().filter(|c| !c.is_empty()) } else { None };
@@ -194,14 +198,22 @@ pub async fn save_scene_script(pool: &SqlitePool, scene_id: &str, input: &SceneS
     }
 
     let mut tx = pool.begin().await?;
-    let exists: Option<String> = sqlx::query_scalar("SELECT id FROM structure_nodes WHERE id = ?").bind(scene_id).fetch_optional(&mut *tx).await?;
+    let exists: Option<String> = sqlx::query_scalar("SELECT id FROM structure_nodes WHERE id = ?")
+        .bind(scene_id)
+        .fetch_optional(&mut *tx)
+        .await?;
     if exists.is_none() {
         return Err(node_not_found());
     }
     let now = now_utc();
 
     let existing: HashSet<String> =
-        sqlx::query_scalar::<_, String>("SELECT id FROM series_scene_blocks WHERE scene_id = ?").bind(scene_id).fetch_all(&mut *tx).await?.into_iter().collect();
+        sqlx::query_scalar::<_, String>("SELECT id FROM series_scene_blocks WHERE scene_id = ?")
+            .bind(scene_id)
+            .fetch_all(&mut *tx)
+            .await?
+            .into_iter()
+            .collect();
     let mut kept = HashSet::new();
     for (position, (id, kind, character, parenthetical, content)) in clean.into_iter().enumerate() {
         match id.filter(|id| existing.contains(id) && !kept.contains(id)) {
@@ -287,7 +299,13 @@ pub async fn blocks_snapshot(pool: &SqlitePool, scene_id: &str) -> AppResult<Str
     let blocks: Vec<BlockInput> = blocks_where(&mut conn, Some(scene_id))
         .await?
         .into_iter()
-        .map(|b| BlockInput { id: Some(b.id), kind: b.kind, character_id: b.character_id, parenthetical: b.parenthetical, content: b.content })
+        .map(|b| BlockInput {
+            id: Some(b.id),
+            kind: b.kind,
+            character_id: b.character_id,
+            parenthetical: b.parenthetical,
+            content: b.content,
+        })
         .collect();
     serde_json::to_string(&blocks).map_err(|e| AppError::internal(format!("Version du scénario : {e}")))
 }
@@ -296,14 +314,16 @@ pub async fn blocks_snapshot(pool: &SqlitePool, scene_id: &str) -> AppResult<Str
 /// retiré de la réplique : le texte revient. L'en-tête (colonnes de la
 /// scène) est restauré avec l'élément.
 pub async fn restore_blocks(pool: &SqlitePool, scene_id: &str, snapshot: &str) -> AppResult<()> {
-    let mut blocks: Vec<BlockInput> =
-        serde_json::from_str(snapshot).map_err(|_| AppError::internal("Version illisible").with_key("history.unreadable"))?;
-    let characters: HashSet<String> = sqlx::query_scalar("SELECT id FROM characters").fetch_all(pool).await?.into_iter().collect();
+    let mut blocks: Vec<BlockInput> = serde_json::from_str(snapshot)
+        .map_err(|_| AppError::internal("Version illisible").with_key("history.unreadable"))?;
+    let characters: HashSet<String> =
+        sqlx::query_scalar("SELECT id FROM characters").fetch_all(pool).await?.into_iter().collect();
     for block in &mut blocks {
         block.character_id = block.character_id.take().filter(|id| characters.contains(id));
     }
     let scene = find_node(pool, scene_id).await?.ok_or_else(node_not_found)?;
-    let locations: HashSet<String> = sqlx::query_scalar("SELECT id FROM locations").fetch_all(pool).await?.into_iter().collect();
+    let locations: HashSet<String> =
+        sqlx::query_scalar("SELECT id FROM locations").fetch_all(pool).await?.into_iter().collect();
     let input = SceneScriptInput {
         place: scene.scene_place,
         location_id: scene.scene_location_id.filter(|id| locations.contains(id)),
@@ -341,7 +361,8 @@ pub async fn set_episode_fields(pool: &SqlitePool, id: &str, fields: &EpisodeFie
         Some(_) => return Err(invalid("series.invalidRuntimeGoal").with_param("max", MAX_RUNTIME_GOAL)),
     };
     // « Idée » est l'état par défaut : rien à enregistrer.
-    let status = choice(fields.episode_status.as_deref(), &EPISODE_STATUSES, "series.invalidStatus")?.filter(|s| s != "idea");
+    let status =
+        choice(fields.episode_status.as_deref(), &EPISODE_STATUSES, "series.invalidStatus")?.filter(|s| s != "idea");
     let logline = text(&fields.logline, MAX_FIELD_CHARS)?;
     let writer = text(fields.writer.trim(), MAX_SHORT_CHARS)?;
     let due = match fields.due_date.as_deref().map(str::trim) {
@@ -470,7 +491,12 @@ pub async fn set_film_details(pool: &SqlitePool, input: &FilmDetails) -> AppResu
         revision: input.revision.clone(),
         locked_numbers: input.locked_numbers.iter().map(|(k, v)| (k.clone(), v.trim().to_owned())).collect(),
     };
-    let revision = saved.revision.as_ref().map(serde_json::to_string).transpose().map_err(|e| AppError::internal(e.to_string()))?;
+    let revision = saved
+        .revision
+        .as_ref()
+        .map(serde_json::to_string)
+        .transpose()
+        .map_err(|e| AppError::internal(e.to_string()))?;
     sqlx::query(
         "INSERT INTO film_details (id, logline, runtime_goal, writer, intention, pitch, beats, revision, locked_numbers, updated_at) \
          VALUES ('default', ?, ?, ?, ?, ?, ?, ?, ?, ?) \
@@ -530,10 +556,14 @@ pub struct SceneBreakdownRow {
 
 /// Dépouillement de toutes les scènes qui en ont un.
 pub async fn breakdowns(pool: &SqlitePool) -> AppResult<Vec<SceneBreakdownRow>> {
-    let rows: Vec<(String, String)> = sqlx::query_as("SELECT scene_id, data FROM scene_breakdowns ORDER BY scene_id").fetch_all(pool).await?;
+    let rows: Vec<(String, String)> =
+        sqlx::query_as("SELECT scene_id, data FROM scene_breakdowns ORDER BY scene_id").fetch_all(pool).await?;
     Ok(rows
         .into_iter()
-        .map(|(scene_id, data)| SceneBreakdownRow { scene_id, breakdown: serde_json::from_str(&data).unwrap_or_default() })
+        .map(|(scene_id, data)| SceneBreakdownRow {
+            scene_id,
+            breakdown: serde_json::from_str(&data).unwrap_or_default(),
+        })
         .collect())
 }
 
@@ -591,12 +621,20 @@ mod tests {
     }
 
     fn b(kind: &str, who: Option<&str>, paren: &str, content: &str) -> BlockInput {
-        BlockInput { id: None, kind: kind.into(), character_id: who.map(Into::into), parenthetical: paren.into(), content: content.into() }
+        BlockInput {
+            id: None,
+            kind: kind.into(),
+            character_id: who.map(Into::into),
+            parenthetical: paren.into(),
+            content: content.into(),
+        }
     }
 
     async fn scene(pool: &SqlitePool) -> StructureNode {
         let season = structure_service::create_node(pool, ProjectType::Series, None, 0, "", None).await.unwrap();
-        let episode = structure_service::create_node(pool, ProjectType::Series, Some(&season.id), 1, "Pilote", None).await.unwrap();
+        let episode = structure_service::create_node(pool, ProjectType::Series, Some(&season.id), 1, "Pilote", None)
+            .await
+            .unwrap();
         structure_service::create_node(pool, ProjectType::Series, Some(&episode.id), 2, "", None).await.unwrap()
     }
 
@@ -617,11 +655,17 @@ mod tests {
             ],
         };
         let saved = save_scene_script(&pool, &scene.id, &input).await.unwrap();
-        assert_eq!((saved.scene.scene_place.as_deref(), saved.scene.scene_time.as_deref()), (Some("int"), Some("night")));
+        assert_eq!(
+            (saved.scene.scene_place.as_deref(), saved.scene.scene_time.as_deref()),
+            (Some("int"), Some("night"))
+        );
         assert_eq!(saved.blocks.len(), 3);
         // Une action n'a ni personnage ni didascalie.
         assert_eq!((saved.blocks[0].character_id.as_deref(), saved.blocks[0].parenthetical.as_str()), (None, ""));
-        assert_eq!((saved.blocks[1].character_id.as_deref(), saved.blocks[1].parenthetical.as_str()), (Some("lea"), "à voix basse"));
+        assert_eq!(
+            (saved.blocks[1].character_id.as_deref(), saved.blocks[1].parenthetical.as_str()),
+            (Some("lea"), "à voix basse")
+        );
 
         // Inversion, un élément retiré, identifiants gardés.
         let first = &saved.blocks[0];
@@ -636,7 +680,10 @@ mod tests {
             ],
         };
         let saved = save_scene_script(&pool, &scene.id, &input).await.unwrap();
-        assert_eq!(saved.blocks.iter().map(|x| x.id.as_str()).collect::<Vec<_>>(), vec![second.id.as_str(), first.id.as_str()]);
+        assert_eq!(
+            saved.blocks.iter().map(|x| x.id.as_str()).collect::<Vec<_>>(),
+            vec![second.id.as_str(), first.id.as_str()]
+        );
         assert_eq!(saved.scene.scene_place, None);
         assert_eq!(series_blocks(&pool).await.unwrap().len(), 2);
 
@@ -675,7 +722,10 @@ mod tests {
         sqlx::query("DELETE FROM characters WHERE id = 'lea'").execute(&pool).await.unwrap();
         history_service::restore_version(&pool, &version.id).await.unwrap();
         let back = scene_script(&pool, &scene.id).await.unwrap();
-        assert_eq!((back.blocks[0].content.as_str(), back.blocks[0].character_id.as_deref()), ("Première réplique", None));
+        assert_eq!(
+            (back.blocks[0].content.as_str(), back.blocks[0].character_id.as_deref()),
+            ("Première réplique", None)
+        );
     }
 
     #[tokio::test]
@@ -686,12 +736,19 @@ mod tests {
             place: None,
             location_id: None,
             time: None,
-            blocks: vec![b("action", None, "", "Le phare s'allume."), b("dialogue", None, "en murmurant", "Où est Marc ?")],
+            blocks: vec![
+                b("action", None, "", "Le phare s'allume."),
+                b("dialogue", None, "en murmurant", "Où est Marc ?"),
+            ],
         };
         save_scene_script(&pool, &scene.id, &input).await.unwrap();
         for query in ["phare", "ou est marc", "murmurant"] {
             let hits = search_service::search(&pool, query).await.unwrap();
-            assert_eq!(hits.iter().map(|h| (h.kind.as_str(), h.id.as_str())).collect::<Vec<_>>(), vec![("structureNode", scene.id.as_str())], "{query}");
+            assert_eq!(
+                hits.iter().map(|h| (h.kind.as_str(), h.id.as_str())).collect::<Vec<_>>(),
+                vec![("structureNode", scene.id.as_str())],
+                "{query}"
+            );
         }
     }
 
@@ -703,11 +760,20 @@ mod tests {
         assert!(save_scene_script(&pool, &scene.id, &bad).await.is_err());
         let bad = SceneScriptInput { place: None, location_id: Some("ghost".into()), time: None, blocks: vec![] };
         assert!(save_scene_script(&pool, &scene.id, &bad).await.is_err());
-        let bad = SceneScriptInput { place: None, location_id: None, time: None, blocks: vec![b("song", None, "", "la")] };
+        let bad =
+            SceneScriptInput { place: None, location_id: None, time: None, blocks: vec![b("song", None, "", "la")] };
         assert!(save_scene_script(&pool, &scene.id, &bad).await.is_err());
-        let ghost = SceneScriptInput { place: None, location_id: None, time: None, blocks: vec![b("dialogue", Some("ghost"), "", "x")] };
+        let ghost = SceneScriptInput {
+            place: None,
+            location_id: None,
+            time: None,
+            blocks: vec![b("dialogue", Some("ghost"), "", "x")],
+        };
         assert!(save_scene_script(&pool, &scene.id, &ghost).await.is_err());
-        assert!(scene_script(&pool, &scene.id).await.unwrap().blocks.is_empty(), "rien n'est gardé d'un enregistrement refusé");
+        assert!(
+            scene_script(&pool, &scene.id).await.unwrap().blocks.is_empty(),
+            "rien n'est gardé d'un enregistrement refusé"
+        );
 
         let episode = scene.parent_id.clone().unwrap();
         let fields = EpisodeFields {
@@ -719,12 +785,24 @@ mod tests {
         };
         let saved = set_episode_fields(&pool, &episode, &fields).await.unwrap();
         assert_eq!(
-            (saved.logline.as_str(), saved.runtime_goal, saved.episode_status.as_deref(), saved.writer.as_str(), saved.due_date.as_deref()),
+            (
+                saved.logline.as_str(),
+                saved.runtime_goal,
+                saved.episode_status.as_deref(),
+                saved.writer.as_str(),
+                saved.due_date.as_deref()
+            ),
             ("Léa revient.", Some(52), Some("draft"), "Sam", Some("2026-12-15"))
         );
         let bad = EpisodeFields { due_date: Some("15/12/2026".into()), ..fields.clone() };
         assert!(set_episode_fields(&pool, &episode, &bad).await.is_err());
-        let reset = EpisodeFields { logline: String::new(), runtime_goal: Some(0), episode_status: Some("idea".into()), writer: String::new(), due_date: Some(String::new()) };
+        let reset = EpisodeFields {
+            logline: String::new(),
+            runtime_goal: Some(0),
+            episode_status: Some("idea".into()),
+            writer: String::new(),
+            due_date: Some(String::new()),
+        };
         let saved = set_episode_fields(&pool, &episode, &reset).await.unwrap();
         assert_eq!((saved.runtime_goal, saved.episode_status, saved.due_date), (None, None, None));
         let bad = EpisodeFields { episode_status: Some("done".into()), ..reset.clone() };
@@ -738,12 +816,18 @@ mod tests {
         let pool = pool().await;
         assert_eq!(film_details(&pool).await.unwrap(), FilmDetails::default());
 
-        let input = FilmDetails { logline: "Une cheffe doit sauver son restaurant.".into(), runtime_goal: Some(105), writer: " Sam ".into(), ..FilmDetails::default() };
+        let input = FilmDetails {
+            logline: "Une cheffe doit sauver son restaurant.".into(),
+            runtime_goal: Some(105),
+            writer: " Sam ".into(),
+            ..FilmDetails::default()
+        };
         let saved = set_film_details(&pool, &input).await.unwrap();
         assert_eq!(saved.writer, "Sam");
         assert_eq!(film_details(&pool).await.unwrap(), saved);
 
-        let cleared = set_film_details(&pool, &FilmDetails { runtime_goal: Some(0), ..FilmDetails::default() }).await.unwrap();
+        let cleared =
+            set_film_details(&pool, &FilmDetails { runtime_goal: Some(0), ..FilmDetails::default() }).await.unwrap();
         assert_eq!(cleared, FilmDetails::default());
         let bad = FilmDetails { runtime_goal: Some(MAX_RUNTIME_GOAL + 1), ..FilmDetails::default() };
         assert!(set_film_details(&pool, &bad).await.is_err());
@@ -765,7 +849,10 @@ mod tests {
         assert_eq!(film_details(&pool).await.unwrap(), saved);
         for bad in [
             FilmDetails { beats: BTreeMap::from([("fin".into(), "s1".into())]), ..FilmDetails::default() },
-            FilmDetails { revision: Some(FilmRevision { color: "violet".into(), since: "x".into() }), ..FilmDetails::default() },
+            FilmDetails {
+                revision: Some(FilmRevision { color: "violet".into(), since: "x".into() }),
+                ..FilmDetails::default()
+            },
             FilmDetails { locked_numbers: BTreeMap::from([("s1".into(), " ".into())]), ..FilmDetails::default() },
         ] {
             assert!(set_film_details(&pool, &bad).await.is_err());
@@ -777,15 +864,24 @@ mod tests {
         let pool = pool().await;
         let scene = scene(&pool).await;
         assert!(breakdowns(&pool).await.unwrap().is_empty());
-        let input = SceneBreakdown { extras: "Vingt pêcheurs".into(), effects: "Brume".into(), ..SceneBreakdown::default() };
+        let input =
+            SceneBreakdown { extras: "Vingt pêcheurs".into(), effects: "Brume".into(), ..SceneBreakdown::default() };
         set_breakdown(&pool, &scene.id, &input).await.unwrap();
-        assert_eq!(breakdowns(&pool).await.unwrap(), vec![SceneBreakdownRow { scene_id: scene.id.clone(), breakdown: input }]);
+        assert_eq!(
+            breakdowns(&pool).await.unwrap(),
+            vec![SceneBreakdownRow { scene_id: scene.id.clone(), breakdown: input }]
+        );
         set_breakdown(&pool, &scene.id, &SceneBreakdown::default()).await.unwrap();
         assert!(breakdowns(&pool).await.unwrap().is_empty(), "un dépouillement vide est retiré");
         assert!(set_breakdown(&pool, "inconnue", &SceneBreakdown::default()).await.is_err());
 
         // Un élément seulement déplacé garde sa date ; un élément modifié en change.
-        let first = SceneScriptInput { place: None, location_id: None, time: None, blocks: vec![b("action", None, "", "Un."), b("action", None, "", "Deux.")] };
+        let first = SceneScriptInput {
+            place: None,
+            location_id: None,
+            time: None,
+            blocks: vec![b("action", None, "", "Un."), b("action", None, "", "Deux.")],
+        };
         let saved = save_scene_script(&pool, &scene.id, &first).await.unwrap();
         sqlx::query("UPDATE series_scene_blocks SET updated_at = '2000-01-01T00:00:00Z'").execute(&pool).await.unwrap();
         let swapped = SceneScriptInput {

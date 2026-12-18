@@ -40,13 +40,7 @@ pub type AppResult<T> = Result<T, AppError>;
 
 impl AppError {
     pub fn new(code: ErrorCode, message: impl Into<String>) -> Self {
-        Self {
-            code,
-            message: message.into(),
-            key: None,
-            params: Vec::new(),
-            detail: None,
-        }
+        Self { code, message: message.into(), key: None, params: Vec::new(), detail: None }
     }
 
     /// Associe une clé de traduction (voir `errors.json` côté interface).
@@ -71,9 +65,7 @@ impl AppError {
     }
 
     pub fn internal(detail: impl fmt::Display) -> Self {
-        Self::new(ErrorCode::Internal, "Une erreur interne est survenue.")
-            .with_key("internal")
-            .with_detail(detail)
+        Self::new(ErrorCode::Internal, "Une erreur interne est survenue.").with_key("internal").with_detail(detail)
     }
 
     pub fn validation(message: impl Into<String>) -> Self {
@@ -98,19 +90,14 @@ impl AppError {
     /// Le même message est utilisé que le nom d'utilisateur soit inconnu ou
     /// que le mot de passe soit faux, pour ne pas révéler quels comptes existent.
     pub fn invalid_credentials() -> Self {
-        Self::new(
-            ErrorCode::Unauthorized,
-            "Nom d'utilisateur ou mot de passe incorrect.",
-        )
-        .with_key("auth.invalidCredentials")
+        Self::new(ErrorCode::Unauthorized, "Nom d'utilisateur ou mot de passe incorrect.")
+            .with_key("auth.invalidCredentials")
     }
 
     /// Trop de tentatives de connexion : l'utilisateur doit patienter.
     pub fn too_many_attempts(retry_after: Duration) -> Self {
         // Arrondi à la seconde supérieure, au moins une seconde.
-        let seconds = (retry_after.as_secs()
-            + u64::from(retry_after.subsec_nanos() > 0))
-        .max(1);
+        let seconds = (retry_after.as_secs() + u64::from(retry_after.subsec_nanos() > 0)).max(1);
 
         let (wait, key, count) = if seconds < 60 {
             (format!("{seconds} s"), "auth.tooManyAttemptsSeconds", seconds)
@@ -119,29 +106,21 @@ impl AppError {
             (format!("{minutes} min"), "auth.tooManyAttemptsMinutes", minutes)
         };
 
-        Self::new(
-            ErrorCode::Forbidden,
-            format!("Trop de tentatives de connexion. Réessayez dans {wait}."),
-        )
-        .with_key(key)
-        .with_param("count", count)
+        Self::new(ErrorCode::Forbidden, format!("Trop de tentatives de connexion. Réessayez dans {wait}."))
+            .with_key(key)
+            .with_param("count", count)
     }
 
     pub fn forbidden() -> Self {
-        Self::new(ErrorCode::Forbidden, "Vous n'avez pas les droits nécessaires.")
-            .with_key("forbidden")
+        Self::new(ErrorCode::Forbidden, "Vous n'avez pas les droits nécessaires.").with_key("forbidden")
     }
 
     pub fn database(detail: impl fmt::Display) -> Self {
-        Self::new(ErrorCode::Database, "Erreur d'accès aux données.")
-            .with_key("database")
-            .with_detail(detail)
+        Self::new(ErrorCode::Database, "Erreur d'accès aux données.").with_key("database").with_detail(detail)
     }
 
     pub fn io(detail: impl fmt::Display) -> Self {
-        Self::new(ErrorCode::Io, "Erreur de lecture ou d'écriture.")
-            .with_key("io")
-            .with_detail(detail)
+        Self::new(ErrorCode::Io, "Erreur de lecture ou d'écriture.").with_key("io").with_detail(detail)
     }
 }
 
@@ -172,11 +151,8 @@ impl Serialize for AppError {
         if self.params.is_empty() {
             s.skip_field("params")?;
         } else {
-            let params: serde_json::Map<String, serde_json::Value> = self
-                .params
-                .iter()
-                .map(|(name, value)| ((*name).to_owned(), value.clone()))
-                .collect();
+            let params: serde_json::Map<String, serde_json::Value> =
+                self.params.iter().map(|(name, value)| ((*name).to_owned(), value.clone())).collect();
             s.serialize_field("params", &params)?;
         }
 

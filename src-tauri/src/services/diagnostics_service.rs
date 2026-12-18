@@ -53,36 +53,26 @@ fn db_error(context: &str, e: sqlx::Error) -> AppError {
 }
 
 async fn count(pool: &SqlitePool, sql: &str, context: &str) -> AppResult<i64> {
-    sqlx::query_scalar::<_, i64>(sql)
-        .fetch_one(pool)
-        .await
-        .map_err(|e| db_error(context, e))
+    sqlx::query_scalar::<_, i64>(sql).fetch_one(pool).await.map_err(|e| db_error(context, e))
 }
 
 /// Construit le rapport de diagnostic.
 ///
 /// La commande appelante vérifie le rôle développeur.
 pub async fn collect(pool: &SqlitePool) -> AppResult<Diagnostics> {
-    let sqlite_version =
-        sqlx::query_scalar::<_, String>("SELECT sqlite_version()")
-            .fetch_one(pool)
-            .await
-            .map_err(|e| db_error("Lecture de la version SQLite", e))?;
+    let sqlite_version = sqlx::query_scalar::<_, String>("SELECT sqlite_version()")
+        .fetch_one(pool)
+        .await
+        .map_err(|e| db_error("Lecture de la version SQLite", e))?;
 
     // Taille du fichier principal. Le chemin lui-même n'est pas exposé.
-    let file = sqlx::query_scalar::<_, String>(
-        "SELECT file FROM pragma_database_list WHERE name = 'main'",
-    )
-    .fetch_optional(pool)
-    .await
-    .map_err(|e| db_error("Lecture du fichier de base de données", e))?
-    .unwrap_or_default();
+    let file = sqlx::query_scalar::<_, String>("SELECT file FROM pragma_database_list WHERE name = 'main'")
+        .fetch_optional(pool)
+        .await
+        .map_err(|e| db_error("Lecture du fichier de base de données", e))?
+        .unwrap_or_default();
 
-    let size_bytes = if file.is_empty() {
-        0
-    } else {
-        std::fs::metadata(&file).map(|m| m.len()).unwrap_or(0)
-    };
+    let size_bytes = if file.is_empty() { 0 } else { std::fs::metadata(&file).map(|m| m.len()).unwrap_or(0) };
 
     let integrity_rows = sqlx::query_scalar::<_, String>("PRAGMA integrity_check")
         .fetch_all(pool)
@@ -92,11 +82,7 @@ pub async fn collect(pool: &SqlitePool) -> AppResult<Diagnostics> {
     let integrity = if integrity_rows.len() == 1 && integrity_rows[0] == "ok" {
         "ok".to_string()
     } else {
-        integrity_rows
-            .join("; ")
-            .chars()
-            .take(MAX_INTEGRITY_CHARS)
-            .collect()
+        integrity_rows.join("; ").chars().take(MAX_INTEGRITY_CHARS).collect()
     };
 
     let foreign_key_violations = sqlx::query("PRAGMA foreign_key_check")
@@ -105,31 +91,21 @@ pub async fn collect(pool: &SqlitePool) -> AppResult<Diagnostics> {
         .map_err(|e| db_error("Contrôle des clés étrangères", e))?
         .len() as i64;
 
-    let applied_migrations = count(
-        pool,
-        "SELECT COUNT(*) FROM _sqlx_migrations WHERE success = 1",
-        "Comptage des migrations",
-    )
-    .await?;
+    let applied_migrations =
+        count(pool, "SELECT COUNT(*) FROM _sqlx_migrations WHERE success = 1", "Comptage des migrations").await?;
 
     let now = crate::utils::now_unix();
 
-    let active_sessions = sqlx::query_scalar::<_, i64>(
-        "SELECT COUNT(*) FROM sessions WHERE expires_at > ?",
-    )
-    .bind(now)
-    .fetch_one(pool)
-    .await
-    .map_err(|e| db_error("Comptage des sessions", e))?;
+    let active_sessions = sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM sessions WHERE expires_at > ?")
+        .bind(now)
+        .fetch_one(pool)
+        .await
+        .map_err(|e| db_error("Comptage des sessions", e))?;
 
     let counts = Counts {
         users: count(pool, "SELECT COUNT(*) FROM users", "Comptage des utilisateurs").await?,
-        developers: count(
-            pool,
-            "SELECT COUNT(*) FROM users WHERE role = 'developer'",
-            "Comptage des développeurs",
-        )
-        .await?,
+        developers: count(pool, "SELECT COUNT(*) FROM users WHERE role = 'developer'", "Comptage des développeurs")
+            .await?,
         active_sessions,
         projects: count(pool, "SELECT COUNT(*) FROM projects", "Comptage des projets").await?,
     };

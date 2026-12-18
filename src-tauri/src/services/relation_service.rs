@@ -120,10 +120,8 @@ struct CleanInput {
 }
 
 async fn character_exists(pool: &SqlitePool, id: &str) -> AppResult<bool> {
-    let found: Option<String> = sqlx::query_scalar("SELECT id FROM characters WHERE id = ?")
-        .bind(id)
-        .fetch_optional(pool)
-        .await?;
+    let found: Option<String> =
+        sqlx::query_scalar("SELECT id FROM characters WHERE id = ?").bind(id).fetch_optional(pool).await?;
     Ok(found.is_some())
 }
 
@@ -133,10 +131,8 @@ async fn clean_node(pool: &SqlitePool, id: &Option<String>) -> AppResult<Option<
         return Ok(None);
     };
 
-    let found: Option<String> = sqlx::query_scalar("SELECT id FROM structure_nodes WHERE id = ?")
-        .bind(id)
-        .fetch_optional(pool)
-        .await?;
+    let found: Option<String> =
+        sqlx::query_scalar("SELECT id FROM structure_nodes WHERE id = ?").bind(id).fetch_optional(pool).await?;
 
     Ok(found)
 }
@@ -193,10 +189,9 @@ async fn clean_input(pool: &SqlitePool, input: &RelationInput) -> AppResult<Clea
                     .with_key("relation.familyLinkNotFamily"));
             }
             Some(
-                FAMILY_LINKS
-                    .into_iter()
-                    .find(|known| *known == link)
-                    .ok_or_else(|| AppError::validation("Lien familial inconnu.").with_key("relation.invalidFamilyLink"))?,
+                FAMILY_LINKS.into_iter().find(|known| *known == link).ok_or_else(|| {
+                    AppError::validation("Lien familial inconnu.").with_key("relation.invalidFamilyLink")
+                })?,
             )
         }
     };
@@ -227,11 +222,7 @@ const COLUMNS: &str = "id, source_id, target_id, type, label, description, direc
 async fn find(pool: &SqlitePool, id: &str) -> AppResult<Relation> {
     let sql = format!("SELECT {COLUMNS} FROM character_relations WHERE id = ?");
 
-    sqlx::query_as::<_, Relation>(&sql)
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or_else(not_found)
+    sqlx::query_as::<_, Relation>(&sql).bind(id).fetch_optional(pool).await?.ok_or_else(not_found)
 }
 
 /// Toutes les relations du projet, des plus anciennes aux plus récentes.
@@ -275,11 +266,7 @@ pub async fn create_relation(pool: &SqlitePool, input: &RelationInput) -> AppRes
 }
 
 /// Remplace une relation.
-pub async fn update_relation(
-    pool: &SqlitePool,
-    id: &str,
-    input: &RelationInput,
-) -> AppResult<Relation> {
+pub async fn update_relation(pool: &SqlitePool, id: &str, input: &RelationInput) -> AppResult<Relation> {
     let clean = clean_input(pool, input).await?;
 
     let result = sqlx::query(
@@ -340,11 +327,9 @@ pub async fn delete_relation(pool: &SqlitePool, id: &str) -> AppResult<String> {
 
 /// Positions enregistrées des personnages.
 pub async fn get_positions(pool: &SqlitePool) -> AppResult<Vec<GraphPosition>> {
-    Ok(sqlx::query_as::<_, GraphPosition>(
-        "SELECT character_id, x, y FROM character_graph_positions",
-    )
-    .fetch_all(pool)
-    .await?)
+    Ok(sqlx::query_as::<_, GraphPosition>("SELECT character_id, x, y FROM character_graph_positions")
+        .fetch_all(pool)
+        .await?)
 }
 
 /// Enregistre des positions (les personnages inconnus sont ignorés).
@@ -390,11 +375,7 @@ mod tests {
     use std::collections::BTreeMap;
 
     async fn pool() -> SqlitePool {
-        let pool = SqlitePoolOptions::new()
-            .max_connections(1)
-            .connect("sqlite::memory:")
-            .await
-            .unwrap();
+        let pool = SqlitePoolOptions::new().max_connections(1).connect("sqlite::memory:").await.unwrap();
         sqlx::query("PRAGMA foreign_keys = ON").execute(&pool).await.unwrap();
         run_migrations(&pool, &PROJECT_MIGRATOR).await.unwrap();
         pool
@@ -446,19 +427,39 @@ mod tests {
         assert!(saved.directed);
 
         // Frères et sœurs : jamais orientés.
-        let siblings = RelationInput { family_link: Some("sibling".to_owned()), directed: true, ..input(&daughter, &sister) };
+        let siblings =
+            RelationInput { family_link: Some("sibling".to_owned()), directed: true, ..input(&daughter, &sister) };
         let saved = create_relation(&pool, &siblings).await.unwrap();
         assert!(!saved.directed);
 
         // Lien inconnu, ou lien familial sur une relation qui n'est pas de famille : refusé.
-        assert!(create_relation(&pool, &RelationInput { family_link: Some("arrièreCousin".to_owned()), ..input(&mother, &sister) }).await.is_err());
-        let friends = RelationInput { kind: "friendship".to_owned(), family_link: Some("partner".to_owned()), ..input(&mother, &sister) };
+        assert!(create_relation(
+            &pool,
+            &RelationInput { family_link: Some("arrièreCousin".to_owned()), ..input(&mother, &sister) }
+        )
+        .await
+        .is_err());
+        let friends = RelationInput {
+            kind: "friendship".to_owned(),
+            family_link: Some("partner".to_owned()),
+            ..input(&mother, &sister)
+        };
         assert!(create_relation(&pool, &friends).await.is_err());
 
         // Grand-parent et cousins, sans les parents entre eux.
-        let gp = create_relation(&pool, &RelationInput { family_link: Some("grandparent".to_owned()), ..input(&mother, &sister) }).await.unwrap();
+        let gp = create_relation(
+            &pool,
+            &RelationInput { family_link: Some("grandparent".to_owned()), ..input(&mother, &sister) },
+        )
+        .await
+        .unwrap();
         assert!(gp.directed);
-        let cousins = create_relation(&pool, &RelationInput { family_link: Some("cousin".to_owned()), directed: true, ..input(&daughter, &mother) }).await.unwrap();
+        let cousins = create_relation(
+            &pool,
+            &RelationInput { family_link: Some("cousin".to_owned()), directed: true, ..input(&daughter, &mother) },
+        )
+        .await
+        .unwrap();
         assert!(!cousins.directed);
 
         // Sans lien précis : comme avant.
@@ -557,8 +558,26 @@ mod tests {
         let pool = pool().await;
         let a = character(&pool, "Ana").await;
         let b = character(&pool, "Bruno").await;
-        let c1 = structure_service::create_node(&pool, crate::models::project::ProjectType::Novel, None, 1, "Chapitre 1", None).await.unwrap();
-        let c2 = structure_service::create_node(&pool, crate::models::project::ProjectType::Novel, None, 1, "Chapitre 2", None).await.unwrap();
+        let c1 = structure_service::create_node(
+            &pool,
+            crate::models::project::ProjectType::Novel,
+            None,
+            1,
+            "Chapitre 1",
+            None,
+        )
+        .await
+        .unwrap();
+        let c2 = structure_service::create_node(
+            &pool,
+            crate::models::project::ProjectType::Novel,
+            None,
+            1,
+            "Chapitre 2",
+            None,
+        )
+        .await
+        .unwrap();
 
         let mut with_period = input(&a, &b);
         with_period.since_node = Some(c1.id.clone());
@@ -583,9 +602,7 @@ mod tests {
         let a = character(&pool, "Ana").await;
         let b = character(&pool, "Bruno").await;
         create_relation(&pool, &input(&a, &b)).await.unwrap();
-        save_positions(&pool, &[GraphPosition { character_id: a.clone(), x: 10.0, y: 20.0 }])
-            .await
-            .unwrap();
+        save_positions(&pool, &[GraphPosition { character_id: a.clone(), x: 10.0, y: 20.0 }]).await.unwrap();
 
         character_service::delete_character(&pool, &a).await.unwrap();
 

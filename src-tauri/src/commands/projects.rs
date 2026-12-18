@@ -57,10 +57,7 @@ pub struct UpdateProjectInput {
 ///
 /// Si le stockage du projet ne peut pas être créé, la création est annulée.
 #[tauri::command]
-pub async fn create_project(
-    state: State<'_, AppState>,
-    input: CreateProjectInput,
-) -> AppResult<Project> {
+pub async fn create_project(state: State<'_, AppState>, input: CreateProjectInput) -> AppResult<Project> {
     let viewer = state.viewer().await;
 
     let (project, project_key) = match &viewer {
@@ -76,19 +73,12 @@ pub async fn create_project(
             .await?
         }
         _ => {
-            project_service::create_public_project(
-                &state.app_db,
-                &input.name,
-                &input.description,
-                input.project_type,
-            )
-            .await?
+            project_service::create_public_project(&state.app_db, &input.name, &input.description, input.project_type)
+                .await?
         }
     };
 
-    if let Err(error) =
-        project_storage::create_storage(&state, &project.id, &project_key).await
-    {
+    if let Err(error) = project_storage::create_storage(&state, &project.id, &project_key).await {
         let _ = project_service::delete_for_viewer(&state.app_db, &project.id, &viewer).await;
 
         return Err(error);
@@ -100,9 +90,7 @@ pub async fn create_project(
 /// Liste les projets accessibles : projets publics, et projets privés du
 /// compte connecté.
 #[tauri::command]
-pub async fn list_projects(
-    state: State<'_, AppState>,
-) -> AppResult<Vec<Project>> {
+pub async fn list_projects(state: State<'_, AppState>) -> AppResult<Vec<Project>> {
     let viewer = state.viewer().await;
 
     project_service::list_for_viewer(&state.app_db, &viewer).await
@@ -110,10 +98,7 @@ pub async fn list_projects(
 
 /// Récupère un projet accessible.
 #[tauri::command]
-pub async fn get_project(
-    state: State<'_, AppState>,
-    project_id: String,
-) -> AppResult<Project> {
+pub async fn get_project(state: State<'_, AppState>, project_id: String) -> AppResult<Project> {
     let viewer = state.viewer().await;
 
     project_service::find_for_viewer(&state.app_db, &project_id, &viewer)
@@ -127,10 +112,7 @@ pub async fn get_project(
 /// Si les données du projet ont disparu, l'ouverture échoue avec une
 /// erreur claire.
 #[tauri::command]
-pub async fn open_project(
-    state: State<'_, AppState>,
-    project_id: String,
-) -> AppResult<Project> {
+pub async fn open_project(state: State<'_, AppState>, project_id: String) -> AppResult<Project> {
     let viewer = state.viewer().await;
 
     project_storage::pool_for_viewer(&state, &project_id, &viewer).await?;
@@ -184,18 +166,12 @@ pub async fn set_project_visibility(
 ///
 /// Si les données ne peuvent pas être copiées, la copie est annulée.
 #[tauri::command]
-pub async fn duplicate_project(
-    state: State<'_, AppState>,
-    project_id: String,
-) -> AppResult<Project> {
+pub async fn duplicate_project(state: State<'_, AppState>, project_id: String) -> AppResult<Project> {
     let viewer = state.viewer().await;
 
-    let (copy, copy_key) =
-        project_service::duplicate_for_viewer(&state.app_db, &project_id, &viewer).await?;
+    let (copy, copy_key) = project_service::duplicate_for_viewer(&state.app_db, &project_id, &viewer).await?;
 
-    if let Err(error) =
-        project_storage::duplicate_storage(&state, &project_id, &copy.id, &viewer, &copy_key).await
-    {
+    if let Err(error) = project_storage::duplicate_storage(&state, &project_id, &copy.id, &viewer, &copy_key).await {
         let _ = project_service::delete_for_viewer(&state.app_db, &copy.id, &viewer).await;
 
         return Err(error);
@@ -210,10 +186,7 @@ pub async fn duplicate_project(
 /// être restauré pendant 30 jours (`restore_project`). Ensuite, ou par
 /// « Supprimer définitivement » (`purge_project`), il est effacé.
 #[tauri::command]
-pub async fn delete_project(
-    state: State<'_, AppState>,
-    project_id: String,
-) -> AppResult<()> {
+pub async fn delete_project(state: State<'_, AppState>, project_id: String) -> AppResult<()> {
     let viewer = state.viewer().await;
 
     project_service::trash_for_viewer(&state.app_db, &project_id, &viewer).await?;
@@ -228,9 +201,7 @@ pub async fn delete_project(
 ///
 /// Les projets expirés (plus de 30 jours) sont d'abord effacés.
 #[tauri::command]
-pub async fn list_project_trash(
-    state: State<'_, AppState>,
-) -> AppResult<Vec<Project>> {
+pub async fn list_project_trash(state: State<'_, AppState>) -> AppResult<Vec<Project>> {
     purge_expired_projects(&state).await;
 
     let viewer = state.viewer().await;
@@ -240,10 +211,7 @@ pub async fn list_project_trash(
 
 /// Sort un projet de la corbeille.
 #[tauri::command]
-pub async fn restore_project(
-    state: State<'_, AppState>,
-    project_id: String,
-) -> AppResult<Project> {
+pub async fn restore_project(state: State<'_, AppState>, project_id: String) -> AppResult<Project> {
     let viewer = state.viewer().await;
 
     project_service::restore_for_viewer(&state.app_db, &project_id, &viewer).await
@@ -262,13 +230,7 @@ pub async fn purge_project(
 ) -> AppResult<()> {
     let viewer = state.viewer().await;
 
-    project_service::purge_for_viewer(
-        &state.app_db,
-        &project_id,
-        &viewer,
-        confirm_public.unwrap_or(false),
-    )
-    .await?;
+    project_service::purge_for_viewer(&state.app_db, &project_id, &viewer, confirm_public.unwrap_or(false)).await?;
 
     project_storage::delete_storage(&state, &project_id).await;
 

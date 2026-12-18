@@ -74,11 +74,8 @@ fn parse_json_list(raw: &str, field: &str) -> AppResult<Vec<String>> {
         return Ok(Vec::new());
     }
 
-    serde_json::from_str::<Vec<String>>(trimmed).map_err(|e| {
-        AppError::database(e).with_detail(format!(
-            "Le champ JSON '{field}' du synopsis est invalide"
-        ))
-    })
+    serde_json::from_str::<Vec<String>>(trimmed)
+        .map_err(|e| AppError::database(e).with_detail(format!("Le champ JSON '{field}' du synopsis est invalide")))
 }
 
 /// Nettoie et valide une liste d'étiquettes saisie par l'utilisateur.
@@ -89,9 +86,10 @@ fn parse_json_list(raw: &str, field: &str) -> AppResult<Vec<String>> {
 /// `field` est son identifiant, envoyé à l'interface pour la traduction.
 fn clean_tags(list: &[String], label: &str, field: &'static str) -> AppResult<Vec<String>> {
     if list.len() > MAX_TAGS {
-        return Err(AppError::validation(format!(
-            "{label} : {MAX_TAGS} éléments au maximum."
-        )).with_key("synopsis.tooManyTags").with_param("field", field).with_param("max", MAX_TAGS));
+        return Err(AppError::validation(format!("{label} : {MAX_TAGS} éléments au maximum."))
+            .with_key("synopsis.tooManyTags")
+            .with_param("field", field)
+            .with_param("max", MAX_TAGS));
     }
 
     let mut cleaned: Vec<String> = Vec::with_capacity(list.len());
@@ -100,20 +98,19 @@ fn clean_tags(list: &[String], label: &str, field: &'static str) -> AppResult<Ve
         let tag = raw.trim();
 
         if tag.is_empty() {
-            return Err(AppError::validation(format!(
-                "{label} : un élément est vide."
-            )).with_key("synopsis.emptyTag").with_param("field", field));
+            return Err(AppError::validation(format!("{label} : un élément est vide."))
+                .with_key("synopsis.emptyTag")
+                .with_param("field", field));
         }
 
         if tag.chars().count() > MAX_TAG_CHARS {
-            return Err(AppError::validation(format!(
-                "{label} : un élément dépasse {MAX_TAG_CHARS} caractères."
-            )).with_key("synopsis.tagTooLong").with_param("field", field).with_param("max", MAX_TAG_CHARS));
+            return Err(AppError::validation(format!("{label} : un élément dépasse {MAX_TAG_CHARS} caractères."))
+                .with_key("synopsis.tagTooLong")
+                .with_param("field", field)
+                .with_param("max", MAX_TAG_CHARS));
         }
 
-        let exists = cleaned
-            .iter()
-            .any(|item| item.to_lowercase() == tag.to_lowercase());
+        let exists = cleaned.iter().any(|item| item.to_lowercase() == tag.to_lowercase());
 
         if !exists {
             cleaned.push(tag.to_string());
@@ -125,9 +122,8 @@ fn clean_tags(list: &[String], label: &str, field: &'static str) -> AppResult<Ve
 
 /// Sérialise une liste en JSON pour stockage.
 fn serialize_json_list(list: &[String]) -> AppResult<String> {
-    serde_json::to_string(list).map_err(|e| {
-        AppError::internal(e).with_detail("Échec de la sérialisation JSON du synopsis")
-    })
+    serde_json::to_string(list)
+        .map_err(|e| AppError::internal(e).with_detail("Échec de la sérialisation JSON du synopsis"))
 }
 
 /// Récupère le synopsis d'un projet.
@@ -144,9 +140,7 @@ pub async fn get_synopsis(pool: &SqlitePool) -> AppResult<Synopsis> {
     )
     .fetch_one(pool)
     .await
-    .map_err(|e| {
-        AppError::database(e).with_detail("Échec de la récupération du synopsis")
-    })?;
+    .map_err(|e| AppError::database(e).with_detail("Échec de la récupération du synopsis"))?;
 
     row.into_synopsis()
 }
@@ -166,7 +160,9 @@ pub async fn update_synopsis(
     if content.chars().count() > MAX_CONTENT_CHARS {
         return Err(AppError::validation(format!(
             "Le contenu du synopsis est trop long ({MAX_CONTENT_CHARS} caractères au maximum)."
-        )).with_key("synopsis.contentTooLong").with_param("max", MAX_CONTENT_CHARS));
+        ))
+        .with_key("synopsis.contentTooLong")
+        .with_param("max", MAX_CONTENT_CHARS));
     }
 
     let genres = clean_tags(genres, "Genres", "genres")?;
@@ -193,14 +189,10 @@ pub async fn update_synopsis(
     .bind(&now)
     .execute(pool)
     .await
-    .map_err(|e| {
-        AppError::database(e).with_detail("Échec de la mise à jour du synopsis")
-    })?;
+    .map_err(|e| AppError::database(e).with_detail("Échec de la mise à jour du synopsis"))?;
 
     if result.rows_affected() == 0 {
-        return Err(AppError::not_found(
-            "Le synopsis du projet est introuvable.",
-        ).with_key("synopsis.notFound"));
+        return Err(AppError::not_found("Le synopsis du projet est introuvable.").with_key("synopsis.notFound"));
     }
 
     get_synopsis(pool).await

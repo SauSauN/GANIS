@@ -12,8 +12,8 @@ mod models;
 mod security;
 mod state;
 
-mod services;
 mod commands;
+mod services;
 
 /// Projets d'exemple en ligne de commande (`npm run seed:roman` / `seed:manga`).
 #[cfg(test)]
@@ -35,11 +35,7 @@ struct AppInfo {
 /// Commande de test du pont Rust vers l'interface.
 #[tauri::command]
 fn app_info() -> AppResult<AppInfo> {
-    Ok(AppInfo {
-        name: "GANIS",
-        version: env!("CARGO_PKG_VERSION"),
-        offline: true,
-    })
+    Ok(AppInfo { name: "GANIS", version: env!("CARGO_PKG_VERSION"), offline: true })
 }
 
 /// Étiquette de la petite fenêtre de démarrage (voir `src/startup`).
@@ -57,9 +53,7 @@ fn devtools_browser_args() -> Option<String> {
         return None;
     }
     let port: u16 = std::env::var("GANIS_DEVTOOLS_PORT").ok()?.parse().ok()?;
-    Some(format!(
-        "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port={port}"
-    ))
+    Some(format!("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port={port}"))
 }
 
 /// Ouvre la fenêtre de démarrage ; à sa fermeture (fin du chargement ou de
@@ -68,10 +62,13 @@ fn devtools_browser_args() -> Option<String> {
 /// la fenêtre principale s'affiche directement.
 fn open_startup_window(app: &mut tauri::App) -> tauri::Result<()> {
     let handle = app.handle().clone();
+    // Afficher d'abord, agrandir ensuite : sous Windows, une fenêtre agrandie
+    // pendant qu'elle est cachée garde une zone web (WebView2) à son ancienne
+    // taille, d'où une bande vide en bas et à droite.
     let show_main = move || {
         if let Some(main) = handle.get_webview_window("main") {
-            let _ = main.maximize();
             let _ = main.show();
+            let _ = main.maximize();
             let _ = main.set_focus();
         }
     };
@@ -81,7 +78,8 @@ fn open_startup_window(app: &mut tauri::App) -> tauri::Result<()> {
         return Ok(());
     }
 
-    let mut startup = tauri::WebviewWindowBuilder::new(app, STARTUP_WINDOW, tauri::WebviewUrl::App("index.html".into()));
+    let mut startup =
+        tauri::WebviewWindowBuilder::new(app, STARTUP_WINDOW, tauri::WebviewUrl::App("index.html".into()));
     if let Some(args) = devtools_browser_args() {
         startup = startup.additional_browser_args(&args);
     }
@@ -161,10 +159,7 @@ pub fn run() {
             }
             // Pendant le chargement ou l'assistant du premier lancement, c'est
             // la petite fenêtre de démarrage qui passe au premier plan.
-            if let Some(window) = app
-                .get_webview_window(STARTUP_WINDOW)
-                .or_else(|| app.get_webview_window("main"))
-            {
+            if let Some(window) = app.get_webview_window(STARTUP_WINDOW).or_else(|| app.get_webview_window("main")) {
                 let _ = window.unminimize();
                 let _ = window.show();
                 let _ = window.set_focus();
@@ -179,9 +174,10 @@ pub fn run() {
             None,
         ))))
         // `.ganixpkg` ouvert par double-clic au lancement de GANIS.
-        .manage(commands::ganixpkg::OpenedPackage(std::sync::Mutex::new(
-            commands::ganixpkg::package_in_args(std::env::args(), None),
-        )))
+        .manage(commands::ganixpkg::OpenedPackage(std::sync::Mutex::new(commands::ganixpkg::package_in_args(
+            std::env::args(),
+            None,
+        ))))
         .plugin(navigation_guard())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
@@ -204,10 +200,7 @@ pub fn run() {
                 Ok(guard) => {
                     app.manage(guard);
 
-                    tracing::info!(
-                        version = env!("CARGO_PKG_VERSION"),
-                        "GANIS démarré"
-                    );
+                    tracing::info!(version = env!("CARGO_PKG_VERSION"), "GANIS démarré");
                 }
                 Err(e) => {
                     eprintln!("Journalisation indisponible : {e}");
@@ -224,9 +217,7 @@ pub fn run() {
                 _ => app.path().app_data_dir()?,
             };
 
-            let opened = tauri::async_runtime::block_on(async {
-                db::app_db::open_app_db(&data_dir).await
-            })?;
+            let opened = tauri::async_runtime::block_on(async { db::app_db::open_app_db(&data_dir).await })?;
 
             // Base chiffrée sans clé d'appareil utilisable (Windows
             // réinstallé, dossier copié ailleurs) : l'interface ne propose

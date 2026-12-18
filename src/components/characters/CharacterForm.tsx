@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Brain, ChevronDown, Eye, Fingerprint, WandSparkles, type LucideIcon } from "lucide-react";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
@@ -15,6 +15,7 @@ import { profileCardClass, profileImageClass, cardClass, cardContentClass, cardH
 import { SheetProgress } from "@/components/common/SheetProgress";
 import {
   MAX_NAME_LENGTH,
+  FIELD_GROUPS,
   fieldsOfLevel,
   fullName,
   levelProgress,
@@ -27,7 +28,8 @@ import {
 import { cn } from "@/lib/utils";
 import type { CharacterDetailLevel } from "@/types";
 import { InfoTip } from "@/components/common/InfoTip";
-import { readStored, writeStored } from "@/lib/storage";
+import { readStoredJson, writeStored } from "@/lib/storage";
+import { loose } from "@/i18n/loose";
 
 export interface PortraitControls {
   /** Clé de couleur des initiales (identifiant du personnage, ou provisoire). */
@@ -85,7 +87,7 @@ const COLLAPSED_KEY = "ganis.characterSheet.collapsed";
 
 function loadCollapsed(): Set<CharacterDetailLevel> {
   try {
-    const raw: unknown = JSON.parse(readStored(COLLAPSED_KEY) ?? "[]");
+    const raw: unknown = readStoredJson(COLLAPSED_KEY) ?? [];
     return new Set(Array.isArray(raw) ? (raw as CharacterDetailLevel[]) : []);
   } catch {
     return new Set();
@@ -135,6 +137,18 @@ function Field({
       <Label htmlFor={id}>{label}</Label>
       {children(id)}
     </div>
+  );
+}
+
+/**
+ * Intertitre d'un groupe de champs (toute la largeur de la section) : il
+ * découpe les quinze champs d'un niveau en quelques blocs faciles à lire.
+ */
+function GroupTitle({ first = false, children }: { first?: boolean; children: ReactNode }) {
+  return (
+    <h4 className={cn("border-b pb-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase @md:col-span-2", !first && "pt-3")}>
+      {children}
+    </h4>
   );
 }
 
@@ -205,7 +219,7 @@ export function CharacterSheet({
 
   /** Exemple affiché dans un champ vide (`placeholders.<clé>`), s'il existe. */
   const example = (key: string): string | undefined =>
-    (t as unknown as (key: string, options: object) => string)(`placeholders.${key}`, {
+    loose(t)(`placeholders.${key}`, {
       defaultValue: "",
     }) || undefined;
 
@@ -270,13 +284,35 @@ export function CharacterSheet({
     );
   }
 
-  /** Champs du niveau 1, dans l'ordre de la fiche. */
-  function renderIdentity() {
-    const fields = Object.fromEntries(fieldsOfLevel("basic").map((field) => [field.key, field]));
-    const pick = (...keys: string[]) => keys.map((key) => renderField(fields[key]));
+  /**
+   * Champs d'un niveau, par groupes (voir `FIELD_GROUPS`) : un intertitre,
+   * puis les quelques champs de même nature. Le nom, le rôle et le statut
+   * (niveau 1) ne sont pas dans le catalogue : voir `renderSpecial`.
+   */
+  function renderLevel(item: CharacterDetailLevel) {
+    const fields = Object.fromEntries(fieldsOfLevel(item).map((field) => [field.key, field]));
+
+    return FIELD_GROUPS[item].map((group, index) => (
+      <Fragment key={group.id}>
+        <GroupTitle first={index === 0}>{t(`groups.${group.id}` as "groups.civil")}</GroupTitle>
+        {group.keys.map((key) => (fields[key] ? renderField(fields[key]) : renderSpecial(key)))}
+      </Fragment>
+    ));
+  }
+
+  /** Nom, rôle et statut : champs du niveau 1 hors du catalogue. */
+  function renderSpecial(key: string) {
+    if (key === "role" || key === "status") {
+      return (
+        <Field key={key} label={label(key)} compact={compact}>
+          {(id) => <ChoiceField id={id} projectId={projectId} list={key} value={draft[key]} onChange={(value) => set(key, value)} disabled={disabled} />}
+        </Field>
+      );
+    }
+    if (key !== "fullName") return null;
 
     return (
-      <>
+      <Fragment key={key}>
         <div className="space-y-2 @md:col-span-2">
           <p className={cn("text-sm font-medium", compact && "text-xs font-normal text-muted-foreground")}>{label("fullName")}</p>
           <div className={cn("grid gap-4", compact ? "gap-2" : "@md:grid-cols-2")}>
@@ -305,23 +341,22 @@ export function CharacterSheet({
             </p>
           )}
         </div>
-
-        {pick("nickname", "age", "birthDate", "gender")}
-
-        <Field label={label("status")} compact={compact}>
-          {(id) => (
-            <ChoiceField id={id} projectId={projectId} list="status" value={draft.status} onChange={(value) => set("status", value)} disabled={disabled} />
-          )}
-        </Field>
-
-        <Field label={label("role")} compact={compact}>
-          {(id) => <ChoiceField id={id} projectId={projectId} list="role" value={draft.role} onChange={(value) => set("role", value)} disabled={disabled} />}
-        </Field>
-
-        {pick("occupation", "origin", "firstAppearance", "mainGoal", "distinctiveTrait", "description", "notes")}
-      </>
+      </Fragment>
     );
   }
+
+  /** Niveau 2 : ses groupes, puis les images (galerie). */
+  const appearance = (
+    <>
+      {renderLevel("intermediate")}
+      {gallery && (
+        <>
+          <GroupTitle>{t("groups.gallery")}</GroupTitle>
+          {gallery}
+        </>
+      )}
+    </>
+  );
 
   if (preview) {
     /** Sections : un sous-onglet en lecture, ses champs dans l'inspecteur. */
@@ -335,18 +370,7 @@ export function CharacterSheet({
           info: t(`levels.${item}.goal`),
           count: `${progress.filled} / ${progress.total}`,
           reading: (onEdit) => <SectionReading projectId={projectId} draft={draft} sectionId={item} fields={fieldsOfLevel(item)} onEdit={onEdit} />,
-          form: (
-            <>
-              {item === "basic" && renderIdentity()}
-              {item === "intermediate" && (
-                <>
-                  {fieldsOfLevel("intermediate").map(renderField)}
-                  {gallery}
-                </>
-              )}
-              {item === "advanced" && fieldsOfLevel("advanced").map(renderField)}
-            </>
-          ),
+          form: item === "intermediate" ? appearance : <>{renderLevel(item)}</>,
         };
       }),
       ...(powersEnabled
@@ -501,14 +525,7 @@ export function CharacterSheet({
               >
                 <div className="min-h-0 overflow-hidden">
                   <CardContent className={cn(cardContentClass, "grid gap-x-4 gap-y-5 @md:grid-cols-2")}>
-                    {item === "basic" && renderIdentity()}
-                    {item === "intermediate" && (
-                      <>
-                        {fieldsOfLevel("intermediate").map(renderField)}
-                        {gallery}
-                      </>
-                    )}
-                    {item === "advanced" && fieldsOfLevel("advanced").map(renderField)}
+                    {item === "intermediate" ? appearance : renderLevel(item)}
                   </CardContent>
                 </div>
               </div>

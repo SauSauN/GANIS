@@ -29,8 +29,8 @@
 
 use crate::error::{AppError, AppResult};
 use crate::models::project::{Project, ProjectStatus, ProjectType, ProjectVisibility};
-use crate::security::crypto::{self, SecretKey};
 use crate::security::aad;
+use crate::security::crypto::{self, SecretKey};
 use crate::state::Viewer;
 use sqlx::SqlitePool;
 use uuid::Uuid;
@@ -66,15 +66,12 @@ pub const MAX_PROJECT_NAME_CHARS: usize = MAX_NAME_CHARS;
 
 fn validate_name(name: &str) -> AppResult<()> {
     if name.is_empty() {
-        return Err(AppError::validation(
-            "Le nom du projet ne peut pas être vide.",
-        ).with_key("project.nameEmpty"));
+        return Err(AppError::validation("Le nom du projet ne peut pas être vide.").with_key("project.nameEmpty"));
     }
 
     if name.chars().count() > MAX_NAME_CHARS {
-        return Err(AppError::validation(
-            "Le nom du projet ne peut pas dépasser 200 caractères.",
-        ).with_key("project.nameTooLong"));
+        return Err(AppError::validation("Le nom du projet ne peut pas dépasser 200 caractères.")
+            .with_key("project.nameTooLong"));
     }
 
     Ok(())
@@ -82,9 +79,8 @@ fn validate_name(name: &str) -> AppResult<()> {
 
 fn validate_description(description: &str) -> AppResult<()> {
     if description.chars().count() > MAX_DESCRIPTION_CHARS {
-        return Err(AppError::validation(
-            "La description du projet ne peut pas dépasser 5000 caractères.",
-        ).with_key("project.descriptionTooLong"));
+        return Err(AppError::validation("La description du projet ne peut pas dépasser 5000 caractères.")
+            .with_key("project.descriptionTooLong"));
     }
 
     Ok(())
@@ -105,19 +101,10 @@ pub struct SealedText {
 }
 
 /// Chiffre le nom et la description d'un projet avec la clé du compte.
-pub fn seal_text(
-    account_key: &SecretKey,
-    project_id: &str,
-    name: &str,
-    description: &str,
-) -> AppResult<SealedText> {
+pub fn seal_text(account_key: &SecretKey, project_id: &str, name: &str, description: &str) -> AppResult<SealedText> {
     Ok(SealedText {
         name: crypto::seal_text(account_key, &aad::field("projects", "name", project_id), name)?,
-        description: crypto::seal_text(
-            account_key,
-            &aad::field("projects", "description", project_id),
-            description,
-        )?,
+        description: crypto::seal_text(account_key, &aad::field("projects", "description", project_id), description)?,
     })
 }
 
@@ -126,37 +113,25 @@ pub fn seal_text(
 /// Un projet pas encore chiffré garde ses valeurs en clair.
 pub fn reveal(mut project: Project, account_key: &SecretKey) -> AppResult<Project> {
     if let Some(sealed) = project.name_sealed.take() {
-        project.name =
-            crypto::open_text(account_key, &aad::field("projects", "name", &project.id), &sealed)?;
+        project.name = crypto::open_text(account_key, &aad::field("projects", "name", &project.id), &sealed)?;
     }
 
     if let Some(sealed) = project.description_sealed.take() {
-        project.description = crypto::open_text(
-            account_key,
-            &aad::field("projects", "description", &project.id),
-            &sealed,
-        )?;
+        project.description =
+            crypto::open_text(account_key, &aad::field("projects", "description", &project.id), &sealed)?;
     }
 
     Ok(project)
 }
 
 /// Enferme la clé d'un projet avec la clé du compte.
-pub fn wrap_project_key(
-    account_key: &SecretKey,
-    project_id: &str,
-    project_key: &SecretKey,
-) -> AppResult<String> {
+pub fn wrap_project_key(account_key: &SecretKey, project_id: &str, project_key: &SecretKey) -> AppResult<String> {
     crypto::wrap_key(account_key, &aad::project_key(project_id), project_key)
 }
 
 /// Ouvre la clé d'un projet. Un échec signale une donnée corrompue : la
 /// clé du compte est forcément la bonne à ce stade.
-pub fn unwrap_project_key(
-    account_key: &SecretKey,
-    project_id: &str,
-    wrapped: &str,
-) -> AppResult<SecretKey> {
+pub fn unwrap_project_key(account_key: &SecretKey, project_id: &str, wrapped: &str) -> AppResult<SecretKey> {
     crypto::unwrap_key(account_key, &aad::project_key(project_id), wrapped)?
         .ok_or_else(|| AppError::internal("Clé du projet impossible à ouvrir"))
 }
@@ -182,17 +157,7 @@ pub async fn create_project(
     validate_name(name)?;
     validate_description(description)?;
 
-    insert_project(
-        pool,
-        owner_id,
-        account_key,
-        None,
-        name,
-        description,
-        project_type,
-        ProjectStatus::Preparing,
-    )
-    .await
+    insert_project(pool, owner_id, account_key, None, name, description, project_type, ProjectStatus::Preparing).await
 }
 
 /// Crée la ligne d'un projet importé (.ganix). `id` : identifiant à garder
@@ -219,10 +184,8 @@ pub async fn create_imported_project(
 
 /// Vrai si un projet (de n'importe quel compte) porte cet identifiant.
 pub async fn id_exists(pool: &SqlitePool, id: &str) -> AppResult<bool> {
-    let found: Option<String> = sqlx::query_scalar("SELECT id FROM projects WHERE id = ?")
-        .bind(id)
-        .fetch_optional(pool)
-        .await?;
+    let found: Option<String> =
+        sqlx::query_scalar("SELECT id FROM projects WHERE id = ?").bind(id).fetch_optional(pool).await?;
     Ok(found.is_some())
 }
 
@@ -277,10 +240,7 @@ async fn insert_project(
     .bind(&now)
     .execute(pool)
     .await
-    .map_err(|e| {
-        AppError::database(&e)
-            .with_detail(format!("Échec de la création du projet : {e}"))
-    })?;
+    .map_err(|e| AppError::database(&e).with_detail(format!("Échec de la création du projet : {e}")))?;
 
     let project = find_by_id_for_user(pool, &id, owner_id, account_key)
         .await?
@@ -295,24 +255,15 @@ async fn insert_project(
 
 /// Ligne du projet telle qu'elle est en base (champs chiffrés, clé
 /// enfermée), uniquement s'il appartient à l'utilisateur.
-pub async fn find_stored(
-    pool: &SqlitePool,
-    project_id: &str,
-    owner_id: &str,
-) -> AppResult<Option<Project>> {
-    let sql = format!(
-        "SELECT {COLUMNS} FROM projects WHERE id = ? AND owner_id = ?"
-    );
+pub async fn find_stored(pool: &SqlitePool, project_id: &str, owner_id: &str) -> AppResult<Option<Project>> {
+    let sql = format!("SELECT {COLUMNS} FROM projects WHERE id = ? AND owner_id = ?");
 
     let project = sqlx::query_as::<_, Project>(&sql)
         .bind(project_id)
         .bind(owner_id)
         .fetch_optional(pool)
         .await
-        .map_err(|e| {
-            AppError::database(&e)
-                .with_detail(format!("Échec de la recherche du projet : {e}"))
-        })?;
+        .map_err(|e| AppError::database(&e).with_detail(format!("Échec de la recherche du projet : {e}")))?;
 
     Ok(project)
 }
@@ -324,17 +275,11 @@ pub async fn find_by_id_for_user(
     owner_id: &str,
     account_key: &SecretKey,
 ) -> AppResult<Option<Project>> {
-    find_stored(pool, project_id, owner_id)
-        .await?
-        .map(|project| reveal(project, account_key))
-        .transpose()
+    find_stored(pool, project_id, owner_id).await?.map(|project| reveal(project, account_key)).transpose()
 }
 
 /// Lignes des projets de l'utilisateur, telles qu'elles sont en base.
-pub async fn list_stored_for_user(
-    pool: &SqlitePool,
-    owner_id: &str,
-) -> AppResult<Vec<Project>> {
+pub async fn list_stored_for_user(pool: &SqlitePool, owner_id: &str) -> AppResult<Vec<Project>> {
     let sql = format!(
         "SELECT {COLUMNS} FROM projects WHERE owner_id = ? \
          ORDER BY updated_at DESC"
@@ -344,10 +289,7 @@ pub async fn list_stored_for_user(
         .bind(owner_id)
         .fetch_all(pool)
         .await
-        .map_err(|e| {
-            AppError::database(&e)
-                .with_detail(format!("Échec de la liste des projets : {e}"))
-        })?;
+        .map_err(|e| AppError::database(&e).with_detail(format!("Échec de la liste des projets : {e}")))?;
 
     Ok(projects)
 }
@@ -386,18 +328,12 @@ pub async fn list_projects_for_user(
 ///
 /// Sert à la suppression d'un compte : seuls les dossiers à effacer sont
 /// nécessaires.
-pub async fn list_project_ids_for_user(
-    pool: &SqlitePool,
-    owner_id: &str,
-) -> AppResult<Vec<String>> {
+pub async fn list_project_ids_for_user(pool: &SqlitePool, owner_id: &str) -> AppResult<Vec<String>> {
     sqlx::query_scalar("SELECT id FROM projects WHERE owner_id = ?")
         .bind(owner_id)
         .fetch_all(pool)
         .await
-        .map_err(|e| {
-            AppError::database(&e)
-                .with_detail(format!("Échec de la liste des projets : {e}"))
-        })
+        .map_err(|e| AppError::database(&e).with_detail(format!("Échec de la liste des projets : {e}")))
 }
 
 // ----------------------------------------------------------------------------
@@ -422,14 +358,11 @@ pub async fn update_project(
     is_archived: Option<bool>,
 ) -> AppResult<Project> {
     // La lecture vérifie aussi que le projet appartient à l'utilisateur.
-    let current_project = find_by_id_for_user(pool, project_id, owner_id, account_key)
-        .await?
-        .ok_or_else(project_not_found)?;
+    let current_project =
+        find_by_id_for_user(pool, project_id, owner_id, account_key).await?.ok_or_else(project_not_found)?;
 
     let new_name = name.unwrap_or(&current_project.name).trim();
-    let new_description = description
-        .unwrap_or(&current_project.description)
-        .trim();
+    let new_description = description.unwrap_or(&current_project.description).trim();
     let new_project_type = project_type.unwrap_or(current_project.project_type);
     let new_status = status.unwrap_or(current_project.status);
     let new_is_favorite = is_favorite.unwrap_or(current_project.is_favorite);
@@ -471,10 +404,7 @@ pub async fn update_project(
     .bind(owner_id)
     .execute(pool)
     .await
-    .map_err(|e| {
-        AppError::database(&e)
-            .with_detail(format!("Échec de la mise à jour du projet : {e}"))
-    })?;
+    .map_err(|e| AppError::database(&e).with_detail(format!("Échec de la mise à jour du projet : {e}")))?;
 
     if result.rows_affected() == 0 {
         return Err(project_not_found());
@@ -482,9 +412,7 @@ pub async fn update_project(
 
     find_by_id_for_user(pool, project_id, owner_id, account_key)
         .await?
-        .ok_or_else(|| {
-            AppError::internal("Projet introuvable après la mise à jour.")
-        })
+        .ok_or_else(|| AppError::internal("Projet introuvable après la mise à jour."))
 }
 
 /// Duplique un projet appartenant à l'utilisateur.
@@ -500,9 +428,7 @@ pub async fn duplicate_project(
     owner_id: &str,
     account_key: &SecretKey,
 ) -> AppResult<(Project, SecretKey)> {
-    let source = find_by_id_for_user(pool, project_id, owner_id, account_key)
-        .await?
-        .ok_or_else(project_not_found)?;
+    let source = find_by_id_for_user(pool, project_id, owner_id, account_key).await?.ok_or_else(project_not_found)?;
 
     let max_base_chars = MAX_NAME_CHARS - COPY_SUFFIX.chars().count();
     let base: String = source.name.chars().take(max_base_chars).collect();
@@ -526,11 +452,7 @@ pub async fn duplicate_project(
 /// Sa clé, enfermée dans cette ligne, disparaît avec elle : même si le
 /// dossier du projet ne pouvait pas être effacé, sa base resterait
 /// définitivement illisible.
-pub async fn delete_project(
-    pool: &SqlitePool,
-    project_id: &str,
-    owner_id: &str,
-) -> AppResult<()> {
+pub async fn delete_project(pool: &SqlitePool, project_id: &str, owner_id: &str) -> AppResult<()> {
     let result = sqlx::query(
         r#"
         DELETE FROM projects
@@ -541,10 +463,7 @@ pub async fn delete_project(
     .bind(owner_id)
     .execute(pool)
     .await
-    .map_err(|e| {
-        AppError::database(&e)
-            .with_detail(format!("Échec de la suppression du projet : {e}"))
-    })?;
+    .map_err(|e| AppError::database(&e).with_detail(format!("Échec de la suppression du projet : {e}")))?;
 
     if result.rows_affected() == 0 {
         return Err(project_not_found());
@@ -570,9 +489,7 @@ pub async fn find_stored_for_viewer(
         .bind(viewer.user_id())
         .fetch_optional(pool)
         .await
-        .map_err(|e| {
-            AppError::database(&e).with_detail(format!("Échec de la recherche du projet : {e}"))
-        })
+        .map_err(|e| AppError::database(&e).with_detail(format!("Échec de la recherche du projet : {e}")))
 }
 
 /// Déchiffre un projet lu en base pour le visiteur : un projet public est
@@ -591,28 +508,18 @@ pub fn reveal_for_viewer(mut project: Project, viewer: &Viewer) -> AppResult<Pro
 /// Clé de la base d'un projet, pour le visiteur.
 pub fn project_key_for_viewer(project: &Project, viewer: &Viewer) -> AppResult<SecretKey> {
     if project.is_public() {
-        let encoded = project
-            .public_key
-            .as_deref()
-            .ok_or_else(|| AppError::internal("Projet public sans clé"))?;
+        let encoded = project.public_key.as_deref().ok_or_else(|| AppError::internal("Projet public sans clé"))?;
         return SecretKey::from_base64(encoded);
     }
 
     let key = viewer.account_key().ok_or_else(project_not_found)?;
-    let wrapped = project
-        .wrapped_key
-        .as_deref()
-        .ok_or_else(|| AppError::internal("Projet sans clé"))?;
+    let wrapped = project.wrapped_key.as_deref().ok_or_else(|| AppError::internal("Projet sans clé"))?;
 
     unwrap_project_key(key, &project.id, wrapped)
 }
 
 /// Projet (déchiffré) si le visiteur y a accès.
-pub async fn find_for_viewer(
-    pool: &SqlitePool,
-    project_id: &str,
-    viewer: &Viewer,
-) -> AppResult<Option<Project>> {
+pub async fn find_for_viewer(pool: &SqlitePool, project_id: &str, viewer: &Viewer) -> AppResult<Option<Project>> {
     find_stored_for_viewer(pool, project_id, viewer)
         .await?
         .map(|project| reveal_for_viewer(project, viewer))
@@ -631,9 +538,7 @@ pub async fn list_for_viewer(pool: &SqlitePool, viewer: &Viewer) -> AppResult<Ve
         .bind(viewer.user_id())
         .fetch_all(pool)
         .await
-        .map_err(|e| {
-            AppError::database(&e).with_detail(format!("Échec de la liste des projets : {e}"))
-        })?;
+        .map_err(|e| AppError::database(&e).with_detail(format!("Échec de la liste des projets : {e}")))?;
 
     let mut projects = Vec::with_capacity(stored.len());
 
@@ -689,9 +594,7 @@ async fn insert_public_project(
     .bind(project_key.to_base64().as_str())
     .execute(pool)
     .await
-    .map_err(|e| {
-        AppError::database(&e).with_detail(format!("Échec de la création du projet : {e}"))
-    })?;
+    .map_err(|e| AppError::database(&e).with_detail(format!("Échec de la création du projet : {e}")))?;
 
     let project = find_for_viewer(pool, &id, &Viewer::Guest)
         .await?
@@ -732,9 +635,7 @@ pub async fn update_for_viewer(
     is_favorite: Option<bool>,
     is_archived: Option<bool>,
 ) -> AppResult<Project> {
-    let current = find_for_viewer(pool, project_id, viewer)
-        .await?
-        .ok_or_else(project_not_found)?;
+    let current = find_for_viewer(pool, project_id, viewer).await?.ok_or_else(project_not_found)?;
 
     let new_name = name.unwrap_or(&current.name).trim();
     let new_description = description.unwrap_or(&current.description).trim();
@@ -781,9 +682,7 @@ pub async fn update_for_viewer(
         .bind(viewer.user_id())
         .execute(pool)
         .await
-        .map_err(|e| {
-            AppError::database(&e).with_detail(format!("Échec de la mise à jour du projet : {e}"))
-        })?;
+        .map_err(|e| AppError::database(&e).with_detail(format!("Échec de la mise à jour du projet : {e}")))?;
 
     if result.rows_affected() == 0 {
         return Err(project_not_found());
@@ -795,11 +694,7 @@ pub async fn update_for_viewer(
 }
 
 /// Enregistre l'ouverture d'un projet accessible au visiteur.
-pub async fn mark_opened_for_viewer(
-    pool: &SqlitePool,
-    project_id: &str,
-    viewer: &Viewer,
-) -> AppResult<Project> {
+pub async fn mark_opened_for_viewer(pool: &SqlitePool, project_id: &str, viewer: &Viewer) -> AppResult<Project> {
     let sql = format!("UPDATE projects SET last_opened_at = ? WHERE id = ? AND {VIEWER_ACCESS}");
 
     let result = sqlx::query(&sql)
@@ -808,17 +703,13 @@ pub async fn mark_opened_for_viewer(
         .bind(viewer.user_id())
         .execute(pool)
         .await
-        .map_err(|e| {
-            AppError::database(&e).with_detail(format!("Échec de l'ouverture du projet : {e}"))
-        })?;
+        .map_err(|e| AppError::database(&e).with_detail(format!("Échec de l'ouverture du projet : {e}")))?;
 
     if result.rows_affected() == 0 {
         return Err(project_not_found());
     }
 
-    find_for_viewer(pool, project_id, viewer)
-        .await?
-        .ok_or_else(project_not_found)
+    find_for_viewer(pool, project_id, viewer).await?.ok_or_else(project_not_found)
 }
 
 /// Duplique un projet accessible au visiteur. La copie garde la même
@@ -828,9 +719,7 @@ pub async fn duplicate_for_viewer(
     project_id: &str,
     viewer: &Viewer,
 ) -> AppResult<(Project, SecretKey)> {
-    let source = find_for_viewer(pool, project_id, viewer)
-        .await?
-        .ok_or_else(project_not_found)?;
+    let source = find_for_viewer(pool, project_id, viewer).await?.ok_or_else(project_not_found)?;
 
     let max_base_chars = MAX_NAME_CHARS - COPY_SUFFIX.chars().count();
     let base: String = source.name.chars().take(max_base_chars).collect();
@@ -873,9 +762,7 @@ pub async fn delete_for_viewer(pool: &SqlitePool, project_id: &str, viewer: &Vie
         .bind(viewer.user_id())
         .execute(pool)
         .await
-        .map_err(|e| {
-            AppError::database(&e).with_detail(format!("Échec de la suppression du projet : {e}"))
-        })?;
+        .map_err(|e| AppError::database(&e).with_detail(format!("Échec de la suppression du projet : {e}")))?;
 
     if result.rows_affected() == 0 {
         return Err(project_not_found());
@@ -904,9 +791,7 @@ pub async fn trash_for_viewer(pool: &SqlitePool, project_id: &str, viewer: &View
         .bind(viewer.user_id())
         .execute(pool)
         .await
-        .map_err(|e| {
-            AppError::database(&e).with_detail(format!("Échec de la mise à la corbeille du projet : {e}"))
-        })?;
+        .map_err(|e| AppError::database(&e).with_detail(format!("Échec de la mise à la corbeille du projet : {e}")))?;
 
     if result.rows_affected() == 0 {
         return Err(project_not_found());
@@ -918,17 +803,13 @@ pub async fn trash_for_viewer(pool: &SqlitePool, project_id: &str, viewer: &View
 /// Projets dans la corbeille accessibles au visiteur (déchiffrés), du plus
 /// récemment supprimé au plus ancien.
 pub async fn list_trash_for_viewer(pool: &SqlitePool, viewer: &Viewer) -> AppResult<Vec<Project>> {
-    let sql = format!(
-        "SELECT {COLUMNS} FROM projects WHERE {TRASH_ACCESS} ORDER BY deleted_at DESC"
-    );
+    let sql = format!("SELECT {COLUMNS} FROM projects WHERE {TRASH_ACCESS} ORDER BY deleted_at DESC");
 
     let stored = sqlx::query_as::<_, Project>(&sql)
         .bind(viewer.user_id())
         .fetch_all(pool)
         .await
-        .map_err(|e| {
-            AppError::database(&e).with_detail(format!("Échec de la liste de la corbeille : {e}"))
-        })?;
+        .map_err(|e| AppError::database(&e).with_detail(format!("Échec de la liste de la corbeille : {e}")))?;
 
     let mut projects = Vec::with_capacity(stored.len());
 
@@ -949,14 +830,8 @@ pub async fn list_trash_for_viewer(pool: &SqlitePool, viewer: &Viewer) -> AppRes
 }
 
 /// Sort un projet de la corbeille.
-pub async fn restore_for_viewer(
-    pool: &SqlitePool,
-    project_id: &str,
-    viewer: &Viewer,
-) -> AppResult<Project> {
-    let sql = format!(
-        "UPDATE projects SET deleted_at = NULL, updated_at = ? WHERE id = ? AND {TRASH_ACCESS}"
-    );
+pub async fn restore_for_viewer(pool: &SqlitePool, project_id: &str, viewer: &Viewer) -> AppResult<Project> {
+    let sql = format!("UPDATE projects SET deleted_at = NULL, updated_at = ? WHERE id = ? AND {TRASH_ACCESS}");
 
     let result = sqlx::query(&sql)
         .bind(crate::utils::now_utc())
@@ -964,17 +839,13 @@ pub async fn restore_for_viewer(
         .bind(viewer.user_id())
         .execute(pool)
         .await
-        .map_err(|e| {
-            AppError::database(&e).with_detail(format!("Échec de la restauration du projet : {e}"))
-        })?;
+        .map_err(|e| AppError::database(&e).with_detail(format!("Échec de la restauration du projet : {e}")))?;
 
     if result.rows_affected() == 0 {
         return Err(project_not_found());
     }
 
-    find_for_viewer(pool, project_id, viewer)
-        .await?
-        .ok_or_else(project_not_found)
+    find_for_viewer(pool, project_id, viewer).await?.ok_or_else(project_not_found)
 }
 
 /// Saisie de confirmation : le nom du projet, retapé (espaces de début et
@@ -1006,16 +877,13 @@ pub async fn purge_for_viewer(
     viewer: &Viewer,
     confirm_public: bool,
 ) -> AppResult<()> {
-    let visibility: Option<String> = sqlx::query_scalar(&format!(
-        "SELECT visibility FROM projects WHERE id = ? AND {TRASH_ACCESS}"
-    ))
-    .bind(project_id)
-    .bind(viewer.user_id())
-    .fetch_optional(pool)
-    .await
-    .map_err(|e| {
-        AppError::database(&e).with_detail(format!("Échec de la recherche du projet : {e}"))
-    })?;
+    let visibility: Option<String> =
+        sqlx::query_scalar(&format!("SELECT visibility FROM projects WHERE id = ? AND {TRASH_ACCESS}"))
+            .bind(project_id)
+            .bind(viewer.user_id())
+            .fetch_optional(pool)
+            .await
+            .map_err(|e| AppError::database(&e).with_detail(format!("Échec de la recherche du projet : {e}")))?;
 
     let Some(visibility) = visibility else {
         return Err(project_not_found());
@@ -1035,9 +903,7 @@ pub async fn purge_for_viewer(
         .bind(viewer.user_id())
         .execute(pool)
         .await
-        .map_err(|e| {
-            AppError::database(&e).with_detail(format!("Échec de la suppression du projet : {e}"))
-        })?;
+        .map_err(|e| AppError::database(&e).with_detail(format!("Échec de la suppression du projet : {e}")))?;
 
     if result.rows_affected() == 0 {
         return Err(project_not_found());
@@ -1049,8 +915,7 @@ pub async fn purge_for_viewer(
 /// Date limite de conservation : un projet mis à la corbeille avant elle
 /// est expiré.
 pub fn trash_cutoff(now: chrono::DateTime<chrono::Utc>) -> String {
-    (now - chrono::Duration::days(PROJECT_TRASH_DAYS))
-        .to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
+    (now - chrono::Duration::days(PROJECT_TRASH_DAYS)).to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
 }
 
 /// Efface les projets restés plus de `PROJECT_TRASH_DAYS` jours dans la
@@ -1087,14 +952,9 @@ pub async fn set_visibility(
     confirm_name: Option<&str>,
     new_private_key: Option<&SecretKey>,
 ) -> AppResult<Project> {
-    let viewer = Viewer::Account {
-        user_id: owner_id.to_owned(),
-        key: account_key.clone(),
-    };
+    let viewer = Viewer::Account { user_id: owner_id.to_owned(), key: account_key.clone() };
 
-    let current = find_stored_for_viewer(pool, project_id, &viewer)
-        .await?
-        .ok_or_else(project_not_found)?;
+    let current = find_stored_for_viewer(pool, project_id, &viewer).await?.ok_or_else(project_not_found)?;
 
     if current.visibility == target {
         return reveal_for_viewer(current, &viewer);
@@ -1163,17 +1023,13 @@ pub async fn set_visibility(
             .await
         }
     }
-    .map_err(|e| {
-        AppError::database(&e).with_detail(format!("Changement de visibilité impossible : {e}"))
-    })?;
+    .map_err(|e| AppError::database(&e).with_detail(format!("Changement de visibilité impossible : {e}")))?;
 
     if result.rows_affected() == 0 {
         return Err(project_not_found());
     }
 
-    find_for_viewer(pool, project_id, &viewer)
-        .await?
-        .ok_or_else(project_not_found)
+    find_for_viewer(pool, project_id, &viewer).await?.ok_or_else(project_not_found)
 }
 // ----------------------------------------------------------------------------
 // Projets d'exemple (voir `demo_service`)

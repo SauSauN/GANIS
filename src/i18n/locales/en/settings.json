@@ -157,7 +157,9 @@
     },
     "preview": {
       "title": "Preview",
-      "text": "Inspiration comes while writing: every project starts with a first sentence."
+      "text": "Inspiration comes while writing: every project starts with a first sentence.",
+      "apply": "Apply",
+      "hint": "Pick a size to see it here, then apply it to the whole interface."
     },
     "note": {
       "title": "Saved on this device",
@@ -250,7 +252,7 @@
         "black": "Black",
         "gold": "Gold"
       },
-      "reset": "Back to the default white frame"
+      "reset": "Default"
     },
     "moduleOrder": {
       "title": "Module order",

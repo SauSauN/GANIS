@@ -4,6 +4,7 @@ import { listen } from "@tauri-apps/api/event";
 import { FileDown, FileUp } from "lucide-react";
 import { isTauri } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { ignoreError } from "@/lib/problemReport";
 
 /** Étape envoyée par Rust (`commands/ganix.rs`) ; `null` : terminé. */
 type Stage = "data" | "files" | "verify" | "build";
@@ -58,7 +59,7 @@ export function GanixProgress() {
         if (cancelled) fn();
         else unlisten = fn;
       })
-      .catch(() => {});
+      .catch(ignoreError);
 
     return () => {
       cancelled = true;

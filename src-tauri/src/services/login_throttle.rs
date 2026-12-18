@@ -68,9 +68,7 @@ fn is_locked(entry: &Entry, now: Instant) -> bool {
 
 /// Retire les entrées devenues inutiles quand la table est pleine.
 fn prune(entries: &mut HashMap<String, Entry>, now: Instant) {
-    entries.retain(|_, entry| {
-        is_locked(entry, now) || now.duration_since(entry.last_failure) < FORGET_AFTER
-    });
+    entries.retain(|_, entry| is_locked(entry, now) || now.duration_since(entry.last_failure) < FORGET_AFTER);
 
     // Table encore pleine (essais massifs sur des noms différents) :
     // seuls les blocages en cours sont conservés.
@@ -87,9 +85,7 @@ impl LoginThrottle {
     fn entries(&self) -> MutexGuard<'_, HashMap<String, Entry>> {
         // Un verrou « empoisonné » (panique ailleurs) ne doit pas bloquer
         // définitivement la connexion : on récupère les données.
-        self.entries
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
+        self.entries.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
     /// Vérifie qu'une tentative de connexion est autorisée pour ce nom.
@@ -135,11 +131,8 @@ impl LoginThrottle {
             prune(&mut entries, now);
         }
 
-        let entry = entries.entry(key(username)).or_insert(Entry {
-            failures: 0,
-            last_failure: now,
-            locked_until: None,
-        });
+        let entry =
+            entries.entry(key(username)).or_insert(Entry { failures: 0, last_failure: now, locked_until: None });
 
         if now.duration_since(entry.last_failure) >= FORGET_AFTER {
             entry.failures = 0;
@@ -182,9 +175,7 @@ mod tests {
         let error = throttle.check_at("alice", now).unwrap_err();
         assert_eq!(error.code, ErrorCode::Forbidden);
 
-        assert!(throttle
-            .check_at("alice", now + BASE_LOCK + Duration::from_secs(1))
-            .is_ok());
+        assert!(throttle.check_at("alice", now + BASE_LOCK + Duration::from_secs(1)).is_ok());
     }
 
     #[test]

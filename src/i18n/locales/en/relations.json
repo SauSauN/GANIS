@@ -127,8 +127,9 @@
     "create": "Create relationship",
     "save": "Save",
     "cancel": "Cancel",
-    "delete": "Delete",
-    "deleteConfirm": "Permanently delete this relationship?",
+    "delete": "Break off",
+    "deleteConfirm": "Break off this relationship?",
+    "deleteDescription": "The link between these two characters disappears from their sheets and the graph. You can restore it from the trash for 30 days.",
     "missingCharacters": "Choose both characters.",
     "sameCharacter": "Choose two different characters.",
     "moreDetails": "More details"

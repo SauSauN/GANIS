@@ -126,7 +126,15 @@ export function useArtExportItems(input: ArtExportInput): MenuItem[] {
     { id: "art-pdf", label: busy ? t("artExport.busy") : t("artExport.pdf"), icon: FileType, separated: true, disabled, run: () => void run("pdf") },
     { id: "art-zip", label: t("artExport.zip"), icon: FileImage, disabled, run: () => void run("zip") },
     ...(input.webtoon
-      ? [{ id: "art-strip", label: t("artExport.strip", { width: STRIP_WIDTH, height: STRIP_SLICE }), icon: ScrollText, disabled, run: () => void run("strip") }]
+      ? [
+          {
+            id: "art-strip",
+            label: t("artExport.strip", { width: STRIP_WIDTH, height: STRIP_SLICE }),
+            icon: ScrollText,
+            disabled,
+            run: () => void run("strip"),
+          },
+        ]
       : []),
   ];
 }

@@ -13,12 +13,12 @@
 //! récupération par e-mail) revient à ajouter un type de verrou ici.
 
 use crate::error::{AppError, AppResult};
+use crate::security::aad;
 use crate::security::crypto::{self, KdfParams, SecretKey};
 use crate::security::recovery_key::RecoveryKey;
-use crate::security::aad;
 use crate::utils::{new_id, now_utc, run_blocking};
-use zeroize::Zeroizing;
 use sqlx::{SqliteConnection, SqlitePool};
+use zeroize::Zeroizing;
 
 /// Type de verrou.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -59,24 +59,13 @@ impl NewSlot {
     /// Enferme `account_key` avec une clé dérivée de `secret`.
     ///
     /// Calcul coûteux (Argon2id) : à faire hors de toute transaction.
-    pub fn seal(
-        user_id: &str,
-        kind: SlotKind,
-        secret: &[u8],
-        account_key: &SecretKey,
-    ) -> AppResult<Self> {
+    pub fn seal(user_id: &str, kind: SlotKind, secret: &[u8], account_key: &SecretKey) -> AppResult<Self> {
         let salt = crypto::generate_salt();
         let params = KdfParams::CURRENT;
         let kek = crypto::derive_key(secret, &salt, params)?;
-        let wrapped_key =
-            crypto::wrap_key(&kek, &aad::key_slot(user_id, kind.as_str()), account_key)?;
+        let wrapped_key = crypto::wrap_key(&kek, &aad::key_slot(user_id, kind.as_str()), account_key)?;
 
-        Ok(Self {
-            kind,
-            salt,
-            params,
-            wrapped_key,
-        })
+        Ok(Self { kind, salt, params, wrapped_key })
     }
 
     /// Comme [`NewSlot::seal`], mais le calcul Argon2id est fait sur un fil
@@ -122,40 +111,22 @@ pub struct NewKeyring {
 pub fn build_keyring(user_id: &str, password: &str, with_recovery: bool) -> AppResult<NewKeyring> {
     let account_key = SecretKey::generate();
 
-    let mut slots = vec![NewSlot::seal(
-        user_id,
-        SlotKind::Password,
-        password.as_bytes(),
-        &account_key,
-    )?];
+    let mut slots = vec![NewSlot::seal(user_id, SlotKind::Password, password.as_bytes(), &account_key)?];
 
     let recovery_key = if with_recovery {
         let key = RecoveryKey::generate();
-        slots.push(NewSlot::seal(
-            user_id,
-            SlotKind::Recovery,
-            key.secret_bytes(),
-            &account_key,
-        )?);
+        slots.push(NewSlot::seal(user_id, SlotKind::Recovery, key.secret_bytes(), &account_key)?);
         Some(key)
     } else {
         None
     };
 
-    Ok(NewKeyring {
-        account_key,
-        recovery_key,
-        slots,
-    })
+    Ok(NewKeyring { account_key, recovery_key, slots })
 }
 
 /// Comme [`build_keyring`], mais les calculs Argon2id sont faits sur un fil
 /// dédié pour ne pas bloquer les autres commandes.
-pub async fn build_keyring_off_thread(
-    user_id: &str,
-    password: &str,
-    with_recovery: bool,
-) -> AppResult<NewKeyring> {
+pub async fn build_keyring_off_thread(user_id: &str, password: &str, with_recovery: bool) -> AppResult<NewKeyring> {
     let user_id = user_id.to_owned();
     let password = Zeroizing::new(password.to_owned());
 
@@ -181,19 +152,10 @@ const ON_CONFLICT_REPLACE: &str = r#"
         updated_at = excluded.updated_at
 "#;
 
-async fn write_slot(
-    conn: &mut SqliteConnection,
-    user_id: &str,
-    slot: &NewSlot,
-    replace: bool,
-) -> AppResult<()> {
+async fn write_slot(conn: &mut SqliteConnection, user_id: &str, slot: &NewSlot, replace: bool) -> AppResult<()> {
     let now = now_utc();
 
-    let sql = if replace {
-        format!("{INSERT_SLOT}{ON_CONFLICT_REPLACE}")
-    } else {
-        INSERT_SLOT.to_owned()
-    };
+    let sql = if replace { format!("{INSERT_SLOT}{ON_CONFLICT_REPLACE}") } else { INSERT_SLOT.to_owned() };
 
     sqlx::query(&sql)
         .bind(new_id())
@@ -243,13 +205,12 @@ pub async fn delete_slot(pool: &SqlitePool, user_id: &str, kind: SlotKind) -> Ap
 
 /// Indique si le compte a un verrou de ce type.
 pub async fn has_slot(pool: &SqlitePool, user_id: &str, kind: SlotKind) -> AppResult<bool> {
-    let found: Option<i64> =
-        sqlx::query_scalar("SELECT 1 FROM user_key_slots WHERE user_id = ? AND kind = ?")
-            .bind(user_id)
-            .bind(kind.as_str())
-            .fetch_optional(pool)
-            .await
-            .map_err(|e| AppError::database(&e).with_detail(format!("Lecture du verrou : {e}")))?;
+    let found: Option<i64> = sqlx::query_scalar("SELECT 1 FROM user_key_slots WHERE user_id = ? AND kind = ?")
+        .bind(user_id)
+        .bind(kind.as_str())
+        .fetch_optional(pool)
+        .await
+        .map_err(|e| AppError::database(&e).with_detail(format!("Lecture du verrou : {e}")))?;
 
     Ok(found.is_some())
 }
@@ -315,13 +276,10 @@ const KDF_MAX_PARALLELISM: u32 = 16;
 /// Lit et vérifie les paramètres de dérivation d'un verrou.
 fn checked_params(row: &SlotRow) -> AppResult<KdfParams> {
     let read = |value: i64, max: u32| {
-        u32::try_from(value)
-            .ok()
-            .filter(|value| (1..=max).contains(value))
-            .ok_or_else(|| {
-                AppError::internal("Paramètre de dérivation invalide")
-                    .with_detail(format!("Valeur hors limites dans user_key_slots : {value}"))
-            })
+        u32::try_from(value).ok().filter(|value| (1..=max).contains(value)).ok_or_else(|| {
+            AppError::internal("Paramètre de dérivation invalide")
+                .with_detail(format!("Valeur hors limites dans user_key_slots : {value}"))
+        })
     };
 
     Ok(KdfParams {
@@ -338,10 +296,7 @@ fn checked_params(row: &SlotRow) -> AppResult<KdfParams> {
 pub async fn burn_equivalent_work(secret: &[u8]) {
     let secret = Zeroizing::new(secret.to_vec());
 
-    let _ = run_blocking(move || {
-        crypto::derive_key(&secret, &crypto::generate_salt(), KdfParams::CURRENT)
-    })
-    .await;
+    let _ = run_blocking(move || crypto::derive_key(&secret, &crypto::generate_salt(), KdfParams::CURRENT)).await;
 }
 
 #[cfg(test)]
@@ -350,15 +305,9 @@ mod tests {
     use sqlx::sqlite::SqlitePoolOptions;
 
     async fn pool_with_user(user_id: &str) -> SqlitePool {
-        let pool = SqlitePoolOptions::new()
-            .max_connections(1)
-            .connect("sqlite::memory:")
-            .await
-            .unwrap();
+        let pool = SqlitePoolOptions::new().max_connections(1).connect("sqlite::memory:").await.unwrap();
 
-        crate::db::migrations::run_migrations(&pool, &crate::db::migrations::APP_MIGRATOR)
-            .await
-            .unwrap();
+        crate::db::migrations::run_migrations(&pool, &crate::db::migrations::APP_MIGRATOR).await.unwrap();
 
         sqlx::query(
             "INSERT INTO users (id, username, password_hash, password_salt, role, created_at, updated_at) \
@@ -385,21 +334,13 @@ mod tests {
         let keyring = build_keyring("u1", "motdepasse1", true).unwrap();
         save_all(&pool, "u1", &keyring).await;
 
-        let by_password = unlock(&pool, "u1", SlotKind::Password, b"motdepasse1")
-            .await
-            .unwrap()
-            .unwrap()
-            .unwrap();
-        let by_recovery = unlock(
-            &pool,
-            "u1",
-            SlotKind::Recovery,
-            keyring.recovery_key.as_ref().unwrap().secret_bytes(),
-        )
-        .await
-        .unwrap()
-        .unwrap()
-        .unwrap();
+        let by_password = unlock(&pool, "u1", SlotKind::Password, b"motdepasse1").await.unwrap().unwrap().unwrap();
+        let by_recovery =
+            unlock(&pool, "u1", SlotKind::Recovery, keyring.recovery_key.as_ref().unwrap().secret_bytes())
+                .await
+                .unwrap()
+                .unwrap()
+                .unwrap();
 
         assert_eq!(by_password.as_bytes(), keyring.account_key.as_bytes());
         assert_eq!(by_recovery.as_bytes(), keyring.account_key.as_bytes());
@@ -416,11 +357,7 @@ mod tests {
         assert!(insert_slot(&mut conn, "u1", &second.slots[0]).await.is_err());
         drop(conn);
 
-        let key = unlock(&pool, "u1", SlotKind::Password, b"motdepasse1")
-            .await
-            .unwrap()
-            .unwrap()
-            .unwrap();
+        let key = unlock(&pool, "u1", SlotKind::Password, b"motdepasse1").await.unwrap().unwrap().unwrap();
         assert_eq!(key.as_bytes(), first.account_key.as_bytes());
     }
 
@@ -447,22 +384,14 @@ mod tests {
         let keyring = build_keyring("u1", "ancien123", true).unwrap();
         save_all(&pool, "u1", &keyring).await;
 
-        let slot = NewSlot::seal("u1", SlotKind::Password, b"nouveau123", &keyring.account_key)
-            .unwrap();
+        let slot = NewSlot::seal("u1", SlotKind::Password, b"nouveau123", &keyring.account_key).unwrap();
         let mut conn = pool.acquire().await.unwrap();
         replace_slot(&mut conn, "u1", &slot).await.unwrap();
         drop(conn);
 
-        assert!(matches!(
-            unlock(&pool, "u1", SlotKind::Password, b"ancien123").await.unwrap(),
-            Some(None)
-        ));
+        assert!(matches!(unlock(&pool, "u1", SlotKind::Password, b"ancien123").await.unwrap(), Some(None)));
 
-        let key = unlock(&pool, "u1", SlotKind::Password, b"nouveau123")
-            .await
-            .unwrap()
-            .unwrap()
-            .unwrap();
+        let key = unlock(&pool, "u1", SlotKind::Password, b"nouveau123").await.unwrap().unwrap().unwrap();
         assert_eq!(key.as_bytes(), keyring.account_key.as_bytes());
     }
 
@@ -473,27 +402,19 @@ mod tests {
         save_all(&pool, "u1", &keyring).await;
 
         let secret = SecretKey::generate();
-        let slot = NewSlot::seal("u1", SlotKind::Email, secret.as_bytes(), &keyring.account_key)
-            .unwrap();
+        let slot = NewSlot::seal("u1", SlotKind::Email, secret.as_bytes(), &keyring.account_key).unwrap();
         let mut conn = pool.acquire().await.unwrap();
         replace_slot(&mut conn, "u1", &slot).await.unwrap();
         drop(conn);
 
         assert!(has_slot(&pool, "u1", SlotKind::Email).await.unwrap());
 
-        let key = unlock(&pool, "u1", SlotKind::Email, secret.as_bytes())
-            .await
-            .unwrap()
-            .unwrap()
-            .unwrap();
+        let key = unlock(&pool, "u1", SlotKind::Email, secret.as_bytes()).await.unwrap().unwrap().unwrap();
         assert_eq!(key.as_bytes(), keyring.account_key.as_bytes());
 
         // Un autre secret n'ouvre rien.
         let other = SecretKey::generate();
-        assert!(matches!(
-            unlock(&pool, "u1", SlotKind::Email, other.as_bytes()).await.unwrap(),
-            Some(None)
-        ));
+        assert!(matches!(unlock(&pool, "u1", SlotKind::Email, other.as_bytes()).await.unwrap(), Some(None)));
 
         assert!(delete_slot(&pool, "u1", SlotKind::Email).await.unwrap());
         assert!(!has_slot(&pool, "u1", SlotKind::Email).await.unwrap());
@@ -545,9 +466,6 @@ mod tests {
         insert_slot(&mut conn, "u2", &keyring.slots[0]).await.unwrap();
         drop(conn);
 
-        assert!(matches!(
-            unlock(&pool, "u2", SlotKind::Password, b"motdepasse1").await.unwrap(),
-            Some(None)
-        ));
+        assert!(matches!(unlock(&pool, "u2", SlotKind::Password, b"motdepasse1").await.unwrap(), Some(None)));
     }
 }

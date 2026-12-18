@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { readStored, writeStored } from "@/lib/storage";
 
 export type Theme = "light" | "dark";
 
@@ -10,7 +11,7 @@ const EVENT = "ganis:theme-change";
 
 function readStoredMode(): ThemeMode | null {
   try {
-    const saved = localStorage.getItem(KEY);
+    const saved = readStored(KEY);
 
     if (saved === "light" || saved === "dark" || saved === "system") {
       return saved;
@@ -52,7 +53,7 @@ export function getInitialTheme(): Theme {
 /** Enregistre le choix de thème et l'applique immédiatement. */
 export function setThemeMode(mode: ThemeMode) {
   try {
-    localStorage.setItem(KEY, mode);
+    writeStored(KEY, mode);
   } catch {
     /* ignoré */
   }

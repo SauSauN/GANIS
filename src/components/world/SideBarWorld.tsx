@@ -13,6 +13,7 @@ import type { WorldModule } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
 import { SkeletonTree } from "@/components/ui/skeleton";
 import { readStored, writeStored } from "@/lib/storage";
+import { loose } from "@/i18n/loose";
 
 /** Clé d'un groupe replié (catégorie, ou `null` pour les types inconnus). */
 const groupKey = (category: string | null) => category ?? "_other";
@@ -56,7 +57,7 @@ export function SideBarWorld({
   onOpenFeature: (featureId: string) => void;
 }) {
   const { t: typed } = useTranslation("world");
-  const t = typed as unknown as (key: string, options?: Record<string, unknown>) => string;
+  const t = loose(typed);
   const { entries, settings, loaded, error } = useWorldEntries(projectId, module);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [closedGroups, setClosedGroups] = useState<Set<string>>(() => recallGroups(module));

@@ -16,47 +16,52 @@ import type { ProjectVisibility } from "./ProjectVisibility";
  * au frontend. Ils sont stockés en base comme `INTEGER` (0 ou 1)
  * et convertis automatiquement en `bool` par `sqlx`.
  */
-export type Project = { id: string, name: string, description: string, 
-/**
- * Colonne SQL : `project_type`
- * Nom JSON/frontend : `type`
- */
-type: ProjectType, status: ProjectStatus, 
-/**
- * Colonne SQL : `is_favorite`
- * Nom JSON/frontend : `isFavorite`
- */
-isFavorite: boolean, 
-/**
- * Colonne SQL : `is_archived`
- * Nom JSON/frontend : `isArchived`
- */
-isArchived: boolean, 
-/**
- * Colonne SQL : `created_at`
- * Nom JSON/frontend : `createdAt`
- */
-createdAt: string, 
-/**
- * Colonne SQL : `updated_at`
- * Nom JSON/frontend : `updatedAt`
- */
-updatedAt: string, 
-/**
- * Colonne SQL : `last_opened_at`
- * Nom JSON/frontend : `lastOpenedAt`
- *
- * `None` tant que le projet n'a jamais été ouvert.
- */
-lastOpenedAt: string | null, 
-/**
- * Projet privé (chiffré, lié à un compte) ou public (sans connexion).
- */
-visibility: ProjectVisibility, 
-/**
- * Colonne SQL : `deleted_at`
- * Nom JSON/frontend : `deletedAt`
- *
- * Date de mise à la corbeille ; `None` pour un projet actif.
- */
-deletedAt: string | null, };
+export type Project = {
+  id: string;
+  name: string;
+  description: string;
+  /**
+   * Colonne SQL : `project_type`
+   * Nom JSON/frontend : `type`
+   */
+  type: ProjectType;
+  status: ProjectStatus;
+  /**
+   * Colonne SQL : `is_favorite`
+   * Nom JSON/frontend : `isFavorite`
+   */
+  isFavorite: boolean;
+  /**
+   * Colonne SQL : `is_archived`
+   * Nom JSON/frontend : `isArchived`
+   */
+  isArchived: boolean;
+  /**
+   * Colonne SQL : `created_at`
+   * Nom JSON/frontend : `createdAt`
+   */
+  createdAt: string;
+  /**
+   * Colonne SQL : `updated_at`
+   * Nom JSON/frontend : `updatedAt`
+   */
+  updatedAt: string;
+  /**
+   * Colonne SQL : `last_opened_at`
+   * Nom JSON/frontend : `lastOpenedAt`
+   *
+   * `None` tant que le projet n'a jamais été ouvert.
+   */
+  lastOpenedAt: string | null;
+  /**
+   * Projet privé (chiffré, lié à un compte) ou public (sans connexion).
+   */
+  visibility: ProjectVisibility;
+  /**
+   * Colonne SQL : `deleted_at`
+   * Nom JSON/frontend : `deletedAt`
+   *
+   * Date de mise à la corbeille ; `None` pour un projet actif.
+   */
+  deletedAt: string | null;
+};

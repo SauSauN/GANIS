@@ -6,16 +6,7 @@ use serde::{Deserialize, Serialize};
 ///
 /// Le rôle détermine les privilèges et les actions autorisées.
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
-#[derive(
-    Debug,
-    Clone,
-    Copy,
-    PartialEq,
-    Eq,
-    Serialize,
-    Deserialize,
-    sqlx::Type,
-)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "lowercase")]
 #[sqlx(type_name = "TEXT")]
 #[sqlx(rename_all = "lowercase")]

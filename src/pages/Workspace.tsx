@@ -33,7 +33,7 @@ import { GanixPackageExportDialog } from "@/components/projects/GanixPackageExpo
 import { GanixPackageImportDialog } from "@/components/projects/GanixPackageImportDialog";
 import { PACKAGE_OPENED_HERE } from "@/components/projects/GanixPackageOpenListener";
 import type { PackageFile } from "@/lib/ganixpkg";
-import { WORLD_MODULES } from "@/lib/world";
+import { WORKSPACE_MODULE, WORLD_MODULES, worldModuleOfWorkspace } from "@/lib/world";
 import { useLocationStore } from "@/stores/locationStore";
 import { useSheetDisplayStore } from "@/stores/sheetDisplayStore";
 import { useGlossaryStore } from "@/stores/glossaryStore";
@@ -77,8 +77,7 @@ import { toast } from "@/stores/toastStore";
 import { useReloadStore } from "@/stores/reloadStore";
 import { useCharacterStore } from "@/stores/characterStore";
 import { useEnabledWorldModules, useWorldStore } from "@/stores/worldStore";
-import { useNoteStore } from "@/stores/noteStore";
-import { useBoardStore } from "@/stores/boardStore";
+import { useTabLabelSources } from "@/pages/useTabLabelSources";
 import { useStructureStore } from "@/stores/structureStore";
 import { useProjectStore } from "@/stores/projectStore";
 import { useWritingTracker } from "@/stores/writingStore";
@@ -242,28 +241,8 @@ export default function Workspace() {
    */
   const seenRef = useRef(false);
 
-  /**
-   * Personnages chargés : le libellé d'un onglet de fiche est le nom du
-   * personnage (voir `findFeature`). S'abonner ici renomme l'onglet dès
-   * que le personnage est renommé.
-   */
-  useCharacterStore((state) => state.characters);
-
-  /** Même chose pour les fiches des éléments du découpage (« Chapitre 3 »). */
-  useStructureStore((state) => state.structure);
-
-  /** Et des notes (le titre de la note). */
-  useNoteStore((state) => state.notes);
-
-  /** Et des planches d'inspiration (leur nom). */
-  useBoardStore((state) => state.boards);
-
-  /** Et des objets, de la faune et de la flore (nom de la fiche). */
-  useWorldStore((state) => state.item.entries);
-  useWorldStore((state) => state.species.entries);
-  useWorldStore((state) => state.faction.entries);
-  useWorldStore((state) => state.people.entries);
-  useWorldStore((state) => state.magic.entries);
+  // Onglets de fiche renommés dès que l'élément l'est.
+  useTabLabelSources();
 
   /**
    * Objets, faune et flore : modules facultatifs, dans la barre de gauche
@@ -271,17 +250,21 @@ export default function Workspace() {
    * qu'on les parcourt : retour aux détails du projet.
    */
   const worldModules = useEnabledWorldModules(projectId ?? "");
+  /** Module facultatif du monde (objets, faune et flore…) désactivé ; `false` pour les autres modules. */
+  const worldModuleDisabled = (id: string) => {
+    const module = worldModuleOfWorkspace(id);
+    return module !== null && !worldModules[module];
+  };
+  /** Module facultatif du monde activé ; `false` pour les autres modules. */
+  const worldModuleEnabled = (id: string) => {
+    const module = worldModuleOfWorkspace(id);
+    return module !== null && worldModules[module];
+  };
   useEffect(() => {
     if (!worldModules.loaded) return;
-    setActiveModule((current) =>
-      (current === "items" && !worldModules.item) ||
-      (current === "species" && !worldModules.species) ||
-      (current === "factions" && !worldModules.faction) ||
-      (current === "peoples" && !worldModules.people) ||
-      (current === "magic" && !worldModules.magic)
-        ? "details"
-        : current,
-    );
+    setActiveModule((current) => (worldModuleDisabled(current) ? "details" : current));
+    // Les drapeaux des modules suffisent : `worldModuleDisabled` les lit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [worldModules.loaded, worldModules.item, worldModules.species, worldModules.faction, worldModules.people, worldModules.magic]);
 
   /** Onglets avec des modifications non enregistrées (point ● sur l'onglet). */
@@ -569,12 +552,31 @@ export default function Workspace() {
 
   useEffect(() => {
     if (!projectType) return;
-    if (activeModule === "items" && worldModules.item) showTutorialOnce("items");
-    if (activeModule === "species" && worldModules.species) showTutorialOnce("species");
-    if (activeModule === "factions" && worldModules.faction) showTutorialOnce("factions");
-    if (activeModule === "peoples" && worldModules.people) showTutorialOnce("peoples");
-    if (activeModule === "magic" && worldModules.magic) showTutorialOnce("magic");
+    const module = worldModuleOfWorkspace(activeModule);
+    if (module && worldModules[module]) showTutorialOnce(WORKSPACE_MODULE[module]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectType, activeModule, worldModules.item, worldModules.species, worldModules.faction, worldModules.people, worldModules.magic]);
+
+  /**
+   * Plein écran (double-clic sur un onglet, lecture ▶) : Échap rend la
+   * disposition habituelle, comme partout ailleurs. Sauf pendant une saisie
+   * (Échap y a son propre rôle) ou quand une fenêtre, un menu ou une liste
+   * ouverte l'utilise déjà.
+   */
+  useEffect(() => {
+    if (!maximized || activeTab === null) return;
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable='true'], [role='dialog'], [role='menu'], [role='listbox']")) return;
+      if (document.querySelector("[role='dialog'], [role='alertdialog'], [role='menu']")) return;
+      setMaximized(false);
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [maximized, activeTab]);
 
   /**
    * Si le projet est inexistant ou a été supprimé,
@@ -1027,13 +1029,16 @@ export default function Workspace() {
                AUCUN ONGLET OUVERT
                ----------------------------------------------------- */
             <main className="flex flex-1 items-center justify-center p-6">
-              {/* Le logo de GANIS au trait (sans le « G »), seul : aucun texte
-                  visible (le titre reste lisible par les lecteurs d'écran). */}
+              {/* Cadre vide : le logo de GANIS au trait (sans le « G ») et un
+                  texte qui dit quoi faire, sans bouton. */}
               <div className="flex select-none flex-col items-center gap-4 text-center">
                 {/* Couleur des icônes de la barre de gauche, un tout petit peu plus
                     foncée ; elle suit le thème. */}
                 <GanisMark letter={false} className="size-32 text-[color-mix(in_oklab,var(--muted-foreground)_88%,black)] sm:size-40" />
-                <p className="sr-only">{t("empty.title")}</p>
+                <div className="space-y-1">
+                  <p className="text-base font-medium">{t("empty.title")}</p>
+                  <p className="max-w-sm text-sm text-muted-foreground">{t("empty.hint")}</p>
+                </div>
               </div>
             </main>
           )}
@@ -1070,6 +1075,7 @@ export default function Workspace() {
       {/* Mode de démarrage du type de projet et tutoriels des modules */}
       <TutorialDialog
         projectType={project.type}
+        isModuleEnabled={worldModuleEnabled}
         onOpenFeature={(id) => {
           setMaximized(false);
           openFeature(id);

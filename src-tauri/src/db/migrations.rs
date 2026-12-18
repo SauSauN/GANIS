@@ -16,9 +16,6 @@ pub static PROJECT_MIGRATOR: Migrator = sqlx::migrate!("./migrations/project");
 
 /// Exécute les migrations d'un migrateur sur une base de données.
 pub async fn run_migrations(pool: &SqlitePool, migrator: &Migrator) -> AppResult<()> {
-    migrator
-        .run(pool)
-        .await
-        .map_err(|e| AppError::database(e).with_detail("Échec de l'exécution des migrations"))?;
+    migrator.run(pool).await.map_err(|e| AppError::database(e).with_detail("Échec de l'exécution des migrations"))?;
     Ok(())
 }
