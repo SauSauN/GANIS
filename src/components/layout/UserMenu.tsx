@@ -109,8 +109,8 @@ export function UserMenu() {
   }, [open]);
 
   // Sans compte (espace public, après « Commencer ») : le menu donne aussi
-  // accès aux paramètres généraux et aux packages. La langue reste dans la
-  // barre du haut et « Se connecter » à côté du menu.
+  // accès aux paramètres généraux, aux packages et à la langue. « Se
+  // connecter » reste à côté du menu.
   if (!user && !guest) {
     return null;
   }
@@ -159,11 +159,11 @@ export function UserMenu() {
             {t("packages")}
           </button>
 
+          {/* Langue de l'interface (connecté ou dans l'espace public ; avant, dans la barre du haut) */}
+          <LanguageItem />
+
           {user && (
             <>
-              {/* Langue de l'interface (une fois connecté ; avant, dans la barre du haut) */}
-              <LanguageItem />
-
               <div className="my-1 h-px bg-border" />
 
               <button type="button" data-close onClick={handleLogout} className={cn(itemClass, "text-destructive hover:bg-destructive/10")}>

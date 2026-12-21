@@ -174,6 +174,7 @@ pub fn run() {
             None,
         ))))
         // `.ganixpkg` ouvert par double-clic au lancement de GANIS.
+        .manage(commands::ganixpkg::PendingData::default())
         .manage(commands::ganixpkg::OpenedPackage(std::sync::Mutex::new(commands::ganixpkg::package_in_args(
             std::env::args(),
             None,
@@ -341,6 +342,9 @@ pub fn run() {
             commands::ganix::cancel_ganix_import,
             commands::ganixpkg::export_package,
             commands::ganixpkg::open_package,
+            commands::ganixpkg::list_package_sheets,
+            commands::ganixpkg::export_sheets,
+            commands::ganixpkg::import_sheets,
             commands::synopsis::get_synopsis,
             commands::synopsis::update_synopsis,
             commands::project_images::get_project_logo,

@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { api } from "@/lib/api";
+import i18n from "@/i18n";
+import { loose } from "@/i18n/loose";
 import {
+  applyPackage,
   buildPackageContent,
   exportableSections,
   isContentEmpty,
@@ -7,11 +11,12 @@ import {
   mergeTypes,
   mergeValues,
   packageSections,
+  SHEET_MODULES,
   structureSection,
   type PackageSources,
 } from "@/lib/ganixpkg";
 import { normalizeCoherenceSettings } from "@/lib/coherence/settings";
-import { sectionReplaces } from "@/components/projects/ganixPackageSummary";
+import { sectionLabel, sectionReplaces } from "@/components/projects/ganixPackageSummary";
 import type { Structure, WorldSettings } from "@/types";
 
 const structure: Structure = {
@@ -46,6 +51,47 @@ function sources(): PackageSources {
 }
 
 describe("paquets .ganixpkg", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("applique l'arborescence du panneau aux lieux, jamais aux personnages (refusée par Rust)", async () => {
+    const src = sources();
+    src.character = { detailLevel: "advanced", lists: {}, powersEnabled: false };
+    src.location = { detailLevel: "basic", customTypes: [], lists: {} };
+    src.display.push({ module: "location", showStory: false, showPlot: true, panelTree: false });
+    vi.spyOn(api, "getCharacterSettings").mockResolvedValue(src.character);
+    vi.spyOn(api, "getLocationSettings").mockResolvedValue(src.location);
+    vi.spyOn(api, "setCharacterDetailLevel").mockResolvedValue(undefined as never);
+    vi.spyOn(api, "setCharacterPowersEnabled").mockResolvedValue(undefined as never);
+    vi.spyOn(api, "setLocationDetailLevel").mockResolvedValue(undefined as never);
+    const display = vi.spyOn(api, "setSheetDisplay").mockResolvedValue(undefined as never);
+    const tree = vi.spyOn(api, "setPanelTree").mockImplementation(async (_project, module) => {
+      if (module === "character") throw new Error("Module inconnu.");
+      return undefined as never;
+    });
+
+    const selected = new Set(["sheet:character", "sheet:location"] as const);
+    const report = await applyPackage("p1", "novel", buildPackageContent(src, selected, new Set()), selected);
+
+    expect(report.failed).toEqual([]);
+    expect(report.applied).toEqual(["sheet:character", "sheet:location"]);
+    expect(display).toHaveBeenCalledWith("p1", "character", true, false);
+    expect(tree.mock.calls).toEqual([["p1", "location", false]]);
+  });
+
+  it("nomme chaque partie en clair, dans les deux langues", () => {
+    const sections = ["structure", ...SHEET_MODULES.map((m) => `sheet:${m}` as const), "glossary", "coherence", "manga"] as const;
+    for (const language of ["fr", "en"]) {
+      const t = loose(i18n.getFixedT(language));
+      for (const section of sections) {
+        expect(i18n.exists(`projects:ganixpkg.sections.${section.replace(":", "-")}`, { lng: language })).toBe(true);
+      }
+      expect(t("projects:ganixpkg.sections.sheet-character")).toBe(language === "fr" ? "Fiches des personnages" : "Character sheets");
+    }
+    for (const section of sections) expect(sectionLabel(section)).not.toMatch(/ganixpkg|^sheet|^character$/);
+  });
+
   it("propose les modules actifs, le glossaire et la cohérence", () => {
     expect(exportableSections(sources())).toEqual(["structure", "sheet:character", "sheet:location", "sheet:item", "sheet:magic", "glossary", "coherence"]);
   });

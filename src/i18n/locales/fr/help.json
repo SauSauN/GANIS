@@ -158,7 +158,8 @@
           "Fichier › Exporter le projet (.ganix), ou l'icône de téléchargement sur la carte du projet.",
           "Le fichier .ganix n'est pas chiffré : rangez-le en lieu sûr.",
           "« Importer un projet » (avec un compte) l'ajoute à votre espace privé, ou remplace un projet existant après une sauvegarde.",
-          "Dupliquez un projet pour essayer une variante sans toucher à l'original."
+          "Dupliquez un projet pour essayer une variante sans toucher à l'original.",
+          "Pour reprendre seulement quelques fiches dans un autre projet : Projet › Exporter des données, puis, dans l'autre projet, Projet › Importer un paquet."
         ]
       },
       "personalize": {
@@ -275,7 +276,8 @@
           "Édition › Coller fonctionne depuis le menu.",
           "Nouveau : Aide › Signaler un problème, pour copier les informations techniques utiles.",
           "Les messages d'enregistrement (réussite ou échec) s'affichent en notification en bas de l'écran : la page ne bouge plus.",
-          "Double-clic : sur une ligne du plan, de l'avancement ou de l'historique, et dans le sommaire de lecture, il ouvre la fiche ; sur l'en-tête d'une piste de la trame, il la renomme."
+          "Double-clic : sur une ligne du plan, de l'avancement ou de l'historique, et dans le sommaire de lecture, il ouvre la fiche ; sur l'en-tête d'une piste de la trame, il la renomme.",
+          "Nouveau : Projet › Exporter des données, pour reprendre des personnages, des lieux ou d'autres fiches dans un autre projet sans les ressaisir."
         ]
       }
     }
@@ -567,6 +569,9 @@
           "Chaque projet privé est chiffré : sans votre mot de passe, ses données sont illisibles. Les projets publics (créés sans compte) ne sont pas chiffrés et sont accessibles à toute personne qui utilise GANIS sur cet ordinateur.",
           "Exporter en .ganix (Fichier › Exporter) crée une copie complète du projet, à garder en sauvegarde ou à ouvrir sur un autre ordinateur. Attention : ce fichier n'est pas chiffré.",
           "Importer un .ganix (Fichier › Importer) ajoute le projet, ou remplace celui qui existe (l'ancienne version va d'abord dans la corbeille des projets, chiffrée, pendant 30 jours).",
+          "Exporter des modèles (Projet › Exporter des modèles) enregistre un fichier .ganixpkg avec la façon de travailler du projet : découpage, modèles de fiches, listes, mots du glossaire. Il ne contient aucune fiche ni aucun texte.",
+          "Exporter des données (Projet › Exporter des données) enregistre un fichier .ganixpkg avec les fiches que vous cochez : personnages, lieux, objets, faune et flore, factions, peuples, magie, avec leurs images et les liens entre elles. Attention : ce fichier n'est pas chiffré.",
+          "Importer un paquet (Projet › Importer un paquet) ouvre un .ganixpkg dans le projet ouvert : GANIS reconnaît seul s'il contient des modèles ou des fiches, et vous cochez ce que vous voulez reprendre. Aucune fiche existante n'est remplacée.",
           "Copies de sécurité (Paramètres du projet › Copies de sécurité) : GANIS copie le projet tout seul quand il a changé, à la fréquence choisie dans Paramètres › Enregistrement, à la déconnexion et avant chaque mise à jour. Les copies restent chiffrées. « Faire une copie maintenant » en crée une tout de suite ; « Restaurer » ramène le projet à l'état d'une copie, après avoir copié son état actuel pour pouvoir y revenir.",
           "GANIS fonctionne entièrement hors ligne."
         ]
@@ -632,6 +637,10 @@
         {
           "q": "Comment travailler sur un autre ordinateur ?",
           "a": "Exportez le projet en .ganix (Fichier › Exporter), copiez le fichier, puis importez-le dans GANIS sur l'autre ordinateur."
+        },
+        {
+          "q": "Comment reprendre un personnage dans un autre projet ?",
+          "a": "Dans le projet d'origine, choisissez Projet › Exporter des données, cochez le personnage (et ce qui lui est lié, si vous voulez), puis enregistrez le fichier sur votre ordinateur. Ouvrez l'autre projet, choisissez Projet › Importer un paquet et ouvrez ce fichier. Le personnage y arrive avec tous ses champs et ses images, et les deux fiches vivent ensuite chacune de leur côté. Ses scènes, sa trajectoire et vos notes restent dans le premier projet."
         },
         {
           "q": "Pourquoi les numéros de chapitres ne changent-ils pas quand je les déplace ?",

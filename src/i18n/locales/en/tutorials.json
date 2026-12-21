@@ -15,7 +15,11 @@
       "start": {
         "title": "Lay out your story",
         "text": "Start with a few lines: what is this novel about? The synopsis can later be the base of your editorial file.",
-        "points": ["Details › Project synopsis: summary, genres, subgenres and tone.", "Nothing is set in stone: come back to it as often as you need."]
+        "points": [
+          "Details › Project synopsis: summary, genres, subgenres and tone.",
+          "The “Versions” button keeps every state of the synopsis: rewrite without fear of losing the old one.",
+          "Nothing is set in stone: come back as often as you need."
+        ]
       },
       "plan": {
         "title": "Build the outline",
@@ -23,7 +27,9 @@
         "points": [
           "Structure › Story outline: add your parts, chapters and scenes.",
           "No need for parts: a chapter can sit directly at the root of the outline.",
-          "Moving a scene in the outline also moves it in the manuscript."
+          "Moving a scene in the outline also moves it in the manuscript.",
+          "“Move up” and “Move down” reorder items; automatic renumbering is turned on in Project settings › Structure.",
+          "Take a prologue or an interlude out of the numbering."
         ]
       },
       "write": {
@@ -31,44 +37,59 @@
         "text": "The text is written in the sheet of a scene, or of a chapter without scenes: the “Text” card. The “Writing” card keeps your goal and narration choices.",
         "points": [
           "Open a scene from the outline, then write in the “Text” card.",
-          "“Writing”: word goal, writing state, point of view, person and tense.",
+          "“Writing”: word goal, drafting status, point of view, person and tense.",
+          "Type “$$” then a few letters to cite a character, a location or a note: clicking the link opens its sheet.",
           "The text is saved with the sheet (Ctrl+S or autosave) and keeps its versions."
         ]
       },
       "import": {
         "title": "Already have a text?",
         "text": "Import a Word, Markdown or text file: GANIS splits it into parts, chapters and scenes.",
-        "points": ["Manuscript › Import a manuscript.", "Without an import, a scene can also use the text of a document filed on it."]
+        "points": [
+          "Manuscript › Import a manuscript: Word (.docx), Markdown (.md) or text (.txt).",
+          "“* * *” separators split scenes.",
+          "Check the proposed structure before importing; “Undo import” goes back.",
+          "Without importing, a scene can also take its text from a document stored on it."
+        ]
       },
       "manuscript": {
         "title": "Read and export the manuscript",
         "text": "The manuscript assembles the whole novel in one piece, in outline order. Nothing is copied: it is always up to date.",
         "points": [
-          "Manuscript › Manuscript, or the ▶ button in the title bar (F5) to read in the whole space.",
-          "Export to Word, PDF or text, with a title page and chapters starting on a new page."
+          "Manuscript › Manuscript: table of contents, word count and reading time.",
+          "The ▶ button in the title bar (F5) shows it full screen; press again to return to the editing layout.",
+          "Export to Word, PDF or text, with a title page and chapters on a new page.",
+          "Font, line spacing, indent, headers: Project settings › Export layout, starting from “Book” or “Submission manuscript”."
         ]
       },
       "progress": {
         "title": "Track your writing",
         "text": "Tracking gathers words and goals, from the whole novel down to the scene, and flags narration changes.",
         "points": [
-          "Filter chapters by state: to write, first draft, in revision, proofread, corrected.",
+          "Words per chapter, novel goal and words left.",
+          "Filter chapters by status: to write, first draft, in revision, reread, corrected.",
           "A scene whose person or tense differs from the rest of the novel is flagged.",
-          "Set a daily goal and follow your session and your streak."
+          "“Today”: daily goal, current session (“New session” starts from zero) and streak.",
+          "The status bar shows the words written today."
         ]
       },
       "replace": {
         "title": "Correct across the whole novel",
         "text": "A character changes name? Find and replace corrects a name or a word across all the scene text.",
-        "points": ["Manuscript › Find and replace."]
+        "points": [
+          "Manuscript › Find and replace: match case or whole word if needed.",
+          "Tick only the occurrences to replace.",
+          "A version of each changed scene is kept, and “Undo” reverts the whole replacement."
+        ]
       },
       "editorial": {
         "title": "Prepare the editorial file",
         "text": "The texts that present the novel to a publisher or an agent, independent from the synopsis.",
         "points": [
           "One-sentence pitch, short summary and long summary.",
-          "“Start from the synopsis” gives you a first base.",
-          "Each text is exported separately."
+          "“Start from the synopsis” gives a first draft.",
+          "Each text is exported separately and keeps its versions.",
+          "The export layout follows Project settings › Export layout."
         ]
       }
     }
@@ -83,28 +104,38 @@
         "text": "Start with a few lines: what is this series about, and in what tone?",
         "points": [
           "Details › Project synopsis: summary, genres, subgenres and tone.",
-          "Create your characters and locations whenever you like: panels can refer to them."
+          "Create your characters and locations whenever you like: panels can refer to them.",
+          "The “Versions” button keeps every state of the synopsis."
         ]
       },
       "plan": {
         "title": "Build the outline",
         "text": "A manga is split into volumes, chapters and pages. The outline decides the reading order.",
-        "points": ["Structure › Story outline: add a volume, then its chapters.", "For a comic or a one-shot, keep only the levels you need."]
+        "points": [
+          "Structure › Story outline: add a volume, then its chapters.",
+          "For a comic or a one-shot, keep only the levels you need.",
+          "Level names, numbering and colour are set in Project settings › Structure."
+        ]
       },
       "chapter": {
         "title": "Prepare a chapter",
         "text": "A chapter's sheet has its “Chapter script” card: what it must achieve, how many pages it aims for, and where it stands.",
-        "points": ["Narrative goal, target pages and status.", "“Add pages” creates several pages in one go."]
+        "points": [
+          "Narrative goal, target pages and status.",
+          "“Add pages” creates several pages at once.",
+          "The chapter summary becomes its explanation in the story reading."
+        ]
       },
       "panels": {
         "title": "Write the page, panel by panel",
         "text": "A page's “Panels” card describes what the reader sees: action, framing, characters and texts.",
         "points": [
-          "Texts: dialogue, thought, narration, sound effect, scenery text.",
+          "Texts: dialogue, thought, narration, sound effect, background text.",
           "Give a character a state (injury, outfit…): the Continuity view picks it up.",
-          "“Page turn”: plans a reveal for the next page.",
+          "“Page turn”: sets up a reveal for the next page.",
           "A page or panel with too much text is flagged.",
-          "Without art, the sheet shows a page template based on the number of panels: “Other layout” offers more."
+          "Without art, the sheet shows a page template based on the number of panels: “Other layout” suggests more.",
+          "Panels are found by search and kept in the page's versions."
         ]
       },
       "art": {
@@ -112,17 +143,20 @@
         "text": "Drop each piece of art on its page's sheet: it shows next to its panels.",
         "points": [
           "“Documents” card: “Add files”, or drag and drop.",
-          "A chapter's “Read the pages” chains its art.",
-          "Art filed on the chapter is shared out over its pages, in order."
+          "Put pages in order with Alt+↑ / Alt+↓.",
+          "A chapter's “Read the pages” plays its art in a row.",
+          "Art stored on the chapter is spread over its pages in order.",
+          "“Edit in its application” opens a file in Clip Studio or another program: each save is picked up."
         ]
       },
       "read": {
         "title": "Read and export the story",
         "text": "The story chapter by chapter: what each chapter is about, then what its pages show.",
         "points": [
-          "The table of contents, on the left, leads to a chapter; the pencil opens its sheet.",
+          "The table of contents on the left leads to a chapter; the pencil opens its sheet.",
+          "Panel details (framing, balloons, sound effects…) stay in the page sheets.",
           "“Export” saves the story as Word, PDF or text.",
-          "The ▶ button in the title bar (F5) starts reading in the whole space."
+          "The ▶ button in the title bar (F5) starts the full-screen reading."
         ]
       },
       "flatplan": {
@@ -130,33 +164,38 @@
         "text": "All of a volume's pages as spreads, in the chosen reading direction: empty, script written or art filed.",
         "points": [
           "Right to left for a manga, left to right for a comic.",
-          "The number of the first page decides which pages face each other.",
+          "The number of the first page decides facing pages.",
           "A reveal badly placed relative to the page turn is flagged.",
-          "Non-story pages (cover, title page, bonus…) are added below the spreads.",
-          "“Export the script” prepares the volume script for the artist."
+          "Extra pages (cover, title page, bonus…) are added under the spreads; covers have no folio.",
+          "“Export the script” prepares the volume's script for the artist: characters and locations first, folios, panels and texts."
         ]
       },
       "production": {
         "title": "Track production",
         "text": "Each page's step: storyboard, pencils, inks, screentones, lettering, then approval.",
         "points": [
-          "The chosen step is the last one finished.",
+          "The chosen stage is the last one finished.",
           "Tick several pages to move them forward at once.",
-          "The flatplan can show the steps in colour."
+          "In the flatplan, “Show: Production” displays the stages in colour."
         ]
       },
       "progress": {
         "title": "Track progress",
         "text": "Planned and written pages, statuses and text volume, chapter by chapter.",
         "points": [
-          "Set the alert thresholds: words per panel and words per page.",
-          "These alerts are only indicative: readability also depends on balloons and art."
+          "Planned and written pages, chapter by chapter.",
+          "Set the warning thresholds: words per panel and words per page.",
+          "These warnings are only a guide: readability also depends on balloons and art."
         ]
       },
       "continuity": {
         "title": "Keep continuity",
         "text": "Pick a character: every panel they appear in, with their state, location and moment.",
-        "points": ["See at a glance where their state changes.", "Filter by location to check a specific scene."]
+        "points": [
+          "Spot at a glance where their state changes.",
+          "Filter by location to check a specific scene.",
+          "The state is noted in the panel, on the page sheet."
+        ]
       }
     }
   },
@@ -168,32 +207,58 @@
       "start": {
         "title": "Lay out your story",
         "text": "Start with a few lines: what is this project about, and in what tone?",
-        "points": ["Details › Project synopsis: summary, genres, subgenres and tone."]
+        "points": [
+          "Details › Project synopsis: summary, genres, subgenres and tone.",
+          "The “Versions” button keeps every state of the synopsis.",
+          "Nothing is set in stone: come back as often as you need."
+        ]
       },
       "cast": {
         "title": "Create your characters",
         "text": "One sheet per character, from the simplest to the most detailed, then their relationships.",
-        "points": ["Characters › Create a character, or Ctrl+N in the module.", "The relationship graph shows who is linked to whom."]
+        "points": [
+          "Characters › Create a character, or Ctrl+N in the module.",
+          "The level of detail of the sheets is set in Project settings › Characters.",
+          "The relationship graph shows who is linked to whom.",
+          "Characters › Character arcs follows how they change over the story."
+        ]
       },
       "world": {
         "title": "Build your world",
         "text": "From the continent to the room: locations fit inside one another.",
-        "points": ["Need objects, animals or plants? Turn on those modules in the project settings."]
+        "points": [
+          "Locations › Create a location, then pick its type: the sheet adapts.",
+          "“Add a location in…” creates a location inside another one.",
+          "Need objects, animals, factions or magic? Turn these modules on in the project settings."
+        ]
       },
       "plan": {
         "title": "Split up the story",
         "text": "For this type of project, the outline offers by default: {{levels}}. You can rename these levels in the settings.",
-        "points": ["Structure › Story outline: add the items and arrange them.", "Each item has its sheet: summary, text, characters, locations and documents."]
+        "points": [
+          "Structure › Story outline: add items and arrange them.",
+          "Each item has its sheet: summary, text, characters, locations and documents.",
+          "Take an item out of the numbering for a prologue or an interlude."
+        ]
       },
       "plot": {
         "title": "Weave the plots",
         "text": "The board shows your plots in columns, time running downward, and their cause-and-effect links.",
-        "points": ["Double-click in a column to place an event.", "Attach an event to an outline item: it feeds the full read."]
+        "points": [
+          "Double-click in a column to place an event.",
+          "Drag a card's round handle to another card: impact, influence or crossing.",
+          "Attach an event to an outline item: it feeds the full reading.",
+          "Plot › Timeline places events by their date in the story."
+        ]
       },
       "read": {
         "title": "Read the whole story",
         "text": "The full read compiles the story in outline order: summaries, texts and documents, or otherwise the plot's events.",
-        "points": ["The ▶ button in the title bar (F5) shows it in the whole space.", "It can be exported to Word, PDF or text."]
+        "points": [
+          "The ▶ button in the title bar (F5) shows it full screen; press again to return to the editing layout.",
+          "It updates by itself when the outline changes.",
+          "It exports to Word, PDF or text."
+        ]
       }
     }
   },
@@ -205,62 +270,82 @@
       "start": {
         "title": "Set up your story",
         "text": "Start with a few lines: what is this film about, and in what tone?",
-        "points": ["Details › Project synopsis: summary, genres, subgenres and tone."]
+        "points": ["Details › Project synopsis: summary, genres, subgenres and tone.", "The synopsis then goes into the film pack."]
       },
       "cast": {
         "title": "Create your characters",
         "text": "One sheet per character: they are the ones who will speak the lines.",
         "points": [
           "Characters › Create a character, or Ctrl+N in the module.",
-          "Create your locations too: they are used in scene headings (INT. KITCHEN — NIGHT)."
+          "Create your locations too: they are used in scene headings (INT. KITCHEN — NIGHT).",
+          "Already have a screenplay? Screenplay › Import a screenplay takes a Fountain or Final Draft (.fdx) file and links or creates characters and locations."
         ]
       },
       "plan": {
         "title": "Break down the film",
         "text": "By default the outline offers: {{levels}}. You can rename these levels in the settings.",
-        "points": ["Structure › Story outline: add your acts, their sequences, then their scenes."]
+        "points": [
+          "Structure › Story outline: add your acts, their sequences, then their scenes.",
+          "Level names, numbering and colour are set in Project settings › Structure."
+        ]
       },
       "scene": {
         "title": "Write the scenes",
         "text": "Each scene sheet has its script: the heading, then actions, lines, transitions and shots, in standard format.",
         "points": [
+          "Heading: INT. or EXT., location and time of day.",
           "Ctrl+Enter moves to the next element; after a line, the other character answers.",
-          "Runtime is estimated at one script page per minute.",
-          "A sequence sheet tracks its writing status and runtime."
+          "Suggestions follow your typing: transitions, shots, character and location names.",
+          "Length is estimated at one script page per minute.",
+          "A sequence's sheet tracks its writing status and length."
         ]
       },
       "progress": {
         "title": "Track the film",
         "text": "Film tracking gathers the film sheet and progress: estimated vs target runtime, runtime of each act, status of the sequences.",
         "points": [
-          "Fill in the logline, target runtime and writer: they appear on the title page of the export.",
-          "Each act's share reveals an act that runs too long."
+          "Fill in the logline, target length and screenwriter: they appear on the export's title page.",
+          "Each act's share reveals an act that runs too long.",
+          "Place the structure beats (inciting incident, turning points, midpoint, climax): GANIS tells you if they fall too early or too late.",
+          "Each character's speaking time reads by act, with their longest absence."
         ]
       },
       "read": {
         "title": "Read and export the script",
         "text": "Script reading shows the whole film in screenplay format, scenes numbered.",
-        "points": ["The ▶ button in the title bar (F5) shows it full screen.", "Export to Word, PDF, text or Fountain (Final Draft, Highland, WriterDuet…)."]
+        "points": [
+          "The ▶ button in the title bar (F5) shows it full screen.",
+          "Export to Word, PDF, text or Fountain (Final Draft, Highland, WriterDuet…).",
+          "The PDF follows the standard format: Courier 12, “(MORE)” and “(CONT'D)”.",
+          "Picking an actor keeps only their scenes, for auditions."
+        ]
       },
       "continuity": {
         "title": "Check continuity",
         "text": "Where each character appears, in which state, with their lines, scene by scene.",
-        "points": ["The presence chart shows who appears in which sequence."]
+        "points": [
+          "The presence table shows who appears in which sequence.",
+          "Link characters in a scene's sheet, then note their state in its “Continuity” card."
+        ]
       },
       "board": {
         "title": "Rearrange on the index cards",
         "text": "One card per scene, in its act's colour: drag them between sequences to try another order.",
-        "points": ["Double-click a card to open the scene."]
+        "points": ["Double-click a card to open the scene.", "A card can change sequence by dragging it."]
       },
       "dossier": {
         "title": "Prepare the film dossier",
         "text": "In Film tracking, the film sheet holds the logline, pitch and statement of intent; “Export the dossier” adds the project synopsis, characters, step outline and treatment.",
-        "points": ["Nothing is written twice: the step outline and treatment come from the outline's summaries."]
+        "points": ["Nothing is written twice: the step outline and the treatment come from the outline summaries.", "The pack exports to Word, PDF or text."]
       },
       "breakdown": {
         "title": "Break it down for the shoot",
         "text": "For each scene, what production must plan; the shooting schedule groups scenes by set and time of day.",
-        "points": ["Lock scene numbers and start a coloured revision in script reading as the shoot approaches."]
+        "points": [
+          "For each scene: characters and their state, linked sheets, extras, props, costumes, effects…",
+          "The shooting schedule groups scenes by set, interior or exterior, day or night.",
+          "As the shoot nears, “Revisions” in the script reading locks scene numbers (an added scene becomes 12A) and marks each change with an asterisk."
+        ]
       }
     }
   },
@@ -272,22 +357,35 @@
       "create": {
         "title": "Create a character",
         "text": "Identity, appearance and personality: fill in only what is useful to you.",
-        "points": ["Each sheet opens in its own tab.", "Ctrl+N in the module creates a character."]
+        "points": [
+          "Each sheet opens in its own tab.",
+          "Ctrl+N in the module creates a character.",
+          "Characters › Character list: grid or table, with search, filters by role and status, and sorting."
+        ]
       },
       "level": {
         "title": "Choose the level of detail",
         "text": "Essential, intermediate or advanced: this level applies to all the project's sheets.",
-        "points": ["Fields already filled in are never erased when you change it."]
+        "points": [
+          "Fields already filled in are never erased when you change it.",
+          "Powers in your story? Turn on the “Powers” card in the same settings.",
+          "The suggested roles, genders and builds can be customised too."
+        ]
       },
       "images": {
         "title": "Add images",
         "text": "A main image, a reference gallery and a color palette on each sheet.",
-        "points": ["Drag your images straight onto the sheet.", "The palette's colors frame the portrait."]
+        "points": ["Drag your images straight onto the sheet.", "The palette colours frame the portrait.", "Accepted formats: PNG, JPEG, WebP and GIF."]
       },
       "relations": {
         "title": "Link them",
         "text": "Family, friendships, rivalries, alliances: the graph shows everyone at a glance.",
-        "points": ["Characters move freely in the graph.", "From the sheet, also link a character to their locations."]
+        "points": [
+          "Characters move freely in the graph.",
+          "Three views: Graph, Matrix and List; “Moment in the story” shows relationships at a given period.",
+          "“Tree” layout: a character's family tree, from “Family” relationships.",
+          "From the sheet, “Links with the world” also links a character to their locations, objects, factions…"
+        ]
       }
     }
   },
@@ -299,22 +397,33 @@
       "create": {
         "title": "Create a location",
         "text": "The type of a location (city, forest, palace…) chooses the fields on its sheet.",
-        "points": ["Each sheet has a banner, a gallery and a color palette."]
+        "points": [
+          "Each sheet has a banner, a gallery and a colour palette.",
+          "Ctrl+N in the module creates a location.",
+          "The sheet also lists the linked characters."
+        ]
       },
       "nest": {
         "title": "Fit locations inside one another",
         "text": "A continent contains kingdoms, which contain cities. The panel shows them as a tree.",
-        "points": ["“Add a place in…” creates a location inside another."]
+        "points": [
+          "“Add a location in…” creates a location inside another one.",
+          "The panel can also sort locations alphabetically (Project settings › Locations)."
+        ]
       },
       "types": {
         "title": "Add your own types",
         "text": "A particular universe? The project settings take your own location types and statuses.",
-        "points": []
+        "points": ["Each custom type goes in a category.", "The suggested statuses are edited from an add bar at the top of the list."]
       },
       "links": {
         "title": "Link them to the story",
         "text": "Characters linked to a location appear on its sheet, and structure items show their locations.",
-        "points": ["Where a character lives, works, grew up — with the story period if needed."]
+        "points": [
+          "Where a character lives, works, grew up — with the story period if needed.",
+          "A scene's sheet shows its locations, with their role.",
+          "The “Plot” and “Story” sections are shown from Project settings › Locations."
+        ]
       }
     }
   },
@@ -331,22 +440,25 @@
       "categories": {
         "title": "Keep the useful categories",
         "text": "Choose what your story needs: only these categories are offered when creating.",
-        "points": ["Add your own types and statuses.", "Set the level of detail of the module's sheets."]
+        "points": ["Add your own types and statuses.", "Set the level of detail of the module's sheets: changing it erases nothing."]
       },
       "create": {
         "title": "Create an object",
         "text": "Choose its type: the sheet adapts to a weapon, a vehicle, a phone…",
-        "points": ["Add an image, a gallery and a color palette.", "Ctrl+N in the module creates an object."]
+        "points": ["Add an image, a gallery and a colour palette.", "Ctrl+N in the module creates an object."]
       },
       "nest": {
         "title": "Arrange the objects",
         "text": "An object can be placed inside another, like a key in a chest. The panel shows them as a tree.",
-        "points": []
+        "points": ["An engine in a ship, a letter in a drawer: each stored object keeps its own sheet."]
       },
       "links": {
         "title": "Link them to the story",
         "text": "On the sheet, link an object to a character, a location or another object: “owns”, “is part of”…",
-        "points": ["Give a story period when an object changes hands."]
+        "points": [
+          "“Links with the world” › “Add a link”: who owns it, uses it or seeks it, and where it is.",
+          "Give a story period when an object changes hands."
+        ]
       }
     }
   },
@@ -358,27 +470,27 @@
       "enable": {
         "title": "Turn on the module",
         "text": "Fauna and flora is optional: it appears in the left bar only once turned on in the project settings.",
-        "points": ["Then choose the useful categories and the level of detail.", "Turning it off later deletes nothing."]
+        "points": ["Then choose fauna, flora or both, and the level of detail.", "Turning it off later deletes nothing."]
       },
       "nature": {
         "title": "Species or individual?",
         "text": "A sheet describes either a whole species (grey wolves, the moon rose), or a specific animal or plant (Lightning, the hero's horse).",
-        "points": ["Choose its nature when creating it: the sheet's fields adapt."]
+        "points": ["Choose its nature when creating it: the sheet's fields adapt.", "Add your own types in the module's settings."]
       },
       "hierarchy": {
         "title": "File individuals under their species",
         "text": "The panel shows species as a tree, with their individuals.",
-        "points": []
+        "points": ["An individual sits under its species, like in a folder."]
       },
       "character": {
         "title": "An animal can be a character",
         "text": "Your animal talks or has relationships? On its sheet, create its character sheet, or associate it with an existing character.",
-        "points": ["The two sheets stay linked."]
+        "points": ["Both sheets stay linked: the character's sheet shows it in return."]
       },
       "links": {
         "title": "Link them to the story",
         "text": "On the sheet, link them to characters, locations, objects and other species: “lives in”, “belongs to”…",
-        "points": ["Give a story period if needed."]
+        "points": ["Where it lives, what it eats, who it belongs to and what it is used for.", "Give a story period if needed."]
       }
     }
   },
@@ -400,17 +512,17 @@
       "branches": {
         "title": "Organise its branches",
         "text": "A faction can depend on another: a section of an order, a cell of a network, a family of a clan. The panel shows them as a tree.",
-        "points": []
+        "points": ["Each branch has its own sheet, with its members and links."]
       },
       "members": {
         "title": "Give it members",
         "text": "On the sheet, link characters to the faction: “leads”, “is a member of”, “founded”.",
-        "points": ["The links also appear on each character's sheet."]
+        "points": ["The links also appear on each character's sheet.", "The exact role (captain, spy…) goes in the link's detail."]
       },
       "relations": {
         "title": "Place it in the world",
         "text": "Allies and enemies, seat, territories and objects it controls: everything links from the links card.",
-        "points": ["Give a story period when an alliance is made or broken."]
+        "points": ["Give a story period when an alliance is made or broken.", "Plot › Consistency then flags what contradicts itself in these links."]
       }
     }
   },
@@ -422,27 +534,30 @@
       "enable": {
         "title": "Turn on the module",
         "text": "The module is optional: it only appears in the left bar once turned on in the project settings.",
-        "points": ["Then choose the useful categories: peoples, cultures, religions.", "Turning it off later deletes nothing."]
+        "points": ["Choose the useful categories: peoples, cultures, religions.", "Turning it off later deletes nothing."]
       },
       "create": {
         "title": "Create a sheet",
         "text": "Choose its type: the sheet adapts. A people has its appearance and customs, a language its writing, a deity its domains.",
-        "points": ["Ctrl+N in the module creates a sheet."]
+        "points": [
+          "Ctrl+N in the module creates a sheet.",
+          "Languages go in cultures and traditions; pantheons, deities, mythologies and prophecies in religions."
+        ]
       },
       "branches": {
         "title": "Organise them",
         "text": "A sheet can depend on another: wood elves within the elves, a heresy within its religion, a goddess within her pantheon.",
-        "points": []
+        "points": ["The panel shows them as a tree."]
       },
       "links": {
         "title": "Link them to the world",
         "text": "On the sheet, link characters: “belongs to”, “practises”, “speaks”, “worships”. Record where a people lives, too.",
-        "points": ["The “Who belongs” card groups them by role."]
+        "points": ["“Links with the world” groups them by role: members, practitioners, speakers, believers.", "Note also the powers a people masters."]
       },
       "existing": {
         "title": "With factions",
         "text": "The church, cult or clan that organises a people or a religion stays a faction: link it with “practises” or “belongs to”, without copying anything.",
-        "points": []
+        "points": ["A religion (its beliefs, its rites) lives here; the church or cult that organises it stays a faction."]
       }
     }
   },
@@ -454,27 +569,31 @@
       "enable": {
         "title": "Turn on the module",
         "text": "The module is optional: it only appears in the left bar once turned on in the project settings.",
-        "points": ["Then choose the useful categories: systems, schools, techniques.", "Turning it off later deletes nothing."]
+        "points": ["Choose the useful categories: systems, schools, techniques.", "Turning it off later deletes nothing."]
       },
       "create": {
         "title": "Create a system",
         "text": "Magic, inner energy, superpowers… Record its source, rules, cost and limits: that's what makes a power believable.",
-        "points": ["Ctrl+N in the module creates a sheet."]
+        "points": ["Ctrl+N in the module creates a sheet.", "A technique has its effects, power, range and risks."]
       },
       "branches": {
         "title": "Add schools and techniques",
         "text": "Put schools and elements in their system, then spells and techniques in their school. The panel shows them as a tree.",
-        "points": []
+        "points": ["Three levels: the system, its schools and branches (elements, lineages), then its spells and techniques."]
       },
       "links": {
         "title": "Link it to the world",
         "text": "Link who masters or teaches it, what its source is (a place, an object, a deity) and who forbids it.",
-        "points": ["The “Who masters it” card groups them by role."]
+        "points": [
+          "“Links with the world” groups them by role: who masters it, who teaches it, its source, who forbids it.",
+          "Plot › Consistency can flag magic used when nobody present masters it.",
+          "Also set the world's rules in the Consistency screen: magic impossible in a place or era, a cost to note…"
+        ]
       },
       "existing": {
         "title": "With characters",
         "text": "A character's own powers stay on their “Powers” card: simply link them to the system with “masters”.",
-        "points": []
+        "points": ["Nothing is copied: the system's sheet shows who masters it."]
       }
     }
   },
@@ -486,22 +605,39 @@
       "plan": {
         "title": "Build the outline",
         "text": "Add your items in Story outline: they form a tree, numbered for you.",
-        "points": ["Take an item out of the numbering for a prologue or an interlude."]
+        "points": [
+          "Take an item out of the numbering for a prologue or an interlude.",
+          "“Move up” and “Move down” reorder items.",
+          "Double-click a line of the outline to open its sheet."
+        ]
       },
       "sheet": {
         "title": "Fill in the sheets",
         "text": "Each item has its sheet: summary, characters (point of view, present…) and locations.",
-        "points": ["The Plot module can also attach to it."]
+        "points": [
+          "“Add a link”, in “Links with the world”, offers the kind, then the item and its role (point of view, present…).",
+          "A line's pencil changes the role or removes the link.",
+          "Structure › Continuity then follows each character item by item.",
+          "The Plot module can attach to it too."
+        ]
       },
       "documents": {
         "title": "File the documents",
         "text": "PDF, Word, images, sounds: file them on an item's sheet, with “Add files” or by drag and drop.",
-        "points": ["Click a document to read it in GANIS.", "“Edit in its application” picks up every save and keeps older versions."]
+        "points": [
+          "Click a document to read it in GANIS.",
+          "“Edit in its application” opens it in Word, Acrobat, Clip Studio…: each save is picked up, the old content stays in the versions.",
+          "Click “Finish” when you are done: the working copy is deleted.",
+          "Documents are encrypted if the project is private, and exported in the .ganix."
+        ]
       },
       "settings": {
         "title": "Adapt the levels",
         "text": "In the project settings: the name of each level, automatic numbering and colors.",
-        "points": []
+        "points": [
+          "Automatic renumbering is off by default: turn it on if you often move your chapters.",
+          "Names are changed in Project settings › Structure › Customise."
+        ]
       }
     }
   },
@@ -513,22 +649,92 @@
       "board": {
         "title": "Place the events",
         "text": "Double-click in a column to place an event; drag the cards to change their moment or plot.",
-        "points": ["Go above moment 1 for the narrative past: flashbacks and memories.", "Ctrl+Z undoes each gesture on the board."]
+        "points": [
+          "Go above moment 1 for the narrative past: flashbacks and memories.",
+          "Add parallel plots to the main plot; double-click a track's header to rename it.",
+          "Track each event's status: idea, draft, written, reread.",
+          "Ctrl+Z undoes each gesture on the board; zoom is at the bottom, in the status bar."
+        ]
       },
       "links": {
         "title": "Link them",
         "text": "Pull a card's round handle toward another: impact, influence or crossing.",
-        "points": ["The “Tension” button shows the tension curve."]
+        "points": [
+          "The “Tension” button shows the tension curve.",
+          "Mysteries: plant clues in events and choose the one where the answer is revealed.",
+          "Structure templates (three acts, hero's journey…) place the main beats on the board."
+        ]
       },
       "connect": {
         "title": "Attach them to the project",
         "text": "Point of view, characters present, location, outline chapter and notes: everything links from the event.",
-        "points": ["Linked sheets show these events in their “Plot” section."]
+        "points": [
+          "Linked sheets show these events in their “Plot” section.",
+          "“Events from the structure” creates one event per chapter (or other level), already linked.",
+          "Give an event a year to see it on the timeline.",
+          "Plot › Consistency flags what contradicts itself: a character present after their death, a clue planted after the reveal…"
+        ]
       },
       "reading": {
         "title": "Read in the reader's order",
         "text": "Plot reading shows the events in reading order, by default that of the outline.",
-        "points": ["“Walk through” follows the story event by event, right on the board."]
+        "points": [
+          "“Walk through” follows the story event by event, right on the board.",
+          "Link events to chapters (“Told in”) to follow the outline order.",
+          "A manual order can also be chosen at the top of the reading."
+        ]
+      }
+    }
+  },
+  "details": {
+    "title": "Tutorial: Details",
+    "name": "Details",
+    "intro": "The heart of the project: its presentation, summary, words, images and memory.",
+    "steps": {
+      "home": {
+        "title": "The project home",
+        "text": "The project's identity card: logo, description, type, status and a preview of the synopsis.",
+        "points": [
+          "The logo is picked from the gallery and shown next to the project name.",
+          "Name, description and type are changed in the project settings.",
+          "The status (in preparation, in progress, on hold, finished) helps track progress."
+        ]
+      },
+      "synopsis": {
+        "title": "Tell your story",
+        "text": "The synopsis sums up the story, with its genres, subgenres and tone.",
+        "points": [
+          "The “Versions” button keeps its earlier states: compare them (removed in red, added in green) or go back.",
+          "Name a version to keep a milestone (“Before rewrite”)."
+        ]
+      },
+      "glossary": {
+        "title": "Define your words",
+        "text": "The glossary gathers the story's own terms (invented words, places, concepts, titles…), in alphabetical order.",
+        "points": ["Each term has its definition, a category and links to sheets.", "Glossary words are included in “Export templates”, for another project."]
+      },
+      "gallery": {
+        "title": "Gather your images",
+        "text": "The gallery keeps the images of the world and the story: posters, world maps, moods, sketches…",
+        "points": [
+          "Sort them into folders of up to 30 images; drag and drop works.",
+          "Each image can be downloaded from its preview.",
+          "Cite an image in a note with “$i$”; Notes › Inspiration boards lays them out freely."
+        ]
+      },
+      "history": {
+        "title": "See what happened",
+        "text": "The history lists, day by day, everything created, edited, deleted or restored in the last 90 days.",
+        "points": ["Click a name to open the item; double-clicking a line works too.", "To go back on a sheet, use its “Versions” button."]
+      },
+      "trash": {
+        "title": "Change your mind",
+        "text": "A deleted item stays in the trash for 30 days, where it can be restored.",
+        "points": [
+          "Right after a deletion, “Undo” (or Ctrl+Z outside a field) reverts it at once.",
+          "Restoring an item also brings back what disappeared with it: images, relationships, sub-items…",
+          "A whole deleted project goes to the dashboard's trash instead."
+        ]
       }
     }
   },
@@ -540,22 +746,31 @@
       "create": {
         "title": "Create a note",
         "text": "A note is written with a real editor, saved and versioned like the rest of the project.",
-        "points": []
+        "points": [
+          "Ctrl+N in the module creates a note.",
+          "Type “$$” then a few letters to cite a project item: clicking the link opens its sheet.",
+          "“$c$” offers only characters, “$l$” locations, “$n$” notes."
+        ]
       },
       "editor": {
         "title": "Structure your ideas",
         "text": "Headings, lists, tables and links, but also callouts, linked boxes and diagrams.",
-        "points": ["Less common tools are in the “…” menu at the end of the bar."]
+        "points": [
+          "Headings, fonts, sizes, colours, lists and tables.",
+          "Sticky-note callout: a coloured block in the middle of the text.",
+          "Linked boxes: steps joined by arrows; diagram: boxes you move and connect with the mouse.",
+          "Less common tools are in the “…” menu at the end of the bar."
+        ]
       },
       "organize": {
         "title": "Arrange your notes",
         "text": "Sort notes into folders by drag and drop, and pin the most important ones.",
-        "points": []
+        "points": ["Search (Ctrl+F) also looks inside notes.", "System notes let you edit sheet descriptions from the notes (Project settings › Notes)."]
       },
       "wall": {
         "title": "Empty your head on the wall",
         "text": "The sticky-note wall takes ideas in bulk: move them by their strip, resize them by their corner.",
-        "points": []
+        "points": ["Inspiration boards: gallery images, colours, quotes and notes, laid out freely for the story's mood."]
       }
     }
   }

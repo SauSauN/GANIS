@@ -92,7 +92,7 @@ Cette liste résume ce qui est implémenté. La liste complète et à jour est d
 - Enregistrement manuel et automatique, **versions automatiques et nommées** avec comparaison et restauration, corbeille des éléments (30 jours), historique des actions (90 jours).
 - **Copies de sécurité locales chiffrées** de chaque projet, vérifiées avant d'être gardées, faites régulièrement et avant chaque migration de la base ([ADR 0002](docs/adr/0002-copies-de-securite-chiffrees-locales.md), [ADR 0003](docs/adr/0003-copie-avant-migration.md)).
 - **Export / import `.ganix`** : archive ZIP de XML et d'images, pour partager ou déplacer un projet. Elle **n'est pas chiffrée**.
-- **Paquets de modèles `.ganixpkg`** : réglages réutilisables d'un projet (découpage, modèles de fiches, mots du glossaire…), sans aucun contenu de l'histoire.
+- **Paquets `.ganixpkg`**, de deux sortes : *modèles* (découpage, modèles de fiches, mots du glossaire…, sans aucun contenu de l'histoire) et *données* (fiches de personnages, de lieux et du monde choisies, avec leurs images et leurs liens, à reprendre dans un autre projet). Ils ne sont pas chiffrés.
 - **Lecture complète** de l'histoire (`F5`), assemblée dans l'ordre du découpage et exportable.
 
 ### Interface

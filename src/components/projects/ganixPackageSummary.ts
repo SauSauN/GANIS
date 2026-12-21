@@ -1,6 +1,15 @@
 import type { PackageContent, PackageSectionId } from "@/lib/ganixpkg";
 import { translate } from "@/i18n/loose";
 
+/**
+ * Nom d'une partie (« Fiches des personnages »). Les clés de traduction
+ * s'écrivent « sheet-character » : i18next lit « : » comme la fin d'un
+ * espace de noms et n'afficherait que « character ».
+ */
+export function sectionLabel(section: PackageSectionId): string {
+  return translate(`projects:ganixpkg.sections.${section.replace(":", "-")}`);
+}
+
 /** Partie qui remplace le réglage du projet (sinon : elle s'y ajoute). */
 export function sectionReplaces(section: PackageSectionId, content: PackageContent): boolean {
   if (section === "structure" || section === "manga") return true;

@@ -14,7 +14,8 @@ interface ImageFrameState {
   projectId: string | null;
   frames: Record<string, ImageFrame> | null;
   loading: boolean;
-  fetchFrames: (projectId: string) => Promise<void>;
+  /** `force` : relit les cadrages même s'ils sont déjà là (fiches importées). */
+  fetchFrames: (projectId: string, force?: boolean) => Promise<void>;
   /** Enregistre le cadrage d'une image (`null` : centrée, sans zoom). */
   setFrame: (projectId: string, key: string, frame: ImageFrame | null) => Promise<void>;
 }
@@ -24,8 +25,8 @@ export const useImageFrameStore = create<ImageFrameState>((set, get) => ({
   frames: null,
   loading: false,
 
-  fetchFrames: async (projectId) => {
-    if (get().projectId === projectId && (get().frames || get().loading)) return;
+  fetchFrames: async (projectId, force = false) => {
+    if (!force && get().projectId === projectId && (get().frames || get().loading)) return;
     set({ projectId, frames: get().projectId === projectId ? get().frames : null, loading: true });
     try {
       const list = await api.listImageFrames(projectId);

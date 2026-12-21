@@ -136,15 +136,15 @@ pub struct Catalog {
 }
 
 impl Catalog {
-    fn field(&self, key: &str) -> Option<&FieldDef> {
+    pub(crate) fn field(&self, key: &str) -> Option<&FieldDef> {
         self.fields.iter().find(|field| field.key == key)
     }
 
-    fn builtin_type(&self, id: &str) -> Option<&TypeDef> {
+    pub(crate) fn builtin_type(&self, id: &str) -> Option<&TypeDef> {
         self.types.iter().find(|item| item.id == id)
     }
 
-    fn has_category(&self, id: &str) -> bool {
+    pub(crate) fn has_category(&self, id: &str) -> bool {
         self.categories.iter().any(|category| category == id)
     }
 }
@@ -341,6 +341,22 @@ fn category_of<'a>(kind: &str, settings: &'a LocationSettings) -> Option<&'a str
 async fn clean_value(pool: &SqlitePool, def: &FieldDef, raw: &str, self_id: Option<&str>) -> AppResult<Option<String>> {
     let value = raw.trim();
 
+    let sql = match def.kind {
+        FieldKind::Reference => "SELECT id FROM structure_nodes WHERE id = ?",
+        FieldKind::Location if Some(value) == self_id => return Ok(None),
+        FieldKind::Location => "SELECT id FROM locations WHERE id = ?",
+        FieldKind::Character => "SELECT id FROM characters WHERE id = ?",
+        _ => return clean_plain_value(def, raw),
+    };
+    Ok(exists(pool, sql, value).await?.then(|| value.to_owned()))
+}
+
+/// Nettoie une valeur qui ne dépend pas du projet (aussi : fiches d'un
+/// paquet `.ganixpkg`). Un lien vers le découpage, un lieu ou un personnage
+/// est retiré : c'est à l'appelant de le traiter.
+pub(crate) fn clean_plain_value(def: &FieldDef, raw: &str) -> AppResult<Option<String>> {
+    let value = raw.trim();
+
     if value.is_empty() {
         return Ok(None);
     }
@@ -387,20 +403,7 @@ async fn clean_value(pool: &SqlitePool, def: &FieldDef, raw: &str, self_id: Opti
                 Err(AppError::validation("Valeur inconnue.").with_key("location.invalidValue"))
             }
         }
-        FieldKind::Reference => {
-            let found = exists(pool, "SELECT id FROM structure_nodes WHERE id = ?", value).await?;
-            Ok(found.then(|| value.to_owned()))
-        }
-        FieldKind::Location => {
-            if Some(value) == self_id {
-                return Ok(None);
-            }
-            Ok(location_exists(pool, value).await?.then(|| value.to_owned()))
-        }
-        FieldKind::Character => {
-            let found = exists(pool, "SELECT id FROM characters WHERE id = ?", value).await?;
-            Ok(found.then(|| value.to_owned()))
-        }
+        FieldKind::Reference | FieldKind::Location | FieldKind::Character => Ok(None),
         FieldKind::Colors => {
             let colors = crate::services::character_service::clean_palette(value)
                 .ok_or_else(|| AppError::validation("Palette illisible.").with_key("location.invalidValue"))?;

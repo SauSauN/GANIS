@@ -126,8 +126,9 @@
   },
   "ganixpkg": {
     "export": {
-      "title": "Export a template package",
-      "description": "The package only holds your templates and settings: never your characters, places, texts or images. Tick what you want to reuse or share.",
+      "title": "Export templates",
+      "description": "Tick the templates to reuse in another project.",
+      "info": "The package holds your templates and settings, never your characters, places, texts or images. For those: Project › Export data.",
       "name": "Package name",
       "namePlaceholder": "E.g. Seven Moons world — templates",
       "defaultName": "{{project}} — templates",
@@ -152,7 +153,7 @@
       "failed": "The package could not be saved."
     },
     "import": {
-      "title": "Apply a template package",
+      "title": "Apply templates",
       "description": "Tick what you want to apply to “{{project}}”. No sheet or text will be deleted.",
       "dialogTitle": "Open GANIS package",
       "by": "by {{author}}",
@@ -168,7 +169,7 @@
       "termsSkipped_one": "{{count}} word already there was left as is.",
       "termsSkipped_other": "{{count}} words already there were left as is.",
       "mangaOnly": "Manga projects only.",
-      "openProjectFirst": "Open the project to apply this package to: it will show up then.",
+      "openProjectFirst": "Open the project to add this package to: it will show up then.",
       "replaceWarning": "The story structure and detail levels replace the project's. A structure level that still holds items cannot be removed."
     },
     "effects": {
@@ -177,13 +178,13 @@
     },
     "sections": {
       "structure": "Story structure",
-      "sheet:character": "Character sheets",
-      "sheet:location": "Place sheets",
-      "sheet:item": "Item sheets",
-      "sheet:species": "Species sheets",
-      "sheet:faction": "Faction sheets",
-      "sheet:people": "People sheets",
-      "sheet:magic": "Magic sheets",
+      "sheet-character": "Character sheets",
+      "sheet-location": "Place sheets",
+      "sheet-item": "Item sheets",
+      "sheet-species": "Species sheets",
+      "sheet-faction": "Faction sheets",
+      "sheet-people": "People sheets",
+      "sheet-magic": "Magic sheets",
       "glossary": "Glossary",
       "coherence": "Disabled consistency checks",
       "manga": "Word limits (manga)"
@@ -213,6 +214,45 @@
       "manga": "{{panel}} words per panel, {{page}} per page",
       "none": "—",
       "defaults": "default settings"
+    },
+    "data": {
+      "exportTitle": "Export data",
+      "namePlaceholder": "E.g. Characters from my manga",
+      "exportDescription": "Tick the sheets to reuse in another project.",
+      "defaultName": "{{project}} — data",
+      "loading": "Reading the project sheets…",
+      "loadFailed": "The project sheets could not be read.",
+      "empty": "This project has no sheet to export yet.",
+      "search": "Search for a sheet",
+      "noMatch": "No sheet matches.",
+      "selected_one": "{{count}} sheet ticked out of {{total}}",
+      "selected_other": "{{count}} sheets ticked out of {{total}}",
+      "missing_one": "{{count}} linked sheet is not ticked: the link will be left out.",
+      "missing_other": "{{count}} linked sheets are not ticked: these links will be left out.",
+      "addMissing_one": "Tick it too",
+      "addMissing_other": "Tick them too",
+      "exportWarning": "All fields, images and links between the ticked sheets are copied. Scenes, plot, arcs and notes stay in this project. The file is not encrypted, even if the project is private: anyone who has it can read it.",
+      "exported_one": "{{count}} sheet saved in {{file}}.",
+      "exported_other": "{{count}} sheets saved in {{file}}.",
+      "linksLeftOut_one": "{{count}} link to a sheet that was not ticked was left out.",
+      "linksLeftOut_other": "{{count}} links to sheets that were not ticked were left out.",
+      "skipped_one": "{{count}} unreadable value or image was left out.",
+      "skipped_other": "{{count}} unreadable values or images were left out.",
+      "notEncrypted": "This file is not encrypted.",
+      "importTitle": "Import data",
+      "importDescription": "Tick the sheets to add to “{{project}}”. No sheet of the project will be changed or replaced.",
+      "alreadyThere": "This name already exists in the project",
+      "duplicates_one": "{{count}} ticked sheet has a name already in use: it will be added next to the other one.",
+      "duplicates_other": "{{count}} ticked sheets have names already in use: they will be added next to the others.",
+      "importConfirm": "Add to the project",
+      "importing": "Adding…",
+      "imported_one": "{{count}} sheet added to “{{project}}”.",
+      "imported_other": "{{count}} sheets added to “{{project}}”.",
+      "modulesEnabled_one": "Module turned on: {{names}}.",
+      "modulesEnabled_other": "Modules turned on: {{names}}.",
+      "powersEnabled": "The characters' “Powers” card is now shown.",
+      "importFailed": "The sheets could not be added.",
+      "nothingAdded": "Nothing was added to the project."
     }
   }
 }

@@ -256,8 +256,18 @@ function DialogDescription({ className, ...props }: React.ComponentProps<"p">) {
   return <p id={ids?.descriptionId} className={cn("text-sm text-muted-foreground", className)} {...props} />;
 }
 
-function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className)} {...props} />;
+/** `band` : bande grise sur toute la largeur, comme le bas d'une carte (`CardFooter`). */
+function DialogFooter({ className, band, ...props }: React.ComponentProps<"div"> & { band?: boolean }) {
+  return (
+    <div
+      className={cn(
+        "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
+        band && "-mx-6 -mb-6 rounded-b-xl border-t bg-muted/50 px-6 py-4",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 function DialogContent({ className, children, ...props }: React.ComponentProps<"div">) {

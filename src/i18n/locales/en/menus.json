@@ -66,11 +66,12 @@
     "synopsis": "Synopsis",
     "settings": "Project settings",
     "trash": "Trash",
-    "export": "Export as .ganix…",
+    "export": "Export as .ganix",
     "history": "History",
     "read": "Read the story",
-    "exportPackage": "Export a template package (.ganixpkg)…",
-    "importPackage": "Apply a template package…"
+    "exportPackage": "Export templates .ganixpkg",
+    "exportSheets": "Export data .ganixpkg",
+    "importPackage": "Import a package .ganixpkg"
   },
   "help": {
     "guide": "Getting started",

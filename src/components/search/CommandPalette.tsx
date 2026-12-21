@@ -91,6 +91,7 @@ export function CommandPalette({ open, onClose, projectId, onOpenFeature, module
         ["reopenTab", t("menus:file.reopenTab")],
         ["exportProject", t("menus:file.export")],
         ["exportPackage", t("menus:project.exportPackage")],
+        ["exportSheets", t("menus:project.exportSheets")],
         ["importPackage", t("menus:project.importPackage")],
         ["readStory", t("menus:project.read")],
         ["openTutorial", t("menus:help.tutorial")],

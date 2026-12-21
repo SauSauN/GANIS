@@ -474,7 +474,8 @@
     "damaged": "This package is damaged or holds invalid values.",
     "tooNew": "This package was made with a newer version of GANIS: update the application.",
     "empty": "Choose at least one item to put in the package.",
-    "nameRequired": "Give the package a name."
+    "nameRequired": "Give the package a name.",
+    "notOpened": "This package is no longer open: open it again."
   },
   "backup": {
     "notFound": "This backup could not be found.",

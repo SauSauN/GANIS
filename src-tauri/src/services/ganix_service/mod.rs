@@ -455,6 +455,7 @@ async fn user_tables(conn: &mut SqliteConnection) -> AppResult<BTreeMap<String, 
 }
 
 mod archive;
+mod data_package;
 mod export;
 mod import;
 mod package;
@@ -465,6 +466,7 @@ mod xml;
 mod tests;
 
 pub use archive::*;
+pub use data_package::*;
 pub use export::*;
 pub use import::*;
 pub use package::*;

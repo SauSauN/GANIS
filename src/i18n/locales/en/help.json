@@ -158,7 +158,8 @@
           "File › Export project (.ganix), or the download icon on the project card.",
           "The .ganix file is not encrypted: keep it somewhere safe.",
           "“Import a project” (with an account) adds it to your private space, or replaces an existing project after a backup.",
-          "Duplicate a project to try a variant without touching the original."
+          "Duplicate a project to try a variant without touching the original.",
+          "To reuse only a few sheets in another project: Project › Export data, then, in the other project, Project › Import a package."
         ]
       },
       "personalize": {
@@ -275,7 +276,8 @@
           "Edit › Paste works from the menu.",
           "New: Help › Report a problem, to copy useful technical information.",
           "Save messages (success or failure) appear as notifications at the bottom of the screen: the page no longer moves.",
-          "Double-click: on a row of the outline, progress or history, and in the reading table of contents, it opens the sheet; on a plot lane header, it renames the lane."
+          "Double-click: on a row of the outline, progress or history, and in the reading table of contents, it opens the sheet; on a plot lane header, it renames the lane.",
+          "New: Project › Export data, to reuse characters, places or other sheets in another project without typing them again."
         ]
       }
     }
@@ -567,6 +569,9 @@
           "Each private project is encrypted: without your password, its data can't be read. Public projects (created without an account) are not encrypted and can be opened by anyone who uses GANIS on this computer.",
           "Export as .ganix (File › Export) makes a full copy of the project, to keep as a backup or open on another computer. Note: this file is not encrypted.",
           "Import a .ganix (File › Import) adds the project, or replaces the existing one (the previous version first goes to the project trash, encrypted, for 30 days).",
+          "Export templates (Project › Export templates) saves a .ganixpkg file with the way the project works: story structure, sheet templates, lists, glossary words. It holds no sheet and no text.",
+          "Export data (Project › Export data) saves a .ganixpkg file with the sheets you tick: characters, places, items, wildlife, factions, peoples, magic, with their images and the links between them. Note: this file is not encrypted.",
+          "Import a package (Project › Import a package) opens a .ganixpkg in the current project: GANIS tells by itself whether it holds templates or sheets, and you tick what you want. No existing sheet is replaced.",
           "Backups (Project settings › Backups): GANIS copies the project on its own when it has changed, as often as set in Settings › Saving, when you sign out and before each update. Backups stay encrypted. “Back up now” makes one right away; “Restore” brings the project back to a backup, after copying its current state so you can return to it.",
           "GANIS works fully offline."
         ]
@@ -632,6 +637,10 @@
         {
           "q": "How do I work on another computer?",
           "a": "Export the project as .ganix (File › Export), copy the file, then import it in GANIS on the other computer."
+        },
+        {
+          "q": "How do I reuse a character in another project?",
+          "a": "In the original project, choose Project › Export data, tick the character (and whatever is linked to it, if you like), then save the file on your computer. Open the other project, choose Project › Import a package and open that file. The character arrives with all its fields and images, and the two sheets then live separately. Its scenes, its arc and your notes stay in the first project."
         },
         {
           "q": "Why don't chapter numbers change when I move them?",

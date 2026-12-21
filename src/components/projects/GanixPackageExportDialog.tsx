@@ -4,6 +4,7 @@ import { PackageOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { InfoTip } from "@/components/common/InfoTip";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
@@ -11,7 +12,7 @@ import { buildPackageContent, exportableSections, isContentEmpty, loadPackageSou
 import { fileNameOf } from "@/lib/notify";
 import { toast } from "@/stores/toastStore";
 import type { Project } from "@/types";
-import { sectionSummary } from "./ganixPackageSummary";
+import { sectionLabel, sectionSummary } from "./ganixPackageSummary";
 import { textareaClass as sharedArea } from "@/components/ui/field";
 
 interface GanixPackageExportDialogProps {
@@ -134,10 +135,13 @@ export function GanixPackageExportDialog({ project, onClose }: GanixPackageExpor
     >
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <PackageOpen className="size-5 text-muted-foreground" aria-hidden="true" />
-            {t("ganixpkg.export.title")}
-          </DialogTitle>
+          <div className="flex items-center gap-1.5">
+            <DialogTitle className="flex items-center gap-2">
+              <PackageOpen className="size-5 text-muted-foreground" aria-hidden="true" />
+              {t("ganixpkg.export.title")}
+            </DialogTitle>
+            <InfoTip>{t("ganixpkg.export.info")}</InfoTip>
+          </div>
           <DialogDescription>{t("ganixpkg.export.description")}</DialogDescription>
         </DialogHeader>
 
@@ -202,7 +206,7 @@ export function GanixPackageExportDialog({ project, onClose }: GanixPackageExpor
                       onChange={() => toggle(section)}
                     />
                     <span className="min-w-0">
-                      <span className="block text-sm font-medium">{t(`ganixpkg.sections.${section}`)}</span>
+                      <span className="block text-sm font-medium">{sectionLabel(section)}</span>
                       <span className="block text-xs text-muted-foreground">{sectionSummary(section, preview)}</span>
                     </span>
                   </label>

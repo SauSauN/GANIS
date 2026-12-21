@@ -57,6 +57,7 @@ describe("registre", () => {
     expect(tutorialForModule("film")).toBe("film");
     expect(tutorialForModule("items")).toBe("items");
     expect(tutorialForModule("species")).toBe("species");
+    expect(tutorialForModule("details")).toBe("details");
     expect(tutorialForModule("search")).toBeNull();
   });
 });

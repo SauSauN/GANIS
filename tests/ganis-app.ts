@@ -31,7 +31,7 @@ export interface GanisApp {
 }
 
 /** Efface le dossier temporaire ; WebView2 peut le garder verrouillé un instant. */
-async function removeDir(dir: string) {
+export async function removeDir(dir: string) {
   for (let attempt = 0; attempt < 10; attempt++) {
     try {
       rmSync(dir, { recursive: true, force: true });
@@ -140,6 +140,8 @@ export interface LaunchOptions {
    * s'ouvre directement.
    */
   startup?: boolean;
+  /** Fichier ouvert au lancement, comme par un double-clic dans Windows. */
+  file?: string;
 }
 
 /** Lance GANIS. Sans `dataDir`, un dossier vide est créé (premier lancement). */
@@ -151,7 +153,7 @@ export async function launchGanis(dataDir?: string, options: LaunchOptions = {})
   const dir = dataDir ?? mkdtempSync(path.join(tmpdir(), "ganis-e2e-"));
   const port = nextPort++;
 
-  const child = spawn(EXE, [], {
+  const child = spawn(EXE, options.file ? [options.file] : [], {
     env: {
       ...process.env,
       GANIS_DATA_DIR: path.join(dir, "data"),

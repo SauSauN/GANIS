@@ -76,6 +76,7 @@ export function MenuBar() {
     exportProject: useCommand("exportProject"),
     importGanix: useCommand("importGanix"),
     exportPackage: useCommand("exportPackage"),
+    exportSheets: useCommand("exportSheets"),
     importPackage: useCommand("importPackage"),
     togglePanel: useCommand("togglePanel"),
     toggleRail: useCommand("toggleRail"),
@@ -223,6 +224,7 @@ export function MenuBar() {
       command("exportProject", t("project.export")),
       SEPARATOR,
       command("exportPackage", t("project.exportPackage")),
+      command("exportSheets", t("project.exportSheets")),
       command("importPackage", t("project.importPackage")),
     ],
     help: [

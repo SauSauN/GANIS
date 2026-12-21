@@ -371,7 +371,8 @@ async function applySheet(projectId: string, sheet: PackageSheet) {
 
   if (sheet.display) {
     await api.setSheetDisplay(projectId, module, sheet.display.showStory, sheet.display.showPlot);
-    await api.setPanelTree(projectId, module, sheet.display.panelTree);
+    // Les personnages ne se rangent pas les uns dans les autres : Rust refuse ce réglage pour eux.
+    if (module !== "character") await api.setPanelTree(projectId, module, sheet.display.panelTree);
   }
 }
 

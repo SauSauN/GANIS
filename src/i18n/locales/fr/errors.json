@@ -474,7 +474,8 @@
     "damaged": "Ce paquet est endommagé ou contient des valeurs non valides.",
     "tooNew": "Ce paquet a été créé avec une version plus récente de GANIS : mettez l'application à jour.",
     "empty": "Choisissez au moins un élément à mettre dans le paquet.",
-    "nameRequired": "Donnez un nom au paquet."
+    "nameRequired": "Donnez un nom au paquet.",
+    "notOpened": "Ce paquet n'est plus ouvert : ouvrez-le à nouveau."
   },
   "backup": {
     "notFound": "Cette copie de sécurité est introuvable.",

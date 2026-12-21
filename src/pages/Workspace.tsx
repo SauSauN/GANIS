@@ -1,5 +1,5 @@
 import { fileNameOf } from "@/lib/notify";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useParams } from "react-router-dom";
 import { FileText, type LucideIcon } from "lucide-react";
@@ -32,14 +32,21 @@ import { TutorialDialog } from "@/components/workspace/TutorialDialog";
 import { CommandPalette } from "@/components/search/CommandPalette";
 import { GanixPackageExportDialog } from "@/components/projects/GanixPackageExportDialog";
 import { GanixPackageImportDialog } from "@/components/projects/GanixPackageImportDialog";
+import { GanixDataExportDialog } from "@/components/projects/GanixDataExportDialog";
+import { GanixDataImportDialog } from "@/components/projects/GanixDataImportDialog";
 import { PACKAGE_OPENED_HERE } from "@/components/projects/GanixPackageOpenListener";
 import type { PackageFile } from "@/lib/ganixpkg";
+import type { OpenedData, OpenedFile } from "@/lib/ganixpkgData";
 import { WORKSPACE_MODULE, WORLD_MODULES, worldModuleOfWorkspace } from "@/lib/world";
 import { useLocationStore } from "@/stores/locationStore";
 import { useSheetDisplayStore } from "@/stores/sheetDisplayStore";
 import { useGlossaryStore } from "@/stores/glossaryStore";
 import { useCoherenceStore } from "@/stores/coherenceStore";
 import { useMangaStore } from "@/stores/mangaStore";
+import { useImageFrameStore } from "@/stores/imageFrameStore";
+import { usePlaceLinkStore } from "@/stores/placeLinkStore";
+import { useRelationStore } from "@/stores/relationStore";
+import { useWorldLinkStore } from "@/stores/worldLinkStore";
 
 import i18n from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -286,6 +293,8 @@ export default function Workspace() {
   /** Paquet de modèles `.ganixpkg` : fenêtre d'export, paquet à appliquer. */
   const [packageExportOpen, setPackageExportOpen] = useState(false);
   const [packageToApply, setPackageToApply] = useState<PackageFile | null>(null);
+  const [sheetsExportOpen, setSheetsExportOpen] = useState(false);
+  const [dataToImport, setDataToImport] = useState<OpenedData | null>(null);
   const [chooserOpen, setChooserOpen] = useState(false);
 
   /** Écrans à recréer (restauration d'une version). */
@@ -486,6 +495,7 @@ export default function Workspace() {
     openTrash: { run: () => openFeature("trash") },
     exportProject: { disabled: !project, run: () => void exportCurrentProject() },
     exportPackage: { disabled: !project, run: () => setPackageExportOpen(true) },
+    exportSheets: { disabled: !project, run: () => setSheetsExportOpen(true) },
     importPackage: { disabled: !project, run: () => void openPackageFile() },
     // Bouton ▶ (barre de titre) et F5 : « lance » le projet. L'histoire est
     // compilée dans l'ordre du découpage (manuscrit pour un roman, scénario
@@ -517,20 +527,23 @@ export default function Workspace() {
    * ouvert (au chargement du projet, ou tout de suite s'il est déjà ouvert).
    */
   const hasProject = Boolean(project);
+  /** Montre un paquet ouvert : modèles à appliquer, ou fiches à ajouter. */
+  const showPackage = useCallback((opened: OpenedFile | null) => {
+    if (opened?.kind === "templates") setPackageToApply(opened.package);
+    else if (opened) setDataToImport(opened);
+  }, []);
   useEffect(() => {
     if (!hasProject || !isTauri()) return;
     const take = () => {
       api
         .takeOpenedPackage()
-        .then((pkg) => {
-          if (pkg) setPackageToApply(pkg);
-        })
+        .then(showPackage)
         .catch((e) => toast({ message: errorText(e, "projects:ganixpkg.import.failed"), tone: "error" }));
     };
     take();
     window.addEventListener(PACKAGE_OPENED_HERE, take);
     return () => window.removeEventListener(PACKAGE_OPENED_HERE, take);
-  }, [hasProject]);
+  }, [hasProject, showPackage]);
 
   const projectType = project?.type;
   useEffect(() => {
@@ -788,8 +801,7 @@ export default function Workspace() {
   /** Fait choisir un `.ganixpkg` ; son aperçu s'affiche avant d'appliquer quoi que ce soit. */
   async function openPackageFile() {
     try {
-      const pkg = await api.openPackage(t("projects:ganixpkg.import.dialogTitle"));
-      if (pkg) setPackageToApply(pkg);
+      showPackage(await api.openPackage(t("projects:ganixpkg.import.dialogTitle")));
     } catch (e) {
       toast({ message: errorText(e, "projects:ganixpkg.import.failed"), tone: "error" });
     }
@@ -811,6 +823,21 @@ export default function Workspace() {
     ]);
     const bump = useReloadStore.getState().bump;
     for (const tab of layoutRef.current.tabs) bump(tab);
+  }
+
+  /** Après un import de fiches : listes, liens et cadrages relus (les onglets ouverts ne changent pas). */
+  async function refreshAfterImport() {
+    if (!project) return;
+    const id = project.id;
+    await Promise.allSettled([
+      useCharacterStore.getState().fetchCharacters(id),
+      useLocationStore.getState().fetchLocations(id),
+      ...WORLD_MODULES.map((module) => useWorldStore.getState().fetchEntries(id, module)),
+      useRelationStore.getState().fetchRelations(id),
+      usePlaceLinkStore.getState().fetchLinks(id),
+      useWorldLinkStore.getState().fetchLinks(id),
+      useImageFrameStore.getState().fetchFrames(id, true),
+    ]);
   }
 
   async function exportCurrentProject() {
@@ -1073,6 +1100,8 @@ export default function Workspace() {
       {/* Paquets de modèles (.ganixpkg) */}
       <GanixPackageExportDialog project={packageExportOpen ? project : null} onClose={() => setPackageExportOpen(false)} />
       <GanixPackageImportDialog project={project} pkg={packageToApply} onClose={() => setPackageToApply(null)} onApplied={refreshAfterPackage} />
+      <GanixDataExportDialog project={sheetsExportOpen ? project : null} onClose={() => setSheetsExportOpen(false)} />
+      <GanixDataImportDialog project={project} data={dataToImport} onClose={() => setDataToImport(null)} onImported={refreshAfterImport} />
 
       {/* Mode de démarrage du type de projet et tutoriels des modules */}
       <TutorialDialog

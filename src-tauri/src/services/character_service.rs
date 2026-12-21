@@ -200,7 +200,7 @@ pub const FIELDS: &[FieldDef] = &[
 pub const POWER_FIELDS: &[FieldDef] =
     &[def("powers", Basic, LongText, LONG), def("powerLimits", Basic, LongText, LONG)];
 
-fn find_field(key: &str) -> Option<&'static FieldDef> {
+pub(crate) fn find_field(key: &str) -> Option<&'static FieldDef> {
     FIELDS.iter().chain(POWER_FIELDS).find(|def| def.key == key)
 }
 
@@ -380,7 +380,7 @@ fn is_color(value: &str) -> bool {
 }
 
 /// Nettoie la valeur d'un champ selon sa nature. `None` : champ vide.
-fn clean_value(def: &'static FieldDef, raw: &str) -> AppResult<Option<String>> {
+pub(crate) fn clean_value(def: &'static FieldDef, raw: &str) -> AppResult<Option<String>> {
     let value = raw.trim();
 
     if value.is_empty() {

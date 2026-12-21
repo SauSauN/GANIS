@@ -126,8 +126,9 @@
   },
   "ganixpkg": {
     "export": {
-      "title": "Exporter un paquet de modèles",
-      "description": "Le paquet ne contient que vos modèles et réglages : jamais vos personnages, lieux, textes ou images. Cochez ce que vous voulez réutiliser ou partager.",
+      "title": "Exporter des modèles",
+      "description": "Cochez les modèles à reprendre dans un autre projet.",
+      "info": "Le paquet contient vos modèles et réglages, jamais vos personnages, lieux, textes ou images. Pour eux : Projet › Exporter des données.",
       "name": "Nom du paquet",
       "namePlaceholder": "Ex. : Univers des sept lunes — modèles",
       "defaultName": "{{project}} — modèles",
@@ -152,7 +153,7 @@
       "failed": "Le paquet n'a pas pu être enregistré."
     },
     "import": {
-      "title": "Appliquer un paquet de modèles",
+      "title": "Appliquer des modèles",
       "description": "Cochez ce que vous voulez appliquer à « {{project}} ». Aucune fiche, aucun texte ne sera supprimé.",
       "dialogTitle": "Ouvrir un paquet GANIS",
       "by": "par {{author}}",
@@ -168,7 +169,7 @@
       "termsSkipped_one": "{{count}} mot déjà présent a été laissé tel quel.",
       "termsSkipped_other": "{{count}} mots déjà présents ont été laissés tels quels.",
       "mangaOnly": "Seulement pour un projet de manga.",
-      "openProjectFirst": "Ouvrez le projet auquel appliquer ce paquet : il s'affichera alors.",
+      "openProjectFirst": "Ouvrez le projet auquel ajouter ce paquet : il s'affichera alors.",
       "replaceWarning": "Le découpage du récit et les niveaux de détail remplacent ceux du projet. Un niveau du découpage qui contient encore des éléments ne peut pas être retiré."
     },
     "effects": {
@@ -177,13 +178,13 @@
     },
     "sections": {
       "structure": "Découpage du récit",
-      "sheet:character": "Fiches des personnages",
-      "sheet:location": "Fiches des lieux",
-      "sheet:item": "Fiches des objets",
-      "sheet:species": "Fiches des espèces",
-      "sheet:faction": "Fiches des factions",
-      "sheet:people": "Fiches des peuples",
-      "sheet:magic": "Fiches de la magie",
+      "sheet-character": "Fiches des personnages",
+      "sheet-location": "Fiches des lieux",
+      "sheet-item": "Fiches des objets",
+      "sheet-species": "Fiches des espèces",
+      "sheet-faction": "Fiches des factions",
+      "sheet-people": "Fiches des peuples",
+      "sheet-magic": "Fiches de la magie",
       "glossary": "Glossaire",
       "coherence": "Contrôles de cohérence désactivés",
       "manga": "Limites de mots (manga)"
@@ -213,6 +214,45 @@
       "manga": "{{panel}} mots par case, {{page}} par page",
       "none": "—",
       "defaults": "réglages par défaut"
+    },
+    "data": {
+      "exportTitle": "Exporter des données",
+      "namePlaceholder": "Ex. : Personnages de mon manga",
+      "exportDescription": "Cochez les fiches à reprendre dans un autre projet.",
+      "defaultName": "{{project}} — données",
+      "loading": "Lecture des fiches du projet…",
+      "loadFailed": "Impossible de lire les fiches du projet.",
+      "empty": "Ce projet n'a pas encore de fiche à exporter.",
+      "search": "Rechercher une fiche",
+      "noMatch": "Aucune fiche ne correspond.",
+      "selected_one": "{{count}} fiche cochée sur {{total}}",
+      "selected_other": "{{count}} fiches cochées sur {{total}}",
+      "missing_one": "{{count}} fiche liée n'est pas cochée : le lien ne sera pas repris.",
+      "missing_other": "{{count}} fiches liées ne sont pas cochées : ces liens ne seront pas repris.",
+      "addMissing_one": "La cocher aussi",
+      "addMissing_other": "Les cocher aussi",
+      "exportWarning": "Tous les champs, les images et les liens entre les fiches cochées sont copiés. Les scènes, la trame, les trajectoires et les notes restent dans ce projet. Le fichier n'est pas chiffré, même si le projet est privé : toute personne qui l'a peut le lire.",
+      "exported_one": "{{count}} fiche enregistrée dans {{file}}.",
+      "exported_other": "{{count}} fiches enregistrées dans {{file}}.",
+      "linksLeftOut_one": "{{count}} lien vers une fiche non cochée n'a pas été repris.",
+      "linksLeftOut_other": "{{count}} liens vers des fiches non cochées n'ont pas été repris.",
+      "skipped_one": "{{count}} valeur ou image illisible a été laissée de côté.",
+      "skipped_other": "{{count}} valeurs ou images illisibles ont été laissées de côté.",
+      "notEncrypted": "Ce fichier n'est pas chiffré.",
+      "importTitle": "Importer des données",
+      "importDescription": "Cochez les fiches à ajouter à « {{project}} ». Aucune fiche du projet ne sera modifiée ni remplacée.",
+      "alreadyThere": "Ce nom existe déjà dans le projet",
+      "duplicates_one": "{{count}} fiche cochée porte un nom déjà présent : elle s'ajoutera à côté de l'autre.",
+      "duplicates_other": "{{count}} fiches cochées portent un nom déjà présent : elles s'ajouteront à côté des autres.",
+      "importConfirm": "Ajouter au projet",
+      "importing": "Ajout…",
+      "imported_one": "{{count}} fiche ajoutée à « {{project}} ».",
+      "imported_other": "{{count}} fiches ajoutées à « {{project}} ».",
+      "modulesEnabled_one": "Module activé : {{names}}.",
+      "modulesEnabled_other": "Modules activés : {{names}}.",
+      "powersEnabled": "La carte « Pouvoirs » des personnages a été affichée.",
+      "importFailed": "Les fiches n'ont pas pu être ajoutées.",
+      "nothingAdded": "Rien n'a été ajouté au projet."
     }
   }
 }

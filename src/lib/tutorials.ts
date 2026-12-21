@@ -1,9 +1,11 @@
 import {
+  BookA,
   BookOpenText,
   Brush,
   Clapperboard,
   ClipboardList,
   Drama,
+  FileText,
   FileUp,
   Film,
   Filter,
@@ -11,7 +13,10 @@ import {
   FolderOpen,
   FolderTree,
   GalleryThumbnails,
+  History,
   Image,
+  Images,
+  Info,
   Layers,
   LayoutGrid,
   Link2,
@@ -30,6 +35,7 @@ import {
   Settings2,
   StickyNote,
   Target,
+  Trash2,
   UserPlus,
   UserRound,
   Users,
@@ -62,7 +68,7 @@ export function tutorialText<T = string>(key: string, options?: Record<string, u
 }
 
 export type TutorialId =
-  "novel" | "manga" | "story" | "film" | "characters" | "locations" | "items" | "species" | "factions" | "peoples" | "magic" | "structure" | "plot" | "notes";
+  "novel" | "manga" | "story" | "film" | "characters" | "locations" | "items" | "species" | "factions" | "peoples" | "magic" | "structure" | "plot" | "details" | "notes";
 
 export interface TutorialStep {
   id: string;
@@ -217,6 +223,17 @@ export const TUTORIALS: Record<TutorialId, Tutorial> = {
       { id: "reading", icon: BookOpenText, open: "plot.reading" },
     ],
   },
+  details: {
+    icon: FileText,
+    steps: [
+      { id: "home", icon: Info, open: "home" },
+      { id: "synopsis", icon: PenLine, open: "synopsis.edit" },
+      { id: "glossary", icon: BookA, open: "glossary.list" },
+      { id: "gallery", icon: Images, open: "gallery" },
+      { id: "history", icon: History, open: "history" },
+      { id: "trash", icon: Trash2, open: "trash" },
+    ],
+  },
   notes: {
     icon: StickyNote,
     steps: [
@@ -254,6 +271,7 @@ export function tutorialForModule(moduleId: string): TutorialId | null {
     case "magic":
     case "structure":
     case "plot":
+    case "details":
     case "notes":
       return moduleId;
     default:

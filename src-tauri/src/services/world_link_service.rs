@@ -55,7 +55,7 @@ pub fn catalog() -> &'static Catalog {
 }
 
 /// Table d'une sorte d'élément.
-fn table_of(kind: &str) -> Option<&'static str> {
+pub(crate) fn table_of(kind: &str) -> Option<&'static str> {
     match kind {
         "character" => Some("characters"),
         "location" => Some("locations"),
