@@ -466,11 +466,12 @@ async fn export_and_import_report_their_progress() {
     let staging = temp_dir("progress-staging");
     stage_files_reporting(&staging, &target, &record).await.unwrap();
 
-    let seen = seen.lock().unwrap();
-    let build: Vec<_> = seen.iter().filter(|p| p.stage == Stage::Build).collect();
-    let last = build.last().unwrap();
-    assert!(last.total > 0 && last.done == last.total);
-    drop(seen);
+    {
+        let seen = seen.lock().unwrap();
+        let build: Vec<_> = seen.iter().filter(|p| p.stage == Stage::Build).collect();
+        let last = build.last().unwrap();
+        assert!(last.total > 0 && last.done == last.total);
+    }
 
     // La base source reste ouverte jusqu'ici : la fermer avant d'effacer
     // son dossier (sinon Windows refuse la suppression).

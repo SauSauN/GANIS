@@ -146,9 +146,7 @@ function Field({
  */
 function GroupTitle({ first = false, children }: { first?: boolean; children: ReactNode }) {
   return (
-    <h4 className={cn("border-b pb-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase @md:col-span-2", !first && "pt-3")}>
-      {children}
-    </h4>
+    <h4 className={cn("border-b pb-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase @md:col-span-2", !first && "pt-3")}>{children}</h4>
   );
 }
 

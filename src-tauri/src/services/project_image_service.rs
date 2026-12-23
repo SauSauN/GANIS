@@ -552,7 +552,7 @@ mod tests {
 
         // Ranger une image dans un dossier plein : refusé, rien ne bouge.
         let loose = list_gallery(&pool).await.unwrap().into_iter().find(|image| image.folder_id.is_none()).unwrap();
-        assert!(move_gallery_images(&pool, &[loose.id.clone()], Some(&cartes.id)).await.is_err());
+        assert!(move_gallery_images(&pool, std::slice::from_ref(&loose.id), Some(&cartes.id)).await.is_err());
         assert_eq!(find_image(&pool, &loose.id).await.unwrap().folder_id, None);
 
         // Une image déjà dans le dossier n'est pas comptée deux fois.
@@ -596,8 +596,8 @@ mod tests {
         let a = add_gallery_image(&pool, &png(), None, Some(&nord.id)).await.unwrap();
         let b = add_gallery_image(&pool, &png(), None, None).await.unwrap();
         assert_eq!(a.folder_id.as_deref(), Some(nord.id.as_str()));
-        move_gallery_images(&pool, &[b.id.clone()], Some(&cartes.id)).await.unwrap();
-        assert!(move_gallery_images(&pool, &[b.id.clone()], Some("inconnu")).await.is_err());
+        move_gallery_images(&pool, std::slice::from_ref(&b.id), Some(&cartes.id)).await.unwrap();
+        assert!(move_gallery_images(&pool, std::slice::from_ref(&b.id), Some("inconnu")).await.is_err());
 
         // Renommer, et pas de boucle : un dossier ne va pas dans son sous-dossier.
         assert_eq!(rename_folder(&pool, &nord.id, "Nord").await.unwrap().name, "Nord");

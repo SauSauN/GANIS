@@ -1168,15 +1168,17 @@ mod tests {
 
         // L'ancien secret marche encore, et le nouveau aussi (le serveur
         // peut l'avoir reçu).
-        recover_with_email(&state, "denise", &[first.secret.to_string()], "plume-violette-2").await.unwrap();
-        recover_with_email(&state, "denise", &[second.secret.to_string()], "plume-violette-3").await.unwrap();
+        recover_with_email(&state, "denise", std::slice::from_ref(&*first.secret), "plume-violette-2").await.unwrap();
+        recover_with_email(&state, "denise", std::slice::from_ref(&*second.secret), "plume-violette-3").await.unwrap();
 
         // Confirmation : seul le nouveau reste.
         login_user(&state, "denise", "plume-violette-3").await.unwrap();
         confirm_email_recovery(&state, &user.id, &second.secret).await.unwrap();
         assert!(!keyring_service::has_slot(&pool, &user.id, SlotKind::EmailPending).await.unwrap());
-        assert!(recover_with_email(&state, "denise", &[first.secret.to_string()], "plume-violette-4").await.is_err());
-        recover_with_email(&state, "denise", &[second.secret.to_string()], "plume-violette-5").await.unwrap();
+        assert!(recover_with_email(&state, "denise", std::slice::from_ref(&*first.secret), "plume-violette-4")
+            .await
+            .is_err());
+        recover_with_email(&state, "denise", std::slice::from_ref(&*second.secret), "plume-violette-5").await.unwrap();
 
         let _ = std::fs::remove_dir_all(data_dir);
     }

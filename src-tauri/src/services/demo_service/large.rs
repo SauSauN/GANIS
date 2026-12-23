@@ -731,7 +731,10 @@ impl<'a> Grow<'a> {
     // ----------------------------------------------------------- Fiches du monde
 
     async fn world_entries(&mut self) -> AppResult<()> {
-        let modules: [(Module, &'static str, &[(&str, &str)], &str); 5] = [
+        /// Module, sorte de fiche, types avec leur état, début du nom.
+        type WorldModule = (Module, &'static str, &'static [(&'static str, &'static str)], &'static str);
+
+        let modules: [WorldModule; 5] = [
             (
                 Module::Item,
                 "item",
@@ -978,7 +981,7 @@ impl<'a> Grow<'a> {
                     for &c in &cast[1..] {
                         node_links::link_character(pool, &scene.id, &self.people[c].id, "present").await?;
                     }
-                    if k % 4 == 0 {
+                    if k.is_multiple_of(4) {
                         node_links::set_character_state(
                             pool,
                             &scene.id,
@@ -994,7 +997,7 @@ impl<'a> Grow<'a> {
                         &scene.id,
                         w.kind,
                         &w.id,
-                        if k % 3 == 0 { "central" } else { "present" },
+                        if k.is_multiple_of(3) { "central" } else { "present" },
                     )
                     .await?;
                     if s == 0 {
@@ -1009,7 +1012,7 @@ impl<'a> Grow<'a> {
                     self.chapter_scenes.push((chapter.id.clone(), scene, date, event_cast, event_place));
                 }
                 chapter_index += 1;
-                if chapter_index % 100 == 0 {
+                if chapter_index.is_multiple_of(100) {
                     println!(
                         "    {chapter_index} chapitres, {scene_index} scènes ({:.0} s)",
                         total.elapsed().as_secs_f64()

@@ -108,11 +108,18 @@ fn open_startup_window(app: &mut tauri::App) -> tauri::Result<()> {
 /// `http(s)://tauri.localhost` (Windows). Développement : serveur Vite
 /// local. `blob:` et `about:` servent aux cadres internes (aperçu PDF).
 fn is_app_url(url: &tauri::Url) -> bool {
+    is_app_url_in(url, cfg!(debug_assertions))
+}
+
+/// `dev` : version de développement, la seule où le serveur Vite local est
+/// accepté. La version publiée refuse `localhost` : un autre programme de
+/// l'ordinateur pourrait y servir une page.
+fn is_app_url_in(url: &tauri::Url, dev: bool) -> bool {
     match url.scheme() {
         "tauri" | "blob" | "about" => true,
         "http" | "https" => match url.host_str() {
             Some("tauri.localhost") => true,
-            Some("localhost" | "127.0.0.1") => cfg!(debug_assertions),
+            Some("localhost" | "127.0.0.1") => dev,
             _ => false,
         },
         _ => false,
@@ -610,7 +617,7 @@ fn close_open_documents_on_exit(app: &tauri::AppHandle) {
 
 #[cfg(test)]
 mod tests {
-    use super::is_app_url;
+    use super::{is_app_url, is_app_url_in};
 
     fn url(text: &str) -> tauri::Url {
         text.parse().unwrap()
@@ -627,5 +634,17 @@ mod tests {
         assert!(!is_app_url(&url("https://tauri.localhost.example.org/")));
         assert!(!is_app_url(&url("file:///C:/Windows/win.ini")));
         assert!(!is_app_url(&url("javascript:alert(1)")));
+    }
+
+    #[test]
+    fn the_local_server_is_only_accepted_in_development() {
+        for local in ["http://localhost:1420/", "http://127.0.0.1:1420/", "https://localhost/"] {
+            assert!(is_app_url_in(&url(local), true), "{local}");
+            assert!(!is_app_url_in(&url(local), false), "{local}");
+        }
+
+        // L'adresse de la version publiée est acceptée partout.
+        assert!(is_app_url_in(&url("http://tauri.localhost/index.html"), false));
+        assert!(is_app_url_in(&url("tauri://localhost/"), false));
     }
 }

@@ -41,7 +41,7 @@ fn progress_reporter(app: tauri::AppHandle, operation: &'static str) -> impl Fn(
     let last = Mutex::new(None::<(ganix_service::Stage, u64)>);
 
     move |progress: ganix_service::Progress| {
-        let percent = if progress.total == 0 { 0 } else { progress.done * 100 / progress.total };
+        let percent = (progress.done * 100).checked_div(progress.total).unwrap_or(0);
         let mut last = last.lock().unwrap_or_else(|e| e.into_inner());
 
         if *last == Some((progress.stage, percent)) {

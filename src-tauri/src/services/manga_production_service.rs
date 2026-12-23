@@ -483,7 +483,7 @@ mod tests {
         let all = reorder_extra_pages(&pool, Some(&tome), "back", &[toc.id.clone(), after.id.clone()]).await.unwrap();
         let moved = all.iter().find(|p| p.id == toc.id).unwrap();
         assert_eq!((moved.placement.as_str(), moved.position), ("back", 0));
-        assert!(reorder_extra_pages(&pool, Some(&tome), "back", &[loose.id.clone()]).await.is_err());
+        assert!(reorder_extra_pages(&pool, Some(&tome), "back", std::slice::from_ref(&loose.id)).await.is_err());
 
         let updated = update_extra_page(
             &pool,
@@ -510,15 +510,17 @@ mod tests {
         let extra = create_extra_page(&pool, &input(Some(&tome), "back", "bonus")).await.unwrap();
         let before = find_node(&pool, &page).await.unwrap().unwrap();
 
-        set_production_stage(&pool, &[page.clone()], &[extra.id.clone()], Some("inks")).await.unwrap();
+        set_production_stage(&pool, std::slice::from_ref(&page), std::slice::from_ref(&extra.id), Some("inks"))
+            .await
+            .unwrap();
         let after = find_node(&pool, &page).await.unwrap().unwrap();
         assert_eq!(after.production_stage.as_deref(), Some("inks"));
         assert_eq!(after.updated_at, before.updated_at);
         assert_eq!(get_extra_page(&pool, &extra.id).await.unwrap().production_stage.as_deref(), Some("inks"));
 
-        assert!(set_production_stage(&pool, &[page.clone()], &[], Some("colour")).await.is_err());
+        assert!(set_production_stage(&pool, std::slice::from_ref(&page), &[], Some("colour")).await.is_err());
         assert!(set_production_stage(&pool, &["absent".into()], &[], Some("inks")).await.is_err());
-        set_production_stage(&pool, &[page.clone()], &[], None).await.unwrap();
+        set_production_stage(&pool, std::slice::from_ref(&page), &[], None).await.unwrap();
         assert_eq!(find_node(&pool, &page).await.unwrap().unwrap().production_stage, None);
 
         // Corbeille : la page revient avec son étape.

@@ -35,6 +35,9 @@ pub(super) enum Level {
     Done,
 }
 
+/// Ligne complète à insérer : nom de la table, puis ses colonnes.
+type TableRow = (String, Vec<(String, Value)>);
+
 pub(super) struct DataReader<'a> {
     pub(super) tables: &'a BTreeMap<String, Vec<String>>,
     /// Images extraites : nom dans l'archive → fichier en attente.
@@ -97,7 +100,7 @@ impl DataReader<'_> {
     }
 
     /// Fin d'élément. Retourne la ligne complète à insérer, s'il y en a une.
-    fn end(&mut self) -> AppResult<Option<(String, Vec<(String, Value)>)>> {
+    fn end(&mut self) -> AppResult<Option<TableRow>> {
         match self.level {
             Level::Column => {
                 let (column, kind) = self.column.take().ok_or_else(|| self.unexpected("fin"))?;

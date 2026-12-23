@@ -2,7 +2,7 @@
 //!
 //! - [`record`] ajoute une ligne au journal (« Personnage Mira modifié »).
 //!   Le journal est conservé 90 jours.
-//! - [`snapshot_before`] garde l'état d'un élément juste avant une
+//! - [`capture_before`] garde l'état d'un élément juste avant une
 //!   modification : au début d'une séance de modification seulement (au
 //!   plus une version toutes les 10 minutes par élément), pour ne pas créer
 //!   une version à chaque enregistrement automatique.
@@ -314,7 +314,8 @@ async fn insert_version(pool: &SqlitePool, kind: &str, item_id: &str, name: &str
 /// Une erreur ne fait jamais échouer la modification.
 ///
 /// Les commandes utilisent plutôt `capture_before` : la copie n'y est
-/// enregistrée que si la modification réussit.
+/// enregistrée que si la modification réussit : celle-ci ne sert qu'aux tests.
+#[cfg(test)]
 pub async fn snapshot_before(pool: &SqlitePool, kind: &str, item_id: &str) {
     capture_before(pool, kind, item_id).await.save(pool).await;
 }

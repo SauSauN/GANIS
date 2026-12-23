@@ -4,21 +4,16 @@ use serde::{Deserialize, Serialize};
 
 /// Statut d'un projet narratif.
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "snake_case")]
 #[sqlx(type_name = "TEXT")]
 #[sqlx(rename_all = "snake_case")]
 pub enum ProjectStatus {
+    #[default]
     Preparing,
     InProgress,
     Paused,
     Done,
-}
-
-impl Default for ProjectStatus {
-    fn default() -> Self {
-        ProjectStatus::Preparing
-    }
 }
 
 impl ProjectStatus {
@@ -46,7 +41,7 @@ impl ProjectStatus {
 
 /// Type de projet narratif.
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "lowercase")]
 #[sqlx(type_name = "TEXT")]
 #[sqlx(rename_all = "lowercase")]
@@ -56,13 +51,8 @@ pub enum ProjectType {
     Novel,
     Film,
     Series,
+    #[default]
     Custom,
-}
-
-impl Default for ProjectType {
-    fn default() -> Self {
-        ProjectType::Custom
-    }
 }
 
 impl ProjectType {
@@ -100,19 +90,14 @@ impl ProjectType {
 ///   personne : toute personne utilisant GANIS sur cet appareil peut
 ///   l'ouvrir, sans se connecter.
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "lowercase")]
 #[sqlx(type_name = "TEXT")]
 #[sqlx(rename_all = "lowercase")]
 pub enum ProjectVisibility {
+    #[default]
     Private,
     Public,
-}
-
-impl Default for ProjectVisibility {
-    fn default() -> Self {
-        ProjectVisibility::Private
-    }
 }
 
 impl ProjectVisibility {

@@ -10,7 +10,7 @@
  * Prérequis : Windows (WebView2), `cargo build` dans `src-tauri` et le
  * serveur Vite sur le port 1420 (lancé par `playwright.config.ts`).
  */
-import { chromium, type Browser, type Page } from "@playwright/test";
+import { chromium, type Browser, type Locator, type Page } from "@playwright/test";
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -131,6 +131,21 @@ export async function windowPage(browser: Browser, label = "main", timeoutMs = 6
     await new Promise((r) => setTimeout(r, 300));
   }
   throw new Error(`Fenêtre GANIS « ${label} » introuvable`);
+}
+
+/**
+ * Clique sur un bouton qui ouvre un menu, comme une personne : on l'amène à
+ * l'écran, on attend la fin du défilement, puis on clique. Avec `click()`
+ * seul, Playwright fait défiler dans le même geste : l'évènement de
+ * défilement arrive après l'ouverture et referme aussitôt le menu (voir
+ * `src/lib/useCloseOnScroll.ts`).
+ */
+export async function clickInView(target: Locator) {
+  await target.scrollIntoViewIfNeeded();
+  // Les évènements de défilement partent au rendu suivant : deux images
+  // suffisent pour qu'ils soient tous passés avant le clic.
+  await target.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+  await target.click();
 }
 
 export interface LaunchOptions {

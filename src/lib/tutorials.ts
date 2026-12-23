@@ -68,7 +68,21 @@ export function tutorialText<T = string>(key: string, options?: Record<string, u
 }
 
 export type TutorialId =
-  "novel" | "manga" | "story" | "film" | "characters" | "locations" | "items" | "species" | "factions" | "peoples" | "magic" | "structure" | "plot" | "details" | "notes";
+  | "novel"
+  | "manga"
+  | "story"
+  | "film"
+  | "characters"
+  | "locations"
+  | "items"
+  | "species"
+  | "factions"
+  | "peoples"
+  | "magic"
+  | "structure"
+  | "plot"
+  | "details"
+  | "notes";
 
 export interface TutorialStep {
   id: string;

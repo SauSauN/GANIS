@@ -172,7 +172,13 @@ export function LinkRow({ thumb, label, labelColor, name, onOpen, detail, second
 
       <span className={cn("col-start-3 row-start-1 flex items-center justify-end gap-2 @2xl:col-start-5", label && "row-span-2 @2xl:row-span-1")}>
         {status && (
-          <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: status.color }} title={status.label} role="img" aria-label={status.label} />
+          <span
+            className="size-2.5 shrink-0 rounded-full"
+            style={{ backgroundColor: status.color }}
+            title={status.label}
+            role="img"
+            aria-label={status.label}
+          />
         )}
         {onEdit && (
           <Button type="button" size="icon-sm" variant="ghost" onClick={onEdit} aria-label={editLabel} title={editLabel} className="relative z-10">

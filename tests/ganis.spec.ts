@@ -13,7 +13,7 @@
  * Les tests sont en série : chacun part de l'état laissé par le précédent.
  */
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { launchGanis, type GanisApp } from "./ganis-app";
+import { clickInView, launchGanis, type GanisApp } from "./ganis-app";
 
 const FIRST = { username: "auteur_e2e", password: "plume-violette-1" };
 const AUTRE = { username: "autre_e2e", password: "autre-plume-22" };
@@ -138,7 +138,7 @@ const card = (name: string) =>
 
 /** Action rangée dans le menu « ⋯ » de la carte d'un projet. */
 async function cardAction(name: string, action: string) {
-  await card(name).getByRole("button", { name: "Plus d'actions" }).click();
+  await clickInView(card(name).getByRole("button", { name: "Plus d'actions" }));
   await page.getByRole("menuitem", { name: action }).click();
 }
 
@@ -911,7 +911,7 @@ test.describe("Découpage et trame", () => {
       .click();
     await expect(activeTab()).toContainText("La lettre");
 
-    await view().getByRole("button", { name: "Ajouter un lien" }).click();
+    await clickInView(view().getByRole("button", { name: "Ajouter un lien" }));
     await page.getByRole("menuitem", { name: "Personnages" }).click();
     const dialog = page.getByRole("dialog").last();
     await dialog.getByLabel("Personnages").selectOption({ label: "Aldric VENN" });
@@ -1252,12 +1252,29 @@ test.describe("Série", () => {
   test("fiche de l'épisode : logline et durée visée", async () => {
     await features().getByRole("button", { name: "Épisode 1" }).click();
     await expect(activeTab()).toContainText("Épisode 1");
-    await view().getByLabel("Logline").fill("Le gardien du phare reçoit une visite.");
+    const status = view().getByRole("combobox", { name: "Statut", exact: true });
+    const logline = view().getByLabel("Logline");
+
+    // Un champ à la fois, en attendant qu'il soit enregistré : deux
+    // changements enchaînés aussitôt s'écrasent encore l'un l'autre (défaut
+    // de l'application, bug 12 de docs/audit-complet.md).
     await view().getByLabel("Durée visée (minutes)").fill("52");
     await view().getByLabel("Durée visée (minutes)").press("Enter");
+    await expect(view()).toContainText("/ 52 min");
     // Statut d'écriture : une liste déroulante.
-    await view().getByRole("combobox", { name: "Statut", exact: true }).selectOption({ label: "1re version" });
-    await expect(view().getByRole("combobox", { name: "Statut", exact: true })).toHaveValue("draft");
+    await status.selectOption({ label: "1re version" });
+    await expect(status).toHaveValue("draft");
+    await logline.fill("Le gardien du phare reçoit une visite.");
+    await logline.press("Tab");
+
+    // Chaque changement garde les précédents, aussi après avoir quitté la fiche.
+    await features().getByRole("button", { name: "Scène 1" }).click();
+    await expect(activeTab()).toContainText("Scène 1");
+    await features().getByRole("button", { name: "Épisode 1" }).click();
+    await expect(activeTab()).toContainText("Épisode 1");
+    await expect(view()).toContainText("/ 52 min");
+    await expect(status).toHaveValue("draft");
+    await expect(logline).toHaveValue("Le gardien du phare reçoit une visite.");
     await expect(view()).toContainText("1 scène écrite sur 1.");
   });
 

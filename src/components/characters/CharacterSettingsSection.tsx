@@ -196,7 +196,12 @@ function ListsEditor({ projectId, disabled }: { projectId: string; disabled: boo
                     <button
                       type="button"
                       disabled={locked || values.length <= 1}
-                      onClick={() => void save(list, values.filter((item) => item !== value))}
+                      onClick={() =>
+                        void save(
+                          list,
+                          values.filter((item) => item !== value),
+                        )
+                      }
                       aria-label={t("characters.lists.remove", { value: label(list, value) })}
                       className="rounded hover:text-destructive disabled:opacity-40"
                     >

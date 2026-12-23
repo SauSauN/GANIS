@@ -82,7 +82,11 @@ test("compte et projet de départ", async () => {
   await page.getByLabel("Confirmer le mot de passe").fill(USER.password);
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await page.waitForURL(/#\/dashboard/);
-  await closeHelp();
+  // Le guide de démarrage s'ouvre seul, un instant après l'arrivée :
+  // on l'attend, sinon il s'ouvrirait après `closeHelp` et cacherait l'écran.
+  const guide = page.getByRole("dialog", { name: "Guide de démarrage" });
+  await guide.getByRole("button", { name: "Fermer le guide" }).click();
+  await expect(guide).toBeHidden();
   await snapshot("tableau-de-bord-vide");
 
   await page.getByRole("button", { name: "Nouveau projet" }).first().click();
