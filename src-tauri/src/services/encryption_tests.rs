@@ -863,13 +863,67 @@ async fn public_project_made_private_gets_a_new_key() {
         project_storage::change_visibility(&env.state, &id, ProjectVisibility::Private, Some("secret partagé"))
             .await
             .unwrap();
-    assert!(!private.is_public());
+    assert!(!private.project.is_public());
 
     // L'ancienne clé n'ouvre plus rien ; les données sont intactes.
     assert!(!project_db::opens_with_key(&db_path(&env, &id), &old_key).await);
     assert!(!db_path(&env, &id).with_file_name("project.db.rekeying").exists());
     env.state.close_project_pools().await;
     assert_eq!(read_text(&env, &id).await, "Texte à protéger");
+}
+
+/// Rendre privé change la clé : les copies d'avant ne se restaurent plus.
+/// Une copie utilisable doit exister aussitôt, sans effacer les anciennes.
+#[tokio::test]
+async fn a_project_made_private_has_a_usable_backup_at_once() {
+    let env = env().await;
+    register_alice(&env).await;
+    let id = create_public_project_with_text(&env, "Partagé", "Texte à garder").await;
+    login(&env, "alice", "plume-violette-1").await;
+    let viewer = env.state.viewer().await;
+
+    // Autant d'anciennes copies que GANIS en garde.
+    for _ in 0..backup_service::KEEP_BACKUPS {
+        backup_service::backup_project(&env.state, &id, &viewer).await.unwrap();
+    }
+    let before = backup_service::list_backups(&env.dir, &id).unwrap();
+
+    let change =
+        project_storage::change_visibility(&env.state, &id, ProjectVisibility::Private, Some("Partagé")).await.unwrap();
+    assert!(!change.backup_failed);
+
+    let after = backup_service::list_backups(&env.dir, &id).unwrap();
+    let error = backup_service::restore_backup(&env.state, &id, &before[0].file_name, &viewer).await.unwrap_err();
+    assert_eq!(error.key, Some("backup.wrongKey"));
+    assert_eq!(after.len(), before.len() + 1);
+    assert!(before.iter().all(|old| after.iter().any(|new| new.file_name == old.file_name)));
+
+    // La plus récente ramène le projet, même si sa base disparaît.
+    env.state.close_project_pools().await;
+    std::fs::remove_file(db_path(&env, &id)).unwrap();
+    backup_service::restore_backup(&env.state, &id, &after[0].file_name, &viewer).await.unwrap();
+    assert_eq!(read_text(&env, &id).await, "Texte à garder");
+}
+
+/// La copie échoue : le projet est quand même privé et lisible, et
+/// l'interface le sait pour prévenir.
+#[tokio::test]
+async fn a_failed_backup_after_making_private_is_reported() {
+    let env = env().await;
+    register_alice(&env).await;
+    let id = create_public_project_with_text(&env, "Partagé", "Texte à garder").await;
+    login(&env, "alice", "plume-violette-1").await;
+
+    // Un fichier à la place du dossier des copies : y écrire est impossible.
+    let dir = backup_service::backup_dir(&env.dir, &id).unwrap();
+    std::fs::create_dir_all(dir.parent().unwrap()).unwrap();
+    std::fs::write(&dir, b"").unwrap();
+
+    let change =
+        project_storage::change_visibility(&env.state, &id, ProjectVisibility::Private, Some("Partagé")).await.unwrap();
+    assert!(change.backup_failed);
+    assert!(!change.project.is_public());
+    assert_eq!(read_text(&env, &id).await, "Texte à garder");
 }
 
 #[tokio::test]

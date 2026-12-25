@@ -160,7 +160,7 @@
     "confirmDescription": "It will leave your private space and will no longer be encrypted: anyone using GANIS on this computer will be able to open, edit or delete it without signing in.",
     "privateConfirm": {
       "title": "Remove this project from the public space?",
-      "description": "It will be encrypted and tied to your account.",
+      "description": "It will be encrypted and tied to your account. Its current backups can no longer be restored: GANIS will make a new one right away.",
       "typeName": "To confirm, type the project name again:",
       "continue": "Continue"
     },

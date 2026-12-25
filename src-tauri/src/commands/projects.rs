@@ -157,7 +157,7 @@ pub async fn set_project_visibility(
     project_id: String,
     visibility: ProjectVisibility,
     confirm_name: Option<String>,
-) -> AppResult<Project> {
+) -> AppResult<project_storage::VisibilityChange> {
     project_storage::change_visibility(&state, &project_id, visibility, confirm_name.as_deref()).await
 }
 

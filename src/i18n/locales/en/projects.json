@@ -144,7 +144,8 @@
     "public": "Public",
     "private": "Private",
     "madePrivate": "“{{name}}” is now private.",
-    "madePublic": "“{{name}}” is now public."
+    "madePublic": "“{{name}}” is now public.",
+    "madePrivateNoBackup": "“{{name}}” is now private, but its new backup failed, and the older ones can no longer be restored. Make one in Project settings › Backups."
   },
   "ganixpkg": {
     "export": {

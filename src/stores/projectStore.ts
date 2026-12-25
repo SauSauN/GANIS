@@ -18,7 +18,7 @@ import { useTrashStore } from "@/stores/trashStore";
 import { useStructureStore } from "@/stores/structureStore";
 import { useSynopsisStore } from "@/stores/synopsisStore";
 import { useProjectLogoStore } from "@/stores/projectLogoStore";
-import type { GanixImportMode, GanixImportOutcome, Project, ProjectStatus, ProjectType, ProjectVisibility } from "@/types";
+import type { GanixImportMode, GanixImportOutcome, Project, ProjectStatus, ProjectType, ProjectVisibility, VisibilityChange } from "@/types";
 import { messageOf } from "@/stores/helpers";
 import { ignoreError } from "@/lib/problemReport";
 
@@ -76,7 +76,7 @@ interface ProjectState {
    * Rend un projet privé ou public (connexion nécessaire). Public → privé :
    * `confirmName` reprend le nom du projet, retapé par l'utilisateur.
    */
-  setVisibility: (id: string, visibility: ProjectVisibility, confirmName?: string) => Promise<Project>;
+  setVisibility: (id: string, visibility: ProjectVisibility, confirmName?: string) => Promise<VisibilityChange>;
 
   /** Place un projet dans la corbeille (30 jours). */
   deleteProject: (id: string) => Promise<void>;
@@ -265,15 +265,15 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       });
 
       try {
-        const project = await api.setProjectVisibility(id, visibility, confirmName);
+        const change = await api.setProjectVisibility(id, visibility, confirmName);
 
         set((state) => ({
-          projects: upsert(state.projects, project),
+          projects: upsert(state.projects, change.project),
           loading: false,
           error: null,
         }));
 
-        return project;
+        return change;
       } catch (error) {
         return fail(error, i18n.t("errors:load.visibility"));
       }

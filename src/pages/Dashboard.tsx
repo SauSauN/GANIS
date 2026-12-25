@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { askGanixExport } from "@/lib/ganixExport";
 import { errorText } from "@/lib/errors";
+import { announceVisibility } from "@/lib/visibilityNotice";
 import { projectsInSpace, spaceOf } from "@/lib/projectSpace";
 import { showGuideOnce } from "@/lib/shortcuts";
 import { getDashboardListOpen, setDashboardListOpen } from "@/lib/preferences";
@@ -154,12 +155,7 @@ export default function Dashboard() {
     if (!pendingVisibility) return;
 
     setVisibility(pendingVisibility.projectId, "private", pendingVisibility.confirmName)
-      .then((project) =>
-        toast({
-          tone: "success",
-          message: t("projects:visibility.madePrivate", { name: project.name }),
-        }),
-      )
+      .then(announceVisibility)
       .catch((e) =>
         toast({
           tone: "error",

@@ -22,7 +22,7 @@ use crate::db::project_db::{self, export_encrypted, init_project_db, open_db, DB
 use crate::error::{AppError, AppResult, ErrorCode};
 use crate::models::project::{Project, ProjectVisibility};
 use crate::security::crypto::SecretKey;
-use crate::services::{project_service, structure_service};
+use crate::services::{backup_service, project_service, structure_service};
 use crate::state::{AppState, Viewer};
 use sqlx::SqlitePool;
 use std::path::{Path, PathBuf};
@@ -562,16 +562,28 @@ where
     Ok(saved)
 }
 
+/// Résultat d'un changement de visibilité.
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VisibilityChange {
+    pub project: Project,
+    /// Devenu privé, mais sans copie de sécurité utilisable : les anciennes
+    /// ont l'ancienne clé, et la nouvelle a échoué.
+    pub backup_failed: bool,
+}
+
 /// Rend un projet privé ou public (voir `project_service::set_visibility`).
 ///
 /// Public → privé : l'ancienne clé était gardée en clair dans `app.db` ; la
-/// base est rechiffrée avec une clé neuve (voir [`rekey_storage`]).
+/// base est rechiffrée avec une clé neuve (voir [`rekey_storage`]). Les
+/// copies d'avant ne se restaurent plus : une nouvelle est faite aussitôt.
 pub async fn change_visibility(
     state: &AppState,
     project_id: &str,
     visibility: ProjectVisibility,
     confirm_name: Option<&str>,
-) -> AppResult<Project> {
+) -> AppResult<VisibilityChange> {
     let (user, account_key) = state.require_session().await?;
 
     // Ouvre la base : vérifie l'accès et chiffre au besoin un projet privé
@@ -596,7 +608,7 @@ pub async fn change_visibility(
             let old_key = project_service::project_key_for_viewer(&current, &viewer)?;
             let new_key = SecretKey::generate();
 
-            return rekey_storage(state, project_id, &old_key, &new_key, || {
+            let project = rekey_storage(state, project_id, &old_key, &new_key, || {
                 project_service::set_visibility(
                     &state.app_db,
                     project_id,
@@ -607,12 +619,30 @@ pub async fn change_visibility(
                     Some(&new_key),
                 )
             })
-            .await;
+            .await?;
+
+            // Le projet est déjà privé : un échec ici ne l'annule pas, il est
+            // signalé à l'utilisateur.
+            let copied = backup_service::write_backup(state, project_id, &viewer).await;
+            if let Err(error) = &copied {
+                tracing::error!(error = %error, "Copie de sécurité après « Rendre privé » impossible");
+            }
+            return Ok(VisibilityChange { project, backup_failed: copied.is_err() });
         }
     }
 
-    project_service::set_visibility(&state.app_db, project_id, &user.id, &account_key, visibility, confirm_name, None)
-        .await
+    let project = project_service::set_visibility(
+        &state.app_db,
+        project_id,
+        &user.id,
+        &account_key,
+        visibility,
+        confirm_name,
+        None,
+    )
+    .await?;
+
+    Ok(VisibilityChange { project, backup_failed: false })
 }
 
 // ----------------------------------------------------------------------------

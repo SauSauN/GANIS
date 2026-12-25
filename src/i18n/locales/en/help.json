@@ -26,7 +26,7 @@
           "Created without an account, a project is public: it is not encrypted, and anyone using GANIS on this computer can open, edit or delete it.",
           "Created while signed in, a project is private: encrypted and only visible from your account.",
           "To change it: project settings › Status and organization › Visibility.",
-          "Making a public project private requires signing in and typing its name again: it then disappears from the public space for everyone else. Making a private project public asks for confirmation: it is no longer encrypted.",
+          "Making a public project private requires signing in and typing its name again: it then disappears from the public space for everyone else. Its older backups can no longer be restored: GANIS makes a new one right away. Making a private project public asks for confirmation: it is no longer encrypted.",
           "Permanently deleting a public project (trash) requires typing its name again, because the other people on this computer lose it too."
         ]
       },

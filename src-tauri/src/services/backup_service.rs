@@ -285,8 +285,10 @@ pub async fn backup_project(state: &AppState, project_id: &str, viewer: &Viewer)
     Ok(info)
 }
 
-/// Copie vérifiée, sans faire le tri des anciennes copies.
-async fn write_backup(state: &AppState, project_id: &str, viewer: &Viewer) -> AppResult<BackupInfo> {
+/// Copie vérifiée, sans faire le tri des anciennes copies : la restauration
+/// en a encore besoin, et « Rendre privé » n'efface rien (le tri suit à la
+/// prochaine copie).
+pub(crate) async fn write_backup(state: &AppState, project_id: &str, viewer: &Viewer) -> AppResult<BackupInfo> {
     let project =
         project_service::find_stored_for_viewer(&state.app_db, project_id, viewer).await?.ok_or_else(not_found)?;
     let key = project_service::project_key_for_viewer(&project, viewer)?;

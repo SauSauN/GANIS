@@ -26,7 +26,7 @@
           "Créé sans compte, un projet est public : il n'est pas chiffré, et toute personne utilisant GANIS sur cet ordinateur peut l'ouvrir, le modifier ou le supprimer.",
           "Créé une fois connecté, un projet est privé : chiffré et visible seulement depuis votre compte.",
           "Pour changer : paramètres du projet › Statut et organisation › Visibilité.",
-          "Rendre privé un projet public demande de se connecter et de retaper son nom : il disparaît alors de l'espace public pour les autres. Rendre public un projet privé demande une confirmation : il n'est plus chiffré.",
+          "Rendre privé un projet public demande de se connecter et de retaper son nom : il disparaît alors de l'espace public pour les autres. Ses anciennes copies de sécurité ne peuvent plus être restaurées : GANIS en fait une nouvelle aussitôt. Rendre public un projet privé demande une confirmation : il n'est plus chiffré.",
           "Supprimer définitivement un projet public (corbeille) demande de retaper son nom, car les autres personnes de cet ordinateur le perdent aussi."
         ]
       },

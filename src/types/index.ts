@@ -26,6 +26,7 @@ export type { Role } from "./generated/Role";
 export type { ThemeData } from "./generated/ThemeData";
 export type { ThemePalette } from "./generated/ThemePalette";
 export type { UserPackage } from "./generated/UserPackage";
+export type { VisibilityChange } from "./generated/VisibilityChange";
 
 /**
  * Utilisateur tel qu'exposé par le backend (`UserPublic` en Rust). Le hash

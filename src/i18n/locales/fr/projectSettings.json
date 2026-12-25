@@ -160,7 +160,7 @@
     "confirmDescription": "Il quittera votre espace privé et ne sera plus chiffré : toute personne utilisant GANIS sur cet ordinateur pourra l'ouvrir sans connexion, le modifier ou le supprimer.",
     "privateConfirm": {
       "title": "Retirer ce projet de l'espace public ?",
-      "description": "Il sera chiffré et réservé à votre compte.",
+      "description": "Il sera chiffré et réservé à votre compte. Ses copies de sécurité actuelles ne pourront plus être restaurées : GANIS en fera une nouvelle aussitôt.",
       "typeName": "Pour confirmer, retapez le nom du projet :",
       "continue": "Continuer"
     },

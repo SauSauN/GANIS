@@ -12,9 +12,9 @@ import { useAuthStore } from "@/stores/authStore";
 import { usePendingVisibility } from "@/stores/pendingVisibilityStore";
 import { useProjectStore } from "@/stores/projectStore";
 import { useSetupStore } from "@/stores/setupStore";
-import { toast } from "@/stores/toastStore";
 import type { Project } from "@/types";
 import { errorText } from "@/lib/errors";
+import { announceVisibility } from "@/lib/visibilityNotice";
 import { cn } from "@/lib/utils";
 import { IconSwap } from "@/components/common/IconSwap";
 import { LoadingDots } from "@/components/common/LoadingDots";
@@ -63,11 +63,7 @@ export function VisibilityCard({ project, cardClass, cardHeaderClass }: Visibili
     setError(null);
 
     try {
-      const updated = await setVisibility(project.id, target, confirmName);
-      toast({
-        tone: "success",
-        message: t(target === "private" ? "projects:visibility.madePrivate" : "projects:visibility.madePublic", { name: updated.name }),
-      });
+      announceVisibility(await setVisibility(project.id, target, confirmName));
     } catch (e) {
       setError(errorText(e, "projectSettings:visibility.failed"));
     } finally {
@@ -304,11 +300,7 @@ function SignInToMakePrivate({
     }
 
     try {
-      const updated = await setVisibility(project.id, "private", confirmName);
-      toast({
-        tone: "success",
-        message: t("projects:visibility.madePrivate", { name: updated.name }),
-      });
+      announceVisibility(await setVisibility(project.id, "private", confirmName));
       setBusy(false);
       onOpenChange(false);
     } catch (e) {

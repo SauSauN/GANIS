@@ -1,5 +1,5 @@
 import { call } from "./client";
-import type { GanixImportMode, GanixImportOutcome, GanixInspection, GanixPreview, Project, Synopsis } from "@/types";
+import type { GanixImportMode, GanixImportOutcome, GanixInspection, GanixPreview, Project, Synopsis, VisibilityChange } from "@/types";
 
 /** Projets, format .ganix et synopsis. */
 export const projectsApi = {
@@ -25,7 +25,7 @@ export const projectsApi = {
    * personnes qui utilisent cet ordinateur.
    */
   setProjectVisibility: (projectId: string, visibility: Project["visibility"], confirmName?: string) =>
-    call<Project>("set_project_visibility", { projectId, visibility, confirmName }),
+    call<VisibilityChange>("set_project_visibility", { projectId, visibility, confirmName }),
 
   /**
    * Liste les projets accessibles : projets publics, et projets privés du
