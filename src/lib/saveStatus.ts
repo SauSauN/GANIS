@@ -35,17 +35,67 @@ const WRITE_PREFIXES = [
   "renumber_",
   "reorder_",
   "restore_",
-  "save_graph_",
   "set_",
   "unlink_",
   "update_",
 ];
 
-/** Commandes du compte (connexion…) : jamais signalées comme un enregistrement. */
-const IGNORED = new Set(["save_recovery_key_file"]);
+/**
+ * Écritures que leur nom ne suffit pas à reconnaître : `save_` et
+ * `import_` désignent aussi des fichiers écrits ailleurs. Une commande du
+ * moteur qui n'est classée nulle part fait échouer `saveStatus.test.ts`.
+ */
+const WRITES = new Set([
+  "confirm_ganix_import",
+  "discard_external_document",
+  "import_manuscript",
+  "import_sheets",
+  "recover_external_document",
+  "replace_in_manuscript",
+  "save_board_items",
+  "save_character_arc",
+  "save_coherence_settings",
+  "save_graph_positions",
+  "save_page_script",
+  "save_publishing_settings",
+  "save_scene_script",
+]);
+
+/** Commandes au nom d'écriture qui n'enregistrent rien dans un projet. */
+const IGNORED = new Set([
+  // Délai de verrouillage, gardé en mémoire et envoyé à chaque connexion.
+  "set_session_idle_limit",
+  // Avant l'ouverture des données : GANIS redémarre ensuite.
+  "restore_app_backup",
+  "restore_device_key",
+]);
 
 export function isWriteCommand(command: string): boolean {
-  return !IGNORED.has(command) && WRITE_PREFIXES.some((prefix) => command.startsWith(prefix));
+  return WRITES.has(command) || (!IGNORED.has(command) && WRITE_PREFIXES.some((prefix) => command.startsWith(prefix)));
+}
+
+/**
+ * Commandes qui n'écrivent pas toujours : choix d'un fichier (annulé ou
+ * non), vérification régulière d'un document ouvert ailleurs. Seul leur
+ * résultat dit si un document a été enregistré ; en attendant, rien ne
+ * s'affiche.
+ */
+const MAYBE_WRITES = new Set([
+  "close_structure_document_external",
+  "pick_structure_document_replacement",
+  "pick_structure_documents",
+  "sync_structure_document_external",
+]);
+
+export function mayWriteCommand(command: string): boolean {
+  return MAYBE_WRITES.has(command);
+}
+
+/** Vrai si le résultat d'une de ces commandes contient un document enregistré. */
+export function hasWritten(result: unknown): boolean {
+  if (Array.isArray(result)) return result.length > 0;
+  if (typeof result !== "object" || result === null) return false;
+  return !("document" in result) || result.document !== null;
 }
 
 interface SaveStatusState {

@@ -2,7 +2,7 @@ import { invoke, type InvokeArgs, type InvokeOptions } from "@tauri-apps/api/cor
 import i18n from "@/i18n";
 import { translate } from "@/i18n/loose";
 import { recordError } from "@/lib/problemReport";
-import { isWriteCommand, useSaveStatusStore } from "@/lib/saveStatus";
+import { hasWritten, isWriteCommand, mayWriteCommand, useSaveStatusStore } from "@/lib/saveStatus";
 import type { ApiErrorPayload, ErrorCode } from "@/types";
 
 /**
@@ -189,16 +189,26 @@ function unexpected(): ApiError {
 export async function call<T>(command: string, args?: InvokeArgs, options?: InvokeOptions): Promise<T> {
   // Les écritures sont signalées à la barre d'état (voir `saveStatus.ts`).
   const writes = isWriteCommand(command);
+  const mayWrite = mayWriteCommand(command);
   const status = useSaveStatusStore.getState();
 
   if (writes) status.begin();
 
   try {
     const result = await invoke<T>(command, args, options);
+    if (mayWrite && hasWritten(result)) {
+      status.begin();
+      status.succeed();
+    }
     if (writes) status.succeed();
     return result;
   } catch (e) {
     const error = normalize(e);
+    // Document supprimé entre-temps : il n'y avait plus rien à enregistrer.
+    if (mayWrite && error.code !== "NOT_FOUND") {
+      status.begin();
+      status.fail(error.message);
+    }
     if (writes) status.fail(error.message);
     // Pour « Signaler un problème » : la commande et le code seulement, pas
     // le message (il peut citer un nom de fiche ou de fichier).

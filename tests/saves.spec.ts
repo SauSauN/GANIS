@@ -297,10 +297,14 @@ test.describe("Écriture refusée", () => {
     await view().locator("textarea").nth(1).click();
     await page.keyboard.type("Elle comprend");
     await page.waitForTimeout(1_500);
+    // Un arc refusé est un échec, avec son détail, pas seulement « non enregistré ».
+    await expect(status()).toContainText("Échec de l'enregistrement");
+    await expect(page.getByRole("contentinfo").getByRole("button", { name: "Détails" })).toBeVisible();
     await expectKeptAndAsked(/Lina/);
 
     await disturb();
     await expect.poll(arcText, { timeout: 12_000 }).toContain("Elle comprend");
+    await expect(status()).toContainText("Enregistré à");
   });
 
   test("post-it : le texte reste à l'écran, même en changeant d'onglet, puis s'enregistre", async () => {

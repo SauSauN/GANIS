@@ -13,7 +13,7 @@
 | **P0-3** Saisies perdues (trame, arcs, post-it, fiches) | ✅ Corrigé et validé | 25 décembre 2026 |
 | **P0-1** Restauration d'une base abîmée | ✅ Corrigé et validé | 25 décembre 2026 |
 | **P0-2** Protection d'`app.db` | ✅ Corrigé et validé | 25 décembre 2026 |
-| **P1-2** Statut exact dans la barre d'état | À faire | |
+| **P1-2** Statut exact dans la barre d'état | ✅ Corrigé et testé | 25 décembre 2026 |
 | **P1-3** Exports du roman | À faire | |
 | **P1-4** Copies hors du disque | À faire | |
 | **P1-5** Signature et mise à jour | À faire | |
@@ -56,7 +56,7 @@ Chaque perte a d'abord été reproduite par un test qui échoue, puis corrigée.
 
 **Restes connus**
 
-- La barre d'état ignore encore les commandes `save_`, `replace_` et `import_` : c'est P1-2. Un arc refusé est signalé « non enregistré », mais pas comme un échec.
+- ~~La barre d'état ignore les commandes `save_`, `replace_` et `import_`.~~ Corrigé (P1-2).
 - Le moteur relit puis réécrit de la même façon les notes, les éléments du plan, le dossier éditorial et le projet (bug 15) [C].
 - `boardStore.ts` garde sa propre file, qui fonctionne. Fermer juste après un geste sur une planche pose donc encore la question, et une planche refusée n'est pas oubliée après une restauration [C].
 - Les refus et les lenteurs sont simulés dans la page ; un vrai disque plein n'a pas été essayé.
@@ -98,6 +98,21 @@ Chaque perte a d'abord été reproduite par un test qui échoue, puis corrigée.
 - Un projet créé dans la minute avant l'incident peut manquer dans la copie.
 - Les bases mises de côté gardent leurs anciennes clés, chiffrées avec la clé d'appareil. Aucun écran ne les liste.
 - Après « Repartir de zéro », GANIS ne propose pas de reprendre les anciens fichiers : il faut le faire à la main.
+- Si Windows empêche d'effacer une ancienne copie, GANIS ne réessaie qu'à la copie suivante.
+
+### P1-2 : statut exact dans la barre d'état
+
+| Problème | Cause | Correction | Preuve |
+|---|---|---|---|
+| Un refus ne s'affiche pas comme un échec : arcs, planches, scénarios, réglages de cohérence et de publication, remplacement, imports | Commandes reconnues au début de leur nom, liste incomplète | Commandes ajoutées une par une dans `saveStatus.ts` | `saveStatus.test.ts` (17 tests échouaient) ; parcours réel de l'arc |
+| Documents choisis ou repris d'une autre application : jamais signalés | Ces commandes n'écrivent pas toujours | Seul leur résultat décide ; annulation ou absence de changement n'affiche rien | `saveStatus.test.ts` |
+| « Enregistré » affiché à la connexion, sans rien d'enregistré | `set_session_idle_limit` prise pour une écriture | Commande exclue | `saveStatus.test.ts` |
+| Une nouvelle commande pouvait être oubliée | Aucun contrôle | Un test lit les commandes du moteur et échoue si l'une n'est pas classée | « chaque commande du moteur est classée » |
+
+**Restes connus**
+
+- La barre garde un seul état : une écriture réussie efface l'échec d'une autre. Les saisies à enregistrement automatique restent alors signalées « non enregistrées » ; un geste ponctuel refusé (une suppression, par exemple) ne l'est plus.
+- Les changements de compte et de clés ne passent pas par la barre : leurs fenêtres affichent elles-mêmes leurs erreurs.
 
 ---
 
@@ -105,14 +120,14 @@ Chaque perte a d'abord été reproduite par un test qui échoue, puis corrigée.
 
 GANIS est un logiciel avancé et sérieux, proche d'une version publiable. Ses parcours normaux fonctionnent. Ses faiblesses apparaissent quand quelque chose se passe mal. Les pertes de données relevées par l'audit (P0) sont corrigées ; les copies restent toutefois sur le même disque.
 
-**Note : 82/100** (73 à l'audit, 75 après P1-1, 77 après P0-3, 79 après P0-1)
+**Note : 83/100** (73 à l'audit, 75 après P1-1, 77 après P0-3, 79 après P0-1, 82 après P0-2)
 
 | Critère | Note |
 |---|---|
 | Fonctionnalités | 20/25 |
 | Fiabilité des données | 19/20 (12 à l'audit, 14 après P0-3, 16 après P0-1) |
 | Sécurité | 12/15 |
-| UX et accessibilité | 12/15 |
+| UX et accessibilité | 13/15 (12 à l'audit) |
 | Code et maintenabilité | 8/10 |
 | Performances | 4/5 |
 | Tests, CI et diffusion | 7/10 (5 avant P1-1) |
@@ -128,22 +143,22 @@ La pondération est un repère, pas une mesure.
 
 ### Contrôles
 
-| Contrôle | À l'audit | Après P1-1 | Après P0-3 | Après P0-1 | Après P0-2 |
-|---|---|---|---|---|---|
-| Typage, ESLint, build Rust, `cargo fmt` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Vitest | ✅ 547 | ✅ 547 | ✅ 568 | ✅ 575 | ✅ 578 |
-| Tests Rust | ✅ 321, 6 ignorés | ✅ 322, 6 ignorés | ✅ 323, 6 ignorés | ✅ 330, 6 ignorés | ✅ 341, 6 ignorés |
-| Types générés | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Playwright : premier lancement et paquets | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 |
-| Playwright : suite principale | ❌ 9 réussis, 1 échec, 68 non lancés | ✅ 78 sur 78, deux fois | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 |
-| Playwright : saisies (`saves.spec.ts`) | — | — | ✅ 11 sur 11, deux fois | ✅ 11 sur 11 | ✅ 11 sur 11 |
-| Playwright : restauration (`restore.spec.ts`) | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 |
-| Playwright : perte d'`app.db` (`app-db-loss.spec.ts`) | — | — | — | — | ✅ 3 sur 3, deux fois |
-| Playwright : tests visuels | ❌ bloqués à la 1ʳᵉ étape | ✅ 10 sur 10, deux fois | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 |
-| Prettier | ❌ 5 fichiers | ✅ | ✅ | ✅ | ✅ |
-| Clippy (Rust 1.99) | ❌ 24 erreurs | ✅ | ✅ | ✅ | ✅ |
-| `npm audit` | ❌ 1 alerte haute | ✅ | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée |
-| `cargo audit` | ✅ 2 avis ignorés et justifiés | ✅ inchangé | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée |
+| Contrôle | À l'audit | Après P1-1 | Après P0-3 | Après P0-1 | Après P0-2 | Après P1-2 |
+|---|---|---|---|---|---|---|
+| Typage, ESLint, build Rust, `cargo fmt` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ typage et ESLint |
+| Vitest | ✅ 547 | ✅ 547 | ✅ 568 | ✅ 575 | ✅ 578 | ✅ 601 |
+| Tests Rust | ✅ 321, 6 ignorés | ✅ 322, 6 ignorés | ✅ 323, 6 ignorés | ✅ 330, 6 ignorés | ✅ 341, 6 ignorés | Non relancé : code Rust inchangé |
+| Types générés | ✅ | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé |
+| Playwright : premier lancement et paquets | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 |
+| Playwright : suite principale | ❌ 9 réussis, 1 échec, 68 non lancés | ✅ 78 sur 78, deux fois | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 |
+| Playwright : saisies (`saves.spec.ts`) | — | — | ✅ 11 sur 11, deux fois | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 |
+| Playwright : restauration (`restore.spec.ts`) | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 |
+| Playwright : perte d'`app.db` (`app-db-loss.spec.ts`) | — | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 |
+| Playwright : tests visuels | ❌ bloqués à la 1ʳᵉ étape | ✅ 10 sur 10, deux fois | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 |
+| Prettier | ❌ 5 fichiers | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Clippy (Rust 1.99) | ❌ 24 erreurs | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé |
+| `npm audit` | ❌ 1 alerte haute | ✅ | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé |
+| `cargo audit` | ✅ 2 avis ignorés et justifiés | ✅ inchangé | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé |
 
 **Non testé :** macOS et Linux, version publiée, CI sur GitHub, vraie coupure de courant, vrai disque plein (refus d'écriture simulés), récupération par e-mail, lecteur d'écran, ouverture des exports dans Word ou une liseuse.
 
@@ -190,7 +205,7 @@ La pondération est un repère, pas une mesure.
 | Cohérence | Conforme | — | — | — |
 | Fiches de personnages | Fonctionnelle mais perfectible | Message « définitivement » faux | Corriger le texte | P2 |
 | Relations | Fonctionnelle mais perfectible | Bouton dans le cadre vide ; recherche sensible aux accents [C] | Le retirer ; ignorer les accents | P2 |
-| Arcs de personnage | Fonctionnelle mais perfectible | ~~Perte de texte~~ (P0-3) ; un refus s'affiche « non enregistré », pas « échec » | Voir P1-2 | P1 |
+| Arcs de personnage | Fonctionnelle mais perfectible | ~~Perte de texte~~ (P0-3) ; ~~refus affiché « non enregistré »~~ (P1-2) | — | — |
 | Lieux | Fonctionnelle mais perfectible | Message « définitivement » faux | Corriger le texte | P2 |
 | Objets | Conforme | — | — | — |
 | Faune et flore | Conforme | — | — | — |
@@ -222,7 +237,7 @@ La pondération est un repère, pas une mesure.
 | Projet personnalisé † | Conforme | — | — | — |
 | Documents joints † | Conforme | — | — | — |
 | Enregistrement automatique | À revoir architecturalement | Plusieurs mécanismes, pas la même sûreté | Un seul mécanisme | P0 |
-| Barre d'état | **Défectueuse** | Ignore certains échecs | Compléter la liste des commandes | P1 |
+| Barre d'état | Fonctionnelle mais perfectible | ~~Ignore certains échecs~~ (P1-2) ; un seul état pour toutes les écritures | — | P3 |
 | Copies de sécurité | Incomplète | Sur le même disque ; ~~sans `app.db`~~ (P0-2) | Voir P1-4 | P1 |
 | Restauration | Conforme | ~~Impossible si la base est abîmée~~ | Fait (P0-1) | — |
 | Changement de visibilité | Fonctionnelle mais perfectible | Rend les anciennes copies inutilisables | Prévenir et refaire une copie | P2 |
@@ -273,7 +288,7 @@ La pondération est un repère, pas une mesure.
 - **Cause :** `src/stores/plotStore.ts:123` ne déclare pas ses modifications en attente.
 - **Correction :** reprendre le modèle de `src/stores/boardStore.ts`.
 
-**4. Arcs : texte perdu et faux « Enregistré » [V], P0 : ✅ perte corrigée (P0-3), liste des commandes à compléter (P1-2)**
+**4. Arcs : texte perdu et faux « Enregistré » [V], P0 : ✅ perte corrigée (P0-3), liste des commandes complétée (P1-2)**
 - **Étapes :** écrire dans un arc pendant que l'écriture est refusée, puis fermer.
 - **Actuel :** la barre indique « Enregistré », et le texte est perdu à la fermeture, sans question.
 - **Cause :** `src/stores/arcStore.ts:44` abandonne après l'échec, et `src/lib/saveStatus.ts:21` ignore les commandes `save_`, `replace_` et `import_`.
@@ -395,7 +410,7 @@ Sur 87 écrans parcourus (roman et série), seuls l'éditeur du synopsis et les 
 | Action | Solution | Fichiers | Dépend de | Difficulté | Validé quand |
 |---|---|---|---|---|---|
 | ✅ **P1-1** Tests et CI | Fait | Voir « Suivi des corrections » | — | Faible | Toutes les étapes de la CI passent |
-| **P1-2** Statut exact | Compléter la liste des commandes | `saveStatus.ts` | P0-3 | Faible | Chaque échec s'affiche |
+| ✅ **P1-2** Statut exact | Fait : voir « Suivi des corrections » | `saveStatus.ts`, `client.ts` | P0-3 | Faible | Chaque échec s'affiche |
 | **P1-3** Exports | Espaces, mises en forme, sommaire, auteur | `novelExport.ts`, `epubExport.ts`, `ManuscriptView.tsx` | — | Moyenne | Tests, et ouverture dans Word et une liseuse |
 | **P1-4** Copies hors disque | Dossier au choix ; `.ganix` avec mot de passe | `backup_service.rs`, `ganix_service/` | P0-2 | Moyenne | Projet retrouvé sur un autre ordinateur |
 | **P1-5** Diffusion | Signature et mise à jour intégrée | `tauri.conf.json`, CI | Certificat | Moyenne | Installation et mise à jour sans alerte |
@@ -425,4 +440,4 @@ Sur 87 écrans parcourus (roman et série), seuls l'éditeur du synopsis et les 
 | Ménage | Documentation, dossiers de tests, « Bientôt » | `FONCTIONNALITES.md`, tests Rust | — |
 | Nouvelles fonctions | Section C, dans l'ordre d'importance | Selon la fonction | P0 et P1 |
 
-**Ordre :** ~~P1-1~~ → ~~P0-3~~ → ~~P0-1~~ → ~~P0-2~~ → P1-2 → P1-3 → P1-4 → P1-5 → P2 → P3.
+**Ordre :** ~~P1-1~~ → ~~P0-3~~ → ~~P0-1~~ → ~~P0-2~~ → ~~P1-2~~ → P1-3 → P1-4 → P1-5 → P2 → P3.
