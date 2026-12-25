@@ -14,6 +14,7 @@ import { GanixPackageOpenListener } from "@/components/projects/GanixPackageOpen
 import { ShortcutHandler } from "@/components/layout/ShortcutHandler";
 import { TextEditMenu } from "@/components/layout/TextEditMenu";
 import { Toaster } from "@/components/layout/Toaster";
+import { GanixExportDialog } from "@/components/projects/GanixExportDialog";
 import { GlobalConfirm } from "@/components/layout/GlobalConfirm";
 
 import Welcome from "@/pages/Welcome";
@@ -143,6 +144,7 @@ export default function App() {
       </div>
 
       {/* Après les pages : la question passe au-dessus de leurs fenêtres. */}
+      <GanixExportDialog />
       <GlobalConfirm />
     </div>
   );

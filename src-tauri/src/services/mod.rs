@@ -14,6 +14,7 @@ pub mod coherence_service;
 pub mod demo_service;
 pub mod diagnostics_service;
 pub mod document_service;
+pub mod external_backup_service;
 pub mod ganix_service;
 pub mod glossary_service;
 pub mod history_service;

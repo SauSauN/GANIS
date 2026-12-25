@@ -4,6 +4,7 @@ import { useDashboardIntent, useRegisterCommands } from "@/lib/commands";
 import { useNavigate } from "react-router-dom";
 import { Archive, ChevronDown, ChevronRight, Clock, FileUp, FolderOpen, Globe, History, Info, Lock, Plus, Search, Star, Trash2 } from "lucide-react";
 import { GanixImportDialog } from "@/components/projects/GanixImportDialog";
+import { GanixUnlockDialog } from "@/components/projects/GanixUnlockDialog";
 import { GANIX_OPENED_HERE } from "@/components/projects/GanixOpenListener";
 import { ProjectBackupsDialog } from "@/components/projects/ProjectBackupsDialog";
 import { ProjectCard, ProjectCardSkeleton } from "@/components/projects/ProjectCard";
@@ -17,7 +18,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
-import { confirmGanixExport } from "@/lib/ganixExport";
+import { askGanixExport } from "@/lib/ganixExport";
 import { errorText } from "@/lib/errors";
 import { projectsInSpace, spaceOf } from "@/lib/projectSpace";
 import { showGuideOnce } from "@/lib/shortcuts";
@@ -28,7 +29,7 @@ import { usePendingVisibility } from "@/stores/pendingVisibilityStore";
 import { useProjectStore } from "@/stores/projectStore";
 import { toast, useToastStore } from "@/stores/toastStore";
 import { fileNameOf, notifyError, notifyExported, notifyInfo } from "@/lib/notify";
-import type { GanixImportMode, GanixPreview, Project } from "@/types";
+import type { GanixImportMode, GanixInspection, GanixPreview, Project } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
 import { SkeletonStatus } from "@/components/ui/skeleton";
 import { ignoreError } from "@/lib/problemReport";
@@ -59,7 +60,7 @@ const RECENT_LIMIT = 3;
 export default function Dashboard() {
   const navigate = useNavigate();
   const needsSetup = useSetupStore((state) => state.needsSetup);
-  const { t } = useTranslation(["dashboard", "projects", "common", "menus"]);
+  const { t } = useTranslation(["dashboard", "projects", "common", "menus", "settings"]);
 
   const user = useAuthStore((state) => state.user);
   const signedIn = user !== null;
@@ -117,6 +118,8 @@ export default function Dashboard() {
   /** Import .ganix : vérification en cours, puis aperçu à confirmer. */
   const [inspecting, setInspecting] = useState(false);
   const [preview, setPreview] = useState<GanixPreview | null>(null);
+  /** `.ganix` protégé dont on attend le mot de passe. */
+  const [lockedFile, setLockedFile] = useState<string | null>(null);
 
   /** Guide de démarrage : ouvert une seule fois, à la première visite. */
   useEffect(() => {
@@ -265,14 +268,35 @@ export default function Dashboard() {
   /** Exporte un projet en `<nom du projet>.ganix`. */
   function handleExport(project: Project) {
     void run(project, async () => {
-      if (!(await confirmGanixExport(project))) return;
+      const choice = await askGanixExport(project);
+      if (!choice) return;
 
-      const path = await api.exportProject(project.id, t("projects:ganix.export.dialogTitle"));
+      const path = await api.exportProject(project.id, t("projects:ganix.export.dialogTitle"), choice.password);
 
       if (path) {
-        notifyExported(`${t("projects:ganix.export.done", { file: fileNameOf(path) })}\n${t("projects:ganix.export.notEncrypted")}`, path, "dashboard");
+        notifyExported(
+          `${t("projects:ganix.export.done", { file: fileNameOf(path) })}\n${t(choice.password ? "projects:ganix.export.protected" : "projects:ganix.export.notEncrypted")}`,
+          path,
+          "dashboard",
+        );
       }
     });
+  }
+
+  /** Montre l'aperçu, ou demande d'abord le mot de passe du fichier. */
+  function showInspection(result: GanixInspection | null) {
+    if (result?.kind === "preview") setPreview(result.preview);
+    if (result?.kind === "locked") setLockedFile(result.fileName);
+  }
+
+  async function handleUnlock(password: string) {
+    setPreview(await api.unlockGanix(password));
+    setLockedFile(null);
+  }
+
+  function handleCancelUnlock() {
+    void api.forgetLockedGanix().catch(ignoreError);
+    setLockedFile(null);
   }
 
   /** Choisit un `.ganix`, le fait vérifier puis montre l'aperçu. */
@@ -286,7 +310,7 @@ export default function Dashboard() {
 
     try {
       const result = await api.inspectGanix(t("projects:ganix.import.dialogTitle"));
-      setPreview(result);
+      showInspection(result);
     } catch (e) {
       setActionError(errorText(e, "projects:ganix.import.failed"));
     } finally {
@@ -298,7 +322,7 @@ export default function Dashboard() {
   async function checkOpenedGanix() {
     try {
       const result = await api.takeOpenedGanix();
-      if (result) setPreview(result);
+      showInspection(result);
     } catch (e) {
       setActionError(errorText(e, "projects:ganix.import.failed"));
     }
@@ -311,6 +335,22 @@ export default function Dashboard() {
     const onOpened = () => void checkOpenedGanix();
     window.addEventListener(GANIX_OPENED_HERE, onOpened);
     return () => window.removeEventListener(GANIX_OPENED_HERE, onOpened);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signedIn]);
+
+  // Copies externes en retard d'une semaine : rappel à l'arrivée ici.
+  useEffect(() => {
+    if (!signedIn) return;
+    api.getExternalBackup().then((status) => {
+      if (!status?.overdue) return;
+      toast({
+        tone: "error",
+        message: t("settings:saving.external.overdue"),
+        key: "external-backup-overdue",
+        duration: 20000,
+        action: { label: t("settings:saving.external.openSettings"), run: () => navigate("/settings?section=saving") },
+      });
+    }, ignoreError);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signedIn]);
 
@@ -716,6 +756,7 @@ export default function Dashboard() {
       {/* Import .ganix : aperçu et confirmation */}
       <ProjectBackupsDialog project={backupsOf} onClose={() => setBackupsOf(null)} onRestored={handleRestored} />
 
+      {lockedFile !== null && <GanixUnlockDialog fileName={lockedFile} onUnlock={handleUnlock} onCancel={handleCancelUnlock} />}
       <GanixImportDialog preview={preview} onConfirm={handleConfirmImport} onCancel={handleCancelImport} />
 
       {/* Confirmation de suppression */}

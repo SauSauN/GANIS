@@ -206,7 +206,9 @@
     "tooNew": "This project was created with a newer version of GANIS: update the application to open it.",
     "stagingMissing": "This import is no longer available. Please choose the file again.",
     "signInFirst": "Sign in to import the project you opened: it will show up next.",
-    "migrationFailed": "This project could not be updated for this version of GANIS."
+    "migrationFailed": "This project could not be updated for this version of GANIS.",
+    "passwordRequired": "This file is protected with a password.",
+    "wrongPassword": "Wrong password."
   },
   "structureLink": {
     "invalidRole": "Unknown role."
@@ -489,5 +491,11 @@
   "publishing": {
     "tooLarge": "The publishing settings exceed 256 KB.",
     "invalid": "The publishing settings received are unreadable."
+  },
+  "externalBackup": {
+    "unavailable": "The copies folder cannot be found: plug in the stick or drive.",
+    "insideData": "Choose a folder outside GANIS data (USB stick, external drive, synced folder).",
+    "notWritable": "GANIS cannot write to this folder: choose another one.",
+    "notEnabled": "Choose a folder first."
   }
 }

@@ -182,6 +182,10 @@ pub fn run() {
         ))))
         // `.ganixpkg` ouvert par double-clic au lancement de GANIS.
         .manage(commands::ganixpkg::PendingData::default())
+        // `.ganix` protégé en attente de son mot de passe, et dossier choisi
+        // pour les copies externes.
+        .manage(commands::ganix::LockedGanix::default())
+        .manage(commands::backups::ChosenFolder::default())
         .manage(commands::ganixpkg::OpenedPackage(std::sync::Mutex::new(commands::ganixpkg::package_in_args(
             std::env::args(),
             None,
@@ -282,6 +286,8 @@ pub fn run() {
                     if let Some(interval) = settings.interval() {
                         services::backup_service::backup_open_projects(&state, interval).await;
                     }
+                    // Dossier externe choisi par le compte : une fois par jour.
+                    services::external_backup_service::copy_open_projects(&state).await;
                 }
             });
 
@@ -328,6 +334,11 @@ pub fn run() {
             commands::backups::restore_project_backup,
             commands::backups::get_backup_settings,
             commands::backups::set_backup_settings,
+            commands::backups::get_external_backup,
+            commands::backups::pick_external_backup_folder,
+            commands::backups::enable_external_backup,
+            commands::backups::disable_external_backup,
+            commands::backups::run_external_backup,
             commands::auth::set_session_idle_limit,
             commands::auth::recover_account,
             commands::auth::regenerate_recovery_key,
@@ -356,6 +367,8 @@ pub fn run() {
             commands::projects::purge_project,
             commands::ganix::export_project,
             commands::ganix::inspect_ganix,
+            commands::ganix::unlock_ganix,
+            commands::ganix::forget_locked_ganix,
             commands::ganix::confirm_ganix_import,
             commands::ganix::cancel_ganix_import,
             commands::ganixpkg::export_package,

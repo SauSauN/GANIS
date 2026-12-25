@@ -20,7 +20,7 @@ import { VisibilityCard } from "@/components/project-settings/VisibilityCard";
 import { NovelGoalCard } from "@/components/project-settings/NovelGoalCard";
 import { BackupsSection } from "@/components/project-settings/BackupsSection";
 import { api } from "@/lib/api";
-import { confirmGanixExport } from "@/lib/ganixExport";
+import { askGanixExport } from "@/lib/ganixExport";
 import { cn } from "@/lib/utils";
 import { useUnsavedChanges } from "@/lib/unsavedChanges";
 import { fileNameOf, notifyError, notifyExported, notifySaved } from "@/lib/notify";
@@ -459,13 +459,14 @@ function DangerSection({ project }: { project: Project }) {
   const [deleteError, setDeleteError] = useState<Feedback | null>(null);
 
   async function handleExport() {
-    if (!(await confirmGanixExport(project))) return;
+    const choice = await askGanixExport(project);
+    if (!choice) return;
 
     setExporting(true);
     setExportFeedback(null);
 
     try {
-      const file = await api.exportProject(project.id, t("projects:ganix.export.dialogTitle"));
+      const file = await api.exportProject(project.id, t("projects:ganix.export.dialogTitle"), choice.password);
 
       if (file) {
         setExportFeedback({ kind: "success", exported: file });
@@ -517,7 +518,9 @@ function DangerSection({ project }: { project: Project }) {
         </CardHeader>
 
         <CardContent className="space-y-3 px-6 py-6">
-          <p className="rounded-md border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-muted-foreground">{t("projects:ganix.export.notEncrypted")}</p>
+          <p className="rounded-md border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-muted-foreground">
+            {t("projects:ganix.export.passwordOffered")}
+          </p>
 
           <Button type="button" variant="outline" disabled={exporting} onClick={() => void handleExport()}>
             <Download className="mr-2 h-4 w-4" />

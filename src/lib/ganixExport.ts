@@ -1,23 +1,37 @@
-import { askConfirm } from "@/stores/confirmStore";
+import { create } from "zustand";
 import type { Project } from "@/types";
-import { translate } from "@/i18n/loose";
 
-/**
- * Avant d'exporter un projet **privé** en `.ganix` : le fichier n'est pas
- * chiffré, il sort donc de la protection du compte. L'utilisateur le
- * confirme (avec « Ne plus demander »). Un projet public n'est déjà pas
- * protégé : aucune question.
+/*
+ * Question posée avant chaque export `.ganix` : protéger ou non le fichier
+ * par un mot de passe. La fenêtre est affichée par `GanixExportDialog`
+ * (montée une fois dans `App`), comme celle de `confirmStore`.
  */
-export function confirmGanixExport(project: Pick<Project, "name" | "visibility">): Promise<boolean> {
-  if (project.visibility === "public") return Promise.resolve(true);
 
-  const t = translate;
+type ExportedProject = Pick<Project, "name" | "visibility">;
 
-  return askConfirm({
-    title: t("projects:ganix.export.warning.title"),
-    description: t("projects:ganix.export.warning.description", { name: project.name }),
-    confirmLabel: t("projects:ganix.export.warning.confirm"),
-    tone: "danger",
-    dontAskAgainKey: "ganix-export-not-encrypted",
+export interface GanixExportChoice {
+  /** `null` : fichier non protégé, lisible par toute personne qui l'obtient. */
+  password: string | null;
+}
+
+interface GanixExportState {
+  pending: { project: ExportedProject; resolve: (choice: GanixExportChoice | null) => void } | null;
+  answer: (choice: GanixExportChoice | null) => void;
+}
+
+export const useGanixExportStore = create<GanixExportState>((set, get) => ({
+  pending: null,
+  answer: (choice) => {
+    const { pending } = get();
+    set({ pending: null });
+    pending?.resolve(choice);
+  },
+}));
+
+/** Choix de l'utilisateur, ou `null` s'il annule l'export. */
+export function askGanixExport(project: ExportedProject): Promise<GanixExportChoice | null> {
+  return new Promise((resolve) => {
+    useGanixExportStore.getState().pending?.resolve(null);
+    useGanixExportStore.setState({ pending: { project, resolve } });
   });
 }

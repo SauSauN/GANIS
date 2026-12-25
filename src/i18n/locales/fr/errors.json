@@ -206,7 +206,9 @@
     "tooNew": "Ce projet a été créé avec une version plus récente de GANIS : mettez l'application à jour pour l'ouvrir.",
     "stagingMissing": "Cet import n'est plus disponible. Choisissez à nouveau le fichier.",
     "signInFirst": "Connectez-vous pour importer le projet que vous avez ouvert : il s'affichera ensuite.",
-    "migrationFailed": "Ce projet n'a pas pu être mis à jour pour cette version de GANIS."
+    "migrationFailed": "Ce projet n'a pas pu être mis à jour pour cette version de GANIS.",
+    "passwordRequired": "Ce fichier est protégé par un mot de passe.",
+    "wrongPassword": "Mot de passe incorrect."
   },
   "structureLink": {
     "invalidRole": "Rôle inconnu."
@@ -489,5 +491,11 @@
   "publishing": {
     "tooLarge": "Les réglages de publication dépassent 256 Ko.",
     "invalid": "Les réglages de publication reçus sont illisibles."
+  },
+  "externalBackup": {
+    "unavailable": "Le dossier des copies est introuvable : branchez la clé ou le disque.",
+    "insideData": "Choisissez un dossier hors des données de GANIS (clé USB, disque externe, dossier synchronisé).",
+    "notWritable": "GANIS ne peut pas écrire dans ce dossier : choisissez-en un autre.",
+    "notEnabled": "Choisissez d'abord un dossier."
   }
 }

@@ -11,12 +11,13 @@
 
 use super::dialogs;
 use crate::error::{AppError, AppResult};
-use crate::services::{ganix_service, project_service, project_storage};
+use crate::services::{auth_service, ganix_service, project_service, project_storage};
 use crate::state::AppState;
 use std::path::PathBuf;
 use std::sync::Mutex;
 use tauri::{Emitter, State};
 use tauri_plugin_dialog::DialogExt;
+use zeroize::Zeroizing;
 
 const FILTER_NAME: &str = "Projet GANIS";
 const EXTENSION: &str = "ganix";
@@ -65,16 +66,23 @@ fn progress_done(app: &tauri::AppHandle, operation: &'static str) {
 /// lui (nom proposé : `<nom du projet>.ganix`). Retourne le chemin du fichier
 /// écrit, ou `None` si l'utilisateur a annulé.
 ///
-/// Le fichier n'est pas chiffré : il doit pouvoir être ouvert depuis un
-/// autre compte ou un autre ordinateur.
+/// Le fichier s'ouvre depuis un autre compte ou un autre ordinateur. Avec un
+/// `password`, il est chiffré et ce mot de passe est demandé à l'import ;
+/// sans, toute personne qui l'obtient peut le lire.
 #[tauri::command]
 pub async fn export_project(
     app: tauri::AppHandle,
     state: State<'_, AppState>,
     project_id: String,
     dialog_title: String,
+    password: Option<String>,
 ) -> AppResult<Option<String>> {
     let viewer = state.viewer().await;
+    let password = password.map(Zeroizing::new);
+    if let Some(password) = &password {
+        let username = state.current_user().await.map(|user| user.username).unwrap_or_default();
+        auth_service::validate_new_password(password, &username)?;
+    }
 
     let project = project_service::find_for_viewer(&state.app_db, &project_id, &viewer)
         .await?
@@ -104,14 +112,14 @@ pub async fn export_project(
     let pool = project_storage::pool_for_viewer(&state, &project_id, &viewer).await?;
 
     let report = progress_reporter(app.clone(), "export");
-    let written = ganix_service::write_ganix_reporting(
-        &pool,
-        &project,
-        &target,
-        &ganix_service::work_dir(&state.data_dir),
-        &report,
-    )
-    .await;
+    let work_dir = ganix_service::work_dir(&state.data_dir);
+    let written = match password {
+        None => ganix_service::write_ganix_reporting(&pool, &project, &target, &work_dir, &report).await,
+        Some(password) => match ganix_service::FileLock::from_password(password).await {
+            Ok(lock) => ganix_service::write_protected_ganix(&pool, &project, &target, &work_dir, &lock, &report).await,
+            Err(error) => Err(error),
+        },
+    };
     progress_done(&app, "export");
     written?;
 
@@ -121,6 +129,92 @@ pub async fn export_project(
     Ok(Some(super::exports::remember(&target)))
 }
 
+/// Fichier choisi ou ouvert : son aperçu, ou son nom s'il faut d'abord un
+/// mot de passe.
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase", tag = "kind")]
+pub enum Inspection {
+    Preview {
+        preview: Box<ganix_service::ImportPreview>,
+    },
+    #[serde(rename_all = "camelCase")]
+    Locked {
+        file_name: String,
+    },
+}
+
+/// `.ganix` protégé, en attente de son mot de passe (`unlock_ganix`).
+#[derive(Default)]
+pub struct LockedGanix(Mutex<Option<PathBuf>>);
+
+impl LockedGanix {
+    fn set(&self, path: Option<PathBuf>) {
+        *self.0.lock().unwrap_or_else(|e| e.into_inner()) = path;
+    }
+
+    fn get(&self) -> Option<PathBuf> {
+        self.0.lock().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+}
+
+async fn stage(
+    app: &tauri::AppHandle,
+    state: &AppState,
+    user_id: &str,
+    source: &std::path::Path,
+    password: Option<Zeroizing<String>>,
+) -> AppResult<ganix_service::ImportPreview> {
+    let report = progress_reporter(app.clone(), "import");
+    let staged =
+        ganix_service::stage_import_reporting(&state.data_dir, &state.app_db, user_id, source, password, &report).await;
+    progress_done(app, "import");
+    staged
+}
+
+async fn inspect(
+    app: &tauri::AppHandle,
+    state: &AppState,
+    locked: &LockedGanix,
+    user_id: &str,
+    source: PathBuf,
+) -> AppResult<Inspection> {
+    if ganix_service::is_protected(&source)? {
+        let file_name = source.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        locked.set(Some(source));
+        return Ok(Inspection::Locked { file_name });
+    }
+
+    let preview = stage(app, state, user_id, &source, None).await?;
+    Ok(Inspection::Preview { preview: Box::new(preview) })
+}
+
+/// Ouvre le `.ganix` protégé en attente. Un mauvais mot de passe peut être
+/// corrigé : le fichier reste en attente jusqu'à sa réussite ou son abandon.
+#[tauri::command]
+pub async fn unlock_ganix(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    locked: State<'_, LockedGanix>,
+    password: String,
+) -> AppResult<ganix_service::ImportPreview> {
+    let password = Zeroizing::new(password);
+    let user = state.require_user().await?;
+    let source = locked
+        .get()
+        .ok_or_else(|| AppError::validation("Cet import n'est plus disponible.").with_key("ganix.stagingMissing"))?;
+
+    let preview = stage(&app, &state, &user.id, &source, Some(password)).await?;
+    locked.set(None);
+    Ok(preview)
+}
+
+/// Abandonne la saisie du mot de passe.
+#[tauri::command]
+pub async fn forget_locked_ganix(locked: State<'_, LockedGanix>) -> AppResult<()> {
+    locked.set(None);
+    Ok(())
+}
+
 /// Fait choisir un fichier `.ganix`, le contrôle et le place dans une zone
 /// d'attente. Retourne l'aperçu à montrer, ou `None` si l'utilisateur a
 /// annulé. Rien n'est encore ajouté au compte.
@@ -128,8 +222,9 @@ pub async fn export_project(
 pub async fn inspect_ganix(
     app: tauri::AppHandle,
     state: State<'_, AppState>,
+    locked: State<'_, LockedGanix>,
     dialog_title: String,
-) -> AppResult<Option<ganix_service::ImportPreview>> {
+) -> AppResult<Option<Inspection>> {
     let user = state.require_user().await?;
 
     let Some(source) = dialogs::pick_file(
@@ -140,12 +235,7 @@ pub async fn inspect_ganix(
         return Ok(None);
     };
 
-    let report = progress_reporter(app.clone(), "import");
-    let staged =
-        ganix_service::stage_import_reporting(&state.data_dir, &state.app_db, &user.id, &source, &report).await;
-    progress_done(&app, "import");
-
-    staged.map(Some)
+    inspect(&app, &state, &locked, &user.id, source).await.map(Some)
 }
 
 // ----------------------------------------------------------------------------
@@ -203,7 +293,8 @@ pub async fn take_opened_ganix(
     app: tauri::AppHandle,
     state: State<'_, AppState>,
     opened: State<'_, OpenedGanix>,
-) -> AppResult<Option<ganix_service::ImportPreview>> {
+    locked: State<'_, LockedGanix>,
+) -> AppResult<Option<Inspection>> {
     let Some(user) = state.current_user().await else {
         if opened.is_pending() {
             return Err(AppError::validation("Connectez-vous pour importer ce projet.").with_key("ganix.signInFirst"));
@@ -215,12 +306,7 @@ pub async fn take_opened_ganix(
         return Ok(None);
     };
 
-    let report = progress_reporter(app.clone(), "import");
-    let staged =
-        ganix_service::stage_import_reporting(&state.data_dir, &state.app_db, &user.id, &source, &report).await;
-    progress_done(&app, "import");
-
-    staged.map(Some)
+    inspect(&app, &state, &locked, &user.id, source).await.map(Some)
 }
 
 #[cfg(test)]

@@ -537,6 +537,7 @@ pub async fn delete_own_account(state: &AppState, password: &str) -> AppResult<V
     let project_ids = crate::services::project_service::list_project_ids_for_user(&state.app_db, &user.id).await?;
 
     session_service::delete_user_sessions(&state.app_db, &user.id).await?;
+    crate::services::external_backup_service::forget_account(&state.app_db, &user.id).await?;
     user_service::delete_by_id(&state.app_db, &user.id).await?;
     state.close_session().await;
 

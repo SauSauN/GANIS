@@ -36,4 +36,4 @@ revenir à une copie depuis GANIS, sans risque de perdre l'état actuel.
 ## Options écartées
 
 - Réglages par projet : plus fins, mais compliqués pour un gain faible.
-- Dossier de destination externe : voir ADR 0002.
+- Dossier de destination externe : voir ADR 0002, puis ADR 0008.

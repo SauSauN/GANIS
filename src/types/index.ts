@@ -15,6 +15,8 @@ import type { UserPublic } from "./generated/UserPublic";
 export type { AuthorProfile } from "./generated/AuthorProfile";
 export type { BackupInfo } from "./generated/BackupInfo";
 export type { BackupSettings } from "./generated/BackupSettings";
+export type { ExternalBackupReport } from "./generated/ExternalBackupReport";
+export type { ExternalBackupStatus } from "./generated/ExternalBackupStatus";
 export type { PackageType } from "./generated/PackageType";
 export type { Project } from "./generated/Project";
 export type { ProjectStatus } from "./generated/ProjectStatus";
@@ -90,6 +92,9 @@ export interface GanixPreview {
   /** L'utilisateur a déjà ce projet : copie ou remplacement. */
   alreadyOwned: boolean;
 }
+
+/** Fichier choisi ou ouvert : son aperçu, ou son nom s'il est protégé par un mot de passe. */
+export type GanixInspection = { kind: "preview"; preview: GanixPreview } | { kind: "locked"; fileName: string };
 
 /** Choix quand l'utilisateur a déjà le projet du fichier. */
 export type GanixImportMode = "copy" | "replace";

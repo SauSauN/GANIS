@@ -6,6 +6,7 @@ import { AUTO_SAVE_DELAYS, setAutoSave, useAutoSave } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
 import { BackupSettingsCard } from "@/components/settings/BackupSettingsCard";
+import { ExternalBackupCard } from "@/components/settings/ExternalBackupCard";
 
 const tileClass = (selected: boolean) =>
   cn(
@@ -94,6 +95,8 @@ export function SavingSection() {
       </Card>
 
       <BackupSettingsCard />
+
+      <ExternalBackupCard />
 
       {/* Comment repérer ce qui n'est pas enregistré */}
       <section className="rounded-xl border bg-muted/30 p-5">

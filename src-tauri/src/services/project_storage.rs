@@ -863,6 +863,9 @@ pub async fn delete_storage(state: &AppState, project_id: &str) {
     if let Err(error) = crate::services::received_documents::forget_project(&state.app_db, project_id).await {
         tracing::warn!(error = %error, "Marques de documents reçus non effacées");
     }
+    if let Err(error) = crate::services::external_backup_service::forget_project(&state.app_db, project_id).await {
+        tracing::warn!(error = %error, "Suivi des copies externes non effacé");
+    }
 
     let cached = state.project_pools.lock().await.remove(project_id);
 

@@ -1,6 +1,10 @@
 //! Import : zone d'attente, aperçu, installation (§24.2).
 
 use super::*;
+use zeroize::Zeroizing;
+
+/// Archive déchiffrée d'un fichier protégé, le temps des contrôles.
+const UNLOCKED: &str = "unlocked.ganix";
 
 // ----------------------------------------------------------------------------
 // Import : zone d'attente, aperçu, installation
@@ -63,22 +67,24 @@ pub async fn stage_import(
     owner_id: &str,
     source: &Path,
 ) -> AppResult<ImportPreview> {
-    stage_import_reporting(data_dir, app_db, owner_id, source, &no_progress).await
+    stage_import_reporting(data_dir, app_db, owner_id, source, None, &no_progress).await
 }
 
-/// Comme `stage_import`, en signalant l'avancement à `report`.
+/// Comme `stage_import`, en signalant l'avancement à `report`. `password` :
+/// mot de passe d'un fichier protégé (`ganix.passwordRequired` s'il manque).
 pub async fn stage_import_reporting(
     data_dir: &Path,
     app_db: &SqlitePool,
     owner_id: &str,
     source: &Path,
+    password: Option<Zeroizing<String>>,
     report: Reporter<'_>,
 ) -> AppResult<ImportPreview> {
     let staging_id = new_id();
     let dir = staging_dir(data_dir, &staging_id)?;
     std::fs::create_dir_all(&dir).map_err(|e| io_error("Zone d'attente", e))?;
 
-    let result = stage_import_inner(&dir, app_db, owner_id, source, &staging_id, report).await;
+    let result = stage_import_inner(&dir, app_db, owner_id, source, password, &staging_id, report).await;
 
     if result.is_err() {
         let _ = std::fs::remove_dir_all(&dir);
@@ -150,11 +156,26 @@ pub(super) async fn stage_import_inner(
     app_db: &SqlitePool,
     owner_id: &str,
     source: &Path,
+    password: Option<Zeroizing<String>>,
     staging_id: &str,
     report: Reporter<'_>,
 ) -> AppResult<ImportPreview> {
     let size_bytes = std::fs::metadata(source).map_err(unreadable)?.len();
-    let (manifest, counts) = stage_files_reporting(dir, source, report).await?;
+
+    // Fichier protégé : déchiffré dans la zone d'attente, puis contrôlé
+    // comme les autres ; la version en clair est effacée aussitôt.
+    let (manifest, counts) = if is_protected(source)? {
+        let password = password.ok_or_else(|| {
+            ganix_error("ganix.passwordRequired", "Ce fichier est protégé par un mot de passe.", "mot de passe absent")
+        })?;
+        let unlocked = dir.join(UNLOCKED);
+        unseal_file(source, &unlocked, password).await?;
+        let staged = stage_files_reporting(dir, &unlocked, report).await;
+        let _ = std::fs::remove_file(&unlocked);
+        staged?
+    } else {
+        stage_files_reporting(dir, source, report).await?
+    };
 
     // Zone d'attente rattachée à l'utilisateur (personne d'autre ne peut la confirmer).
     std::fs::write(dir.join("owner"), owner_id).map_err(|e| io_error("Zone d'attente", e))?;

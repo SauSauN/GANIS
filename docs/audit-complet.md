@@ -15,7 +15,7 @@
 | **P0-2** Protection d'`app.db` | ✅ Corrigé et validé | 25 décembre 2026 |
 | **P1-2** Statut exact dans la barre d'état | ✅ Corrigé et validé | 25 décembre 2026 |
 | **P1-3** Exports du roman | ✅ Corrigé et testé | 25 décembre 2026 |
-| **P1-4** Copies hors du disque | À faire | |
+| **P1-4** Copies hors du disque | ✅ Corrigé et testé | 25 décembre 2026 |
 | **P1-5** Signature et mise à jour | À faire | |
 | **P2** et **P3** | À faire | |
 
@@ -92,7 +92,7 @@ Chaque perte a d'abord été reproduite par un test qui échoue, puis corrigée.
 
 **Restes connus**
 
-- Copies sur le même disque : panne ou vol non couverts (P1-4).
+- ~~Copies sur le même disque : panne ou vol non couverts.~~ Les projets ont maintenant des copies externes (P1-4). Celles d'`app.db` restent sur le disque : inutiles ailleurs, et les projets se réimportent dans un nouveau compte.
 - `device.key` perdue ou Windows réinstallé : la clé de secours reste indispensable.
 - Un en-tête abîmé **sans aucune copie** accuse encore la clé : rien ne permet de distinguer les deux cas.
 - Un projet créé dans la minute avant l'incident peut manquer dans la copie.
@@ -133,19 +133,40 @@ Word ouvert avec LibreOffice, PDF avec le lecteur de Windows, page EPUB dans un 
 - Tableaux, images et encadrés sont encore réduits à leur texte ou absents ; polices, couleurs et surlignage ne sont pas exportés.
 - PDF en Times ou Courier : les lettres absentes de ces polices deviennent « ? » (japonais, cyrillique).
 
+### P1-4 : copies hors de l'ordinateur
+
+| Problème | Cause | Correction | Preuve |
+|---|---|---|---|
+| Panne ou vol : projets et copies perdus ensemble | Copies sur le même disque, lisibles seulement avec les clés de cet ordinateur | Copies `.ganix` protégées dans un dossier au choix, une fois par jour, 5 gardées par projet, et « Copier maintenant » (ADR 0008) | `external-backup.spec.ts` : premier dossier de données effacé, texte retrouvé dans un GANIS vide |
+| `.ganix` d'un projet privé lisible par tous | Format toujours en clair | Mot de passe au choix à l'export, demandé à l'import | Même parcours ; `protected_tests.rs` : fichier modifié, coupé ou réordonné refusé |
+
+**Ce qui change à l'usage :** chaque export `.ganix` ouvre une fenêtre qui propose un mot de passe. Elle remplace l'avertissement des projets privés, et sa case « Ne plus demander ».
+
+**Garanties testées :** clé débranchée ou écriture impossible sans gêner le travail ; rappel après 7 jours ; aucun fichier étranger au réglage effacé ; aucun reste en clair ; réglage invisible des autres comptes ; anciens `.ganix` toujours lus.
+
+**Restes connus**
+
+- Mot de passe oublié : les fichiers sont définitivement illisibles.
+- Réglage désactivé au départ : tant qu'il n'est pas activé, une panne du disque fait toujours tout perdre.
+- Un projet jamais ouvert n'est copié que par « Copier maintenant ». Les projets publics ne le sont que si un compte est connecté.
+- Le nom du projet est visible dans le nom du fichier.
+- Une archive en clair existe un instant dans le dossier de travail pendant l'export et l'import, comme avant ; un reste est effacé au démarrage.
+- La clé USB est jouée par un dossier : aucune vraie clé, aucun disque réseau ni dossier synchronisé essayé. L'écriture impossible est simulée, sans vrai disque plein.
+- Les fenêtres de Windows ne se pilotent pas : dans la version de développement seulement, les tests leur donnent la réponse (`dialogs.rs`).
+
 ---
 
 ## A. Diagnostic général
 
-GANIS est un logiciel avancé et sérieux, proche d'une version publiable. Ses parcours normaux fonctionnent. Ses faiblesses apparaissent quand quelque chose se passe mal. Les pertes de données relevées par l'audit (P0) sont corrigées ; les copies restent toutefois sur le même disque.
+GANIS est un logiciel avancé et sérieux, proche d'une version publiable. Ses parcours normaux fonctionnent. Ses faiblesses apparaissent quand quelque chose se passe mal. Les pertes de données relevées par l'audit (P0) sont corrigées ; les projets peuvent être copiés hors de l'ordinateur (P1-4), si l'utilisateur active ce réglage.
 
-**Note : 85/100** (73 à l'audit, 75 après P1-1, 77 après P0-3, 79 après P0-1, 82 après P0-2, 83 après P1-2)
+**Note : 87/100** (73 à l'audit, 75 après P1-1, 77 après P0-3, 79 après P0-1, 82 après P0-2, 83 après P1-2, 85 après P1-3)
 
 | Critère | Note |
 |---|---|
 | Fonctionnalités | 22/25 (20 à l'audit) |
-| Fiabilité des données | 19/20 (12 à l'audit, 14 après P0-3, 16 après P0-1) |
-| Sécurité | 12/15 |
+| Fiabilité des données | 20/20 (12 à l'audit, 14 après P0-3, 16 après P0-1, 19 après P0-2) |
+| Sécurité | 13/15 (12 à l'audit) |
 | UX et accessibilité | 13/15 (12 à l'audit) |
 | Code et maintenabilité | 8/10 |
 | Performances | 4/5 |
@@ -156,29 +177,30 @@ La pondération est un repère, pas une mesure.
 **Risques majeurs**
 
 1. ~~Une copie de sécurité saine ne peut pas être restaurée quand la base est abîmée.~~ Corrigé (P0-1).
-2. ~~La base centrale `app.db` n'est copiée nulle part.~~ Corrigé (P0-2) ; ses copies sont sur le même disque (P1-4).
+2. ~~La base centrale `app.db` n'est copiée nulle part.~~ Corrigé (P0-2) ; les projets se retrouvent aussi depuis leurs copies externes (P1-4).
 3. ~~La trame, les arcs et les post-it peuvent perdre du texte.~~ Corrigé (P0-3).
 4. ~~La suite de tests s'arrête au 10ᵉ test sur 78.~~ Corrigé (P1-1).
 
 ### Contrôles
 
-| Contrôle | À l'audit | Après P1-1 | Après P0-3 | Après P0-1 | Après P0-2 | Après P1-2 | Après P1-3 |
-|---|---|---|---|---|---|---|---|
-| Typage, ESLint, build Rust, `cargo fmt` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ typage et ESLint | ✅ typage et ESLint |
-| Vitest | ✅ 547 | ✅ 547 | ✅ 568 | ✅ 575 | ✅ 578 | ✅ 601 | ✅ 612 |
-| Tests Rust | ✅ 321, 6 ignorés | ✅ 322, 6 ignorés | ✅ 323, 6 ignorés | ✅ 330, 6 ignorés | ✅ 341, 6 ignorés | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé |
-| Types générés | ✅ | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé |
-| Playwright : premier lancement et paquets | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 |
-| Playwright : suite principale | ❌ 9 réussis, 1 échec, 68 non lancés | ✅ 78 sur 78, deux fois | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 |
-| Playwright : saisies (`saves.spec.ts`) | — | — | ✅ 11 sur 11, deux fois | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 |
-| Playwright : restauration (`restore.spec.ts`) | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 |
-| Playwright : perte d'`app.db` (`app-db-loss.spec.ts`) | — | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 |
-| Playwright : export du roman (`novel-export.spec.ts`) | — | — | — | — | — | — | ✅ 1 sur 1, deux fois |
-| Playwright : tests visuels | ❌ bloqués à la 1ʳᵉ étape | ✅ 10 sur 10, deux fois | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 |
-| Prettier | ❌ 5 fichiers | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Clippy (Rust 1.99) | ❌ 24 erreurs | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé |
-| `npm audit` | ❌ 1 alerte haute | ✅ | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé | Non relancé |
-| `cargo audit` | ✅ 2 avis ignorés et justifiés | ✅ inchangé | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé | Non relancé |
+| Contrôle | À l'audit | Après P1-1 | Après P0-3 | Après P0-1 | Après P0-2 | Après P1-2 | Après P1-3 | Après P1-4 |
+|---|---|---|---|---|---|---|---|---|
+| Typage, ESLint, build Rust, `cargo fmt` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ typage et ESLint | ✅ typage et ESLint | ✅ |
+| Vitest | ✅ 547 | ✅ 547 | ✅ 568 | ✅ 575 | ✅ 578 | ✅ 601 | ✅ 612 | ✅ 621 |
+| Tests Rust | ✅ 321, 6 ignorés | ✅ 322, 6 ignorés | ✅ 323, 6 ignorés | ✅ 330, 6 ignorés | ✅ 341, 6 ignorés | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé | ✅ 353, 6 ignorés |
+| Types générés | ✅ | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé | ✅ |
+| Playwright : premier lancement et paquets | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 |
+| Playwright : suite principale | ❌ 9 réussis, 1 échec, 68 non lancés | ✅ 78 sur 78, deux fois | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 |
+| Playwright : saisies (`saves.spec.ts`) | — | — | ✅ 11 sur 11, deux fois | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 |
+| Playwright : restauration (`restore.spec.ts`) | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 |
+| Playwright : perte d'`app.db` (`app-db-loss.spec.ts`) | — | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 |
+| Playwright : export du roman (`novel-export.spec.ts`) | — | — | — | — | — | — | ✅ 1 sur 1, deux fois | ✅ 1 sur 1 |
+| Playwright : copies externes (`external-backup.spec.ts`) | — | — | — | — | — | — | — | ✅ 3 sur 3, deux fois |
+| Playwright : tests visuels | ❌ bloqués à la 1ʳᵉ étape | ✅ 10 sur 10, deux fois | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 |
+| Prettier | ❌ 5 fichiers | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Clippy (Rust 1.99) | ❌ 24 erreurs | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé | ✅ |
+| `npm audit` | ❌ 1 alerte haute | ✅ | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé | Non relancé | Non relancé : aucune dépendance changée |
+| `cargo audit` | ✅ 2 avis ignorés et justifiés | ✅ inchangé | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé | Non relancé | Non relancé : aucune dépendance ajoutée |
 
 **Non testé :** macOS et Linux, version publiée, CI sur GitHub, vraie coupure de courant, vrai disque plein (refus d'écriture simulés), récupération par e-mail, lecteur d'écran, ouverture des exports dans Microsoft Word ou une liseuse.
 
@@ -203,7 +225,7 @@ La pondération est un repère, pas une mesure.
 | Duplication | Défectueuse sur un projet neuf | Le premier essai échoue | Voir bug 7 | P2 |
 | Archivage et favoris | Conforme | — | — | — |
 | Corbeille des projets | Conforme | — | — | — |
-| Export `.ganix` † | Fonctionnelle mais perfectible | Fichier non chiffré | Option avec mot de passe | P1 |
+| Export `.ganix` | Conforme | ~~Fichier toujours non chiffré~~ | Fait (P1-4) : mot de passe au choix | — |
 | Import `.ganix` | Conforme | — | — | — |
 | Paquets `.ganixpkg` | Conforme | — | — | — |
 | Synopsis | Fonctionnelle mais perfectible | Éditeur sans nom accessible | Ajouter un nom | P2 |
@@ -258,7 +280,7 @@ La pondération est un repère, pas une mesure.
 | Documents joints † | Conforme | — | — | — |
 | Enregistrement automatique | À revoir architecturalement | Plusieurs mécanismes, pas la même sûreté | Un seul mécanisme | P0 |
 | Barre d'état | Fonctionnelle mais perfectible | ~~Ignore certains échecs~~ (P1-2) ; un seul état pour toutes les écritures | — | P3 |
-| Copies de sécurité | Incomplète | Sur le même disque ; ~~sans `app.db`~~ (P0-2) | Voir P1-4 | P1 |
+| Copies de sécurité | Conforme | ~~Sur le même disque~~ (P1-4) ; ~~sans `app.db`~~ (P0-2) | Fait | — |
 | Restauration | Conforme | ~~Impossible si la base est abîmée~~ | Fait (P0-1) | — |
 | Changement de visibilité | Fonctionnelle mais perfectible | Rend les anciennes copies inutilisables | Prévenir et refaire une copie | P2 |
 | Thèmes et paquets | Fonctionnelle mais perfectible | Types annoncés « Bientôt » | Les masquer | P3 |
@@ -273,8 +295,8 @@ La pondération est un repère, pas une mesure.
 |---|---|---|---|---|---|
 | Copie d'`app.db` et kit de récupération | Perte de tous les projets privés | Indispensable | Sécurité | Clé d'appareil | Moyenne |
 | ✅ Restauration depuis le tableau de bord (faite) | Projet abîmé sans issue | Indispensable | Tableau de bord | P0-1 | Faible |
-| Copies vers un autre disque | Panne ou vol de l'ordinateur | Indispensable | Copies | P0-2 | Moyenne |
-| `.ganix` protégé par mot de passe | Export privé lisible par tous | Fortement recommandée | Import/export | — | Moyenne |
+| ✅ Copies vers un autre disque (faites) | Panne ou vol de l'ordinateur | Indispensable | Copies | P0-2 | Moyenne |
+| ✅ `.ganix` protégé par mot de passe (fait) | Export privé lisible par tous | Fortement recommandée | Import/export | — | Moyenne |
 | Installateur signé et mise à jour intégrée | Alertes Windows, versions périmées | Fortement recommandée | Diffusion | Certificat à acheter | Moyenne |
 | Typographie française | Corrections manuelles avant envoi | Fortement recommandée | Manuscrit | P1-3 | Moyenne |
 | Échange Word commenté avec un relecteur | Retours recopiés à la main | Fortement recommandée | Manuscrit | P1-3 | Élevée |
@@ -394,6 +416,7 @@ La pondération est un repère, pas une mesure.
 | Manuscrit vide | Deux boutons dans le cadre vide | Les placer au-dessus à droite |
 | Suivi de rédaction | Dernière colonne coupée à 1 280 px | Réduire ou rendre défilable |
 | Trame | Deux boutons principaux côte à côte | Un seul bouton principal |
+| Mots de passe | Deux icônes « œil » dans le champ : celle de Windows et celle de GANIS | Masquer celle de Windows |
 | Petite fenêtre (520 × 400) | Aucun débordement | Rien à faire |
 | Clavier | Repère de focus visible sur 24 éléments sur 24 | Rien à faire |
 
@@ -406,7 +429,7 @@ Sur 87 écrans parcourus (roman et série), seuls l'éditeur du synopsis et les 
 - **Architecture :** bonne séparation entre interface, commandes et services. La trame, les arcs, les post-it et les fiches partagent la même file d'enregistrement depuis P0-3 ; les planches gardent la leur.
 - **Code :** 52 désactivations de la règle React sur les dépendances. Fiches de personnages, lieux et monde très proches. Une refonte n'est pas justifiée.
 - **Sécurité, vérifié :** contenu des projets privés chiffré, archives contrôlées, HTML nettoyé, navigation extérieure bloquée (testé pour la version publiée depuis P1-1). Aucune faille critique trouvée, ce qui ne prouve pas qu'il n'y en a pas.
-- **Sécurité, risques réels :** installateur non signé, `.ganix` en clair, projet public supprimable par un invité.
+- **Sécurité, risques réels :** installateur non signé, paquets `.ganixpkg` de données en clair, projet public supprimable par un invité.
 - **Sécurité, risques plus théoriques :** clé d'appareil en clair hors Windows, `style-src 'unsafe-inline'`, actions CI non épinglées.
 - **Performances (version de développement) :** démarrage en 2 à 3 s. Sur 5 000 scènes, la plupart des écrans s'ouvrent en moins de 1 s, le plateau en 3,9 s et la galerie en 6,4 s. Pas de fuite mémoire observée.
 - **Données :** copies vérifiées, copie avant migration, reprise après interruption. Une trame illisible serait remplacée par une trame vide [C].
@@ -432,7 +455,7 @@ Sur 87 écrans parcourus (roman et série), seuls l'éditeur du synopsis et les 
 | ✅ **P1-1** Tests et CI | Fait | Voir « Suivi des corrections » | — | Faible | Toutes les étapes de la CI passent |
 | ✅ **P1-2** Statut exact | Fait : voir « Suivi des corrections » | `saveStatus.ts`, `client.ts` | P0-3 | Faible | Chaque échec s'affiche |
 | ✅ **P1-3** Exports | Fait : voir « Suivi des corrections » | `novelExport.ts`, `epubExport.ts`, `sanitizeHtml.ts`, `ManuscriptView.tsx`, `StoryReadView.tsx` | — | Moyenne | Tests, et ouverture dans Word et une liseuse |
-| **P1-4** Copies hors disque | Dossier au choix ; `.ganix` avec mot de passe | `backup_service.rs`, `ganix_service/` | P0-2 | Moyenne | Projet retrouvé sur un autre ordinateur |
+| ✅ **P1-4** Copies hors disque | Fait : voir « Suivi des corrections » | `external_backup_service.rs`, `ganix_service/protected.rs`, `ExternalBackupCard.tsx` | P0-2 | Moyenne | Projet retrouvé sur un autre ordinateur |
 | **P1-5** Diffusion | Signature et mise à jour intégrée | `tauri.conf.json`, CI | Certificat | Moyenne | Installation et mise à jour sans alerte |
 
 ### P2 : amélioration
@@ -460,4 +483,4 @@ Sur 87 écrans parcourus (roman et série), seuls l'éditeur du synopsis et les 
 | Ménage | Documentation, dossiers de tests, « Bientôt » | `FONCTIONNALITES.md`, tests Rust | — |
 | Nouvelles fonctions | Section C, dans l'ordre d'importance | Selon la fonction | P0 et P1 |
 
-**Ordre :** ~~P1-1~~ → ~~P0-3~~ → ~~P0-1~~ → ~~P0-2~~ → ~~P1-2~~ → ~~P1-3~~ → P1-4 → P1-5 → P2 → P3.
+**Ordre :** ~~P1-1~~ → ~~P0-3~~ → ~~P0-1~~ → ~~P0-2~~ → ~~P1-2~~ → ~~P1-3~~ → ~~P1-4~~ → P1-5 → P2 → P3.

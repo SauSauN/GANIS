@@ -78,7 +78,7 @@ import {
 } from "@/lib/tabLayout";
 import { UnsavedTabContext, discardEntries, saveEntries, useUnsavedStore } from "@/lib/unsavedChanges";
 import { api, isTauri } from "@/lib/api";
-import { confirmGanixExport } from "@/lib/ganixExport";
+import { askGanixExport } from "@/lib/ganixExport";
 import { useRegisterCommands } from "@/lib/commands";
 import { showTutorialOnce, tutorialForModule, tutorialForProject, tutorialText, useTutorialStore } from "@/lib/tutorials";
 import { toast } from "@/stores/toastStore";
@@ -842,12 +842,13 @@ export default function Workspace() {
 
   async function exportCurrentProject() {
     if (!project) return;
-    if (!(await confirmGanixExport(project))) return;
+    const choice = await askGanixExport(project);
+    if (!choice) return;
     try {
-      const path = await api.exportProject(project.id, t("projects:ganix.export.dialogTitle"));
+      const path = await api.exportProject(project.id, t("projects:ganix.export.dialogTitle"), choice.password);
       if (path) {
         toast({
-          message: `${t("projects:ganix.export.done", { file: fileNameOf(path) })} ${t("projects:ganix.export.notEncrypted")}`,
+          message: `${t("projects:ganix.export.done", { file: fileNameOf(path) })} ${t(choice.password ? "projects:ganix.export.protected" : "projects:ganix.export.notEncrypted")}`,
           tone: "success",
           duration: 10000,
           reveal: path,

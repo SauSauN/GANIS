@@ -31,7 +31,7 @@ pub const KEY_LEN: usize = 32;
 const NONCE_LEN: usize = 24;
 
 /// Taille d'un sel Argon2, en octets.
-const SALT_LEN: usize = 16;
+pub const SALT_LEN: usize = 16;
 
 /// Préfixe de version des enveloppes.
 const ENVELOPE_VERSION: &str = "v1";
@@ -135,6 +135,19 @@ impl KdfParams {
 pub fn generate_salt() -> String {
     let mut salt = [0u8; SALT_LEN];
     OsRng.fill_bytes(&mut salt);
+    B64.encode(salt)
+}
+
+/// Octets d'un sel de [`generate_salt`], pour un en-tête de fichier.
+pub fn salt_bytes(salt_b64: &str) -> AppResult<[u8; SALT_LEN]> {
+    B64.decode(salt_b64)
+        .ok()
+        .and_then(|bytes| bytes.try_into().ok())
+        .ok_or_else(|| AppError::internal("Sel de dérivation illisible"))
+}
+
+/// Inverse de [`salt_bytes`].
+pub fn salt_text(salt: &[u8]) -> String {
     B64.encode(salt)
 }
 

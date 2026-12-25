@@ -53,6 +53,13 @@ const NOT_SAVED = [
   "open_package",
   "open_structure_document_externally",
   "cancel_ganix_import",
+  "unlock_ganix",
+  "forget_locked_ganix",
+  // Copies externes : résultat affiché dans leur propre carte.
+  "pick_external_backup_folder",
+  "enable_external_backup",
+  "disable_external_backup",
+  "run_external_backup",
   "export_project",
   "export_package",
   "export_sheets",

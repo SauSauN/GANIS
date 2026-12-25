@@ -184,7 +184,7 @@ pub(crate) fn list_dir(dir: &Path) -> Vec<BackupInfo> {
 
 /// Date de la dernière modification des fichiers de la base d'un projet
 /// (base et journal WAL).
-fn last_change(project_dir: &Path) -> Option<SystemTime> {
+pub(crate) fn last_change(project_dir: &Path) -> Option<SystemTime> {
     let wal = project_dir.join(format!("{DB_FILE}-wal"));
 
     [project_dir.join(DB_FILE), wal].iter().filter_map(|path| std::fs::metadata(path).ok()?.modified().ok()).max()

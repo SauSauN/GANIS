@@ -59,9 +59,14 @@
       "done": "Projet exporté : {{file}}",
       "failed": "L'export du projet a échoué.",
       "notEncrypted": "Le fichier .ganix n'est pas chiffré : il s'ouvre sur tout GANIS, depuis n'importe quel compte. Gardez-le en lieu sûr.",
-      "warning": {
-        "title": "Exporter un projet privé ?",
-        "description": "Le fichier .ganix de « {{name}} » ne sera pas chiffré : toute personne qui l'obtient pourra lire le projet dans GANIS, sans votre mot de passe.\n\nRangez-le en lieu sûr (clé USB, dossier personnel) et ne l'envoyez qu'à des personnes de confiance.",
+      "passwordOffered": "À l'export, vous pouvez protéger le fichier par un mot de passe. Sans mot de passe, toute personne qui l'obtient peut le lire.",
+      "protected": "Fichier protégé : son mot de passe sera demandé à l'import. Gardez-le bien, il ne peut pas être retrouvé.",
+      "ask": {
+        "title": "Exporter « {{name}} »",
+        "description": "Le fichier .ganix contient tout le projet et s'ouvre dans GANIS sur n'importe quel ordinateur.",
+        "protect": "Protéger par un mot de passe",
+        "unprotected": "Sans mot de passe, toute personne qui obtient le fichier pourra lire le projet.",
+        "unprotectedPrivate": "Ce projet est privé, mais sans mot de passe, toute personne qui obtient le fichier pourra le lire. Rangez-le en lieu sûr.",
         "confirm": "Exporter"
       }
     },
@@ -117,6 +122,17 @@
         "files": "{{done}} / {{total}} fichiers",
         "build": "{{done}} / {{total}} éléments"
       }
+    },
+    "password": {
+      "new": "Mot de passe du fichier",
+      "confirm": "Confirmer le mot de passe",
+      "forgotten": "Notez ce mot de passe : si vous l'oubliez, personne ne pourra ouvrir le fichier, pas même GANIS.",
+      "unlockTitle": "Fichier protégé",
+      "unlockDescription": "Saisissez le mot de passe choisi lors de la création de « {{file}} ».",
+      "label": "Mot de passe du fichier",
+      "placeholder": "Mot de passe du fichier",
+      "unlock": "Ouvrir",
+      "unlocking": "Ouverture…"
     }
   },
   "visibility": {

@@ -157,6 +157,11 @@ export interface LaunchOptions {
   startup?: boolean;
   /** Fichier ouvert au lancement, comme par un double-clic dans Windows. */
   file?: string;
+  /**
+   * Réponses aux fenêtres de fichiers de Windows, que Playwright ne pilote
+   * pas (`commands/dialogs.rs`, version de développement seulement).
+   */
+  dialogs?: { saveAs?: string; folder?: string };
 }
 
 /** Lance GANIS. Sans `dataDir`, un dossier vide est créé (premier lancement). */
@@ -180,6 +185,8 @@ export async function launchGanis(dataDir?: string, options: LaunchOptions = {})
       // développement) : `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` est ignorée
       // sur les machines de la CI.
       GANIS_DEVTOOLS_PORT: String(port),
+      GANIS_TEST_SAVE_AS: options.dialogs?.saveAs ?? "",
+      GANIS_TEST_FOLDER: options.dialogs?.folder ?? "",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });

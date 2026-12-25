@@ -156,7 +156,7 @@
         "text": "Exportez un projet en fichier .ganix pour le sauvegarder ou l'ouvrir sur un autre ordinateur.",
         "points": [
           "Fichier › Exporter le projet (.ganix), ou l'icône de téléchargement sur la carte du projet.",
-          "Le fichier .ganix n'est pas chiffré : rangez-le en lieu sûr.",
+          "À l'export, vous pouvez protéger le fichier par un mot de passe. Sans mot de passe, il n'est pas chiffré : rangez-le en lieu sûr.",
           "« Importer un projet » (avec un compte) l'ajoute à votre espace privé, ou remplace un projet existant après une sauvegarde.",
           "Dupliquez un projet pour essayer une variante sans toucher à l'original.",
           "Pour reprendre seulement quelques fiches dans un autre projet : Projet › Exporter des données, puis, dans l'autre projet, Projet › Importer un paquet."
@@ -567,12 +567,13 @@
         "intro": "Vos projets restent sur cet ordinateur.",
         "items": [
           "Chaque projet privé est chiffré : sans votre mot de passe, ses données sont illisibles. Les projets publics (créés sans compte) ne sont pas chiffrés et sont accessibles à toute personne qui utilise GANIS sur cet ordinateur.",
-          "Exporter en .ganix (Fichier › Exporter) crée une copie complète du projet, à garder en sauvegarde ou à ouvrir sur un autre ordinateur. Attention : ce fichier n'est pas chiffré.",
+          "Exporter en .ganix (Fichier › Exporter) crée une copie complète du projet, à garder en sauvegarde ou à ouvrir sur un autre ordinateur. Vous pouvez le protéger par un mot de passe, demandé à l'import ; sans mot de passe, ce fichier n'est pas chiffré.",
           "Importer un .ganix (Fichier › Importer) ajoute le projet, ou remplace celui qui existe (l'ancienne version va d'abord dans la corbeille des projets, chiffrée, pendant 30 jours).",
           "Exporter des modèles (Projet › Exporter des modèles) enregistre un fichier .ganixpkg avec la façon de travailler du projet : découpage, modèles de fiches, listes, mots du glossaire. Il ne contient aucune fiche ni aucun texte.",
           "Exporter des données (Projet › Exporter des données) enregistre un fichier .ganixpkg avec les fiches que vous cochez : personnages, lieux, objets, faune et flore, factions, peuples, magie, avec leurs images et les liens entre elles. Attention : ce fichier n'est pas chiffré.",
           "Importer un paquet (Projet › Importer un paquet) ouvre un .ganixpkg dans le projet ouvert : GANIS reconnaît seul s'il contient des modèles ou des fiches, et vous cochez ce que vous voulez reprendre. Aucune fiche existante n'est remplacée.",
           "Copies de sécurité (Paramètres du projet › Copies de sécurité) : GANIS copie le projet tout seul quand il a changé, à la fréquence choisie dans Paramètres › Enregistrement, à la déconnexion et avant chaque mise à jour. Les copies restent chiffrées. « Faire une copie maintenant » en crée une tout de suite ; « Restaurer » ramène le projet à l'état d'une copie, après avoir copié son état actuel pour pouvoir y revenir. Si un projet ne s'ouvre plus, ses copies restent accessibles depuis le tableau de bord (menu « ⋯ » de sa carte).",
+          "Copies dans un dossier externe (Paramètres › Enregistrement) : choisissez une clé USB, un disque externe ou un dossier synchronisé, puis un mot de passe. GANIS y copie une fois par jour chaque projet ouvert qui a changé, et garde les 5 dernières copies de chacun. En cas de panne ou de vol, importez-les dans GANIS sur un autre ordinateur. Mot de passe oublié : les copies ne peuvent plus être ouvertes.",
           "GANIS fonctionne entièrement hors ligne."
         ]
       },

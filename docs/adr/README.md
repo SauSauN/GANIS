@@ -13,6 +13,7 @@ Une décision remplacée n'est pas effacée : elle passe à « Remplacée par �
 | [0005](0005-types-generes-ts-rs.md) | Types TypeScript générés depuis Rust (ts-rs) | Acceptée |
 | [0006](0006-restauration-et-reglages-des-copies.md) | Restauration des copies et réglages par ordinateur | Acceptée |
 | [0007](0007-copies-et-perte-d-app-db.md) | Copies d'`app.db` et alerte en cas de perte | Acceptée |
+| [0008](0008-copies-externes-et-ganix-protege.md) | Copies externes et `.ganix` protégé par mot de passe | Acceptée |
 
 Modèle : copier un fichier existant, garder les rubriques Contexte, Décision,
 Conséquences, Options écartées.

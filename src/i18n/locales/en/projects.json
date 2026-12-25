@@ -59,9 +59,14 @@
       "done": "Project exported: {{file}}",
       "failed": "The project could not be exported.",
       "notEncrypted": "The .ganix file is not encrypted: it opens in any GANIS, from any account. Keep it somewhere safe.",
-      "warning": {
-        "title": "Export a private project?",
-        "description": "The .ganix file of \"{{name}}\" will not be encrypted: anyone who gets it can read the project in GANIS, without your password.\n\nKeep it somewhere safe (USB stick, personal folder) and only send it to people you trust.",
+      "passwordOffered": "When exporting, you can protect the file with a password. Without one, anyone who gets the file can read it.",
+      "protected": "Protected file: its password will be asked for on import. Keep it safe, it cannot be recovered.",
+      "ask": {
+        "title": "Export “{{name}}”",
+        "description": "The .ganix file holds the whole project and opens in GANIS on any computer.",
+        "protect": "Protect with a password",
+        "unprotected": "Without a password, anyone who gets the file can read the project.",
+        "unprotectedPrivate": "This project is private, but without a password, anyone who gets the file can read it. Keep it somewhere safe.",
         "confirm": "Export"
       }
     },
@@ -117,6 +122,17 @@
         "files": "{{done}} / {{total}} files",
         "build": "{{done}} / {{total}} items"
       }
+    },
+    "password": {
+      "new": "File password",
+      "confirm": "Confirm the password",
+      "forgotten": "Write this password down: if you forget it, no one can open the file, not even GANIS.",
+      "unlockTitle": "Protected file",
+      "unlockDescription": "Enter the password chosen when “{{file}}” was created.",
+      "label": "File password",
+      "placeholder": "File password",
+      "unlock": "Open",
+      "unlocking": "Opening…"
     }
   },
   "visibility": {
