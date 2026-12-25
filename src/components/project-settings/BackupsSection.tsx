@@ -10,6 +10,7 @@ import { api } from "@/lib/api";
 import { formatSize } from "@/lib/documents";
 import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
+import { forgetProjectSaves } from "@/lib/saveQueue";
 import { saveEntries, useUnsavedStore } from "@/lib/unsavedChanges";
 import { askConfirm } from "@/stores/confirmStore";
 import { useReloadStore, WORKSPACE_RELOAD } from "@/stores/reloadStore";
@@ -80,6 +81,8 @@ export function BackupsSection({ projectId }: { projectId: string }) {
       // copié avant la restauration.
       await saveEntries(Object.keys(useUnsavedStore.getState().entries));
       await api.restoreProjectBackup(projectId, backup.fileName);
+      // Ce qui n'avait pas pu être écrit n'écrase pas la copie restaurée.
+      forgetProjectSaves(projectId);
     } catch (e) {
       notifyError(errorText(e, "projectSettings:backups.restoreFailed"), NOTIFY_KEY);
       setBusy(null);

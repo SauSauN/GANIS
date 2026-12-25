@@ -1,8 +1,6 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { errorText } from "@/lib/errors";
 import { beatsReport, speakingStats } from "@/lib/filmTools";
-import { notifyError } from "@/lib/notify";
 import { cn } from "@/lib/utils";
 import { FILM_BEATS, type FilmBeat, type Project } from "@/types";
 import { useFilmScript } from "./useFilmScript";
@@ -40,16 +38,12 @@ export function FilmProgressExtras({ project }: { project: Project }) {
   }, [entries, labelOf, film]);
   const maxMinutes = stats[0]?.minutes ?? 0;
 
-  async function setBeat(beat: FilmBeat, sceneId: string) {
+  function setBeat(beat: FilmBeat, sceneId: string) {
     if (!details) return;
     const beats = { ...details.beats };
     if (sceneId) beats[beat] = sceneId;
     else delete beats[beat];
-    try {
-      await saveDetails({ ...details, beats });
-    } catch (e) {
-      notifyError(errorText(e), "series:beats");
-    }
+    saveDetails({ beats });
   }
 
   return (
@@ -69,7 +63,7 @@ export function FilmProgressExtras({ project }: { project: Project }) {
                   aria-label={t(`beats.names.${r.beat}`)}
                   value={r.sceneId ?? ""}
                   disabled={!details}
-                  onChange={(e) => void setBeat(FILM_BEATS[index], e.target.value)}
+                  onChange={(e) => setBeat(FILM_BEATS[index], e.target.value)}
                   className="h-8 min-w-0 rounded-lg border border-input bg-background px-2 pr-7 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <option value="">{t("beats.choose")}</option>

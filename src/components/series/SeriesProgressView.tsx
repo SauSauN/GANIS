@@ -5,13 +5,9 @@ import { ProgressBar } from "@/components/novel/NovelSheetCards";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { PageShell } from "@/components/workspace/views/PageShell";
-import { api } from "@/lib/api";
-import { errorText } from "@/lib/errors";
-import { notifyError } from "@/lib/notify";
 import { goalPercent } from "@/lib/novel";
 import {
   EPISODE_STATUS_COLORS,
-  episodeFieldsOf,
   episodeProgress,
   episodeStatusOf,
   formatMinutes,
@@ -28,7 +24,7 @@ import { FilmDossierExport } from "./FilmDossierExport";
 import { FilmProgressExtras } from "./FilmProgressExtras";
 import { SeasonArcsCard } from "./SeasonArcsCard";
 import { SeriesBibleExport } from "./SeriesBibleExport";
-import { useStructureStore } from "@/stores/structureStore";
+import { saveEpisodeFields } from "@/stores/nodeFields";
 import { EPISODE_STATUSES, type EpisodeStatus, type Project, type StructureNode } from "@/types";
 import { SkeletonStats } from "@/components/ui/skeleton";
 
@@ -52,7 +48,6 @@ export function SeriesProgressView({ project, feature, onOpenFeature }: SeriesPr
   const { t } = useTranslation("series");
   const { structure, labelOf } = useProjectStructure(project.id);
   const { blocks, error } = useSeriesBlocks(project.id);
-  const applyNode = useStructureStore((s) => s.applyNode);
   const film = isFilmProject(project);
   const { film: details, save: saveDetails } = useFilmDetails(project.id, film);
 
@@ -99,13 +94,7 @@ export function SeriesProgressView({ project, feature, onOpenFeature }: SeriesPr
   // Film : la durée visée est celle du film entier, pas la somme des séquences.
   const totals = film ? { ...totals0, goal: details?.runtimeGoal ?? 0 } : totals0;
 
-  async function setStatus(episode: StructureNode, status: EpisodeStatus) {
-    try {
-      applyNode(project.id, await api.setSeriesEpisode(project.id, episode.id, { ...episodeFieldsOf(episode), episodeStatus: status }));
-    } catch (e) {
-      notifyError(errorText(e), "series:progress");
-    }
-  }
+  const setStatus = (episode: StructureNode, status: EpisodeStatus) => saveEpisodeFields(project.id, episode, { episodeStatus: status });
 
   return (
     <PageShell title={feature.label}>
@@ -211,7 +200,7 @@ export function SeriesProgressView({ project, feature, onOpenFeature }: SeriesPr
                                     <select
                                       aria-label={t("progress.columns.status")}
                                       value={status}
-                                      onChange={(e) => void setStatus(p.episode, e.target.value as EpisodeStatus)}
+                                      onChange={(e) => setStatus(p.episode, e.target.value as EpisodeStatus)}
                                       className="h-7 rounded-lg border-transparent bg-transparent pr-6 text-sm outline-none hover:border-input focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                                     >
                                       {EPISODE_STATUSES.map((s) => (

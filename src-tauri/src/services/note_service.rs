@@ -461,37 +461,33 @@ pub async fn create_sticky(pool: &SqlitePool, color: &str, x: f64, y: f64) -> Ap
 }
 
 pub async fn update_sticky(pool: &SqlitePool, id: &str, update: &StickyUpdate) -> AppResult<StickyNote> {
-    let current = find_sticky(pool, id).await?;
+    let text = update.text.as_deref().map(clean_sticky_text).transpose()?;
+    let color = update.color.as_deref().map(clean_sticky_color).transpose()?;
+    let number = |value: Option<f64>, min: f64, max: f64| value.map(|value| clean_number(value, min, max)).transpose();
 
-    let text = match &update.text {
-        Some(value) => clean_sticky_text(value)?,
-        None => current.text,
-    };
-    let color = match &update.color {
-        Some(value) => clean_sticky_color(value)?.to_owned(),
-        None => current.color,
-    };
-    let x = clean_number(update.x.unwrap_or(current.x), -MAX_COORD, MAX_COORD)?;
-    let y = clean_number(update.y.unwrap_or(current.y), -MAX_COORD, MAX_COORD)?;
-    let width = clean_number(update.width.unwrap_or(current.width), 120.0, 2_000.0)?;
-    let height = clean_number(update.height.unwrap_or(current.height), 100.0, 2_000.0)?;
-    let z = update.z.unwrap_or(current.z);
-
-    sqlx::query(
-        "UPDATE sticky_notes SET text = ?, color = ?, x = ?, y = ?, width = ?, height = ?, z = ?, updated_at = ? \
-         WHERE id = ?",
+    // Une seule instruction, qui ne touche que les champs reçus : le texte et
+    // un déplacement envoyés en même temps ne s'effacent pas l'un l'autre.
+    let changed = sqlx::query(
+        "UPDATE sticky_notes SET text = COALESCE(?, text), color = COALESCE(?, color), x = COALESCE(?, x), \
+         y = COALESCE(?, y), width = COALESCE(?, width), height = COALESCE(?, height), z = COALESCE(?, z), \
+         updated_at = ? WHERE id = ?",
     )
-    .bind(&text)
-    .bind(&color)
-    .bind(x)
-    .bind(y)
-    .bind(width)
-    .bind(height)
-    .bind(z)
+    .bind(text)
+    .bind(color)
+    .bind(number(update.x, -MAX_COORD, MAX_COORD)?)
+    .bind(number(update.y, -MAX_COORD, MAX_COORD)?)
+    .bind(number(update.width, 120.0, 2_000.0)?)
+    .bind(number(update.height, 100.0, 2_000.0)?)
+    .bind(update.z)
     .bind(now_utc())
     .bind(id)
     .execute(pool)
-    .await?;
+    .await?
+    .rows_affected();
+
+    if changed == 0 {
+        return Err(sticky_not_found());
+    }
 
     find_sticky(pool, id).await
 }
@@ -639,5 +635,36 @@ mod tests {
 
         delete_sticky(&pool, &b.id).await.unwrap();
         assert_eq!(list_stickies(&pool).await.unwrap().len(), 1);
+    }
+
+    /// Taper dans un post-it puis le prendre aussitôt envoie le texte et la
+    /// mise au premier plan en même temps, sur deux connexions : aucun des
+    /// deux ne doit remettre l'ancienne valeur de l'autre.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_sticky_keeps_its_text_when_it_is_raised_at_the_same_time() {
+        let dir = std::env::temp_dir().join(format!("ganis-test-sticky-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let pool = crate::db::project_db::init_project_db(&dir, &crate::security::crypto::SecretKey::generate())
+            .await
+            .unwrap();
+        let sticky = create_sticky(&pool, "yellow", 0.0, 0.0).await.unwrap();
+
+        let mut lost = Vec::new();
+        for i in 0..100 {
+            let text = format!("Idée {i}");
+            let update = StickyUpdate { text: Some(text.clone()), ..Default::default() };
+            let (typed, raised) =
+                tokio::join!(update_sticky(&pool, &sticky.id, &update), raise_sticky(&pool, &sticky.id));
+            typed.unwrap();
+            raised.unwrap();
+            let saved = find_sticky(&pool, &sticky.id).await.unwrap().text;
+            if saved != text {
+                lost.push(i);
+            }
+        }
+
+        pool.close().await;
+        crate::utils::remove_dir_eventually(&dir).await;
+        assert!(lost.is_empty(), "textes perdus : {} sur 100", lost.len());
     }
 }

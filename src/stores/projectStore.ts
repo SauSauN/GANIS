@@ -1,6 +1,7 @@
 import i18n from "@/i18n";
 import { create } from "zustand";
 import { api } from "@/lib/api";
+import { forgetProjectSaves } from "@/lib/saveQueue";
 import { forgetSessionCaches } from "@/lib/sessionCache";
 import { useCharacterStore } from "@/stores/characterStore";
 import { useLocationStore } from "@/stores/locationStore";
@@ -261,6 +262,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       // Remplacement : les données gardées en mémoire pour ce projet sont
       // périmées et seront relues à la prochaine ouverture.
       if (outcome.backup) {
+        forgetProjectSaves(outcome.project.id);
         useSynopsisStore.getState().reset();
         useProjectLogoStore.getState().reset();
         useCharacterStore.getState().reset();

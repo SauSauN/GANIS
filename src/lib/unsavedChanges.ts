@@ -21,6 +21,14 @@ export interface UnsavedEntry {
   label: string;
   /** Enregistre ; renvoie `false` si l'enregistrement a échoué. */
   save: () => Promise<boolean>;
+  /**
+   * S'enregistre tout seul (trame, arcs, post-it…) : en quittant, c'est
+   * écrit sans rien demander. La question n'est posée que si l'écriture
+   * échoue (voir `saveAutomatic`).
+   */
+  automatic?: boolean;
+  /** Oublie la modification (« Ne pas enregistrer ») : plus aucun essai d'écriture. */
+  discard?: () => void;
 }
 
 /** Motif d'une demande de sortie : fermer GANIS ou quitter la page. */
@@ -108,11 +116,38 @@ export async function saveEntries(ids: string[]): Promise<string[]> {
   return failed;
 }
 
+/** Attente maximale avant de poser la question, si une écriture ne répond pas (ms). */
+const AUTOMATIC_LIMIT = 3000;
+
+/**
+ * Écrit tout de suite ce qui s'enregistre tout seul. Ce qui échoue, ou ne
+ * répond pas assez vite, reste déclaré : la question est alors posée.
+ */
+export async function saveAutomatic(): Promise<void> {
+  const { entries } = useUnsavedStore.getState();
+  const ids = Object.keys(entries).filter((id) => entries[id].automatic);
+
+  if (ids.length === 0) {
+    return;
+  }
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<void>((done) => {
+    timer = setTimeout(done, AUTOMATIC_LIMIT);
+  });
+
+  await Promise.race([saveEntries(ids), limit]);
+  clearTimeout(timer);
+}
+
 /** Abandonne les modifications : les éléments ne sont plus signalés. */
 export function discardEntries(ids: string[]) {
-  const { unregister } = useUnsavedStore.getState();
+  ids.forEach((id) => {
+    const { entries, unregister } = useUnsavedStore.getState();
 
-  ids.forEach(unregister);
+    entries[id]?.discard?.();
+    unregister(id);
+  });
 }
 
 // ----------------------------------------------------------------------------

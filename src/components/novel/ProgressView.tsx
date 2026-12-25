@@ -11,16 +11,14 @@ import { PageShell } from "@/components/workspace/views/PageShell";
 import { WritingTodayCard } from "@/components/novel/WritingToday";
 import { SETTINGS_PREFIX, type WorkspaceFeature } from "@/components/workspace/modules";
 import { Button } from "@/components/ui/button";
-import { api } from "@/lib/api";
 import { fullName } from "@/lib/characters";
-import { errorText } from "@/lib/errors";
-import { notifyError } from "@/lib/notify";
 import { readStored, writeStored } from "@/lib/storage";
 import { chapterLevel, goalPercent, narrationReport, sceneLevel, STATUS_COLORS, statusOf } from "@/lib/novel";
 import { buildStructureTree, structureNodeTabId, type StructureTreeNode } from "@/lib/structure";
 import { cn } from "@/lib/utils";
 import { useProjectCharacters } from "@/stores/characterStore";
-import { useProjectStructureLinks, useStructureStore } from "@/stores/structureStore";
+import { saveNovelFields } from "@/stores/nodeFields";
+import { useProjectStructureLinks } from "@/stores/structureStore";
 import { WRITING_STATUSES, type NovelFields, type Project, type StructureNode, type WritingStatus } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
 import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
@@ -43,17 +41,12 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
   const manuscript = useManuscript(project.id, label);
   const links = useProjectStructureLinks(project.id);
   const { characters } = useProjectCharacters(project.id);
-  const applyNode = useStructureStore((s) => s.applyNode);
 
   const [filter, setFilter] = useState<WritingStatus | "all">("all");
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   // Message de narration masqué : il revient si la narration change.
   const narrationKey = `ganis-narration-dismissed:${project.id}`;
   const [narrationDismissed, setNarrationDismissed] = useState(() => readStored(narrationKey));
-  // Erreurs en notification : la page ne bouge pas.
-  const setError = (message: string | null) => {
-    if (message) notifyError(message, "novel:progress");
-  };
 
   const goal = structure?.manuscriptGoal ?? null;
 
@@ -81,21 +74,7 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
     return character ? fullName(character) : null;
   };
 
-  async function saveFields(node: StructureNode, changes: Partial<NovelFields>) {
-    setError(null);
-    try {
-      const saved = await api.setStructureNodeNovel(project.id, node.id, {
-        wordGoal: node.wordGoal,
-        writingStatus: node.writingStatus,
-        narrativePerson: node.narrativePerson,
-        narrativeTense: node.narrativeTense,
-        ...changes,
-      });
-      applyNode(project.id, saved);
-    } catch (e) {
-      setError(errorText(e));
-    }
-  }
+  const saveFields = (node: StructureNode, changes: Partial<NovelFields>) => saveNovelFields(project.id, node, changes);
 
   /** Un élément est montré si le filtre retient un chapitre en lui ou au-dessus. */
   const matches = useCallback(
@@ -258,7 +237,7 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
                       <td className="px-3 py-1.5 text-right">
                         <GoalInput
                           value={node.wordGoal}
-                          onCommit={(value) => void saveFields(node, { wordGoal: value })}
+                          onCommit={(value) => saveFields(node, { wordGoal: value })}
                           label={`${t("progress.goalColumn")} — ${labelOf(node)}`}
                         />
                       </td>
@@ -279,7 +258,7 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
                             <select
                               aria-label={`${t("progress.statusColumn")} — ${labelOf(node)}`}
                               value={statusOf(node)}
-                              onChange={(e) => void saveFields(node, { writingStatus: e.target.value as WritingStatus })}
+                              onChange={(e) => saveFields(node, { writingStatus: e.target.value as WritingStatus })}
                               className="h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                             >
                               {WRITING_STATUSES.map((status) => (

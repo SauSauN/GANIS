@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { create } from "zustand";
 import i18n from "@/i18n";
 import { api } from "@/lib/api";
+import { errorText } from "@/lib/errors";
+import { createSaveQueue } from "@/lib/saveQueue";
 import { announceDeletion, announceDeletions } from "@/lib/trash";
 import { folderAndDescendants } from "@/lib/notes";
 import type { Note, NoteFolder, NoteSummary, NoteUpdate, StickyColor, StickyNote, StickyUpdate } from "@/types";
@@ -54,6 +56,12 @@ interface NoteState {
   createSticky: (projectId: string, color: StickyColor, x: number, y: number) => Promise<StickyNote>;
   /** Mise à jour immédiate à l'écran, puis enregistrement. */
   updateSticky: (projectId: string, id: string, input: StickyUpdate) => Promise<void>;
+  /** Texte tapé dans un post-it : enregistré un instant après la dernière frappe. */
+  typeSticky: (projectId: string, id: string, text: string) => void;
+  /** Texte tapé pas encore enregistré, s'il y en a un. */
+  typedText: (projectId: string, id: string) => string | undefined;
+  /** Enregistre tout de suite les textes tapés ; `false` si une écriture a échoué. */
+  flushStickies: () => Promise<boolean>;
   raiseSticky: (projectId: string, id: string) => Promise<void>;
   deleteSticky: (projectId: string, id: string) => Promise<void>;
 
@@ -71,6 +79,9 @@ function sortNotes(list: NoteSummary[]): NoteSummary[] {
   return [...list].sort((a, b) => Number(b.pinned) - Number(a.pinned) || (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
 }
 
+/** Délai avant l'enregistrement du texte d'un post-it (ms). */
+const STICKY_TEXT_DELAY = 600;
+
 export const useNoteStore = create<NoteState>((set, get) => {
   const mine = (projectId: string) => get().projectId === projectId;
 
@@ -85,10 +96,24 @@ export const useNoteStore = create<NoteState>((set, get) => {
     set({ folders: replaceById(get().folders, folder) });
   }
 
-  function upsertSticky(projectId: string, sticky: StickyNote) {
+  /**
+   * Reprend la réponse du moteur, seulement pour les champs envoyés : deux
+   * réponses peuvent arriver dans le désordre, et la plus ancienne ne doit
+   * pas ramener un texte ou une position dépassés.
+   */
+  function applySticky(projectId: string, saved: StickyNote, sent: Array<keyof StickyUpdate>) {
     if (!mine(projectId)) return;
-    set({ stickies: get().stickies.map((item) => (item.id === sticky.id ? sticky : item)) });
+    const fields = Object.fromEntries(sent.map((field) => [field, saved[field]]));
+    set({ stickies: get().stickies.map((item) => (item.id === saved.id ? { ...item, ...fields, updatedAt: saved.updatedAt } : item)) });
   }
+
+  /** Textes de post-it tapés, pas encore écrits (voir `lib/saveQueue.ts`). */
+  const typed = createSaveQueue<string>({
+    prefix: "sticky",
+    delay: STICKY_TEXT_DELAY,
+    write: async (projectId, id, text) => applySticky(projectId, await api.updateStickyNote(projectId, id, { text }), ["text"]),
+    failed: (error) => errorText(error),
+  });
 
   return {
     projectId: null,
@@ -248,13 +273,19 @@ export const useNoteStore = create<NoteState>((set, get) => {
       }
 
       try {
-        upsertSticky(projectId, await api.updateStickyNote(projectId, id, input));
+        applySticky(projectId, await api.updateStickyNote(projectId, id, input), Object.keys(input) as Array<keyof StickyUpdate>);
       } catch (error) {
         // Refusé : le mur est relu pour ne pas afficher un état faux.
         void get().fetchStickies(projectId);
         throw error;
       }
     },
+
+    typeSticky: (projectId, id, text) => typed.push(projectId, id, text, i18n.t("unsaved:items.sticky")),
+
+    typedText: (projectId, id) => typed.waiting(projectId, id),
+
+    flushStickies: () => typed.flush(),
 
     raiseSticky: async (projectId, id) => {
       const top = Math.max(0, ...get().stickies.map((item) => item.z));
@@ -264,12 +295,15 @@ export const useNoteStore = create<NoteState>((set, get) => {
       if (mine(projectId)) {
         set({ stickies: get().stickies.map((item) => (item.id === id ? { ...item, z: top + 1 } : item)) });
       }
-      upsertSticky(projectId, await api.raiseStickyNote(projectId, id));
+      applySticky(projectId, await api.raiseStickyNote(projectId, id), ["z"]);
     },
 
     deleteSticky: async (projectId, id) => {
+      // Le texte en cours part avec le post-it dans la corbeille.
+      await typed.flush();
       const before = get().stickies.find((item) => item.id === id);
       const trashId = await api.deleteStickyNote(projectId, id);
+      typed.forget(projectId, id);
       announceDeletion(projectId, trashId, "sticky", (before?.text ?? "").replace(/\s+/g, " ").slice(0, 40));
       if (mine(projectId)) set({ stickies: get().stickies.filter((item) => item.id !== id) });
     },

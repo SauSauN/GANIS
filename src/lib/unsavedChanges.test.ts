@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getAutoSave, setAutoSave } from "@/lib/preferences";
-import { discardEntries, saveEntries, useUnsavedStore } from "@/lib/unsavedChanges";
+import { discardEntries, saveAutomatic, saveEntries, useUnsavedStore } from "@/lib/unsavedChanges";
 
 const store = () => useUnsavedStore.getState();
 
@@ -54,6 +54,49 @@ describe("enregistrement groupé", () => {
     store().register("b", { label: "B", save: async () => true });
     discardEntries(["a"]);
     expect(Object.keys(store().entries)).toEqual(["b"]);
+  });
+});
+
+describe("ce qui s'enregistre tout seul, en quittant", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("est écrit sans toucher à ce qui demande un choix", async () => {
+    const manual = vi.fn(async () => true);
+    store().register("synopsis", { label: "Synopsis", save: manual });
+    store().register("plot:p1", {
+      label: "Trame",
+      automatic: true,
+      save: async () => {
+        store().unregister("plot:p1");
+        return true;
+      },
+    });
+
+    await saveAutomatic();
+    expect(manual).not.toHaveBeenCalled();
+    expect(Object.keys(store().entries)).toEqual(["synopsis"]);
+  });
+
+  it("reste signalé si l'écriture échoue ou ne répond pas : la question est alors posée", async () => {
+    vi.useFakeTimers();
+    store().register("arc:1", { label: "Arc", automatic: true, save: async () => false });
+    store().register("plot:p1", { label: "Trame", automatic: true, save: () => new Promise(() => undefined) });
+
+    let finished = false;
+    void saveAutomatic().then(() => (finished = true));
+    await vi.advanceTimersByTimeAsync(2900);
+    expect(finished).toBe(false);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(finished).toBe(true);
+    expect(Object.keys(store().entries)).toEqual(["arc:1", "plot:p1"]);
+  });
+
+  it("« Ne pas enregistrer » arrête aussi les nouveaux essais", () => {
+    const discard = vi.fn();
+    store().register("plot:p1", { label: "Trame", automatic: true, save: async () => false, discard });
+    discardEntries(["plot:p1"]);
+    expect(discard).toHaveBeenCalledOnce();
+    expect(store().entries).toEqual({});
   });
 });
 

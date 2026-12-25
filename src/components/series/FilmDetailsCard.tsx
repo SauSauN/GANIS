@@ -3,8 +3,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Film } from "lucide-react";
 import { ProgressBar } from "@/components/novel/NovelSheetCards";
-import { errorText } from "@/lib/errors";
-import { notifyError } from "@/lib/notify";
 import { goalPercent } from "@/lib/novel";
 import { EMPTY_FILM, formatMinutes } from "@/lib/series";
 import type { FilmDetails } from "@/types";
@@ -17,7 +15,8 @@ interface FilmDetailsCardProps {
   details: FilmDetails | null;
   /** Durée estimée du film entier (minutes). */
   minutes: number;
-  onSave: (details: FilmDetails) => Promise<FilmDetails>;
+  /** Enregistre les champs changés (les enregistrements se suivent, voir `saveFilm`). */
+  onSave: (changes: Partial<FilmDetails>) => void;
   /** Bouton d'export du dossier du film, en tête de la fiche. */
   action?: ReactNode;
 }
@@ -48,32 +47,16 @@ export function FilmDetailsCard({ details, minutes, onSave, action }: FilmDetail
   const [dossier, setDossier] = useState({ pitch: saved.pitch, intention: saved.intention });
   useEffect(() => setDossier({ pitch: saved.pitch, intention: saved.intention }), [saved.pitch, saved.intention]);
 
-  // Deux champs quittés coup sur coup : chaque enregistrement part de la
-  // fiche la plus récente (pas de celle affichée au moment du clic) et ils
-  // passent l'un après l'autre, sinon le second effacerait le premier.
+  // Dernières valeurs demandées, enregistrées ou non : un champ validé avec
+  // Entrée puis quitté ne part pas deux fois.
   const latest = useRef<FilmDetails>(saved);
-  const queue = useRef<Promise<unknown>>(Promise.resolve());
-  // Enregistrements en attente : tant qu'il y en a, la réponse d'un
-  // enregistrement plus ancien ne remplace pas les valeurs plus récentes.
-  const pending = useRef(0);
   useEffect(() => {
-    if (details && pending.current === 0) latest.current = details;
+    if (details) latest.current = details;
   }, [details]);
 
   function save(changes: Partial<FilmDetails>) {
     latest.current = { ...latest.current, ...changes };
-    const next = latest.current;
-    pending.current += 1;
-    const run = queue.current.then(async () => {
-      try {
-        await onSave(next);
-      } catch (e) {
-        notifyError(errorText(e), "series:film");
-      } finally {
-        pending.current -= 1;
-      }
-    });
-    queue.current = run;
+    onSave(changes);
   }
 
   function commitGoal(text = goal) {
@@ -82,7 +65,7 @@ export function FilmDetailsCard({ details, minutes, onSave, action }: FilmDetail
       setGoal(saved.runtimeGoal ? String(saved.runtimeGoal) : "");
       return;
     }
-    if ((value || null) !== latest.current.runtimeGoal) void save({ runtimeGoal: value || null });
+    if ((value || null) !== latest.current.runtimeGoal) save({ runtimeGoal: value || null });
   }
 
   const duration = (value: number) =>
@@ -116,7 +99,7 @@ export function FilmDetailsCard({ details, minutes, onSave, action }: FilmDetail
           disabled={disabled}
           placeholder={t("film.details.loglinePlaceholder")}
           onChange={(e) => setLogline(e.target.value)}
-          onBlur={() => logline !== latest.current.logline && void save({ logline })}
+          onBlur={() => logline !== latest.current.logline && save({ logline })}
           className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm leading-6 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         />
       </label>
@@ -155,8 +138,8 @@ export function FilmDetailsCard({ details, minutes, onSave, action }: FilmDetail
             disabled={disabled}
             placeholder={t("film.details.writerPlaceholder")}
             onChange={(e) => setWriter(e.target.value)}
-            onBlur={() => writer.trim() !== latest.current.writer && void save({ writer })}
-            onKeyDown={(e) => e.key === "Enter" && writer.trim() !== latest.current.writer && void save({ writer })}
+            onBlur={() => writer.trim() !== latest.current.writer && save({ writer })}
+            onKeyDown={(e) => e.key === "Enter" && writer.trim() !== latest.current.writer && save({ writer })}
             className={input}
           />
         </label>
@@ -172,7 +155,7 @@ export function FilmDetailsCard({ details, minutes, onSave, action }: FilmDetail
             disabled={disabled}
             placeholder={t(`dossier.placeholders.${key}`)}
             onChange={(e) => setDossier((d) => ({ ...d, [key]: e.target.value }))}
-            onBlur={() => dossier[key] !== latest.current[key] && void save({ [key]: dossier[key] })}
+            onBlur={() => dossier[key] !== latest.current[key] && save({ [key]: dossier[key] })}
             className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm leading-6 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
         </label>

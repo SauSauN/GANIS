@@ -1255,9 +1255,8 @@ test.describe("Série", () => {
     const status = view().getByRole("combobox", { name: "Statut", exact: true });
     const logline = view().getByLabel("Logline");
 
-    // Un champ à la fois, en attendant qu'il soit enregistré : deux
-    // changements enchaînés aussitôt s'écrasent encore l'un l'autre (défaut
-    // de l'application, bug 12 de docs/audit-complet.md).
+    // Un champ à la fois, en attendant qu'il soit enregistré. Les
+    // changements enchaînés aussitôt sont vérifiés dans saves.spec.ts.
     await view().getByLabel("Durée visée (minutes)").fill("52");
     await view().getByLabel("Durée visée (minutes)").press("Enter");
     await expect(view()).toContainText("/ 52 min");

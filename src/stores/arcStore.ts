@@ -2,15 +2,19 @@ import { useEffect } from "react";
 import { create } from "zustand";
 import { api } from "@/lib/api";
 import { normalizeArc, type CharacterArcData } from "@/lib/arcs";
+import i18n from "@/i18n";
+import { fullName } from "@/lib/characters";
 import { errorText } from "@/lib/errors";
+import { createSaveQueue } from "@/lib/saveQueue";
 import { onSessionEnd } from "@/lib/sessionCache";
-import { toast } from "@/stores/toastStore";
+import { useCharacterStore } from "@/stores/characterStore";
 import { readStored, writeStored } from "@/lib/storage";
 
 /*
  * Arcs des personnages du projet ouvert (voir `lib/arcs.ts`). Chaque
  * modification est enregistrée 600 ms après le dernier geste, personnage
- * par personnage ; `flush` envoie tout de suite ce qui attend.
+ * par personnage ; `flush` envoie tout de suite ce qui attend. Un texte
+ * n'est oublié qu'une fois écrit (voir `lib/saveQueue.ts`).
  */
 
 const SAVE_DELAY = 600;
@@ -26,10 +30,10 @@ interface ArcState {
   selectCharacter: (characterId: string) => void;
   load: (projectId: string) => Promise<void>;
   update: (projectId: string, characterId: string, fn: (arc: CharacterArcData) => void) => void;
-  flush: () => Promise<void>;
+  /** Écrit tout de suite ce qui attend ; `false` si une écriture a échoué. */
+  flush: () => Promise<boolean>;
 }
 
-const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const SELECTED_KEY = "ganis.arcs.character";
 
 function savedCharacter(): string | null {
@@ -41,12 +45,19 @@ function savedCharacter(): string | null {
 }
 let requestId = 0;
 
-async function send(projectId: string, characterId: string, arc: CharacterArcData) {
-  try {
-    await api.saveCharacterArc(projectId, characterId, JSON.stringify(arc));
-  } catch (error) {
-    toast({ message: errorText(error, "characters:arcs.saveFailed"), tone: "error" });
-  }
+/** Arcs modifiés pas encore écrits : un par personnage. */
+const queue = createSaveQueue<CharacterArcData>({
+  prefix: "arc",
+  delay: SAVE_DELAY,
+  write: (projectId, characterId, arc) => api.saveCharacterArc(projectId, characterId, JSON.stringify(arc)),
+  failed: (error) => errorText(error, "characters:arcs.saveFailed"),
+});
+
+/** Nom affiché si la fermeture de GANIS doit poser la question. */
+function arcLabel(characterId: string): string {
+  const character = useCharacterStore.getState().characters.find((item) => item.id === characterId);
+  const name = character ? fullName(character) : "";
+  return name ? i18n.t("unsaved:items.arcOf", { name }) : i18n.t("unsaved:items.arc");
 }
 
 export const useArcStore = create<ArcState>((set, get) => ({
@@ -83,6 +94,8 @@ export const useArcStore = create<ArcState>((set, get) => ({
           arcs[row.characterId] = normalizeArc({});
         }
       }
+      // Ce qui n'a pas encore pu être écrit l'emporte sur la version lue.
+      for (const [characterId, arc] of queue.waitingIn(projectId)) arcs[characterId] = structuredClone(arc);
       set({ arcs, loaded: true, loading: false });
     } catch (error) {
       if (id !== requestId) return;
@@ -98,36 +111,14 @@ export const useArcStore = create<ArcState>((set, get) => ({
     fn(draft);
     set({ arcs: { ...state.arcs, [characterId]: draft } });
 
-    const pending = timers.get(characterId);
-    if (pending) clearTimeout(pending);
-    timers.set(
-      characterId,
-      setTimeout(() => {
-        timers.delete(characterId);
-        void send(projectId, characterId, get().arcs[characterId]);
-      }, SAVE_DELAY),
-    );
+    queue.push(projectId, characterId, draft, arcLabel(characterId));
   },
 
-  flush: async () => {
-    const { projectId, arcs } = get();
-    const waiting = [...timers.keys()];
-    for (const characterId of waiting) {
-      clearTimeout(timers.get(characterId));
-      timers.delete(characterId);
-    }
-    if (!projectId) return;
-    await Promise.all(waiting.filter((id) => arcs[id]).map((id) => send(projectId, id, arcs[id])));
-  },
+  flush: () => queue.flush(),
 }));
 
-// Fin de session : plus rien de ce projet en mémoire (les enregistrements
-// en attente sont abandonnés : l'arc reste tel qu'il a été envoyé).
-onSessionEnd(() => {
-  for (const timer of timers.values()) clearTimeout(timer);
-  timers.clear();
-  useArcStore.setState(useArcStore.getInitialState(), true);
-});
+// Fin de session : plus rien de ce projet en mémoire.
+onSessionEnd(() => useArcStore.setState(useArcStore.getInitialState(), true));
 
 /** Arcs du projet, chargés au premier besoin. */
 export function useProjectArcs(projectId: string) {

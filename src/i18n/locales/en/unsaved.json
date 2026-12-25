@@ -2,6 +2,15 @@
   "title": {
     "one": "Save changes to “{{name}}”?"
   },
+  "items": {
+    "plot": "Plot",
+    "arc": "Character arc",
+    "arcOf": "Arc: {{name}}",
+    "sticky": "Sticky note",
+    "sheet": "Sheet: {{name}}",
+    "film": "Film sheet",
+    "breakdown": "Breakdown"
+  },
   "progress": "Item {{current}} of {{total}}",
   "description": {
     "closeTabs": "Your changes will be lost if you close without saving.",

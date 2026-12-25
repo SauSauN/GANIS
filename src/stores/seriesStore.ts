@@ -1,9 +1,11 @@
 import { useCallback, useEffect } from "react";
 import { create } from "zustand";
+import i18n from "@/i18n";
 import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
+import { createFieldQueue } from "@/lib/saveQueue";
 import { EMPTY_FILM } from "@/lib/series";
-import type { FilmDetails, SceneBlock, SceneBreakdown, SceneBreakdownRow } from "@/types";
+import { BREAKDOWN_FIELDS, type FilmDetails, type SceneBlock, type SceneBreakdown, type SceneBreakdownRow } from "@/types";
 import { onSessionEnd } from "@/lib/sessionCache";
 import { onTrashRestored } from "@/lib/trashEvents";
 
@@ -37,7 +39,8 @@ interface SeriesState {
   filmProjectId: string | null;
   film: FilmDetails | null;
   fetchFilm: (projectId: string) => Promise<void>;
-  saveFilm: (projectId: string, details: FilmDetails) => Promise<FilmDetails>;
+  /** Enregistre les champs changés ; les autres gardent leur dernière valeur. */
+  saveFilm: (projectId: string, changes: Partial<FilmDetails>) => void;
 }
 
 export const useSeriesStore = create<SeriesState>((set, get) => ({
@@ -69,12 +72,26 @@ export const useSeriesStore = create<SeriesState>((set, get) => ({
     }
   },
 
-  saveFilm: async (projectId, details) => {
-    const film = await api.setFilmDetails(projectId, details);
-    if (get().filmProjectId === projectId) set({ film });
-    return film;
+  saveFilm: (projectId, changes) => {
+    // Fiche pas encore lue : l'enregistrer viderait les autres champs.
+    const known = filmOf(projectId);
+    if (known) pushFilm(projectId, "", known, changes, i18n.t("unsaved:items.film"));
   },
 }));
+
+const filmOf = (projectId: string): FilmDetails | undefined => {
+  const { filmProjectId, film } = useSeriesStore.getState();
+  return (filmProjectId === projectId && film) || undefined;
+};
+
+const pushFilm = createFieldQueue<FilmDetails>({
+  prefix: "film",
+  current: filmOf,
+  write: async (projectId, _itemId, details) => {
+    const film = await api.setFilmDetails(projectId, details);
+    if (useSeriesStore.getState().filmProjectId === projectId) useSeriesStore.setState({ film });
+  },
+});
 
 /** Fiche du film entier (logline, durée visée, scénariste), si `enabled`. */
 export function useFilmDetails(projectId: string, enabled = true) {
@@ -84,7 +101,7 @@ export function useFilmDetails(projectId: string, enabled = true) {
   useEffect(() => {
     if (enabled) void fetchFilm(projectId);
   }, [enabled, projectId, fetchFilm]);
-  const save = useCallback((details: FilmDetails) => saveFilm(projectId, details), [saveFilm, projectId]);
+  const save = useCallback((changes: Partial<FilmDetails>) => saveFilm(projectId, changes), [saveFilm, projectId]);
   return { film, save };
 }
 
@@ -110,7 +127,8 @@ interface BreakdownState {
   projectId: string | null;
   rows: Map<string, SceneBreakdown> | null;
   fetch: (projectId: string) => Promise<void>;
-  save: (projectId: string, sceneId: string, breakdown: SceneBreakdown) => Promise<void>;
+  /** Enregistre les champs changés ; les autres gardent leur dernière valeur. */
+  save: (projectId: string, sceneId: string, changes: Partial<SceneBreakdown>) => void;
 }
 
 const toMap = (rows: SceneBreakdownRow[]) => new Map(rows.map((row) => [row.sceneId, row.breakdown]));
@@ -129,15 +147,33 @@ export const useBreakdownStore = create<BreakdownState>((set, get) => ({
     }
   },
 
-  save: async (projectId, sceneId, breakdown) => {
-    const saved = await api.setSceneBreakdown(projectId, sceneId, breakdown);
-    if (get().projectId !== projectId) return;
-    const rows = new Map(get().rows ?? []);
-    if (Object.values(saved).some((value) => value.trim())) rows.set(sceneId, saved);
-    else rows.delete(sceneId);
-    set({ rows });
+  save: (projectId, sceneId, changes) => {
+    // Dépouillement pas encore lu : l'enregistrer viderait les autres champs.
+    const known = breakdownOf(projectId, sceneId);
+    if (known) pushBreakdown(projectId, sceneId, known, changes, i18n.t("unsaved:items.breakdown"));
   },
 }));
+
+const EMPTY_BREAKDOWN = Object.fromEntries(BREAKDOWN_FIELDS.map((field) => [field, ""])) as SceneBreakdown;
+
+const breakdownOf = (projectId: string, sceneId: string): SceneBreakdown | undefined => {
+  const state = useBreakdownStore.getState();
+  return state.projectId === projectId && state.rows ? (state.rows.get(sceneId) ?? EMPTY_BREAKDOWN) : undefined;
+};
+
+const pushBreakdown = createFieldQueue<SceneBreakdown>({
+  prefix: "breakdown",
+  current: breakdownOf,
+  write: async (projectId, sceneId, breakdown) => {
+    const saved = await api.setSceneBreakdown(projectId, sceneId, breakdown);
+    const state = useBreakdownStore.getState();
+    if (state.projectId !== projectId) return;
+    const rows = new Map(state.rows ?? []);
+    if (Object.values(saved).some((value) => value.trim())) rows.set(sceneId, saved);
+    else rows.delete(sceneId);
+    useBreakdownStore.setState({ rows });
+  },
+});
 
 /** Dépouillement de toutes les scènes du projet (si `enabled`). */
 export function useSceneBreakdowns(projectId: string, enabled = true) {
@@ -147,7 +183,7 @@ export function useSceneBreakdowns(projectId: string, enabled = true) {
   useEffect(() => {
     if (enabled) void fetch(projectId);
   }, [enabled, projectId, fetch]);
-  const save = useCallback((sceneId: string, breakdown: SceneBreakdown) => saveRow(projectId, sceneId, breakdown), [saveRow, projectId]);
+  const save = useCallback((sceneId: string, changes: Partial<SceneBreakdown>) => saveRow(projectId, sceneId, changes), [saveRow, projectId]);
   return { breakdowns: rows, save };
 }
 

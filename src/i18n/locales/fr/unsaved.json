@@ -2,6 +2,15 @@
   "title": {
     "one": "Enregistrer les modifications de « {{name}} » ?"
   },
+  "items": {
+    "plot": "Trame",
+    "arc": "Arc de personnage",
+    "arcOf": "Arc : {{name}}",
+    "sticky": "Post-it",
+    "sheet": "Fiche : {{name}}",
+    "film": "Fiche du film",
+    "breakdown": "Dépouillement"
+  },
   "progress": "Élément {{current}} sur {{total}}",
   "description": {
     "closeTabs": "Vos modifications seront perdues si vous fermez sans les enregistrer.",

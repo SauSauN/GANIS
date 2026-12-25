@@ -3,9 +3,8 @@ import { create } from "zustand";
 import i18n from "@/i18n";
 import { api } from "@/lib/api";
 import { normalizePlot, type PlotData, type PlotSelection } from "@/lib/plot";
-import { toast } from "@/stores/toastStore";
+import { createSaveQueue } from "@/lib/saveQueue";
 import { errorText } from "@/lib/errors";
-import { ignoreError } from "@/lib/problemReport";
 
 /*
  * Trame du projet ouvert (voir `lib/plot.ts`).
@@ -15,7 +14,11 @@ import { ignoreError } from "@/lib/problemReport";
  * enregistrée 600 ms après le dernier geste. Les frappes rapprochées sur
  * un même champ (même `key`) ne comptent que pour un seul geste.
  *
- * Le store est vidé en quittant le projet (après un dernier enregistrement).
+ * L'enregistrement passe par une file (voir `lib/saveQueue.ts`) : un geste
+ * n'est oublié qu'une fois écrit, même si l'écriture échoue, si on quitte
+ * le projet ou si on ferme GANIS aussitôt.
+ *
+ * Le store est vidé en quittant le projet.
  */
 
 const SAVE_DELAY = 600;
@@ -29,8 +32,6 @@ interface PlotState {
   error: string | null;
   undoStack: PlotData[];
   redoStack: PlotData[];
-  /** Modifications pas encore envoyées. */
-  pending: boolean;
   /** Choix sur le plateau (partagé avec le panneau et la lecture). */
   selection: PlotSelection;
   /** Événement à montrer à l'ouverture du plateau (demandé par un autre onglet). */
@@ -40,7 +41,8 @@ interface PlotState {
   mutate: (projectId: string, fn: (draft: PlotData) => void, options?: { key?: string }) => void;
   undo: () => void;
   redo: () => void;
-  flush: () => Promise<void>;
+  /** Écrit tout de suite ce qui attend ; `false` si l'écriture a échoué. */
+  flush: () => Promise<boolean>;
   select: (selection: PlotSelection) => void;
   requestFocus: (eventId: string) => void;
   /** Relit la trame (après la restauration d'une version). */
@@ -48,7 +50,6 @@ interface PlotState {
   reset: () => void;
 }
 
-let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let lastKey: string | null = null;
 let lastTime = 0;
 let requestId = 0;
@@ -59,14 +60,15 @@ function clone(data: PlotData): PlotData {
   return typeof structuredClone === "function" ? structuredClone(data) : JSON.parse(JSON.stringify(data));
 }
 
-async function send(projectId: string, data: PlotData) {
-  try {
-    await api.updatePlot(projectId, JSON.stringify(data));
-  } catch (error) {
-    toast({ message: errorText(error, "errors:load.plot"), tone: "error" });
-    throw error;
-  }
-}
+/** Trames modifiées pas encore écrites : une par projet. */
+const queue = createSaveQueue<PlotData>({
+  prefix: "plot",
+  delay: SAVE_DELAY,
+  write: (projectId, _itemId, data) => api.updatePlot(projectId, JSON.stringify(data)),
+  failed: (error) => errorText(error, "errors:load.plot"),
+});
+
+const saveLater = (projectId: string, data: PlotData) => queue.push(projectId, "", data, i18n.t("unsaved:items.plot"));
 
 export const usePlotStore = create<PlotState>((set, get) => ({
   projectId: null,
@@ -75,7 +77,6 @@ export const usePlotStore = create<PlotState>((set, get) => ({
   error: null,
   undoStack: [],
   redoStack: [],
-  pending: false,
   selection: null,
   focusRequest: null,
 
@@ -93,7 +94,9 @@ export const usePlotStore = create<PlotState>((set, get) => ({
       } catch {
         raw = {};
       }
-      set({ data: normalizePlot(raw, mainName()), loading: false });
+      // Ce qui n'a pas encore pu être écrit l'emporte sur la version lue.
+      const waiting = queue.waiting(projectId, "");
+      set({ data: waiting ? clone(waiting) : normalizePlot(raw, mainName()), loading: false });
     } catch (error) {
       if (id !== requestId) return;
       set({ loading: false, error: errorText(error, "errors:load.plot") });
@@ -116,11 +119,8 @@ export const usePlotStore = create<PlotState>((set, get) => ({
       data: draft,
       undoStack: merge ? state.undoStack : [...state.undoStack, before].slice(-MAX_UNDO),
       redoStack: [],
-      pending: true,
     });
-
-    if (saveTimer) clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => void get().flush(), SAVE_DELAY);
+    saveLater(projectId, draft);
   },
 
   undo: () => {
@@ -132,10 +132,8 @@ export const usePlotStore = create<PlotState>((set, get) => ({
       data: previous,
       undoStack: state.undoStack.slice(0, -1),
       redoStack: [...state.redoStack, state.data],
-      pending: true,
     });
-    if (saveTimer) clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => void get().flush(), SAVE_DELAY);
+    saveLater(state.projectId, previous);
   },
 
   redo: () => {
@@ -147,27 +145,11 @@ export const usePlotStore = create<PlotState>((set, get) => ({
       data: next,
       redoStack: state.redoStack.slice(0, -1),
       undoStack: [...state.undoStack, state.data],
-      pending: true,
     });
-    if (saveTimer) clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => void get().flush(), SAVE_DELAY);
+    saveLater(state.projectId, next);
   },
 
-  flush: async () => {
-    if (saveTimer) {
-      clearTimeout(saveTimer);
-      saveTimer = null;
-    }
-    const { projectId, data, pending } = get();
-    if (!pending || !projectId || !data) return;
-    set({ pending: false });
-    try {
-      await send(projectId, data);
-    } catch {
-      // Rien de perdu : la trame reste en mémoire et repartira au prochain geste.
-      if (get().projectId === projectId) set({ pending: true });
-    }
-  },
+  flush: () => queue.flush(),
 
   select: (selection) => set({ selection }),
 
@@ -176,16 +158,15 @@ export const usePlotStore = create<PlotState>((set, get) => ({
   reload: async (projectId) => {
     if (get().projectId !== projectId) return;
     requestId++;
+    // La version restaurée remplace ce qui n'avait pas encore été écrit.
+    queue.forget(projectId, "");
     set({ data: null, loading: false, projectId: null });
     await get().load(projectId);
   },
 
   reset: () => {
     // Dernier enregistrement de la trame du projet qu'on quitte.
-    const { projectId, data, pending } = get();
-    if (saveTimer) clearTimeout(saveTimer);
-    saveTimer = null;
-    if (pending && projectId && data) void send(projectId, data).catch(ignoreError);
+    void queue.flush();
     requestId++;
     lastKey = null;
     set({
@@ -195,7 +176,6 @@ export const usePlotStore = create<PlotState>((set, get) => ({
       error: null,
       undoStack: [],
       redoStack: [],
-      pending: false,
       selection: null,
       focusRequest: null,
     });

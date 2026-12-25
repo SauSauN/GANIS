@@ -5,9 +5,7 @@ import { SEGMENTED_GROUP, SEGMENTED_ITEM, SEGMENTED_ON } from "@/components/comm
 import { ExportMenu } from "@/components/novel/ExportMenu";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { PageShell } from "@/components/workspace/views/PageShell";
-import { errorText } from "@/lib/errors";
 import { buildBreakdownDoc, buildScheduleDoc, dayOrNight, shootingSchedule, type BreakdownLabels, type BreakdownScene } from "@/lib/filmDocs";
-import { notifyError } from "@/lib/notify";
 import { structureNodeTabId } from "@/lib/structure";
 import { cn } from "@/lib/utils";
 import { useSceneBreakdowns } from "@/stores/seriesStore";
@@ -198,7 +196,9 @@ export function FilmBreakdownView({ project, feature, onOpenFeature }: FilmBreak
                       <span className="w-16 shrink-0 text-right tabular-nums text-muted-foreground">{duration(s.minutes)}</span>
                       <span className="w-16 shrink-0 text-right text-xs text-muted-foreground">{t("breakdown.filled", { count: filled })}</span>
                     </button>
-                    {expanded && <BreakdownEditor scene={s} onSave={(b) => save(s.sceneId, b)} onOpen={() => onOpenFeature(structureNodeTabId(s.sceneId))} />}
+                    {expanded && (
+                      <BreakdownEditor scene={s} onSave={(changes) => save(s.sceneId, changes)} onOpen={() => onOpenFeature(structureNodeTabId(s.sceneId))} />
+                    )}
                   </li>
                 );
               })}
@@ -236,18 +236,13 @@ export function FilmBreakdownView({ project, feature, onOpenFeature }: FilmBreak
 }
 
 /** Champs du dépouillement d'une scène ; chacun s'enregistre quand on le quitte. */
-function BreakdownEditor({ scene, onSave, onOpen }: { scene: BreakdownScene; onSave: (b: SceneBreakdown) => Promise<void>; onOpen: () => void }) {
+function BreakdownEditor({ scene, onSave, onOpen }: { scene: BreakdownScene; onSave: (changes: Partial<SceneBreakdown>) => void; onOpen: () => void }) {
   const { t } = useTranslation("series");
   const [draft, setDraft] = useState<SceneBreakdown>(scene.breakdown);
   useEffect(() => setDraft(scene.breakdown), [scene.breakdown]);
 
-  async function commit(field: BreakdownField) {
-    if (draft[field] === scene.breakdown[field]) return;
-    try {
-      await onSave({ ...scene.breakdown, [field]: draft[field] });
-    } catch (e) {
-      notifyError(errorText(e), "series:breakdown");
-    }
+  function commit(field: BreakdownField) {
+    if (draft[field] !== scene.breakdown[field]) onSave({ [field]: draft[field] });
   }
 
   return (
@@ -275,7 +270,7 @@ function BreakdownEditor({ scene, onSave, onOpen }: { scene: BreakdownScene; onS
               value={draft[field]}
               placeholder={t(`breakdown.placeholders.${field}`)}
               onChange={(e) => setDraft((d) => ({ ...d, [field]: e.target.value }))}
-              onBlur={() => void commit(field)}
+              onBlur={() => commit(field)}
               className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             />
           </label>

@@ -1,5 +1,5 @@
 import { NumberStepper } from "@/components/common/NumberStepper";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useInspectorSlot } from "@/components/ui/inspectorSlot";
 import { SheetReading } from "@/components/common/SheetReading";
@@ -11,12 +11,12 @@ import { NoteHistoryButtons } from "@/components/notes/editor/NoteToolbar";
 import { WritingTodayInline } from "@/components/novel/WritingToday";
 import { Button } from "@/components/ui/button";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
-import { api } from "@/lib/api";
 import { fullName } from "@/lib/characters";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { goalPercent, statusOf } from "@/lib/novel";
 import { cn } from "@/lib/utils";
+import { saveNovelFields } from "@/stores/nodeFields";
 import { useStructureStore } from "@/stores/structureStore";
 import "@/components/novel/manuscript.css";
 import { NARRATIVE_PERSONS, NARRATIVE_TENSES, WRITING_STATUSES, type Character, type NodeCharacterLink, type NovelFields, type StructureNode } from "@/types";
@@ -193,7 +193,6 @@ interface NovelWritingCardProps {
 export function NovelWritingCard({ projectId, node, totalWords, isChapter, isScene, characters, links }: NovelWritingCardProps) {
   const { t } = useTranslation("novel");
   const [open, setOpen] = useCollapsible("ganis.nodeSheet.novelWriting.collapsed");
-  const applyNode = useStructureStore((s) => s.applyNode);
   const linkCharacter = useStructureStore((s) => s.linkCharacter);
   const [goal, setGoal] = useState(node.wordGoal ? String(node.wordGoal) : "");
   // Erreurs en notification : la page ne bouge pas.
@@ -204,31 +203,9 @@ export function NovelWritingCard({ projectId, node, totalWords, isChapter, isSce
   // L'objectif suit l'élément s'il change ailleurs (plan, suivi de rédaction).
   useEffect(() => setGoal(node.wordGoal ? String(node.wordGoal) : ""), [node.wordGoal]);
 
-  const fields: NovelFields = {
-    wordGoal: node.wordGoal,
-    writingStatus: node.writingStatus,
-    narrativePerson: node.narrativePerson,
-    narrativeTense: node.narrativeTense,
-  };
-
   // Les enregistrements se suivent (un clic rapide sur + n'en écrase pas un autre) et ne
   // désactivent aucun champ : rien ne clignote ailleurs pendant qu'on règle l'objectif.
-  const queue = useRef(Promise.resolve());
-  const pending = useRef<Partial<NovelFields>>({});
-  function save(changes: Partial<NovelFields>) {
-    pending.current = { ...pending.current, ...changes };
-    queue.current = queue.current.then(async () => {
-      const sent = pending.current;
-      if (Object.keys(sent).length === 0) return;
-      pending.current = {};
-      setError(null);
-      try {
-        applyNode(projectId, await api.setStructureNodeNovel(projectId, node.id, { ...fields, ...sent }));
-      } catch (e) {
-        setError(errorText(e));
-      }
-    });
-  }
+  const save = (changes: Partial<NovelFields>) => saveNovelFields(projectId, node, changes);
 
   function commitGoal(text = goal) {
     const value = text.trim() === "" ? null : Number.parseInt(text, 10);
@@ -236,7 +213,7 @@ export function NovelWritingCard({ projectId, node, totalWords, isChapter, isSce
       setGoal(node.wordGoal ? String(node.wordGoal) : "");
       return;
     }
-    if ((value || null) !== node.wordGoal) void save({ wordGoal: value || null });
+    if ((value || null) !== node.wordGoal) save({ wordGoal: value || null });
   }
 
   // Point de vue : le personnage lié avec le rôle « pov ».
@@ -308,7 +285,7 @@ export function NovelWritingCard({ projectId, node, totalWords, isChapter, isSce
           <select
             id={`novel-status-${node.id}`}
             value={statusOf(node)}
-            onChange={(e) => void save({ writingStatus: e.target.value as NovelFields["writingStatus"] })}
+            onChange={(e) => save({ writingStatus: e.target.value as NovelFields["writingStatus"] })}
             className={fieldClass}
           >
             {WRITING_STATUSES.map((status) => (
@@ -338,7 +315,7 @@ export function NovelWritingCard({ projectId, node, totalWords, isChapter, isSce
               <select
                 id={`novel-person-${node.id}`}
                 value={node.narrativePerson ?? ""}
-                onChange={(e) => void save({ narrativePerson: (e.target.value || null) as NovelFields["narrativePerson"] })}
+                onChange={(e) => save({ narrativePerson: (e.target.value || null) as NovelFields["narrativePerson"] })}
                 className={fieldClass}
               >
                 <option value="">{t("notSet")}</option>
@@ -353,7 +330,7 @@ export function NovelWritingCard({ projectId, node, totalWords, isChapter, isSce
               <select
                 id={`novel-tense-${node.id}`}
                 value={node.narrativeTense ?? ""}
-                onChange={(e) => void save({ narrativeTense: (e.target.value || null) as NovelFields["narrativeTense"] })}
+                onChange={(e) => save({ narrativeTense: (e.target.value || null) as NovelFields["narrativeTense"] })}
                 className={fieldClass}
               >
                 <option value="">{t("notSet")}</option>

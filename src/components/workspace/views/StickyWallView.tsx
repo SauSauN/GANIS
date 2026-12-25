@@ -18,9 +18,6 @@ interface StickyWallViewProps {
   feature: WorkspaceFeature;
 }
 
-/** Délai avant l'enregistrement du texte d'un post-it (ms). */
-const TEXT_DELAY = 600;
-
 /**
  * Au-delà de ce nombre de post-it, seuls ceux proches de la partie visible
  * du mur sont créés ; les autres le sont en défilant.
@@ -46,12 +43,14 @@ type Gesture =
 
 /** Un post-it du mur : se déplace par son bandeau, s'agrandit par son coin. */
 function StickyCard({
+  projectId,
   sticky,
   onChange,
   onRaise,
   onDelete,
   onError,
 }: {
+  projectId: string;
   sticky: StickyNote;
   onChange: (input: Partial<StickyNote>) => Promise<void>;
   onRaise: () => void;
@@ -59,34 +58,27 @@ function StickyCard({
   onError: (message: string) => void;
 }) {
   const { t } = useTranslation("notes");
-  const [text, setText] = useState(sticky.text);
+  const typeSticky = useNoteStore((state) => state.typeSticky);
+  const typedText = useNoteStore((state) => state.typedText);
+  const flushStickies = useNoteStore((state) => state.flushStickies);
+  // Le texte tapé reste à l'écran tant qu'il n'est pas écrit, même si
+  // l'onglet a été fermé entre-temps.
+  const [text, setText] = useState(() => typedText(projectId, sticky.id) ?? sticky.text);
   /** Position et taille pendant un geste (sinon celles enregistrées). */
   const [live, setLive] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
   const gesture = useRef<Gesture | null>(null);
-  const timer = useRef<number | null>(null);
-  const pending = useRef<string | null>(null);
 
-  // Texte modifié ailleurs (annulation après refus) : relu s'il n'y a rien en attente.
+  // Texte modifié ailleurs (restauration…) : relu s'il n'y a rien en attente.
   useEffect(() => {
-    if (pending.current === null) setText(sticky.text);
-  }, [sticky.text]);
+    if (typedText(projectId, sticky.id) === undefined) setText(sticky.text);
+  }, [projectId, sticky.id, sticky.text, typedText]);
 
-  function flush() {
-    if (timer.current !== null) window.clearTimeout(timer.current);
-    timer.current = null;
-    const value = pending.current;
-    if (value === null) return;
-    pending.current = null;
-    onChange({ text: value }).catch((error) => onError(errorText(error)));
-  }
-
-  useEffect(() => () => flush(), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // En quittant le mur : ce qui attend est envoyé tout de suite.
+  useEffect(() => () => void flushStickies(), [flushStickies]);
 
   function onText(value: string) {
     setText(value);
-    pending.current = value;
-    if (timer.current !== null) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(flush, TEXT_DELAY);
+    typeSticky(projectId, sticky.id, value);
   }
 
   function start(event: ReactPointerEvent<HTMLElement>, kind: Gesture["kind"]) {
@@ -193,7 +185,7 @@ function StickyCard({
         placeholder={t("wall.placeholder")}
         aria-label={t("wall.placeholder")}
         onChange={(event) => onText(event.target.value)}
-        onBlur={flush}
+        onBlur={() => void flushStickies()}
         className="min-h-0 flex-1 resize-none bg-transparent px-3 py-2 text-sm leading-relaxed outline-none placeholder:text-black/35"
         style={{ fontFamily: "Comic Sans MS, Comic Neue, Segoe Print, cursive" }}
       />
@@ -369,6 +361,7 @@ export function StickyWallView({ projectId, feature }: StickyWallViewProps) {
           {shown.map((sticky) => (
             <StickyCard
               key={sticky.id}
+              projectId={projectId}
               sticky={sticky}
               onChange={(input) => updateSticky(projectId, sticky.id, input)}
               onRaise={() => {
