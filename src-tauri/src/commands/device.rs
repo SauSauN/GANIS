@@ -2,9 +2,11 @@
 //! `security::device_key`).
 
 use super::dialogs;
-use crate::db::app_db;
+use crate::db::app_db::{self, AppDbLoss};
 use crate::error::{AppError, AppResult};
 use crate::security::device_key::{self, DeviceKeyIssue};
+use crate::services::app_backup_service;
+use crate::services::backup_service::BackupInfo;
 use crate::state::AppState;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -18,6 +20,13 @@ pub struct DeviceLock {
     pub issue: DeviceKeyIssue,
 }
 
+/// État géré à la place d'`AppState` quand la base de l'application a
+/// disparu ou est abîmée : une copie peut être remise en place.
+pub struct DataLoss {
+    pub data_dir: PathBuf,
+    pub loss: AppDbLoss,
+}
+
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DeviceStatus {
@@ -25,15 +34,50 @@ pub struct DeviceStatus {
     pub locked: bool,
     /// `missing`, `unreadable` ou `wrongKey` quand `locked`.
     pub issue: Option<&'static str>,
+    /// `missing` ou `damaged` quand la base de l'application est perdue.
+    pub loss: Option<&'static str>,
 }
 
 /// État de la clé d'appareil, appelé par l'interface avant tout le reste.
 #[tauri::command]
 pub fn device_status(app: tauri::AppHandle) -> DeviceStatus {
-    match app.try_state::<DeviceLock>() {
-        Some(lock) => DeviceStatus { locked: true, issue: Some(lock.issue.as_str()) },
-        None => DeviceStatus { locked: false, issue: None },
+    DeviceStatus {
+        locked: app.try_state::<DeviceLock>().is_some(),
+        issue: app.try_state::<DeviceLock>().map(|lock| lock.issue.as_str()),
+        loss: app.try_state::<DataLoss>().map(|lost| lost.loss.as_str()),
     }
+}
+
+/// Dossier de données, seulement si la base de l'application est perdue :
+/// ces commandes ne touchent jamais une base en service.
+fn lost_data_dir(app: &tauri::AppHandle) -> AppResult<PathBuf> {
+    app.try_state::<DataLoss>()
+        .map(|lost| lost.data_dir.clone())
+        .ok_or_else(|| AppError::conflict("La base de l'application n'est pas perdue."))
+}
+
+/// Copies d'`app.db` qui peuvent être restaurées.
+#[tauri::command]
+pub async fn list_app_backups(app: tauri::AppHandle) -> AppResult<Vec<BackupInfo>> {
+    let data_dir = lost_data_dir(&app)?;
+    match device_key::load(&data_dir) {
+        Ok(Some(key)) => Ok(app_backup_service::list_usable(&data_dir, &key).await),
+        _ => Ok(Vec::new()),
+    }
+}
+
+/// Remet une copie d'`app.db` en place, puis redémarre GANIS.
+#[tauri::command(rename_all = "camelCase")]
+pub async fn restore_app_backup(app: tauri::AppHandle, file_name: String) -> AppResult<()> {
+    app_backup_service::restore(&lost_data_dir(&app)?, &file_name).await?;
+    app.restart();
+}
+
+/// Repart d'une base vide sans rien effacer, puis redémarre GANIS.
+#[tauri::command]
+pub async fn start_over_without_app_db(app: tauri::AppHandle) -> AppResult<()> {
+    app_backup_service::start_over(&lost_data_dir(&app)?).await?;
+    app.restart();
 }
 
 /// Vrai si `path` (fichier pas forcément créé) est rangé dans `dir`.

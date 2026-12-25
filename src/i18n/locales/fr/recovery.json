@@ -97,5 +97,27 @@
       "dialogTitle": "Choisir la clé de secours de GANIS",
       "noBackup": "Sans clé de secours, ces données ne peuvent pas être ouvertes. Vos exports .ganix, eux, restent importables dans un nouveau GANIS."
     }
+  },
+  "dataLost": {
+    "title": "Vos comptes et vos clés sont introuvables",
+    "reason": {
+      "missing": "Le fichier qui contient vos comptes et les clés de vos projets (app.db) a disparu.",
+      "damaged": "Le fichier qui contient vos comptes et les clés de vos projets (app.db) est abîmé."
+    },
+    "explanation": "Vos projets sont toujours sur cet ordinateur, mais GANIS a besoin de ce fichier pour les ouvrir. Il n'a rien effacé ni remplacé.",
+    "choose": "Restaurez une copie de sécurité, de préférence la plus récente. GANIS redémarrera ensuite.",
+    "list": "Copies de sécurité",
+    "restore": "Restaurer",
+    "restoring": "Restauration…",
+    "empty": "Aucune copie de sécurité utilisable.",
+    "emptyHint": "Si vous avez vous-même une sauvegarde du fichier app.db, fermez GANIS et remettez-la dans son dossier de données. Vos exports .ganix peuvent être importés dans un GANIS vide.",
+    "note": "Un projet ou un mot de passe changé après cette copie ne sera pas retrouvé.",
+    "failed": "La restauration a échoué.",
+    "startOver": "Repartir de zéro…",
+    "confirm": {
+      "title": "Repartir de zéro ?",
+      "description": "GANIS s'ouvrira vide, sans compte. Vos projets actuels ne s'y ouvriront plus, mais rien n'est effacé : leurs fichiers, l'ancienne base et ses copies restent dans le dossier de données.",
+      "confirm": "Repartir de zéro"
+    }
   }
 }

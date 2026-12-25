@@ -237,6 +237,12 @@ pub fn run() {
                     app.manage(commands::device::DeviceLock { data_dir, issue });
                     return Ok(());
                 }
+                // Base disparue ou abîmée : l'interface propose ses copies.
+                db::app_db::AppDbOpen::Lost(loss) => {
+                    tracing::error!(loss = loss.as_str(), "Base de l'application perdue");
+                    app.manage(commands::device::DataLoss { data_dir, loss });
+                    return Ok(());
+                }
             };
 
             // -----------------------------------------------------------------
@@ -253,6 +259,7 @@ pub fn run() {
             services::backup_service::clean_partial_backups(&data_dir);
 
             let state = AppState::new(app_db, data_dir);
+            tauri::async_runtime::block_on(backup_app_db(&state));
 
             // Projets restés plus de 30 jours dans la corbeille : supprimés
             // définitivement.
@@ -270,6 +277,7 @@ pub fn run() {
                 loop {
                     ticks.tick().await;
                     let state = handle.state::<AppState>();
+                    backup_app_db(&state).await;
                     let settings = services::backup_service::load_settings(&state.data_dir);
                     if let Some(interval) = settings.interval() {
                         services::backup_service::backup_open_projects(&state, interval).await;
@@ -299,6 +307,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             app_info,
             commands::device::device_status,
+            commands::device::list_app_backups,
+            commands::device::restore_app_backup,
+            commands::device::start_over_without_app_db,
             commands::device::restore_device_key,
             commands::device::save_device_key_backup,
             commands::window::show_snap_layouts,
@@ -594,6 +605,14 @@ pub fn run() {
         });
 }
 
+/// Copie `app.db` si elle a changé ; un échec est journalisé et la copie
+/// sera retentée une minute plus tard.
+async fn backup_app_db(state: &AppState) {
+    if let Err(error) = services::app_backup_service::backup_if_needed(&state.app_db, &state.data_dir).await {
+        tracing::error!(error = %error, "Copie de sécurité d'app.db impossible");
+    }
+}
+
 /// Fermeture de GANIS : les documents ouverts dans une autre application
 /// sont repris une dernière fois (compte connecté et espace public), puis
 /// les copies de travail dont le contenu est dans le projet sont
@@ -611,6 +630,7 @@ fn close_open_documents_on_exit(app: &tauri::AppHandle) {
         services::auth_service::reclaim_open_documents(&state, commands::documents::PUBLIC_OPEN_DIR).await;
         // Copies du compte : supprimées ou chiffrées avec sa clé.
         state.close_session().await;
+        backup_app_db(&state).await;
     });
     services::document_service::prune_open_copies(&state.data_dir);
 }

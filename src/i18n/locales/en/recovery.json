@@ -97,5 +97,27 @@
       "dialogTitle": "Choose the GANIS backup key",
       "noBackup": "Without a backup key, this data cannot be opened. Your .ganix exports can still be imported into a new GANIS."
     }
+  },
+  "dataLost": {
+    "title": "Your accounts and keys cannot be found",
+    "reason": {
+      "missing": "The file that holds your accounts and your projects' keys (app.db) is missing.",
+      "damaged": "The file that holds your accounts and your projects' keys (app.db) is damaged."
+    },
+    "explanation": "Your projects are still on this computer, but GANIS needs this file to open them. It has not erased or replaced anything.",
+    "choose": "Restore a backup, preferably the most recent one. GANIS will then restart.",
+    "list": "Backups",
+    "restore": "Restore",
+    "restoring": "Restoring…",
+    "empty": "No usable backup.",
+    "emptyHint": "If you have your own copy of the app.db file, close GANIS and put it back in its data folder. Your .ganix exports can be imported into an empty GANIS.",
+    "note": "A project or password changed after this backup will not be recovered.",
+    "failed": "The restore failed.",
+    "startOver": "Start over…",
+    "confirm": {
+      "title": "Start over?",
+      "description": "GANIS will open empty, with no account. Your current projects will no longer open in it, but nothing is erased: their files, the old database and its backups stay in the data folder.",
+      "confirm": "Start over"
+    }
   }
 }

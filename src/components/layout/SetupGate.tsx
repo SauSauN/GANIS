@@ -7,6 +7,7 @@ import { isTauri } from "@/lib/api";
 import { isFirstRun } from "@/lib/preferences";
 import { Button } from "@/components/ui/button";
 import { useSetupStore } from "@/stores/setupStore";
+import { DataLost } from "@/components/auth/DataLost";
 import { DeviceLocked } from "@/components/auth/DeviceLocked";
 
 const SETUP_PATH = "/setup";
@@ -41,6 +42,7 @@ export function SetupGate({ children }: { children: ReactNode }) {
   const error = useSetupStore((state) => state.error);
   const check = useSetupStore((state) => state.check);
   const deviceLock = useSetupStore((state) => state.deviceLock);
+  const dataLoss = useSetupStore((state) => state.dataLoss);
 
   const location = useLocation();
 
@@ -59,6 +61,11 @@ export function SetupGate({ children }: { children: ReactNode }) {
   // Données chiffrées sans clé d'appareil : rien d'autre n'est possible.
   if (deviceLock) {
     return <DeviceLocked issue={deviceLock} />;
+  }
+
+  // Base des comptes et des clés perdue : la restaurer avant tout.
+  if (dataLoss) {
+    return <DataLost kind={dataLoss} />;
   }
 
   if (error) {

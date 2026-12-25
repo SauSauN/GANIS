@@ -12,3 +12,6 @@ pub use app_db::init_app_db;
 
 #[allow(unused_imports)]
 pub use project_db::init_project_db;
+
+#[cfg(test)]
+mod app_db_loss_tests;

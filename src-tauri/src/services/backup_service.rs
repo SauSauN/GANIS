@@ -147,9 +147,13 @@ pub fn backup_dir(data_dir: &Path, project_id: &str) -> AppResult<PathBuf> {
 
 /// Copies terminées d'un projet, de la plus récente à la plus ancienne.
 pub fn list_backups(data_dir: &Path, project_id: &str) -> AppResult<Vec<BackupInfo>> {
-    let dir = backup_dir(data_dir, project_id)?;
-    let Ok(entries) = std::fs::read_dir(&dir) else {
-        return Ok(Vec::new());
+    Ok(list_dir(&backup_dir(data_dir, project_id)?))
+}
+
+/// Copies terminées d'un dossier, de la plus récente à la plus ancienne.
+pub(crate) fn list_dir(dir: &Path) -> Vec<BackupInfo> {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return Vec::new();
     };
 
     let mut backups: Vec<(SystemTime, BackupInfo)> = entries
@@ -175,7 +179,7 @@ pub fn list_backups(data_dir: &Path, project_id: &str) -> AppResult<Vec<BackupIn
     // Les noms sont des dates : ils départagent deux copies de la même seconde.
     backups.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| b.1.file_name.cmp(&a.1.file_name)));
 
-    Ok(backups.into_iter().map(|(_, info)| info).collect())
+    backups.into_iter().map(|(_, info)| info).collect()
 }
 
 /// Date de la dernière modification des fichiers de la base d'un projet

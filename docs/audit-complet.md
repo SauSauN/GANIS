@@ -12,7 +12,7 @@
 | **P1-1** Tests et CI | ✅ Corrigé et validé | 23 décembre 2026 |
 | **P0-3** Saisies perdues (trame, arcs, post-it, fiches) | ✅ Corrigé et validé | 25 décembre 2026 |
 | **P0-1** Restauration d'une base abîmée | ✅ Corrigé et validé | 25 décembre 2026 |
-| **P0-2** Protection d'`app.db` | À faire | |
+| **P0-2** Protection d'`app.db` | ✅ Corrigé et validé | 25 décembre 2026 |
 | **P1-2** Statut exact dans la barre d'état | À faire | |
 | **P1-3** Exports du roman | À faire | |
 | **P1-4** Copies hors du disque | À faire | |
@@ -79,20 +79,38 @@ Chaque perte a d'abord été reproduite par un test qui échoue, puis corrigée.
 - Les bases mises de côté restent dans le dossier du projet jusqu'à sa suppression définitive : aucun écran ne les liste.
 - Un projet abîmé seulement en partie peut s'ouvrir quand même. Ses copies restent accessibles par le menu de sa carte, mais aucun bandeau ne le signale.
 - Vitest lancé pendant une compilation dépasse parfois son délai de 5 s sur cet ordinateur (3 tests, puis 1). La suite passe en entier avec deux processus (`--maxWorkers=2`).
-- Sans `app.db`, ses clés manquent et aucune copie ne s'ouvre : c'est P0-2.
+
+### P0-2 : protection d'`app.db`
+
+| Problème | Cause | Correction | Preuve |
+|---|---|---|---|
+| `app.db` disparue ou vidée : GANIS se présente comme neuf | La base était recréée sans vérifier s'il existait des projets | Alerte, rien n'est créé, restauration d'une copie | 2 tests échouaient ; parcours réel |
+| `app.db` et `device.key` disparues : nouvelle clé créée en silence | Même cause | Clé de secours demandée s'il reste des copies ; sinon alerte | Test qui échouait avant |
+| Aucune copie | `app.db` n'était pas prévue | 10 copies vérifiées, dans la minute après un changement de compte, de projet ou de clé | Tests Rust et parcours réel |
+| En-tête abîmé : la clé de l'ordinateur accusée à tort | Même erreur SQLCipher dans les deux cas | Une copie qui s'ouvre avec la clé innocente la clé | `a_damaged_app_db_is_reported_as_damaged_and_kept_aside` |
+| Une vieille copie accepterait un ancien mot de passe | Conséquence des copies | Copies contenant une clé retirée effacées après une copie neuve | `an_old_password_no_longer_opens_any_copy` |
+
+**Restes connus**
+
+- Copies sur le même disque : panne ou vol non couverts (P1-4).
+- `device.key` perdue ou Windows réinstallé : la clé de secours reste indispensable.
+- Un en-tête abîmé **sans aucune copie** accuse encore la clé : rien ne permet de distinguer les deux cas.
+- Un projet créé dans la minute avant l'incident peut manquer dans la copie.
+- Les bases mises de côté gardent leurs anciennes clés, chiffrées avec la clé d'appareil. Aucun écran ne les liste.
+- Après « Repartir de zéro », GANIS ne propose pas de reprendre les anciens fichiers : il faut le faire à la main.
 
 ---
 
 ## A. Diagnostic général
 
-GANIS est un logiciel avancé et sérieux, proche d'une version publiable. Ses parcours normaux fonctionnent. Ses faiblesses apparaissent quand quelque chose se passe mal. Les bases de projet abîmées, les écritures refusées et les fermetures rapides sont corrigées ; la perte d'`app.db` reste à traiter.
+GANIS est un logiciel avancé et sérieux, proche d'une version publiable. Ses parcours normaux fonctionnent. Ses faiblesses apparaissent quand quelque chose se passe mal. Les pertes de données relevées par l'audit (P0) sont corrigées ; les copies restent toutefois sur le même disque.
 
-**Note : 79/100** (73 à l'audit, 75 après P1-1, 77 après P0-3)
+**Note : 82/100** (73 à l'audit, 75 après P1-1, 77 après P0-3, 79 après P0-1)
 
 | Critère | Note |
 |---|---|
 | Fonctionnalités | 20/25 |
-| Fiabilité des données | 16/20 (12 à l'audit, 14 après P0-3) |
+| Fiabilité des données | 19/20 (12 à l'audit, 14 après P0-3, 16 après P0-1) |
 | Sécurité | 12/15 |
 | UX et accessibilité | 12/15 |
 | Code et maintenabilité | 8/10 |
@@ -104,29 +122,30 @@ La pondération est un repère, pas une mesure.
 **Risques majeurs**
 
 1. ~~Une copie de sécurité saine ne peut pas être restaurée quand la base est abîmée.~~ Corrigé (P0-1).
-2. La base centrale `app.db` n'est copiée nulle part. Sans elle, tous les projets privés sont illisibles.
+2. ~~La base centrale `app.db` n'est copiée nulle part.~~ Corrigé (P0-2) ; ses copies sont sur le même disque (P1-4).
 3. ~~La trame, les arcs et les post-it peuvent perdre du texte.~~ Corrigé (P0-3).
 4. ~~La suite de tests s'arrête au 10ᵉ test sur 78.~~ Corrigé (P1-1).
 
 ### Contrôles
 
-| Contrôle | À l'audit | Après P1-1 | Après P0-3 | Après P0-1 |
-|---|---|---|---|---|
-| Typage, ESLint, build Rust, `cargo fmt` | ✅ | ✅ | ✅ | ✅ |
-| Vitest | ✅ 547 | ✅ 547 | ✅ 568 | ✅ 575 |
-| Tests Rust | ✅ 321, 6 ignorés | ✅ 322, 6 ignorés | ✅ 323, 6 ignorés | ✅ 330, 6 ignorés |
-| Types générés | ✅ | ✅ | ✅ | ✅ |
-| Playwright : premier lancement et paquets | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 |
-| Playwright : suite principale | ❌ 9 réussis, 1 échec, 68 non lancés | ✅ 78 sur 78, deux fois | ✅ 78 sur 78 | ✅ 78 sur 78 |
-| Playwright : saisies (`saves.spec.ts`) | — | — | ✅ 11 sur 11, deux fois | ✅ 11 sur 11 |
-| Playwright : restauration (`restore.spec.ts`) | — | — | — | ✅ 3 sur 3, deux fois |
-| Playwright : tests visuels | ❌ bloqués à la 1ʳᵉ étape | ✅ 10 sur 10, deux fois | ✅ 10 sur 10 | ✅ 10 sur 10 |
-| Prettier | ❌ 5 fichiers | ✅ | ✅ | ✅ |
-| Clippy (Rust 1.99) | ❌ 24 erreurs | ✅ | ✅ | ✅ |
-| `npm audit` | ❌ 1 alerte haute | ✅ | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée |
-| `cargo audit` | ✅ 2 avis ignorés et justifiés | ✅ inchangé | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée |
+| Contrôle | À l'audit | Après P1-1 | Après P0-3 | Après P0-1 | Après P0-2 |
+|---|---|---|---|---|---|
+| Typage, ESLint, build Rust, `cargo fmt` | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Vitest | ✅ 547 | ✅ 547 | ✅ 568 | ✅ 575 | ✅ 578 |
+| Tests Rust | ✅ 321, 6 ignorés | ✅ 322, 6 ignorés | ✅ 323, 6 ignorés | ✅ 330, 6 ignorés | ✅ 341, 6 ignorés |
+| Types générés | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Playwright : premier lancement et paquets | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 |
+| Playwright : suite principale | ❌ 9 réussis, 1 échec, 68 non lancés | ✅ 78 sur 78, deux fois | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 |
+| Playwright : saisies (`saves.spec.ts`) | — | — | ✅ 11 sur 11, deux fois | ✅ 11 sur 11 | ✅ 11 sur 11 |
+| Playwright : restauration (`restore.spec.ts`) | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 |
+| Playwright : perte d'`app.db` (`app-db-loss.spec.ts`) | — | — | — | — | ✅ 3 sur 3, deux fois |
+| Playwright : tests visuels | ❌ bloqués à la 1ʳᵉ étape | ✅ 10 sur 10, deux fois | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 |
+| Prettier | ❌ 5 fichiers | ✅ | ✅ | ✅ | ✅ |
+| Clippy (Rust 1.99) | ❌ 24 erreurs | ✅ | ✅ | ✅ | ✅ |
+| `npm audit` | ❌ 1 alerte haute | ✅ | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée |
+| `cargo audit` | ✅ 2 avis ignorés et justifiés | ✅ inchangé | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée |
 
-**Non testé :** macOS et Linux, version publiée, CI sur GitHub, vraie coupure de courant, vrai disque plein (refus d'écriture simulés), corruption au milieu d'`app.db`, récupération par e-mail, lecteur d'écran, ouverture des exports dans Word ou une liseuse.
+**Non testé :** macOS et Linux, version publiée, CI sur GitHub, vraie coupure de courant, vrai disque plein (refus d'écriture simulés), récupération par e-mail, lecteur d'écran, ouverture des exports dans Word ou une liseuse.
 
 ---
 
@@ -136,11 +155,11 @@ La pondération est un repère, pas une mesure.
 
 | Fonctionnalité | État | Problème constaté | Amélioration nécessaire | Priorité |
 |---|---|---|---|---|
-| Premier lancement | Fonctionnelle mais perfectible | Si `app.db` a disparu, GANIS se présente comme neuf | Détecter les projets orphelins | P0 |
+| Premier lancement | Conforme | ~~Si `app.db` a disparu, GANIS se présente comme neuf~~ | Fait (P0-2) | — |
 | Création de compte | Conforme | — | — | — |
 | Connexion | Conforme | — | — | — |
 | Verrouillage après inactivité † | Conforme | Commentaire de code périmé | Le corriger | P3 |
-| Récupération par clé † | Conforme | Ne protège pas de la perte d'`app.db` | Voir P0-2 | P0 |
+| Récupération par clé † | Conforme | ~~Ne protège pas de la perte d'`app.db`~~ | Fait (P0-2) | — |
 | Récupération par e-mail † | Fonctionnelle mais perfectible | Secret en clair chez Supabase | Le chiffrer | P3 |
 | Espace public | Fonctionnelle mais perfectible | Un invité peut supprimer un projet public | Confirmation ou protection | P2 |
 | Tableau de bord | Fonctionnelle mais perfectible | Un projet illisible disparaît sans message [C] | L'afficher « illisible » | P2 |
@@ -204,7 +223,7 @@ La pondération est un repère, pas une mesure.
 | Documents joints † | Conforme | — | — | — |
 | Enregistrement automatique | À revoir architecturalement | Plusieurs mécanismes, pas la même sûreté | Un seul mécanisme | P0 |
 | Barre d'état | **Défectueuse** | Ignore certains échecs | Compléter la liste des commandes | P1 |
-| Copies de sécurité | Incomplète | Sur le même disque, sans `app.db` | Voir P0-2 et P1-4 | P0 |
+| Copies de sécurité | Incomplète | Sur le même disque ; ~~sans `app.db`~~ (P0-2) | Voir P1-4 | P1 |
 | Restauration | Conforme | ~~Impossible si la base est abîmée~~ | Fait (P0-1) | — |
 | Changement de visibilité | Fonctionnelle mais perfectible | Rend les anciennes copies inutilisables | Prévenir et refaire une copie | P2 |
 | Thèmes et paquets | Fonctionnelle mais perfectible | Types annoncés « Bientôt » | Les masquer | P3 |
@@ -241,7 +260,7 @@ La pondération est un repère, pas une mesure.
 - **Cause :** GANIS copie d'abord l'état actuel, donc la base illisible (`src-tauri/src/services/backup_service.rs:446`).
 - **Correction :** si cette copie échoue, mettre le fichier abîmé de côté et continuer.
 
-**2. Perte d'`app.db` : tous les projets privés illisibles, sans alerte [V], P0**
+**2. Perte d'`app.db` : tous les projets privés illisibles, sans alerte [V], P0 : ✅ corrigé (P0-2)**
 - **Étapes :** retirer `app.db`, lancer GANIS.
 - **Actuel :** écran de premier lancement. **Attendu :** une alerte et une restauration.
 - **Cause :** le fichier contient toutes les clés et n'est jamais copié. L'absence de compte suffit à déclencher l'accueil (`src-tauri/src/db/app_db.rs:202`).
@@ -369,7 +388,7 @@ Sur 87 écrans parcourus (roman et série), seuls l'éditeur du synopsis et les 
 |---|---|---|---|---|---|
 | ✅ **P0-3** Saisies perdues | Fait | Voir « Suivi des corrections » | Moyenne | Moyen (annulation) | Refus et fermeture immédiate : rien n'est perdu |
 | ✅ **P0-1** Restauration | Fait : voir « Suivi des corrections » | `backup_service.rs`, `BackupsSection.tsx`, `Dashboard.tsx` | Moyenne | Moyen | Base supprimée ou abîmée restaurée, avec tests |
-| **P0-2** Protéger `app.db` | Copies tournantes, détection des projets orphelins, restauration guidée | `app_db.rs`, `lib.rs`, `setupStore.ts` | Élevée | Élevé (clés) | `app.db` retirée : alerte, puis projets retrouvés |
+| ✅ **P0-2** Protéger `app.db` | Fait : voir « Suivi des corrections » | `app_backup_service.rs`, `app_db.rs`, `device.rs`, `lib.rs`, `DataLost.tsx` | Élevée | Élevé (clés) | `app.db` retirée : alerte, puis projets retrouvés |
 
 ### P1 : important
 
@@ -406,4 +425,4 @@ Sur 87 écrans parcourus (roman et série), seuls l'éditeur du synopsis et les 
 | Ménage | Documentation, dossiers de tests, « Bientôt » | `FONCTIONNALITES.md`, tests Rust | — |
 | Nouvelles fonctions | Section C, dans l'ordre d'importance | Selon la fonction | P0 et P1 |
 
-**Ordre :** ~~P1-1~~ → ~~P0-3~~ → ~~P0-1~~ → P0-2 → P1-2 → P1-3 → P1-4 → P1-5 → P2 → P3.
+**Ordre :** ~~P1-1~~ → ~~P0-3~~ → ~~P0-1~~ → ~~P0-2~~ → P1-2 → P1-3 → P1-4 → P1-5 → P2 → P3.

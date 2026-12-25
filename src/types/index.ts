@@ -954,10 +954,15 @@ export interface AppInfo {
  */
 export type DeviceLockIssue = "missing" | "unreadable" | "wrongKey";
 
+/** Ce qui est arrivé à la base de l'application, au démarrage. */
+export type DataLossKind = "missing" | "damaged";
+
 /** État de la clé d'appareil au démarrage (`device_status`). */
 export interface DeviceStatus {
   locked: boolean;
   issue: DeviceLockIssue | null;
+  /** Base de l'application (`app.db`) disparue ou abîmée. */
+  loss: DataLossKind | null;
 }
 
 /**

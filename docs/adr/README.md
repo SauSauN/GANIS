@@ -12,6 +12,7 @@ Une décision remplacée n'est pas effacée : elle passe à « Remplacée par �
 | [0004](0004-expiration-de-session-par-le-moteur.md) | Fermeture de la session inactive par le moteur | Acceptée |
 | [0005](0005-types-generes-ts-rs.md) | Types TypeScript générés depuis Rust (ts-rs) | Acceptée |
 | [0006](0006-restauration-et-reglages-des-copies.md) | Restauration des copies et réglages par ordinateur | Acceptée |
+| [0007](0007-copies-et-perte-d-app-db.md) | Copies d'`app.db` et alerte en cas de perte | Acceptée |
 
 Modèle : copier un fichier existant, garder les rubriques Contexte, Décision,
 Conséquences, Options écartées.

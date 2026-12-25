@@ -3,6 +3,7 @@
 //! Les services contiennent la logique applicative utilisée par
 //! les commandes Tauri.
 
+pub mod app_backup_service;
 pub mod auth_service;
 pub mod backup_service;
 pub mod board_service;

@@ -8,10 +8,11 @@
 //! illisible. Une ancienne base en clair est chiffrée au premier démarrage.
 
 use crate::db::migrations::{run_migrations, APP_MIGRATOR};
-use crate::db::project_db::{export_encrypted, is_plaintext_sqlite, opens_with_key};
+use crate::db::project_db::{damage_of, export_encrypted, has_content, is_plaintext_sqlite, opens_with_key};
 use crate::error::{AppError, AppResult};
 use crate::security::crypto::SecretKey;
 use crate::security::device_key::{self, DeviceKeyIssue};
+use crate::services::app_backup_service;
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 use sqlx::SqlitePool;
 use std::path::{Path, PathBuf};
@@ -28,6 +29,25 @@ pub enum AppDbOpen {
     /// La base est chiffrée mais la clé d'appareil manque ou ne convient
     /// pas : la clé de secours est nécessaire.
     Locked(DeviceKeyIssue),
+    /// La base a disparu ou est abîmée alors que des données existent :
+    /// rien n'est créé, une copie de sécurité est proposée.
+    Lost(AppDbLoss),
+}
+
+/// Ce qui est arrivé à la base de l'application.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AppDbLoss {
+    Missing,
+    Damaged,
+}
+
+impl AppDbLoss {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            AppDbLoss::Missing => "missing",
+            AppDbLoss::Damaged => "damaged",
+        }
+    }
 }
 
 pub fn app_db_path(data_dir: &Path) -> PathBuf {
@@ -140,7 +160,21 @@ pub async fn open_app_db(data_dir: &Path) -> AppResult<AppDbOpen> {
         }
     }
 
-    let exists = db_path.exists();
+    // Un fichier vidé n'est plus une base.
+    let exists = has_content(&db_path);
+    let copies = !app_backup_service::list(data_dir).is_empty();
+    let used = copies || app_backup_service::has_projects(data_dir);
+
+    // Base disparue alors que GANIS a déjà servi : surtout ne rien créer.
+    if !exists && used {
+        return Ok(match loaded {
+            // Les copies ne s'ouvrent qu'avec la clé d'appareil.
+            Ok(None) if copies => AppDbOpen::Locked(DeviceKeyIssue::Missing),
+            Err(issue) if copies => AppDbOpen::Locked(issue),
+            _ => AppDbOpen::Lost(AppDbLoss::Missing),
+        });
+    }
+
     let plain = exists && is_plaintext_sqlite(&db_path);
     let encrypted = exists && !plain;
 
@@ -148,35 +182,93 @@ pub async fn open_app_db(data_dir: &Path) -> AppResult<AppDbOpen> {
         Ok(Some(key)) => key,
         Ok(None) if encrypted => return Ok(AppDbOpen::Locked(DeviceKeyIssue::Missing)),
         Err(issue) if encrypted => return Ok(AppDbOpen::Locked(issue)),
-        // Première ouverture (ou base encore en clair) : nouvelle clé. Un
-        // `device.key` illisible est gardé à côté (`device.key.old`).
-        Ok(None) | Err(_) => {
-            let key = SecretKey::generate();
-            device_key::save(data_dir, &key)?;
-            tracing::info!("Clé d'appareil créée");
-            key
-        }
+        // Première ouverture (ou base encore en clair) : nouvelle clé.
+        Ok(None) | Err(_) => new_device_key(data_dir)?,
     };
+
+    if encrypted {
+        if let Some(problem) = problem_of(data_dir, &key, used).await? {
+            return Ok(problem);
+        }
+    }
 
     if plain {
         encrypt_plain_app_db(data_dir, &key).await?;
     }
 
-    let pool = match connect(&db_path, Some(&key)).await {
-        Ok(pool) => pool,
-        Err(e) if encrypted && e.to_string().contains("not a database") => {
-            tracing::error!("La clé d'appareil ne déchiffre pas la base de l'application");
-            return Ok(AppDbOpen::Locked(DeviceKeyIssue::WrongKey));
-        }
-        Err(e) => {
-            return Err(AppError::database(e).with_detail("Impossible de se connecter à la base de l'application"))
-        }
-    };
-
-    run_migrations(&pool, &APP_MIGRATOR).await?;
+    let pool = connect_and_migrate(data_dir, &key).await?;
 
     tracing::info!("Base de données de l'application initialisée");
     Ok(AppDbOpen::Ready(pool))
+}
+
+/// Nouvelle clé d'appareil. Un `device.key` illisible est gardé à côté
+/// (`device.key.old`).
+fn new_device_key(data_dir: &Path) -> AppResult<SecretKey> {
+    let key = SecretKey::generate();
+    device_key::save(data_dir, &key)?;
+    tracing::info!("Clé d'appareil créée");
+    Ok(key)
+}
+
+/// Dit pourquoi une base chiffrée ne peut pas servir : abîmée, ou chiffrée
+/// avec une autre clé. SQLCipher donne la même erreur dans les deux cas ;
+/// une copie qui s'ouvre avec la clé prouve que c'est la base qui est abîmée.
+async fn problem_of(data_dir: &Path, key: &SecretKey, used: bool) -> AppResult<Option<AppDbOpen>> {
+    let db_path = app_db_path(data_dir);
+    let Some(detail) = damage_of(&db_path, key).await? else {
+        return Ok(None);
+    };
+
+    if !app_backup_service::list_usable(data_dir, key).await.is_empty() {
+        tracing::error!(detail, "Base de l'application abîmée");
+        return Ok(Some(AppDbOpen::Lost(AppDbLoss::Damaged)));
+    }
+    if !opens_with_key(&db_path, key).await {
+        tracing::error!("La clé d'appareil ne déchiffre pas la base de l'application");
+        return Ok(Some(AppDbOpen::Locked(DeviceKeyIssue::WrongKey)));
+    }
+    // Tout premier lancement interrompu avant la création des tables.
+    if !used && detail.contains("no such table") {
+        return Ok(None);
+    }
+    tracing::error!(detail, "Base de l'application abîmée, sans copie");
+    Ok(Some(AppDbOpen::Lost(AppDbLoss::Damaged)))
+}
+
+/// Ouvre la base et la met à jour, après en avoir fait une copie si des
+/// migrations l'attendent.
+async fn connect_and_migrate(data_dir: &Path, key: &SecretKey) -> AppResult<SqlitePool> {
+    let pool = connect(&app_db_path(data_dir), Some(key))
+        .await
+        .map_err(|e| AppError::database(e).with_detail("Impossible de se connecter à la base de l'application"))?;
+
+    let applied: Option<i64> = sqlx::query_scalar("SELECT max(version) FROM _sqlx_migrations WHERE success = 1")
+        .fetch_one(&pool)
+        .await
+        .unwrap_or(None);
+    let latest = APP_MIGRATOR.iter().map(|migration| migration.version).max();
+    if let Some(version) = applied.filter(|_| applied < latest) {
+        // Un échec n'empêche pas de démarrer : chaque migration est annulée
+        // en entier si elle échoue.
+        let note = format!("-avant-migration-v{version}");
+        if let Err(error) = app_backup_service::backup(&pool, data_dir, key, &note).await {
+            tracing::error!(error = %error, "Copie d'app.db avant mise à jour impossible");
+        }
+    }
+
+    run_migrations(&pool, &APP_MIGRATOR).await?;
+    Ok(pool)
+}
+
+/// Crée une base neuve, seulement quand l'utilisateur a choisi de repartir
+/// de zéro (voir `app_backup_service::start_over`).
+pub async fn create_app_db(data_dir: &Path) -> AppResult<SqlitePool> {
+    let key = match device_key::load(data_dir) {
+        Ok(Some(key)) => key,
+        _ => new_device_key(data_dir)?,
+    };
+    connect_and_migrate(data_dir, &key).await
 }
 
 /// Initialise ou ouvre la base de données de l'application ; échoue si la
@@ -189,12 +281,17 @@ pub async fn init_app_db(data_dir: &Path) -> AppResult<SqlitePool> {
             Err(AppError::internal("Clé d'appareil indisponible")
                 .with_detail(format!("device.key : {}", issue.as_str())))
         }
+        AppDbOpen::Lost(loss) => {
+            Err(AppError::internal("Base de l'application perdue").with_detail(loss.as_str().to_owned()))
+        }
     }
 }
 
-/// Vrai si `key` déchiffre la base de l'application (clé de secours).
+/// Vrai si `key` déchiffre la base de l'application ou l'une de ses copies
+/// (clé de secours).
 pub async fn key_opens_app_db(data_dir: &Path, key: &SecretKey) -> bool {
     opens_with_key(&app_db_path(data_dir), key).await
+        || !app_backup_service::list_usable(data_dir, key).await.is_empty()
 }
 
 /// Vérifie si au moins un utilisateur existe dans la base.
