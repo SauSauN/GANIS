@@ -18,7 +18,7 @@ interface SideBarPlotProps {
  */
 export function SideBarPlot({ projectId, activeTab, onOpenFeature }: SideBarPlotProps) {
   const { t } = useTranslation("plot");
-  const { data } = useProjectPlot(projectId);
+  const { data, error } = useProjectPlot(projectId);
   const select = usePlotStore((s) => s.select);
   const selection = usePlotStore((s) => s.selection);
 
@@ -28,7 +28,11 @@ export function SideBarPlot({ projectId, activeTab, onOpenFeature }: SideBarPlot
         {t("sidebar.title")}
         {data && ` (${data.lanes.length})`}
       </h3>
-      {!data ? (
+      {!data && error ? (
+        <p role="alert" className="px-4 text-xs text-destructive">
+          {error}
+        </p>
+      ) : !data ? (
         <SkeletonTree label={t("loading")} marker="dot" trailing />
       ) : (
         <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">

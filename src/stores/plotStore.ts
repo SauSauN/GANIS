@@ -4,6 +4,7 @@ import i18n from "@/i18n";
 import { api } from "@/lib/api";
 import { normalizePlot, type PlotData, type PlotSelection } from "@/lib/plot";
 import { createSaveQueue } from "@/lib/saveQueue";
+import { readStoredDocument } from "@/lib/storedDocument";
 import { errorText } from "@/lib/errors";
 
 /*
@@ -88,14 +89,15 @@ export const usePlotStore = create<PlotState>((set, get) => ({
     try {
       const plot = await api.getPlot(projectId);
       if (id !== requestId) return;
-      let raw: unknown = {};
-      try {
-        raw = plot.data ? JSON.parse(plot.data) : {};
-      } catch {
-        raw = {};
-      }
       // Ce qui n'a pas encore pu être écrit l'emporte sur la version lue.
       const waiting = queue.waiting(projectId, "");
+      const raw = readStoredDocument(plot.data);
+      // Illisible : signalée, sans trame vide que le prochain geste
+      // enregistrerait par-dessus (`mutate` n'agit pas sans `data`).
+      if (!waiting && (!raw || (raw.lanes !== undefined && !Array.isArray(raw.lanes)))) {
+        set({ loading: false, error: i18n.t("plot:unreadable") });
+        return;
+      }
       set({ data: waiting ? clone(waiting) : normalizePlot(raw, mainName()), loading: false });
     } catch (error) {
       if (id !== requestId) return;

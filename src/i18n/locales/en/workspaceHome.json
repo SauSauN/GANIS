@@ -199,6 +199,8 @@
       "linkedNone": "Not linked to anything"
     },
     "fromComputer": "From computer",
-    "galleryFull": "The gallery is full ({{max}} images at the root)."
+    "galleryFull": "The gallery is full ({{max}} images at the root).",
+    "unreadable": "The board “{{name}}” is unreadable: its data is damaged. Nothing was changed. Restore a backup in Project settings › Backups.",
+    "unreadableShort": "Unreadable content"
   }
 }

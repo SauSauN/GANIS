@@ -223,7 +223,7 @@ function DeltaBadge({ delta }: { delta: number }) {
 export function CharacterArcsView({ projectId, feature, onOpenFeature }: CharacterArcsViewProps) {
   const { t } = useTranslation("characters");
   const links = usePlotLinks(projectId);
-  const { arcs, loaded, error } = useProjectArcs(projectId);
+  const { arcs, unreadable, loaded, error } = useProjectArcs(projectId);
   const update = useArcStore((s) => s.update);
   // Le personnage se choisit dans la liste du panneau du milieu (voir `SideBarCharacters`).
   const characterId = useArcStore((s) => s.selectedCharacterId);
@@ -303,6 +303,16 @@ export function CharacterArcsView({ projectId, feature, onOpenFeature }: Charact
       // Même écran vide que la liste des personnages.
       <PageShell title={feature.label}>
         <CharactersEmptyState message={t("arcs.noCharacters")} onCreate={() => onOpenFeature("characters.create")} />
+      </PageShell>
+    );
+  }
+
+  if (unreadable.includes(current.id)) {
+    return (
+      <PageShell title={feature.label}>
+        <p role="alert" className="text-sm text-destructive">
+          {t("arcs.unreadable", { name: fullName(current) })}
+        </p>
       </PageShell>
     );
   }

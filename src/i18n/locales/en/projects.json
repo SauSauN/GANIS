@@ -50,7 +50,12 @@
     "archived": "Archived",
     "export": "Export as .ganix",
     "backups": "Backups",
-    "moreActions": "More actions"
+    "moreActions": "More actions",
+    "damaged": "Damaged",
+    "damage": {
+      "details": "This project's name or description is unreadable. Its content opens normally: edit the project to give it a name again.",
+      "key": "This project's key is unreadable: it cannot be opened. If you have a .ganix file of this project, import it."
+    }
   },
   "ganix": {
     "export": {

@@ -275,6 +275,10 @@ export function InspirationBoardView({ projectId, boardId, feature, onOpenFeatur
               </Button>
             )}
           </div>
+        ) : board.unreadable ? (
+          <p role="alert" className="mx-auto max-w-md p-8 text-center text-sm text-destructive">
+            {t("boards.unreadable", { name: board.name || t("boards.untitled") })}
+          </p>
         ) : (
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             {/* Barre d'outils de la planche */}
@@ -594,7 +598,11 @@ function BoardsOverview({
               >
                 {/* Liseré aux couleurs de la planche, le contenu, puis le titre sous un séparateur. */}
                 <PaletteStrip board={board} />
-                <BoardCounts board={board} linkCount={linkedOf(board).length} />
+                {board.unreadable ? (
+                  <span className="p-4 text-sm text-destructive">{t("boards.unreadableShort")}</span>
+                ) : (
+                  <BoardCounts board={board} linkCount={linkedOf(board).length} />
+                )}
                 <span className="mt-auto border-t px-4 py-3">
                   <BoardTitle name={board.name} className="block truncate font-medium" />
                 </span>

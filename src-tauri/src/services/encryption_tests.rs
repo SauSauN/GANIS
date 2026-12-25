@@ -5,7 +5,7 @@
 
 use crate::db::init_app_db;
 use crate::db::project_db::{self, open_db, DB_FILE};
-use crate::models::project::{ProjectType, ProjectVisibility};
+use crate::models::project::{ProjectDamage, ProjectType, ProjectVisibility};
 use crate::models::user::Role;
 use crate::services::{auth_service, keyring_service, project_service, project_storage};
 use crate::state::AppState;
@@ -438,9 +438,115 @@ async fn an_unreadable_project_does_not_hide_the_others() {
     let (user, key) = env.state.require_session().await.unwrap();
     let projects = project_service::list_projects_for_user(&env.state.app_db, &user.id, &key).await.unwrap();
 
-    assert_eq!(projects.len(), 1);
-    assert_eq!(projects[0].name, "Intact");
+    let mut listed: Vec<_> = projects.iter().map(|p| (p.name.clone(), p.damage)).collect();
+    listed.sort_by(|a, b| a.0.cmp(&b.0));
+    let replaced = format!("Projet {}", &damaged[..8]);
+    assert_eq!(listed, [("Intact".to_owned(), None), (replaced, Some(ProjectDamage::Details))]);
 }
+
+const BROKEN_SEAL: &str = "v1.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAA";
+
+/// Abîme une colonne de la fiche d'un projet.
+async fn break_column(env: &TestEnv, id: &str, column: &str) {
+    sqlx::query(&format!("UPDATE projects SET {column} = ? WHERE id = ?"))
+        .bind(BROKEN_SEAL)
+        .bind(id)
+        .execute(&env.state.app_db)
+        .await
+        .unwrap();
+}
+
+async fn column(env: &TestEnv, id: &str, column: &str) -> String {
+    sqlx::query_scalar(&format!("SELECT {column} FROM projects WHERE id = ?"))
+        .bind(id)
+        .fetch_one(&env.state.app_db)
+        .await
+        .unwrap()
+}
+
+/// Nom illisible : le projet reste au tableau de bord, son texte s'ouvre,
+/// un favori n'écrase rien, et un nouveau nom le répare.
+#[tokio::test]
+async fn project_with_unreadable_name_stays_listed_opens_and_can_be_renamed() {
+    let env = env().await;
+    register_alice(&env).await;
+    login(&env, "alice", "plume-violette-1").await;
+    let id = create_project_with_text(&env, "Abîmé", "Texte précieux").await;
+    break_column(&env, &id, "name_sealed").await;
+    break_column(&env, &id, "description_sealed").await;
+
+    let db = &env.state.app_db;
+    let viewer = env.state.viewer().await;
+    let listed = project_service::list_for_viewer(db, &viewer).await.unwrap();
+    assert_eq!(listed.len(), 1);
+    assert_eq!(listed[0].damage, Some(ProjectDamage::Details));
+    assert_eq!(read_text(&env, &id).await, "Texte précieux");
+    project_service::mark_opened_for_viewer(db, &id, &viewer).await.unwrap();
+
+    // Favori : ni le nom ni la description illisibles ne sont remplacés.
+    let update = |name: Option<&'static str>, description: Option<&'static str>, favorite: Option<bool>| {
+        let (id, viewer) = (id.clone(), viewer.clone());
+        async move {
+            project_service::update_for_viewer(db, &id, &viewer, name, description, None, None, favorite, None).await
+        }
+    };
+    let starred = update(None, None, Some(true)).await.unwrap();
+    assert!(starred.is_favorite);
+    assert_eq!(column(&env, &id, "name_sealed").await, BROKEN_SEAL);
+    assert_eq!(column(&env, &id, "description_sealed").await, BROKEN_SEAL);
+
+    // Rendre public écrirait un nom de remplacement : refusé, rien ne change.
+    let (user, key) = env.state.require_session().await.unwrap();
+    let refused = project_service::set_visibility(db, &id, &user.id, &key, ProjectVisibility::Public, None, None).await;
+    assert_eq!(refused.unwrap_err().key, Some("project.detailsUnreadable"));
+    assert_eq!(column(&env, &id, "name_sealed").await, BROKEN_SEAL);
+
+    // Corbeille et retour : toujours visible et signalé.
+    project_service::trash_for_viewer(db, &id, &viewer).await.unwrap();
+    let trash = project_service::list_trash_for_viewer(db, &viewer).await.unwrap();
+    assert_eq!(trash.len(), 1);
+    assert_eq!(trash[0].damage, Some(ProjectDamage::Details));
+    project_service::restore_for_viewer(db, &id, &viewer).await.unwrap();
+
+    let renamed = update(Some("Retrouvé"), None, None).await.unwrap();
+    assert_eq!((renamed.name.as_str(), renamed.damage), ("Retrouvé", Some(ProjectDamage::Details)));
+    assert_eq!(column(&env, &id, "description_sealed").await, BROKEN_SEAL);
+    assert_eq!(update(None, Some("Résumé"), None).await.unwrap().damage, None);
+    assert_eq!(read_text(&env, &id).await, "Texte précieux");
+}
+
+/// Clé illisible : le projet reste visible, son ouverture dit pourquoi elle
+/// est impossible, et son fichier n'est pas touché.
+#[tokio::test]
+async fn project_with_unreadable_key_stays_listed_and_explains_why() {
+    let env = env().await;
+    register_alice(&env).await;
+    login(&env, "alice", "plume-violette-1").await;
+    let private = create_project_with_text(&env, "Sans clé", "Texte").await;
+    let public = create_public_project_with_text(&env, "Public sans clé", "Texte").await;
+    env.state.close_project_pools().await;
+    break_column(&env, &private, "wrapped_key").await;
+    break_column(&env, &public, "public_key").await;
+
+    let viewer = env.state.viewer().await;
+    let mut listed: Vec<_> = project_service::list_for_viewer(&env.state.app_db, &viewer)
+        .await
+        .unwrap()
+        .into_iter()
+        .map(|p| (p.name, p.damage))
+        .collect();
+    listed.sort_by(|a, b| a.0.cmp(&b.0));
+    let key = Some(ProjectDamage::Key);
+    assert_eq!(listed, [("Public sans clé".to_owned(), key), ("Sans clé".to_owned(), key)]);
+
+    for id in [&private, &public] {
+        let before = std::fs::read(db_path(&env, id)).unwrap();
+        let error = project_storage::pool_for_viewer(&env.state, id, &viewer).await.unwrap_err();
+        assert_eq!(error.key, Some("project.keyUnreadable"));
+        assert_eq!(std::fs::read(db_path(&env, id)).unwrap(), before);
+    }
+}
+
 #[tokio::test]
 async fn ganix_export_then_import_gives_a_new_encrypted_project() {
     use crate::services::ganix_service;

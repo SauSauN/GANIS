@@ -361,7 +361,8 @@
       "up": "Changes for the better",
       "steady": "Does not change",
       "down": "Changes for the worse"
-    }
+    },
+    "unreadable": "{{name}}'s arc is unreadable: its data is damaged. Nothing was changed. Restore a backup in Project settings › Backups."
   },
   "inspector": {
     "title": "Inspector",

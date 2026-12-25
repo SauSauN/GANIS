@@ -2,7 +2,7 @@ import type { MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { enUS, fr } from "date-fns/locale";
-import { Archive, ArchiveRestore, Copy, Download, FileText, Globe, History, Lock, Pencil, Star, Trash2 } from "lucide-react";
+import { AlertTriangle, Archive, ArchiveRestore, Copy, Download, FileText, Globe, History, Lock, Pencil, Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ActionMenu, type MenuItem } from "@/components/documents/ActionMenu";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -125,7 +125,19 @@ export function ProjectCard({
           </button>
         </CardTitle>
 
-        <CardDescription className="line-clamp-2 min-h-[2lh]">{project.description || t("card.noDescription")}</CardDescription>
+        {project.damage ? (
+          // Fiche abîmée : le projet reste là, avec ce qu'on peut faire.
+          <CardDescription className="min-h-[2lh]">
+            <span className="flex items-start gap-1.5 text-warning">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span>
+                <strong className="font-semibold">{t("card.damaged")}</strong> · {t(`card.damage.${project.damage}`)}
+              </span>
+            </span>
+          </CardDescription>
+        ) : (
+          <CardDescription className="line-clamp-2 min-h-[2lh]">{project.description || t("card.noDescription")}</CardDescription>
+        )}
       </CardHeader>
 
       <CardContent className="space-y-1 text-xs text-muted-foreground">

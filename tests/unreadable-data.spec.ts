@@ -1,0 +1,151 @@
+/**
+ * Données illisibles : le projet reste au tableau de bord avec un
+ * avertissement, et une trame, un arc ou une planche illisible n'est jamais
+ * remplacé par un document vide.
+ *
+ * Les bases sont chiffrées et le moteur refuse d'y écrire un document
+ * abîmé : ici, on abîme donc ses réponses entre le moteur et l'écran. Les
+ * vraies lignes abîmées sont testées dans `encryption_tests.rs`.
+ */
+import { expect, test, type Page } from "@playwright/test";
+import path from "node:path";
+import { clickInView, launchGanis, type GanisApp } from "./ganis-app";
+
+const FIRST_DISPLAY = 60_000;
+const BROKEN = '{"lanes":[{"id":"a","name":"Vengeance"';
+
+let app: GanisApp;
+let page: Page;
+
+async function engine<T>(command: string, args: Record<string, unknown> = {}): Promise<T> {
+  return page.evaluate(
+    ([name, input]) =>
+      (window as unknown as { __TAURI_INTERNALS__: { invoke: (c: string, a: unknown) => Promise<unknown> } }).__TAURI_INTERNALS__.invoke(
+        name,
+        input,
+      ) as Promise<never>,
+    [command, args] as const,
+  );
+}
+
+/** Capture facultative, pour regarder l'écran après coup. */
+async function shot(name: string) {
+  if (process.env.GANIS_E2E_SHOTS) await page.screenshot({ path: path.join(process.env.GANIS_E2E_SHOTS, `${name}.png`) });
+}
+
+const features = () => page.getByRole("complementary", { name: "Fonctionnalités du module" });
+const modules = () => page.getByRole("complementary", { name: "Modules du projet" });
+async function closeHelp() {
+  for (const name of ["Fermer le guide", "Fermer le tutoriel"]) {
+    const button = page.getByRole("button", { name });
+    if (await button.isVisible().catch(() => false)) await button.click();
+  }
+}
+async function openModule(name: string) {
+  const button = modules().getByRole("button", { name, exact: true });
+  const shown = async () => (await button.getAttribute("aria-pressed")) === "true" && (await features().isVisible());
+  for (let attempt = 0; attempt < 3 && !(await shown()); attempt++) {
+    await button.click();
+    await page.waitForTimeout(300);
+    await closeHelp();
+  }
+  await expect(features()).toBeVisible();
+}
+
+async function openFeature(module: string, feature: string | RegExp) {
+  await openModule(module);
+  await features().getByRole("button", { name: feature }).first().click();
+  await closeHelp();
+}
+
+const written = () => page.evaluate(() => (window as unknown as { ganisWrites: string[] }).ganisWrites);
+
+test.beforeAll(async () => {
+  app = await launchGanis();
+  page = app.page;
+  await expect(page.getByRole("button", { name: "Commencer" })).toBeVisible({ timeout: FIRST_DISPLAY });
+  await engine("setup_first_account", { input: { username: "illisible_e2e", password: "plume-abimee-1" } });
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Se connecter" })).toBeVisible({ timeout: FIRST_DISPLAY });
+  await page.evaluate(() => {
+    window.location.hash = "/login";
+  });
+  await page.getByLabel("Nom d'utilisateur").fill("illisible_e2e");
+  await page.getByLabel("Mot de passe", { exact: true }).fill("plume-abimee-1");
+  await page
+    .locator("form")
+    .getByRole("button", { name: /Se connecter/ })
+    .click();
+  await page.waitForURL(/#\/dashboard/);
+  await page.getByRole("button", { name: "Fermer le guide" }).click();
+
+  // Réponses abîmées, et relevé des écritures qui les remplaceraient.
+  await page.evaluate((broken) => {
+    const writes: string[] = [];
+    (window as unknown as { ganisWrites: string[] }).ganisWrites = writes;
+    const real = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const url = String(input instanceof Request ? input.url : input);
+      const command = url.startsWith("http://ipc.localhost/") ? decodeURIComponent(url.split("/").pop() ?? "") : "";
+      if (["update_plot", "save_character_arc", "save_board_items"].includes(command)) writes.push(command);
+      const response = await real(input, init);
+      if (!["list_projects", "get_plot", "list_boards", "list_character_arcs"].includes(command) || !response.ok) return response;
+      const value = await response.json();
+      const damaged =
+        command === "list_projects"
+          ? value.map((p: { name: string }) => (p.name === "Clé perdue" ? { ...p, damage: "key" } : { ...p, damage: "details" }))
+          : command === "get_plot"
+            ? { ...value, data: broken }
+            : value.map((b: object) => ({ ...b, data: broken }));
+      return new Response(JSON.stringify(damaged), { status: response.status, headers: response.headers });
+    };
+  }, BROKEN);
+});
+
+test.afterAll(async () => {
+  await app?.close();
+});
+
+test("le projet abîmé reste visible, et sa trame et sa planche illisibles ne sont pas réécrites", async () => {
+  const { id } = await engine<{ id: string }>("create_project", { input: { name: "Projet 1a2b3c4d", description: "", projectType: "novel" } });
+  await engine("create_project", { input: { name: "Clé perdue", description: "", projectType: "novel" } });
+  const lina = await engine<{ id: string }>("create_character", {
+    projectId: id,
+    input: { firstName: "Lina", lastName: "", role: "protagonist", status: "alive", fields: {} },
+  });
+  await engine("save_character_arc", { projectId: id, characterId: lina.id, data: "{}" });
+  await engine("create_board", { projectId: id, name: "Ambiances" });
+  await page.evaluate(() => {
+    window.location.hash = "/settings";
+  });
+  await page.evaluate(() => {
+    window.location.hash = "/dashboard";
+  });
+
+  await expect(page.getByText("Son contenu s'ouvre normalement", { exact: false })).toBeVisible();
+  await expect(page.getByText("La clé de ce projet est illisible", { exact: false })).toBeVisible();
+  await shot("abime-tableau");
+
+  await clickInView(page.getByRole("button", { name: "Projet 1a2b3c4d", exact: true }).first());
+  await expect(page.getByRole("complementary", { name: "Modules du projet" })).toBeVisible({ timeout: FIRST_DISPLAY });
+  const prepared = await written();
+  // Guide de la première ouverture d'un projet.
+  await page.getByRole("button", { name: /^Fermer le (guide|tutoriel)$/ }).click();
+  await openFeature("Trame", "Plateau des trames");
+  // Au milieu de l'écran et dans le panneau : jamais un plateau vide.
+  await expect(page.locator("main").getByText(/La trame de ce projet est illisible/)).toBeVisible();
+  await expect(features().getByText(/La trame de ce projet est illisible/)).toBeVisible();
+  await shot("abime-trame");
+
+  await openFeature("Notes", "Planches d'inspiration");
+  await clickInView(page.locator("main").getByRole("button", { name: /Ambiances/ }));
+  await expect(page.getByRole("alert").filter({ hasText: "La planche « Ambiances » est illisible" })).toBeVisible();
+  await shot("abime-planche");
+
+  await openFeature("Personnages", /Arcs/);
+  await expect(page.getByRole("alert").filter({ hasText: "L'arc de Lina est illisible" })).toBeVisible();
+  await shot("abime-arc");
+
+  await page.waitForTimeout(1500);
+  expect(await written()).toEqual(prepared);
+});

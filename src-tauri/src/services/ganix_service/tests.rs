@@ -36,6 +36,7 @@ fn project(name: &str) -> Project {
         wrapped_key: None,
         visibility: Default::default(),
         deleted_at: None,
+        damage: None,
         public_key: None,
     }
 }

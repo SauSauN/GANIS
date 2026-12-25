@@ -199,6 +199,8 @@
       "linkedNone": "Liée à aucune fiche"
     },
     "fromComputer": "Depuis l'ordinateur",
-    "galleryFull": "La galerie est pleine ({{max}} images à la racine)."
+    "galleryFull": "La galerie est pleine ({{max}} images à la racine).",
+    "unreadable": "La planche « {{name}} » est illisible : ses données sont abîmées. Rien n'a été modifié. Restaurez une copie de sécurité dans Paramètres du projet › Copies de sécurité.",
+    "unreadableShort": "Contenu illisible"
   }
 }

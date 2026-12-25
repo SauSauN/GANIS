@@ -99,7 +99,9 @@
     "galleryFolderNotFound": "Folder not found.",
     "galleryFolderNameEmpty": "The folder name cannot be empty.",
     "galleryFolderNameTooLong": "The folder name cannot exceed {{max}} characters.",
-    "galleryFolderCycle": "A folder cannot go into one of its subfolders."
+    "galleryFolderCycle": "A folder cannot go into one of its subfolders.",
+    "keyUnreadable": "This project's key is unreadable: it cannot be opened.",
+    "detailsUnreadable": "This project's name or description is unreadable."
   },
   "synopsis": {
     "tooManyTags": "{{field}}: {{max}} items maximum.",
@@ -258,7 +260,9 @@
     "project": {
       "notFound": "It may have been deleted or imported under another name: go back to the dashboard.",
       "dataMissing": "Restore a backup from the dashboard (the project's “⋯” menu), or import your .ganix file if you have one.",
-      "dataUnreadable": "Restore a backup from the dashboard (the project's “⋯” menu), or import your .ganix file if you have one."
+      "dataUnreadable": "Restore a backup from the dashboard (the project's “⋯” menu), or import your .ganix file if you have one.",
+      "keyUnreadable": "Its file was not changed. If you have a .ganix file of this project, import it from the dashboard.",
+      "detailsUnreadable": "From the dashboard, edit the project to give it a name and description again, then retry."
     },
     "recovery": {
       "invalid": "The key is in the file saved when the account was created (6 groups of 6 characters)."

@@ -27,8 +27,8 @@
 //! un invité n'atteint que les projets publics, un compte connecté ses
 //! projets privés et les projets publics.
 
-use crate::error::{AppError, AppResult};
-use crate::models::project::{Project, ProjectStatus, ProjectType, ProjectVisibility};
+use crate::error::{AppError, AppResult, ErrorCode};
+use crate::models::project::{Project, ProjectDamage, ProjectStatus, ProjectType, ProjectVisibility};
 use crate::security::aad;
 use crate::security::crypto::{self, SecretKey};
 use crate::state::Viewer;
@@ -124,6 +124,71 @@ pub fn reveal(mut project: Project, account_key: &SecretKey) -> AppResult<Projec
     Ok(project)
 }
 
+/// Comme `reveal`, sans jamais écarter un projet abîmé : ce qui ne se
+/// déchiffre plus est signalé dans `damage`, et un nom de remplacement est
+/// donné (« Projet 1a2b3c4d »). Rien n'est écrit : la ligne reste telle
+/// quelle tant que l'utilisateur ne la corrige pas.
+fn reveal_marked(mut project: Project, account_key: &SecretKey) -> Project {
+    let open = |field: &str, sealed: &str| {
+        crypto::open_text(account_key, &aad::field("projects", field, &project.id), sealed)
+            .inspect_err(|error| log_damage(&project.id, field, error))
+            .ok()
+    };
+    let name = project.name_sealed.as_deref().map(|sealed| open("name", sealed));
+    let description = project.description_sealed.as_deref().map(|sealed| open("description", sealed));
+
+    if matches!(name, Some(None)) || matches!(description, Some(None)) {
+        project.damage = Some(ProjectDamage::Details);
+    }
+    if let Some(name) = name {
+        project.name = name.unwrap_or_else(|| replacement_name(&project.id));
+    }
+    if let Some(description) = description {
+        project.description = description.unwrap_or_default();
+    }
+    if let Some(Err(error)) =
+        project.wrapped_key.as_deref().map(|wrapped| unwrap_project_key(account_key, &project.id, wrapped))
+    {
+        log_damage(&project.id, "wrapped_key", &error);
+        project.damage = Some(ProjectDamage::Key);
+    }
+
+    project.name_sealed = None;
+    project.description_sealed = None;
+    project
+}
+
+/// Nom affiché à la place d'un nom illisible.
+fn replacement_name(project_id: &str) -> String {
+    format!("Projet {}", project_id.chars().take(8).collect::<String>())
+}
+
+fn log_damage(project_id: &str, field: &str, error: &AppError) {
+    tracing::error!(
+        project = %project_id,
+        field,
+        error = %error,
+        detail = error.detail().unwrap_or_default(),
+        "Fiche de projet abîmée"
+    );
+}
+
+fn key_unreadable(detail: impl std::fmt::Display) -> AppError {
+    AppError::new(ErrorCode::Database, "La clé de ce projet est illisible : il ne peut pas s'ouvrir.")
+        .with_key("project.keyUnreadable")
+        .with_detail(detail)
+}
+
+/// Champ chiffré à écrire. Un champ que l'utilisateur ne modifie pas garde
+/// sa valeur enregistrée : changer un favori ne remplace jamais un nom ou
+/// une description illisible.
+fn sealed_field(stored: Option<String>, given: Option<&str>, sealed: String) -> String {
+    match (stored, given) {
+        (Some(stored), None) => stored,
+        _ => sealed,
+    }
+}
+
 /// Enferme la clé d'un projet avec la clé du compte.
 pub fn wrap_project_key(account_key: &SecretKey, project_id: &str, project_key: &SecretKey) -> AppResult<String> {
     crypto::wrap_key(account_key, &aad::project_key(project_id), project_key)
@@ -132,8 +197,9 @@ pub fn wrap_project_key(account_key: &SecretKey, project_id: &str, project_key: 
 /// Ouvre la clé d'un projet. Un échec signale une donnée corrompue : la
 /// clé du compte est forcément la bonne à ce stade.
 pub fn unwrap_project_key(account_key: &SecretKey, project_id: &str, wrapped: &str) -> AppResult<SecretKey> {
-    crypto::unwrap_key(account_key, &aad::project_key(project_id), wrapped)?
-        .ok_or_else(|| AppError::internal("Clé du projet impossible à ouvrir"))
+    crypto::unwrap_key(account_key, &aad::project_key(project_id), wrapped)
+        .map_err(key_unreadable)?
+        .ok_or_else(|| key_unreadable("La clé enregistrée ne s'ouvre pas avec la clé du compte"))
 }
 
 // ----------------------------------------------------------------------------
@@ -275,7 +341,7 @@ pub async fn find_by_id_for_user(
     owner_id: &str,
     account_key: &SecretKey,
 ) -> AppResult<Option<Project>> {
-    find_stored(pool, project_id, owner_id).await?.map(|project| reveal(project, account_key)).transpose()
+    Ok(find_stored(pool, project_id, owner_id).await?.map(|project| reveal_marked(project, account_key)))
 }
 
 /// Lignes des projets de l'utilisateur, telles qu'elles sont en base.
@@ -301,27 +367,9 @@ pub async fn list_projects_for_user(
     account_key: &SecretKey,
 ) -> AppResult<Vec<Project>> {
     let stored = list_stored_for_user(pool, owner_id).await?;
-    let mut projects = Vec::with_capacity(stored.len());
-
-    // Un projet dont le nom ou la description ne se déchiffre plus (ligne
-    // abîmée) est écarté de la liste au lieu de faire échouer tout le
-    // tableau de bord. Il n'est ni modifié ni supprimé : l'erreur est
-    // journalisée pour pouvoir le réparer.
-    for project in stored {
-        let id = project.id.clone();
-
-        match reveal(project, account_key) {
-            Ok(project) => projects.push(project),
-            Err(error) => tracing::error!(
-                project = %id,
-                error = %error,
-                detail = error.detail().unwrap_or_default(),
-                "Projet illisible écarté de la liste"
-            ),
-        }
-    }
-
-    Ok(projects)
+    // Une ligne abîmée reste dans la liste, signalée (voir `reveal_marked`) :
+    // un projet ne disparaît jamais sans message.
+    Ok(stored.into_iter().map(|project| reveal_marked(project, account_key)).collect())
 }
 
 /// Identifiants des projets d'un utilisateur (sans rien déchiffrer).
@@ -358,8 +406,8 @@ pub async fn update_project(
     is_archived: Option<bool>,
 ) -> AppResult<Project> {
     // La lecture vérifie aussi que le projet appartient à l'utilisateur.
-    let current_project =
-        find_by_id_for_user(pool, project_id, owner_id, account_key).await?.ok_or_else(project_not_found)?;
+    let stored = find_stored(pool, project_id, owner_id).await?.ok_or_else(project_not_found)?;
+    let current_project = reveal_marked(stored.clone(), account_key);
 
     let new_name = name.unwrap_or(&current_project.name).trim();
     let new_description = description.unwrap_or(&current_project.description).trim();
@@ -374,6 +422,8 @@ pub async fn update_project(
     // Toujours écrits chiffrés, même pour un projet pas encore chiffré :
     // son chiffrement complet relira ces valeurs déchiffrées.
     let sealed = seal_text(account_key, project_id, new_name, new_description)?;
+    let name_sealed = sealed_field(stored.name_sealed, name, sealed.name);
+    let description_sealed = sealed_field(stored.description_sealed, description, sealed.description);
 
     let now = crate::utils::now_utc();
 
@@ -393,8 +443,8 @@ pub async fn update_project(
         WHERE id = ? AND owner_id = ?
         "#,
     )
-    .bind(&sealed.name)
-    .bind(&sealed.description)
+    .bind(&name_sealed)
+    .bind(&description_sealed)
     .bind(new_project_type.as_str())
     .bind(new_status.as_str())
     .bind(new_is_favorite)
@@ -498,18 +548,22 @@ pub fn reveal_for_viewer(mut project: Project, viewer: &Viewer) -> AppResult<Pro
     if project.is_public() {
         project.name_sealed = None;
         project.description_sealed = None;
+        if let Err(error) = project_key_for_viewer(&project, viewer) {
+            log_damage(&project.id, "public_key", &error);
+            project.damage = Some(ProjectDamage::Key);
+        }
         return Ok(project);
     }
 
     let key = viewer.account_key().ok_or_else(project_not_found)?;
-    reveal(project, key)
+    Ok(reveal_marked(project, key))
 }
 
 /// Clé de la base d'un projet, pour le visiteur.
 pub fn project_key_for_viewer(project: &Project, viewer: &Viewer) -> AppResult<SecretKey> {
     if project.is_public() {
-        let encoded = project.public_key.as_deref().ok_or_else(|| AppError::internal("Projet public sans clé"))?;
-        return SecretKey::from_base64(encoded);
+        let encoded = project.public_key.as_deref().ok_or_else(|| key_unreadable("Projet public sans clé"))?;
+        return SecretKey::from_base64(encoded).map_err(key_unreadable);
     }
 
     let key = viewer.account_key().ok_or_else(project_not_found)?;
@@ -540,25 +594,8 @@ pub async fn list_for_viewer(pool: &SqlitePool, viewer: &Viewer) -> AppResult<Ve
         .await
         .map_err(|e| AppError::database(&e).with_detail(format!("Échec de la liste des projets : {e}")))?;
 
-    let mut projects = Vec::with_capacity(stored.len());
-
-    // Comme `list_projects_for_user` : une ligne abîmée est écartée et
-    // journalisée, sans faire échouer tout le tableau de bord.
-    for project in stored {
-        let id = project.id.clone();
-
-        match reveal_for_viewer(project, viewer) {
-            Ok(project) => projects.push(project),
-            Err(error) => tracing::error!(
-                project = %id,
-                error = %error,
-                detail = error.detail().unwrap_or_default(),
-                "Projet illisible écarté de la liste"
-            ),
-        }
-    }
-
-    Ok(projects)
+    // Comme `list_projects_for_user` : une ligne abîmée est signalée, pas écartée.
+    stored.into_iter().map(|project| reveal_for_viewer(project, viewer)).collect()
 }
 
 /// Insère un projet public : sans propriétaire, nom et description en
@@ -635,7 +672,8 @@ pub async fn update_for_viewer(
     is_favorite: Option<bool>,
     is_archived: Option<bool>,
 ) -> AppResult<Project> {
-    let current = find_for_viewer(pool, project_id, viewer).await?.ok_or_else(project_not_found)?;
+    let stored = find_stored_for_viewer(pool, project_id, viewer).await?.ok_or_else(project_not_found)?;
+    let current = reveal_for_viewer(stored.clone(), viewer)?;
 
     let new_name = name.unwrap_or(&current.name).trim();
     let new_description = description.unwrap_or(&current.description).trim();
@@ -652,7 +690,12 @@ pub async fn update_for_viewer(
     } else {
         let key = viewer.account_key().ok_or_else(project_not_found)?;
         let sealed = seal_text(key, project_id, new_name, new_description)?;
-        (String::new(), String::new(), Some(sealed.name), Some(sealed.description))
+        (
+            String::new(),
+            String::new(),
+            Some(sealed_field(stored.name_sealed, name, sealed.name)),
+            Some(sealed_field(stored.description_sealed, description, sealed.description)),
+        )
     };
 
     let now = crate::utils::now_utc();
@@ -811,22 +854,7 @@ pub async fn list_trash_for_viewer(pool: &SqlitePool, viewer: &Viewer) -> AppRes
         .await
         .map_err(|e| AppError::database(&e).with_detail(format!("Échec de la liste de la corbeille : {e}")))?;
 
-    let mut projects = Vec::with_capacity(stored.len());
-
-    for project in stored {
-        let id = project.id.clone();
-
-        match reveal_for_viewer(project, viewer) {
-            Ok(project) => projects.push(project),
-            Err(error) => tracing::error!(
-                project = %id,
-                error = %error,
-                "Projet illisible écarté de la corbeille"
-            ),
-        }
-    }
-
-    Ok(projects)
+    stored.into_iter().map(|project| reveal_for_viewer(project, viewer)).collect()
 }
 
 /// Sort un projet de la corbeille.
@@ -1002,7 +1030,12 @@ pub async fn set_visibility(
             }
 
             let project_key = project_key_for_viewer(&current, &viewer)?;
-            let revealed = reveal(current, account_key)?;
+            // Un nom illisible n'est pas remplacé en silence : il serait perdu.
+            let revealed = reveal(current, account_key).map_err(|error| {
+                AppError::new(ErrorCode::Database, "Le nom ou la description de ce projet est illisible.")
+                    .with_key("project.detailsUnreadable")
+                    .with_detail(error)
+            })?;
 
             sqlx::query(
                 r#"

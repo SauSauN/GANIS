@@ -99,7 +99,9 @@
     "galleryFolderNotFound": "Dossier introuvable.",
     "galleryFolderNameEmpty": "Le nom du dossier ne peut pas être vide.",
     "galleryFolderNameTooLong": "Le nom du dossier ne peut pas dépasser {{max}} caractères.",
-    "galleryFolderCycle": "Un dossier ne peut pas aller dans un de ses sous-dossiers."
+    "galleryFolderCycle": "Un dossier ne peut pas aller dans un de ses sous-dossiers.",
+    "keyUnreadable": "La clé de ce projet est illisible : il ne peut pas s'ouvrir.",
+    "detailsUnreadable": "Le nom ou la description de ce projet est illisible."
   },
   "synopsis": {
     "tooManyTags": "{{field}} : {{max}} éléments au maximum.",
@@ -258,7 +260,9 @@
     "project": {
       "notFound": "Il a peut-être été supprimé ou importé sous un autre nom : revenez au tableau de bord.",
       "dataMissing": "Restaurez une copie de sécurité depuis le tableau de bord (menu « ⋯ » du projet), ou importez votre sauvegarde .ganix si vous en avez une.",
-      "dataUnreadable": "Restaurez une copie de sécurité depuis le tableau de bord (menu « ⋯ » du projet), ou importez votre sauvegarde .ganix si vous en avez une."
+      "dataUnreadable": "Restaurez une copie de sécurité depuis le tableau de bord (menu « ⋯ » du projet), ou importez votre sauvegarde .ganix si vous en avez une.",
+      "keyUnreadable": "Son fichier n'a pas été modifié. Si vous avez un fichier .ganix de ce projet, importez-le depuis le tableau de bord.",
+      "detailsUnreadable": "Depuis le tableau de bord, modifiez le projet pour lui redonner un nom et une description, puis recommencez."
     },
     "recovery": {
       "invalid": "La clé figure dans le fichier enregistré à la création du compte (6 groupes de 6 caractères)."

@@ -642,5 +642,6 @@
     "hourValue": "{{hour}}:00",
     "needMonth": "Choose the month first",
     "needDay": "Choose the day first"
-  }
+  },
+  "unreadable": "This project's plot is unreadable: its data is damaged. Nothing was changed. Restore a backup in Project settings › Backups."
 }

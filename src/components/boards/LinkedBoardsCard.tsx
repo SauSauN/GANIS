@@ -38,7 +38,7 @@ export function LinkedBoardsCard({ projectId, target, name, onOpenFeature }: Lin
   /** Planches cochées à relier. */
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const linked = boards.filter((board) => boardLinksTo(board.data, target.kind, target.id));
-  const others = boards.filter((board) => !boardLinksTo(board.data, target.kind, target.id));
+  const others = boards.filter((board) => !board.unreadable && !boardLinksTo(board.data, target.kind, target.id));
 
   /** Relie les planches cochées à la fiche. */
   function linkChecked() {

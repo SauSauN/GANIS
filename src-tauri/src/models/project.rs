@@ -110,6 +110,17 @@ impl ProjectVisibility {
     }
 }
 
+/// Ce qui est illisible dans la fiche d'un projet (ligne abîmée d'`app.db`).
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ProjectDamage {
+    /// Nom ou description : le contenu du projet reste accessible.
+    Details,
+    /// Clé du projet : son contenu ne peut pas être ouvert.
+    Key,
+}
+
 /// Représente un projet narratif.
 ///
 /// Le champ Rust `project_type` est sérialisé en `type` côté frontend.
@@ -179,6 +190,13 @@ pub struct Project {
     #[serde(rename = "deletedAt")]
     #[sqlx(default)]
     pub deleted_at: Option<String>,
+
+    /// Fiche abîmée : le projet reste listé, avec un avertissement.
+    /// Absent pour un projet intact.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    #[sqlx(skip)]
+    pub damage: Option<ProjectDamage>,
 
     // ------------------------------------------------------------------
     // Chiffrement (jamais envoyé à l'interface)

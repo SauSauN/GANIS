@@ -50,7 +50,12 @@
     "archived": "Archivé",
     "export": "Exporter en .ganix",
     "backups": "Copies de sécurité",
-    "moreActions": "Plus d'actions"
+    "moreActions": "Plus d'actions",
+    "damaged": "Abîmé",
+    "damage": {
+      "details": "Le nom ou la description de ce projet est illisible. Son contenu s'ouvre normalement : modifiez le projet pour lui redonner un nom.",
+      "key": "La clé de ce projet est illisible : il ne peut pas s'ouvrir. Si vous avez un fichier .ganix de ce projet, importez-le."
+    }
   },
   "ganix": {
     "export": {

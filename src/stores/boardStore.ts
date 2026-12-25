@@ -4,6 +4,7 @@ import i18n from "@/i18n";
 import { api } from "@/lib/api";
 import { normalizeBoard, type BoardData } from "@/lib/boards";
 import { errorText } from "@/lib/errors";
+import { readStoredDocument } from "@/lib/storedDocument";
 import { onSessionEnd } from "@/lib/sessionCache";
 import { useUnsavedStore } from "@/lib/unsavedChanges";
 import { toast } from "@/stores/toastStore";
@@ -27,6 +28,8 @@ export interface BoardEntry {
   id: string;
   name: string;
   data: BoardData;
+  /** Contenu enregistré illisible : signalé (`data` est vide), jamais réécrit. */
+  unreadable?: boolean;
   /** Dernière modification (RFC 3339). */
   updatedAt: string;
 }
@@ -135,12 +138,9 @@ export function unsentBoards(projectId: string): string[] {
   return [...unsent.values()].filter((entry) => entry.projectId === projectId).map((entry) => entry.id);
 }
 
-function parse(data: string): BoardData {
-  try {
-    return normalizeBoard(data ? JSON.parse(data) : {});
-  } catch {
-    return normalizeBoard({});
-  }
+function parse(data: string): Pick<BoardEntry, "data" | "unreadable"> {
+  const raw = readStoredDocument(data);
+  return raw ? { data: normalizeBoard(raw) } : { data: normalizeBoard({}), unreadable: true };
 }
 
 export const useBoardStore = create<BoardState>((set, get) => ({
@@ -163,7 +163,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
       // Ce qui n'a pas encore pu être écrit l'emporte sur la version lue.
       const boards = rows.map((row) => {
         const waiting = unsent.get(keyOf(projectId, row.id));
-        return { id: row.id, name: row.name, data: waiting ? structuredClone(waiting.data) : parse(row.data), updatedAt: row.updatedAt };
+        return { id: row.id, name: row.name, ...(waiting ? { data: structuredClone(waiting.data) } : parse(row.data)), updatedAt: row.updatedAt };
       });
       set({ boards, loaded: true, loading: false });
     } catch (error) {
@@ -174,15 +174,16 @@ export const useBoardStore = create<BoardState>((set, get) => ({
 
   create: async (projectId, name) => {
     const row = await api.createBoard(projectId, name);
-    const entry = { id: row.id, name: row.name, data: parse(row.data), updatedAt: row.updatedAt };
+    const entry = { id: row.id, name: row.name, ...parse(row.data), updatedAt: row.updatedAt };
     if (get().projectId === projectId) set({ boards: [...get().boards, entry] });
     return entry;
   },
 
   duplicate: async (projectId, id, name) => {
     const source = get().boards.find((b) => b.id === id);
+    if (source?.unreadable) throw new Error("Planche illisible : rien à dupliquer");
     const row = await api.createBoard(projectId, name);
-    const data = source ? structuredClone(source.data) : parse("");
+    const data = source ? structuredClone(source.data) : normalizeBoard({});
     const updatedAt = source ? await api.saveBoardItems(projectId, row.id, JSON.stringify(data)) : row.updatedAt;
     const entry = { id: row.id, name: row.name, data, updatedAt };
     if (get().projectId === projectId) set({ boards: [...get().boards, entry] });
@@ -204,7 +205,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     const state = get();
     if (state.projectId !== projectId) return;
     const board = state.boards.find((b) => b.id === id);
-    if (!board) return;
+    if (!board || board.unreadable) return;
     const draft = structuredClone(board.data);
     fn(draft);
     set({ boards: state.boards.map((b) => (b.id === id ? { ...b, data: draft, updatedAt: new Date().toISOString() } : b)) });
