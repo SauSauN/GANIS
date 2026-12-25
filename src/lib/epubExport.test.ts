@@ -62,7 +62,8 @@ describe("mise en page du texte", () => {
 
   it("garde les caractères des polices standard du PDF", () => {
     expect(toWinAnsi("« Œuvre » – “oui”…")).toBe("« Œuvre » – “oui”…");
-    expect(toWinAnsi("Ăle !")).toBe("Ale !");
+    // Les espaces insécables le restent ; les polices standard n'ont pas la fine.
+    expect(toWinAnsi("Ăle\u202f!")).toBe("Ale\u00a0!");
     expect(toWinAnsi("東京")).toBe("??");
   });
 });

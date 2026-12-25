@@ -89,6 +89,11 @@
   hyphens: auto;
 }
 
+/* Paragraphe centré ou aligné à droite par l'auteur : sans retrait. */
+.manuscript-text p[style*="text-align"] {
+  text-indent: 0;
+}
+
 /* Premier paragraphe après un titre ou un séparateur : sans retrait. */
 .manuscript-heading + section .manuscript-text > p:first-child,
 .manuscript-break + .manuscript-text > p:first-child {

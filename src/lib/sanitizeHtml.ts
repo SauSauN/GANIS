@@ -1,7 +1,8 @@
 /*
  * Nettoyage du HTML produit à partir d'un fichier Word (voir
  * `DocumentViewer`) : seules les balises de mise en forme du texte sont
- * gardées. Pas de script, pas de style, pas de lien qui quitterait GANIS ;
+ * gardées. Pas de script, pas de style (sauf un paragraphe ou un titre
+ * centré ou aligné à droite), pas de lien qui quitterait GANIS ;
  * les images ne peuvent venir que du document lui-même (`data:image/…`).
  */
 
@@ -77,7 +78,12 @@ const ALLOWED_ATTRIBUTES: Record<string, string[]> = {
   a: ["href", "id"],
   li: ["id"],
   p: ["id"],
+  ol: ["start"],
 };
+
+/** Balises dont le centrage et l'alignement à droite sont gardés. */
+const ALIGNABLE = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6"]);
+const KEPT_ALIGNMENT = /(?:^|;)\s*text-align\s*:\s*(center|right)\s*(?:;|$)/i;
 
 const SAFE_IMAGE = /^data:image\/(png|jpe?g|gif|webp|bmp);base64,[a-z0-9+/=\s]+$/i;
 const ANCHOR = /^#[\w-]+$/;
@@ -108,6 +114,7 @@ function clean(node: Element, doc: Document) {
       continue;
     }
 
+    const alignment = ALIGNABLE.has(tag) ? KEPT_ALIGNMENT.exec(element.getAttribute("style") ?? "")?.[1].toLowerCase() : undefined;
     const allowed = ALLOWED_ATTRIBUTES[tag] ?? [];
     for (const attribute of Array.from(element.attributes)) {
       const name = attribute.name.toLowerCase();
@@ -131,6 +138,9 @@ function clean(node: Element, doc: Document) {
         element.setAttribute("href", "#" + ID_PREFIX + value.slice(1));
       }
     }
+
+    // Réécrit à partir de la seule valeur reconnue.
+    if (alignment) element.setAttribute("style", `text-align: ${alignment}`);
 
     // Image sans source sûre, lien vers l'extérieur : seulement le texte.
     if (tag === "img" && !element.hasAttribute("src")) {

@@ -9,7 +9,7 @@ import { useProjectStructure } from "@/components/structure/useProjectStructure"
 import { Button } from "@/components/ui/button";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { goalPercent, readingMinutes, type ManuscriptEntry } from "@/lib/novel";
-import { htmlToBlocks, type ExportBlock, type ExportDocument } from "@/lib/novelExport";
+import { authorName, htmlToBlocks, type ExportBlock, type ExportDocument } from "@/lib/novelExport";
 import { structureNodeTabId } from "@/lib/structure";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
@@ -35,7 +35,7 @@ const TOC_KEY = "ganis.manuscript.toc";
 export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptViewProps) {
   const { t, i18n } = useTranslation("novel");
   const { structure, labelOf } = useProjectStructure(project.id);
-  const username = useAuthStore((s) => s.user?.username ?? null);
+  const author = useAuthStore((s) => authorName(s.user));
   const label = useCallback((node: StructureNode) => labelOf(node), [labelOf]);
   const manuscript = useManuscript(project.id, label);
   const [toc, setToc] = useState(() => {
@@ -87,9 +87,9 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
     const rounded = total < 1000 ? total : Math.round(total / 1000) * 1000;
     return {
       title: project.name,
-      author: username || undefined,
+      author: author || undefined,
       language: i18n.language.slice(0, 2),
-      subtitle: [...(username ? [username] : []), t("manuscript.approxWords", { words: rounded.toLocaleString() })],
+      subtitle: [...(author ? [author] : []), t("manuscript.approxWords", { words: rounded.toLocaleString() })],
       titlePage: true,
       blocks,
     };
@@ -196,7 +196,7 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
               <article className="manuscript mx-auto max-w-[42rem] px-8 py-12">
                 <header className="mb-16 text-center">
                   <p className="manuscript-title">{project.name}</p>
-                  {username && <p className="mt-2 text-sm text-muted-foreground">{username}</p>}
+                  {author && <p className="mt-2 text-sm text-muted-foreground">{author}</p>}
                 </header>
                 {manuscript.entries.map((entry, index) =>
                   entry.kind === "heading" ? (

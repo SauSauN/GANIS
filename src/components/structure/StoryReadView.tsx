@@ -11,7 +11,7 @@ import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { fullName } from "@/lib/characters";
 import { mangaLevels } from "@/lib/manga";
 import { textToHtml } from "@/lib/novel";
-import { htmlToBlocks, type ExportBlock, type ExportDocument } from "@/lib/novelExport";
+import { authorName, htmlToBlocks, type ExportBlock, type ExportDocument } from "@/lib/novelExport";
 import type { PlotEvent } from "@/lib/plot";
 import { structureNodeTabId } from "@/lib/structure";
 import { assembleStory, eventsByNode, type StoryEntry } from "@/lib/storyReading";
@@ -53,7 +53,7 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
   const { data: plot } = useProjectPlot(project.id);
   const { characters } = useProjectCharacters(project.id);
   const { locations } = useProjectLocations(project.id);
-  const username = useAuthStore((s) => s.user?.username ?? null);
+  const author = useAuthStore((s) => authorName(s.user));
   const scrollRef = useRef<HTMLDivElement>(null);
   const [toc, setToc] = useState(() => {
     try {
@@ -121,9 +121,9 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
     }
     return {
       title: project.name,
-      author: username || undefined,
+      author: author || undefined,
       language: i18n.language.slice(0, 2),
-      subtitle: username ? [username] : [],
+      subtitle: author ? [author] : [],
       titlePage: true,
       blocks,
     };
@@ -210,7 +210,7 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
               <article className="manuscript mx-auto max-w-[42rem] px-8 py-12">
                 <header className="mb-16 text-center">
                   <p className="manuscript-title">{project.name}</p>
-                  {username && <p className="mt-2 text-sm text-muted-foreground">{username}</p>}
+                  {author && <p className="mt-2 text-sm text-muted-foreground">{author}</p>}
                 </header>
                 {entries.map((entry, index) => {
                   if (entry.kind === "heading") {

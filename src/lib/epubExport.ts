@@ -7,7 +7,8 @@
  * livre (content.opf). Le fichier est en clair, comme tout export.
  *
  * Découpage : chaque titre de premier niveau du texte (ou de deuxième
- * niveau s'il n'y en a pas) ouvre un nouveau fichier.
+ * niveau s'il n'y en a pas) ouvre un nouveau fichier. Les titres suivants
+ * ont une ancre, et le sommaire les range sous le leur.
  */
 
 import type { ExportBlock, ExportDocument, ExportRun } from "@/lib/novelExport";
@@ -28,12 +29,16 @@ function runsToXhtml(runs: ExportRun[]): string {
     .map((run) => {
       let html = escapeXml(run.text).replace(/\n/g, "<br/>");
       if (run.underline) html = `<span class="u">${html}</span>`;
+      if (run.strike) html = `<s>${html}</s>`;
+      if (run.vertical) html = `<${run.vertical}>${html}</${run.vertical}>`;
       if (run.italics) html = `<em>${html}</em>`;
       if (run.bold) html = `<strong>${html}</strong>`;
       return html;
     })
     .join("");
 }
+
+type ParagraphBlock = Extract<ExportBlock, { type: "paragraph" }>;
 
 interface Chapter {
   title: string;
@@ -61,18 +66,69 @@ export function splitChapters(document: ExportDocument): Chapter[] {
   return chapters.filter((chapter) => chapter.blocks.length > 0);
 }
 
-function chapterXhtml(chapter: Chapter, language: string, layout: ExportLayout): string {
-  const body = chapter.blocks
-    .map((block) => {
-      if (block.type === "heading") return `<h${block.level}>${escapeXml(block.text)}</h${block.level}>`;
-      if (block.type === "sceneBreak") {
-        const text = sceneBreakText(layout.sceneBreak);
-        return text ? `<p class="break">${escapeXml(text)}</p>` : `<p class="break">&#160;</p>`;
+/** Listes du texte, imbriquées et numérotées comme il faut. */
+function listXhtml(blocks: ParagraphBlock[]): string {
+  let html = "";
+  /** Listes ouvertes, de la plus large à la plus profonde. */
+  const open: { id: number; tag: string }[] = [];
+  const close = () => (html += `</li></${open.pop()!.tag}>`);
+  for (const { list, runs } of blocks) {
+    if (!list) continue;
+    while (open.length > list.level + 1 || (open.length === list.level + 1 && open[list.level].id !== list.id)) close();
+    if (open.length === list.level + 1) {
+      if (list.first) html += "</li><li>";
+    } else {
+      while (open.length <= list.level) {
+        const last = open.length === list.level;
+        const tag = last && list.ordered ? "ol" : "ul";
+        html += `<${tag}${tag === "ol" && list.number !== 1 ? ` start="${list.number}"` : ""}><li>`;
+        open.push({ id: last ? list.id : 0, tag });
       }
-      const classes = [block.indent && layout.indent ? "" : "noindent"].filter(Boolean).join(" ");
-      return `<p${classes ? ` class="${classes}"` : ""}>${runsToXhtml(block.runs)}</p>`;
-    })
-    .join("\n");
+    }
+    html += `<p>${runsToXhtml(runs)}</p>`;
+  }
+  while (open.length) close();
+  return html;
+}
+
+/** Citations et listes : les paragraphes qui se suivent sont réunis dans leur balise. */
+function groupedXhtml(blocks: ExportBlock[], one: (block: ExportBlock) => string): string {
+  const parts: string[] = [];
+  for (let i = 0; i < blocks.length;) {
+    const first = blocks[i];
+    let end = i + 1;
+    if (first.type === "paragraph" && first.quote) {
+      while (end < blocks.length && isQuote(blocks[end])) end += 1;
+      const inside = blocks.slice(i, end).map((block) => ({ ...block, quote: false }) as ExportBlock);
+      parts.push(`<blockquote>${groupedXhtml(inside, one)}</blockquote>`);
+    } else if (first.type === "paragraph" && first.list) {
+      const { root } = first.list;
+      const same = (block: ExportBlock) => block.type === "paragraph" && !block.quote && block.list?.root === root;
+      while (end < blocks.length && same(blocks[end])) end += 1;
+      parts.push(listXhtml(blocks.slice(i, end) as ParagraphBlock[]));
+    } else parts.push(one(first));
+    i = end;
+  }
+  return parts.join("\n");
+}
+
+const isQuote = (block: ExportBlock) => block.type === "paragraph" && Boolean(block.quote);
+
+function chapterXhtml(chapter: Chapter, language: string, layout: ExportLayout, anchors: Map<ExportBlock, string>): string {
+  const body = groupedXhtml(chapter.blocks, (block) => {
+    if (block.type === "heading") {
+      const anchor = anchors.get(block);
+      // Le premier titre ouvre un fichier, donc déjà une nouvelle page.
+      const newPage = anchor && block.pageBreakBefore && layout.chapterNewPage;
+      return `<h${block.level}${anchor ? ` id="${anchor}"` : ""}${newPage ? ' class="newpage"' : ""}>${escapeXml(block.text)}</h${block.level}>`;
+    }
+    if (block.type === "sceneBreak") {
+      const text = sceneBreakText(layout.sceneBreak);
+      return text ? `<p class="break">${escapeXml(text)}</p>` : `<p class="break">&#160;</p>`;
+    }
+    const className = block.align ?? (block.indent && layout.indent ? "" : "noindent");
+    return `<p${className ? ` class="${className}"` : ""}>${runsToXhtml(block.runs)}</p>`;
+  });
   return xhtmlPage(chapter.title, language, body);
 }
 
@@ -102,13 +158,51 @@ h2 { font-size: 1.35em; margin: 1.6em 0 1em; }
 h3 { font-size: 1.1em; margin: 1.2em 0 0.8em; }
 p { margin: 0; text-align: ${layout.justify ? "justify" : "left"}; text-indent: ${layout.indent ? "1.5em" : "0"}; }
 p.noindent { text-indent: 0; margin-bottom: 0.6em; }
+p.center, p.right { text-indent: 0; margin: 0.6em 0; }
+p.center { text-align: center; }
+p.right { text-align: right; }
 p.break { text-align: center; text-indent: 0; margin: 1em 0; }
+blockquote { margin: 0.8em 2em; }
+ul, ol { margin: 0.6em 0; padding-left: 1.6em; }
+li p { text-indent: 0; text-align: left; }
+sup, sub { font-size: 0.7em; line-height: 0; }
+.newpage { page-break-before: always; break-before: page; }
 .u { text-decoration: underline; }
 .title { text-align: center; margin-top: 30%; }
 .title h1 { font-size: 2em; }
 .title p { text-align: center; text-indent: 0; margin-top: 0.6em; }
-nav ol { list-style: none; padding-left: 0; }
+nav ol { list-style: none; padding-left: 0; margin: 0; }
+nav ol ol { padding-left: 1.4em; }
 `;
+}
+
+interface TocEntry {
+  level: number;
+  href: string;
+  title: string;
+}
+
+/** Liste du sommaire : chaque titre sous le dernier titre de niveau supérieur. */
+function tocXhtml(entries: TocEntry[]): string {
+  let html = "<ol>";
+  /** Niveaux ouverts : un niveau sauté (partie, puis scène) n'en ouvre qu'un. */
+  const open: number[] = [];
+  for (const { level, href, title } of entries) {
+    if (open.length && level > open[open.length - 1]) html += "\n<ol>";
+    else {
+      while (open.length > 1 && level < open[open.length - 1]) {
+        // Titre remonté entre deux niveaux : il reste à celui qui est ouvert.
+        if (level > open[open.length - 2]) break;
+        open.pop();
+        html += "</li></ol>";
+      }
+      if (open.length) html += "</li>";
+      open.pop();
+    }
+    open.push(level);
+    html += `\n<li><a href="${href}">${escapeXml(title)}</a>`;
+  }
+  return html + "</li></ol>".repeat(open.length);
 }
 
 /** Identifiant stable du livre (le même titre et le même auteur donnent le même). */
@@ -142,25 +236,37 @@ export async function documentToEpub(document: ExportDocument, layout: ExportLay
   const oebps = zip.folder("OEBPS")!;
   oebps.file("style.css", epubCss(layout));
 
-  const files: { id: string; href: string; title: string }[] = [];
+  const files: { id: string; href: string }[] = [];
+  /** Sommaire : chaque titre et son niveau (0 : premier niveau de la liste). */
+  const toc: TocEntry[] = [];
+  /** Ancre de chaque titre placé à l'intérieur d'un fichier. */
+  const anchors = new Map<ExportBlock, string>();
   if (layout.titlePage) {
     const lines = document.subtitle.map((line) => `<p>${escapeXml(line)}</p>`).join("\n");
     oebps.file("title.xhtml", xhtmlPage(document.title, language, `<div class="title">\n<h1>${escapeXml(document.title)}</h1>\n${lines}\n</div>`));
-    files.push({ id: "title", href: "title.xhtml", title: document.title });
+    files.push({ id: "title", href: "title.xhtml" });
+    toc.push({ level: 0, href: "title.xhtml", title: document.title });
   }
   chapters.forEach((chapter, index) => {
     const name = `chapter-${String(index + 1).padStart(3, "0")}.xhtml`;
-    oebps.file(name, chapterXhtml(chapter, language, layout));
-    files.push({ id: `c${index + 1}`, href: name, title: chapter.title });
+    toc.push({ level: 0, href: name, title: chapter.title });
+    chapter.blocks.forEach((block, position) => {
+      // Le premier bloc est le titre qui ouvre le fichier.
+      if (block.type !== "heading" || (position === 0 && block.text === chapter.title)) return;
+      const anchor = `h${anchors.size + 1}`;
+      anchors.set(block, anchor);
+      toc.push({ level: block.level, href: `${name}#${anchor}`, title: block.text });
+    });
+    oebps.file(name, chapterXhtml(chapter, language, layout, anchors));
+    files.push({ id: `c${index + 1}`, href: name });
   });
 
-  const navItems = files.map((file) => `<li><a href="${file.href}">${escapeXml(file.title)}</a></li>`).join("\n");
   oebps.file(
     "nav.xhtml",
     xhtmlPage(
       document.title,
       language,
-      `<nav epub:type="toc" id="toc">\n<h1>${escapeXml(document.title)}</h1>\n<ol>\n${navItems}\n</ol>\n</nav>`,
+      `<nav epub:type="toc" id="toc">\n<h1>${escapeXml(document.title)}</h1>\n${tocXhtml(toc)}\n</nav>`,
       ` xmlns:epub="http://www.idpf.org/2007/ops"`,
     ),
   );

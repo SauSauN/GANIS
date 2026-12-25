@@ -22,6 +22,23 @@ export interface ExportRun {
   bold?: boolean;
   italics?: boolean;
   underline?: boolean;
+  strike?: boolean;
+  /** Exposant ou indice. */
+  vertical?: "sup" | "sub";
+}
+
+/** Place d'un paragraphe dans une liste. */
+export interface ExportListItem {
+  /** Numéro de la liste dans le texte, et de la liste qui contient toutes les autres. */
+  id: number;
+  root: number;
+  /** Profondeur : 0, 1… */
+  level: number;
+  ordered: boolean;
+  /** Numéro de l'élément. */
+  number: number;
+  /** Premier paragraphe de l'élément : le seul qui porte la puce ou le numéro. */
+  first: boolean;
 }
 
 export type ExportBlock =
@@ -32,8 +49,11 @@ export type ExportBlock =
       indent?: boolean;
       /** Retrait à gauche (scénario) : 1, 2… */
       inset?: number;
-      /** Aligné à droite (transition d'un scénario de série). */
-      align?: "right";
+      /** Centré, ou aligné à droite (transition d'un scénario de série). */
+      align?: "center" | "right";
+      /** Citation : en retrait des deux côtés. */
+      quote?: boolean;
+      list?: ExportListItem;
     }
   /** Séparateur de scène (* * *). */
   | { type: "sceneBreak" };
@@ -61,34 +81,64 @@ export interface ExportDocument {
 
 export type ExportFormat = "docx" | "pdf" | "txt" | "epub";
 
+/** Nom à écrire sur le livre : le nom de plume, sinon le nom du compte. */
+export function authorName(user: { username: string; profile?: { penName: string } | null } | null): string | null {
+  return user ? user.profile?.penName.trim() || user.username : null;
+}
+
 // ----------------------------------------------------------------------------
 // HTML → blocs
 // ----------------------------------------------------------------------------
 
 const BLOCKS = new Set(["P", "H1", "H2", "H3", "H4", "H5", "H6", "LI", "BLOCKQUOTE", "PRE", "DIV", "TD", "TH"]);
 
+/** Espaces que le HTML réunit en une seule. Les espaces insécables, elles, sont voulues. */
+const SPACES = "[ \\t\\n\\r\\f]+";
+const ANY_SPACES = new RegExp(SPACES, "g");
+const LEADING_SPACES = new RegExp(`^${SPACES}`);
+const TRAILING_SPACES = new RegExp(`${SPACES}$`);
+
+/** Ce qui entoure les paragraphes : alignement, citation, élément de liste. */
+interface BlockContext {
+  align?: "center" | "right";
+  quote?: boolean;
+  item?: Omit<ExportListItem, "first"> & { started: boolean };
+}
+
 /** Paragraphes mis en forme d'un HTML de l'éditeur (déjà nettoyé). */
 export function htmlToBlocks(html: string, indent = true): ExportBlock[] {
   const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
   const blocks: ExportBlock[] = [];
   let runs: ExportRun[] = [];
+  let context: BlockContext = {};
+  let lists = 0;
 
   const flush = () => {
     // Espaces superflues en début et fin de paragraphe.
     while (runs.length && !runs[0].text.trim()) runs.shift();
     while (runs.length && !runs[runs.length - 1].text.trim()) runs.pop();
     if (runs.length) {
-      runs[0] = { ...runs[0], text: runs[0].text.replace(/^\s+/, "") };
+      runs[0] = { ...runs[0], text: runs[0].text.replace(LEADING_SPACES, "") };
       const last = runs.length - 1;
-      runs[last] = { ...runs[last], text: runs[last].text.replace(/\s+$/, "") };
-      blocks.push({ type: "paragraph", runs, indent });
+      runs[last] = { ...runs[last], text: runs[last].text.replace(TRAILING_SPACES, "") };
+      const { align, quote, item } = context;
+      blocks.push({
+        type: "paragraph",
+        runs,
+        // Un paragraphe placé à part n'a pas de retrait de première ligne.
+        indent: indent && !align && !quote && !item,
+        ...(align ? { align } : {}),
+        ...(quote ? { quote } : {}),
+        ...(item ? { list: { id: item.id, root: item.root, level: item.level, ordered: item.ordered, number: item.number, first: !item.started } } : {}),
+      });
+      if (item) item.started = true;
     }
     runs = [];
   };
 
   const walk = (node: Node, style: Omit<ExportRun, "text">) => {
     if (node.nodeType === Node.TEXT_NODE) {
-      const text = (node.textContent ?? "").replace(/\s+/g, " ");
+      const text = (node.textContent ?? "").replace(ANY_SPACES, " ");
       if (text) runs.push({ text, ...style });
       return;
     }
@@ -103,16 +153,46 @@ export function htmlToBlocks(html: string, indent = true): ExportBlock[] {
       blocks.push({ type: "sceneBreak" });
       return;
     }
+    if (tag === "UL" || tag === "OL") {
+      flush();
+      const id = ++lists;
+      const parent = context.item;
+      let number = tag === "OL" ? Number.parseInt(node.getAttribute("start") ?? "1", 10) || 1 : 1;
+      const outside = context;
+      node.childNodes.forEach((child) => {
+        if (child instanceof Element && child.tagName === "LI") {
+          const item = { id, root: parent?.root ?? id, level: parent ? parent.level + 1 : 0, ordered: tag === "OL", number, started: false };
+          context = { quote: outside.quote, item };
+          number += 1;
+        }
+        walk(child, style);
+        flush();
+        context = outside;
+      });
+      return;
+    }
+    const heading = /^H[1-6]$/.test(tag);
     const next = {
       ...style,
-      ...(tag === "STRONG" || tag === "B" ? { bold: true } : {}),
+      ...(tag === "STRONG" || tag === "B" || heading ? { bold: true } : {}),
       ...(tag === "EM" || tag === "I" ? { italics: true } : {}),
       ...(tag === "U" ? { underline: true } : {}),
+      ...(tag === "S" || tag === "DEL" || tag === "STRIKE" ? { strike: true } : {}),
+      ...(tag === "SUP" || tag === "SUB" ? { vertical: tag.toLowerCase() as "sup" | "sub" } : {}),
     };
-    const isBlock = BLOCKS.has(tag);
-    if (isBlock) flush();
+    if (!BLOCKS.has(tag)) {
+      node.childNodes.forEach((child) => walk(child, next));
+      return;
+    }
+    flush();
+    const outside = context;
+    const own = node instanceof HTMLElement ? node.style.textAlign : "";
+    // Intertitre dans le texte : en gras, et centré comme à l'écran.
+    const align = own === "center" || own === "right" ? own : heading && indent ? "center" : outside.align;
+    context = { ...outside, align, quote: outside.quote || tag === "BLOCKQUOTE" };
     node.childNodes.forEach((child) => walk(child, next));
-    if (isBlock) flush();
+    flush();
+    context = outside;
   };
 
   doc.body.childNodes.forEach((child) => walk(child, {}));
@@ -120,21 +200,41 @@ export function htmlToBlocks(html: string, indent = true): ExportBlock[] {
   return blocks;
 }
 
+/** Puce ou numéro d'un élément de liste. */
+const markerOf = (list: ExportListItem) => (list.ordered ? `${list.number}.` : "•");
+
+type ParagraphBlock = Extract<ExportBlock, { type: "paragraph" }>;
+
+/** Texte d'un paragraphe : puce ou numéro, retrait des listes et des citations. */
+function paragraphText(block: ParagraphBlock): string {
+  const text = block.runs.map((run) => run.text).join("");
+  const marker = block.list ? `${markerOf(block.list)} ` : "";
+  const margin = (block.quote ? "    " : "") + "    ".repeat(block.list?.level ?? 0);
+  if (!margin && !marker) return text;
+  const rest = margin + " ".repeat(marker.length);
+  return (block.list?.first ? margin + marker : rest) + text.replace(/\n/g, `\n${rest}`);
+}
+
 /** Texte brut d'un document (pour l'export .txt). */
 export function documentToText(document: ExportDocument, layout: ExportLayout = BOOK_LAYOUT): string {
   const lines: string[] = [document.title, ...document.subtitle, ""];
   const separator = document.layout === "script" ? "* * *" : sceneBreakText(layout.sceneBreak).replace(/ {3}/g, " ");
   const script = document.layout === "script";
-  for (const block of document.blocks) {
+  for (const [index, block] of document.blocks.entries()) {
     if (block.type === "heading") {
       if (!script || block.level === 1) lines.push("", block.text.toUpperCase(), script ? "=".repeat(Math.min(60, block.text.length)) : "", "");
       else if (block.level === 2) lines.push("", block.text, "-".repeat(Math.min(60, block.text.length)));
       else lines.push("", block.text);
     } else if (block.type === "sceneBreak") lines.push("", separator, "");
     else if (script) {
-      const text = block.runs.map((run) => run.text).join("");
+      const text = paragraphText(block);
       lines.push(block.align === "right" ? text.padStart(60) : "    ".repeat(block.inset ?? 0) + text);
-    } else lines.push(block.runs.map((run) => run.text).join(""), "");
+    } else {
+      const next = document.blocks[index + 1];
+      // Une liste reste groupée, sans ligne vide entre ses éléments.
+      const sameList = block.list && next?.type === "paragraph" && next.list?.root === block.list.root;
+      lines.push(paragraphText(block), ...(sameList ? [] : [""]));
+    }
   }
   return (
     lines
@@ -153,20 +253,54 @@ const WORD_FONTS: Record<ExportLayout["font"], string> = { times: "Times New Rom
 
 export async function documentToDocx(document: ExportDocument, layout: ExportLayout = BOOK_LAYOUT): Promise<Uint8Array> {
   const docx = await import("docx");
-  const { AlignmentType, Document, Footer, Header, HeadingLevel, Packer, PageBreak, PageNumber, Paragraph, Tab, TabStopType, TextRun } = docx;
+  const { AlignmentType, Document, Footer, Header, HeadingLevel, LevelFormat, Packer, PageBreak, PageNumber, Paragraph, Tab, TabStopType, TextRun } = docx;
   const script = document.layout === "script";
   // Le scénario garde son format : les réglages ne touchent que le texte.
   const titlePage = document.titlePage && (script || layout.titlePage);
 
   const runsOf = (runs: ExportRun[]) =>
     runs.flatMap((run) =>
-      run.text
-        .split("\n")
-        .map(
-          (part, index) =>
-            new TextRun({ text: part, bold: run.bold, italics: run.italics, underline: run.underline ? {} : undefined, break: index > 0 ? 1 : undefined }),
-        ),
+      run.text.split("\n").map(
+        (part, index) =>
+          new TextRun({
+            text: part,
+            bold: run.bold,
+            italics: run.italics,
+            underline: run.underline ? {} : undefined,
+            strike: run.strike,
+            superScript: run.vertical === "sup",
+            subScript: run.vertical === "sub",
+            break: index > 0 ? 1 : undefined,
+          }),
+      ),
     );
+
+  /** Vraies listes de Word : une définition par liste, pour que chacune garde sa numérotation. */
+  const listStep = 425;
+  const lists = new Map<number, ExportListItem>();
+  for (const block of document.blocks) if (block.type === "paragraph" && block.list && !lists.has(block.list.id)) lists.set(block.list.id, block.list);
+  const numbering = {
+    config: Array.from(lists.values(), (list) => ({
+      reference: `list-${list.id}`,
+      levels: Array.from({ length: Math.min(list.level, 8) + 1 }, (_, level) => ({
+        level,
+        format: list.ordered ? LevelFormat.DECIMAL : LevelFormat.BULLET,
+        text: list.ordered ? `%${level + 1}.` : "•",
+        start: list.ordered ? list.number : 1,
+      })),
+    })),
+  };
+
+  /** Alignement et retraits d'un paragraphe placé à part (centré, citation, liste). */
+  const placeOf = (block: ParagraphBlock) => {
+    const quote = block.quote ? 709 : 0;
+    const left = quote + (block.list ? listStep * (block.list.level + 1) : 0);
+    return {
+      alignment: block.align === "right" ? AlignmentType.RIGHT : block.align === "center" ? AlignmentType.CENTER : undefined,
+      indent: left ? { left, right: quote, ...(block.list?.first ? { hanging: listStep } : {}) } : undefined,
+      numbering: block.list?.first ? { reference: `list-${block.list.id}`, level: Math.min(block.list.level, 8) } : undefined,
+    };
+  };
 
   const children: InstanceType<typeof Paragraph>[] = [];
 
@@ -194,8 +328,8 @@ export async function documentToDocx(document: ExportDocument, layout: ExportLay
     } else if (block.type === "paragraph" && script) {
       children.push(
         new Paragraph({
-          alignment: block.align === "right" ? AlignmentType.RIGHT : undefined,
-          indent: block.inset ? { left: 567 * block.inset } : undefined,
+          ...placeOf(block),
+          ...(block.inset ? { indent: { left: 567 * block.inset } } : {}),
           spacing: { line: 276, after: 80 },
           children: runsOf(block.runs),
         }),
@@ -216,10 +350,12 @@ export async function documentToDocx(document: ExportDocument, layout: ExportLay
       );
     } else {
       const indent = block.indent && layout.indent;
+      const place = placeOf(block);
       children.push(
         new Paragraph({
-          alignment: layout.justify ? AlignmentType.JUSTIFIED : AlignmentType.LEFT,
-          indent: indent ? { firstLine: 709 } : undefined,
+          numbering: place.numbering,
+          alignment: place.alignment ?? (layout.justify ? AlignmentType.JUSTIFIED : AlignmentType.LEFT),
+          indent: indent ? { firstLine: 709 } : place.indent,
           spacing: { line: Math.round(240 * layout.lineSpacing), after: indent ? 0 : 160 },
           children: runsOf(block.runs),
         }),
@@ -232,8 +368,9 @@ export async function documentToDocx(document: ExportDocument, layout: ExportLay
   const headerLeft = [document.author, document.title.toUpperCase()].filter(Boolean).join(" / ");
 
   const file = new Document({
-    creator: "GANIS",
+    creator: document.author || "GANIS",
     title: document.title,
+    numbering,
     styles: {
       default: {
         document: {
@@ -293,7 +430,8 @@ const WIN_ANSI_EXTRA = "€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—�
 export function toWinAnsi(text: string): string {
   return text
     .normalize("NFC")
-    .replace(/[\u00a0\u202f\u2009]/g, " ")
+    .replace(/\u202f/g, "\u00a0")
+    .replace(/\u2009/g, " ")
     .replace(/[^\u0000-\u00ff]/gu, (c) => {
       if (WIN_ANSI_EXTRA.includes(c)) return c;
       const bare = c.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -346,11 +484,35 @@ export async function documentToPdf(document: ExportDocument, projectLayout?: Ex
     Courier: { normal: "Courier", bold: "Courier-Bold", italics: "Courier-Oblique", bolditalics: "Courier-BoldOblique" },
   };
   const fontName = font === "times" ? "Times" : font === "courier" ? "Courier" : "Roboto";
-  const txt = (text: string) => (fontName === "Roboto" ? text : toWinAnsi(text));
+  // Roboto n'a pas l'espace fine insécable : l'espace insécable la remplace.
+  const txt = (text: string) => (fontName === "Roboto" ? text.replace(/\u202f/g, "\u00a0") : toWinAnsi(text));
   const lineHeight = script ? 1.2 : projectLayout ? PDF_LINE_HEIGHT[layout.lineSpacing] : 1.35;
 
   type Content = Record<string, unknown>;
   const content: Content[] = [];
+
+  const pdfRuns = (runs: ExportRun[]) =>
+    runs.map((run) => ({
+      text: txt(run.text),
+      bold: run.bold,
+      italics: run.italics,
+      decoration: run.underline && run.strike ? ["underline", "lineThrough"] : run.underline ? "underline" : run.strike ? "lineThrough" : undefined,
+      sup: run.vertical === "sup",
+      sub: run.vertical === "sub",
+    }));
+
+  /** Paragraphe et ses retraits ; la puce ou le numéro d'une liste a sa propre colonne. */
+  const pdfParagraph = (block: ParagraphBlock, style: Content, left: number, bottom: number): Content => {
+    const quote = block.quote ? 30 : 0;
+    const text = { text: pdfRuns(block.runs), ...style };
+    if (!block.list) return { ...text, margin: [left + quote, 0, quote, bottom] };
+    const { first, level } = block.list;
+    const step = 20;
+    const margin = [left + quote + level * step, 0, quote, bottom];
+    if (!first) return { ...text, margin: [margin[0] + step, 0, quote, bottom] };
+    const marker = { text: txt(markerOf(block.list)), width: step, lineHeight: style.lineHeight };
+    return { columns: [marker, { ...text, width: "*" }], margin };
+  };
 
   if (titlePage) {
     content.push({ text: txt(document.title), style: "bookTitle", margin: [0, 220, 0, 20] });
@@ -370,12 +532,7 @@ export async function documentToPdf(document: ExportDocument, projectLayout?: Ex
         headlineLevel: block.level,
       });
     } else if (block.type === "paragraph" && script) {
-      content.push({
-        text: block.runs.map((run) => ({ text: txt(run.text), bold: run.bold, italics: run.italics, decoration: run.underline ? "underline" : undefined })),
-        lineHeight: 1.2,
-        alignment: block.align === "right" ? "right" : undefined,
-        margin: [24 * (block.inset ?? 0), 0, 0, 4],
-      });
+      content.push(pdfParagraph(block, { lineHeight: 1.2, alignment: block.align }, 24 * (block.inset ?? 0), 4));
     } else if (block.type === "heading") {
       const breakBefore = (layout.chapterNewPage && block.pageBreakBefore) || (titlePage && index === 0);
       content.push({
@@ -387,13 +544,8 @@ export async function documentToPdf(document: ExportDocument, projectLayout?: Ex
       content.push({ text: txt(sceneBreakText(layout.sceneBreak)) || " ", alignment: "center", margin: [0, 10, 0, 10] });
     } else {
       const indent = block.indent && layout.indent;
-      content.push({
-        text: block.runs.map((run) => ({ text: txt(run.text), bold: run.bold, italics: run.italics, decoration: run.underline ? "underline" : undefined })),
-        alignment: layout.justify ? "justify" : "left",
-        leadingIndent: indent ? 20 : 0,
-        lineHeight,
-        margin: [0, 0, 0, indent ? 2 : 8],
-      });
+      const alignment = block.align ?? (layout.justify ? "justify" : "left");
+      content.push(pdfParagraph(block, { alignment, leadingIndent: indent ? 20 : 0, lineHeight }, 0, indent ? 2 : 8));
     }
   });
 

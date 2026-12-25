@@ -13,8 +13,8 @@
 | **P0-3** Saisies perdues (trame, arcs, post-it, fiches) | ✅ Corrigé et validé | 25 décembre 2026 |
 | **P0-1** Restauration d'une base abîmée | ✅ Corrigé et validé | 25 décembre 2026 |
 | **P0-2** Protection d'`app.db` | ✅ Corrigé et validé | 25 décembre 2026 |
-| **P1-2** Statut exact dans la barre d'état | ✅ Corrigé et testé | 25 décembre 2026 |
-| **P1-3** Exports du roman | À faire | |
+| **P1-2** Statut exact dans la barre d'état | ✅ Corrigé et validé | 25 décembre 2026 |
+| **P1-3** Exports du roman | ✅ Corrigé et testé | 25 décembre 2026 |
 | **P1-4** Copies hors du disque | À faire | |
 | **P1-5** Signature et mise à jour | À faire | |
 | **P2** et **P3** | À faire | |
@@ -114,17 +114,36 @@ Chaque perte a d'abord été reproduite par un test qui échoue, puis corrigée.
 - La barre garde un seul état : une écriture réussie efface l'échec d'une autre. Les saisies à enregistrement automatique restent alors signalées « non enregistrées » ; un geste ponctuel refusé (une suppression, par exemple) ne l'est plus.
 - Les changements de compte et de clés ne passent pas par la barre : leurs fenêtres affichent elles-mêmes leurs erreurs.
 
+### P1-3 : exports du roman
+
+| Problème | Cause | Correction | Preuve |
+|---|---|---|---|
+| Espaces insécables perdues | Confondues avec les espaces ordinaires, puis retirées du PDF | Gardées partout ; dans le PDF, l'espace fine insécable devient une espace insécable | `novelExportFidelity.test.ts` (10 tests échouaient) |
+| Centrage et alignement à droite perdus, aussi à l'écran | Retirés par `sanitizeHtml.ts` avant l'export (cause non vue à l'audit) | Seules ces deux valeurs sont gardées, réécrites par GANIS | Même fichier, et parcours réel |
+| Listes, citations, texte barré, exposants, indices perdus | Conversion limitée à gras, italique et souligné | Ajoutés dans les quatre formats ; vraies listes dans Word | Même fichier ; fichiers ouverts et regardés |
+| Sommaire EPUB réduit aux parties | Seuls les fichiers y figuraient | Chapitres et scènes rangés sous leur partie ; nouveau chapitre sur une nouvelle page si le projet le demande | Chaque lien vérifié |
+| Auteur : nom du compte | Nom de plume jamais lu | Nom de plume, sinon nom du compte ; aussi à l'écran et dans les propriétés du fichier Word | `novel-export.spec.ts` |
+
+Word ouvert avec LibreOffice, PDF avec le lecteur de Windows, page EPUB dans un navigateur.
+
+**Restes connus**
+
+- Fichiers non ouverts dans Microsoft Word ni sur une vraie liseuse ; EPUB non contrôlé par EPUBCheck.
+- La langue de l'EPUB reste celle de l'interface : il faudrait un réglage par projet.
+- Tableaux, images et encadrés sont encore réduits à leur texte ou absents ; polices, couleurs et surlignage ne sont pas exportés.
+- PDF en Times ou Courier : les lettres absentes de ces polices deviennent « ? » (japonais, cyrillique).
+
 ---
 
 ## A. Diagnostic général
 
 GANIS est un logiciel avancé et sérieux, proche d'une version publiable. Ses parcours normaux fonctionnent. Ses faiblesses apparaissent quand quelque chose se passe mal. Les pertes de données relevées par l'audit (P0) sont corrigées ; les copies restent toutefois sur le même disque.
 
-**Note : 83/100** (73 à l'audit, 75 après P1-1, 77 après P0-3, 79 après P0-1, 82 après P0-2)
+**Note : 85/100** (73 à l'audit, 75 après P1-1, 77 après P0-3, 79 après P0-1, 82 après P0-2, 83 après P1-2)
 
 | Critère | Note |
 |---|---|
-| Fonctionnalités | 20/25 |
+| Fonctionnalités | 22/25 (20 à l'audit) |
 | Fiabilité des données | 19/20 (12 à l'audit, 14 après P0-3, 16 après P0-1) |
 | Sécurité | 12/15 |
 | UX et accessibilité | 13/15 (12 à l'audit) |
@@ -143,24 +162,25 @@ La pondération est un repère, pas une mesure.
 
 ### Contrôles
 
-| Contrôle | À l'audit | Après P1-1 | Après P0-3 | Après P0-1 | Après P0-2 | Après P1-2 |
-|---|---|---|---|---|---|---|
-| Typage, ESLint, build Rust, `cargo fmt` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ typage et ESLint |
-| Vitest | ✅ 547 | ✅ 547 | ✅ 568 | ✅ 575 | ✅ 578 | ✅ 601 |
-| Tests Rust | ✅ 321, 6 ignorés | ✅ 322, 6 ignorés | ✅ 323, 6 ignorés | ✅ 330, 6 ignorés | ✅ 341, 6 ignorés | Non relancé : code Rust inchangé |
-| Types générés | ✅ | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé |
-| Playwright : premier lancement et paquets | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 |
-| Playwright : suite principale | ❌ 9 réussis, 1 échec, 68 non lancés | ✅ 78 sur 78, deux fois | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 |
-| Playwright : saisies (`saves.spec.ts`) | — | — | ✅ 11 sur 11, deux fois | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 |
-| Playwright : restauration (`restore.spec.ts`) | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 |
-| Playwright : perte d'`app.db` (`app-db-loss.spec.ts`) | — | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 |
-| Playwright : tests visuels | ❌ bloqués à la 1ʳᵉ étape | ✅ 10 sur 10, deux fois | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 |
-| Prettier | ❌ 5 fichiers | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Clippy (Rust 1.99) | ❌ 24 erreurs | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé |
-| `npm audit` | ❌ 1 alerte haute | ✅ | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé |
-| `cargo audit` | ✅ 2 avis ignorés et justifiés | ✅ inchangé | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé |
+| Contrôle | À l'audit | Après P1-1 | Après P0-3 | Après P0-1 | Après P0-2 | Après P1-2 | Après P1-3 |
+|---|---|---|---|---|---|---|---|
+| Typage, ESLint, build Rust, `cargo fmt` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ typage et ESLint | ✅ typage et ESLint |
+| Vitest | ✅ 547 | ✅ 547 | ✅ 568 | ✅ 575 | ✅ 578 | ✅ 601 | ✅ 612 |
+| Tests Rust | ✅ 321, 6 ignorés | ✅ 322, 6 ignorés | ✅ 323, 6 ignorés | ✅ 330, 6 ignorés | ✅ 341, 6 ignorés | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé |
+| Types générés | ✅ | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé |
+| Playwright : premier lancement et paquets | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 |
+| Playwright : suite principale | ❌ 9 réussis, 1 échec, 68 non lancés | ✅ 78 sur 78, deux fois | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 |
+| Playwright : saisies (`saves.spec.ts`) | — | — | ✅ 11 sur 11, deux fois | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 |
+| Playwright : restauration (`restore.spec.ts`) | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 |
+| Playwright : perte d'`app.db` (`app-db-loss.spec.ts`) | — | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 |
+| Playwright : export du roman (`novel-export.spec.ts`) | — | — | — | — | — | — | ✅ 1 sur 1, deux fois |
+| Playwright : tests visuels | ❌ bloqués à la 1ʳᵉ étape | ✅ 10 sur 10, deux fois | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 |
+| Prettier | ❌ 5 fichiers | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Clippy (Rust 1.99) | ❌ 24 erreurs | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé |
+| `npm audit` | ❌ 1 alerte haute | ✅ | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé | Non relancé |
+| `cargo audit` | ✅ 2 avis ignorés et justifiés | ✅ inchangé | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé | Non relancé |
 
-**Non testé :** macOS et Linux, version publiée, CI sur GitHub, vraie coupure de courant, vrai disque plein (refus d'écriture simulés), récupération par e-mail, lecteur d'écran, ouverture des exports dans Word ou une liseuse.
+**Non testé :** macOS et Linux, version publiée, CI sur GitHub, vraie coupure de courant, vrai disque plein (refus d'écriture simulés), récupération par e-mail, lecteur d'écran, ouverture des exports dans Microsoft Word ou une liseuse.
 
 ---
 
@@ -219,8 +239,8 @@ La pondération est un repère, pas une mesure.
 | Rechercher et remplacer † | Conforme | — | — | — |
 | Import de manuscrit † | Conforme | — | — | — |
 | Dossier éditorial | Conforme | — | — | — |
-| Export PDF, Word, texte | **Défectueuse** | Espaces insécables et mises en forme perdues | Corriger la conversion | P1 |
-| Export EPUB | **Défectueuse** | Chapitres absents du sommaire | Sommaire à deux niveaux | P1 |
+| Export PDF, Word, texte | Fonctionnelle mais perfectible | ~~Espaces insécables et mises en forme perdues~~ (P1-3) ; tableaux et images réduits | Exporter les tableaux | P3 |
+| Export EPUB | Fonctionnelle mais perfectible | ~~Chapitres absents du sommaire~~ (P1-3) ; langue de l'interface | Langue par projet | P3 |
 | Continuité | Conforme | — | — | — |
 | Manga : scénario de page | Fonctionnelle mais perfectible | Un double envoi peut créer des doublons en corbeille [C] | Bloquer l'envoi en cours | P2 |
 | Manga : chemin de fer | Conforme | — | — | — |
@@ -300,7 +320,7 @@ La pondération est un repère, pas une mesure.
 - **Cause :** la saisie est oubliée avant la fin de l'écriture (`src/components/workspace/views/StickyWallView.tsx:74`).
 - **Correction :** ne l'oublier qu'après le succès.
 
-**6. Exports du roman dégradés [V], P1**
+**6. Exports du roman dégradés [V], P1 : ✅ corrigé (P1-3)**
 - **Étapes :** exporter un texte avec espaces insécables, puis un roman à parties et chapitres en EPUB.
 - **Actuel :** espaces insécables, centrage, listes, citations, texte barré et exposants perdus. Le sommaire EPUB ne contient que les parties.
 - **Cause :** `src/lib/novelExport.ts:91` et `src/lib/epubExport.ts:44`.
@@ -411,7 +431,7 @@ Sur 87 écrans parcourus (roman et série), seuls l'éditeur du synopsis et les 
 |---|---|---|---|---|---|
 | ✅ **P1-1** Tests et CI | Fait | Voir « Suivi des corrections » | — | Faible | Toutes les étapes de la CI passent |
 | ✅ **P1-2** Statut exact | Fait : voir « Suivi des corrections » | `saveStatus.ts`, `client.ts` | P0-3 | Faible | Chaque échec s'affiche |
-| **P1-3** Exports | Espaces, mises en forme, sommaire, auteur | `novelExport.ts`, `epubExport.ts`, `ManuscriptView.tsx` | — | Moyenne | Tests, et ouverture dans Word et une liseuse |
+| ✅ **P1-3** Exports | Fait : voir « Suivi des corrections » | `novelExport.ts`, `epubExport.ts`, `sanitizeHtml.ts`, `ManuscriptView.tsx`, `StoryReadView.tsx` | — | Moyenne | Tests, et ouverture dans Word et une liseuse |
 | **P1-4** Copies hors disque | Dossier au choix ; `.ganix` avec mot de passe | `backup_service.rs`, `ganix_service/` | P0-2 | Moyenne | Projet retrouvé sur un autre ordinateur |
 | **P1-5** Diffusion | Signature et mise à jour intégrée | `tauri.conf.json`, CI | Certificat | Moyenne | Installation et mise à jour sans alerte |
 
@@ -440,4 +460,4 @@ Sur 87 écrans parcourus (roman et série), seuls l'éditeur du synopsis et les 
 | Ménage | Documentation, dossiers de tests, « Bientôt » | `FONCTIONNALITES.md`, tests Rust | — |
 | Nouvelles fonctions | Section C, dans l'ordre d'importance | Selon la fonction | P0 et P1 |
 
-**Ordre :** ~~P1-1~~ → ~~P0-3~~ → ~~P0-1~~ → ~~P0-2~~ → ~~P1-2~~ → P1-3 → P1-4 → P1-5 → P2 → P3.
+**Ordre :** ~~P1-1~~ → ~~P0-3~~ → ~~P0-1~~ → ~~P0-2~~ → ~~P1-2~~ → ~~P1-3~~ → P1-4 → P1-5 → P2 → P3.
