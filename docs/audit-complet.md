@@ -11,7 +11,7 @@
 |---|---|---|
 | **P1-1** Tests et CI | ✅ Corrigé et validé | 23 décembre 2026 |
 | **P0-3** Saisies perdues (trame, arcs, post-it, fiches) | ✅ Corrigé et validé | 25 décembre 2026 |
-| **P0-1** Restauration d'une base abîmée | À faire | |
+| **P0-1** Restauration d'une base abîmée | ✅ Corrigé et validé | 25 décembre 2026 |
 | **P0-2** Protection d'`app.db` | À faire | |
 | **P1-2** Statut exact dans la barre d'état | À faire | |
 | **P1-3** Exports du roman | À faire | |
@@ -62,18 +62,37 @@ Chaque perte a d'abord été reproduite par un test qui échoue, puis corrigée.
 - Les refus et les lenteurs sont simulés dans la page ; un vrai disque plein n'a pas été essayé.
 - L'oubli après une restauration ou un import est testé sur la file seule, pas de bout en bout dans l'application.
 
+### P0-1 : restauration d'une base abîmée
+
+| Problème | Cause | Correction | Preuve |
+|---|---|---|---|
+| Copie saine refusée quand la base est abîmée ou absente | GANIS copiait d'abord l'état actuel, illisible | Base vraiment abîmée (contrôle d'intégrité) : renommée `project.db.illisible-<date>`, jamais effacée, puis copie restaurée. Base saine mais copie préalable impossible : refus, rien n'est touché | 5 tests Rust échouaient, tous passent |
+| Base vidée (0 octet) ouverte comme un projet vide | Seule l'existence du fichier était vérifiée | Signalée comme introuvable, et restaurable | `an_emptied_database_is_reported_and_can_be_restored` |
+| Copies accessibles seulement depuis le projet ouvert | Un seul écran | Menu « ⋯ » de la carte, et bouton « Restaurer une copie » quand l'ouverture échoue | `restore.spec.ts`, 3 parcours |
+| Conseil trompeur (« exportez le projet ») | Erreur générale | Message propre aux données illisibles | `projectStore.test.ts` |
+| Projet refermé, mais fichier encore ouvert (bug 16) | `close()` de sqlx 0.8.6 peut oublier une connexion en train d'être rendue | `close_db` referme jusqu'à la dernière ; aussi pour l'import et la déconnexion | Échec après 74 et 120 fermetures avant ; 3 × 200 sans échec après |
+| Question affichée derrière une autre fenêtre, Échap reçu par celle du dessous | Ordre d'affichage et de réception du clavier | Question placée après les pages ; seule la fenêtre la plus récente reçoit le clavier | `dialog.test.tsx`, échouait avant |
+
+**Restes connus**
+
+- Si un autre programme verrouille la base plus d'une seconde pendant le remplacement, la restauration échoue. L'ancienne base peut alors avoir déjà été écrasée par des zéros ; son contenu est dans la copie faite juste avant, et une nouvelle restauration suffit [C].
+- Les bases mises de côté restent dans le dossier du projet jusqu'à sa suppression définitive : aucun écran ne les liste.
+- Un projet abîmé seulement en partie peut s'ouvrir quand même. Ses copies restent accessibles par le menu de sa carte, mais aucun bandeau ne le signale.
+- Vitest lancé pendant une compilation dépasse parfois son délai de 5 s sur cet ordinateur (3 tests, puis 1). La suite passe en entier avec deux processus (`--maxWorkers=2`).
+- Sans `app.db`, ses clés manquent et aucune copie ne s'ouvre : c'est P0-2.
+
 ---
 
 ## A. Diagnostic général
 
-GANIS est un logiciel avancé et sérieux, proche d'une version publiable. Ses parcours normaux fonctionnent. Ses faiblesses apparaissent quand quelque chose se passe mal : base abîmée, écriture refusée, fermeture rapide.
+GANIS est un logiciel avancé et sérieux, proche d'une version publiable. Ses parcours normaux fonctionnent. Ses faiblesses apparaissent quand quelque chose se passe mal. Les bases de projet abîmées, les écritures refusées et les fermetures rapides sont corrigées ; la perte d'`app.db` reste à traiter.
 
-**Note : 77/100** (73 à l'audit, 75 après P1-1)
+**Note : 79/100** (73 à l'audit, 75 après P1-1, 77 après P0-3)
 
 | Critère | Note |
 |---|---|
 | Fonctionnalités | 20/25 |
-| Fiabilité des données | 14/20 (12 avant P0-3) |
+| Fiabilité des données | 16/20 (12 à l'audit, 14 après P0-3) |
 | Sécurité | 12/15 |
 | UX et accessibilité | 12/15 |
 | Code et maintenabilité | 8/10 |
@@ -84,27 +103,28 @@ La pondération est un repère, pas une mesure.
 
 **Risques majeurs**
 
-1. Une copie de sécurité saine ne peut pas être restaurée quand la base est abîmée.
+1. ~~Une copie de sécurité saine ne peut pas être restaurée quand la base est abîmée.~~ Corrigé (P0-1).
 2. La base centrale `app.db` n'est copiée nulle part. Sans elle, tous les projets privés sont illisibles.
 3. ~~La trame, les arcs et les post-it peuvent perdre du texte.~~ Corrigé (P0-3).
 4. ~~La suite de tests s'arrête au 10ᵉ test sur 78.~~ Corrigé (P1-1).
 
 ### Contrôles
 
-| Contrôle | À l'audit | Après P1-1 | Après P0-3 |
-|---|---|---|---|
-| Typage, ESLint, build Rust, `cargo fmt` | ✅ | ✅ | ✅ |
-| Vitest | ✅ 547 | ✅ 547 | ✅ 568 |
-| Tests Rust | ✅ 321, 6 ignorés | ✅ 322, 6 ignorés | ✅ 323, 6 ignorés |
-| Types générés | ✅ | ✅ | ✅ |
-| Playwright : premier lancement et paquets | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 |
-| Playwright : suite principale | ❌ 9 réussis, 1 échec, 68 non lancés | ✅ 78 sur 78, deux fois | ✅ 78 sur 78 |
-| Playwright : saisies (`saves.spec.ts`) | — | — | ✅ 11 sur 11, deux fois |
-| Playwright : tests visuels | ❌ bloqués à la 1ʳᵉ étape | ✅ 10 sur 10, deux fois | ✅ 10 sur 10 |
-| Prettier | ❌ 5 fichiers | ✅ | ✅ |
-| Clippy (Rust 1.99) | ❌ 24 erreurs | ✅ | ✅ |
-| `npm audit` | ❌ 1 alerte haute | ✅ | Non relancé : aucune dépendance changée |
-| `cargo audit` | ✅ 2 avis ignorés et justifiés | ✅ inchangé | Non relancé : aucune dépendance changée |
+| Contrôle | À l'audit | Après P1-1 | Après P0-3 | Après P0-1 |
+|---|---|---|---|---|
+| Typage, ESLint, build Rust, `cargo fmt` | ✅ | ✅ | ✅ | ✅ |
+| Vitest | ✅ 547 | ✅ 547 | ✅ 568 | ✅ 575 |
+| Tests Rust | ✅ 321, 6 ignorés | ✅ 322, 6 ignorés | ✅ 323, 6 ignorés | ✅ 330, 6 ignorés |
+| Types générés | ✅ | ✅ | ✅ | ✅ |
+| Playwright : premier lancement et paquets | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 |
+| Playwright : suite principale | ❌ 9 réussis, 1 échec, 68 non lancés | ✅ 78 sur 78, deux fois | ✅ 78 sur 78 | ✅ 78 sur 78 |
+| Playwright : saisies (`saves.spec.ts`) | — | — | ✅ 11 sur 11, deux fois | ✅ 11 sur 11 |
+| Playwright : restauration (`restore.spec.ts`) | — | — | — | ✅ 3 sur 3, deux fois |
+| Playwright : tests visuels | ❌ bloqués à la 1ʳᵉ étape | ✅ 10 sur 10, deux fois | ✅ 10 sur 10 | ✅ 10 sur 10 |
+| Prettier | ❌ 5 fichiers | ✅ | ✅ | ✅ |
+| Clippy (Rust 1.99) | ❌ 24 erreurs | ✅ | ✅ | ✅ |
+| `npm audit` | ❌ 1 alerte haute | ✅ | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée |
+| `cargo audit` | ✅ 2 avis ignorés et justifiés | ✅ inchangé | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée |
 
 **Non testé :** macOS et Linux, version publiée, CI sur GitHub, vraie coupure de courant, vrai disque plein (refus d'écriture simulés), corruption au milieu d'`app.db`, récupération par e-mail, lecteur d'écran, ouverture des exports dans Word ou une liseuse.
 
@@ -185,7 +205,7 @@ La pondération est un repère, pas une mesure.
 | Enregistrement automatique | À revoir architecturalement | Plusieurs mécanismes, pas la même sûreté | Un seul mécanisme | P0 |
 | Barre d'état | **Défectueuse** | Ignore certains échecs | Compléter la liste des commandes | P1 |
 | Copies de sécurité | Incomplète | Sur le même disque, sans `app.db` | Voir P0-2 et P1-4 | P0 |
-| Restauration | **Défectueuse** | Impossible si la base est abîmée | Voir P0-1 | P0 |
+| Restauration | Conforme | ~~Impossible si la base est abîmée~~ | Fait (P0-1) | — |
 | Changement de visibilité | Fonctionnelle mais perfectible | Rend les anciennes copies inutilisables | Prévenir et refaire une copie | P2 |
 | Thèmes et paquets | Fonctionnelle mais perfectible | Types annoncés « Bientôt » | Les masquer | P3 |
 | Aide et tutoriels | Conforme | — | — | — |
@@ -198,7 +218,7 @@ La pondération est un repère, pas une mesure.
 | Nom | Problème résolu | Importance | Module | Dépendances | Complexité |
 |---|---|---|---|---|---|
 | Copie d'`app.db` et kit de récupération | Perte de tous les projets privés | Indispensable | Sécurité | Clé d'appareil | Moyenne |
-| Restauration depuis le tableau de bord | Projet abîmé sans issue | Indispensable | Tableau de bord | P0-1 | Faible |
+| ✅ Restauration depuis le tableau de bord (faite) | Projet abîmé sans issue | Indispensable | Tableau de bord | P0-1 | Faible |
 | Copies vers un autre disque | Panne ou vol de l'ordinateur | Indispensable | Copies | P0-2 | Moyenne |
 | `.ganix` protégé par mot de passe | Export privé lisible par tous | Fortement recommandée | Import/export | — | Moyenne |
 | Installateur signé et mise à jour intégrée | Alertes Windows, versions périmées | Fortement recommandée | Diffusion | Certificat à acheter | Moyenne |
@@ -215,7 +235,7 @@ La pondération est un repère, pas une mesure.
 
 ## D. Bugs et anomalies
 
-**1. Restauration impossible quand la base est abîmée [V], P0**
+**1. Restauration impossible quand la base est abîmée [V], P0 : ✅ corrigé (P0-1)**
 - **Étapes :** faire une copie, abîmer ou supprimer `project.db`, restaurer la copie.
 - **Actuel :** refus, « Erreur d'accès aux données ». **Attendu :** le projet revient. Remise à la main, la copie fonctionne.
 - **Cause :** GANIS copie d'abord l'état actuel, donc la base illisible (`src-tauri/src/services/backup_service.rs:446`).
@@ -296,6 +316,10 @@ La pondération est un repère, pas une mesure.
 - **Cause :** `update_sticky` (`src-tauri/src/services/note_service.rs`) relisait toute la fiche puis la réécrivait.
 - **Correction faite :** une seule instruction, qui ne touche que les champs reçus.
 
+**16. Base encore ouverte après la fermeture d'un projet [V], P0 (trouvé pendant P0-1) : ✅ corrigé (P0-1)**
+- **Actuel :** de temps en temps, GANIS gardait lui-même `project.db` ouvert ; le fichier ne pouvait être ni remplacé ni supprimé. **Attendu :** toutes les connexions sont fermées.
+- **Cause :** `SqlitePool::close` de sqlx 0.8.6. **Correction :** `close_db` (`project_db.rs`).
+
 **15. Même construction ailleurs dans le moteur [C], P2 (trouvé pendant P0-3)**
 - **Où :** `update_note`, l'élément du plan (`structure_service.rs`), le dossier éditorial (`novel_service.rs`) et le projet (`project_service.rs`).
 - **Risque :** épingler une note à l'instant où son texte s'enregistre pourrait remettre l'ancien texte. Il faut deux écritures au même moment, ce qu'aucun geste ne provoque systématiquement ici. Non reproduit.
@@ -308,7 +332,7 @@ La pondération est un repère, pas une mesure.
 | Écran | Constat | Recommandation |
 |---|---|---|
 | Tableau de bord | Les quatre filtres ressemblent à des statistiques ; même icône pour tous les types | Sélecteur compact ; icône du type de projet |
-| Projet abîmé | Erreur dans la page, sans issue proposée | Bouton « Restaurer une copie » |
+| ✅ Projet abîmé | ~~Erreur dans la page, sans issue proposée~~ | Bouton « Restaurer une copie » (fait, P0-1) |
 | Messages d'erreur | Conseil générique, empilé à chaque échec | Un seul message, avec « Réessayer » |
 | Paramètres | Un interrupteur éteint est violet, il paraît allumé | Gris neutre quand il est éteint |
 | Paramètres, modules | Titre et ⓘ affichés deux fois | N'en garder qu'un |
@@ -344,7 +368,7 @@ Sur 87 écrans parcourus (roman et série), seuls l'éditeur du synopsis et les 
 | Action | Solution | Fichiers | Difficulté | Risque de régression | Validé quand |
 |---|---|---|---|---|---|
 | ✅ **P0-3** Saisies perdues | Fait | Voir « Suivi des corrections » | Moyenne | Moyen (annulation) | Refus et fermeture immédiate : rien n'est perdu |
-| **P0-1** Restauration | Copie préalable facultative ; accès depuis le tableau de bord et l'écran d'erreur | `backup_service.rs`, `BackupsSection.tsx`, `Dashboard.tsx` | Moyenne | Moyen | Base supprimée ou abîmée restaurée, avec tests |
+| ✅ **P0-1** Restauration | Fait : voir « Suivi des corrections » | `backup_service.rs`, `BackupsSection.tsx`, `Dashboard.tsx` | Moyenne | Moyen | Base supprimée ou abîmée restaurée, avec tests |
 | **P0-2** Protéger `app.db` | Copies tournantes, détection des projets orphelins, restauration guidée | `app_db.rs`, `lib.rs`, `setupStore.ts` | Élevée | Élevé (clés) | `app.db` retirée : alerte, puis projets retrouvés |
 
 ### P1 : important
@@ -382,4 +406,4 @@ Sur 87 écrans parcourus (roman et série), seuls l'éditeur du synopsis et les 
 | Ménage | Documentation, dossiers de tests, « Bientôt » | `FONCTIONNALITES.md`, tests Rust | — |
 | Nouvelles fonctions | Section C, dans l'ordre d'importance | Selon la fonction | P0 et P1 |
 
-**Ordre :** ~~P1-1~~ → ~~P0-3~~ → P0-1 → P0-2 → P1-2 → P1-3 → P1-4 → P1-5 → P2 → P3.
+**Ordre :** ~~P1-1~~ → ~~P0-3~~ → ~~P0-1~~ → P0-2 → P1-2 → P1-3 → P1-4 → P1-5 → P2 → P3.

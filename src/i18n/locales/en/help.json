@@ -572,7 +572,7 @@
           "Export templates (Project › Export templates) saves a .ganixpkg file with the way the project works: story structure, sheet templates, lists, glossary words. It holds no sheet and no text.",
           "Export data (Project › Export data) saves a .ganixpkg file with the sheets you tick: characters, places, items, wildlife, factions, peoples, magic, with their images and the links between them. Note: this file is not encrypted.",
           "Import a package (Project › Import a package) opens a .ganixpkg in the current project: GANIS tells by itself whether it holds templates or sheets, and you tick what you want. No existing sheet is replaced.",
-          "Backups (Project settings › Backups): GANIS copies the project on its own when it has changed, as often as set in Settings › Saving, when you sign out and before each update. Backups stay encrypted. “Back up now” makes one right away; “Restore” brings the project back to a backup, after copying its current state so you can return to it.",
+          "Backups (Project settings › Backups): GANIS copies the project on its own when it has changed, as often as set in Settings › Saving, when you sign out and before each update. Backups stay encrypted. “Back up now” makes one right away; “Restore” brings the project back to a backup, after copying its current state so you can return to it. If a project no longer opens, its backups can still be reached from the dashboard (the “⋯” menu on its card).",
           "GANIS works fully offline."
         ]
       },
@@ -700,7 +700,7 @@
         },
         {
           "q": "How do I go back to an older copy of my project?",
-          "a": "Project settings › Backups: pick the backup by its date and click “Restore”. The project's current state is copied first: you can return to it from the same list. For a single sheet, “Versions” in the sheet is enough."
+          "a": "Project settings › Backups: pick the backup by its date and click “Restore”. The project's current state is copied first: you can return to it from the same list. For a single sheet, “Versions” in the sheet is enough. If the project no longer opens: dashboard, “⋯” menu on its card › Backups; its unreadable database is set aside without being erased."
         },
         {
           "q": "How do I set how my exports look (font, line spacing, title page)?",

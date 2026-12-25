@@ -1,6 +1,6 @@
 import i18n from "@/i18n";
 import { create } from "zustand";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { forgetProjectSaves } from "@/lib/saveQueue";
 import { forgetSessionCaches } from "@/lib/sessionCache";
 import { useCharacterStore } from "@/stores/characterStore";
@@ -21,6 +21,13 @@ import { useProjectLogoStore } from "@/stores/projectLogoStore";
 import type { GanixImportMode, GanixImportOutcome, Project, ProjectStatus, ProjectType, ProjectVisibility } from "@/types";
 import { messageOf } from "@/stores/helpers";
 import { ignoreError } from "@/lib/problemReport";
+
+export interface OpenFailure {
+  projectId: string;
+  message: string;
+  /** Sa base est abîmée ou a disparu : une copie est proposée. */
+  damaged: boolean;
+}
 
 interface CreateProjectInput {
   name: string;
@@ -50,9 +57,12 @@ interface ProjectState {
   query: string;
   loading: boolean;
   error: string | null;
+  /** Dernier projet qui ne s'est pas ouvert, jusqu'à une ouverture réussie. */
+  openFailure: OpenFailure | null;
 
   setQuery: (query: string) => void;
   clearError: () => void;
+  clearOpenFailure: () => void;
 
   fetchProjects: () => Promise<void>;
 
@@ -95,16 +105,25 @@ interface ProjectState {
   reset: () => void;
 }
 
-const initial: Pick<ProjectState, "projects" | "currentProjectId" | "lastProjectId" | "query" | "loading" | "error" | "trash" | "trashLoading"> = {
+const initial: Pick<
+  ProjectState,
+  "projects" | "currentProjectId" | "lastProjectId" | "query" | "loading" | "error" | "openFailure" | "trash" | "trashLoading"
+> = {
   projects: [],
   currentProjectId: null,
   lastProjectId: null,
   query: "",
   loading: false,
   error: null,
+  openFailure: null,
   trash: [],
   trashLoading: false,
 };
+
+/** Vrai si la base du projet est abîmée ou a disparu. */
+function isDamaged(error: unknown): boolean {
+  return error instanceof ApiError && (error.key === "project.dataMissing" || error.key === "project.dataUnreadable");
+}
 
 /** Remplace un projet existant ou l'ajoute en tête de liste. */
 function upsert(projects: Project[], project: Project): Project[] {
@@ -135,6 +154,10 @@ export const useProjectStore = create<ProjectState>((set, get) => {
 
     clearError: () => {
       set({ error: null });
+    },
+
+    clearOpenFailure: () => {
+      set({ openFailure: null });
     },
 
     fetchProjects: async () => {
@@ -370,11 +393,17 @@ export const useProjectStore = create<ProjectState>((set, get) => {
           currentProjectId: id,
           lastProjectId: id,
           error: null,
+          openFailure: null,
         }));
 
         return project;
       } catch (error) {
-        return fail(error, i18n.t("errors:load.openProject"));
+        // Gardé à part de `error`, effacé à chaque lecture de la liste : le
+        // tableau de bord explique ainsi l'échec même en y revenant.
+        set({
+          openFailure: { projectId: id, message: messageOf(error, i18n.t("errors:load.openProject")), damaged: isDamaged(error) },
+        });
+        throw error;
       }
     },
 

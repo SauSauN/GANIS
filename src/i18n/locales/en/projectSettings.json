@@ -246,6 +246,7 @@
     "info": "GANIS backs up this project when it changed, at the frequency chosen in Settings › Saving, at sign-out and before each update of its database. Backups stay encrypted and are verified before being kept.",
     "empty": "No backup yet.",
     "emptyHint": "The first one will be made in a few minutes, or right now with “Back up now”.",
+    "emptyClosedHint": "GANIS makes them while the project is open. If you have a .ganix file, you can import it.",
     "backupNow": "Back up now",
     "backingUp": "Backing up…",
     "backedUp": "Backup made.",
@@ -253,12 +254,17 @@
     "restore": "Restore",
     "restoring": "Restoring…",
     "restored": "Project restored to the backup of {{date}}.",
+    "setAside": "Its previous state was unreadable: it was set aside in the project's folder, without being erased.",
     "restoreFailed": "The restore failed.",
     "beforeMigration": "Before update",
     "loadFailed": "The backup list could not be read.",
+    "dialog": {
+      "title": "Backups of “{{name}}”",
+      "description": "Go back to one of these backups, even if the project no longer opens."
+    },
     "confirm": {
       "title": "Restore this backup?",
-      "description": "The project will go back to its state of {{date}}. Its current state is backed up first: you can return to it from this list.",
+      "description": "The project will go back to its state of {{date}}. Its current state is backed up first: you can return to it from this list. If it is unreadable, it is set aside without being erased.",
       "confirm": "Restore"
     }
   }

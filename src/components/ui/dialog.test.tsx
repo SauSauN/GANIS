@@ -57,4 +57,38 @@ describe("Dialog", () => {
     fireEvent.keyDown(document, { key: "Escape" });
     expect(onClose).toHaveBeenCalledOnce();
   });
+
+  it("avec deux fenêtres superposées, seule la plus récente répond au clavier", () => {
+    const closeFirst = vi.fn();
+    const closeSecond = vi.fn();
+    const windows = (second: boolean) => (
+      <>
+        <Dialog open onOpenChange={closeFirst}>
+          <DialogTitle>Copies</DialogTitle>
+          <button type="button">Fermer</button>
+        </Dialog>
+        <Dialog role="alertdialog" open={second} onOpenChange={closeSecond}>
+          <DialogTitle>Restaurer ?</DialogTitle>
+          <button type="button">Annuler</button>
+          <button type="button">Restaurer</button>
+        </Dialog>
+      </>
+    );
+    const { rerender } = render(windows(false));
+    rerender(windows(true));
+
+    // Tab reste dans la question, sans revenir à la fenêtre du dessous.
+    screen.getByText("Annuler").focus();
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(document.activeElement).toBe(screen.getByText("Annuler"));
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(closeSecond).toHaveBeenCalledOnce();
+    expect(closeFirst).not.toHaveBeenCalled();
+
+    // La question fermée, la première fenêtre répond de nouveau.
+    rerender(windows(false));
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(closeFirst).toHaveBeenCalledOnce();
+  });
 });

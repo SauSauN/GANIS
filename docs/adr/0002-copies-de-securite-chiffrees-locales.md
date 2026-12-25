@@ -20,6 +20,11 @@ anciens exports `.ganix` du dossier `sauvegardes` étaient en clair.
   déconnexion, avant chaque migration (ADR 0003), avant une restauration.
 - Seules les plus récentes sont gardées ; la suppression définitive d'un
   projet efface ses copies.
+- **Restaurer n'exige pas que la base actuelle soit lisible.** Si elle est
+  abîmée ou absente (contrôle d'intégrité), elle ne peut pas être copiée :
+  elle est renommée `project.db.illisible-<date>`, jamais effacée, et la
+  copie prend sa place. Si elle est saine mais que la copie préalable échoue
+  (disque plein…), la restauration est refusée et rien n'est touché.
 
 ## Conséquences
 

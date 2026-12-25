@@ -89,6 +89,7 @@
     "nameTooLong": "Le nom du projet ne peut pas dépasser 200 caractères.",
     "descriptionTooLong": "La description ne peut pas dépasser {{max}} caractères.",
     "dataMissing": "Les données de ce projet sont introuvables.",
+    "dataUnreadable": "Les données de ce projet sont illisibles : son fichier est abîmé.",
     "purgePublicConfirm": "Ce projet public est partagé avec les autres personnes qui utilisent cet ordinateur : confirmez sa suppression définitive.",
     "makePrivateConfirm": "Pour rendre ce projet privé, retapez son nom : il ne sera plus accessible aux autres personnes qui utilisent cet ordinateur.",
     "imageNotFound": "Image introuvable.",
@@ -254,7 +255,8 @@
     },
     "project": {
       "notFound": "Il a peut-être été supprimé ou importé sous un autre nom : revenez au tableau de bord.",
-      "dataMissing": "Si vous avez une sauvegarde .ganix, importez-la depuis le tableau de bord."
+      "dataMissing": "Restaurez une copie de sécurité depuis le tableau de bord (menu « ⋯ » du projet), ou importez votre sauvegarde .ganix si vous en avez une.",
+      "dataUnreadable": "Restaurez une copie de sécurité depuis le tableau de bord (menu « ⋯ » du projet), ou importez votre sauvegarde .ganix si vous en avez une."
     },
     "recovery": {
       "invalid": "La clé figure dans le fichier enregistré à la création du compte (6 groupes de 6 caractères)."

@@ -2,7 +2,7 @@ import type { MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { enUS, fr } from "date-fns/locale";
-import { Archive, ArchiveRestore, Copy, Download, FileText, Globe, Lock, Pencil, Star, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, Copy, Download, FileText, Globe, History, Lock, Pencil, Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ActionMenu, type MenuItem } from "@/components/documents/ActionMenu";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,6 +23,8 @@ interface ProjectCardProps {
   onDuplicate: (project: Project) => void;
   /** Export en `.ganix` (facultatif). */
   onExport?: (project: Project) => void;
+  /** Copies de sécurité du projet (facultatif). */
+  onBackups?: (project: Project) => void;
   onDelete: (project: Project) => void;
 }
 
@@ -33,7 +35,18 @@ interface ProjectCardProps {
  * (favori, modifier) ; les autres sont dans le menu « ⋯ ». Les boutons
  * d'action bloquent la propagation pour ne pas déclencher l'ouverture.
  */
-export function ProjectCard({ project, busy = false, onOpen, onToggleFavorite, onToggleArchive, onEdit, onDuplicate, onExport, onDelete }: ProjectCardProps) {
+export function ProjectCard({
+  project,
+  busy = false,
+  onOpen,
+  onToggleFavorite,
+  onToggleArchive,
+  onEdit,
+  onDuplicate,
+  onExport,
+  onBackups,
+  onDelete,
+}: ProjectCardProps) {
   const { t, i18n } = useTranslation("projects");
 
   const dateLocale = i18n.resolvedLanguage === "en" ? DATE_LOCALES.en : DATE_LOCALES.fr;
@@ -49,6 +62,7 @@ export function ProjectCard({ project, busy = false, onOpen, onToggleFavorite, o
   const menuItems: MenuItem[] = [
     { id: "duplicate", label: t("card.duplicate"), icon: Copy, run: () => onDuplicate(project) },
     ...(onExport ? [{ id: "export", label: t("card.export"), icon: Download, run: () => onExport(project) }] : []),
+    ...(onBackups ? [{ id: "backups", label: t("card.backups"), icon: History, run: () => onBackups(project) }] : []),
     { id: "archive", label: archiveLabel, icon: project.isArchived ? ArchiveRestore : Archive, run: () => onToggleArchive(project) },
     { id: "delete", label: t("card.delete"), icon: Trash2, danger: true, separated: true, run: () => onDelete(project) },
   ];

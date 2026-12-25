@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDashboardIntent, useRegisterCommands } from "@/lib/commands";
 import { useNavigate } from "react-router-dom";
-import { Archive, ChevronDown, ChevronRight, Clock, FileUp, FolderOpen, Globe, Info, Lock, Plus, Search, Star, Trash2 } from "lucide-react";
+import { Archive, ChevronDown, ChevronRight, Clock, FileUp, FolderOpen, Globe, History, Info, Lock, Plus, Search, Star, Trash2 } from "lucide-react";
 import { GanixImportDialog } from "@/components/projects/GanixImportDialog";
 import { GANIX_OPENED_HERE } from "@/components/projects/GanixOpenListener";
+import { ProjectBackupsDialog } from "@/components/projects/ProjectBackupsDialog";
 import { ProjectCard, ProjectCardSkeleton } from "@/components/projects/ProjectCard";
 import { ProjectTrashList } from "@/components/projects/ProjectTrashList";
 import { SpaceInfoDialog } from "@/components/projects/SpaceInfoDialog";
@@ -25,7 +26,7 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import { usePendingVisibility } from "@/stores/pendingVisibilityStore";
 import { useProjectStore } from "@/stores/projectStore";
-import { toast } from "@/stores/toastStore";
+import { toast, useToastStore } from "@/stores/toastStore";
 import { fileNameOf, notifyError, notifyExported, notifyInfo } from "@/lib/notify";
 import type { GanixImportMode, GanixPreview, Project } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
@@ -67,6 +68,8 @@ export default function Dashboard() {
   const projects = useProjectStore((state) => state.projects);
   const loading = useProjectStore((state) => state.loading);
   const error = useProjectStore((state) => state.error);
+  const openFailure = useProjectStore((state) => state.openFailure);
+  const clearOpenFailure = useProjectStore((state) => state.clearOpenFailure);
   const fetchProjects = useProjectStore((state) => state.fetchProjects);
   const createProject = useProjectStore((state) => state.createProject);
   const updateProject = useProjectStore((state) => state.updateProject);
@@ -98,6 +101,8 @@ export default function Dashboard() {
   const [editing, setEditing] = useState<Project | null>(null);
   const [deleting, setDeleting] = useState<Project | null>(null);
   const [deletingBusy, setDeletingBusy] = useState(false);
+  /** Projet dont les copies de sécurité sont affichées. */
+  const [backupsOf, setBackupsOf] = useState<Project | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   // Retours d'action (erreurs, export, import) : en notification, pas dans
   // la page, pour que rien ne bouge.
@@ -196,6 +201,9 @@ export default function Dashboard() {
     [scoped],
   );
 
+  /** Projet qui ne s'est pas ouvert, s'il est toujours dans cet espace. */
+  const unopened = scoped.find((project) => project.id === openFailure?.projectId);
+
   const searching = search.trim() !== "";
 
   const showRecent = filter === "all" && !searching && recent.length > 0;
@@ -243,6 +251,15 @@ export default function Dashboard() {
     } catch (e) {
       setActionError(errorText(e, "dashboard:errors.openFailed"));
     }
+  }
+
+  /** Projet remis à l'état d'une copie : il peut s'ouvrir de nouveau. */
+  function handleRestored() {
+    setBackupsOf(null);
+    clearOpenFailure();
+    // Le message d'échec n'a plus lieu d'être.
+    useToastStore.getState().clear();
+    void fetchProjects();
   }
 
   /** Exporte un projet en `<nom du projet>.ganix`. */
@@ -434,6 +451,7 @@ export default function Dashboard() {
           )
         }
         onEdit={openEditDialog}
+        onBackups={setBackupsOf}
         onDuplicate={(item) => void run(item, () => duplicateProject(item.id))}
         onExport={handleExport}
         onDelete={setDeleting}
@@ -560,6 +578,25 @@ export default function Dashboard() {
             </div>
           )}
 
+          {/* Projet qui ne s'ouvre pas : pourquoi, et une issue. */}
+          {openFailure && unopened && (
+            <div
+              role="alert"
+              className="mt-6 flex flex-wrap items-center gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+            >
+              <div className="min-w-0 flex-1 basis-80">
+                <p className="font-medium">{t("openFailure.title", { name: unopened.name })}</p>
+                <p>{openFailure.message}</p>
+              </div>
+              {openFailure.damaged && (
+                <Button type="button" variant="outline" className="text-foreground" onClick={() => setBackupsOf(unopened)}>
+                  <History className="mr-2 h-4 w-4" />
+                  {t("openFailure.restore")}
+                </Button>
+              )}
+            </div>
+          )}
+
           {/* Filtres avec compteurs */}
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {filters.map(({ id, label, count, icon: Icon }) => (
@@ -677,6 +714,8 @@ export default function Dashboard() {
       <ProjectFormDialog open={formOpen} onOpenChange={setFormOpen} project={editing} onSubmit={handleSubmit} />
 
       {/* Import .ganix : aperçu et confirmation */}
+      <ProjectBackupsDialog project={backupsOf} onClose={() => setBackupsOf(null)} onRestored={handleRestored} />
+
       <GanixImportDialog preview={preview} onConfirm={handleConfirmImport} onCancel={handleCancelImport} />
 
       {/* Confirmation de suppression */}

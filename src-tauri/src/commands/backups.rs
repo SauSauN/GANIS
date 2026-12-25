@@ -28,13 +28,14 @@ pub async fn create_project_backup(state: State<'_, AppState>, project_id: Strin
 }
 
 /// Remet le projet dans l'état d'une copie ; retourne la copie de l'état
-/// d'avant la restauration.
+/// d'avant la restauration, ou rien si cet état était illisible (la base
+/// abîmée est alors mise de côté).
 #[tauri::command(rename_all = "camelCase")]
 pub async fn restore_project_backup(
     state: State<'_, AppState>,
     project_id: String,
     file_name: String,
-) -> AppResult<BackupInfo> {
+) -> AppResult<Option<BackupInfo>> {
     let viewer = state.viewer().await;
     backup_service::restore_backup(&state, &project_id, &file_name, &viewer).await
 }

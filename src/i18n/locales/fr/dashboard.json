@@ -54,6 +54,10 @@
     "deleteFailed": "Suppression du projet impossible.",
     "restoreFailed": "Restauration impossible."
   },
+  "openFailure": {
+    "title": "« {{name}} » ne s'ouvre pas.",
+    "restore": "Restaurer une copie"
+  },
   "delete": {
     "title": "Mettre ce projet à la corbeille ?",
     "description": "Le projet « {{name}} » quitte la liste. Vous pourrez le restaurer depuis la corbeille pendant 30 jours ; ensuite, il sera supprimé définitivement.",

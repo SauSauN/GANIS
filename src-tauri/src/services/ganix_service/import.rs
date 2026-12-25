@@ -434,7 +434,7 @@ pub(super) async fn replace_project(
     match prepare_database(&staged.join(STAGED_DB), &incoming, &project_key).await {
         Ok(new_pool) => {
             let kept = crate::services::structure_service::keep_legacy_template(&new_pool, &info.kind).await;
-            new_pool.close().await;
+            crate::db::project_db::close_db(&new_pool).await;
             if let Err(error) = kept {
                 let _ = std::fs::remove_dir_all(&incoming);
                 return Err(error);
@@ -449,7 +449,7 @@ pub(super) async fn replace_project(
     // 3. Échange, verrou tenu : aucune ouverture du projet entre-temps.
     let mut pools = state.project_pools.lock().await;
     if let Some(old_pool) = pools.remove(&existing.id) {
-        old_pool.close().await;
+        crate::db::project_db::close_db(&old_pool).await;
     }
 
     let install_failed = |e: std::io::Error| io_error("INSTALL_FAILED", e);

@@ -53,17 +53,37 @@ pub async fn open_db(db_path: &Path, key: Option<&SecretKey>) -> AppResult<Sqlit
     // migration ratée ne doit jamais laisser un projet sans retour).
     if let Some(key) = key {
         if let Err(error) = crate::services::backup_service::backup_before_migration(&pool, db_path, key).await {
-            pool.close().await;
+            close_db(&pool).await;
             return Err(error);
         }
     }
 
     if let Err(error) = run_migrations(&pool, &PROJECT_MIGRATOR).await {
-        pool.close().await;
+        close_db(&pool).await;
         return Err(error);
     }
 
     Ok(pool)
+}
+
+/// Ferme toutes les connexions à une base de projet.
+///
+/// `SqlitePool::close` (sqlx 0.8) peut rendre la main alors qu'une connexion,
+/// en train d'être rendue, reste ouverte : le fichier ne peut alors être ni
+/// remplacé ni supprimé. Un nouvel appel la ferme.
+pub async fn close_db(pool: &SqlitePool) {
+    /// Au plus 5 secondes, pour ne jamais bloquer GANIS.
+    const ATTEMPTS: u32 = 500;
+
+    pool.close().await;
+    for _ in 0..ATTEMPTS {
+        if pool.size() == 0 {
+            return;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+        pool.close().await;
+    }
+    tracing::warn!("Connexion à la base d'un projet restée ouverte");
 }
 
 /// Vrai si le fichier existe et s'ouvre avec cette clé (lecture seule,
@@ -90,6 +110,66 @@ pub async fn opens_with_key(db_path: &Path, key: &SecretKey) -> bool {
 
     let _ = conn.close().await;
     readable
+}
+
+/// Contrôle le contenu d'une base : `Some(détail)` si elle est abîmée ou a
+/// disparu, `None` si elle est saine.
+///
+/// Ni migration ni création : une base saine que cette version de GANIS ne
+/// sait pas ouvrir reste « saine ». Un empêchement qui ne dit rien du
+/// contenu (fichier occupé, disque plein, accès refusé) est une erreur.
+pub async fn damage_of(db_path: &Path, key: &SecretKey) -> AppResult<Option<String>> {
+    use sqlx::{ConnectOptions, Connection};
+
+    // Absente, ou vidée : SQLite prendrait un fichier vide pour une base neuve.
+    if !has_content(db_path) {
+        return Ok(Some("Fichier absent ou vide".to_owned()));
+    }
+
+    let options = SqliteConnectOptions::new()
+        .filename(db_path)
+        .pragma("key", key.sqlcipher_pragma().to_string())
+        .create_if_missing(false);
+
+    let checked = async {
+        let mut conn = options.connect().await?;
+        let checked = async {
+            let integrity: String = sqlx::query_scalar("PRAGMA integrity_check").fetch_one(&mut conn).await?;
+            // Une base de projet garde toujours l'historique de ses migrations.
+            let migrations: i64 =
+                sqlx::query_scalar("SELECT count(*) FROM _sqlx_migrations").fetch_one(&mut conn).await?;
+            Ok::<_, sqlx::Error>((integrity, migrations))
+        }
+        .await;
+        let _ = conn.close().await;
+        checked
+    }
+    .await;
+
+    match checked {
+        Ok((integrity, migrations)) if integrity == "ok" && migrations > 0 => Ok(None),
+        Ok((integrity, migrations)) => Ok(Some(format!("Intégrité : {integrity} ; migrations : {migrations}"))),
+        Err(e) if is_about_access(&e) => Err(AppError::database(&e).with_detail(format!("Contrôle de la base : {e}"))),
+        Err(e) => Ok(Some(e.to_string())),
+    }
+}
+
+/// Vrai si le fichier existe et n'est pas vide.
+pub fn has_content(db_path: &Path) -> bool {
+    std::fs::metadata(db_path).is_ok_and(|meta| meta.is_file() && meta.len() > 0)
+}
+
+/// Vrai si l'erreur vient de l'accès au fichier, et non de son contenu.
+fn is_about_access(error: &sqlx::Error) -> bool {
+    /// Codes SQLite : PERM, BUSY, LOCKED, READONLY, FULL, CANTOPEN, AUTH.
+    const ACCESS_CODES: [i64; 7] = [3, 5, 6, 8, 13, 14, 23];
+
+    let Some(database) = error.as_database_error() else {
+        return true;
+    };
+
+    // Code étendu : le code principal est dans l'octet de poids faible.
+    database.code().and_then(|code| code.parse::<i64>().ok()).is_some_and(|code| ACCESS_CODES.contains(&(code & 0xff)))
 }
 
 /// Initialise ou ouvre la base chiffrée d'un projet.

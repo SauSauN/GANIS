@@ -572,7 +572,7 @@
           "Exporter des modèles (Projet › Exporter des modèles) enregistre un fichier .ganixpkg avec la façon de travailler du projet : découpage, modèles de fiches, listes, mots du glossaire. Il ne contient aucune fiche ni aucun texte.",
           "Exporter des données (Projet › Exporter des données) enregistre un fichier .ganixpkg avec les fiches que vous cochez : personnages, lieux, objets, faune et flore, factions, peuples, magie, avec leurs images et les liens entre elles. Attention : ce fichier n'est pas chiffré.",
           "Importer un paquet (Projet › Importer un paquet) ouvre un .ganixpkg dans le projet ouvert : GANIS reconnaît seul s'il contient des modèles ou des fiches, et vous cochez ce que vous voulez reprendre. Aucune fiche existante n'est remplacée.",
-          "Copies de sécurité (Paramètres du projet › Copies de sécurité) : GANIS copie le projet tout seul quand il a changé, à la fréquence choisie dans Paramètres › Enregistrement, à la déconnexion et avant chaque mise à jour. Les copies restent chiffrées. « Faire une copie maintenant » en crée une tout de suite ; « Restaurer » ramène le projet à l'état d'une copie, après avoir copié son état actuel pour pouvoir y revenir.",
+          "Copies de sécurité (Paramètres du projet › Copies de sécurité) : GANIS copie le projet tout seul quand il a changé, à la fréquence choisie dans Paramètres › Enregistrement, à la déconnexion et avant chaque mise à jour. Les copies restent chiffrées. « Faire une copie maintenant » en crée une tout de suite ; « Restaurer » ramène le projet à l'état d'une copie, après avoir copié son état actuel pour pouvoir y revenir. Si un projet ne s'ouvre plus, ses copies restent accessibles depuis le tableau de bord (menu « ⋯ » de sa carte).",
           "GANIS fonctionne entièrement hors ligne."
         ]
       },
@@ -700,7 +700,7 @@
         },
         {
           "q": "Comment revenir à une ancienne copie de mon projet ?",
-          "a": "Paramètres du projet › Copies de sécurité : choisissez la copie à sa date et cliquez sur « Restaurer ». L'état actuel du projet est d'abord copié : vous pourrez y revenir depuis la même liste. Pour une seule fiche, « Versions » dans la fiche suffit."
+          "a": "Paramètres du projet › Copies de sécurité : choisissez la copie à sa date et cliquez sur « Restaurer ». L'état actuel du projet est d'abord copié : vous pourrez y revenir depuis la même liste. Pour une seule fiche, « Versions » dans la fiche suffit. Si le projet ne s'ouvre plus : tableau de bord, menu « ⋯ » de sa carte › Copies de sécurité ; sa base illisible est mise de côté sans être effacée."
         },
         {
           "q": "Comment régler l'apparence de mes exports (police, interligne, page de titre) ?",

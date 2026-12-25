@@ -54,6 +54,10 @@
     "deleteFailed": "Unable to delete the project.",
     "restoreFailed": "Could not restore."
   },
+  "openFailure": {
+    "title": "“{{name}}” does not open.",
+    "restore": "Restore a backup"
+  },
   "delete": {
     "title": "Move this project to the trash?",
     "description": "“{{name}}” will leave the list. You can restore it from the trash for 30 days; after that it will be permanently deleted.",

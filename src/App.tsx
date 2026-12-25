@@ -48,7 +48,6 @@ export default function App() {
       <TextEditMenu />
       <HelpDialogs />
       <Toaster />
-      <GlobalConfirm />
       <TitleTooltips />
 
       {/* Avancement de l'export / import .ganix */}
@@ -142,6 +141,9 @@ export default function App() {
           </SetupGate>
         </ErrorBoundary>
       </div>
+
+      {/* Après les pages : la question passe au-dessus de leurs fenêtres. */}
+      <GlobalConfirm />
     </div>
   );
 }

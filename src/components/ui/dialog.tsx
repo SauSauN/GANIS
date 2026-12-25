@@ -82,6 +82,9 @@ export function keepFocusInside(e: KeyboardEvent, panel: HTMLElement) {
   }
 }
 
+/** Fenêtres ouvertes, de la plus ancienne à la plus récente. */
+const openDialogs: symbol[] = [];
+
 function Dialog({ open, onOpenChange, children, className, guardInput = true, role = "dialog", inspector = false }: DialogProps) {
   const { t } = useTranslation("common");
   const panelRef = React.useRef<HTMLDivElement>(null);
@@ -145,6 +148,9 @@ function Dialog({ open, onOpenChange, children, className, guardInput = true, ro
   React.useEffect(() => {
     if (!open) return;
 
+    const id = Symbol("dialog");
+    openDialogs.push(id);
+
     const panel = panelRef.current;
 
     const focusables = () => (panel ? Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)) : []);
@@ -154,8 +160,10 @@ function Dialog({ open, onOpenChange, children, className, guardInput = true, ro
     if (!panel?.contains(document.activeElement)) (focusables()[0] ?? panel)?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
+      // Fenêtres superposées : seule la plus récente traite le clavier.
+      if (openDialogs[openDialogs.length - 1] !== id) return;
+
       if (e.key === "Escape") {
-        // Une seule fenêtre (la plus récente) traite Échap.
         e.stopImmediatePropagation();
         requestCloseRef.current();
         return;
@@ -170,6 +178,7 @@ function Dialog({ open, onOpenChange, children, className, guardInput = true, ro
     document.addEventListener("keydown", onKeyDown);
 
     return () => {
+      openDialogs.splice(openDialogs.indexOf(id), 1);
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [open, inPanel, slot?.element]);

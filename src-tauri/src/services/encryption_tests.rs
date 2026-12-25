@@ -1325,7 +1325,7 @@ async fn restoring_a_backup_brings_back_its_content_and_keeps_the_current_state(
     let first = backup_service::backup_project(&env.state, &id, &viewer).await.unwrap();
 
     set_text(&env, &id, "Version 2").await;
-    let safety = backup_service::restore_backup(&env.state, &id, &first.file_name, &viewer).await.unwrap();
+    let safety = backup_service::restore_backup(&env.state, &id, &first.file_name, &viewer).await.unwrap().unwrap();
 
     // Le projet est revenu à la version 1…
     assert_eq!(current_text(&env, &id).await, "Version 1");
@@ -1404,9 +1404,188 @@ async fn an_interrupted_restore_is_finished_at_the_next_opening() {
     .unwrap();
     for suffix in ["", "-wal", "-shm"] {
         // Fichier absent (-wal, -shm) : rien à faire ; encore ouvert : réessayé.
-        let _ = project_storage::retry_locked(|| std::fs::remove_file(dir.join(format!("project.db{suffix}"))));
+        let path = dir.join(format!("project.db{suffix}"));
+        for _ in 0..10 {
+            let _ = project_storage::retry_locked(|| std::fs::remove_file(&path));
+            if !path.exists() {
+                break;
+            }
+        }
+        assert!(!path.exists(), "{} encore verrouillé", path.display());
     }
 
     assert_eq!(current_text(&env, &id).await, "Avant");
     assert!(!dir.join("project.db.restoring").exists());
+}
+
+// ----------------------------------------------------------------------------
+// Restauration d'un projet dont la base est abîmée ou a disparu
+// ----------------------------------------------------------------------------
+
+/// Projet public avec un texte assez long pour occuper plusieurs pages, sa
+/// copie de sécurité, et sa base refermée. Rend l'identifiant, le nom de la
+/// copie et le chemin de la base.
+async fn project_with_copy(env: &TestEnv) -> (String, String, std::path::PathBuf) {
+    let id = create_public_project_with_text(env, "Abîmé", &long_text()).await;
+    let viewer = env.state.viewer().await;
+    let copy = backup_service::backup_project(&env.state, &id, &viewer).await.unwrap();
+    // Fermer reporte le journal WAL dans la base.
+    project_storage::close_pool(&env.state, &id).await;
+    let db = project_storage::project_dir(&env.state, &id).unwrap().join("project.db");
+    (id, copy.file_name, db)
+}
+
+fn long_text() -> String {
+    "Le chapitre que personne ne veut perdre. ".repeat(2_000)
+}
+
+/// Écrase une partie de la base avec des octets sans signification.
+fn damage(db: &std::path::Path, from: u64, len: usize) {
+    use std::io::{Seek, SeekFrom, Write};
+    let mut file = std::fs::OpenOptions::new().write(true).open(db).unwrap();
+    file.seek(SeekFrom::Start(from)).unwrap();
+    file.write_all(&vec![0xA5u8; len]).unwrap();
+}
+
+/// Restaure un projet dont la base ne peut pas être copiée d'abord.
+async fn restore(env: &TestEnv, id: &str, copy: &str) {
+    let viewer = env.state.viewer().await;
+    let safety = backup_service::restore_backup(&env.state, id, copy, &viewer).await.unwrap();
+    assert!(safety.is_none());
+}
+
+/// Fichiers mis de côté par une restauration.
+fn set_aside(db: &std::path::Path) -> Vec<std::path::PathBuf> {
+    std::fs::read_dir(db.parent().unwrap())
+        .unwrap()
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.file_name().unwrap().to_string_lossy().starts_with("project.db.illisible-"))
+        .collect()
+}
+
+#[tokio::test]
+async fn a_backup_can_be_restored_when_the_database_is_unreadable() {
+    let env = env().await;
+    let (id, copy, db) = project_with_copy(&env).await;
+    damage(&db, 0, 4096);
+    let damaged = std::fs::read(&db).unwrap();
+    // L'interface propose alors une copie, au lieu d'une erreur générale.
+    let error = project_storage::pool_for_request(&env.state, &id).await.unwrap_err();
+    assert_eq!(error.key, Some("project.dataUnreadable"));
+
+    restore(&env, &id, &copy).await;
+
+    assert_eq!(current_text(&env, &id).await, long_text());
+    // La base illisible n'est pas effacée : elle est mise de côté, intacte.
+    let kept = set_aside(&db);
+    assert_eq!(kept.len(), 1);
+    assert_eq!(std::fs::read(&kept[0]).unwrap(), damaged);
+}
+
+#[tokio::test]
+async fn a_backup_can_be_restored_when_the_middle_of_the_database_is_damaged() {
+    let env = env().await;
+    let (id, copy, db) = project_with_copy(&env).await;
+    // Tout sauf la première page : la base s'ouvre peut-être, mais ne se lit plus.
+    let size = std::fs::metadata(&db).unwrap().len();
+    damage(&db, 4096, (size - 4096) as usize);
+
+    restore(&env, &id, &copy).await;
+
+    assert_eq!(current_text(&env, &id).await, long_text());
+    assert_eq!(set_aside(&db).len(), 1);
+}
+
+#[tokio::test]
+async fn a_backup_can_be_restored_when_the_database_is_gone() {
+    let env = env().await;
+    let (id, copy, db) = project_with_copy(&env).await;
+    std::fs::remove_file(&db).unwrap();
+    restore(&env, &id, &copy).await;
+    assert_eq!(current_text(&env, &id).await, long_text());
+
+    // Même quand tout le dossier du projet a disparu.
+    project_storage::close_pool(&env.state, &id).await;
+    crate::utils::remove_dir_eventually(db.parent().unwrap()).await;
+    assert!(!db.exists());
+    restore(&env, &id, &copy).await;
+    assert_eq!(current_text(&env, &id).await, long_text());
+}
+
+#[tokio::test]
+async fn an_emptied_database_is_reported_and_can_be_restored() {
+    let env = env().await;
+    let (id, copy, db) = project_with_copy(&env).await;
+    // Fichier vidé, comme après une coupure de courant.
+    std::fs::write(&db, b"").unwrap();
+
+    // Signalé, au lieu d'ouvrir un projet vide qui masquerait la perte.
+    let error = project_storage::pool_for_request(&env.state, &id).await.unwrap_err();
+    assert_eq!(error.key, Some("project.dataMissing"));
+
+    restore(&env, &id, &copy).await;
+    assert_eq!(current_text(&env, &id).await, long_text());
+}
+
+#[tokio::test]
+async fn a_private_project_can_be_restored_when_its_database_is_unreadable() {
+    let env = env().await;
+    register_alice(&env).await;
+    login(&env, "alice", "plume-violette-1").await;
+    let id = create_project_with_text(&env, "Roman d'Alice", "Chapitre secret").await;
+    let viewer = env.state.viewer().await;
+    let copy = backup_service::backup_project(&env.state, &id, &viewer).await.unwrap();
+    project_storage::close_pool(&env.state, &id).await;
+    damage(&project_storage::project_dir(&env.state, &id).unwrap().join("project.db"), 0, 4096);
+
+    restore(&env, &id, &copy.file_name).await;
+
+    assert_eq!(current_text(&env, &id).await, "Chapitre secret");
+}
+
+#[tokio::test]
+async fn a_healthy_database_is_never_replaced_without_a_copy_of_it() {
+    let env = env().await;
+    let (id, copy, db) = project_with_copy(&env).await;
+    set_text(&env, &id, "Texte plus récent").await;
+    // Base saine mais que cette version ne sait pas ouvrir (créée par une
+    // version plus récente) : la copie préalable échoue.
+    let pool = project_storage::pool_for_request(&env.state, &id).await.unwrap();
+    sqlx::query(
+        "INSERT INTO _sqlx_migrations (version, description, success, checksum, execution_time) \
+         VALUES (999999, 'future', 1, x'00', 0)",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    project_storage::close_pool(&env.state, &id).await;
+    // Saine : elle n'est pas annoncée comme abîmée.
+    let error = project_storage::pool_for_request(&env.state, &id).await.unwrap_err();
+    assert_ne!(error.key, Some("project.dataUnreadable"));
+
+    let viewer = env.state.viewer().await;
+    assert!(backup_service::restore_backup(&env.state, &id, &copy, &viewer).await.is_err());
+
+    // Même contenu (les octets, eux, changent quand SQLite reporte son journal).
+    let key = project_key(&env, &id).await;
+    assert_eq!(project_db::damage_of(&db, &key).await.unwrap(), None);
+    assert_eq!(read_backup_text(&db, &key).await.as_deref(), Some("Texte plus récent"));
+    assert!(set_aside(&db).is_empty());
+}
+
+#[tokio::test]
+async fn closing_a_project_really_closes_every_connection() {
+    let env = env().await;
+    let id = create_public_project_with_text(&env, "Refermé", "Texte").await;
+
+    for round in 0..200 {
+        let pool = project_storage::pool_for_request(&env.state, &id).await.unwrap();
+        // Connexion rendue juste avant la fermeture, comme après une commande.
+        let connection = pool.acquire().await.unwrap();
+        drop(connection);
+        tokio::task::yield_now().await;
+        project_storage::close_pool(&env.state, &id).await;
+        assert_eq!(pool.size(), 0, "connexion restée ouverte, essai {round}");
+    }
 }

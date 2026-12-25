@@ -49,6 +49,7 @@
     "updatedAt": "Updated {{date}}",
     "archived": "Archived",
     "export": "Export as .ganix",
+    "backups": "Backups",
     "moreActions": "More actions"
   },
   "ganix": {

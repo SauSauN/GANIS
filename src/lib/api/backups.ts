@@ -11,9 +11,10 @@ export const backupsApi = {
 
   /**
    * Remet le projet dans l'état d'une copie. L'état actuel est d'abord
-   * copié : on peut y revenir depuis la même liste.
+   * copié : on peut y revenir depuis la même liste. `null` : il était
+   * illisible, sa base a été mise de côté sans être effacée.
    */
-  restoreProjectBackup: (projectId: string, fileName: string) => call<BackupInfo>("restore_project_backup", { projectId, fileName }),
+  restoreProjectBackup: (projectId: string, fileName: string) => call<BackupInfo | null>("restore_project_backup", { projectId, fileName }),
 
   /** Fréquence des copies automatiques et nombre gardé (pour cet ordinateur). */
   getBackupSettings: () => call<BackupSettings>("get_backup_settings"),

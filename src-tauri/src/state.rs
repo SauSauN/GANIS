@@ -196,7 +196,7 @@ impl AppState {
         let pools: Vec<SqlitePool> = self.project_pools.lock().await.drain().map(|(_, pool)| pool).collect();
 
         for pool in pools {
-            pool.close().await;
+            crate::db::project_db::close_db(&pool).await;
         }
     }
 

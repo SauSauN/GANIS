@@ -89,6 +89,7 @@
     "nameTooLong": "Project name cannot exceed 200 characters.",
     "descriptionTooLong": "The description cannot exceed {{max}} characters.",
     "dataMissing": "This project's data cannot be found.",
+    "dataUnreadable": "This project's data is unreadable: its file is damaged.",
     "purgePublicConfirm": "This public project is shared with the other people who use this computer: confirm its permanent deletion.",
     "makePrivateConfirm": "To make this project private, type its name again: other people who use this computer will no longer have access to it.",
     "imageNotFound": "Image not found.",
@@ -254,7 +255,8 @@
     },
     "project": {
       "notFound": "It may have been deleted or imported under another name: go back to the dashboard.",
-      "dataMissing": "If you have a .ganix backup, import it from the dashboard."
+      "dataMissing": "Restore a backup from the dashboard (the project's “⋯” menu), or import your .ganix file if you have one.",
+      "dataUnreadable": "Restore a backup from the dashboard (the project's “⋯” menu), or import your .ganix file if you have one."
     },
     "recovery": {
       "invalid": "The key is in the file saved when the account was created (6 groups of 6 characters)."

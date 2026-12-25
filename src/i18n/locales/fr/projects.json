@@ -49,6 +49,7 @@
     "updatedAt": "Modifié le {{date}}",
     "archived": "Archivé",
     "export": "Exporter en .ganix",
+    "backups": "Copies de sécurité",
     "moreActions": "Plus d'actions"
   },
   "ganix": {
