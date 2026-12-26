@@ -1,0 +1,49 @@
+name: Release
+# Prépare une version de GANIS pour Windows : étiquette `v1.2.3` poussée sur
+# GitHub. Le résultat est un BROUILLON : rien n'est proposé aux utilisateurs
+# tant que quelqu'un ne clique pas sur « Publish release ».
+on:
+  push:
+    tags: [ "v*" ]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    timeout-minutes: 90
+    runs-on: windows-latest
+    permissions:
+      contents: write # créer le brouillon
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: lts/*
+        cache: npm
+    - name: Version numbers and update key are ready
+      run: node scripts/release-manifest.mjs check "$env:GITHUB_REF_NAME"
+    - uses: dtolnay/rust-toolchain@stable
+    - name: Install dependencies
+      run: npm ci
+    # La clé secrète n'est donnée qu'à cette étape. La signature n'est activée
+    # qu'ici (`tauri.release.conf.json`) : une compilation locale ordinaire n'a
+    # pas besoin de la clé. PowerShell, pas Bash : le Perl de Git Bash ne sait
+    # pas compiler OpenSSL (SQLCipher).
+    - name: Build and sign installers
+      shell: pwsh
+      env:
+        TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      run: |
+        if (-not $env:TAURI_SIGNING_PRIVATE_KEY) { Write-Error "Secret TAURI_SIGNING_PRIVATE_KEY absent"; exit 1 }
+        npx tauri build --config src-tauri/tauri.release.conf.json
+    - name: Create draft release
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        bundle=src-tauri/target/release/bundle
+        node scripts/release-manifest.mjs write "$bundle" "$GITHUB_REF_NAME" latest.json
+        gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "GANIS ${GITHUB_REF_NAME#v}" --notes "" \
+          "$bundle"/nsis/*.exe "$bundle"/msi/*.msi latest.json

@@ -502,5 +502,14 @@
     "insideData": "Choisissez un dossier hors des données de GANIS (clé USB, disque externe, dossier synchronisé).",
     "notWritable": "GANIS ne peut pas écrire dans ce dossier : choisissez-en un autre.",
     "notEnabled": "Choisissez d'abord un dossier."
+  },
+  "update": {
+    "untrusted": "Le fichier reçu n'est pas une version authentique de GANIS : il n'a pas été installé.",
+    "network": "Le téléchargement n'a pas abouti : connexion interrompue, ou serveur qui ne répond pas. Réessayez plus tard.",
+    "unavailable": "Cette version ne peut pas être installée depuis GANIS : téléchargez-la à la main.",
+    "failed": "L'installateur n'a pas pu démarrer. Réessayez, ou téléchargez la version à la main.",
+    "appBackup": "La copie de sécurité de vos comptes et de la liste des projets a échoué. Vérifiez qu'il reste de la place sur le disque.",
+    "projectBackup": "La copie de sécurité du projet « {{name}} » a échoué. Vérifiez qu'il reste de la place sur le disque.",
+    "running": "Une mise à jour est déjà en cours."
   }
 }

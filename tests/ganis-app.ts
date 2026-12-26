@@ -26,6 +26,8 @@ export interface GanisApp {
   page: Page;
   dataDir: string;
   close: () => Promise<void>;
+  /** Attend que GANIS se ferme de lui-même ; son code de sortie. */
+  exited: () => Promise<number | null>;
   /** Relance l'application sur le même dossier de données. */
   restart: () => Promise<GanisApp>;
 }
@@ -162,6 +164,8 @@ export interface LaunchOptions {
    * pas (`commands/dialogs.rs`, version de développement seulement).
    */
   dialogs?: { saveAs?: string; folder?: string };
+  /** Autres variables d'environnement (mise à jour : serveur et clé de test). */
+  env?: Record<string, string>;
 }
 
 /** Lance GANIS. Sans `dataDir`, un dossier vide est créé (premier lancement). */
@@ -187,6 +191,7 @@ export async function launchGanis(dataDir?: string, options: LaunchOptions = {})
       GANIS_DEVTOOLS_PORT: String(port),
       GANIS_TEST_SAVE_AS: options.dialogs?.saveAs ?? "",
       GANIS_TEST_FOLDER: options.dialogs?.folder ?? "",
+      ...options.env,
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -209,6 +214,10 @@ export async function launchGanis(dataDir?: string, options: LaunchOptions = {})
     browser,
     page,
     dataDir: dir,
+    exited: async () => {
+      if (child.exitCode === null) await new Promise((r) => child.once("exit", r));
+      return child.exitCode;
+    },
     close: async () => {
       await stop();
       if (fresh) await removeDir(dir);

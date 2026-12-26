@@ -37,6 +37,8 @@ import { writeText as writeNativeClipboard } from "@tauri-apps/plugin-clipboard-
 import { api, isTauri } from "@/lib/api";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { toast } from "@/stores/toastStore";
+import { useUpdateStore } from "@/stores/updateStore";
+import { UpdateDialog } from "@/components/layout/UpdateDialog";
 import { checkForUpdate, openReleasePage, setAutoUpdateCheck, shouldAutoCheck, UPDATE_HOST, useAutoUpdateCheck, type UpdateCheck } from "@/lib/updates";
 import { buildReport, ignoreError } from "@/lib/problemReport";
 import { RELEASES, releaseId, shouldShowWhatsNew } from "@/lib/releaseNotes";
@@ -356,13 +358,20 @@ function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void
 // À propos
 // ----------------------------------------------------------------------------
 
+/** Installation intégrée possible ; sinon, seulement la page de téléchargement. */
+const canInstall = () => (isTauri() ? api.canInstallUpdate().catch(() => false) : Promise.resolve(false));
+
 /**
  * « Vérifier les mises à jour » : manuel, plus une option automatique
- * désactivée par défaut. Le texte dit quel serveur est contacté et que
- * c'est la seule connexion de GANIS (voir `lib/updates.ts`).
+ * désactivée par défaut. Le texte dit quel serveur est contacté (voir
+ * `lib/updates.ts`). « Installer » passe par `UpdateDialog` ; la page de
+ * téléchargement reste proposée.
  */
 function UpdateSection({ version }: { version: string | null }) {
   const { t } = useTranslation("help");
+  const closeHelp = useHelpStore((state) => state.close);
+  const propose = useUpdateStore((state) => state.propose);
+  const [installable, setInstallable] = useState(false);
   const auto = useAutoUpdateCheck();
   const [state, setState] = useState<{ step: "idle" } | { step: "checking" } | { step: "done"; result: UpdateCheck } | { step: "failed" }>({ step: "idle" });
 
@@ -370,7 +379,9 @@ function UpdateSection({ version }: { version: string | null }) {
     if (!version) return;
     setState({ step: "checking" });
     try {
-      setState({ step: "done", result: await checkForUpdate(version) });
+      const found = await checkForUpdate(version);
+      setInstallable(found.status === "available" && (await canInstall()));
+      setState({ step: "done", result: found });
     } catch {
       setState({ step: "failed" });
     }
@@ -385,8 +396,23 @@ function UpdateSection({ version }: { version: string | null }) {
         <Button variant="outline" size="sm" disabled={!version || state.step === "checking"} onClick={() => void check()}>
           {state.step === "checking" ? t("about.updates.checking") : t("about.updates.check")}
         </Button>
+        {result?.status === "available" && installable && (
+          <Button
+            size="sm"
+            onClick={() => {
+              closeHelp();
+              propose(result.latest, result.url);
+            }}
+          >
+            {t("about.updates.installVersion", { version: result.latest })}
+          </Button>
+        )}
         {result?.status === "available" && (
-          <Button size="sm" onClick={() => void openReleasePage(result.url).catch(() => notifyError(t("about.updates.openFailed")))}>
+          <Button
+            size="sm"
+            variant={installable ? "outline" : "default"}
+            onClick={() => void openReleasePage(result.url).catch(() => notifyError(t("about.updates.openFailed")))}
+          >
             {t("about.updates.download", { version: result.latest })}
           </Button>
         )}
@@ -827,12 +853,15 @@ export function HelpDialogs() {
         if (shouldShowWhatsNew(info.version) && useHelpStore.getState().open === null) show("whatsNew");
         if (isTauri() && shouldAutoCheck()) {
           checkForUpdate(info.version)
-            .then((result) => {
+            .then(async (result) => {
               if (result.status !== "available") return;
+              const installable = await canInstall();
               toast({
                 tone: "info",
                 message: t("about.updates.available", { version: result.latest }),
-                action: { label: t("about.updates.downloadShort"), run: () => openReleasePage(result.url) },
+                action: installable
+                  ? { label: t("about.updates.installShort"), run: () => useUpdateStore.getState().propose(result.latest, result.url) }
+                  : { label: t("about.updates.downloadShort"), run: () => openReleasePage(result.url) },
                 duration: 15000,
               });
             })
@@ -850,6 +879,7 @@ export function HelpDialogs() {
       <HelpCenterDialog open={open === "center"} onClose={close} />
       <WhatsNewDialog open={open === "whatsNew"} onClose={close} />
       <ReportDialog open={open === "report"} onClose={close} />
+      <UpdateDialog />
     </>
   );
 }

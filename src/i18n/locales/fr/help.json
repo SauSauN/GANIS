@@ -257,7 +257,24 @@
       "failed": "Vérification impossible : pas de connexion, ou le serveur ne répond pas. Réessayez plus tard.",
       "openFailed": "La page de téléchargement n'a pas pu s'ouvrir.",
       "auto": "Vérifier au démarrage (au plus une fois par jour)",
-      "privacy": "C'est la seule connexion de GANIS : elle lit seulement le numéro de la dernière version sur {{host}}. Rien n'est envoyé sur votre compte ni vos projets, et rien ne s'installe tout seul."
+      "privacy": "GANIS ne fait que lire le numéro de la dernière version sur {{host}}. Si vous choisissez de l'installer, il la télécharge depuis github.com. Rien n'est envoyé sur votre compte ni vos projets, et rien ne s'installe tout seul.",
+      "installVersion": "Installer la version {{version}}",
+      "installShort": "Installer",
+      "install": {
+        "title": "Installer GANIS {{version}}",
+        "text": "GANIS enregistre votre travail, fait une copie de sécurité de vos projets, télécharge la nouvelle version et vérifie qu'elle est authentique. Il se ferme ensuite, s'installe et se relance. Si une étape échoue, rien n'est installé.",
+        "confirm": "Installer et redémarrer",
+        "later": "Plus tard",
+        "saving": "Enregistrement de votre travail…",
+        "backup": "Copie de sécurité de vos projets…",
+        "download": "Téléchargement…",
+        "downloadPercent": "Téléchargement… {{percent}} %",
+        "install": "Installation : GANIS va se fermer…",
+        "progress": "Avancement de la mise à jour",
+        "failedTitle": "La version {{version}} n'a pas été installée",
+        "failedText": "Votre version actuelle et vos projets n'ont pas changé.",
+        "manual": "Télécharger à la main"
+      }
     }
   },
   "whatsNew": {

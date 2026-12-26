@@ -502,5 +502,14 @@
     "insideData": "Choose a folder outside GANIS data (USB stick, external drive, synced folder).",
     "notWritable": "GANIS cannot write to this folder: choose another one.",
     "notEnabled": "Choose a folder first."
+  },
+  "update": {
+    "untrusted": "The file received is not a genuine version of GANIS: it was not installed.",
+    "network": "The download did not finish: the connection dropped, or the server is not responding. Try again later.",
+    "unavailable": "This version cannot be installed from GANIS: download it manually.",
+    "failed": "The installer could not start. Try again, or download the version manually.",
+    "appBackup": "Backing up your accounts and project list failed. Check that there is space left on the disk.",
+    "projectBackup": "Backing up the project “{{name}}” failed. Check that there is space left on the disk.",
+    "running": "An update is already in progress."
   }
 }

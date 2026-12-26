@@ -5,17 +5,18 @@ import { readStored, writeStored } from "@/lib/storage";
 /*
  * Vérification des mises à jour.
  *
- * GANIS fonctionne hors ligne : c'est la seule connexion réseau de
- * l'application, et elle n'a lieu que si l'utilisateur la demande
- * (« Vérifier les mises à jour » dans « Aide › À propos ») ou l'a activée
- * (« Vérifier au démarrage », désactivé par défaut). Elle ne fait que lire
- * le numéro de la dernière version publiée : rien n'est envoyé sur le
- * compte ni sur les projets, et rien n'est installé tout seul — la page de
- * téléchargement s'ouvre dans le navigateur.
+ * GANIS fonctionne hors ligne : cette connexion n'a lieu que si
+ * l'utilisateur la demande (« Vérifier les mises à jour » dans « Aide ›
+ * À propos ») ou l'a activée (« Vérifier au démarrage », désactivé par
+ * défaut). Elle ne fait que lire le numéro de la dernière version publiée :
+ * rien n'est envoyé sur le compte ni sur les projets, et rien n'est installé
+ * tout seul. L'installation, elle, se confirme et passe par le moteur (voir
+ * `stores/updateStore.ts`) ; sinon la page de téléchargement s'ouvre dans le
+ * navigateur.
  *
  * Source : la dernière « release » du dépôt GitHub de GANIS. Pour une autre
  * diffusion, il suffit de changer `RELEASES_API` / `RELEASES_PAGE` (et la
- * ligne `connect-src` de `tauri.conf.json`).
+ * ligne `connect-src` et `plugins.updater` de `tauri.conf.json`).
  */
 
 export const RELEASES_API = "https://api.github.com/repos/SauSauN/GANIS/releases/latest";

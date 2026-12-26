@@ -23,6 +23,9 @@ const READS = /^(get|list|has|count|find|search|inspect|take_opened)_/;
 const NOT_SAVED = [
   // Application, compte et session.
   "app_info",
+  "can_install_update",
+  "install_update",
+  "cancel_update",
   "device_status",
   "show_snap_layouts",
   "login",

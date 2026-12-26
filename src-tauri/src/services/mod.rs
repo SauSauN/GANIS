@@ -46,6 +46,7 @@ pub mod structure_service;
 pub mod synopsis_service;
 pub mod system_note_service;
 pub mod trash_service;
+pub mod update_service;
 pub mod user_service;
 pub mod world_link_service;
 pub mod world_service;

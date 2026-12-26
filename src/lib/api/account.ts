@@ -9,6 +9,12 @@ export const accountApi = {
 
   appInfo: () => call<AppInfo>("app_info"),
 
+  /** GANIS peut-il installer lui-même une nouvelle version ? (`update_service.rs`) */
+  canInstallUpdate: () => call<boolean>("can_install_update"),
+  /** Copie les projets, télécharge et installe : GANIS se ferme. `false` : annulé. */
+  installUpdate: () => call<boolean>("install_update"),
+  cancelUpdate: () => call<void>("cancel_update"),
+
   // -------------------------------------------------------------------------
   // Phase 2 — Configuration initiale
   // -------------------------------------------------------------------------

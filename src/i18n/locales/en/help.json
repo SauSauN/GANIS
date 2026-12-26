@@ -257,7 +257,24 @@
       "failed": "Could not check: no connection, or the server is not responding. Try again later.",
       "openFailed": "The download page could not be opened.",
       "auto": "Check at startup (at most once a day)",
-      "privacy": "This is GANIS's only network connection: it only reads the latest version number from {{host}}. Nothing about your account or projects is sent, and nothing installs by itself."
+      "privacy": "GANIS only reads the latest version number from {{host}}. If you choose to install it, it downloads it from github.com. Nothing about your account or projects is sent, and nothing installs by itself.",
+      "installVersion": "Install version {{version}}",
+      "installShort": "Install",
+      "install": {
+        "title": "Install GANIS {{version}}",
+        "text": "GANIS saves your work, backs up your projects, downloads the new version and checks that it is genuine. It then closes, installs and restarts. If a step fails, nothing is installed.",
+        "confirm": "Install and restart",
+        "later": "Later",
+        "saving": "Saving your work…",
+        "backup": "Backing up your projects…",
+        "download": "Downloading…",
+        "downloadPercent": "Downloading… {{percent}}%",
+        "install": "Installing: GANIS is about to close…",
+        "progress": "Update progress",
+        "failedTitle": "Version {{version}} was not installed",
+        "failedText": "Your current version and your projects have not changed.",
+        "manual": "Download manually"
+      }
     }
   },
   "whatsNew": {

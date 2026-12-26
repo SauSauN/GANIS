@@ -16,7 +16,8 @@
 | **P1-2** Statut exact dans la barre d'état | ✅ Corrigé et validé | 25 décembre 2026 |
 | **P1-3** Exports du roman | ✅ Corrigé et testé | 25 décembre 2026 |
 | **P1-4** Copies hors du disque | ✅ Corrigé et testé | 25 décembre 2026 |
-| **P1-5** Signature et mise à jour | À faire | |
+| **P1-5a** Mise à jour intégrée | ✅ Corrigé et testé ; clé des mises à jour à créer | 26 décembre 2026 |
+| **P1-5b** Signature Windows (alerte à l'installation) | À faire | |
 | **P2-1** Données illisibles | ✅ Corrigé et testé | 25 décembre 2026 |
 | **P2-2** « Rendre privé » | ✅ Corrigé et testé | 25 décembre 2026 |
 | **P2-3** Écritures simultanées | ✅ Corrigé et testé | 25 décembre 2026 |
@@ -214,6 +215,27 @@ Deux tests de P1-4 (`external_backup_tests.rs`) échouaient par moments, à caus
 - Un invité peut toujours supprimer un projet public, après avoir retapé son nom : ce projet n'appartient à personne, et GANIS n'a pas d'administrateur.
 - Si l'enregistrement du dernier geste échoue, la planche part quand même à la corbeille, sans ce geste ; l'échec est affiché.
 
+### P1-5a : mise à jour intégrée
+
+| Problème | Cause | Correction | Preuve |
+|---|---|---|---|
+| GANIS annonçait une nouvelle version sans pouvoir l'installer | Seule la page de téléchargement s'ouvrait | « Installer la version » : travail enregistré, projets copiés, téléchargement, contrôle de la signature, fermeture normale, installateur | `update.spec.ts` : 8 parcours sur la vraie application |
+| Un fichier modifié ou une ancienne version auraient pu se faire passer pour une mise à jour | — | Signature obligatoire, qui couvre aussi le numéro de version | `update.spec.ts` : fichier modifié, autre clé, ancienne version |
+| Une mise à jour sans copie aurait mis les textes en danger | — | Copie vérifiée des projets accessibles qui ont changé ; si elle échoue, rien n'est installé et le projet est nommé | `update_tests.rs`, `update.spec.ts` |
+| Aucune façon répétable de préparer une version | — | `release.yml` : étiquette `v…` → brouillon signé, publié à la main ; mode d'emploi dans `publier-une-version.md` | `releaseManifest.test.ts` ; workflow **non lancé** sur GitHub |
+
+**Version publiée compilée une fois sur cet ordinateur, avec une clé temporaire :** installateurs `.exe` et `.msi` signés pour la version 1.0.0, `latest.json` produit à partir d'eux. Ils n'ont pas été installés. Un premier essai depuis Git Bash a échoué (mauvais Perl pour OpenSSL) : l'étape de `release.yml` utilise donc PowerShell.
+
+**Test fiabilisé :** `AppearanceSection.test.tsx` dépassait parfois son délai de 5 secondes (6,8 s). Ses recherches sont limitées à la carte concernée : 0,27 s, mêmes vérifications.
+
+**Restes connus**
+
+- Le bouton « Installer » n'apparaît pas tant que la clé publique n'est pas dans `tauri.conf.json` : GANIS garde alors la page de téléchargement.
+- L'installation réelle d'une version par-dessus une autre n'a **pas** été essayée : le parcours utilise un faux installateur.
+- GANIS 1.0.0 doit être remplacé une fois à la main.
+- Avant une mise à jour, seuls les projets publics et ceux du compte connecté sont copiés. Un projet déjà illisible est laissé tel quel, sans bloquer.
+- Alerte de Windows à l'installation : P1-5b.
+
 ---
 
 ## A. Diagnostic général
@@ -243,27 +265,28 @@ La pondération est un repère, pas une mesure.
 
 ### Contrôles
 
-| Contrôle | À l'audit | Après P1-1 | Après P0-3 | Après P0-1 | Après P0-2 | Après P1-2 | Après P1-3 | Après P1-4 | Après P2-1 | Après P2-2 | Après P2-3 | Après P2-4 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Typage, ESLint, build Rust, `cargo fmt` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ typage et ESLint | ✅ typage et ESLint | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Vitest | ✅ 547 | ✅ 547 | ✅ 568 | ✅ 575 | ✅ 578 | ✅ 601 | ✅ 612 | ✅ 621 | ✅ 638 | ✅ 640 | ✅ 640 | ✅ 643 |
-| Tests Rust | ✅ 321, 6 ignorés | ✅ 322, 6 ignorés | ✅ 323, 6 ignorés | ✅ 330, 6 ignorés | ✅ 341, 6 ignorés | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé | ✅ 353, 6 ignorés | ✅ 356, 6 ignorés | ✅ 359, 6 ignorés | ✅ 365, 6 ignorés | ✅ 365, 6 ignorés |
-| Types générés | ✅ | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Playwright : premier lancement et paquets | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 |
-| Playwright : suite principale | ❌ 9 réussis, 1 échec, 68 non lancés | ✅ 78 sur 78, deux fois | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 |
-| Playwright : saisies (`saves.spec.ts`) | — | — | ✅ 11 sur 11, deux fois | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 12 sur 12 | ✅ 12 sur 12 |
-| Playwright : restauration (`restore.spec.ts`) | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 |
-| Playwright : perte d'`app.db` (`app-db-loss.spec.ts`) | — | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 |
-| Playwright : export du roman (`novel-export.spec.ts`) | — | — | — | — | — | — | ✅ 1 sur 1, deux fois | ✅ 1 sur 1 | ✅ 1 sur 1 | ✅ 1 sur 1 | ✅ 1 sur 1 | ✅ 1 sur 1 |
-| Playwright : copies externes (`external-backup.spec.ts`) | — | — | — | — | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 |
-| Playwright : données illisibles (`unreadable-data.spec.ts`) | — | — | — | — | — | — | — | — | ✅ 1 sur 1, deux fois | ✅ 1 sur 1 | ✅ 1 sur 1 | ✅ 1 sur 1 |
-| Playwright : rendre privé (`make-private.spec.ts`) | — | — | — | — | — | — | — | — | — | ✅ 1 sur 1, deux fois | ✅ 1 sur 1 | ✅ 1 sur 1 |
-| Playwright : suppressions (`deletions.spec.ts`) | — | — | — | — | — | — | — | — | — | — | — | ✅ 2 sur 2 |
-| Playwright : tests visuels | ❌ bloqués à la 1ʳᵉ étape | ✅ 10 sur 10, deux fois | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 |
-| Prettier | ❌ 5 fichiers | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Clippy (Rust 1.99) | ❌ 24 erreurs | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `npm audit` | ❌ 1 alerte haute | ✅ | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé | Non relancé | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée |
-| `cargo audit` | ✅ 2 avis ignorés et justifiés | ✅ inchangé | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé | Non relancé | Non relancé : aucune dépendance ajoutée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée |
+| Contrôle | À l'audit | Après P1-1 | Après P0-3 | Après P0-1 | Après P0-2 | Après P1-2 | Après P1-3 | Après P1-4 | Après P2-1 | Après P2-2 | Après P2-3 | Après P2-4 | Après P1-5a |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Typage, ESLint, build Rust, `cargo fmt` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ typage et ESLint | ✅ typage et ESLint | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Vitest | ✅ 547 | ✅ 547 | ✅ 568 | ✅ 575 | ✅ 578 | ✅ 601 | ✅ 612 | ✅ 621 | ✅ 638 | ✅ 640 | ✅ 640 | ✅ 643 | ✅ 650 |
+| Tests Rust | ✅ 321, 6 ignorés | ✅ 322, 6 ignorés | ✅ 323, 6 ignorés | ✅ 330, 6 ignorés | ✅ 341, 6 ignorés | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé | ✅ 353, 6 ignorés | ✅ 356, 6 ignorés | ✅ 359, 6 ignorés | ✅ 365, 6 ignorés | ✅ 365, 6 ignorés | ✅ 369, 6 ignorés |
+| Types générés | ✅ | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Playwright : premier lancement et paquets | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 |
+| Playwright : suite principale | ❌ 9 réussis, 1 échec, 68 non lancés | ✅ 78 sur 78, deux fois | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 |
+| Playwright : saisies (`saves.spec.ts`) | — | — | ✅ 11 sur 11, deux fois | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 12 sur 12 | ✅ 12 sur 12 | ✅ 12 sur 12 |
+| Playwright : restauration (`restore.spec.ts`) | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 |
+| Playwright : perte d'`app.db` (`app-db-loss.spec.ts`) | — | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 |
+| Playwright : export du roman (`novel-export.spec.ts`) | — | — | — | — | — | — | ✅ 1 sur 1, deux fois | ✅ 1 sur 1 | ✅ 1 sur 1 | ✅ 1 sur 1 | ✅ 1 sur 1 | ✅ 1 sur 1 | ✅ 1 sur 1 |
+| Playwright : copies externes (`external-backup.spec.ts`) | — | — | — | — | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 |
+| Playwright : données illisibles (`unreadable-data.spec.ts`) | — | — | — | — | — | — | — | — | ✅ 1 sur 1, deux fois | ✅ 1 sur 1 | ✅ 1 sur 1 | ✅ 1 sur 1 | ✅ 1 sur 1 |
+| Playwright : rendre privé (`make-private.spec.ts`) | — | — | — | — | — | — | — | — | — | ✅ 1 sur 1, deux fois | ✅ 1 sur 1 | ✅ 1 sur 1 | ✅ 1 sur 1 |
+| Playwright : suppressions (`deletions.spec.ts`) | — | — | — | — | — | — | — | — | — | — | — | ✅ 2 sur 2 | ✅ 2 sur 2 |
+| Playwright : mise à jour (`update.spec.ts`) | — | — | — | — | — | — | — | — | — | — | — | — | ✅ 8 sur 8, deux fois |
+| Playwright : tests visuels | ❌ bloqués à la 1ʳᵉ étape | ✅ 10 sur 10, deux fois | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 |
+| Prettier | ❌ 5 fichiers | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Clippy (Rust 1.99) | ❌ 24 erreurs | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `npm audit` | ❌ 1 alerte haute | ✅ | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé | Non relancé | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | ✅ |
+| `cargo audit` | ✅ 2 avis ignorés et justifiés | ✅ inchangé | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé | Non relancé | Non relancé : aucune dépendance ajoutée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | ✅ 2 avis ignorés et justifiés, 12 avertissements |
 
 **Non testé :** macOS et Linux, version publiée, CI sur GitHub, vraie coupure de courant, vrai disque plein (refus d'écriture simulés), récupération par e-mail, lecteur d'écran, ouverture des exports dans Microsoft Word ou une liseuse.
 
@@ -348,7 +371,7 @@ La pondération est un repère, pas une mesure.
 | Changement de visibilité | Conforme | ~~Rend les anciennes copies inutilisables sans le dire~~ | Fait (P2-2) | — |
 | Thèmes et paquets | Fonctionnelle mais perfectible | Types annoncés « Bientôt » | Les masquer | P3 |
 | Aide et tutoriels | Conforme | — | — | — |
-| Vérification de mise à jour † | Incomplète | Ouvre une page web, n'installe rien | Installateur signé | P1 |
+| Vérification de mise à jour † | Testée ; à activer | S'installe depuis GANIS après copie et contrôle ; clé à créer (P1-5a) | Signature Windows (P1-5b) | P1 |
 
 ---
 
@@ -360,7 +383,7 @@ La pondération est un repère, pas une mesure.
 | ✅ Restauration depuis le tableau de bord (faite) | Projet abîmé sans issue | Indispensable | Tableau de bord | P0-1 | Faible |
 | ✅ Copies vers un autre disque (faites) | Panne ou vol de l'ordinateur | Indispensable | Copies | P0-2 | Moyenne |
 | ✅ `.ganix` protégé par mot de passe (fait) | Export privé lisible par tous | Fortement recommandée | Import/export | — | Moyenne |
-| Installateur signé et mise à jour intégrée | Alertes Windows, versions périmées | Fortement recommandée | Diffusion | Certificat à acheter | Moyenne |
+| Installateur signé (mise à jour intégrée : faite avec P1-5a) | Alertes Windows | Fortement recommandée | Diffusion | Certificat à acheter | Moyenne |
 | Typographie française | Corrections manuelles avant envoi | Fortement recommandée | Manuscrit | P1-3 | Moyenne |
 | Échange Word commenté avec un relecteur | Retours recopiés à la main | Fortement recommandée | Manuscrit | P1-3 | Élevée |
 | Série de romans, univers partagé | Fiches recopiées entre tomes | Fortement recommandée | Projets | `.ganixpkg` | Élevée |
@@ -525,7 +548,7 @@ Sur 87 écrans parcourus (roman et série), seuls l'éditeur du synopsis et les 
 | ✅ **P1-2** Statut exact | Fait : voir « Suivi des corrections » | `saveStatus.ts`, `client.ts` | P0-3 | Faible | Chaque échec s'affiche |
 | ✅ **P1-3** Exports | Fait : voir « Suivi des corrections » | `novelExport.ts`, `epubExport.ts`, `sanitizeHtml.ts`, `ManuscriptView.tsx`, `StoryReadView.tsx` | — | Moyenne | Tests, et ouverture dans Word et une liseuse |
 | ✅ **P1-4** Copies hors disque | Fait : voir « Suivi des corrections » | `external_backup_service.rs`, `ganix_service/protected.rs`, `ExternalBackupCard.tsx` | P0-2 | Moyenne | Projet retrouvé sur un autre ordinateur |
-| **P1-5** Diffusion | Signature et mise à jour intégrée | `tauri.conf.json`, CI | Certificat | Moyenne | Installation et mise à jour sans alerte |
+| **P1-5** Diffusion | ~~Mise à jour intégrée~~ (P1-5a), signature Windows (P1-5b) | `tauri.conf.json`, CI | Certificat | Moyenne | Installation et mise à jour sans alerte |
 
 ### P2 : amélioration
 
@@ -553,4 +576,4 @@ Sur 87 écrans parcourus (roman et série), seuls l'éditeur du synopsis et les 
 | Ménage | Documentation, dossiers de tests, « Bientôt » | `FONCTIONNALITES.md`, tests Rust | — |
 | Nouvelles fonctions | Section C, dans l'ordre d'importance | Selon la fonction | P0 et P1 |
 
-**Ordre :** ~~P1-1~~ → ~~P0-3~~ → ~~P0-1~~ → ~~P0-2~~ → ~~P1-2~~ → ~~P1-3~~ → ~~P1-4~~ → ~~P2-1~~ → ~~P2-2~~ → ~~P2-3~~ → ~~P2-4~~ → P1-5 → reste de P2 → P3 (ordre validé le 25 décembre 2026).
+**Ordre :** ~~P1-1~~ → ~~P0-3~~ → ~~P0-1~~ → ~~P0-2~~ → ~~P1-2~~ → ~~P1-3~~ → ~~P1-4~~ → ~~P2-1~~ → ~~P2-2~~ → ~~P2-3~~ → ~~P2-4~~ → ~~P1-5a~~ → P1-5b → reste de P2 → P3 (ordre validé le 25 décembre 2026).

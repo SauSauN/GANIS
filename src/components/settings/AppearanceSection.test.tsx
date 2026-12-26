@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "@/i18n";
@@ -19,17 +19,20 @@ describe("Apparence › images du panneau du milieu", () => {
       </MemoryRouter>,
     );
     const size = () => document.documentElement.style.getPropertyValue("--panel-thumb");
-    expect(screen.queryByRole("button", { name: /Taille par défaut/ })).toBeNull();
+    // Recherche limitée à cette carte : dans toute la page, chaque recherche
+    // par rôle est lente et le test dépassait parfois son délai (5 s).
+    const card = within(screen.getByLabelText("Agrandir les images").closest<HTMLElement>("[data-slot=card]")!);
+    expect(card.queryByRole("button", { name: /Taille par défaut/ })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Agrandir les images" }));
+    fireEvent.click(card.getByRole("button", { name: "Agrandir les images" }));
     expect(size()).toBe("1.75rem");
-    expect(screen.getByText(/28 px/)).toBeTruthy();
+    expect(card.getByText(/28 px/)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: /Taille par défaut/ }));
+    fireEvent.click(card.getByRole("button", { name: /Taille par défaut/ }));
     expect(size()).toBe("1.5rem");
-    expect(screen.queryByRole("button", { name: /Taille par défaut/ })).toBeNull();
+    expect(card.queryByRole("button", { name: /Taille par défaut/ })).toBeNull();
 
-    const smaller = screen.getByRole("button", { name: "Réduire les images" });
+    const smaller = card.getByRole("button", { name: "Réduire les images" });
     fireEvent.click(smaller);
     fireEvent.click(smaller);
     expect(size()).toBe("1rem");

@@ -194,6 +194,8 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(services::update_service::UpdateControl::default())
         .setup(|app| {
             // -----------------------------------------------------------------
             // 0. Fenêtre de démarrage
@@ -319,6 +321,9 @@ pub fn run() {
             commands::device::restore_device_key,
             commands::device::save_device_key_backup,
             commands::window::show_snap_layouts,
+            commands::update::can_install_update,
+            commands::update::install_update,
+            commands::update::cancel_update,
             commands::ganix::take_opened_ganix,
             commands::ganixpkg::take_opened_package,
             commands::ganixpkg::has_opened_package,

@@ -37,10 +37,10 @@ function writesDone(): Promise<void> {
 }
 
 /**
- * Avant de fermer la fenêtre : écrit sans rien demander tout ce qui
+ * Avant de fermer GANIS (ou d'installer une mise à jour) : écrit sans rien demander tout ce qui
  * s'enregistre seul, saisie en cours comprise.
  */
-async function settleBeforeClosing() {
+export async function settleBeforeClosing() {
   // Certains champs s'enregistrent quand on les quitte ; Alt+F4 ne les quitte pas.
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   // Laisse partir les écritures que ce geste vient de lancer.
