@@ -417,13 +417,14 @@ fn limited(value: Option<String>, max: usize, key: &'static str) -> AppResult<Op
 }
 
 pub async fn update_editorial(pool: &SqlitePool, update: EditorialUpdate) -> AppResult<Editorial> {
-    let current = get_editorial(pool).await?;
-    let pitch = limited(update.pitch, MAX_PITCH_CHARS, "novel.pitchTooLong")?.unwrap_or(current.pitch);
-    let short =
-        limited(update.summary_short, MAX_SUMMARY_CHARS, "novel.summaryTooLong")?.unwrap_or(current.summary_short);
-    let long = limited(update.summary_long, MAX_SUMMARY_CHARS, "novel.summaryTooLong")?.unwrap_or(current.summary_long);
+    let pitch = limited(update.pitch, MAX_PITCH_CHARS, "novel.pitchTooLong")?;
+    let short = limited(update.summary_short, MAX_SUMMARY_CHARS, "novel.summaryTooLong")?;
+    let long = limited(update.summary_long, MAX_SUMMARY_CHARS, "novel.summaryTooLong")?;
+    // Seuls les champs reçus changent : deux textes enregistrés en même temps
+    // ne s'effacent pas l'un l'autre.
     sqlx::query(
-        "UPDATE editorial SET pitch = ?, summary_short = ?, summary_long = ?, updated_at = ? WHERE id = 'default'",
+        "UPDATE editorial SET pitch = COALESCE(?, pitch), summary_short = COALESCE(?, summary_short), \
+         summary_long = COALESCE(?, summary_long), updated_at = ? WHERE id = 'default'",
     )
     .bind(&pitch)
     .bind(&short)

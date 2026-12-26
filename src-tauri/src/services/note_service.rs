@@ -355,29 +355,28 @@ pub async fn update_note(pool: &SqlitePool, id: &str, update: &NoteUpdate) -> Ap
         return Box::pin(system::update_note(pool, id, update.content.as_deref(), update.pinned)).await;
     }
 
-    let title = match &update.title {
-        Some(value) => clean_title(value)?,
-        None => current.title,
-    };
-    let content = match &update.content {
-        Some(value) => clean_content(value)?,
-        None => current.content,
-    };
-    let excerpt = match &update.excerpt {
-        Some(value) => clean_excerpt(value),
-        None => current.excerpt,
-    };
-    let pinned = update.pinned.unwrap_or(current.pinned);
+    let title = update.title.as_deref().map(clean_title).transpose()?;
+    let content = update.content.as_deref().map(clean_content).transpose()?;
+    let excerpt = update.excerpt.as_deref().map(clean_excerpt);
 
-    sqlx::query("UPDATE notes SET title = ?, content = ?, excerpt = ?, pinned = ?, updated_at = ? WHERE id = ?")
-        .bind(&title)
-        .bind(&content)
-        .bind(&excerpt)
-        .bind(pinned)
-        .bind(now_utc())
-        .bind(id)
-        .execute(pool)
-        .await?;
+    // Une seule instruction, qui ne touche que les champs reçus : épingler
+    // une note pendant que son texte s'enregistre ne remet pas l'ancien.
+    let changed = sqlx::query(
+        "UPDATE notes SET title = COALESCE(?, title), content = COALESCE(?, content), \
+         excerpt = COALESCE(?, excerpt), pinned = COALESCE(?, pinned), updated_at = ? WHERE id = ?",
+    )
+    .bind(title)
+    .bind(content)
+    .bind(excerpt)
+    .bind(update.pinned)
+    .bind(now_utc())
+    .bind(id)
+    .execute(pool)
+    .await?
+    .rows_affected();
+    if changed == 0 {
+        return Err(note_not_found());
+    }
 
     get_note(pool, id).await
 }

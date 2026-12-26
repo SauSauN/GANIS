@@ -405,4 +405,37 @@ test.describe("Deux changements enchaînés sur une fiche", () => {
     }
     await disturb();
   });
+
+  test("note, plan, dossier éditorial et projet : deux enregistrements au même instant sont gardés", async () => {
+    await engine("open_project", { projectId: roman });
+    const note = await engine<{ id: string }>("create_note", { projectId: roman, folderId: null, title: "Idées" });
+    /** Les commandes partent toutes ensemble, dans la même page. */
+    const together = (calls: [string, Record<string, unknown>][]) => Promise.all(calls.map(([command, args]) => engine(command, args)));
+
+    const lost: string[] = [];
+    for (let i = 0; i < 25; i++) {
+      const pinned = i % 2 === 0;
+      const change = { pitch: `Accroche ${i}`, summaryLong: `Résumé long ${i}` };
+      await together([
+        ["update_note", { projectId: roman, noteId: note.id, input: { excerpt: `Texte ${i}` } }],
+        ["update_note", { projectId: roman, noteId: note.id, input: { pinned } }],
+        ["update_structure_node", { projectId: roman, nodeId: chapitre, input: { title: `Chapitre ${i}` } }],
+        ["update_structure_node", { projectId: roman, nodeId: chapitre, input: { summary: `Résumé ${i}` } }],
+        ["update_editorial", { projectId: roman, input: { pitch: change.pitch } }],
+        ["update_editorial", { projectId: roman, input: { summaryLong: change.summaryLong } }],
+        ["update_project", { projectId: roman, input: { description: `Description ${i}` } }],
+        ["update_project", { projectId: roman, input: { isFavorite: pinned } }],
+      ]);
+      const savedNote = await engine<{ excerpt: string; pinned: boolean }>("get_note", { projectId: roman, noteId: note.id });
+      const plan = await engine<{ nodes: { id: string; title: string; summary: string }[] }>("get_structure", { projectId: roman });
+      const node = plan.nodes.find((item) => item.id === chapitre)!;
+      const editorial = await engine<typeof change>("get_editorial", { projectId: roman });
+      const project = (await engine<{ id: string; description: string; isFavorite: boolean }[]>("list_projects")).find((item) => item.id === roman)!;
+      if (savedNote.excerpt !== `Texte ${i}` || savedNote.pinned !== pinned) lost.push(`note ${i}`);
+      if (node.title !== `Chapitre ${i}` || node.summary !== `Résumé ${i}`) lost.push(`plan ${i}`);
+      if (editorial.pitch !== change.pitch || editorial.summaryLong !== change.summaryLong) lost.push(`dossier ${i}`);
+      if (project.description !== `Description ${i}` || project.isFavorite !== pinned) lost.push(`projet ${i}`);
+    }
+    expect(lost).toEqual([]);
+  });
 });

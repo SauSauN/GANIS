@@ -1031,31 +1031,27 @@ pub async fn update_node(
             .with_param("max", MAX_NUMBER));
     }
 
-    let current = find_node(pool, id).await?.ok_or_else(node_not_found)?;
+    let title = title.map(clean_title).transpose()?;
+    let summary = summary.map(clean_summary).transpose()?;
 
-    let title = match title {
-        Some(value) => clean_title(value)?,
-        None => current.title,
-    };
-    let summary = match summary {
-        Some(value) => clean_summary(value)?,
-        None => current.summary,
-    };
-
-    let numbered = numbered.unwrap_or(current.numbered);
-    let number = number.or(current.number);
-
-    sqlx::query(
-        "UPDATE structure_nodes SET title = ?, summary = ?, numbered = ?, number = ?, updated_at = ? WHERE id = ?",
+    // Une seule instruction, qui ne touche que les champs reçus : un titre et
+    // un résumé enregistrés en même temps ne s'effacent pas l'un l'autre.
+    let changed = sqlx::query(
+        "UPDATE structure_nodes SET title = COALESCE(?, title), summary = COALESCE(?, summary), \
+         numbered = COALESCE(?, numbered), number = COALESCE(?, number), updated_at = ? WHERE id = ?",
     )
-    .bind(&title)
-    .bind(&summary)
+    .bind(title)
+    .bind(summary)
     .bind(numbered)
     .bind(number)
     .bind(now_utc())
     .bind(id)
     .execute(pool)
-    .await?;
+    .await?
+    .rows_affected();
+    if changed == 0 {
+        return Err(node_not_found());
+    }
 
     find_node(pool, id).await?.ok_or_else(node_not_found)
 }

@@ -725,11 +725,14 @@ pub async fn update_note(
         match kind {
             Kind::Character | Kind::Location => {
                 let table = if kind == Kind::Character { "characters" } else { "locations" };
-                let raw: Option<String> = sqlx::query_scalar(&format!("SELECT fields FROM {table} WHERE id = ?"))
-                    .bind(&entity_id)
-                    .fetch_optional(pool)
-                    .await?;
-                if let Some(raw) = raw {
+                // La fiche a pu être enregistrée entre la lecture et l'écriture :
+                // rien n'est alors écrit, et on repart de ses nouvelles valeurs.
+                loop {
+                    let raw: Option<String> = sqlx::query_scalar(&format!("SELECT fields FROM {table} WHERE id = ?"))
+                        .bind(&entity_id)
+                        .fetch_optional(pool)
+                        .await?;
+                    let Some(raw) = raw else { break };
                     let mut fields: Map<String, Value> = serde_json::from_str(&raw).unwrap_or_default();
                     let before = fields.clone();
                     for (index, key) in kind.fields().iter().enumerate() {
@@ -751,13 +754,21 @@ pub async fn update_note(
                             fields.insert((*key).to_owned(), Value::String(value));
                         }
                     }
-                    if fields != before {
-                        sqlx::query(&format!("UPDATE {table} SET fields = ?, updated_at = ? WHERE id = ?"))
-                            .bind(Value::Object(fields).to_string())
-                            .bind(&now)
-                            .bind(&entity_id)
-                            .execute(pool)
-                            .await?;
+                    if fields == before {
+                        break;
+                    }
+                    let written = sqlx::query(&format!(
+                        "UPDATE {table} SET fields = ?, updated_at = ? WHERE id = ? AND fields = ?"
+                    ))
+                    .bind(Value::Object(fields).to_string())
+                    .bind(&now)
+                    .bind(&entity_id)
+                    .bind(&raw)
+                    .execute(pool)
+                    .await?
+                    .rows_affected();
+                    if written > 0 {
+                        break;
                     }
                 }
             }

@@ -51,4 +51,6 @@ pub mod world_link_service;
 pub mod world_service;
 
 #[cfg(test)]
+mod concurrent_writes_tests;
+#[cfg(test)]
 mod encryption_tests;

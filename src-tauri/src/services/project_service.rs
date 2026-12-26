@@ -179,14 +179,23 @@ fn key_unreadable(detail: impl std::fmt::Display) -> AppError {
         .with_detail(detail)
 }
 
-/// Champ chiffré à écrire. Un champ que l'utilisateur ne modifie pas garde
-/// sa valeur enregistrée : changer un favori ne remplace jamais un nom ou
-/// une description illisible.
-fn sealed_field(stored: Option<String>, given: Option<&str>, sealed: String) -> String {
-    match (stored, given) {
-        (Some(stored), None) => stored,
-        _ => sealed,
+/// Nom ou description (`column`) à écrire, chiffré. `None` : rien à changer,
+/// la valeur enregistrée reste telle quelle, même illisible ; changer un
+/// favori ne remplace donc jamais un nom. Une valeur encore en clair (projet
+/// pas encore chiffré) est chiffrée au passage.
+fn sealed_change(
+    account_key: &SecretKey,
+    project_id: &str,
+    column: &str,
+    stored: Option<&str>,
+    clear: &str,
+    given: Option<&str>,
+) -> AppResult<Option<String>> {
+    if given.is_none() && stored.is_some() {
+        return Ok(None);
     }
+    let text = given.unwrap_or(clear).trim();
+    crypto::seal_text(account_key, &aad::field("projects", column, project_id), text).map(Some)
 }
 
 /// Enferme la clé d'un projet avec la clé du compte.
@@ -407,48 +416,51 @@ pub async fn update_project(
 ) -> AppResult<Project> {
     // La lecture vérifie aussi que le projet appartient à l'utilisateur.
     let stored = find_stored(pool, project_id, owner_id).await?.ok_or_else(project_not_found)?;
-    let current_project = reveal_marked(stored.clone(), account_key);
-
-    let new_name = name.unwrap_or(&current_project.name).trim();
-    let new_description = description.unwrap_or(&current_project.description).trim();
-    let new_project_type = project_type.unwrap_or(current_project.project_type);
-    let new_status = status.unwrap_or(current_project.status);
-    let new_is_favorite = is_favorite.unwrap_or(current_project.is_favorite);
-    let new_is_archived = is_archived.unwrap_or(current_project.is_archived);
-
-    validate_name(new_name)?;
-    validate_description(new_description)?;
+    if let Some(name) = name {
+        validate_name(name.trim())?;
+    }
+    if let Some(description) = description {
+        validate_description(description.trim())?;
+    }
 
     // Toujours écrits chiffrés, même pour un projet pas encore chiffré :
     // son chiffrement complet relira ces valeurs déchiffrées.
-    let sealed = seal_text(account_key, project_id, new_name, new_description)?;
-    let name_sealed = sealed_field(stored.name_sealed, name, sealed.name);
-    let description_sealed = sealed_field(stored.description_sealed, description, sealed.description);
+    let name_sealed =
+        sealed_change(account_key, project_id, "name", stored.name_sealed.as_deref(), &stored.name, name)?;
+    let description_sealed = sealed_change(
+        account_key,
+        project_id,
+        "description",
+        stored.description_sealed.as_deref(),
+        &stored.description,
+        description,
+    )?;
 
     let now = crate::utils::now_utc();
 
+    // Seuls les champs reçus changent (voir `update_for_viewer`).
     let result = sqlx::query(
         r#"
         UPDATE projects
         SET
             name = '',
             description = '',
-            name_sealed = ?,
-            description_sealed = ?,
-            project_type = ?,
-            status = ?,
-            is_favorite = ?,
-            is_archived = ?,
+            name_sealed = COALESCE(?, name_sealed),
+            description_sealed = COALESCE(?, description_sealed),
+            project_type = COALESCE(?, project_type),
+            status = COALESCE(?, status),
+            is_favorite = COALESCE(?, is_favorite),
+            is_archived = COALESCE(?, is_archived),
             updated_at = ?
         WHERE id = ? AND owner_id = ?
         "#,
     )
     .bind(&name_sealed)
     .bind(&description_sealed)
-    .bind(new_project_type.as_str())
-    .bind(new_status.as_str())
-    .bind(new_is_favorite)
-    .bind(new_is_archived)
+    .bind(project_type.map(|value| value.as_str()))
+    .bind(status.map(|value| value.as_str()))
+    .bind(is_favorite)
+    .bind(is_archived)
     .bind(&now)
     .bind(project_id)
     .bind(owner_id)
@@ -673,55 +685,61 @@ pub async fn update_for_viewer(
     is_archived: Option<bool>,
 ) -> AppResult<Project> {
     let stored = find_stored_for_viewer(pool, project_id, viewer).await?.ok_or_else(project_not_found)?;
-    let current = reveal_for_viewer(stored.clone(), viewer)?;
+    if let Some(name) = name {
+        validate_name(name.trim())?;
+    }
+    if let Some(description) = description {
+        validate_description(description.trim())?;
+    }
 
-    let new_name = name.unwrap_or(&current.name).trim();
-    let new_description = description.unwrap_or(&current.description).trim();
-    let new_project_type = project_type.unwrap_or(current.project_type);
-    let new_status = status.unwrap_or(current.status);
-    let new_is_favorite = is_favorite.unwrap_or(current.is_favorite);
-    let new_is_archived = is_archived.unwrap_or(current.is_archived);
-
-    validate_name(new_name)?;
-    validate_description(new_description)?;
-
-    let (clear_name, clear_description, name_sealed, description_sealed) = if current.is_public() {
-        (new_name.to_owned(), new_description.to_owned(), None, None)
+    // Un projet public n'a que des valeurs en clair, un projet privé que des
+    // valeurs chiffrées. `None` : champ non modifié.
+    let (clear_name, clear_description, name_sealed, description_sealed) = if stored.is_public() {
+        (name.map(str::trim), description.map(str::trim), None, None)
     } else {
         let key = viewer.account_key().ok_or_else(project_not_found)?;
-        let sealed = seal_text(key, project_id, new_name, new_description)?;
         (
-            String::new(),
-            String::new(),
-            Some(sealed_field(stored.name_sealed, name, sealed.name)),
-            Some(sealed_field(stored.description_sealed, description, sealed.description)),
+            Some(""),
+            Some(""),
+            sealed_change(key, project_id, "name", stored.name_sealed.as_deref(), &stored.name, name)?,
+            sealed_change(
+                key,
+                project_id,
+                "description",
+                stored.description_sealed.as_deref(),
+                &stored.description,
+                description,
+            )?,
         )
     };
 
     let now = crate::utils::now_utc();
 
+    // Seuls les champs reçus changent : un nom et un favori enregistrés en
+    // même temps ne s'effacent pas l'un l'autre.
     // `visibility = ?` : si le projet a changé de visibilité entre la
     // lecture et l'écriture, rien n'est écrit (pas de nom en clair dans un
     // projet devenu privé, ni l'inverse).
     let sql = format!(
-        "UPDATE projects SET name = ?, description = ?, name_sealed = ?, \
-         description_sealed = ?, project_type = ?, status = ?, is_favorite = ?, \
-         is_archived = ?, updated_at = ? \
+        "UPDATE projects SET name = COALESCE(?, name), description = COALESCE(?, description), \
+         name_sealed = COALESCE(?, name_sealed), description_sealed = COALESCE(?, description_sealed), \
+         project_type = COALESCE(?, project_type), status = COALESCE(?, status), \
+         is_favorite = COALESCE(?, is_favorite), is_archived = COALESCE(?, is_archived), updated_at = ? \
          WHERE id = ? AND visibility = ? AND {VIEWER_ACCESS}"
     );
 
     let result = sqlx::query(&sql)
-        .bind(&clear_name)
-        .bind(&clear_description)
+        .bind(clear_name)
+        .bind(clear_description)
         .bind(&name_sealed)
         .bind(&description_sealed)
-        .bind(new_project_type.as_str())
-        .bind(new_status.as_str())
-        .bind(new_is_favorite)
-        .bind(new_is_archived)
+        .bind(project_type.map(|value| value.as_str()))
+        .bind(status.map(|value| value.as_str()))
+        .bind(is_favorite)
+        .bind(is_archived)
         .bind(&now)
         .bind(project_id)
-        .bind(current.visibility.as_str())
+        .bind(stored.visibility.as_str())
         .bind(viewer.user_id())
         .execute(pool)
         .await

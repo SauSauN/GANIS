@@ -19,6 +19,7 @@
 | **P1-5** Signature et mise à jour | À faire | |
 | **P2-1** Données illisibles | ✅ Corrigé et testé | 25 décembre 2026 |
 | **P2-2** « Rendre privé » | ✅ Corrigé et testé | 25 décembre 2026 |
+| **P2-3** Écritures simultanées | ✅ Corrigé et testé | 25 décembre 2026 |
 | Autres **P2**, et **P3** | À faire | |
 
 ### P1-1 : tests et CI
@@ -184,6 +185,20 @@ Word ouvert avec LibreOffice, PDF avec le lecteur de Windows, page EPUB dans un 
 - Les anciennes copies restent dans la liste sans être marquées ; les restaurer est refusé avec une explication. Le tri habituel les efface au fil des nouvelles copies.
 - Si la copie échoue, le projet est quand même privé : l'utilisateur est invité à en refaire une.
 
+### P2-3 : écritures simultanées
+
+| Problème | Cause | Correction | Preuve |
+|---|---|---|---|
+| Deux enregistrements au même instant sur une note, un élément du plan, le dossier éditorial ou un projet : l'un remettait l'ancienne valeur de l'autre | Le moteur relisait tout, puis réécrivait tous les champs | Une seule instruction, qui n'écrit que les champs reçus | `concurrent_writes_tests.rs` : 80 à 100 pertes sur 100 avant, aucune après ; `saves.spec.ts` dans la vraie application, en échec avant |
+| Même défaut entre une fiche de personnage ou de lieu et la note qui lui est liée (trouvé pendant ce chantier) | Champs de la fiche relus puis réécrits en bloc | Écriture seulement si la fiche n'a pas bougé, sinon nouvel essai avec ses valeurs à jour | `concurrent_writes_tests.rs` : 99 pertes sur 100 avant, aucune après |
+
+Deux tests de P1-4 (`external_backup_tests.rs`) échouaient par moments, à cause de l'horloge et non de GANIS : corrigés, puis réussis douze fois de suite.
+
+**Restes connus**
+
+- Si le **même** champ est enregistré deux fois au même instant, la dernière écriture l'emporte : c'est voulu.
+- Remplacer dans tout le roman vérifie chaque texte avant d'écrire, mais pas au moment même d'écrire [C]. Une version nommée est gardée avant. Non reproduit.
+
 ---
 
 ## A. Diagnostic général
@@ -213,26 +228,26 @@ La pondération est un repère, pas une mesure.
 
 ### Contrôles
 
-| Contrôle | À l'audit | Après P1-1 | Après P0-3 | Après P0-1 | Après P0-2 | Après P1-2 | Après P1-3 | Après P1-4 | Après P2-1 | Après P2-2 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Typage, ESLint, build Rust, `cargo fmt` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ typage et ESLint | ✅ typage et ESLint | ✅ | ✅ | ✅ |
-| Vitest | ✅ 547 | ✅ 547 | ✅ 568 | ✅ 575 | ✅ 578 | ✅ 601 | ✅ 612 | ✅ 621 | ✅ 638 | ✅ 640 |
-| Tests Rust | ✅ 321, 6 ignorés | ✅ 322, 6 ignorés | ✅ 323, 6 ignorés | ✅ 330, 6 ignorés | ✅ 341, 6 ignorés | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé | ✅ 353, 6 ignorés | ✅ 356, 6 ignorés | ✅ 359, 6 ignorés |
-| Types générés | ✅ | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé | ✅ | ✅ | ✅ |
-| Playwright : premier lancement et paquets | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 |
-| Playwright : suite principale | ❌ 9 réussis, 1 échec, 68 non lancés | ✅ 78 sur 78, deux fois | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 |
-| Playwright : saisies (`saves.spec.ts`) | — | — | ✅ 11 sur 11, deux fois | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 |
-| Playwright : restauration (`restore.spec.ts`) | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 |
-| Playwright : perte d'`app.db` (`app-db-loss.spec.ts`) | — | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 |
-| Playwright : export du roman (`novel-export.spec.ts`) | — | — | — | — | — | — | ✅ 1 sur 1, deux fois | ✅ 1 sur 1 | ✅ 1 sur 1 | ✅ 1 sur 1 |
-| Playwright : copies externes (`external-backup.spec.ts`) | — | — | — | — | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 |
-| Playwright : données illisibles (`unreadable-data.spec.ts`) | — | — | — | — | — | — | — | — | ✅ 1 sur 1, deux fois | ✅ 1 sur 1 |
-| Playwright : rendre privé (`make-private.spec.ts`) | — | — | — | — | — | — | — | — | — | ✅ 1 sur 1, deux fois |
-| Playwright : tests visuels | ❌ bloqués à la 1ʳᵉ étape | ✅ 10 sur 10, deux fois | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 |
-| Prettier | ❌ 5 fichiers | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Clippy (Rust 1.99) | ❌ 24 erreurs | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé | ✅ | ✅ | ✅ |
-| `npm audit` | ❌ 1 alerte haute | ✅ | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé | Non relancé | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée |
-| `cargo audit` | ✅ 2 avis ignorés et justifiés | ✅ inchangé | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé | Non relancé | Non relancé : aucune dépendance ajoutée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée |
+| Contrôle | À l'audit | Après P1-1 | Après P0-3 | Après P0-1 | Après P0-2 | Après P1-2 | Après P1-3 | Après P1-4 | Après P2-1 | Après P2-2 | Après P2-3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Typage, ESLint, build Rust, `cargo fmt` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ typage et ESLint | ✅ typage et ESLint | ✅ | ✅ | ✅ | ✅ |
+| Vitest | ✅ 547 | ✅ 547 | ✅ 568 | ✅ 575 | ✅ 578 | ✅ 601 | ✅ 612 | ✅ 621 | ✅ 638 | ✅ 640 | ✅ 640 |
+| Tests Rust | ✅ 321, 6 ignorés | ✅ 322, 6 ignorés | ✅ 323, 6 ignorés | ✅ 330, 6 ignorés | ✅ 341, 6 ignorés | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé | ✅ 353, 6 ignorés | ✅ 356, 6 ignorés | ✅ 359, 6 ignorés | ✅ 365, 6 ignorés |
+| Types générés | ✅ | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé | ✅ | ✅ | ✅ | ✅ |
+| Playwright : premier lancement et paquets | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 |
+| Playwright : suite principale | ❌ 9 réussis, 1 échec, 68 non lancés | ✅ 78 sur 78, deux fois | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 |
+| Playwright : saisies (`saves.spec.ts`) | — | — | ✅ 11 sur 11, deux fois | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 12 sur 12 |
+| Playwright : restauration (`restore.spec.ts`) | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 |
+| Playwright : perte d'`app.db` (`app-db-loss.spec.ts`) | — | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 |
+| Playwright : export du roman (`novel-export.spec.ts`) | — | — | — | — | — | — | ✅ 1 sur 1, deux fois | ✅ 1 sur 1 | ✅ 1 sur 1 | ✅ 1 sur 1 | ✅ 1 sur 1 |
+| Playwright : copies externes (`external-backup.spec.ts`) | — | — | — | — | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 |
+| Playwright : données illisibles (`unreadable-data.spec.ts`) | — | — | — | — | — | — | — | — | ✅ 1 sur 1, deux fois | ✅ 1 sur 1 | ✅ 1 sur 1 |
+| Playwright : rendre privé (`make-private.spec.ts`) | — | — | — | — | — | — | — | — | — | ✅ 1 sur 1, deux fois | ✅ 1 sur 1 |
+| Playwright : tests visuels | ❌ bloqués à la 1ʳᵉ étape | ✅ 10 sur 10, deux fois | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 |
+| Prettier | ❌ 5 fichiers | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Clippy (Rust 1.99) | ❌ 24 erreurs | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé | ✅ | ✅ | ✅ | ✅ |
+| `npm audit` | ❌ 1 alerte haute | ✅ | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé | Non relancé | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée |
+| `cargo audit` | ✅ 2 avis ignorés et justifiés | ✅ inchangé | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé | Non relancé | Non relancé : aucune dépendance ajoutée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée |
 
 **Non testé :** macOS et Linux, version publiée, CI sur GitHub, vraie coupure de courant, vrai disque plein (refus d'écriture simulés), récupération par e-mail, lecteur d'écran, ouverture des exports dans Microsoft Word ou une liseuse.
 
@@ -428,10 +443,10 @@ La pondération est un repère, pas une mesure.
 - **Actuel :** de temps en temps, GANIS gardait lui-même `project.db` ouvert ; le fichier ne pouvait être ni remplacé ni supprimé. **Attendu :** toutes les connexions sont fermées.
 - **Cause :** `SqlitePool::close` de sqlx 0.8.6. **Correction :** `close_db` (`project_db.rs`).
 
-**15. Même construction ailleurs dans le moteur [C], P2 (trouvé pendant P0-3)**
+**15. Même construction ailleurs dans le moteur [V], P2 (trouvé pendant P0-3) : ✅ corrigé (P2-3)**
 - **Où :** `update_note`, l'élément du plan (`structure_service.rs`), le dossier éditorial (`novel_service.rs`) et le projet (`project_service.rs`).
-- **Risque :** épingler une note à l'instant où son texte s'enregistre pourrait remettre l'ancien texte. Il faut deux écritures au même moment, ce qu'aucun geste ne provoque systématiquement ici. Non reproduit.
-- **Correction :** la même que pour les post-it, avec un test par fonction.
+- **Risque :** épingler une note à l'instant où son texte s'enregistre pourrait remettre l'ancien texte. Il faut deux écritures au même moment, ce qu'aucun geste ne provoque systématiquement ici. Reproduit par des tests pendant P2-3 ; jamais observé à la main.
+- **Correction :** la même que pour les post-it, avec un test par fonction (fait).
 
 ---
 
@@ -501,7 +516,7 @@ Sur 87 écrans parcourus (roman et série), seuls l'éditeur du synopsis et les 
 | Action | Solution | Fichiers | Dépend de | Validé quand |
 |---|---|---|---|---|
 | ✅ Fiche d'épisode (bug 12) | Fait avec P0-3 | Voir « Suivi des corrections » | — | Deux changements enchaînés sont gardés |
-| Écritures simultanées (bug 15) | N'écrire que les champs reçus | `note_service.rs`, `structure_service.rs`, `novel_service.rs`, `project_service.rs` | — | Un test par fonction, deux écritures en même temps |
+| ✅ Écritures simultanées (bug 15, P2-3) | Fait : n'écrire que les champs reçus | `system_note_service.rs`, `note_service.rs`, `structure_service.rs`, `novel_service.rs`, `project_service.rs` | — | Un test par fonction, deux écritures en même temps |
 | Messages de suppression | Textes FR et EN corrigés | `i18n/locales` | — | Texte conforme à la corbeille |
 | Notes système | Une transaction | `system_note_service.rs` | — | Quelques secondes au plus sur le projet géant |
 | Première copie | Relire le schéma ou réessayer | `project_db.rs` | — | Duplication réussie du premier coup |
@@ -522,4 +537,4 @@ Sur 87 écrans parcourus (roman et série), seuls l'éditeur du synopsis et les 
 | Ménage | Documentation, dossiers de tests, « Bientôt » | `FONCTIONNALITES.md`, tests Rust | — |
 | Nouvelles fonctions | Section C, dans l'ordre d'importance | Selon la fonction | P0 et P1 |
 
-**Ordre :** ~~P1-1~~ → ~~P0-3~~ → ~~P0-1~~ → ~~P0-2~~ → ~~P1-2~~ → ~~P1-3~~ → ~~P1-4~~ → ~~P2-1~~ → ~~P2-2~~ → autres P2 qui protègent les données → P1-5 → reste de P2 → P3 (ordre validé le 25 décembre 2026).
+**Ordre :** ~~P1-1~~ → ~~P0-3~~ → ~~P0-1~~ → ~~P0-2~~ → ~~P1-2~~ → ~~P1-3~~ → ~~P1-4~~ → ~~P2-1~~ → ~~P2-2~~ → ~~P2-3~~ → autres P2 qui protègent les données → P1-5 → reste de P2 → P3 (ordre validé le 25 décembre 2026).

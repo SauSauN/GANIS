@@ -223,6 +223,8 @@ async fn only_our_oldest_copies_are_removed() {
     // Nouveau mot de passe : les anciennes copies ne sont plus triées.
     enable(&app.state, &folder, Zeroizing::new("autre-lanterne-9".to_owned())).await.unwrap();
     assert_eq!(app.status().await.folder, folder.to_string_lossy(), "pas de dossier imbriqué");
+    // Le nom d'une copie est à la seconde près : la suivante a le sien.
+    std::thread::sleep(std::time::Duration::from_millis(1100));
     copy_all(&app.state).await.unwrap();
     assert_eq!(files(&disk).len(), names.len() + 1);
 
@@ -280,8 +282,11 @@ async fn a_failed_copy_leaves_nothing_and_keeps_the_previous_ones() {
     let folder = disk.join(FOLDER_NAME);
     let project =
         project_service::find_for_viewer(&app.state.app_db, &id, &app.state.viewer().await).await.unwrap().unwrap();
-    for second in 0..120 {
-        let name = file_name(&project, Utc::now() + Duration::seconds(second));
+    // Une seule lecture de l'heure : relue à chaque tour, elle pouvait sauter
+    // une seconde, et la copie tombait dans ce trou.
+    let now = Utc::now();
+    for second in 0..600 {
+        let name = file_name(&project, now + Duration::seconds(second));
         std::fs::create_dir_all(folder.join(format!("{name}.part"))).unwrap();
     }
 
