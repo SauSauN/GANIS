@@ -90,6 +90,7 @@
     "descriptionTooLong": "The description cannot exceed {{max}} characters.",
     "dataMissing": "This project's data cannot be found.",
     "dataUnreadable": "This project's data is unreadable: its file is damaged.",
+    "trashPublicConfirm": "This public project is shared with the other people who use this computer: type its name again to move it to the trash.",
     "purgePublicConfirm": "This public project is shared with the other people who use this computer: confirm its permanent deletion.",
     "makePrivateConfirm": "To make this project private, type its name again: other people who use this computer will no longer have access to it.",
     "imageNotFound": "Image not found.",

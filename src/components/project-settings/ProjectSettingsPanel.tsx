@@ -1,3 +1,4 @@
+import { ProjectDeleteDialog } from "@/components/projects/ProjectDeleteDialog";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Archive, ArchiveRestore, Copy, Download, Star, Trash2 } from "lucide-react";
@@ -5,7 +6,6 @@ import { LoadingDots } from "@/components/common/LoadingDots";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CharacterSettingsSection } from "@/components/characters/CharacterSettingsSection";
@@ -493,14 +493,14 @@ function DangerSection({ project }: { project: Project }) {
     }
   }
 
-  async function handleDelete() {
+  async function handleDelete(confirmName?: string) {
     setDeleting(true);
     setDeleteError(null);
 
     try {
       // Une fois le projet retiré du store, l'espace de travail
       // redirige automatiquement vers le tableau de bord.
-      await deleteProject(project.id);
+      await deleteProject(project.id, confirmName);
     } catch (e) {
       setDeleteError(failure(e, "danger.deleteFailed"));
 
@@ -568,33 +568,12 @@ function DangerSection({ project }: { project: Project }) {
       </Card>
 
       {/* Confirmation */}
-      <Dialog
-        role="alertdialog"
-        open={confirmOpen}
-        onOpenChange={(open) => {
-          if (!deleting) {
-            setConfirmOpen(open);
-          }
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("dashboard:delete.title")}</DialogTitle>
-
-            <DialogDescription>{t("dashboard:delete.description", { name: project.name })}</DialogDescription>
-          </DialogHeader>
-
-          <DialogFooter className="mt-6 gap-2">
-            <Button type="button" variant="outline" onClick={() => setConfirmOpen(false)} disabled={deleting}>
-              {t("common:actions.cancel")}
-            </Button>
-
-            <Button type="button" variant="destructive" onClick={() => void handleDelete()} disabled={deleting}>
-              {deleting ? t("dashboard:delete.deleting") : t("dashboard:delete.confirm")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ProjectDeleteDialog
+        project={confirmOpen ? project : null}
+        busy={deleting}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={(confirmName) => void handleDelete(confirmName)}
+      />
     </div>
   );
 }

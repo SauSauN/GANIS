@@ -64,7 +64,9 @@
     "confirm": "Mettre à la corbeille",
     "deleting": "Suppression…",
     "done": "« {{name}} » est dans la corbeille.",
-    "undo": "Annuler"
+    "undo": "Annuler",
+    "publicWarning": "Ce projet est public : il est partagé avec toutes les personnes qui utilisent GANIS sur cet ordinateur, qui ne le verront plus non plus.",
+    "typeName": "Pour confirmer, retapez le nom du projet :"
   },
   "guest": {
     "title": "Bienvenue"

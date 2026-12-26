@@ -185,11 +185,18 @@ pub async fn duplicate_project(state: State<'_, AppState>, project_id: String) -
 /// Le projet quitte le tableau de bord mais garde ses données : il peut
 /// être restauré pendant 30 jours (`restore_project`). Ensuite, ou par
 /// « Supprimer définitivement » (`purge_project`), il est effacé.
+///
+/// Projet public (partagé sur cet ordinateur) : `confirm_name` doit
+/// reprendre son nom.
 #[tauri::command]
-pub async fn delete_project(state: State<'_, AppState>, project_id: String) -> AppResult<()> {
+pub async fn delete_project(
+    state: State<'_, AppState>,
+    project_id: String,
+    confirm_name: Option<String>,
+) -> AppResult<()> {
     let viewer = state.viewer().await;
 
-    project_service::trash_for_viewer(&state.app_db, &project_id, &viewer).await?;
+    project_service::trash_for_viewer(&state.app_db, &project_id, &viewer, confirm_name.as_deref()).await?;
 
     // La base n'est plus ouverte tant que le projet est dans la corbeille.
     project_storage::close_pool(&state, &project_id).await;

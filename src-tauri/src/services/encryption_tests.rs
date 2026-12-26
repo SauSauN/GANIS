@@ -502,7 +502,7 @@ async fn project_with_unreadable_name_stays_listed_opens_and_can_be_renamed() {
     assert_eq!(column(&env, &id, "name_sealed").await, BROKEN_SEAL);
 
     // Corbeille et retour : toujours visible et signalé.
-    project_service::trash_for_viewer(db, &id, &viewer).await.unwrap();
+    project_service::trash_for_viewer(db, &id, &viewer, None).await.unwrap();
     let trash = project_service::list_trash_for_viewer(db, &viewer).await.unwrap();
     assert_eq!(trash.len(), 1);
     assert_eq!(trash[0].damage, Some(ProjectDamage::Details));
@@ -957,8 +957,8 @@ async fn deleted_project_goes_to_trash_then_can_be_restored_or_purged() {
     let db = &env.state.app_db;
 
     // Corbeille : le projet quitte la liste, ses données restent.
-    project_service::trash_for_viewer(db, &kept, &viewer).await.unwrap();
-    project_service::trash_for_viewer(db, &gone, &viewer).await.unwrap();
+    project_service::trash_for_viewer(db, &kept, &viewer, None).await.unwrap();
+    project_service::trash_for_viewer(db, &gone, &viewer, None).await.unwrap();
     assert!(project_service::list_for_viewer(db, &viewer).await.unwrap().is_empty());
     assert!(project_service::find_for_viewer(db, &kept, &viewer).await.unwrap().is_none());
 
@@ -984,7 +984,7 @@ async fn deleted_project_goes_to_trash_then_can_be_restored_or_purged() {
     assert!(!db_path(&env, &gone).exists());
 
     // Un invité ne voit pas la corbeille d'Alice.
-    project_service::trash_for_viewer(db, &kept, &viewer).await.unwrap();
+    project_service::trash_for_viewer(db, &kept, &viewer, None).await.unwrap();
     auth_service::logout_user(&env.state).await.unwrap();
     let guest = env.state.viewer().await;
     assert!(project_service::list_trash_for_viewer(db, &guest).await.unwrap().is_empty());
@@ -998,9 +998,15 @@ async fn public_project_purge_needs_explicit_confirmation() {
     let guest = env.state.viewer().await;
     let db = &env.state.app_db;
 
-    project_service::trash_for_viewer(db, &id, &guest).await.unwrap();
+    // Mise à la corbeille : refusée sans le nom du projet, qui reste en place.
+    for typed in [None, Some(""), Some("Autre")] {
+        let refused = project_service::trash_for_viewer(db, &id, &guest, typed).await.unwrap_err();
+        assert_eq!(refused.key, Some("project.trashPublicConfirm"));
+        assert!(project_service::find_for_viewer(db, &id, &guest).await.unwrap().is_some());
+    }
+    project_service::trash_for_viewer(db, &id, &guest, Some(" partagé ")).await.unwrap();
 
-    // Sans confirmation : refusé, le projet reste dans la corbeille.
+    // Effacement sans confirmation : refusé, le projet reste dans la corbeille.
     let refused = project_service::purge_for_viewer(db, &id, &guest, false).await;
     assert!(refused.is_err());
     assert_eq!(project_service::list_trash_for_viewer(db, &guest).await.unwrap().len(), 1);
@@ -1026,8 +1032,8 @@ async fn projects_older_than_thirty_days_in_trash_are_purged() {
     let guest = env.state.viewer().await;
     let db = &env.state.app_db;
 
-    project_service::trash_for_viewer(db, &public_id, &guest).await.unwrap();
-    project_service::trash_for_viewer(db, &recent_id, &guest).await.unwrap();
+    project_service::trash_for_viewer(db, &public_id, &guest, Some("Ancien")).await.unwrap();
+    project_service::trash_for_viewer(db, &recent_id, &guest, Some("Récent")).await.unwrap();
 
     // Le premier a été supprimé il y a 31 jours.
     let old = (chrono::Utc::now() - chrono::Duration::days(31)).to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
@@ -1057,7 +1063,7 @@ async fn project_restored_before_the_purge_keeps_its_folder() {
     let guest = env.state.viewer().await;
     let db = &env.state.app_db;
 
-    project_service::trash_for_viewer(db, &id, &guest).await.unwrap();
+    project_service::trash_for_viewer(db, &id, &guest, Some("Sauvé")).await.unwrap();
     let old = (chrono::Utc::now() - chrono::Duration::days(31)).to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
     sqlx::query("UPDATE projects SET deleted_at = ? WHERE id = ?").bind(&old).bind(&id).execute(db).await.unwrap();
 
@@ -1079,7 +1085,7 @@ async fn user_can_delete_own_account_with_projects() {
     let kept = create_project_with_text(&env, "Projet d'Alice", "Texte").await;
     let trashed = create_project_with_text(&env, "Dans la corbeille", "Texte").await;
     let viewer = env.state.viewer().await;
-    project_service::trash_for_viewer(&env.state.app_db, &trashed, &viewer).await.unwrap();
+    project_service::trash_for_viewer(&env.state.app_db, &trashed, &viewer, None).await.unwrap();
 
     // Mauvais mot de passe : rien n'est supprimé.
     assert!(auth_service::delete_own_account(&env.state, "mauvais1").await.is_err());

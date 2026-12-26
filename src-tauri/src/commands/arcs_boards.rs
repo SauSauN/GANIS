@@ -4,7 +4,7 @@
 use crate::error::AppResult;
 use crate::services::board_service::{self, Board};
 use crate::services::character_arc_service::{self, CharacterArc};
-use crate::services::project_storage;
+use crate::services::{history_service as history, project_storage};
 use crate::state::AppState;
 use tauri::State;
 
@@ -65,6 +65,9 @@ pub async fn save_board_items(
 }
 
 #[tauri::command(rename_all = "camelCase")]
-pub async fn delete_board(state: State<'_, AppState>, project_id: String, board_id: String) -> AppResult<()> {
-    board_service::delete(&project_storage::pool_for_request(&state, &project_id).await?, &board_id).await
+pub async fn delete_board(state: State<'_, AppState>, project_id: String, board_id: String) -> AppResult<String> {
+    let pool = project_storage::pool_for_request(&state, &project_id).await?;
+    let trash_id = board_service::delete(&pool, &board_id).await?;
+    history::record_deleted(&pool, &trash_id).await;
+    Ok(trash_id)
 }

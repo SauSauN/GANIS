@@ -72,8 +72,11 @@ export const projectsApi = {
 
   /**
    * Place un projet dans la corbeille (restaurable pendant 30 jours).
+   *
+   * Projet public (partagé sur cet ordinateur) : refusé par Rust si
+   * `confirmName` ne reprend pas son nom.
    */
-  deleteProject: (projectId: string) => call<void>("delete_project", { projectId }),
+  deleteProject: (projectId: string, confirmName?: string) => call<void>("delete_project", { projectId, confirmName }),
 
   /**
    * Projets dans la corbeille (les projets expirés sont d'abord effacés).

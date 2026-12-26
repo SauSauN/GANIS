@@ -79,7 +79,8 @@ interface ProjectState {
   setVisibility: (id: string, visibility: ProjectVisibility, confirmName?: string) => Promise<VisibilityChange>;
 
   /** Place un projet dans la corbeille (30 jours). */
-  deleteProject: (id: string) => Promise<void>;
+  /** `confirmName` : nom retapé, exigé pour un projet public. */
+  deleteProject: (id: string, confirmName?: string) => Promise<void>;
 
   /** Projets dans la corbeille (chargés à la demande). */
   trash: Project[];
@@ -315,14 +316,14 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       return outcome;
     },
 
-    deleteProject: async (id) => {
+    deleteProject: async (id, confirmName) => {
       set({
         loading: true,
         error: null,
       });
 
       try {
-        await api.deleteProject(id);
+        await api.deleteProject(id, confirmName);
 
         set((state) => ({
           projects: state.projects.filter((project) => project.id !== id),

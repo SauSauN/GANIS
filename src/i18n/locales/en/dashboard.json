@@ -64,7 +64,9 @@
     "confirm": "Move to trash",
     "deleting": "Deleting…",
     "done": "“{{name}}” is in the trash.",
-    "undo": "Undo"
+    "undo": "Undo",
+    "publicWarning": "This project is public: it is shared with everyone who uses GANIS on this computer, and they will no longer see it either.",
+    "typeName": "To confirm, type the project name again:"
   },
   "guest": {
     "title": "Welcome"

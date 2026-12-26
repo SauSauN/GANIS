@@ -2,10 +2,13 @@ import { useEffect } from "react";
 import { create } from "zustand";
 import i18n from "@/i18n";
 import { api } from "@/lib/api";
+import type { StoredBoard } from "@/lib/api/arcsBoards";
 import { normalizeBoard, type BoardData } from "@/lib/boards";
 import { errorText } from "@/lib/errors";
 import { readStoredDocument } from "@/lib/storedDocument";
 import { onSessionEnd } from "@/lib/sessionCache";
+import { announceDeletion } from "@/lib/trash";
+import { onTrashRestored } from "@/lib/trashEvents";
 import { useUnsavedStore } from "@/lib/unsavedChanges";
 import { toast } from "@/stores/toastStore";
 
@@ -41,6 +44,8 @@ interface BoardState {
   loading: boolean;
   error: string | null;
   load: (projectId: string) => Promise<void>;
+  /** Relit les planches du projet ouvert (une planche restaurée est revenue). */
+  reload: (projectId: string) => Promise<void>;
   create: (projectId: string, name: string) => Promise<BoardEntry>;
   rename: (projectId: string, id: string, name: string) => Promise<void>;
   /** Copie d'une planche (mêmes éléments), placée à la fin de la liste. */
@@ -143,6 +148,14 @@ function parse(data: string): Pick<BoardEntry, "data" | "unreadable"> {
   return raw ? { data: normalizeBoard(raw) } : { data: normalizeBoard({}), unreadable: true };
 }
 
+/** Planches lues ; ce qui n'a pas encore pu être écrit l'emporte. */
+function fromRows(projectId: string, rows: StoredBoard[]): BoardEntry[] {
+  return rows.map((row) => {
+    const waiting = unsent.get(keyOf(projectId, row.id));
+    return { id: row.id, name: row.name, ...(waiting ? { data: structuredClone(waiting.data) } : parse(row.data)), updatedAt: row.updatedAt };
+  });
+}
+
 export const useBoardStore = create<BoardState>((set, get) => ({
   projectId: null,
   boards: [],
@@ -160,16 +173,19 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     try {
       const rows = await api.listBoards(projectId);
       if (id !== requestId) return;
-      // Ce qui n'a pas encore pu être écrit l'emporte sur la version lue.
-      const boards = rows.map((row) => {
-        const waiting = unsent.get(keyOf(projectId, row.id));
-        return { id: row.id, name: row.name, ...(waiting ? { data: structuredClone(waiting.data) } : parse(row.data)), updatedAt: row.updatedAt };
-      });
-      set({ boards, loaded: true, loading: false });
+      set({ boards: fromRows(projectId, rows), loaded: true, loading: false });
     } catch (error) {
       if (id !== requestId) return;
       set({ loading: false, error: errorText(error, "workspaceHome:boards.loadFailed") });
     }
+  },
+
+  reload: async (projectId) => {
+    if (get().projectId !== projectId) return;
+    await get().flush();
+    const id = ++requestId;
+    const rows = await api.listBoards(projectId);
+    if (id === requestId) set({ boards: fromRows(projectId, rows), loaded: true, loading: false, error: null });
   },
 
   create: async (projectId, name) => {
@@ -196,8 +212,13 @@ export const useBoardStore = create<BoardState>((set, get) => ({
   },
 
   remove: async (projectId, id) => {
-    await api.deleteBoard(projectId, id);
-    forget(keyOf(projectId, id));
+    const key = keyOf(projectId, id);
+    // Le dernier geste part d'abord : la corbeille garde la planche complète.
+    if (unsent.has(key) || writing.has(key)) await write(key);
+    const name = get().boards.find((b) => b.id === id)?.name ?? "";
+    const trashId = await api.deleteBoard(projectId, id);
+    forget(key);
+    announceDeletion(projectId, trashId, "board", name);
     if (get().projectId === projectId) set({ boards: get().boards.filter((b) => b.id !== id) });
   },
 
@@ -235,6 +256,11 @@ onSessionEnd(() => {
   for (const timer of timers.values()) clearTimeout(timer);
   timers.clear();
   useBoardStore.setState(useBoardStore.getInitialState(), true);
+});
+
+// Corbeille : une planche restaurée revient dans la liste.
+onTrashRestored((projectId, kind) => {
+  if (kind === "board") return useBoardStore.getState().reload(projectId);
 });
 
 /** Planches du projet, chargées au premier besoin. */

@@ -90,6 +90,7 @@
     "descriptionTooLong": "La description ne peut pas dépasser {{max}} caractères.",
     "dataMissing": "Les données de ce projet sont introuvables.",
     "dataUnreadable": "Les données de ce projet sont illisibles : son fichier est abîmé.",
+    "trashPublicConfirm": "Ce projet public est partagé avec les autres personnes qui utilisent cet ordinateur : retapez son nom pour le mettre à la corbeille.",
     "purgePublicConfirm": "Ce projet public est partagé avec les autres personnes qui utilisent cet ordinateur : confirmez sa suppression définitive.",
     "makePrivateConfirm": "Pour rendre ce projet privé, retapez son nom : il ne sera plus accessible aux autres personnes qui utilisent cet ordinateur.",
     "imageNotFound": "Image introuvable.",

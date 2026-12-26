@@ -1108,7 +1108,8 @@ export type TrashKind =
   | "magic"
   | "worldLink"
   | "glossaryTerm"
-  | "mangaExtraPage";
+  | "mangaExtraPage"
+  | "board";
 
 export interface TrashItem {
   id: string;

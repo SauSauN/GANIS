@@ -92,7 +92,7 @@
     "rename": "Renommer",
     "delete": "Supprimer la planche",
     "deleteTitle": "Supprimer « {{name}} » ?",
-    "deleteBody": "La planche et sa disposition seront supprimées définitivement. Les images restent dans la galerie.",
+    "deleteBody": "La planche va dans la corbeille du projet : vous pouvez la restaurer pendant 30 jours. Les images restent dans la galerie.",
     "name": "Nom de la planche",
     "count_one": "{{count}} élément",
     "count_other": "{{count}} éléments",

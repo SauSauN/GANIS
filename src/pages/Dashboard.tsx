@@ -11,11 +11,11 @@ import { ProjectCard, ProjectCardSkeleton } from "@/components/projects/ProjectC
 import { ProjectTrashList } from "@/components/projects/ProjectTrashList";
 import { SpaceInfoDialog } from "@/components/projects/SpaceInfoDialog";
 import { useSetupStore } from "@/stores/setupStore";
+import { ProjectDeleteDialog } from "@/components/projects/ProjectDeleteDialog";
 import { ProjectFormDialog, type ProjectFormValues } from "@/components/projects/ProjectFormDialog";
 import { StatusBar } from "@/components/layout/StatusBar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { askGanixExport } from "@/lib/ganixExport";
@@ -431,7 +431,7 @@ export default function Dashboard() {
     navigate(`/workspace/${created.id}`);
   }
 
-  async function handleConfirmDelete() {
+  async function handleConfirmDelete(confirmName?: string) {
     if (!deleting) return;
 
     setDeletingBusy(true);
@@ -439,7 +439,7 @@ export default function Dashboard() {
 
     try {
       const removed = deleting;
-      await deleteProject(removed.id);
+      await deleteProject(removed.id, confirmName);
       setDeleting(null);
       toast({
         tone: "success",
@@ -756,29 +756,12 @@ export default function Dashboard() {
       <GanixImportDialog preview={preview} onConfirm={handleConfirmImport} onCancel={handleCancelImport} />
 
       {/* Confirmation de suppression */}
-      <Dialog
-        role="alertdialog"
-        open={deleting !== null}
-        onOpenChange={(open) => {
-          if (!open && !deletingBusy) setDeleting(null);
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("delete.title")}</DialogTitle>
-            <DialogDescription>{t("delete.description", { name: deleting?.name ?? "" })}</DialogDescription>
-          </DialogHeader>
-
-          <DialogFooter className="mt-6 gap-2">
-            <Button type="button" variant="outline" onClick={() => setDeleting(null)} disabled={deletingBusy}>
-              {t("common:actions.cancel")}
-            </Button>
-            <Button type="button" variant="destructive" onClick={() => void handleConfirmDelete()} disabled={deletingBusy}>
-              {deletingBusy ? t("delete.deleting") : t("delete.confirm")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ProjectDeleteDialog
+        project={deleting}
+        busy={deletingBusy}
+        onCancel={() => setDeleting(null)}
+        onConfirm={(confirmName) => void handleConfirmDelete(confirmName)}
+      />
 
       <StatusBar />
     </div>

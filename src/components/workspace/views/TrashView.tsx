@@ -6,6 +6,7 @@ import {
   Drama,
   Flag,
   Folder,
+  Images,
   LayoutPanelTop,
   Link2,
   ListTree,
@@ -61,6 +62,7 @@ const KIND_ICONS: Record<TrashKind, LucideIcon> = {
   mangaPanelText: MessageSquare,
   glossaryTerm: BookA,
   mangaExtraPage: BookImage,
+  board: Images,
 };
 
 /** Jour (« 12 octobre 2026 ») et heure (« 14:32 ») dans la langue de l'interface. */

@@ -843,12 +843,31 @@ pub async fn delete_for_viewer(pool: &SqlitePool, project_id: &str, viewer: &Vie
 // projet (`project_storage::delete_storage`) : c'est alors définitif.
 
 /// Place un projet accessible au visiteur dans la corbeille.
-pub async fn trash_for_viewer(pool: &SqlitePool, project_id: &str, viewer: &Viewer) -> AppResult<()> {
-    let sql = format!("UPDATE projects SET deleted_at = ? WHERE id = ? AND {VIEWER_ACCESS}");
+///
+/// Un projet **public** est partagé par toutes les personnes de cet
+/// ordinateur, qui le perdent aussi : `confirm_name` doit reprendre son nom
+/// (voir [`name_confirmed`]).
+pub async fn trash_for_viewer(
+    pool: &SqlitePool,
+    project_id: &str,
+    viewer: &Viewer,
+    confirm_name: Option<&str>,
+) -> AppResult<()> {
+    let stored = find_stored_for_viewer(pool, project_id, viewer).await?.ok_or_else(project_not_found)?;
+    if stored.is_public() && !name_confirmed(&stored.name, confirm_name) {
+        return Err(AppError::validation(
+            "Ce projet public est partagé avec les autres personnes qui utilisent cet ordinateur : retapez son nom pour le mettre à la corbeille.",
+        )
+        .with_key("project.trashPublicConfirm"));
+    }
+
+    // `visibility = ?` : devenu public entre-temps, il demande son nom.
+    let sql = format!("UPDATE projects SET deleted_at = ? WHERE id = ? AND visibility = ? AND {VIEWER_ACCESS}");
 
     let result = sqlx::query(&sql)
         .bind(crate::utils::now_utc())
         .bind(project_id)
+        .bind(stored.visibility.as_str())
         .bind(viewer.user_id())
         .execute(pool)
         .await

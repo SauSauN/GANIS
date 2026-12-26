@@ -92,7 +92,7 @@
     "rename": "Rename",
     "delete": "Delete the board",
     "deleteTitle": "Delete “{{name}}”?",
-    "deleteBody": "The board and its layout will be deleted for good. The images stay in the gallery.",
+    "deleteBody": "The board goes to the project trash: you can restore it for 30 days. The images stay in the gallery.",
     "name": "Board name",
     "count_one": "{{count}} item",
     "count_other": "{{count}} items",

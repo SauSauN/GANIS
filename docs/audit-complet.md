@@ -20,6 +20,7 @@
 | **P2-1** Données illisibles | ✅ Corrigé et testé | 25 décembre 2026 |
 | **P2-2** « Rendre privé » | ✅ Corrigé et testé | 25 décembre 2026 |
 | **P2-3** Écritures simultanées | ✅ Corrigé et testé | 25 décembre 2026 |
+| **P2-4** Suppressions sans protection | ✅ Corrigé et testé | 26 décembre 2026 |
 | Autres **P2**, et **P3** | À faire | |
 
 ### P1-1 : tests et CI
@@ -199,6 +200,20 @@ Deux tests de P1-4 (`external_backup_tests.rs`) échouaient par moments, à caus
 - Si le **même** champ est enregistré deux fois au même instant, la dernière écriture l'emporte : c'est voulu.
 - Remplacer dans tout le roman vérifie chaque texte avant d'écrire, mais pas au moment même d'écrire [C]. Une version nommée est gardée avant. Non reproduit.
 
+### P2-4 : suppressions sans protection
+
+| Problème | Cause | Correction | Preuve |
+|---|---|---|---|
+| Une planche supprimée était perdue | Effacée directement, sans corbeille | Corbeille du projet pendant 30 jours, « Annuler » et Ctrl+Z ; le dernier geste est enregistré avant | `board_service.rs`, `boardStore.test.ts`, `deletions.spec.ts` (en échec avant) |
+| Un projet public se supprimait d'un clic, sans prévenir que les autres le perdent aussi | Le nom n'était demandé qu'à l'effacement définitif, mais la corbeille s'efface seule après 30 jours | Avertissement et nom à retaper dès la suppression, exigés aussi par le moteur | `encryption_tests.rs`, `ProjectDeleteDialog.test.tsx`, `deletions.spec.ts` (en échec avant) |
+
+**Précision sur l'audit :** les projets publics allaient déjà dans la corbeille ; le constat initial ne le disait pas.
+
+**Restes connus**
+
+- Un invité peut toujours supprimer un projet public, après avoir retapé son nom : ce projet n'appartient à personne, et GANIS n'a pas d'administrateur.
+- Si l'enregistrement du dernier geste échoue, la planche part quand même à la corbeille, sans ce geste ; l'échec est affiché.
+
 ---
 
 ## A. Diagnostic général
@@ -228,26 +243,27 @@ La pondération est un repère, pas une mesure.
 
 ### Contrôles
 
-| Contrôle | À l'audit | Après P1-1 | Après P0-3 | Après P0-1 | Après P0-2 | Après P1-2 | Après P1-3 | Après P1-4 | Après P2-1 | Après P2-2 | Après P2-3 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Typage, ESLint, build Rust, `cargo fmt` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ typage et ESLint | ✅ typage et ESLint | ✅ | ✅ | ✅ | ✅ |
-| Vitest | ✅ 547 | ✅ 547 | ✅ 568 | ✅ 575 | ✅ 578 | ✅ 601 | ✅ 612 | ✅ 621 | ✅ 638 | ✅ 640 | ✅ 640 |
-| Tests Rust | ✅ 321, 6 ignorés | ✅ 322, 6 ignorés | ✅ 323, 6 ignorés | ✅ 330, 6 ignorés | ✅ 341, 6 ignorés | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé | ✅ 353, 6 ignorés | ✅ 356, 6 ignorés | ✅ 359, 6 ignorés | ✅ 365, 6 ignorés |
-| Types générés | ✅ | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé | ✅ | ✅ | ✅ | ✅ |
-| Playwright : premier lancement et paquets | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 |
-| Playwright : suite principale | ❌ 9 réussis, 1 échec, 68 non lancés | ✅ 78 sur 78, deux fois | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 |
-| Playwright : saisies (`saves.spec.ts`) | — | — | ✅ 11 sur 11, deux fois | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 12 sur 12 |
-| Playwright : restauration (`restore.spec.ts`) | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 |
-| Playwright : perte d'`app.db` (`app-db-loss.spec.ts`) | — | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 |
-| Playwright : export du roman (`novel-export.spec.ts`) | — | — | — | — | — | — | ✅ 1 sur 1, deux fois | ✅ 1 sur 1 | ✅ 1 sur 1 | ✅ 1 sur 1 | ✅ 1 sur 1 |
-| Playwright : copies externes (`external-backup.spec.ts`) | — | — | — | — | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 |
-| Playwright : données illisibles (`unreadable-data.spec.ts`) | — | — | — | — | — | — | — | — | ✅ 1 sur 1, deux fois | ✅ 1 sur 1 | ✅ 1 sur 1 |
-| Playwright : rendre privé (`make-private.spec.ts`) | — | — | — | — | — | — | — | — | — | ✅ 1 sur 1, deux fois | ✅ 1 sur 1 |
-| Playwright : tests visuels | ❌ bloqués à la 1ʳᵉ étape | ✅ 10 sur 10, deux fois | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 |
-| Prettier | ❌ 5 fichiers | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Clippy (Rust 1.99) | ❌ 24 erreurs | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé | ✅ | ✅ | ✅ | ✅ |
-| `npm audit` | ❌ 1 alerte haute | ✅ | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé | Non relancé | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée |
-| `cargo audit` | ✅ 2 avis ignorés et justifiés | ✅ inchangé | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé | Non relancé | Non relancé : aucune dépendance ajoutée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée |
+| Contrôle | À l'audit | Après P1-1 | Après P0-3 | Après P0-1 | Après P0-2 | Après P1-2 | Après P1-3 | Après P1-4 | Après P2-1 | Après P2-2 | Après P2-3 | Après P2-4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Typage, ESLint, build Rust, `cargo fmt` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ typage et ESLint | ✅ typage et ESLint | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Vitest | ✅ 547 | ✅ 547 | ✅ 568 | ✅ 575 | ✅ 578 | ✅ 601 | ✅ 612 | ✅ 621 | ✅ 638 | ✅ 640 | ✅ 640 | ✅ 643 |
+| Tests Rust | ✅ 321, 6 ignorés | ✅ 322, 6 ignorés | ✅ 323, 6 ignorés | ✅ 330, 6 ignorés | ✅ 341, 6 ignorés | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé | ✅ 353, 6 ignorés | ✅ 356, 6 ignorés | ✅ 359, 6 ignorés | ✅ 365, 6 ignorés | ✅ 365, 6 ignorés |
+| Types générés | ✅ | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Playwright : premier lancement et paquets | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 | ✅ 2 sur 2 |
+| Playwright : suite principale | ❌ 9 réussis, 1 échec, 68 non lancés | ✅ 78 sur 78, deux fois | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 | ✅ 78 sur 78 |
+| Playwright : saisies (`saves.spec.ts`) | — | — | ✅ 11 sur 11, deux fois | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 11 sur 11 | ✅ 12 sur 12 | ✅ 12 sur 12 |
+| Playwright : restauration (`restore.spec.ts`) | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 |
+| Playwright : perte d'`app.db` (`app-db-loss.spec.ts`) | — | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 |
+| Playwright : export du roman (`novel-export.spec.ts`) | — | — | — | — | — | — | ✅ 1 sur 1, deux fois | ✅ 1 sur 1 | ✅ 1 sur 1 | ✅ 1 sur 1 | ✅ 1 sur 1 | ✅ 1 sur 1 |
+| Playwright : copies externes (`external-backup.spec.ts`) | — | — | — | — | — | — | — | ✅ 3 sur 3, deux fois | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 | ✅ 3 sur 3 |
+| Playwright : données illisibles (`unreadable-data.spec.ts`) | — | — | — | — | — | — | — | — | ✅ 1 sur 1, deux fois | ✅ 1 sur 1 | ✅ 1 sur 1 | ✅ 1 sur 1 |
+| Playwright : rendre privé (`make-private.spec.ts`) | — | — | — | — | — | — | — | — | — | ✅ 1 sur 1, deux fois | ✅ 1 sur 1 | ✅ 1 sur 1 |
+| Playwright : suppressions (`deletions.spec.ts`) | — | — | — | — | — | — | — | — | — | — | — | ✅ 2 sur 2 |
+| Playwright : tests visuels | ❌ bloqués à la 1ʳᵉ étape | ✅ 10 sur 10, deux fois | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 | ✅ 10 sur 10 |
+| Prettier | ❌ 5 fichiers | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Clippy (Rust 1.99) | ❌ 24 erreurs | ✅ | ✅ | ✅ | ✅ | Non relancé : code Rust inchangé | Non relancé : code Rust inchangé | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `npm audit` | ❌ 1 alerte haute | ✅ | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé | Non relancé | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée |
+| `cargo audit` | ✅ 2 avis ignorés et justifiés | ✅ inchangé | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé | Non relancé | Non relancé : aucune dépendance ajoutée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée | Non relancé : aucune dépendance changée |
 
 **Non testé :** macOS et Linux, version publiée, CI sur GitHub, vraie coupure de courant, vrai disque plein (refus d'écriture simulés), récupération par e-mail, lecteur d'écran, ouverture des exports dans Microsoft Word ou une liseuse.
 
@@ -265,7 +281,7 @@ La pondération est un repère, pas une mesure.
 | Verrouillage après inactivité † | Conforme | Commentaire de code périmé | Le corriger | P3 |
 | Récupération par clé † | Conforme | ~~Ne protège pas de la perte d'`app.db`~~ | Fait (P0-2) | — |
 | Récupération par e-mail † | Fonctionnelle mais perfectible | Secret en clair chez Supabase | Le chiffrer | P3 |
-| Espace public | Fonctionnelle mais perfectible | Un invité peut supprimer un projet public | Confirmation ou protection | P2 |
+| Espace public | Conforme | ~~Un invité peut supprimer un projet public sans avertissement~~ | Fait (P2-4) | — |
 | Tableau de bord | Conforme | ~~Un projet illisible disparaît sans message~~ | Fait (P2-1) | — |
 | Recherche de projets | Fonctionnelle mais perfectible | Tient compte des accents [C] | Même règle que la recherche globale | P2 |
 | Création de projet | Conforme | — | — | — |
@@ -284,7 +300,7 @@ La pondération est un repère, pas une mesure.
 | Notes | Fonctionnelle mais perfectible | Message « définitivement » faux | Corriger le texte | P2 |
 | Notes système | Fonctionnelle mais perfectible | 31,9 s à la 1ʳᵉ ouverture du projet géant | Regrouper les écritures | P2 |
 | Mur de post-it | Conforme | ~~Texte effacé si l'écriture échoue~~ | Fait (P0-3) | — |
-| Planches d'inspiration | Fonctionnelle mais perfectible | Suppression définitive, sans corbeille [C] | Passer par la corbeille | P2 |
+| Planches d'inspiration | Conforme | ~~Suppression définitive, sans corbeille~~ | Fait (P2-4) | — |
 | Plan du récit | Conforme | — | — | — |
 | Fiche de scène | Conforme | — | — | — |
 | Lecture complète | Conforme | — | — | — |
@@ -482,7 +498,7 @@ Sur 87 écrans parcourus (roman et série), seuls l'éditeur du synopsis et les 
 - **Architecture :** bonne séparation entre interface, commandes et services. La trame, les arcs, les post-it et les fiches partagent la même file d'enregistrement depuis P0-3 ; les planches gardent la leur.
 - **Code :** 52 désactivations de la règle React sur les dépendances. Fiches de personnages, lieux et monde très proches. Une refonte n'est pas justifiée.
 - **Sécurité, vérifié :** contenu des projets privés chiffré, archives contrôlées, HTML nettoyé, navigation extérieure bloquée (testé pour la version publiée depuis P1-1). Aucune faille critique trouvée, ce qui ne prouve pas qu'il n'y en a pas.
-- **Sécurité, risques réels :** installateur non signé, paquets `.ganixpkg` de données en clair, projet public supprimable par un invité.
+- **Sécurité, risques réels :** installateur non signé, paquets `.ganixpkg` de données en clair.
 - **Sécurité, risques plus théoriques :** clé d'appareil en clair hors Windows, `style-src 'unsafe-inline'`, actions CI non épinglées.
 - **Performances (version de développement) :** démarrage en 2 à 3 s. Sur 5 000 scènes, la plupart des écrans s'ouvrent en moins de 1 s, le plateau en 3,9 s et la galerie en 6,4 s. Pas de fuite mémoire observée.
 - **Données :** copies vérifiées, copie avant migration, reprise après interruption. Une trame, un arc ou une planche illisible est signalé et n'est plus remplacé (P2-1).
@@ -524,7 +540,7 @@ Sur 87 écrans parcourus (roman et série), seuls l'éditeur du synopsis et les 
 | ✅ Données illisibles (P2-1) | Fait : voir « Suivi des corrections » | `project_service.rs`, `storedDocument.ts`, magasins trame, arcs et planches | P0-3 | Projet signalé, trame intacte |
 | Champs de fiche illisibles (bug 16) | Refuser d'écrire par-dessus | `character_service.rs`, `location_service.rs`, `world_service.rs` | — | Fiche abîmée : enregistrement refusé, champs intacts |
 | Interface | Interrupteurs, noms accessibles, accents, filtres, cadres vides | Écrans cités en E | — | Contrôle visuel et clavier |
-| Planches et projets publics | Corbeille ; protection contre la suppression | `board_service.rs`, `project_service.rs` | — | Restauration possible |
+| ✅ Planches et projets publics (P2-4) | Fait : voir « Suivi des corrections » | `board_service.rs`, `project_service.rs`, `ProjectDeleteDialog.tsx` | — | Restauration possible |
 | Double envoi d'une page | Bloquer pendant l'enregistrement | `StructureNodeView.tsx` | P0-3 | Aucun doublon |
 | Tests manquants | Autres magasins de données (trame, arcs et post-it : faits avec P0-3) | `src/stores` | — | Chaque magasin qui écrit a un test |
 
@@ -537,4 +553,4 @@ Sur 87 écrans parcourus (roman et série), seuls l'éditeur du synopsis et les 
 | Ménage | Documentation, dossiers de tests, « Bientôt » | `FONCTIONNALITES.md`, tests Rust | — |
 | Nouvelles fonctions | Section C, dans l'ordre d'importance | Selon la fonction | P0 et P1 |
 
-**Ordre :** ~~P1-1~~ → ~~P0-3~~ → ~~P0-1~~ → ~~P0-2~~ → ~~P1-2~~ → ~~P1-3~~ → ~~P1-4~~ → ~~P2-1~~ → ~~P2-2~~ → ~~P2-3~~ → autres P2 qui protègent les données → P1-5 → reste de P2 → P3 (ordre validé le 25 décembre 2026).
+**Ordre :** ~~P1-1~~ → ~~P0-3~~ → ~~P0-1~~ → ~~P0-2~~ → ~~P1-2~~ → ~~P1-3~~ → ~~P1-4~~ → ~~P2-1~~ → ~~P2-2~~ → ~~P2-3~~ → ~~P2-4~~ → P1-5 → reste de P2 → P3 (ordre validé le 25 décembre 2026).

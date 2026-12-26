@@ -351,7 +351,7 @@ async fn each_space_has_its_own_example_and_trash_allows_a_new_one() {
     assert_eq!(synopsis_service::get_synopsis(&pool).await.unwrap().content, "<p>Mon synopsis</p>");
 
     // … mais, une fois à la corbeille, on peut en recréer un neuf.
-    project_service::trash_for_viewer(&env.state.app_db, &private.project.id, &account).await.unwrap();
+    project_service::trash_for_viewer(&env.state.app_db, &private.project.id, &account, None).await.unwrap();
     let fresh = create(&env.state, &account, "roman").await.unwrap();
     assert!(fresh.created);
     assert_ne!(fresh.project.id, private.project.id);

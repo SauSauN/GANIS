@@ -552,7 +552,7 @@ async fn backup_to_trash(
 
     let saved = async {
         project_storage::duplicate_storage(state, &existing.id, &backup.id, &viewer, &backup_key).await?;
-        project_service::trash_for_viewer(&state.app_db, &backup.id, &viewer).await?;
+        project_service::trash_for_viewer(&state.app_db, &backup.id, &viewer, None).await?;
         project_storage::close_pool(state, &backup.id).await;
         AppResult::Ok(())
     }
