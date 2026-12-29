@@ -7,6 +7,7 @@ use crate::db::project_db::init_project_db;
 use crate::models::project::{ProjectStatus, ProjectType};
 use crate::security::crypto::SecretKey;
 use crate::services::note_service::{self, NoteUpdate};
+use crate::services::novel_replace_service::{self, FindOptions, ReplaceTarget, UndoTarget};
 use crate::services::novel_service::{self, EditorialUpdate};
 use crate::services::{project_service, structure_service, system_note_service};
 use crate::state::Viewer;
@@ -203,4 +204,125 @@ async fn a_public_project_keeps_changes_saved_at_the_same_time() {
 #[tokio::test(flavor = "multi_thread")]
 async fn a_private_project_keeps_changes_saved_at_the_same_time() {
     project_keeps_both_changes(true).await;
+}
+
+// ----------------------------------------------------------------------------
+// Remplacer dans tout le roman
+// ----------------------------------------------------------------------------
+
+fn marc() -> FindOptions {
+    FindOptions { query: "Marc".into(), case_sensitive: true, whole_word: true }
+}
+
+async fn targets(pool: &SqlitePool) -> Vec<ReplaceTarget> {
+    let found = novel_replace_service::find(pool, &marc()).await.unwrap();
+    found
+        .nodes
+        .into_iter()
+        .map(|node| ReplaceTarget {
+            indices: (0..node.count).collect(),
+            node_id: node.id,
+            fingerprint: node.fingerprint,
+        })
+        .collect()
+}
+
+async fn scene(pool: &SqlitePool, title: &str, text: &str) -> String {
+    let node = structure_service::create_node(pool, ProjectType::Novel, None, 0, title, None).await.unwrap();
+    novel_service::set_content(pool, &node.id, text).await.unwrap();
+    node.id
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_sentence_saved_during_a_replacement_is_kept() {
+    let (dir, pool) = project().await;
+    let id = scene(&pool, "Départ", "<p>Marc arrive.</p>").await;
+
+    let mut lost = Vec::new();
+    for i in 0..ROUNDS {
+        novel_service::set_content(&pool, &id, "<p>Marc arrive.</p>").await.unwrap();
+        let targets = targets(&pool).await;
+        let typed = format!("<p>Marc arrive.</p><p>Phrase {i}</p>");
+        // Décalage croissant : l'enregistrement tombe à divers moments.
+        let late = async {
+            tokio::time::sleep(std::time::Duration::from_micros(i as u64 * 40)).await;
+            novel_service::set_content(&pool, &id, &typed).await
+        };
+        let options = marc();
+        let (_replaced, saved) =
+            tokio::join!(novel_replace_service::replace(&pool, &options, "Martin", &targets, "Avant"), late);
+        saved.unwrap();
+        if !novel_service::get_content(&pool, &id).await.unwrap().contains(&format!("Phrase {i}")) {
+            lost.push(i);
+        }
+    }
+    finish(dir, pool, lost).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn undoing_a_replacement_keeps_what_was_written_since() {
+    let (dir, pool) = project().await;
+    let a = scene(&pool, "A", "<p>Marc arrive.</p>").await;
+    let b = scene(&pool, "B", "<p>Marc</p>").await;
+    let gone = scene(&pool, "C", "<p>Marc part.</p>").await;
+    // Remplacer par rien vide la scène B : elle doit revenir aussi.
+    let done = novel_replace_service::replace(&pool, &marc(), "", &targets(&pool).await, "Avant").await.unwrap();
+    assert_eq!(novel_service::get_content(&pool, &b).await.unwrap(), "");
+    novel_service::set_content(&pool, &a, "<p> arrive. Il pleut.</p>").await.unwrap();
+    structure_service::delete_node(&pool, &gone).await.unwrap();
+
+    let undo = done
+        .nodes
+        .into_iter()
+        .map(|n| UndoTarget { node_id: n.node.id, fingerprint: n.fingerprint, before: n.before })
+        .collect();
+    let undone = novel_replace_service::undo(&pool, undo).await.unwrap();
+    let texts =
+        [novel_service::get_content(&pool, &a).await.unwrap(), novel_service::get_content(&pool, &b).await.unwrap()];
+    finish(dir, pool, vec![]).await;
+
+    assert_eq!(texts, ["<p> arrive. Il pleut.</p>", "<p>Marc</p>"]);
+    assert_eq!(undone.restored.iter().map(|n| n.id.clone()).collect::<Vec<_>>(), vec![b]);
+    assert_eq!(std::collections::BTreeSet::from_iter(undone.kept), std::collections::BTreeSet::from([a, gone]));
+}
+
+/// Un échec en cours de route ne laisse pas la moitié du roman remplacée.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_replacement_is_done_everywhere_or_nowhere() {
+    let (dir, pool) = project().await;
+    let a = scene(&pool, "A", "<p>Marc arrive.</p>").await;
+    let b = scene(&pool, "B", "<p>Marc part.</p>").await;
+    let targets = targets(&pool).await;
+    let last = targets.last().unwrap().node_id.clone();
+    sqlx::query(&format!(
+        "CREATE TRIGGER panne BEFORE UPDATE OF content ON structure_nodes WHEN OLD.id = '{last}' \
+         BEGIN SELECT RAISE(ABORT, 'panne'); END"
+    ))
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    assert!(novel_replace_service::replace(&pool, &marc(), "Martin", &targets, "Avant").await.is_err());
+    let after =
+        [novel_service::get_content(&pool, &a).await.unwrap(), novel_service::get_content(&pool, &b).await.unwrap()];
+    finish(dir, pool, vec![]).await;
+    assert_eq!(after, ["<p>Marc arrive.</p>", "<p>Marc part.</p>"]);
+}
+
+/// GANIS promet une version de chaque scène : sans elle, rien n'est remplacé.
+#[tokio::test(flavor = "multi_thread")]
+async fn nothing_is_replaced_without_its_version() {
+    let (dir, pool) = project().await;
+    let id = scene(&pool, "A", "<p>Marc arrive.</p>").await;
+    let targets = targets(&pool).await;
+    sqlx::query("CREATE TRIGGER panne BEFORE INSERT ON versions BEGIN SELECT RAISE(ABORT, 'panne'); END")
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    let refused = novel_replace_service::replace(&pool, &marc(), "Martin", &targets, "Avant").await.is_err();
+    let after = novel_service::get_content(&pool, &id).await.unwrap();
+    finish(dir, pool, vec![]).await;
+    assert!(refused);
+    assert_eq!(after, "<p>Marc arrive.</p>");
 }

@@ -537,21 +537,28 @@ export interface FindMatch {
 
 export interface FindResult {
   matches: FindMatch[];
-  nodes: Array<{ id: string; updatedAt: string; count: number }>;
+  nodes: Array<{ id: string; fingerprint: string; count: number }>;
   total: number;
   truncated: boolean;
 }
 
 export interface ReplaceTarget {
   nodeId: string;
-  updatedAt: string;
+  fingerprint: string;
   indices: number[];
 }
 
 export interface ReplaceResult {
   replaced: number;
   /** Éléments modifiés et leur texte d'avant (pour annuler). */
-  nodes: Array<{ node: StructureNode; before: string }>;
+  nodes: Array<{ node: StructureNode; before: string; fingerprint: string }>;
+}
+
+/** Annulation d'un remplacement. */
+export interface UndoReplaceResult {
+  restored: StructureNode[];
+  /** Éléments modifiés ou supprimés depuis : laissés tels quels. */
+  kept: string[];
 }
 
 /** Élément du plan d'un manuscrit importé. */

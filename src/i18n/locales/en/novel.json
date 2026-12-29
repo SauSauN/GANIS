@@ -199,6 +199,8 @@
     "done_other": "{{count}} replacements · {{scenes}}",
     "undo": "Undo",
     "undone": "Replacement undone.",
+    "kept_one": "Text changed since, so kept: {{names}}. The old one is in its versions.",
+    "kept_other": "Texts changed since, so kept: {{names}}. The old ones are in their versions.",
     "versionName": "Before “{{from}}” → “{{to}}”",
     "hint": "Scene text only. A version of each changed scene is kept.",
     "unsaved": "Could not save: {{names}}",

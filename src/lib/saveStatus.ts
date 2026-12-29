@@ -59,6 +59,7 @@ const WRITES = new Set([
   "save_page_script",
   "save_publishing_settings",
   "save_scene_script",
+  "undo_replace_in_manuscript",
 ]);
 
 /** Commandes au nom d'écriture qui n'enregistrent rien dans un projet. */

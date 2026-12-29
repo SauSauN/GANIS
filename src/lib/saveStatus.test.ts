@@ -100,6 +100,7 @@ describe("commandes signalées à la barre d'état", () => {
     "save_page_script",
     "save_scene_script",
     "replace_in_manuscript",
+    "undo_replace_in_manuscript",
     "import_manuscript",
     "import_sheets",
     "confirm_ganix_import",

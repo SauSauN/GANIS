@@ -199,6 +199,8 @@
     "done_other": "{{count}} remplacements · {{scenes}}",
     "undo": "Annuler",
     "undone": "Remplacement annulé.",
+    "kept_one": "Texte modifié depuis, donc gardé : {{names}}. L'ancien est dans ses versions.",
+    "kept_other": "Textes modifiés depuis, donc gardés : {{names}}. Les anciens sont dans leurs versions.",
     "versionName": "Avant « {{from}} » → « {{to}} »",
     "hint": "Texte des scènes seulement. Une version de chaque scène modifiée est gardée.",
     "unsaved": "Enregistrement impossible : {{names}}",

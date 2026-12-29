@@ -107,6 +107,62 @@ pub async fn set_content(pool: &SqlitePool, id: &str, content: &str) -> AppResul
     write_content(pool, id, content, true).await
 }
 
+/// Texte tel qu'il est enregistré. Un éditeur vide renvoie « <p></p> » : on
+/// enregistre alors un texte vide.
+pub(crate) fn stored_form(content: &str) -> AppResult<&str> {
+    if content.chars().count() > MAX_CONTENT_CHARS {
+        return Err(AppError::validation("Le texte de cet élément est trop long.")
+            .with_key("novel.contentTooLong")
+            .with_param("max", MAX_CONTENT_CHARS));
+    }
+    Ok(if plain_text(content).trim().is_empty() { "" } else { content })
+}
+
+/// Texte à remplacer par un autre, seulement s'il est encore `before`.
+pub(crate) struct TextSwap {
+    pub id: String,
+    pub before: String,
+    pub after: String,
+}
+
+/// Remplace plusieurs textes en une seule fois. La comparaison et l'écriture
+/// sont une même instruction : un texte enregistré entre-temps n'est jamais
+/// écrasé. Renvoie, pour chacun, s'il était encore celui attendu ; avec
+/// `all_or_nothing`, un seul écart et rien n'est écrit.
+pub(crate) async fn swap_contents(pool: &SqlitePool, swaps: &[TextSwap], all_or_nothing: bool) -> AppResult<Vec<bool>> {
+    let mut tx = pool.begin().await?;
+    let mut written = Vec::with_capacity(swaps.len());
+    let mut words_today = 0;
+    for swap in swaps {
+        let after = stored_form(&swap.after)?;
+        let words = count_words(after);
+        let result = sqlx::query(
+            "UPDATE structure_nodes SET content = ?, content_words = ?, updated_at = ? WHERE id = ? AND content = ?",
+        )
+        .bind(after)
+        .bind(words)
+        .bind(now_utc())
+        .bind(&swap.id)
+        .bind(&swap.before)
+        .execute(&mut *tx)
+        .await?;
+        let done = result.rows_affected() == 1;
+        if done {
+            words_today += words - count_words(&swap.before);
+        }
+        written.push(done);
+    }
+    if all_or_nothing && written.contains(&false) {
+        tx.rollback().await?;
+        return Ok(written);
+    }
+    tx.commit().await?;
+    if words_today != 0 {
+        add_words_today(pool, words_today).await;
+    }
+    Ok(written)
+}
+
 /// Enregistre le texte d'un élément. `count_today` : ajouter la différence
 /// de mots aux mots écrits aujourd'hui (faux pour un import).
 pub(crate) async fn write_content(
@@ -115,13 +171,7 @@ pub(crate) async fn write_content(
     content: &str,
     count_today: bool,
 ) -> AppResult<StructureNode> {
-    if content.chars().count() > MAX_CONTENT_CHARS {
-        return Err(AppError::validation("Le texte de cet élément est trop long.")
-            .with_key("novel.contentTooLong")
-            .with_param("max", MAX_CONTENT_CHARS));
-    }
-    // Un éditeur vide renvoie « <p></p> » : on enregistre alors un texte vide.
-    let content = if plain_text(content).trim().is_empty() { "" } else { content };
+    let content = stored_form(content)?;
     let words = count_words(content);
     let before: Option<i64> = sqlx::query_scalar("SELECT content_words FROM structure_nodes WHERE id = ?")
         .bind(id)

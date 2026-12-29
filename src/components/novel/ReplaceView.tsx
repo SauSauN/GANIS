@@ -110,7 +110,7 @@ export function ReplaceView({ project, feature, onOpenFeature }: ReplaceViewProp
       const targets = result.found.nodes
         .map((node) => ({
           nodeId: node.id,
-          updatedAt: node.updatedAt,
+          fingerprint: node.fingerprint,
           indices: result.found.matches.filter((m) => m.nodeId === node.id && selected.has(matchKey(m))).map((m) => m.index),
         }))
         .filter((target) => target.indices.length > 0);
@@ -145,16 +145,25 @@ export function ReplaceView({ project, feature, onOpenFeature }: ReplaceViewProp
     setBusy("replace");
     setError(null);
     try {
-      for (const { node, before } of replaced.nodes) {
-        applyNode(project.id, await api.setStructureNodeContent(project.id, node.id, before));
-      }
+      // Une phrase pas encore enregistrée compte aussi comme écrite depuis.
+      if (!(await saveOpenScenes())) return;
+      const { restored, kept } = await api.undoReplaceInManuscript(project.id, replaced);
+      restored.forEach((node) => applyNode(project.id, node));
       notifyNovelTextChanged(
         project.id,
-        replaced.nodes.map(({ node }) => node.id),
+        restored.map((node) => node.id),
       );
       refreshWriting(project.id);
       setDone({ result: replaced, undone: true });
-      toast({ tone: "success", key: `replace:${project.id}`, message: t("replace.undone") });
+      const names = replaced.nodes.filter(({ node }) => kept.includes(node.id)).map(({ node }) => labelOf(node));
+      toast({
+        tone: "success",
+        key: `replace:${project.id}`,
+        duration: names.length ? 15000 : 4000,
+        message: [restored.length ? t("replace.undone") : "", names.length ? t("replace.kept", { count: names.length, names: names.join(", ") }) : ""]
+          .filter(Boolean)
+          .join(" "),
+      });
       setBusy(null);
       if (result) await search(result.options, true);
     } catch (e) {

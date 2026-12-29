@@ -406,6 +406,7 @@ pub fn run() {
             commands::novel::set_manuscript_goal,
             commands::novel::find_in_manuscript,
             commands::novel::replace_in_manuscript,
+            commands::novel::undo_replace_in_manuscript,
             commands::novel::get_writing_stats,
             commands::novel::set_daily_goal,
             commands::novel::import_manuscript,
