@@ -203,6 +203,14 @@ pub async fn export_encrypted(source: &SqlitePool, target: &Path, key: &SecretKe
 
     let mut conn = source.acquire().await?;
 
+    // SQLite relit la structure de la base quand une requête la découvre
+    // changée (migrations, autre connexion). `sqlcipher_export` ne le fait
+    // pas et échoue (« database schema has changed ») : le faire avant.
+    sqlx::query("SELECT count(*) FROM main.sqlite_master")
+        .execute(&mut *conn)
+        .await
+        .map_err(|e| AppError::database(&e).with_detail(format!("Lecture de la base à copier : {e}")))?;
+
     sqlx::query("ATTACH DATABASE ? AS ganis_export KEY ?")
         .bind(target.to_string_lossy().to_string())
         .bind(key.sqlcipher_raw_key().to_string())
@@ -348,6 +356,51 @@ mod tests {
         assert_eq!(content, "Copie");
         copy.close().await;
 
+        crate::utils::remove_dir_eventually(dir).await;
+    }
+
+    /// Copie `pool` et relit la copie : elle doit contenir `content`.
+    async fn copies(pool: &SqlitePool, dir: &Path, content: &str) {
+        let key = SecretKey::generate();
+        let target = dir.join(format!("{}.db", uuid::Uuid::new_v4()));
+        export_encrypted(pool, &target, &key).await.unwrap();
+
+        let copy = open_db(&target, Some(&key)).await.unwrap();
+        let copied: String =
+            sqlx::query_scalar("SELECT content FROM synopsis WHERE id = 'default'").fetch_one(&copy).await.unwrap();
+        copy.close().await;
+        assert_eq!(copied, content);
+    }
+
+    #[tokio::test]
+    async fn a_brand_new_project_can_be_copied_at_once() {
+        let dir = temp_dir("neuf");
+        let pool = init_project_db(&dir, &SecretKey::generate()).await.unwrap();
+
+        copies(&pool, &dir, "").await;
+
+        pool.close().await;
+        crate::utils::remove_dir_eventually(dir).await;
+    }
+
+    #[tokio::test]
+    async fn a_connection_behind_on_the_schema_still_copies() {
+        let dir = temp_dir("retard");
+        let pool = init_project_db(&dir, &SecretKey::generate()).await.unwrap();
+        let mut ahead = pool.acquire().await.unwrap();
+        let mut behind = pool.acquire().await.unwrap();
+        for conn in [&mut ahead, &mut behind] {
+            sqlx::query("SELECT count(*) FROM notes").fetch_one(&mut **conn).await.unwrap();
+        }
+        sqlx::query("CREATE TABLE nouvelle (id TEXT)").execute(&mut *ahead).await.unwrap();
+        sqlx::query("UPDATE synopsis SET content = 'Le phare'").execute(&mut *ahead).await.unwrap();
+        // `ahead` reste prise : la copie passe par la connexion en retard.
+        drop(behind);
+
+        copies(&pool, &dir, "Le phare").await;
+
+        drop(ahead);
+        pool.close().await;
         crate::utils::remove_dir_eventually(dir).await;
     }
 }
