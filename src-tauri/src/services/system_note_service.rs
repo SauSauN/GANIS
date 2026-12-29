@@ -30,7 +30,7 @@
 use crate::error::{AppError, AppResult};
 use crate::models::project::ProjectType;
 use crate::services::structure_service::{self, StructureTemplate};
-use crate::services::{location_service, note_service};
+use crate::services::{location_service, note_service, sheet_fields};
 use crate::utils::{new_id, now_utc};
 use serde::Serialize;
 use serde_json::{json, Map, Value};
@@ -254,6 +254,14 @@ struct Entity {
     id: String,
     name: String,
     values: Vec<String>,
+    /// Champs de la fiche illisibles : sa note garde alors la dernière
+    /// bonne copie du texte, sans y toucher.
+    damaged: bool,
+}
+
+/// Champs d'une fiche ; `None` s'ils sont illisibles (données abîmées).
+fn parse_fields(raw: &str) -> Option<Map<String, Value>> {
+    serde_json::from_str(raw).ok()
 }
 
 fn field_text(fields: &Map<String, Value>, key: &str) -> String {
@@ -270,11 +278,14 @@ async fn entities(pool: &SqlitePool, kind: Kind, project_type: ProjectType, t: &
             .await?;
             rows.into_iter()
                 .map(|(id, first, last, fields)| {
-                    let fields: Map<String, Value> = serde_json::from_str(&fields).unwrap_or_default();
+                    let fields = parse_fields(&fields);
+                    let damaged = fields.is_none();
+                    let fields = fields.unwrap_or_default();
                     Entity {
                         id,
                         name: format!("{} {}", first.trim(), last.trim()).trim().to_owned(),
                         values: kind.fields().iter().map(|key| field_text(&fields, key)).collect(),
+                        damaged,
                     }
                 })
                 .collect()
@@ -284,8 +295,15 @@ async fn entities(pool: &SqlitePool, kind: Kind, project_type: ProjectType, t: &
                 sqlx::query_as("SELECT id, name, fields FROM locations ORDER BY name").fetch_all(pool).await?;
             rows.into_iter()
                 .map(|(id, name, fields)| {
-                    let fields: Map<String, Value> = serde_json::from_str(&fields).unwrap_or_default();
-                    Entity { id, name, values: kind.fields().iter().map(|key| field_text(&fields, key)).collect() }
+                    let fields = parse_fields(&fields);
+                    let damaged = fields.is_none();
+                    let fields = fields.unwrap_or_default();
+                    Entity {
+                        id,
+                        name,
+                        values: kind.fields().iter().map(|key| field_text(&fields, key)).collect(),
+                        damaged,
+                    }
                 })
                 .collect()
         }
@@ -331,7 +349,7 @@ async fn entities(pool: &SqlitePool, kind: Kind, project_type: ProjectType, t: &
                         None if title.is_empty() => level_name,
                         None => title.to_owned(),
                     };
-                    Entity { id: node.id.clone(), name, values: vec![node.summary.clone()] }
+                    Entity { id: node.id.clone(), name, values: vec![node.summary.clone()], damaged: false }
                 })
                 .collect()
         }
@@ -646,6 +664,9 @@ async fn sync_locked(pool: &SqlitePool, project_type: ProjectType, language: Opt
             match by_entity.get(&(kind, entity.id.clone())).filter(|id| notes.contains_key(*id)) {
                 Some(note_id) => {
                     kept.insert(note_id.clone());
+                    if entity.damaged {
+                        continue;
+                    }
                     let (old_title, old_content, old_folder) = &notes[note_id];
                     let content = reconcile(kind, &entity, &t, old_content);
                     if *old_title != title || *old_content != content || old_folder.as_deref() != Some(folder.as_str())
@@ -661,6 +682,7 @@ async fn sync_locked(pool: &SqlitePool, project_type: ProjectType, language: Opt
                             .await?;
                     }
                 }
+                None if entity.damaged => {}
                 None => {
                     let id = new_id();
                     let content = render(kind, &entity, &t);
@@ -733,7 +755,7 @@ pub async fn update_note(
                         .fetch_optional(pool)
                         .await?;
                     let Some(raw) = raw else { break };
-                    let mut fields: Map<String, Value> = serde_json::from_str(&raw).unwrap_or_default();
+                    let mut fields = parse_fields(&raw).ok_or_else(sheet_fields::unreadable)?;
                     let before = fields.clone();
                     for (index, key) in kind.fields().iter().enumerate() {
                         let Some(text) = texts.get(index) else { continue };
@@ -824,11 +846,13 @@ async fn refresh_one(
                 .bind(entity_id)
                 .fetch_optional(pool)
                 .await?;
-            let fields: Map<String, Value> = raw.and_then(|raw| serde_json::from_str(&raw).ok()).unwrap_or_default();
+            let Some(fields) = parse_fields(raw.as_deref().unwrap_or("{}")) else {
+                return Ok(());
+            };
             kind.fields().iter().map(|key| field_text(&fields, key)).collect()
         }
     };
-    let entity = Entity { id: entity_id.to_owned(), name: title, values };
+    let entity = Entity { id: entity_id.to_owned(), name: title, values, damaged: false };
     sqlx::query("UPDATE notes SET content = ?, excerpt = ?, updated_at = ? WHERE id = ?")
         .bind(reconcile(kind, &entity, &t, edited.unwrap_or(&stored)))
         .bind(excerpt(&entity))

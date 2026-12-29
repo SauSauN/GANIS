@@ -319,6 +319,10 @@
       "notFound": "Rouvrez la liste des copies : elle a peut-être été remplacée par une plus récente.",
       "verifyFailed": "Vérifiez qu'il reste de la place sur le disque, puis réessayez.",
       "beforeMigrationFailed": "Vérifiez qu'il reste de la place sur le disque, puis rouvrez le projet."
+    },
+    "sheet": {
+      "unreadable": "Remettez une version précédente (bouton « Versions »), ou restaurez une copie de sécurité dans Paramètres du projet › Copies de sécurité.",
+      "exportUnreadable": "Décochez cette fiche pour exporter les autres, ou ouvrez-la et remettez une version précédente (bouton « Versions »)."
     }
   },
   "history": {
@@ -511,5 +515,10 @@
     "appBackup": "La copie de sécurité de vos comptes et de la liste des projets a échoué. Vérifiez qu'il reste de la place sur le disque.",
     "projectBackup": "La copie de sécurité du projet « {{name}} » a échoué. Vérifiez qu'il reste de la place sur le disque.",
     "running": "Une mise à jour est déjà en cours."
+  },
+  "sheet": {
+    "unreadableTitle": "Fiche illisible",
+    "unreadable": "Cette fiche est illisible : ses données sont abîmées. Rien n'a été modifié.",
+    "exportUnreadable": "« {{name}} » est une fiche illisible : ses données sont abîmées. Rien n'a été exporté."
   }
 }

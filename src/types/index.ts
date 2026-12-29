@@ -664,6 +664,8 @@ export interface Character {
   status: string;
   /** Champs remplis de la fiche, par clé (voir `characterFields.json`). */
   fields: Record<string, string>;
+  /** Champs illisibles (données abîmées) : `fields` est vide, et le moteur refuse de les remplacer. */
+  damaged?: boolean;
   /** Date de l'image principale ; `null` : pas d'image (initiales). */
   portraitUpdatedAt: string | null;
   /** Nombre d'images de la galerie de références. */
@@ -720,6 +722,8 @@ export interface Location {
   status: string;
   /** Champs remplis de la fiche, par clé (voir `locationCatalog.json`). */
   fields: Record<string, string>;
+  /** Champs illisibles (données abîmées) : `fields` est vide, et le moteur refuse de les remplacer. */
+  damaged?: boolean;
   /** Date de l'image principale ; `null` : pas d'image. */
   portraitUpdatedAt: string | null;
   galleryCount: number;
@@ -835,6 +839,8 @@ export interface WorldEntry {
   characterId: string | null;
   status: string;
   fields: Record<string, string>;
+  /** Champs illisibles (données abîmées) : `fields` est vide, et le moteur refuse de les remplacer. */
+  damaged?: boolean;
   portraitUpdatedAt: string | null;
   galleryCount: number;
   createdAt: string;

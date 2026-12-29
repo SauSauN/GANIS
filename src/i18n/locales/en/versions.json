@@ -36,7 +36,8 @@
     "screenplay": "Screenplay",
     "pitch": "Pitch",
     "summaryShort": "Short summary",
-    "summaryLong": "Long summary"
+    "summaryLong": "Long summary",
+    "damaged": "Damaged text"
   },
   "deleteConfirm": "Delete for good?"
 }

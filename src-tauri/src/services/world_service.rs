@@ -43,6 +43,7 @@ use crate::error::{AppError, AppResult};
 use crate::services::character_service::{self, decode_image, CharacterInput, DetailLevel, Portrait};
 use crate::services::location_service::{CustomType, CustomTypeInput};
 use crate::services::nesting;
+use crate::services::sheet_fields;
 use crate::services::trash_service::Snapshot;
 use crate::services::world_link_service;
 use crate::utils::{new_id, now_utc};
@@ -322,6 +323,9 @@ pub struct WorldEntry {
     pub character_id: Option<String>,
     pub status: String,
     pub fields: BTreeMap<String, String>,
+    /// Champs illisibles (données abîmées) : affichés vides, jamais remplacés.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub damaged: bool,
     pub portrait_updated_at: Option<String>,
     pub gallery_count: i64,
     pub created_at: String,
@@ -377,6 +381,7 @@ struct EntryRow {
 
 impl EntryRow {
     fn into_entry(self) -> WorldEntry {
+        let (fields, damaged) = sheet_fields::read(&self.fields);
         WorldEntry {
             id: self.id,
             name: self.name,
@@ -385,7 +390,8 @@ impl EntryRow {
             parent_id: self.parent_id,
             character_id: self.character_id,
             status: self.status,
-            fields: serde_json::from_str(&self.fields).unwrap_or_default(),
+            fields,
+            damaged,
             portrait_updated_at: self.portrait_updated_at,
             gallery_count: self.gallery_count,
             created_at: self.created_at,
@@ -948,6 +954,7 @@ pub async fn update_entry(
 ) -> AppResult<WorldEntry> {
     let current = get_entry(pool, module, id).await?;
     let clean = clean_input(pool, module, input, Some(id)).await?;
+    sheet_fields::ensure_readable(pool, module.table(), id).await?;
 
     if module.has_nature() {
         // Une espèce ne peut pas être un personnage, et elle peut regrouper

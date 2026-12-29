@@ -372,3 +372,25 @@ fn un_contenu_invalide_est_refuse() {
         assert!(data.validated().is_err(), "{what}");
     }
 }
+
+/// Une fiche abîmée n'est pas exportée vide en silence ; les autres partent.
+#[tokio::test]
+async fn une_fiche_illisible_n_est_jamais_exportee_vide() {
+    let source = source().await;
+    let file = path("illisible");
+    sqlx::query("UPDATE characters SET fields = '{\"age\":\"4' WHERE id = ?")
+        .bind(&source.mira)
+        .execute(&source.pool)
+        .await
+        .unwrap();
+
+    let all = source.all();
+    let info = draft(&all).info().unwrap();
+    let error = write_data_package(&source.pool, &info, &all, &file).await.unwrap_err();
+    assert_eq!(error.key, Some("sheet.exportUnreadable"));
+    assert!(!file.exists());
+
+    let others: Vec<_> = all.into_iter().filter(|sheet| *sheet != SheetRef::new("character", &source.mira)).collect();
+    assert_eq!(source.export(&others, &file).await.sheets, 6);
+    std::fs::remove_file(&file).unwrap();
+}

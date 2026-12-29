@@ -1,5 +1,6 @@
 import { CoherenceFactsCard } from "@/components/coherence/CoherenceFactsCard";
 import { SheetSaveButton } from "@/components/common/SheetSaveButton";
+import { UnreadableSheet } from "@/components/common/UnreadableSheet";
 import { LinkedBoardsCard } from "@/components/boards/LinkedBoardsCard";
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { VersionsButton } from "@/components/history/VersionsDialog";
@@ -60,8 +61,8 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
   const setPortrait = useCharacterStore((state) => state.setPortrait);
   const removePortrait = useCharacterStore((state) => state.removePortrait);
 
-  /** Fiche telle qu'enregistrée. */
-  const base = useMemo(() => (character ? draftFromCharacter(character) : null), [character]);
+  /** Fiche telle qu'enregistrée. Champs illisibles : pas de brouillon, donc rien à enregistrer par-dessus. */
+  const base = useMemo(() => (character && !character.damaged ? draftFromCharacter(character) : null), [character]);
 
   const [draft, setDraft] = useState<CharacterDraft | null>(null);
   const [showNameError, setShowNameError] = useState(false);
@@ -167,6 +168,10 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
   // ---------------------------------------------------------------------------
   // Chargement, personnage introuvable
   // ---------------------------------------------------------------------------
+
+  if (character?.damaged) {
+    return <UnreadableSheet projectId={projectId} kind="character" itemId={characterId} name={fullName(character)} />;
+  }
 
   if (!character || !draft) {
     const missing = loaded && !character;

@@ -15,6 +15,14 @@ describe("versions", () => {
     expect(noteText("pas du json")).toBe("");
   });
 
+  it.each(["character", "location", "item"] as const)("fiche illisible (%s) : le texte abîmé se relit, et une version vide la répare", (kind) => {
+    const read = (fields: string) => readableFields(kind, { name: "Lina", first_name: "Lina", fields }, () => null);
+    for (const raw of ['{"description":"Roi du ph', '["Roi"]', '{"age":4}']) {
+      expect(changedFields(read("{}"), read(raw))).toContainEqual({ key: "damaged", label: "versions:fields.damaged", before: "", after: raw });
+    }
+    expect(changedFields(read("{}"), read("{}"))).toEqual([]);
+  });
+
   it("champs modifiés d'un personnage, références remplacées par un nom", () => {
     const id = "123e4567-e89b-12d3-a456-426614174000";
     const resolve = (value: string) => (value === id ? "Valona" : null);

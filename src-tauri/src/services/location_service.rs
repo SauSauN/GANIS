@@ -31,6 +31,7 @@
 use crate::error::{AppError, AppResult};
 use crate::services::character_service::{decode_image, DetailLevel, Portrait};
 use crate::services::nesting;
+use crate::services::sheet_fields;
 use crate::utils::{new_id, now_utc};
 use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine;
@@ -180,6 +181,9 @@ pub struct Location {
     pub status: String,
     /// Champs remplis (les champs vides ne sont pas stockés).
     pub fields: BTreeMap<String, String>,
+    /// Champs illisibles (données abîmées) : affichés vides, jamais remplacés.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub damaged: bool,
     /// Date de l'image principale (`None` : pas d'image).
     pub portrait_updated_at: Option<String>,
     /// Nombre d'images de la galerie.
@@ -248,14 +252,15 @@ struct LocationRow {
 
 impl LocationRow {
     fn into_location(self) -> Location {
+        let (fields, damaged) = sheet_fields::read(&self.fields);
         Location {
             id: self.id,
             name: self.name,
             kind: self.kind,
             parent_id: self.parent_id,
             status: self.status,
-            // Valeur illisible : la fiche s'affiche quand même.
-            fields: serde_json::from_str(&self.fields).unwrap_or_default(),
+            fields,
+            damaged,
             portrait_updated_at: self.portrait_updated_at,
             gallery_count: self.gallery_count,
             created_at: self.created_at,
@@ -718,6 +723,7 @@ pub async fn update_location(pool: &SqlitePool, id: &str, input: &LocationInput)
     }
 
     let clean = clean_input(pool, input, Some(id)).await?;
+    sheet_fields::ensure_readable(pool, "locations", id).await?;
 
     sqlx::query(
         r#"
@@ -772,16 +778,18 @@ pub async fn delete_location(pool: &SqlitePool, id: &str) -> AppResult<String> {
     for key in crate::services::character_service::place_field_keys() {
         let path = format!("$.{key}");
 
-        let ids: Vec<String> = sqlx::query_scalar("SELECT id FROM characters WHERE json_extract(fields, ?) = ?")
-            .bind(&path)
-            .bind(id)
-            .fetch_all(&mut *tx)
-            .await?;
+        let ids: Vec<String> = sqlx::query_scalar(
+            "SELECT id FROM characters WHERE CASE WHEN json_valid(fields) THEN json_extract(fields, ?) END = ?",
+        )
+        .bind(&path)
+        .bind(id)
+        .fetch_all(&mut *tx)
+        .await?;
         for character in ids {
             snapshot.restore_json("characters", &character, "fields", &path, id, Some(&name));
         }
 
-        sqlx::query("UPDATE characters SET fields = json_set(fields, ?, ?) WHERE json_extract(fields, ?) = ?")
+        sqlx::query("UPDATE characters SET fields = json_set(fields, ?, ?) WHERE CASE WHEN json_valid(fields) THEN json_extract(fields, ?) END = ?")
             .bind(&path)
             .bind(&name)
             .bind(&path)

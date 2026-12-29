@@ -149,3 +149,52 @@ test("le projet abîmé reste visible, et sa trame et sa planche illisibles ne s
   await page.waitForTimeout(1500);
   expect(await written()).toEqual(prepared);
 });
+
+test("une fiche illisible n'est ni vidée ni réécrite, et une version précédente la répare", async () => {
+  const { id } = await engine<{ id: string }>("create_project", { input: { name: "Fiches", description: "", projectType: "novel" } });
+  const input = { firstName: "Lina", lastName: "", role: "main", status: "alive", fields: { description: "Reine du phare" } };
+  const lina = await engine<{ id: string }>("create_character", { projectId: id, input });
+  await engine("create_version", { projectId: id, kind: "character", itemId: lina.id, name: "Bonne version" });
+  await engine("update_character", { projectId: id, characterId: lina.id, input: { ...input, fields: { description: "Texte plus récent" } } });
+
+  // Réponse d'une fiche abîmée, jusqu'à ce qu'une version soit remise.
+  await page.evaluate(() => {
+    const real = window.fetch.bind(window);
+    const state = window as unknown as { ganisWrites: string[]; repaired?: boolean };
+    state.ganisWrites.length = 0;
+    window.fetch = async (request, init) => {
+      const url = String(request instanceof Request ? request.url : request);
+      const command = url.startsWith("http://ipc.localhost/") ? decodeURIComponent(url.split("/").pop() ?? "") : "";
+      if (command === "update_character") state.ganisWrites.push(command);
+      const response = await real(request, init);
+      if (command === "restore_version" && response.ok) state.repaired = true;
+      if (command !== "list_characters" || state.repaired || !response.ok) return response;
+      const sheets = (await response.json()).map((sheet: object) => ({ ...sheet, fields: {}, damaged: true }));
+      return new Response(JSON.stringify(sheets), { status: response.status, headers: response.headers });
+    };
+  });
+
+  await page.evaluate(() => {
+    window.location.hash = "/settings";
+  });
+  await page.evaluate(() => {
+    window.location.hash = "/dashboard";
+  });
+  await clickInView(page.getByRole("button", { name: "Fiches", exact: true }).first());
+  await expect(modules()).toBeVisible({ timeout: FIRST_DISPLAY });
+  await openFeature("Personnages", /Lina/);
+  const main = page.getByRole("main");
+  await expect(main.getByRole("alert").filter({ hasText: "Cette fiche est illisible" })).toBeVisible();
+  await expect(main.getByRole("textbox")).toHaveCount(0);
+  await shot("abime-fiche");
+  // Au-delà du délai de l'enregistrement automatique.
+  await page.waitForTimeout(1500);
+  expect(await written()).toEqual([]);
+
+  await main.getByRole("button", { name: "Versions" }).click();
+  const versions = page.getByRole("dialog");
+  await versions.getByRole("button", { name: /Bonne version/ }).click();
+  await versions.getByRole("button", { name: /^Restaurer/ }).click();
+  await expect(main.getByText("Reine du phare").first()).toBeVisible();
+  expect(await written()).toEqual([]);
+});

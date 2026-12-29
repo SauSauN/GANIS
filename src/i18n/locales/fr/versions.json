@@ -36,7 +36,8 @@
     "screenplay": "Scénario",
     "pitch": "Pitch",
     "summaryShort": "Résumé court",
-    "summaryLong": "Résumé long"
+    "summaryLong": "Résumé long",
+    "damaged": "Texte abîmé"
   },
   "deleteConfirm": "Supprimer définitivement ?"
 }

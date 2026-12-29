@@ -1,3 +1,4 @@
+import { UnreadableSheet } from "@/components/common/UnreadableSheet";
 import { CoherenceFactsCard } from "@/components/coherence/CoherenceFactsCard";
 import { SheetSaveButton } from "@/components/common/SheetSaveButton";
 import { LinkedBoardsCard } from "@/components/boards/LinkedBoardsCard";
@@ -74,7 +75,8 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
 
   const [childrenOpen, setChildrenOpen] = useCollapsible("ganis.locationSheet.children.collapsed");
 
-  const base = useMemo(() => (location ? draftFromLocation(location) : null), [location]);
+  // Champs illisibles : pas de brouillon, donc rien à enregistrer par-dessus.
+  const base = useMemo(() => (location && !location.damaged ? draftFromLocation(location) : null), [location]);
 
   const [draft, setDraft] = useState<LocationDraft | null>(null);
   const [showNameError, setShowNameError] = useState(false);
@@ -181,6 +183,10 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
   // ---------------------------------------------------------------------------
   // Chargement, lieu introuvable
   // ---------------------------------------------------------------------------
+
+  if (location?.damaged) {
+    return <UnreadableSheet projectId={projectId} kind="location" itemId={locationId} name={location.name} />;
+  }
 
   if (!location || !draft) {
     const missing = loaded && !location;

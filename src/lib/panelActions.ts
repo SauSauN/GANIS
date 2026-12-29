@@ -23,7 +23,13 @@ function announce(name: string) {
   notifySaved(i18n.t("common:panelActions.duplicated", { name }), "panel-duplicate");
 }
 
+/** Copier une fiche illisible créerait une fiche vide, sans le dire. */
+function refuseUnreadable(sheet: { damaged?: boolean }) {
+  if (sheet.damaged) throw new Error(`${i18n.t("errors:sheet.unreadable")} ${i18n.t("errors:hints.sheet.unreadable")}`);
+}
+
 export async function duplicateCharacter(projectId: string, character: Character): Promise<Character> {
+  refuseUnreadable(character);
   const store = useCharacterStore.getState();
   // Le nom de famille est en capitales : « (copie) » va après le prénom.
   const named = character.firstName.trim() ? { firstName: copyName(character.firstName) } : { lastName: copyName(character.lastName) };
@@ -44,6 +50,7 @@ export async function duplicateCharacter(projectId: string, character: Character
 }
 
 export async function duplicateLocation(projectId: string, location: Location): Promise<Location> {
+  refuseUnreadable(location);
   const store = useLocationStore.getState();
   const created = await store.createLocation(projectId, {
     name: copyName(location.name),
@@ -61,6 +68,7 @@ export async function duplicateLocation(projectId: string, location: Location): 
 }
 
 export async function duplicateWorldEntry(projectId: string, module: WorldModule, entry: WorldEntry): Promise<WorldEntry> {
+  refuseUnreadable(entry);
   const store = useWorldStore.getState();
   const created = await store.createEntry(projectId, module, {
     name: copyName(entry.name),

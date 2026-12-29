@@ -135,6 +135,22 @@ export function panelsText(value: string | number | null, named: (id: string) =>
 }
 
 /** Champs lisibles d'une version, dans l'ordre d'affichage. */
+/**
+ * Champs que le moteur ne sait pas lire (`sheet_fields.rs`) : le texte abîmé
+ * est montré tel quel. On peut ainsi le relire, et remettre une version même
+ * si elle est presque vide.
+ */
+function damagedFields(value: string | number | null): FieldValue[] {
+  const raw = str(value);
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed) && Object.values(parsed).every((item) => typeof item === "string")) return [];
+  } catch {
+    // Illisible : montré ci-dessous.
+  }
+  return [{ key: "damaged", label: "versions:fields.damaged", text: raw || "—" }];
+}
+
 export function readableFields(kind: VersionKind, row: Row, resolve: (id: string) => string | null): FieldValue[] {
   const named = (value: string) => (isId(value) ? (resolve(value) ?? value) : value);
 
@@ -189,6 +205,7 @@ export function readableFields(kind: VersionKind, row: Row, resolve: (id: string
         { key: "lastName", label: "characters:fields.lastName", text: str(row.last_name) },
         { key: "role", label: "characters:fields.role", text: str(row.role) },
         { key: "status", label: "characters:fields.status", text: str(row.status) },
+        ...damagedFields(row.fields),
         ...Object.entries(fields).map(([key, value]) => ({
           key: `fields.${key}`,
           label: `characters:fields.${key}`,
@@ -208,6 +225,7 @@ export function readableFields(kind: VersionKind, row: Row, resolve: (id: string
         ...(row.nature ? [{ key: "nature", label: "world:natures.title", text: str(row.nature) }] : []),
         { key: "status", label: "versions:fields.status", text: str(row.status) },
         { key: "parent", label: "versions:fields.parent", text: row.parent_id ? named(str(row.parent_id)) : "" },
+        ...damagedFields(row.fields),
         ...Object.entries(fields).map(([key, value]) => ({
           key: `fields.${key}`,
           label: `world:${kind}.fields.${key}`,
@@ -222,6 +240,7 @@ export function readableFields(kind: VersionKind, row: Row, resolve: (id: string
         { key: "type", label: "versions:fields.type", text: str(row.type) },
         { key: "status", label: "versions:fields.status", text: str(row.status) },
         { key: "parent", label: "versions:fields.parent", text: row.parent_id ? named(str(row.parent_id)) : "" },
+        ...damagedFields(row.fields),
         ...Object.entries(fields).map(([key, value]) => ({
           key: `fields.${key}`,
           label: `locations:fields.${key}`,

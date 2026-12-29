@@ -25,6 +25,7 @@
 //! tout, ou rien. Aucune fiche du projet n'est modifiée.
 
 use super::*;
+use crate::error::ErrorCode;
 use crate::services::character_service::{self, FieldKind as CharacterField, MAX_IMAGE_BYTES};
 use crate::services::image_frame_service::{self, Frame, MAX_ZOOM};
 use crate::services::location_service::{self, CustomType, FieldKind as LocationField};
@@ -119,6 +120,9 @@ pub struct DataSheet {
     pub fields: BTreeMap<String, String>,
     pub portrait: Option<DataImage>,
     pub gallery: Vec<DataImage>,
+    /// Champs illisibles dans ce projet : jamais écrit dans un fichier.
+    #[serde(skip)]
+    pub damaged: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -687,6 +691,7 @@ async fn load(pool: &SqlitePool) -> AppResult<PackageData> {
             role: character.role,
             status: character.status,
             fields: character.fields,
+            damaged: character.damaged,
             ..DataSheet::default()
         });
     }
@@ -700,6 +705,7 @@ async fn load(pool: &SqlitePool) -> AppResult<PackageData> {
             parent_id: location.parent_id,
             status: location.status,
             fields: location.fields,
+            damaged: location.damaged,
             ..DataSheet::default()
         });
     }
@@ -718,6 +724,7 @@ async fn load(pool: &SqlitePool) -> AppResult<PackageData> {
                 character_id: entry.character_id,
                 status: entry.status,
                 fields: entry.fields,
+                damaged: entry.damaged,
                 ..DataSheet::default()
             });
         }
@@ -793,6 +800,14 @@ pub async fn write_data_package(
     let (mut data, links_left_out) = load(pool).await?.restricted(&chosen);
     if data.sheets.is_empty() {
         return Err(package_empty());
+    }
+    // Elle partirait vide, sans que personne le sache.
+    if let Some(sheet) = data.sheets.iter().find(|sheet| sheet.damaged) {
+        let name = sheet.display_name();
+        let message = format!("« {name} » est une fiche illisible : ses données sont abîmées. Rien n'a été exporté.");
+        return Err(AppError::new(ErrorCode::Database, message)
+            .with_key("sheet.exportUnreadable")
+            .with_param("name", name));
     }
     let mut report = DataExportReport { sheets: data.sheets.len(), links_left_out, ..Default::default() };
 
