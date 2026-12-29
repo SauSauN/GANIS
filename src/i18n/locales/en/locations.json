@@ -386,7 +386,7 @@
     "saved": "Saved",
     "delete": "Delete location",
     "deleteTitle": "Delete “{{name}}”?",
-    "deleteDescription": "Its sheet and images will be permanently deleted.",
+    "deleteDescription": "Its sheet, images and links will go to the trash: you can restore them for 30 days.",
     "deleteChildrenUp": "The places inside it ({{count}}) will be moved to “{{parent}}”.",
     "deleteChildrenTop": "The places inside it ({{count}}) will move to the top level.",
     "deleteConfirm": "Delete",

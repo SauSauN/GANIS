@@ -230,7 +230,7 @@
     "saved": "Modifications enregistrées.",
     "delete": "Supprimer",
     "deleteTitle": "Supprimer « {{name}} » ?",
-    "deleteDescription": "Sa fiche et ses images seront définitivement supprimées.",
+    "deleteDescription": "Sa fiche, ses images et ses liens iront dans la corbeille : vous pourrez les restaurer pendant 30 jours.",
     "deleteConfirm": "Supprimer",
     "notFound": {
       "title": "Ce personnage n'existe plus",

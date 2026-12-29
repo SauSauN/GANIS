@@ -230,7 +230,7 @@
     "saved": "Changes saved.",
     "delete": "Delete",
     "deleteTitle": "Delete “{{name}}”?",
-    "deleteDescription": "Their profile and images will be permanently deleted.",
+    "deleteDescription": "Their profile, images and links will go to the trash: you can restore them for 30 days.",
     "deleteConfirm": "Delete",
     "notFound": {
       "title": "This character no longer exists",

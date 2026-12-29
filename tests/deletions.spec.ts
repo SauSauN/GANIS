@@ -1,6 +1,7 @@
 /**
  * Suppressions protégées, sans compte (espace public) :
  * - une planche d'inspiration va dans la corbeille du projet et en revient ;
+ * - personnage, lieu, note, post-it et chapitre : la confirmation dit vrai ;
  * - un projet public, partagé avec les autres personnes de l'ordinateur,
  *   demande de retaper son nom, à l'écran comme dans le moteur.
  */
@@ -90,6 +91,81 @@ test("planche supprimée : « Annuler », puis corbeille, avec son contenu", asy
     .first()
     .click();
   await expect.poll(boards).toEqual([before]);
+});
+
+test("personnage, lieu, note, post-it et chapitre : la confirmation annonce la corbeille, d'où tout revient", async () => {
+  const image = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+  const make = async (command: string, args: Record<string, unknown>) => (await engine<{ id: string }>(command, { projectId: id, ...args })).id;
+  const characterId = await make("create_character", { input: { firstName: "Lina", lastName: "", role: "main", status: "alive", fields: {} } });
+  await engine("add_character_gallery_image", { projectId: id, characterId, data: image });
+  const locationId = await make("create_location", { input: { name: "Brume", type: "city", fields: {} } });
+  await engine("add_location_gallery_image", { projectId: id, locationId, data: image, caption: null });
+  await make("create_note", { folderId: null, title: "Carnet" });
+  const stickyId = await make("create_sticky_note", { color: "yellow", x: 40, y: 40 });
+  await engine("update_sticky_note", { projectId: id, stickyId, input: { text: "Penser au phare" } });
+  const { levels } = await engine<{ levels: unknown[] }>("get_structure", { projectId: id });
+  const top = await make("create_structure_node", { input: { parentId: null, level: 0, title: "Départ" } });
+  if (levels.length > 1) await make("create_structure_node", { input: { parentId: top, level: 1, title: "Le quai" } });
+
+  /** Tout ce que la suppression emporte, et doit rendre. */
+  const everything = async () => ({
+    characters: await engine("list_characters", { projectId: id }),
+    portraits: await engine("list_character_gallery", { projectId: id, characterId }).catch(() => null),
+    locations: await engine("list_locations", { projectId: id }),
+    views: await engine("list_location_gallery", { projectId: id, locationId }).catch(() => null),
+    notes: await engine("list_notes", { projectId: id }),
+    stickies: await engine("list_sticky_notes", { projectId: id }),
+    nodes: (await engine<{ nodes: unknown[] }>("get_structure", { projectId: id })).nodes,
+  });
+
+  await goTo("/settings");
+  await goTo("/dashboard");
+  await goTo(`/workspace/${id}`);
+  const modules = page.getByRole("complementary", { name: "Modules du projet" });
+  const features = page.getByRole("complementary", { name: "Fonctionnalités du module" });
+  const main = page.getByRole("main");
+  await expect(modules).toBeVisible({ timeout: FIRST_DISPLAY });
+  const closeHelp = async () => {
+    await page.waitForTimeout(300);
+    const help = page.getByRole("button", { name: /^Fermer le (guide|tutoriel)$/ });
+    if (await help.isVisible().catch(() => false)) await help.click();
+  };
+
+  for (const [module, item, remove, kind] of [
+    ["Personnages", /Lina/, "Supprimer", "character"],
+    ["Lieux", /Brume/, "Supprimer le lieu", "location"],
+    ["Notes", /Carnet/, "Supprimer la note", "note"],
+    ["Notes", /Mur de post-it/, "Supprimer le post-it", "sticky"],
+    ["Découpage", /Départ/, "Supprimer", "structureNode"],
+  ] as const) {
+    await test.step(kind, async () => {
+      const before = await everything();
+      expect([before.portraits, before.views]).toEqual([[expect.anything()], [expect.anything()]]);
+      await modules.getByRole("button", { name: module, exact: true }).click();
+      await closeHelp();
+      await clickInView(
+        features
+          .getByRole("button", { name: item })
+          .or(features.getByRole("treeitem", { name: item }))
+          .first(),
+      );
+      await closeHelp();
+      await clickInView(main.getByRole("button", { name: remove, exact: true }).first());
+      const dialog = page.getByRole("alertdialog");
+      await expect(dialog).toContainText("corbeille");
+      await expect(dialog).toContainText("30 jours");
+      await expect(dialog).not.toContainText("définitiv");
+      await shot(`supprimer-${kind}`);
+      await dialog.getByRole("button", { name: /^Supprimer/ }).click();
+      await expect(dialog).toBeHidden();
+
+      const trash = await engine<{ id: string; kind: string }[]>("list_trash", { projectId: id });
+      expect(trash.map((entry) => entry.kind)).toEqual([kind]);
+      expect(await everything()).not.toEqual(before);
+      await engine("restore_trash", { projectId: id, trashId: trash[0].id });
+      expect(await everything()).toEqual(before);
+    });
+  }
 });
 
 test("projet public : refusé sans son nom, à l'écran et dans le moteur", async () => {

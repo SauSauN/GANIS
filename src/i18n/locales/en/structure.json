@@ -179,7 +179,7 @@
     },
     "delete": {
       "title": "Delete “{{title}}”?",
-      "description": "This cannot be undone.",
+      "description": "Everything goes to the trash, text included: you can restore it for 30 days.",
       "withChildren_one": "The item it contains will also be deleted.",
       "withChildren_other": "The {{count}} items it contains will also be deleted.",
       "confirm": "Delete"
