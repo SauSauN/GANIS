@@ -28,6 +28,8 @@ let episode = "";
 let film = "";
 let scene = "";
 let lina = "";
+let manga = "";
+let planche = "";
 
 // ---------------------------------------------------------------------------
 // Aides
@@ -202,6 +204,10 @@ test.beforeAll(async () => {
   film = await create("Film des saisies", "film");
   const sequence = await createNode(film, await createNode(film, null, 0, "Acte A"), 1, "Séquence A");
   scene = await createNode(film, sequence, 2, "Scène A");
+
+  manga = await create("Manga des saisies", "manga");
+  const tome = await createNode(manga, null, 0, "Tome A");
+  planche = await createNode(manga, await createNode(manga, tome, 1, "Chapitre A"), 2, "Page A");
 });
 
 test.afterAll(async () => {
@@ -330,6 +336,29 @@ test.describe("Écriture refusée", () => {
 });
 
 test.describe("Deux changements enchaînés sur une fiche", () => {
+  test("page de manga : enregistrée deux fois de suite, ses cases ne partent pas à la corbeille", async () => {
+    await openProject(manga);
+    await openFeature("Découpage", /Page A/);
+    await view().getByRole("button", { name: "Ajouter une case" }).first().click();
+    await view().getByRole("button", { name: "Case 1", exact: true }).click();
+    const action = view().getByPlaceholder("Ex. Kaito saute du toit et atterrit devant le garde.");
+    await action.fill("Le train part");
+    await disturb({ slow: { save_page_script: 1_000 } });
+    // Deux fois Ctrl+S, puis une suite tapée pendant l'enregistrement et un troisième.
+    await page.keyboard.press("Control+s");
+    await page.keyboard.press("Control+s");
+    await action.pressSequentially(" sans elle");
+    await page.keyboard.press("Control+s");
+
+    const actions = async () =>
+      (await engine<{ panels: Array<{ action: string }> }>("get_page_script", { projectId: manga, pageId: planche })).panels.map((p) => p.action);
+    await expect.poll(actions, { timeout: 10_000 }).toEqual(["Le train part sans elle"]);
+    await page.waitForTimeout(1_500);
+    expect(await actions()).toEqual(["Le train part sans elle"]);
+    expect(await engine<unknown[]>("list_trash", { projectId: manga })).toEqual([]);
+    await disturb();
+  });
+
   test("fiche d'épisode : la durée et le statut sont gardés tous les deux", async () => {
     await openProject(serie);
     await openFeature("Découpage", /Épisode A/);
