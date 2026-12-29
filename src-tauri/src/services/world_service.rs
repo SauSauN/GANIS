@@ -44,6 +44,7 @@ use crate::services::character_service::{self, decode_image, CharacterInput, Det
 use crate::services::location_service::{CustomType, CustomTypeInput};
 use crate::services::nesting;
 use crate::services::sheet_fields;
+use crate::services::stored_json;
 use crate::services::trash_service::Snapshot;
 use crate::services::world_link_service;
 use crate::utils::{new_id, now_utc};
@@ -360,6 +361,9 @@ pub struct WorldSettings {
     pub detail_level: Option<DetailLevel>,
     pub custom_types: Vec<CustomType>,
     pub lists: BTreeMap<String, Vec<String>>,
+    /// Réglages illisibles (données abîmées) : affichés vides, jamais remplacés.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub damaged: Vec<&'static str>,
 }
 
 #[derive(sqlx::FromRow)]
@@ -666,6 +670,9 @@ pub async fn get_settings(pool: &SqlitePool, module: Module) -> AppResult<WorldS
     let (enabled, categories, level, custom_types, lists) =
         row.unwrap_or_else(|| (0, "[]".to_owned(), None, "[]".to_owned(), "{}".to_owned()));
 
+    let (custom_types, types_damaged) = stored_json::read(&custom_types);
+    let (lists, lists_damaged) = stored_json::read(&lists);
+
     // Catégories connues seulement, dans l'ordre du catalogue.
     let chosen: Vec<String> = serde_json::from_str(&categories).unwrap_or_default();
     let categories = module.catalog().categories.iter().filter(|category| chosen.contains(category)).cloned().collect();
@@ -674,8 +681,9 @@ pub async fn get_settings(pool: &SqlitePool, module: Module) -> AppResult<WorldS
         enabled: enabled != 0,
         categories,
         detail_level: level.as_deref().and_then(DetailLevel::parse),
-        custom_types: serde_json::from_str(&custom_types).unwrap_or_default(),
-        lists: serde_json::from_str(&lists).unwrap_or_default(),
+        custom_types,
+        lists,
+        damaged: stored_json::damaged_settings(&[("customTypes", types_damaged), ("lists", lists_damaged)]),
     })
 }
 
@@ -757,6 +765,7 @@ pub async fn set_custom_types(
     inputs: &[CustomTypeInput],
 ) -> AppResult<WorldSettings> {
     let settings = get_settings(pool, module).await?;
+    stored_json::ensure_readable(&settings.damaged, "customTypes")?;
     let known: HashSet<&str> = settings.custom_types.iter().map(|item| item.id.as_str()).collect();
 
     if inputs.len() > MAX_CUSTOM_TYPES {
@@ -821,7 +830,9 @@ pub async fn set_list(
         return Err(AppError::validation("Liste inconnue.").with_key("world.invalidList"));
     }
 
-    let mut lists = get_settings(pool, module).await?.lists;
+    let settings = get_settings(pool, module).await?;
+    stored_json::ensure_readable(&settings.damaged, "lists")?;
+    let mut lists = settings.lists;
 
     match values {
         None => {

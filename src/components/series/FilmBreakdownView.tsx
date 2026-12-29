@@ -1,3 +1,4 @@
+import { UnreadableNotice } from "@/components/common/UnreadableNotice";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CalendarRange, ChevronDown, ChevronRight, ExternalLink, ListChecks } from "lucide-react";
@@ -7,6 +8,7 @@ import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { PageShell } from "@/components/workspace/views/PageShell";
 import { buildBreakdownDoc, buildScheduleDoc, dayOrNight, shootingSchedule, type BreakdownLabels, type BreakdownScene } from "@/lib/filmDocs";
 import { structureNodeTabId } from "@/lib/structure";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useSceneBreakdowns } from "@/stores/seriesStore";
 import { useWorldEntries } from "@/stores/worldStore";
@@ -32,10 +34,10 @@ interface FilmBreakdownViewProps {
  * moment. Exports pour la régie.
  */
 export function FilmBreakdownView({ project, feature, onOpenFeature }: FilmBreakdownViewProps) {
-  const { t } = useTranslation("series");
+  const { t } = useTranslation(["series", "common"]);
   const script = useFilmScript(project);
   const { entries, numbers, times, headingOf, characters, locations, links, duration, loading } = script;
-  const { breakdowns, save } = useSceneBreakdowns(project.id);
+  const { breakdowns, damaged, error, reload, save } = useSceneBreakdowns(project.id);
   const items = useWorldEntries(project.id, "item").entries;
   const species = useWorldEntries(project.id, "species").entries;
   const factions = useWorldEntries(project.id, "faction").entries;
@@ -140,7 +142,16 @@ export function FilmBreakdownView({ project, feature, onOpenFeature }: FilmBreak
 
   return (
     <PageShell title={feature.label} toolbar={toolbar}>
-      {loading || !breakdowns ? (
+      {error && !breakdowns ? (
+        <div className="space-y-3">
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+          <Button variant="outline" onClick={reload}>
+            {t("common:actions.retry")}
+          </Button>
+        </div>
+      ) : loading || !breakdowns ? (
         // Mêmes lignes que le dépouillement : flèche, numéro, en-tête et détail, durée, compte.
         <SkeletonStatus label={t("read.loading")} className="divide-y overflow-hidden rounded-xl border bg-card shadow-sm">
           {Array.from({ length: 8 }, (_, index) => (
@@ -161,6 +172,19 @@ export function FilmBreakdownView({ project, feature, onOpenFeature }: FilmBreak
         <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("film.empty")}</p>
       ) : (
         <div className="space-y-5">
+          {scenes.some((s) => damaged.has(s.sceneId)) && (
+            <div className="space-y-1">
+              <p className="text-sm font-medium">
+                {t("breakdown.damaged", {
+                  scenes: scenes
+                    .filter((s) => damaged.has(s.sceneId))
+                    .map((s) => s.number)
+                    .join(", "),
+                })}
+              </p>
+              <UnreadableNotice />
+            </div>
+          )}
           {tab === "scenes" ? (
             <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-sm" data-testid="breakdown-scenes">
               {scenes.map((s) => {
@@ -197,7 +221,12 @@ export function FilmBreakdownView({ project, feature, onOpenFeature }: FilmBreak
                       <span className="w-16 shrink-0 text-right text-xs text-muted-foreground">{t("breakdown.filled", { count: filled })}</span>
                     </button>
                     {expanded && (
-                      <BreakdownEditor scene={s} onSave={(changes) => save(s.sceneId, changes)} onOpen={() => onOpenFeature(structureNodeTabId(s.sceneId))} />
+                      <BreakdownEditor
+                        scene={s}
+                        damaged={damaged.has(s.sceneId)}
+                        onSave={(changes) => save(s.sceneId, changes)}
+                        onOpen={() => onOpenFeature(structureNodeTabId(s.sceneId))}
+                      />
                     )}
                   </li>
                 );
@@ -236,7 +265,17 @@ export function FilmBreakdownView({ project, feature, onOpenFeature }: FilmBreak
 }
 
 /** Champs du dépouillement d'une scène ; chacun s'enregistre quand on le quitte. */
-function BreakdownEditor({ scene, onSave, onOpen }: { scene: BreakdownScene; onSave: (changes: Partial<SceneBreakdown>) => void; onOpen: () => void }) {
+function BreakdownEditor({
+  scene,
+  damaged,
+  onSave,
+  onOpen,
+}: {
+  scene: BreakdownScene;
+  damaged: boolean;
+  onSave: (changes: Partial<SceneBreakdown>) => void;
+  onOpen: () => void;
+}) {
   const { t } = useTranslation("series");
   const [draft, setDraft] = useState<SceneBreakdown>(scene.breakdown);
   useEffect(() => setDraft(scene.breakdown), [scene.breakdown]);
@@ -268,6 +307,7 @@ function BreakdownEditor({ scene, onSave, onOpen }: { scene: BreakdownScene; onS
             <textarea
               rows={2}
               value={draft[field]}
+              disabled={damaged}
               placeholder={t(`breakdown.placeholders.${field}`)}
               onChange={(e) => setDraft((d) => ({ ...d, [field]: e.target.value }))}
               onBlur={() => commit(field)}

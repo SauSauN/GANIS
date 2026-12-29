@@ -268,7 +268,8 @@
     "sceneCount_one": "{{count}} scène",
     "sceneCount_other": "{{count}} scènes",
     "groupCount_one": "{{count}} groupe de tournage",
-    "groupCount_other": "{{count}} groupes de tournage"
+    "groupCount_other": "{{count}} groupes de tournage",
+    "damaged": "Dépouillement illisible — scènes : {{scenes}}"
   },
   "board": {
     "description": "Une carte par scène, de la couleur de son acte. Glissez une carte pour la déplacer ; double-cliquez pour ouvrir la scène.",

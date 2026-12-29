@@ -394,3 +394,38 @@ async fn une_fiche_illisible_n_est_jamais_exportee_vide() {
     assert_eq!(source.export(&others, &file).await.sheets, 6);
     std::fs::remove_file(&file).unwrap();
 }
+
+/// Types ajoutés illisibles : ni perdus à l'export, ni remplacés à l'import.
+#[tokio::test]
+async fn des_types_illisibles_ne_sont_ni_perdus_ni_remplaces() {
+    let source = source().await;
+    let file = path("types");
+    source.export(&source.all(), &file).await;
+    let package = read_data_package(&file).unwrap();
+
+    let raw = "[{\"id\":\"custom-1\",\"na";
+    let target = pool().await;
+    for pool in [&source.pool, &target] {
+        sqlx::query("INSERT INTO item_settings (id, custom_types, updated_at) VALUES ('default', ?1, 'x') ON CONFLICT (id) DO UPDATE SET custom_types = ?1")
+            .bind(raw)
+            .execute(pool)
+            .await
+            .unwrap();
+    }
+
+    let all = source.all();
+    let other = path("types-abimes");
+    let error = write_data_package(&source.pool, &draft(&all).info().unwrap(), &all, &other).await.unwrap_err();
+    assert_eq!(error.key, Some("stored.unreadable"));
+    // Sans la fiche qui en a besoin, l'export passe.
+    let others: Vec<_> = all.iter().filter(|sheet| **sheet != SheetRef::new("item", &source.sword)).cloned().collect();
+    assert_eq!(source.export(&others, &other).await.sheets, 6);
+
+    let error = import_data_package(&target, &file, &package.fingerprint, &all).await.unwrap_err();
+    assert_eq!(error.key, Some("stored.unreadable"));
+    let stored: String = sqlx::query_scalar("SELECT custom_types FROM item_settings").fetch_one(&target).await.unwrap();
+    assert_eq!((stored.as_str(), count(&target, "characters").await), (raw, 0));
+    for file in [file, other] {
+        std::fs::remove_file(file).unwrap();
+    }
+}

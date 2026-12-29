@@ -324,6 +324,8 @@ export interface FilmDetails {
   revision: FilmRevision | null;
   /** Scène → numéro verrouillé (« 12 », « 12A »). */
   lockedNumbers: Record<string, string>;
+  /** Partie illisible (données abîmées) : affichée vide, jamais remplacée. */
+  damaged?: boolean;
 }
 
 /** Dépouillement d'une scène : ce qui n'a pas de fiche (voir `045_film_tools.sql`). */
@@ -334,6 +336,8 @@ export type SceneBreakdown = Record<BreakdownField, string>;
 export interface SceneBreakdownRow {
   sceneId: string;
   breakdown: SceneBreakdown;
+  /** Partie illisible (données abîmées) : affichée vide, jamais remplacée. */
+  damaged?: boolean;
 }
 
 // ----------------------------------------------------------------------------
@@ -684,6 +688,9 @@ export interface CharacterInput {
 }
 
 /** Réglages des personnages d'un projet. */
+/** Réglage gardé en JSON, que le moteur peut signaler illisible. */
+export type DamagedSetting = "lists" | "customTypes";
+
 export interface CharacterSettings {
   /** Niveau de détail de toutes les fiches ; `null` : pas encore choisi. */
   detailLevel: CharacterDetailLevel | null;
@@ -691,6 +698,8 @@ export interface CharacterSettings {
   lists: Partial<Record<CharacterListKey, string[]>>;
   /** Carte « Pouvoirs » affichée sur les fiches (désactivée par défaut). */
   powersEnabled: boolean;
+  /** Réglages illisibles (données abîmées) : affichés vides, jamais remplacés. */
+  damaged?: DamagedSetting[];
 }
 
 /** Image de la galerie, sans son contenu. */
@@ -754,6 +763,8 @@ export interface LocationSettings {
   customTypes: CustomLocationType[];
   /** Listes personnalisées (absente : valeurs par défaut). */
   lists: Partial<Record<"status", string[]>>;
+  /** Réglages illisibles (données abîmées) : affichés vides, jamais remplacés. */
+  damaged?: DamagedSetting[];
 }
 
 /** Lien entre un personnage et un lieu (visible sur les deux fiches). */
@@ -865,6 +876,8 @@ export interface WorldSettings {
   detailLevel: CharacterDetailLevel | null;
   customTypes: CustomLocationType[];
   lists: Partial<Record<"status", string[]>>;
+  /** Réglages illisibles (données abîmées) : affichés vides, jamais remplacés. */
+  damaged?: DamagedSetting[];
 }
 
 /** Image de la galerie d'un objet ou d'une espèce, sans son contenu. */
@@ -1308,6 +1321,8 @@ export interface GlossaryTerm {
   /** Catégorie libre ; vide si aucune. */
   category: string;
   links: GlossaryLink[];
+  /** Partie illisible (données abîmées) : affichée vide, jamais remplacée. */
+  damaged?: boolean;
   createdAt: string;
   updatedAt: string;
 }

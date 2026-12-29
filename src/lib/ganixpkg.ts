@@ -1,4 +1,6 @@
+import i18n from "@/i18n";
 import { api } from "@/lib/api";
+import { readStoredDocument } from "@/lib/storedDocument";
 import { listValues } from "@/lib/characters";
 import { statusValues as locationStatusValues } from "@/lib/locations";
 import { enabledCategories, statusValues as worldStatusValues, WORLD_MODULES } from "@/lib/world";
@@ -215,8 +217,19 @@ export function structureSection(structure: Structure): PackageStructure {
 }
 
 /** Modules proposés à l'export : personnages, lieux et modules du monde activés. */
+/** Fiches dont les réglages sont illisibles : leur modèle partirait vide. */
+export function unreadableModules(sources: PackageSources): SheetModule[] {
+  return SHEET_MODULES.filter((module) => {
+    const settings = module === "character" || module === "location" ? sources[module] : sources.world[module];
+    return (settings.damaged?.length ?? 0) > 0;
+  });
+}
+
 export function exportableModules(sources: PackageSources): SheetModule[] {
-  return SHEET_MODULES.filter((module) => module === "character" || module === "location" || sources.world[module as WorldModule].enabled);
+  const unreadable = unreadableModules(sources);
+  return SHEET_MODULES.filter(
+    (module) => !unreadable.includes(module) && (module === "character" || module === "location" || sources.world[module as WorldModule].enabled),
+  );
 }
 
 /** Parties proposées à l'export, dans l'ordre d'affichage. */
@@ -395,7 +408,9 @@ async function applyGlossary(projectId: string, terms: PackageTerm[]): Promise<{
 }
 
 async function applyCoherence(projectId: string, disabledRules: string[]) {
-  const settings = normalizeCoherenceSettings((await api.getCoherenceSettings(projectId)).data);
+  const data = readStoredDocument((await api.getCoherenceSettings(projectId)).data);
+  if (!data) throw new Error(i18n.t("errors:stored.unreadable"));
+  const settings = normalizeCoherenceSettings(data);
   const merged = mergeValues(settings.disabledRules, disabledRules);
   if (merged.length === settings.disabledRules.length) return;
   await api.saveCoherenceSettings(projectId, JSON.stringify({ ...settings, disabledRules: merged }));

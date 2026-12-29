@@ -1,3 +1,4 @@
+import { UnreadableNotice } from "@/components/common/UnreadableNotice";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SheetDisplayCard } from "@/components/project-settings/SheetDisplayCard";
@@ -226,7 +227,8 @@ function CustomTypesCard({ projectId, module }: { projectId: string; module: Wor
     if (value && (await save([...types, { name: value, category }]))) setName("");
   }
 
-  const locked = !loaded || busy;
+  const damaged = settings.damaged?.includes("customTypes") ?? false;
+  const locked = !loaded || busy || damaged;
 
   return (
     <Card className={cardClass}>
@@ -235,6 +237,7 @@ function CustomTypesCard({ projectId, module }: { projectId: string; module: Wor
       </CardHeader>
       {/* Barre d'ajout en haut : elle ne bouge pas quand la liste grandit. */}
       <CardContent className={`${cardContentClass} space-y-5`}>
+        {damaged && <UnreadableNotice />}
         <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_14rem_auto]">
           <Input
             value={name}
@@ -269,7 +272,7 @@ function CustomTypesCard({ projectId, module }: { projectId: string; module: Wor
           </Button>
         </div>
 
-        {types.length === 0 ? (
+        {damaged ? null : types.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("settings.types.empty")}</p>
         ) : (
           <ul className="divide-y rounded-lg border">
@@ -346,7 +349,8 @@ function StatusListCard({ projectId, module }: { projectId: string; module: Worl
     if (await save([...values, value])) setDraft("");
   }
 
-  const locked = !loaded || busy;
+  const damaged = settings.damaged?.includes("lists") ?? false;
+  const locked = !loaded || busy || damaged;
 
   return (
     <Card className={cardClass}>
@@ -363,6 +367,7 @@ function StatusListCard({ projectId, module }: { projectId: string; module: Worl
       </CardHeader>
       {/* Barre d'ajout en haut : elle ne bouge pas quand la liste grandit. */}
       <CardContent className={`${cardContentClass} space-y-4`}>
+        {damaged && <UnreadableNotice />}
         <div className="flex gap-2">
           <Input
             value={draft}

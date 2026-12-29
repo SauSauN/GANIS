@@ -32,6 +32,7 @@ use crate::error::{AppError, AppResult};
 use crate::services::character_service::{decode_image, DetailLevel, Portrait};
 use crate::services::nesting;
 use crate::services::sheet_fields;
+use crate::services::stored_json;
 use crate::utils::{new_id, now_utc};
 use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine;
@@ -233,6 +234,9 @@ pub struct LocationSettings {
     pub custom_types: Vec<CustomType>,
     /// Listes personnalisées. Une liste absente : valeurs par défaut.
     pub lists: BTreeMap<String, Vec<String>>,
+    /// Réglages illisibles (données abîmées) : affichés vides, jamais remplacés.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub damaged: Vec<&'static str>,
 }
 
 #[derive(sqlx::FromRow)]
@@ -501,22 +505,24 @@ pub async fn get_settings(pool: &SqlitePool) -> AppResult<LocationSettings> {
             .await?;
 
     let (level, custom_types, lists) = row.unwrap_or_else(|| (None, "[]".to_owned(), "{}".to_owned()));
+    let (custom_types, types_damaged) = stored_json::read(&custom_types);
+    let (lists, lists_damaged) = stored_json::read(&lists);
 
     Ok(LocationSettings {
         detail_level: level.as_deref().and_then(DetailLevel::parse),
-        custom_types: serde_json::from_str(&custom_types).unwrap_or_default(),
-        lists: serde_json::from_str(&lists).unwrap_or_default(),
+        custom_types,
+        lists,
+        damaged: stored_json::damaged_settings(&[("customTypes", types_damaged), ("lists", lists_damaged)]),
     })
 }
 
-async fn save_settings(pool: &SqlitePool, settings: &LocationSettings) -> AppResult<()> {
-    sqlx::query(
-        "INSERT INTO location_settings (id, custom_types, lists, updated_at) VALUES ('default', ?, ?, ?) \
-         ON CONFLICT (id) DO UPDATE SET custom_types = excluded.custom_types, \
-         lists = excluded.lists, updated_at = excluded.updated_at",
-    )
-    .bind(serde_json::to_string(&settings.custom_types)?)
-    .bind(serde_json::to_string(&settings.lists)?)
+/// Enregistre un seul réglage : l'autre, peut-être illisible, n'est pas réécrit.
+async fn save_setting(pool: &SqlitePool, column: &'static str, value: &str) -> AppResult<()> {
+    sqlx::query(&format!(
+        "INSERT INTO location_settings (id, {column}, updated_at) VALUES ('default', ?, ?) \
+         ON CONFLICT (id) DO UPDATE SET {column} = excluded.{column}, updated_at = excluded.updated_at"
+    ))
+    .bind(value)
     .bind(now_utc())
     .execute(pool)
     .await?;
@@ -548,6 +554,7 @@ pub async fn set_detail_level(pool: &SqlitePool, level: &str) -> AppResult<Locat
 /// perdraient leur catégorie) : il faut d'abord changer leur type.
 pub async fn set_custom_types(pool: &SqlitePool, inputs: &[CustomTypeInput]) -> AppResult<LocationSettings> {
     let mut settings = get_settings(pool).await?;
+    stored_json::ensure_readable(&settings.damaged, "customTypes")?;
     let known: HashSet<&str> = settings.custom_types.iter().map(|item| item.id.as_str()).collect();
 
     if inputs.len() > MAX_CUSTOM_TYPES {
@@ -600,7 +607,7 @@ pub async fn set_custom_types(pool: &SqlitePool, inputs: &[CustomTypeInput]) -> 
     }
 
     settings.custom_types = cleaned;
-    save_settings(pool, &settings).await?;
+    save_setting(pool, "custom_types", &serde_json::to_string(&settings.custom_types)?).await?;
 
     Ok(settings)
 }
@@ -612,6 +619,7 @@ pub async fn set_list(pool: &SqlitePool, list: &str, values: Option<&[String]>) 
     }
 
     let mut settings = get_settings(pool).await?;
+    stored_json::ensure_readable(&settings.damaged, "lists")?;
 
     match values {
         None => {
@@ -644,7 +652,7 @@ pub async fn set_list(pool: &SqlitePool, list: &str, values: Option<&[String]>) 
         }
     }
 
-    save_settings(pool, &settings).await?;
+    save_setting(pool, "lists", &serde_json::to_string(&settings.lists)?).await?;
 
     Ok(settings)
 }

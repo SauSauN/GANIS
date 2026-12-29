@@ -1,3 +1,4 @@
+import { UnreadableNotice } from "@/components/common/UnreadableNotice";
 import { FilterResults } from "@/components/common/FilterResults";
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -77,6 +78,18 @@ function useSheets(projectId: string): Record<GlossaryLinkKind, Sheet[]> {
   }, [characters, locations, item, species, faction, people, magic]);
 }
 
+function useSheetsLoaded(projectId: string): Record<GlossaryLinkKind, boolean> {
+  return {
+    character: useProjectCharacters(projectId).loaded,
+    location: useProjectLocations(projectId).loaded,
+    item: useWorldEntries(projectId, "item").loaded,
+    species: useWorldEntries(projectId, "species").loaded,
+    faction: useWorldEntries(projectId, "faction").loaded,
+    people: useWorldEntries(projectId, "people").loaded,
+    magic: useWorldEntries(projectId, "magic").loaded,
+  };
+}
+
 const sheetKey = (link: GlossaryLink) => `${link.kind}:${link.id}`;
 
 /** Hauteur d'une ligne du glossaire virtualisé (terme), avant mesure. */
@@ -105,6 +118,7 @@ export function GlossaryView({ projectId, feature, onOpenFeature }: GlossaryView
   const { terms, loaded, error, reload } = useProjectGlossary(projectId);
   const deleteTerm = useGlossaryStore((state) => state.deleteTerm);
   const sheets = useSheets(projectId);
+  const sheetsLoaded = useSheetsLoaded(projectId);
 
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
@@ -402,7 +416,7 @@ export function GlossaryView({ projectId, feature, onOpenFeature }: GlossaryView
       )}
 
       {editing !== undefined && (
-        <TermDialog projectId={projectId} term={editing} categories={categories} sheets={sheets} onClose={() => setEditing(undefined)} />
+        <TermDialog projectId={projectId} term={editing} categories={categories} sheets={sheets} loaded={sheetsLoaded} onClose={() => setEditing(undefined)} />
       )}
     </PageShell>
   );
@@ -418,10 +432,12 @@ interface TermDialogProps {
   term: GlossaryTerm | null;
   categories: string[];
   sheets: Record<GlossaryLinkKind, Sheet[]>;
+  /** Modules dont les fiches sont lues. */
+  loaded: Record<GlossaryLinkKind, boolean>;
   onClose: () => void;
 }
 
-function TermDialog({ projectId, term, categories, sheets, onClose }: TermDialogProps) {
+function TermDialog({ projectId, term, categories, sheets, loaded, onClose }: TermDialogProps) {
   const { t } = useTranslation("glossary");
   const { t: tc } = useTranslation("common");
   const createTerm = useGlossaryStore((state) => state.createTerm);
@@ -430,8 +446,11 @@ function TermDialog({ projectId, term, categories, sheets, onClose }: TermDialog
   const [name, setName] = useState(term?.term ?? "");
   const [category, setCategory] = useState(term?.category ?? "");
   const [definition, setDefinition] = useState(term?.definition ?? "");
-  // Les fiches supprimées depuis disparaissent à l'enregistrement.
-  const [links, setLinks] = useState<GlossaryLink[]>(() => term?.links.filter((link) => sheets[link.kind].some((sheet) => sheet.id === link.id)) ?? []);
+  // Les fiches supprimées depuis disparaissent à l'enregistrement ; celles
+  // d'un module pas encore (ou pas) lu restent liées.
+  const [links, setLinks] = useState<GlossaryLink[]>(
+    () => term?.links.filter((link) => !loaded[link.kind] || sheets[link.kind].some((sheet) => sheet.id === link.id)) ?? [],
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -519,6 +538,7 @@ function TermDialog({ projectId, term, categories, sheets, onClose }: TermDialog
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="glossary-link">{t("form.links")}</Label>
+            {term?.damaged && <UnreadableNotice />}
             {links.length > 0 && (
               <ul className="flex flex-wrap gap-1.5">
                 {links.map((link) => {
@@ -542,7 +562,7 @@ function TermDialog({ projectId, term, categories, sheets, onClose }: TermDialog
                 })}
               </ul>
             )}
-            {available.length > 0 ? (
+            {term?.damaged ? null : available.length > 0 ? (
               <CheckListSelect
                 id="glossary-link"
                 label={t("form.addLink")}

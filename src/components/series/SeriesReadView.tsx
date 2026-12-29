@@ -1,3 +1,4 @@
+import { UnreadableNotice } from "@/components/common/UnreadableNotice";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ExternalLink, Lock, LockOpen, PenLine } from "lucide-react";
@@ -161,7 +162,7 @@ export function SeriesReadView({ project, feature, onOpenFeature }: SeriesReadVi
             </p>
           )}
           <div className={cn("flex shrink-0 items-center gap-2", (script.loading || entries.length === 0) && "ml-auto")}>
-            {details && (
+            {details && !details.damaged && (
               <ActionMenu
                 label={t("revision.menu")}
                 className="h-8 w-auto gap-2 border px-3 text-sm text-foreground"
@@ -209,6 +210,7 @@ export function SeriesReadView({ project, feature, onOpenFeature }: SeriesReadVi
       }
     >
       <div className="space-y-6">
+        {details?.damaged && <UnreadableNotice />}
         {revision && (
           <p
             className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm"

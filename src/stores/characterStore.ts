@@ -40,6 +40,8 @@ interface CharacterState {
   detailLevel: CharacterDetailLevel | null;
   /** Listes personnalisées du projet (absente : valeurs par défaut). */
   lists: CharacterSettings["lists"];
+  /** Listes illisibles (données abîmées) : les listes par défaut s'affichent, sans être enregistrées. */
+  listsDamaged: boolean;
   /** Carte « Pouvoirs » des fiches activée pour le projet. */
   powersEnabled: boolean;
   /** Vrai une fois la liste et les réglages chargés pour `projectId`. */
@@ -94,6 +96,7 @@ export const useCharacterStore = create<CharacterState>((set, get) => {
     characters: [],
     detailLevel: null,
     lists: {},
+    listsDamaged: false,
     powersEnabled: false,
     loaded: false,
     loading: false,
@@ -109,6 +112,7 @@ export const useCharacterStore = create<CharacterState>((set, get) => {
         characters: sameProject ? get().characters : [],
         detailLevel: sameProject ? get().detailLevel : null,
         lists: sameProject ? get().lists : {},
+        listsDamaged: sameProject && get().listsDamaged,
         portraits: sameProject ? get().portraits : {},
         loaded: sameProject && get().loaded,
         loading: true,
@@ -124,6 +128,7 @@ export const useCharacterStore = create<CharacterState>((set, get) => {
           characters,
           detailLevel: settings.detailLevel,
           lists: settings.lists,
+          listsDamaged: settings.damaged?.includes("lists") ?? false,
           powersEnabled: settings.powersEnabled,
           loaded: true,
           loading: false,
@@ -268,6 +273,7 @@ export const useCharacterStore = create<CharacterState>((set, get) => {
         characters: [],
         detailLevel: null,
         lists: {},
+        listsDamaged: false,
         powersEnabled: false,
         loaded: false,
         loading: false,

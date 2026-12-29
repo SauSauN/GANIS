@@ -43,6 +43,7 @@
 
 use crate::error::{AppError, AppResult};
 use crate::services::sheet_fields;
+use crate::services::stored_json;
 use crate::utils::{new_id, now_utc};
 use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine;
@@ -255,6 +256,9 @@ pub struct CharacterSettings {
     pub lists: BTreeMap<String, Vec<String>>,
     /// Carte « Pouvoirs » affichée sur les fiches (désactivée par défaut).
     pub powers_enabled: bool,
+    /// Réglages illisibles (données abîmées) : affichés vides, jamais remplacés.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub damaged: Vec<&'static str>,
 }
 
 /// Image encodée en base64.
@@ -552,11 +556,13 @@ pub async fn get_settings(pool: &SqlitePool) -> AppResult<CharacterSettings> {
             .await?;
 
     let (level, lists, powers) = row.unwrap_or((None, "{}".to_owned(), 0));
+    let (lists, lists_damaged) = stored_json::read(&lists);
 
     Ok(CharacterSettings {
         detail_level: level.as_deref().and_then(DetailLevel::parse),
-        lists: serde_json::from_str(&lists).unwrap_or_default(),
+        lists,
         powers_enabled: powers != 0,
+        damaged: stored_json::damaged_settings(&[("lists", lists_damaged)]),
     })
 }
 
@@ -599,6 +605,7 @@ pub async fn set_list(pool: &SqlitePool, list: &str, values: Option<&[String]>) 
     }
 
     let mut settings = get_settings(pool).await?;
+    stored_json::ensure_readable(&settings.damaged, "lists")?;
 
     match values {
         None => {

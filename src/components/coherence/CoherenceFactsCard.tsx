@@ -42,7 +42,7 @@ export function CoherenceFactsCard({ projectId, target, onOpenFeature }: Coheren
   const [open, setOpen] = useCollapsible(`ganis.sheet.coherence.${target.kind}.collapsed`);
   const analysis = useCoherenceAnalysis(projectId);
   const bare = useBareCards();
-  const { settings, change, result, loading } = analysis;
+  const { settings, settingsError, change, result, loading } = analysis;
   const key = factKey(target.kind, target.id);
   const facts: EntityFacts = settings.facts[key] ?? {};
   const update = (patch: Partial<EntityFacts>) => change((s) => setFacts(s, key, patch));
@@ -137,7 +137,7 @@ export function CoherenceFactsCard({ projectId, target, onOpenFeature }: Coheren
       )}
     </div>
   );
-  const editable = target.kind === "character" || target.kind === "item" || gone;
+  const editable = !settingsError && (target.kind === "character" || target.kind === "item" || gone);
   const edit = () => {
     setEditing(true);
     slot?.open();
@@ -156,6 +156,11 @@ export function CoherenceFactsCard({ projectId, target, onOpenFeature }: Coheren
       actions={fillInActions ? <SheetFillButton onEdit={edit} /> : undefined}
     >
       <div className="space-y-4">
+        {settingsError && (
+          <p role="alert" className="text-sm text-destructive">
+            {settingsError}
+          </p>
+        )}
         {editable && (inDock ? <SheetReading rows={rows} onEdit={edit} fillInActions={fillInActions} /> : form)}
         {inDock && editing && editable && slot.element && createPortal(<div className="px-4 py-4">{form}</div>, slot.element)}
 

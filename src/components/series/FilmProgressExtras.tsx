@@ -62,7 +62,7 @@ export function FilmProgressExtras({ project }: { project: Project }) {
                 <select
                   aria-label={t(`beats.names.${r.beat}`)}
                   value={r.sceneId ?? ""}
-                  disabled={!details}
+                  disabled={!details || details.damaged}
                   onChange={(e) => setBeat(FILM_BEATS[index], e.target.value)}
                   className="h-8 min-w-0 rounded-lg border border-input bg-background px-2 pr-7 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 >

@@ -198,3 +198,52 @@ test("une fiche illisible n'est ni vidée ni réécrite, et une version précéd
   await expect(main.getByText("Reine du phare").first()).toBeVisible();
   expect(await written()).toEqual([]);
 });
+
+test("des réglages illisibles sont signalés, et rien ne s'écrit par-dessus", async () => {
+  const { id } = await engine<{ id: string }>("create_project", { input: { name: "Réglages", description: "", projectType: "novel" } });
+  await engine("set_location_custom_types", { projectId: id, types: [{ name: "Phare", category: "built" }] });
+  await page.evaluate(() => {
+    const real = window.fetch.bind(window);
+    (window as unknown as { ganisWrites: string[] }).ganisWrites.length = 0;
+    window.fetch = async (request, init) => {
+      const url = String(request instanceof Request ? request.url : request);
+      const command = url.startsWith("http://ipc.localhost/") ? decodeURIComponent(url.split("/").pop() ?? "") : "";
+      if (/^set_(location|character)_(list|custom_types)$|^save_coherence/.test(command)) {
+        (window as unknown as { ganisWrites: string[] }).ganisWrites.push(command);
+      }
+      const response = await real(request, init);
+      if (!["get_location_settings", "get_character_settings", "get_coherence_settings"].includes(command) || !response.ok) return response;
+      if ((window as unknown as { ganisHealthy?: boolean }).ganisHealthy) return response;
+      const value = await response.json();
+      const damaged =
+        command === "get_coherence_settings"
+          ? { ...value, data: '{"facts":{"character:c1":{"bi' }
+          : { ...value, lists: {}, ...(command === "get_location_settings" ? { customTypes: [] } : {}), damaged: ["customTypes", "lists"] };
+      return new Response(JSON.stringify(damaged), { status: response.status, headers: response.headers });
+    };
+    window.location.hash = "/settings";
+  });
+  await page.evaluate(() => {
+    window.location.hash = "/dashboard";
+  });
+  await clickInView(page.getByRole("button", { name: "Réglages", exact: true }).first());
+  await expect(modules()).toBeVisible({ timeout: FIRST_DISPLAY });
+
+  const main = page.getByRole("main");
+  const notice = main.getByRole("alert").filter({ hasText: "Ces données sont illisibles" });
+  await openModule("Paramètres du projet");
+  await features().getByRole("button", { name: "Lieux", exact: true }).click();
+  await expect(notice).toHaveCount(2);
+  await expect(main.getByRole("textbox", { name: "Nom du type" })).toBeDisabled();
+  await shot("abime-reglages");
+  await features().getByRole("button", { name: "Personnages", exact: true }).click();
+  await expect(notice).toHaveCount(1);
+  expect(await written()).toEqual([]);
+
+  // Sans les réponses abîmées : les vrais types sont toujours là.
+  await page.evaluate(() => {
+    (window as unknown as { ganisHealthy: boolean }).ganisHealthy = true;
+  });
+  const settings = await engine<{ customTypes: { name: string }[] }>("get_location_settings", { projectId: id });
+  expect(settings.customTypes.map((type) => type.name)).toEqual(["Phare"]);
+});

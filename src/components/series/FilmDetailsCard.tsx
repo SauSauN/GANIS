@@ -1,3 +1,4 @@
+import { UnreadableNotice } from "@/components/common/UnreadableNotice";
 import { NumberStepper } from "@/components/common/NumberStepper";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -90,6 +91,8 @@ export function FilmDetailsCard({ details, minutes, onSave, action }: FilmDetail
         </div>
         {action && <div className="ml-auto shrink-0">{action}</div>}
       </div>
+
+      {details?.damaged && <UnreadableNotice />}
 
       <label className="block space-y-1.5">
         <span className="text-sm font-medium">{t("episode.logline")}</span>

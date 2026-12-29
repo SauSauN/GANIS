@@ -42,6 +42,7 @@ pub mod series_service;
 pub mod session_service;
 pub mod sheet_display_service;
 pub mod sheet_fields;
+pub mod stored_json;
 pub mod structure_link_service;
 pub mod structure_service;
 pub mod synopsis_service;
@@ -56,5 +57,7 @@ pub mod world_service;
 mod concurrent_writes_tests;
 #[cfg(test)]
 mod encryption_tests;
+#[cfg(test)]
+mod unreadable_settings_tests;
 #[cfg(test)]
 mod unreadable_sheets_tests;

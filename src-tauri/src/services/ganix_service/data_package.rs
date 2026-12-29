@@ -31,7 +31,7 @@ use crate::services::image_frame_service::{self, Frame, MAX_ZOOM};
 use crate::services::location_service::{self, CustomType, FieldKind as LocationField};
 use crate::services::world_link_service::{self, table_of};
 use crate::services::world_service::{self, Module};
-use crate::services::{character_location_service, nesting, relation_service};
+use crate::services::{character_location_service, nesting, relation_service, stored_json};
 use std::collections::HashMap;
 
 /// Version de format d'un paquet de données.
@@ -87,6 +87,10 @@ pub struct PackageData {
     pub places: Vec<DataPlace>,
     #[serde(default)]
     pub links: Vec<DataLink>,
+    /// Sortes de fiches dont les types ajoutés sont illisibles dans ce
+    /// projet : jamais écrit dans un fichier.
+    #[serde(skip)]
+    pub damaged_types: Vec<String>,
 }
 
 /// Type ajouté par l'auteur et utilisé par une fiche du paquet.
@@ -709,8 +713,11 @@ async fn load(pool: &SqlitePool) -> AppResult<PackageData> {
             ..DataSheet::default()
         });
     }
-    let types = location_service::get_settings(pool).await?.custom_types;
-    data.types.extend(types.into_iter().map(|t| data_type("location", t)));
+    let settings = location_service::get_settings(pool).await?;
+    if settings.damaged.contains(&"customTypes") {
+        data.damaged_types.push("location".to_owned());
+    }
+    data.types.extend(settings.custom_types.into_iter().map(|t| data_type("location", t)));
 
     for module in SHEET_KINDS.into_iter().filter_map(Module::from_kind) {
         for entry in world_service::list_entries(pool, module).await? {
@@ -728,8 +735,11 @@ async fn load(pool: &SqlitePool) -> AppResult<PackageData> {
                 ..DataSheet::default()
             });
         }
-        let types = world_service::get_settings(pool, module).await?.custom_types;
-        data.types.extend(types.into_iter().map(|t| data_type(module.kind(), t)));
+        let settings = world_service::get_settings(pool, module).await?;
+        if settings.damaged.contains(&"customTypes") {
+            data.damaged_types.push(module.kind().to_owned());
+        }
+        data.types.extend(settings.custom_types.into_iter().map(|t| data_type(module.kind(), t)));
     }
 
     data.relations = sqlx::query_as(
@@ -808,6 +818,10 @@ pub async fn write_data_package(
         return Err(AppError::new(ErrorCode::Database, message)
             .with_key("sheet.exportUnreadable")
             .with_param("name", name));
+    }
+    // Son type ajouté serait perdu en route.
+    if data.sheets.iter().any(|s| s.entry_type.starts_with("custom-") && data.damaged_types.contains(&s.kind)) {
+        return Err(stored_json::unreadable());
     }
     let mut report = DataExportReport { sheets: data.sheets.len(), links_left_out, ..Default::default() };
 
@@ -1310,13 +1324,21 @@ pub async fn import_data_package(
     }
 
     // Réglages du projet, lus avant d'écrire.
-    let location_types = location_service::get_settings(pool).await?.custom_types;
+    let imports_types = |kind: &str| data.types.iter().any(|t| t.kind == kind);
+    let location_settings = location_service::get_settings(pool).await?;
+    if imports_types("location") {
+        stored_json::ensure_readable(&location_settings.damaged, "customTypes")?;
+    }
+    let location_types = location_settings.custom_types;
     let mut existing_types = HashMap::from([("location", location_types)]);
     let mut to_enable = Vec::new();
     for module in SHEET_KINDS.into_iter().filter_map(Module::from_kind) {
         let settings = world_service::get_settings(pool, module).await?;
         if !settings.enabled && data.sheets.iter().any(|s| s.kind == module.kind()) {
             to_enable.push((module, settings.categories.is_empty()));
+        }
+        if imports_types(module.kind()) {
+            stored_json::ensure_readable(&settings.damaged, "customTypes")?;
         }
         existing_types.insert(module.kind(), settings.custom_types);
     }

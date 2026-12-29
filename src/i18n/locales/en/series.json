@@ -268,7 +268,8 @@
     "sceneCount_one": "{{count}} scene",
     "sceneCount_other": "{{count}} scenes",
     "groupCount_one": "{{count}} shooting group",
-    "groupCount_other": "{{count}} shooting groups"
+    "groupCount_other": "{{count}} shooting groups",
+    "damaged": "Unreadable breakdown — scenes: {{scenes}}"
   },
   "board": {
     "description": "One card per scene, in its act's colour. Drag a card to move it; double-click to open the scene.",

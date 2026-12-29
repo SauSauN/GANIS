@@ -3,8 +3,8 @@ import { create } from "zustand";
 import i18n from "@/i18n";
 import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
+import { notifyError } from "@/lib/notify";
 import { createFieldQueue } from "@/lib/saveQueue";
-import { EMPTY_FILM } from "@/lib/series";
 import { BREAKDOWN_FIELDS, type FilmDetails, type SceneBlock, type SceneBreakdown, type SceneBreakdownRow } from "@/types";
 import { onSessionEnd } from "@/lib/sessionCache";
 import { onTrashRestored } from "@/lib/trashEvents";
@@ -66,15 +66,21 @@ export const useSeriesStore = create<SeriesState>((set, get) => ({
     try {
       const film = await api.getFilmDetails(projectId);
       if (get().filmProjectId === projectId) set({ film });
-    } catch {
-      // Fiche illisible : le film reste utilisable sans elle (vide).
-      if (get().filmProjectId === projectId) set({ film: EMPTY_FILM });
+    } catch (e) {
+      // Pas de fiche vide à la place : le premier champ rempli effacerait
+      // tous les autres. Une fiche déjà lue reste affichée ; sinon rouvrir
+      // l'écran la relit.
+      if (get().filmProjectId === projectId) notifyError(errorText(e, "errors:load.film"), "film:load");
     }
   },
 
   saveFilm: (projectId, changes) => {
     // Fiche pas encore lue : l'enregistrer viderait les autres champs.
     const known = filmOf(projectId);
+    if (known?.damaged && ("beats" in changes || "revision" in changes || "lockedNumbers" in changes)) {
+      notifyError(`${i18n.t("errors:stored.unreadable")} ${i18n.t("errors:hints.stored.unreadable")}`, "film:damaged");
+      return;
+    }
     if (known) pushFilm(projectId, "", known, changes, i18n.t("unsaved:items.film"));
   },
 }));
@@ -126,6 +132,10 @@ export function useSeriesBlocks(projectId: string, enabled = true) {
 interface BreakdownState {
   projectId: string | null;
   rows: Map<string, SceneBreakdown> | null;
+  /** Scènes au dépouillement illisible (données abîmées) : jamais réécrit. */
+  damaged: ReadonlySet<string>;
+  /** Lecture impossible : rien ne s'enregistre tant qu'elle n'a pas réussi. */
+  error: string | null;
   fetch: (projectId: string) => Promise<void>;
   /** Enregistre les champs changés ; les autres gardent leur dernière valeur. */
   save: (projectId: string, sceneId: string, changes: Partial<SceneBreakdown>) => void;
@@ -136,21 +146,25 @@ const toMap = (rows: SceneBreakdownRow[]) => new Map(rows.map((row) => [row.scen
 export const useBreakdownStore = create<BreakdownState>((set, get) => ({
   projectId: null,
   rows: null,
+  damaged: new Set(),
+  error: null,
 
   fetch: async (projectId) => {
-    if (get().projectId !== projectId) set({ projectId, rows: null });
+    if (get().projectId !== projectId) set({ projectId, rows: null, damaged: new Set(), error: null });
     try {
       const rows = await api.getSceneBreakdowns(projectId);
-      if (get().projectId === projectId) set({ rows: toMap(rows) });
-    } catch {
-      if (get().projectId === projectId) set({ rows: new Map() });
+      if (get().projectId === projectId) {
+        set({ rows: toMap(rows), damaged: new Set(rows.filter((row) => row.damaged).map((row) => row.sceneId)), error: null });
+      }
+    } catch (e) {
+      if (get().projectId === projectId) set({ error: errorText(e, "errors:load.breakdown") });
     }
   },
 
   save: (projectId, sceneId, changes) => {
     // Dépouillement pas encore lu : l'enregistrer viderait les autres champs.
     const known = breakdownOf(projectId, sceneId);
-    if (known) pushBreakdown(projectId, sceneId, known, changes, i18n.t("unsaved:items.breakdown"));
+    if (known && !get().damaged.has(sceneId)) pushBreakdown(projectId, sceneId, known, changes, i18n.t("unsaved:items.breakdown"));
   },
 }));
 
@@ -178,13 +192,16 @@ const pushBreakdown = createFieldQueue<SceneBreakdown>({
 /** Dépouillement de toutes les scènes du projet (si `enabled`). */
 export function useSceneBreakdowns(projectId: string, enabled = true) {
   const rows = useBreakdownStore((s) => (enabled && s.projectId === projectId ? s.rows : null));
+  const damaged = useBreakdownStore((s) => s.damaged);
+  const error = useBreakdownStore((s) => (enabled && s.projectId === projectId ? s.error : null));
   const fetch = useBreakdownStore((s) => s.fetch);
   const saveRow = useBreakdownStore((s) => s.save);
   useEffect(() => {
     if (enabled) void fetch(projectId);
   }, [enabled, projectId, fetch]);
   const save = useCallback((sceneId: string, changes: Partial<SceneBreakdown>) => saveRow(projectId, sceneId, changes), [saveRow, projectId]);
-  return { breakdowns: rows, save };
+  const reload = useCallback(() => void fetch(projectId), [fetch, projectId]);
+  return { breakdowns: rows, damaged, error, reload, save };
 }
 
 // Fin de session (déconnexion, autre compte) : plus rien de ce projet en mémoire.

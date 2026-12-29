@@ -323,6 +323,9 @@
     "sheet": {
       "unreadable": "Go back to an earlier version (“Versions” button), or restore a backup in Project settings › Backups.",
       "exportUnreadable": "Untick this sheet to export the others, or open it and go back to an earlier version (“Versions” button)."
+    },
+    "stored": {
+      "unreadable": "You can restore a backup in Project settings › Backups."
     }
   },
   "history": {
@@ -377,7 +380,10 @@
     "manuscript": "Unable to assemble the manuscript.",
     "world": "Couldn’t load objects or fauna and flora.",
     "worldLinks": "Couldn’t load links between elements.",
-    "glossary": "Couldn’t load the glossary."
+    "glossary": "Couldn’t load the glossary.",
+    "film": "The film sheet could not be loaded.",
+    "breakdown": "The breakdown could not be loaded.",
+    "coherence": "The consistency settings could not be loaded."
   },
   "novel": {
     "contentTooLong": "This text is too long (at most {{max}} characters).",
@@ -520,5 +526,8 @@
     "unreadableTitle": "Unreadable sheet",
     "unreadable": "This sheet is unreadable: its data is damaged. Nothing was changed.",
     "exportUnreadable": "“{{name}}” is an unreadable sheet: its data is damaged. Nothing was exported."
+  },
+  "stored": {
+    "unreadable": "This data is unreadable because it is damaged. Nothing was changed."
   }
 }

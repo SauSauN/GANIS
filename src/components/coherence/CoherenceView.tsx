@@ -50,7 +50,7 @@ export function CoherenceView({ project, feature, onOpenFeature }: CoherenceView
   const { t } = useTranslation("coherence");
   const tAny = loose(t);
   const analysis = useCoherenceAnalysis(project.id);
-  const { loading, failed, result, snapshot, settings, change } = analysis;
+  const { loading, failed, settingsError, result, snapshot, settings, change } = analysis;
 
   // Signalements ignorés qui ne correspondent plus à rien : retirés du
   // document, une fois tout chargé (jamais sur des données incomplètes).
@@ -126,6 +126,12 @@ export function CoherenceView({ project, feature, onOpenFeature }: CoherenceView
     >
       <div id="coherence-panel" role="tabpanel" aria-labelledby={`coherence-tab-${tab}`} className="space-y-6">
         {failed && <p className="rounded-lg border border-warning/40 px-4 py-3 text-sm text-warning">{t("loadFailed")}</p>}
+
+        {settingsError && (
+          <p role="alert" className="text-sm text-destructive">
+            {settingsError}
+          </p>
+        )}
 
         {loading ? (
           <TabLoading label={t("analysing")} />

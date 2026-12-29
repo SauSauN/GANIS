@@ -19,6 +19,7 @@ use serde::{Deserialize, Serialize};
 use sqlx::{SqliteConnection, SqlitePool};
 
 use crate::error::{AppError, AppResult};
+use crate::services::stored_json;
 use crate::services::structure_service::{find_node, StructureNode};
 use crate::utils::{new_id, now_utc};
 
@@ -430,13 +431,36 @@ pub struct FilmDetails {
     /// Scène → numéro verrouillé (« 12 », « 12A »).
     #[serde(default)]
     pub locked_numbers: BTreeMap<String, String>,
+    /// Moments clés, révision ou numéros illisibles (données abîmées) :
+    /// affichés vides, jamais remplacés.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub damaged: bool,
 }
 
 const MAX_DOSSIER_CHARS: usize = 50_000;
 const MAX_NUMBER_CHARS: usize = 12;
 
-fn json_map(text: &str) -> BTreeMap<String, String> {
-    serde_json::from_str(text).unwrap_or_default()
+/// Parties de la fiche du film gardées en JSON, telles qu'en base, quand
+/// elles sont illisibles.
+#[derive(Default)]
+struct DamagedFilm {
+    beats: Option<String>,
+    revision: Option<String>,
+    locked_numbers: Option<String>,
+}
+
+async fn damaged_film(pool: &SqlitePool) -> AppResult<DamagedFilm> {
+    let row: Option<(String, Option<String>, String)> =
+        sqlx::query_as("SELECT beats, revision, locked_numbers FROM film_details WHERE id = 'default'")
+            .fetch_optional(pool)
+            .await?;
+    let Some((beats, revision, locked)) = row else { return Ok(DamagedFilm::default()) };
+    let broken_map = |raw: String| Some(raw).filter(|raw| stored_json::read::<BTreeMap<String, String>>(raw).1);
+    Ok(DamagedFilm {
+        beats: broken_map(beats),
+        revision: revision.filter(|raw| stored_json::read::<Option<FilmRevision>>(raw).1),
+        locked_numbers: broken_map(locked),
+    })
 }
 
 /// Fiche du film ; vide si elle n'a jamais été remplie.
@@ -450,16 +474,22 @@ pub async fn film_details(pool: &SqlitePool) -> AppResult<FilmDetails> {
     .await?;
     Ok(match row {
         None => FilmDetails::default(),
-        Some((logline, runtime_goal, writer, intention, pitch, beats, revision, locked)) => FilmDetails {
-            logline,
-            runtime_goal,
-            writer,
-            intention,
-            pitch,
-            beats: json_map(&beats),
-            revision: revision.and_then(|r| serde_json::from_str(&r).ok()),
-            locked_numbers: json_map(&locked),
-        },
+        Some((logline, runtime_goal, writer, intention, pitch, beats, revision, locked)) => {
+            let (beats, beats_damaged) = stored_json::read(&beats);
+            let (revision, revision_damaged) = stored_json::read(revision.as_deref().unwrap_or("null"));
+            let (locked_numbers, locked_damaged) = stored_json::read(&locked);
+            FilmDetails {
+                logline,
+                runtime_goal,
+                writer,
+                intention,
+                pitch,
+                beats,
+                revision,
+                locked_numbers,
+                damaged: beats_damaged || revision_damaged || locked_damaged,
+            }
+        }
     })
 }
 
@@ -490,13 +520,32 @@ pub async fn set_film_details(pool: &SqlitePool, input: &FilmDetails) -> AppResu
         beats: input.beats.iter().filter(|(_, v)| !v.trim().is_empty()).map(|(k, v)| (k.clone(), v.clone())).collect(),
         revision: input.revision.clone(),
         locked_numbers: input.locked_numbers.iter().map(|(k, v)| (k.clone(), v.trim().to_owned())).collect(),
+        damaged: false,
     };
+    // Les parties illisibles restent telles quelles, le reste s'enregistre.
+    let damaged = damaged_film(pool).await?;
+    let saved = FilmDetails {
+        damaged: damaged.beats.is_some() || damaged.revision.is_some() || damaged.locked_numbers.is_some(),
+        ..saved
+    };
+    let beats =
+        stored_json::keep_or_refuse(damaged.beats, saved.beats.is_empty(), serde_json::to_string(&saved.beats)?)?;
+    let locked_numbers = stored_json::keep_or_refuse(
+        damaged.locked_numbers,
+        saved.locked_numbers.is_empty(),
+        serde_json::to_string(&saved.locked_numbers)?,
+    )?;
     let revision = saved
         .revision
         .as_ref()
         .map(serde_json::to_string)
         .transpose()
         .map_err(|e| AppError::internal(e.to_string()))?;
+    let revision = match damaged.revision {
+        None => revision,
+        raw @ Some(_) if revision.is_none() => raw,
+        Some(_) => return Err(stored_json::unreadable()),
+    };
     sqlx::query(
         "INSERT INTO film_details (id, logline, runtime_goal, writer, intention, pitch, beats, revision, locked_numbers, updated_at) \
          VALUES ('default', ?, ?, ?, ?, ?, ?, ?, ?, ?) \
@@ -509,9 +558,9 @@ pub async fn set_film_details(pool: &SqlitePool, input: &FilmDetails) -> AppResu
     .bind(&saved.writer)
     .bind(&saved.intention)
     .bind(&saved.pitch)
-    .bind(serde_json::to_string(&saved.beats).unwrap_or_else(|_| "{}".into()))
+    .bind(beats)
     .bind(revision)
-    .bind(serde_json::to_string(&saved.locked_numbers).unwrap_or_else(|_| "{}".into()))
+    .bind(locked_numbers)
     .bind(now_utc())
     .execute(pool)
     .await?;
@@ -552,6 +601,9 @@ pub struct SceneBreakdown {
 pub struct SceneBreakdownRow {
     pub scene_id: String,
     pub breakdown: SceneBreakdown,
+    /// Dépouillement illisible (données abîmées) : vide ici, jamais remplacé.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub damaged: bool,
 }
 
 /// Dépouillement de toutes les scènes qui en ont un.
@@ -560,9 +612,9 @@ pub async fn breakdowns(pool: &SqlitePool) -> AppResult<Vec<SceneBreakdownRow>> 
         sqlx::query_as("SELECT scene_id, data FROM scene_breakdowns ORDER BY scene_id").fetch_all(pool).await?;
     Ok(rows
         .into_iter()
-        .map(|(scene_id, data)| SceneBreakdownRow {
-            scene_id,
-            breakdown: serde_json::from_str(&data).unwrap_or_default(),
+        .map(|(scene_id, data)| {
+            let (breakdown, damaged) = stored_json::read(&data);
+            SceneBreakdownRow { scene_id, breakdown, damaged }
         })
         .collect())
 }
@@ -580,6 +632,13 @@ pub async fn set_breakdown(pool: &SqlitePool, scene_id: &str, input: &SceneBreak
         sound: text(&input.sound, MAX_FIELD_CHARS)?,
         notes: text(&input.notes, MAX_FIELD_CHARS)?,
     };
+    let stored: Option<String> = sqlx::query_scalar("SELECT data FROM scene_breakdowns WHERE scene_id = ?")
+        .bind(scene_id)
+        .fetch_optional(pool)
+        .await?;
+    if stored.is_some_and(|raw| stored_json::read::<SceneBreakdown>(&raw).1) {
+        return Err(stored_json::unreadable());
+    }
     if clean == SceneBreakdown::default() {
         sqlx::query("DELETE FROM scene_breakdowns WHERE scene_id = ?").bind(scene_id).execute(pool).await?;
     } else {
@@ -869,7 +928,7 @@ mod tests {
         set_breakdown(&pool, &scene.id, &input).await.unwrap();
         assert_eq!(
             breakdowns(&pool).await.unwrap(),
-            vec![SceneBreakdownRow { scene_id: scene.id.clone(), breakdown: input }]
+            vec![SceneBreakdownRow { scene_id: scene.id.clone(), breakdown: input, damaged: false }]
         );
         set_breakdown(&pool, &scene.id, &SceneBreakdown::default()).await.unwrap();
         assert!(breakdowns(&pool).await.unwrap().is_empty(), "un dépouillement vide est retiré");

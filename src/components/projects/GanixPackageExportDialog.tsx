@@ -8,7 +8,16 @@ import { InfoTip } from "@/components/common/InfoTip";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
-import { buildPackageContent, exportableSections, isContentEmpty, loadPackageSources, type PackageSectionId, type PackageSources } from "@/lib/ganixpkg";
+import { UnreadableNotice } from "@/components/common/UnreadableNotice";
+import {
+  buildPackageContent,
+  exportableSections,
+  isContentEmpty,
+  loadPackageSources,
+  unreadableModules,
+  type PackageSectionId,
+  type PackageSources,
+} from "@/lib/ganixpkg";
 import { fileNameOf } from "@/lib/notify";
 import { toast } from "@/stores/toastStore";
 import type { Project } from "@/types";
@@ -144,6 +153,8 @@ export function GanixPackageExportDialog({ project, onClose }: GanixPackageExpor
           </div>
           <DialogDescription>{t("ganixpkg.export.description")}</DialogDescription>
         </DialogHeader>
+
+        {sources && unreadableModules(sources).length > 0 && <UnreadableNotice />}
 
         {!sources && !loadError && (
           <p className="flex items-center gap-2 py-6 text-sm text-muted-foreground" role="status">
