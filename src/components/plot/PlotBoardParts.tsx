@@ -104,7 +104,7 @@ interface MomentsProps {
   onSelect: (row: number) => void;
 }
 
-/** Numéros (et noms) des moments, colonne de gauche. Le passé narratif a des numéros négatifs. */
+/** Numéros (et noms) des moments et repère du début de l'histoire, colonne de gauche. Le passé narratif a des numéros négatifs. */
 export function PlotMoments({ total, past, rowHeight, rowLabels, selectedRow, onSelect }: MomentsProps) {
   const { t } = useTranslation(["plot", "common"]);
   return (
@@ -130,6 +130,17 @@ export function PlotMoments({ total, past, rowHeight, rowLabels, selectedRow, on
           </button>
         );
       })}
+      {/* Début de l'histoire principale (le passé narratif est au-dessus) :
+        une flèche du côté du temps, jamais sur les trames ; le texte au survol. */}
+      <span
+        role="img"
+        aria-label={t("board.storyStart")}
+        className="absolute right-0.5 z-[1] flex size-5 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm select-none"
+        style={{ top: past * rowHeight }}
+        title={`${t("board.storyStart")} — ${t("board.storyStartHint")}`}
+      >
+        <ArrowRight className="size-3" strokeWidth={3} aria-hidden="true" />
+      </span>
     </>
   );
 }
@@ -138,7 +149,6 @@ interface OverlayProps {
   data: PlotData;
   view: PlotView;
   m: Metrics;
-  past: number;
   selectedLink: string | null;
   geometryOf: (event: PlotEvent) => Geometry | null;
   /** Lien estompé (hors du focus ou du filtre). */
@@ -147,8 +157,8 @@ interface OverlayProps {
   onSelectRow: (row: number) => void;
 }
 
-/** Noms des liens, repère du début de l'histoire et débuts d'actes, par-dessus la scène. */
-export function PlotBoardOverlay({ data, view, m, past, selectedLink, geometryOf, linkDimmed, onSelectLink, onSelectRow }: OverlayProps) {
+/** Noms des liens et débuts d'actes, par-dessus la scène. */
+export function PlotBoardOverlay({ data, view, m, selectedLink, geometryOf, linkDimmed, onSelectLink, onSelectRow }: OverlayProps) {
   const { t } = useTranslation(["plot", "common"]);
   return (
     <div className="pointer-events-none absolute inset-0 z-[3]">
@@ -180,17 +190,6 @@ export function PlotBoardOverlay({ data, view, m, past, selectedLink, geometryOf
             </button>
           );
         })}
-      {/* Début de l'histoire principale (le passé narratif est au-dessus) :
-        une flèche à gauche, le texte au survol. */}
-      <span
-        role="img"
-        aria-label={t("board.storyStart")}
-        className="pointer-events-auto absolute left-0 z-[3] flex size-5 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm select-none"
-        style={{ top: past * m.row }}
-        title={`${t("board.storyStart")} — ${t("board.storyStartHint")}`}
-      >
-        <ArrowRight className="size-3" strokeWidth={3} aria-hidden="true" />
-      </span>
       {Object.entries(data.acts).map(([row, act]) => (
         <button
           key={row}

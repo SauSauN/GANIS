@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 
-/** Titre modifié directement sur la carte (double-clic, F2). */
+/** Titre modifié directement sur la carte (F2). */
 export function InlineTitle({
   initial,
   fontSize,

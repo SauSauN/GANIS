@@ -527,7 +527,7 @@
         "title": "Trame",
         "intro": "Le plateau des intrigues parallèles : une colonne par trame, le temps vers le bas.",
         "items": [
-          "Double-cliquez dans une colonne pour poser un événement ; glissez les cartes pour les changer de moment ou de trame.",
+          "Double-cliquez dans une colonne pour poser un événement, et sur un événement pour le modifier ; glissez les cartes pour les changer de moment ou de trame.",
           "Tirez la poignée ronde d'une carte vers une autre pour créer un lien : impact, influence ou croisement.",
           "Reliez chaque événement au projet : point de vue, personnages présents, lieu, chapitre du découpage et notes.",
           "« Lecture de la trame » affiche les événements dans l'ordre du lecteur (par défaut celui du découpage) avec tout ce qui s'y rattache, documents du chapitre compris.",

@@ -85,6 +85,12 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
   const [tour, setTour] = useState<TourState | null>(null);
   const [drag, setDrag] = useState<Drag>(null);
   const [editing, setEditing] = useState<string | null>(null);
+  /** Augmente à chaque double clic sur un événement : le panneau ouvert, on va à son titre. */
+  const [titleRequest, setTitleRequest] = useState(0);
+  const panelRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (titleRequest > 0) panelRef.current?.querySelector<HTMLElement>("[data-event-title]")?.focus();
+  }, [titleRequest]);
 
   const rootRef = useRef<HTMLElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -533,6 +539,14 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
     writeStored(PANEL_KEY, open ? "1" : "0");
   }
 
+  /** Ouvre le panneau d'un événement, même masqué, le titre prêt à modifier. */
+  function openEvent(id: string) {
+    select({ type: "event", id });
+    setClean(false);
+    setPanel(true);
+    setTitleRequest((count) => count + 1);
+  }
+
   function toggleInfo() {
     setInfoOpen((open) => {
       writeStored(INFO_KEY, open ? "0" : "1");
@@ -831,6 +845,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
                       onStartMove={(e) => startMove(e, event)}
                       onStartLink={(e) => startLink(e, event)}
                       onSelect={() => select({ type: "event", id: event.id })}
+                      onOpen={() => openEvent(event.id)}
                       onEdit={() => setEditing(event.id)}
                       onTitleDone={(value) => {
                         setEditing(null);
@@ -850,7 +865,6 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
                   data={data}
                   view={view}
                   m={m}
-                  past={past}
                   selectedLink={selection?.type === "link" ? selection.id : null}
                   geometryOf={geometryOf}
                   linkDimmed={(link, a, b) =>
@@ -885,7 +899,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
           </aside>
         )}
         {panelOpen && !clean && selection && (
-          <aside className="flex w-[320px] shrink-0 flex-col border-l bg-card" aria-label={t("panel.label")}>
+          <aside ref={panelRef} className="flex w-[320px] shrink-0 flex-col border-l bg-card" aria-label={t("panel.label")}>
             <PlotPanel
               projectId={projectId}
               data={data}

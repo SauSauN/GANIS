@@ -527,7 +527,7 @@
         "title": "Plot",
         "intro": "The board of parallel plots: one column per plot, time going down.",
         "items": [
-          "Double-click a column to place an event; drag cards to change their moment or plot.",
+          "Double-click a column to place an event, and an event to edit it; drag cards to change their moment or plot.",
           "Drag a card's round handle onto another to create a link: impact, influence or crossing.",
           "Link each event to the project: point of view, characters present, location, structure chapter and notes.",
           "“Plot reading” shows the events in reading order (by default the structure's) with everything attached, chapter documents included.",

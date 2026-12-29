@@ -224,6 +224,7 @@ function EventPanel({ projectId, data, links, onOpenFeature, event, inReading = 
           value={event.title}
           maxLength={200}
           placeholder={t("common:placeholders.eventTitle")}
+          data-event-title
           onChange={(e) => set("title", e.target.value, `ev:${event.id}:title`)}
           className={cn(input, "h-9 text-base font-medium")}
         />
