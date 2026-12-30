@@ -24,11 +24,11 @@ import { WorldSheet } from "@/components/world/WorldSheet";
 import { WorldThumb } from "@/components/world/WorldVisuals";
 import { useWorldLabels } from "@/components/world/useWorldLabels";
 import { errorText } from "@/lib/errors";
-import { notifyError, notifySaved } from "@/lib/notify";
+import { notifyError, notifySaveFailed, notifySaved } from "@/lib/notify";
 import { useSheetPreview } from "@/stores/sheetPreviewStore";
 import { DockShell } from "@/components/common/SheetDock";
 import { GALLERY_MAX_SIDE, PortraitError, preparePortrait } from "@/lib/portraitImage";
-import { useUnsavedChanges } from "@/lib/unsavedChanges";
+import { useRetrySave, useUnsavedChanges } from "@/lib/unsavedChanges";
 import {
   MAX_WORLD_NAME_LENGTH,
   childrenOf,
@@ -104,6 +104,7 @@ export function WorldEditView({
 
   const nameProblem = draft ? worldNameError(draft.name) : null;
 
+  const retrySave = useRetrySave();
   async function save(): Promise<boolean> {
     if (!draft) return true;
     if (nameProblem) {
@@ -118,7 +119,7 @@ export function WorldEditView({
       notifySaved(t("edit.saved"), `world:${entryId}`);
       return true;
     } catch (e) {
-      notifyError(errorText(e), `world:${entryId}`);
+      notifySaveFailed(e, `world:${entryId}`, retrySave);
       return false;
     } finally {
       setSaving(false);

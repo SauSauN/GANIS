@@ -103,7 +103,7 @@ export function PlotBoardToolbar({
           <Plus />
           {t("toolbar.newEvent")}
         </Button>
-        <Button onClick={() => void addLane(projectId)} title={t("toolbar.newLaneHint")}>
+        <Button variant="outline" onClick={() => void addLane(projectId)} title={t("toolbar.newLaneHint")}>
           <Plus />
           {t("toolbar.newLaneShort")}
         </Button>

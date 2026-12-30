@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { BUILTIN_THEMES, setActiveColorTheme, useActiveColorThemeId } from "@/lib/colorTheme";
 import { clampPanelWidth, usePanelWidth } from "@/lib/preferences";
 import { canDevelop } from "@/lib/roles";
+import { fold } from "@/lib/glossary";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import { usePackageStore } from "@/stores/packageStore";
@@ -169,9 +170,9 @@ function InstalledView() {
   const [deleting, setDeleting] = useState(false);
 
   const matches = useMemo(() => {
-    const q = query.trim().toLocaleLowerCase();
+    const q = fold(query.trim());
 
-    return (theme: InstalledTheme) => !q || theme.name.toLocaleLowerCase().includes(q) || theme.description.toLocaleLowerCase().includes(q);
+    return (theme: InstalledTheme) => !q || fold(theme.name).includes(q) || fold(theme.description).includes(q);
   }, [query]);
 
   const systemShown = system.filter(matches);

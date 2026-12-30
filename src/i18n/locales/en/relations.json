@@ -175,7 +175,7 @@
     "noCharacters": "Create at least two characters to link them.",
     "createCharacter": "Create a character",
     "noRelations": "No relationships yet",
-    "noRelationsHint": "Create a first relationship, or drag from one character to another in the graph.",
+    "noRelationsHint": "Create a first relationship with “New relationship”, top right, or drag from one character to another in the graph.",
     "noMatch": "No relationship matches the filters.",
     "details": {
       "relations": "Relationships",

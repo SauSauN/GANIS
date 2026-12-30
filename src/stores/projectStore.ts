@@ -134,16 +134,15 @@ function upsert(projects: Project[], project: Project): Project[] {
 }
 
 export const useProjectStore = create<ProjectState>((set, get) => {
-  /** Enregistre l'erreur dans le store puis la relance. */
+  /**
+   * Action refusée : l'erreur est relancée, et l'écran qui l'a demandée
+   * l'affiche. `error` ne garde que la lecture de la liste, sinon le même
+   * échec s'afficherait deux fois sur le tableau de bord.
+   */
   function fail(error: unknown, fallback: string): never {
-    const message = messageOf(error, fallback);
+    set({ loading: false });
 
-    set({
-      loading: false,
-      error: message,
-    });
-
-    throw error instanceof Error ? error : new Error(message);
+    throw error instanceof Error ? error : new Error(messageOf(error, fallback));
   }
 
   return {

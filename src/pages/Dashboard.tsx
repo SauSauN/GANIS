@@ -20,16 +20,18 @@ import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { askGanixExport } from "@/lib/ganixExport";
 import { errorText } from "@/lib/errors";
+import { fold } from "@/lib/glossary";
 import { announceVisibility } from "@/lib/visibilityNotice";
 import { projectsInSpace, spaceOf } from "@/lib/projectSpace";
 import { showGuideOnce } from "@/lib/shortcuts";
 import { getDashboardListOpen, setDashboardListOpen } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
+import { SEGMENTED_GROUP, SEGMENTED_ITEM, SEGMENTED_ON } from "@/components/common/segmented";
 import { useAuthStore } from "@/stores/authStore";
 import { usePendingVisibility } from "@/stores/pendingVisibilityStore";
 import { useProjectStore } from "@/stores/projectStore";
 import { toast, useToastStore } from "@/stores/toastStore";
-import { fileNameOf, notifyError, notifyExported, notifyInfo } from "@/lib/notify";
+import { fileNameOf, notifyError, notifyExported, notifyInfo, notifyFailure } from "@/lib/notify";
 import type { GanixImportMode, GanixInspection, GanixPreview, Project } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
 import { SkeletonStatus } from "@/components/ui/skeleton";
@@ -176,7 +178,7 @@ export default function Dashboard() {
   );
 
   const visible = useMemo(() => {
-    const query = search.trim().toLowerCase();
+    const query = fold(search.trim());
 
     return (filter === "trash" ? scopedTrash : scoped)
       .filter((project) => {
@@ -187,7 +189,7 @@ export default function Dashboard() {
         }
         return !project.isArchived;
       })
-      .filter((project) => query === "" || project.name.toLowerCase().includes(query) || project.description.toLowerCase().includes(query))
+      .filter((project) => query === "" || fold(project.name).includes(query) || fold(project.description).includes(query))
       .sort((a, b) => (filter === "trash" ? (b.deletedAt ?? "").localeCompare(a.deletedAt ?? "") : b.updatedAt.localeCompare(a.updatedAt)));
   }, [scoped, scopedTrash, filter, search]);
 
@@ -235,7 +237,7 @@ export default function Dashboard() {
     try {
       await task();
     } catch (e) {
-      setActionError(errorText(e, "dashboard:errors.actionFailed"));
+      notifyFailure(e, errorText(e, "dashboard:errors.actionFailed"), "dashboard", () => run(project, task));
     } finally {
       setBusyId(null);
     }
@@ -609,8 +611,14 @@ export default function Dashboard() {
 
           {/* Erreurs */}
           {error && (
-            <div role="alert" className="mt-6 rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-              {error}
+            <div
+              role="alert"
+              className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+            >
+              <p className="min-w-0 flex-1 basis-80">{error}</p>
+              <Button type="button" variant="outline" className="text-foreground" onClick={() => void fetchProjects()}>
+                {t("common:actions.retry")}
+              </Button>
             </div>
           )}
 
@@ -633,8 +641,8 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* Filtres avec compteurs */}
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Quels projets montrer : un sélecteur, chaque choix avec son nombre. */}
+          <div role="group" aria-label={t("filters.label")} className={cn(SEGMENTED_GROUP, "mt-4 h-auto max-w-full flex-wrap")}>
             {filters.map(({ id, label, count, icon: Icon }) => (
               <button
                 key={id}
@@ -645,17 +653,10 @@ export default function Dashboard() {
                   // Choisir un filtre déplie la liste pour en montrer le résultat.
                   setListOpen(true);
                 }}
-                className="text-left"
+                className={cn(SEGMENTED_ITEM, "h-8 px-3", filter === id && SEGMENTED_ON)}
               >
-                <Card className={cn("transition-colors hover:bg-accent/50", filter === id && "ring-2 ring-primary")}>
-                  <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">{label}</CardTitle>
-                    <Icon className="h-4 w-4 text-muted-foreground" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold">{count}</div>
-                  </CardContent>
-                </Card>
+                <Icon aria-hidden="true" />
+                {label} <span className="tabular-nums opacity-80">{count}</span>
               </button>
             ))}
           </div>

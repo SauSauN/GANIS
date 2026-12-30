@@ -22,10 +22,10 @@ import { BackupsSection } from "@/components/project-settings/BackupsSection";
 import { api } from "@/lib/api";
 import { askGanixExport } from "@/lib/ganixExport";
 import { cn } from "@/lib/utils";
-import { useUnsavedChanges } from "@/lib/unsavedChanges";
-import { fileNameOf, notifyError, notifyExported, notifySaved } from "@/lib/notify";
+import { useRetrySave, useUnsavedChanges } from "@/lib/unsavedChanges";
+import { fileNameOf, notifyError, notifyExported, notifySaveFailed, notifySaved } from "@/lib/notify";
 import { useProjectStore } from "@/stores/projectStore";
-import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS, type Project, type ProjectStatus, type ProjectType } from "@/types";
+import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS, type Project, type ProjectStatus, type ProjectType, type WorldModule } from "@/types";
 import { errorText } from "@/lib/errors";
 import { PageTitleWithInfo, TitleWithInfo } from "@/components/common/TitleWithInfo";
 import { IconSwap } from "@/components/common/IconSwap";
@@ -53,7 +53,7 @@ const cardHeaderClass = "border-b px-6 py-5";
 const cardFooterClass = "border-t bg-transparent px-6 py-4";
 
 /** Messages de ce panneau (clés de `projectSettings.json`). */
-type PanelMessage = "info.saved" | "info.saveFailed" | "status.failed" | "danger.duplicateFailed" | "danger.deleteFailed";
+type PanelMessage = "info.saved" | "status.failed" | "danger.duplicateFailed" | "danger.deleteFailed";
 
 /**
  * Retour affiché sous un formulaire.
@@ -115,6 +115,15 @@ function FeedbackMessage({ feedback }: { feedback: Feedback | null }) {
   return null;
 }
 
+/** Sections des modules facultatifs, et le module qu'elles règlent. */
+const SECTION_MODULES: Partial<Record<ProjectSettingsId, WorldModule>> = {
+  items: "item",
+  species: "species",
+  factions: "faction",
+  peoples: "people",
+  magic: "magic",
+};
+
 interface ProjectSettingsPanelProps {
   project: Project;
   section: ProjectSettingsId;
@@ -129,9 +138,24 @@ interface ProjectSettingsPanelProps {
 export function ProjectSettingsPanel({ project, section }: ProjectSettingsPanelProps) {
   // Abonne le panneau aux changements de langue : le titre et la
   // description de la section (lus via `meta`) sont alors relus.
-  useTranslation(["projectSettings", "common"]);
+  const { t } = useTranslation(["projectSettings", "common", "world"]);
 
   const meta = PROJECT_SETTINGS_SECTIONS.find((item) => item.id === section) ?? PROJECT_SETTINGS_SECTIONS[0];
+
+  // Un seul titre par page : l'explication de la carte principale, qui
+  // portait le même nom, est réunie ici à celle de la section.
+  const module = SECTION_MODULES[section];
+  const detail = module ? t(`world:${module}.settings.description`) : section === "backups" ? t("backups.info") : null;
+  const info = detail ? (
+    <>
+      {detail}
+      <br />
+      <br />
+      {meta.description}
+    </>
+  ) : (
+    meta.description
+  );
 
   return (
     <main className="screen-scroll relative flex min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
@@ -142,7 +166,7 @@ export function ProjectSettingsPanel({ project, section }: ProjectSettingsPanelP
 
         {/* Même taille que les titres des cartes ; l'explication est derrière le « i ». */}
         <header className="mb-6">
-          <PageTitleWithInfo info={meta.description}>{meta.label}</PageTitleWithInfo>
+          <PageTitleWithInfo info={info}>{meta.label}</PageTitleWithInfo>
         </header>
 
         {/* ================================================================
@@ -157,15 +181,7 @@ export function ProjectSettingsPanel({ project, section }: ProjectSettingsPanelP
 
         {section === "locations" && <LocationSettingsSection projectId={project.id} />}
 
-        {section === "items" && <WorldSettingsSection projectId={project.id} module="item" />}
-
-        {section === "species" && <WorldSettingsSection projectId={project.id} module="species" />}
-
-        {section === "factions" && <WorldSettingsSection projectId={project.id} module="faction" />}
-
-        {section === "peoples" && <WorldSettingsSection projectId={project.id} module="people" />}
-
-        {section === "magic" && <WorldSettingsSection projectId={project.id} module="magic" />}
+        {module && <WorldSettingsSection key={module} projectId={project.id} module={module} />}
 
         {section === "structure" && <StructureSettingsSection project={project} />}
 
@@ -209,6 +225,7 @@ function InfoSection({ project }: { project: Project }) {
    * Enregistre ; renvoie `false` si les champs sont invalides ou si
    * l'enregistrement échoue (le message s'affiche sous le formulaire).
    */
+  const retrySave = useRetrySave();
   async function save(): Promise<boolean> {
     setFeedback(null);
 
@@ -246,7 +263,7 @@ function InfoSection({ project }: { project: Project }) {
       setFeedback({ kind: "success", key: "info.saved" });
       return true;
     } catch (e) {
-      setFeedback(failure(e, "info.saveFailed"));
+      notifySaveFailed(e, "project-settings", retrySave);
       return false;
     } finally {
       setSaving(false);

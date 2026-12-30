@@ -40,9 +40,9 @@ import { announceDeletion } from "@/lib/trash";
 import { characterTabId, fullName } from "@/lib/characters";
 import { locationTabId } from "@/lib/locations";
 import { ancestorsOf, buildStructureTree, descendantIdsOf, flattenVisible, levelOf, MAX_NUMBER, nodeLinks, structureNodeTabId } from "@/lib/structure";
-import { useUnsavedChanges } from "@/lib/unsavedChanges";
+import { useRetrySave, useUnsavedChanges } from "@/lib/unsavedChanges";
 import { draftAfterSave } from "@/lib/drafts";
-import { notifyError, notifySaved } from "@/lib/notify";
+import { notifyError, notifySaved, notifySaveFailed } from "@/lib/notify";
 import { useDocumentsOf, useNodeDocuments } from "@/lib/documents";
 import { canHoldText, chapterLevel, countWords, isNovelProject, sceneLevel, wordTotals } from "@/lib/novel";
 import { useProjectStore } from "@/stores/projectStore";
@@ -229,7 +229,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
       if (draftAfterSave(textDraft.current, html) === null) setTextDirty(false);
       return true;
     } catch (e) {
-      setError(errorText(e));
+      notifySaveFailed(e, `node:${nodeId}`, retrySave);
       return false;
     }
   }
@@ -299,6 +299,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
   const tm = loose(t);
   const dirty = infoDirty || textDirty || script.dirty || sceneScript.dirty;
 
+  const retrySave = useRetrySave();
   /** Enregistre ce qui a changé : informations, texte (roman), cases (manga). */
   async function save(): Promise<boolean> {
     const infoOk = infoDirty ? await saveInfo() : true;
@@ -314,7 +315,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
       if (result) applyNode(projectId, result.scene);
       return result !== null;
     } catch (e) {
-      setError(errorText(e));
+      notifySaveFailed(e, `node:${nodeId}`, retrySave);
       return false;
     }
   }
@@ -325,7 +326,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
       if (result) applyNode(projectId, result.page);
       return result !== null;
     } catch (e) {
-      setError(errorText(e));
+      notifySaveFailed(e, `node:${nodeId}`, retrySave);
       return false;
     }
   }
@@ -369,7 +370,7 @@ export function StructureNodeView({ projectId, nodeId, onClose, onOpenFeature }:
       if (fresh) notifySaved(t("node.saved"), `node:${nodeId}`);
       return true;
     } catch (e) {
-      setError(errorText(e));
+      notifySaveFailed(e, `node:${nodeId}`, retrySave);
       return false;
     } finally {
       setSaving(false);

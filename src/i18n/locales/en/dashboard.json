@@ -10,7 +10,8 @@
     "all": "Active projects",
     "favorites": "Favorites",
     "archived": "Archived",
-    "trash": "Trash"
+    "trash": "Trash",
+    "label": "Projects to show"
   },
   "recent": "Recently opened",
   "list": {

@@ -20,10 +20,10 @@ import { useSheetDisplay } from "@/stores/sheetDisplayStore";
 import { PageShell, cardClass, cardContentClass, cardHeaderClass } from "@/components/workspace/views/PageShell";
 import { MAX_NAME_LENGTH, characterTabId, draftFromCharacter, fullName, nameError, sameDraft, toInput, type CharacterDraft } from "@/lib/characters";
 import { PortraitError, preparePortrait } from "@/lib/portraitImage";
-import { useUnsavedChanges } from "@/lib/unsavedChanges";
+import { useRetrySave, useUnsavedChanges } from "@/lib/unsavedChanges";
 import { useCharacterStore, usePortraitUrl, useProjectCharacter, useProjectCharacters } from "@/stores/characterStore";
 import { errorText } from "@/lib/errors";
-import { notifyError, notifySaved } from "@/lib/notify";
+import { notifyError, notifySaveFailed, notifySaved } from "@/lib/notify";
 import { useSheetPreview } from "@/stores/sheetPreviewStore";
 import { DockShell } from "@/components/common/SheetDock";
 import { SkeletonSheet } from "@/components/ui/skeleton";
@@ -86,6 +86,7 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
 
   const nameProblem = draft ? nameError(draft.firstName, draft.lastName) : null;
 
+  const retrySave = useRetrySave();
   async function save(): Promise<boolean> {
     if (!draft) return true;
 
@@ -105,7 +106,7 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
       notifySaved(t("edit.saved"), `character:${characterId}`);
       return true;
     } catch (e) {
-      notifyError(errorText(e), `character:${characterId}`);
+      notifySaveFailed(e, `character:${characterId}`, retrySave);
       return false;
     } finally {
       setSaving(false);

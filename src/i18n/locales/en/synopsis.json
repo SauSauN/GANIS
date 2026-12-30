@@ -23,6 +23,5 @@
     "full": "{{max}} items maximum"
   },
   "retry": "Retry",
-  "saved": "Synopsis saved.",
-  "saveFailed": "Saving failed."
+  "saved": "Synopsis saved."
 }

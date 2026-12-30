@@ -180,14 +180,14 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
         {chapterNodes.length === 0 && nodes.length === 0 ? (
           <p className="rounded-xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">{t("progress.noChapters")}</p>
         ) : (
-          <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
-            <table className="w-full min-w-[46rem] text-sm">
+          <div className="@container overflow-x-auto rounded-xl border bg-card shadow-sm">
+            <table className="w-full min-w-[38rem] text-sm">
               <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
                 <tr>
                   <th className="px-4 py-4 font-medium">{t("progress.element")}</th>
                   <th className="px-3 py-4 text-right font-medium">{t("progress.words")}</th>
                   <th className="px-3 py-4 text-right font-medium">{t("progress.goalColumn")}</th>
-                  <th className="w-32 px-3 py-4 font-medium" />
+                  <th className="px-3 py-4 font-medium @4xl:w-32" />
                   <th className="px-3 py-4 font-medium">{t("progress.statusColumn")}</th>
                   <th className="px-3 py-4 font-medium">{t("progress.narration")}</th>
                 </tr>
@@ -207,7 +207,7 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
                       title={doubleClickHint("openSheet")}
                       className={cn("border-b last:border-0 hover:bg-muted/30", node.level < chapters && "bg-muted/20 font-medium")}
                     >
-                      <td className="px-4 py-1.5">
+                      <td className="w-[30%] max-w-0 px-4 py-1.5">
                         <div className="flex items-center gap-1" style={{ paddingLeft: `${depth * 1.1}rem` }}>
                           {node.children.length > 0 ? (
                             <button
@@ -215,6 +215,7 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
                               onClick={() => toggle(node.id)}
                               className="rounded-md p-0.5 text-muted-foreground hover:bg-muted"
                               aria-expanded={!collapsed.has(node.id)}
+                              aria-label={t(collapsed.has(node.id) ? "progress.expand" : "progress.collapse", { name: labelOf(node) })}
                             >
                               <IconSwap state={collapsed.has(node.id)}>
                                 {collapsed.has(node.id) ? <ChevronRight className="size-4" /> : <ChevronDown className="size-4" />}
@@ -226,7 +227,7 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
                           <button
                             type="button"
                             onClick={() => onOpenFeature(structureNodeTabId(node.id))}
-                            title={t("progress.open")}
+                            title={`${labelOf(node)}\n${t("progress.open")}`}
                             className="truncate text-left hover:text-primary hover:underline"
                           >
                             {labelOf(node)}
@@ -244,7 +245,7 @@ export function ProgressView({ project, feature, onOpenFeature }: ProgressViewPr
                       <td className="px-3 py-1.5">
                         {rowPercent !== null && (
                           <div className="flex items-center gap-2" title={rowPercent >= 100 ? t("progress.over") : t("progress.under")}>
-                            <ProgressBar percent={rowPercent} />
+                            <ProgressBar percent={rowPercent} className="hidden @4xl:block" />
                             <span className="w-12 shrink-0 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums">
                               {t("percent", { value: rowPercent })}
                             </span>
@@ -322,7 +323,10 @@ function FilterChip({ active, onClick, label, count, color }: { active: boolean;
 function NarrationTag({ text, warning }: { text: string; warning: string | null }) {
   return (
     <span
-      className={cn("inline-flex items-center gap-1 rounded border px-1.5 py-px", warning && "border-warning/60 bg-warning/10 text-foreground")}
+      className={cn(
+        "inline-flex items-center gap-1 rounded border px-1.5 py-px whitespace-nowrap",
+        warning && "border-warning/60 bg-warning/10 text-foreground",
+      )}
       title={warning ?? undefined}
     >
       {warning && <AlertTriangle className="size-3 text-warning" aria-hidden="true" />}

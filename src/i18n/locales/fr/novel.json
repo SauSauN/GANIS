@@ -119,7 +119,9 @@
     "beyond": "Au-delà de l'objectif",
     "editGoal": "Modifier l'objectif",
     "setGoal": "Fixer un objectif",
-    "reachedTimes": "Objectif atteint ({{times}} × l'objectif)"
+    "reachedTimes": "Objectif atteint ({{times}} × l'objectif)",
+    "expand": "Déplier {{name}}",
+    "collapse": "Replier {{name}}"
   },
   "editorial": {
     "intro": "Les textes qui présentent le roman à un éditeur ou un agent. Indépendants du synopsis.",

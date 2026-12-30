@@ -10,7 +10,8 @@
     "all": "Projets actifs",
     "favorites": "Favoris",
     "archived": "Archivés",
-    "trash": "Corbeille"
+    "trash": "Corbeille",
+    "label": "Projets à afficher"
   },
   "recent": "Récemment ouverts",
   "list": {

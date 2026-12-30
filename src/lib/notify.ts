@@ -1,4 +1,7 @@
-import { toast } from "@/stores/toastStore";
+import i18n from "@/i18n";
+import { ApiError } from "@/lib/api";
+import { errorText } from "@/lib/errors";
+import { toast, useToastStore } from "@/stores/toastStore";
 
 /*
  * Retours d'enregistrement, sous forme de notification (petite fenêtre en
@@ -20,6 +23,38 @@ export function notifySaved(message: string, key?: string) {
 /** Échec avec un message déjà rédigé. */
 export function notifyError(message: string, key?: string) {
   toast({ tone: "error", message, key: key && `saved:${key}` });
+}
+
+/** Échecs passagers : réessayer peut suffire. Les autres (nom refusé, élément supprimé…) se corrigent d'abord. */
+const RETRYABLE = ["INTERNAL", "DATABASE", "IO"];
+
+/**
+ * Échec d'une action, avec « Réessayer » quand cela peut suffire. `retry`
+ * doit relire l'état du moment (voir `useRetrySave`), jamais renvoyer ce
+ * qui était à l'écran au moment de l'échec.
+ */
+export function notifyFailure(error: unknown, message: string, key: string, retry: () => unknown) {
+  const id: number = toast({
+    tone: "error",
+    message,
+    key: `saved:${key}`,
+    action:
+      error instanceof ApiError && !RETRYABLE.includes(error.code)
+        ? undefined
+        : {
+            label: i18n.t("common:actions.retry"),
+            run: async () => {
+              await retry();
+              // Un nouvel échec ou une réussite a déjà remplacé ce message.
+              useToastStore.getState().dismiss(id);
+            },
+          },
+  });
+}
+
+/** Enregistrement refusé : ce qui s'est passé, et « Réessayer ». */
+export function notifySaveFailed(error: unknown, key: string, retry: () => unknown) {
+  notifyFailure(error, `${i18n.t("common:saveFailed")} ${errorText(error)}`, key, retry);
 }
 
 /** Information neutre (ex. « Notes système activées »). */

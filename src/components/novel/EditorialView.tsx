@@ -10,10 +10,10 @@ import { PageShell } from "@/components/workspace/views/PageShell";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
-import { notifyError, notifySaved } from "@/lib/notify";
+import { notifyError, notifySaveFailed, notifySaved } from "@/lib/notify";
 import { countWordsPlain, plainText } from "@/lib/novel";
 import type { ExportDocument } from "@/lib/novelExport";
-import { useUnsavedChanges } from "@/lib/unsavedChanges";
+import { useRetrySave, useUnsavedChanges } from "@/lib/unsavedChanges";
 import type { Editorial, Project } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
 import { Skeleton, SkeletonLine, SkeletonStatus } from "@/components/ui/skeleton";
@@ -79,6 +79,7 @@ export function EditorialView({ project, feature }: EditorialViewProps) {
     draft && saved && (draft.pitch !== saved.pitch || draft.summaryShort !== saved.summaryShort || draft.summaryLong !== saved.summaryLong),
   );
 
+  const retrySave = useRetrySave();
   async function save(): Promise<boolean> {
     if (!draft) return true;
     setSaving(true);
@@ -88,7 +89,7 @@ export function EditorialView({ project, feature }: EditorialViewProps) {
       notifySaved(t("editorial.saved"), `editorial:${project.id}`);
       return true;
     } catch (e) {
-      notifyError(errorText(e), `editorial:${project.id}`);
+      notifySaveFailed(e, `editorial:${project.id}`, retrySave);
       return false;
     } finally {
       setSaving(false);

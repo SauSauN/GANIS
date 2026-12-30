@@ -175,7 +175,7 @@
     "noCharacters": "Créez au moins deux personnages pour pouvoir les relier.",
     "createCharacter": "Créer un personnage",
     "noRelations": "Aucune relation pour l'instant",
-    "noRelationsHint": "Créez une première relation, ou glissez d'un personnage à un autre dans le graphe.",
+    "noRelationsHint": "Créez une première relation avec « Nouvelle relation », en haut à droite, ou glissez d'un personnage à un autre dans le graphe.",
     "noMatch": "Aucune relation ne correspond aux filtres.",
     "details": {
       "relations": "Relations",

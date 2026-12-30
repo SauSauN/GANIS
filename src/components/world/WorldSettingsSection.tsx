@@ -72,9 +72,6 @@ export function WorldSettingsSection({ projectId, module }: { projectId: string;
     <div className="space-y-8">
       {/* Activation */}
       <Card className={cardClass}>
-        <CardHeader className={cardHeaderClass}>
-          <TitleWithInfo info={labels.text("settings.description")}>{labels.text("settings.title")}</TitleWithInfo>
-        </CardHeader>
         <CardContent className={`${cardContentClass} space-y-3`}>
           <div className="flex items-start gap-4 rounded-lg border p-4">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">

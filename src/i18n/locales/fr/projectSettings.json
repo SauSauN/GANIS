@@ -65,8 +65,7 @@
     "title": "Informations du projet",
     "description": "Ces informations apparaissent sur le tableau de bord.",
     "descriptionField": "Description",
-    "saved": "Modifications enregistrées.",
-    "saveFailed": "Impossible d'enregistrer les modifications."
+    "saved": "Modifications enregistrées."
   },
   "status": {
     "title": "Statut",

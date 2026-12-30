@@ -163,5 +163,6 @@
   "stepper": {
     "decrease": "Diminuer",
     "increase": "Augmenter"
-  }
+  },
+  "saveFailed": "Échec de l'enregistrement."
 }

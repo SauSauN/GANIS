@@ -10,14 +10,14 @@ import { NoteHistoryButtons, Separator } from "@/components/notes/editor/NoteToo
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
 import { makeExcerpt, MAX_NOTE_TITLE, parseNoteContent } from "@/lib/notes";
-import { useUnsavedChanges } from "@/lib/unsavedChanges";
+import { useRetrySave, useUnsavedChanges } from "@/lib/unsavedChanges";
 import { useCharacterStore } from "@/stores/characterStore";
 import { useLocationStore } from "@/stores/locationStore";
 import { useNoteStore, useProjectNotes } from "@/stores/noteStore";
 import { useStructureStore } from "@/stores/structureStore";
 import type { Note } from "@/types";
 import { errorText } from "@/lib/errors";
-import { notifyError, notifySaved } from "@/lib/notify";
+import { notifyError, notifySaveFailed, notifySaved } from "@/lib/notify";
 import { SaveButton } from "@/components/common/SaveButton";
 import { Skeleton, SkeletonEditor, SkeletonLine, SkeletonStatus } from "@/components/ui/skeleton";
 import { ignoreError } from "@/lib/problemReport";
@@ -114,6 +114,7 @@ export function NoteEditView({ projectId, noteId, onClose, onOpenFeature }: Note
 
   const dirty = note !== null && (title !== savedTitle || contentVersion !== savedVersion);
 
+  const retrySave = useRetrySave();
   function save(): Promise<boolean> {
     if (!inFlight.current) {
       inFlight.current = doSave().finally(() => {
@@ -147,7 +148,7 @@ export function NoteEditView({ projectId, noteId, onClose, onOpenFeature }: Note
       notifySaved(t("edit.saved"), `note:${noteId}`);
       return true;
     } catch (error) {
-      notifyError(`${t("edit.saveFailed")} ${errorText(error)}`, `note:${noteId}`);
+      notifySaveFailed(error, `note:${noteId}`, retrySave);
       return false;
     } finally {
       setSaving(false);

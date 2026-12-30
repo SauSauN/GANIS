@@ -65,8 +65,7 @@
     "title": "Project information",
     "description": "This information appears on the dashboard.",
     "descriptionField": "Description",
-    "saved": "Changes saved.",
-    "saveFailed": "Unable to save the changes."
+    "saved": "Changes saved."
   },
   "status": {
     "title": "Status",

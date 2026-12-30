@@ -34,10 +34,10 @@ import {
   type LocationDraft,
 } from "@/lib/locations";
 import { GALLERY_MAX_SIDE, PortraitError, preparePortrait } from "@/lib/portraitImage";
-import { useUnsavedChanges } from "@/lib/unsavedChanges";
+import { useRetrySave, useUnsavedChanges } from "@/lib/unsavedChanges";
 import { useLocationImageUrl, useLocationStore, useProjectLocation, useProjectLocations } from "@/stores/locationStore";
 import { errorText } from "@/lib/errors";
-import { notifyError, notifySaved } from "@/lib/notify";
+import { notifyError, notifySaveFailed, notifySaved } from "@/lib/notify";
 import { useSheetPreview } from "@/stores/sheetPreviewStore";
 import { DockShell } from "@/components/common/SheetDock";
 import { SkeletonSheet } from "@/components/ui/skeleton";
@@ -99,6 +99,7 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
 
   const nameProblem = draft ? locationNameError(draft.name) : null;
 
+  const retrySave = useRetrySave();
   async function save(): Promise<boolean> {
     if (!draft) return true;
 
@@ -115,7 +116,7 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
       notifySaved(t("edit.saved"), `location:${locationId}`);
       return true;
     } catch (e) {
-      notifyError(errorText(e), `location:${locationId}`);
+      notifySaveFailed(e, `location:${locationId}`, retrySave);
       return false;
     } finally {
       setSaving(false);

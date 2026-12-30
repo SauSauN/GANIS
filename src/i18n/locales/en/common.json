@@ -163,5 +163,6 @@
   "stepper": {
     "decrease": "Decrease",
     "increase": "Increase"
-  }
+  },
+  "saveFailed": "Saving failed."
 }

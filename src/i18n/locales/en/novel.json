@@ -119,7 +119,9 @@
     "beyond": "Beyond the goal",
     "editGoal": "Change the goal",
     "setGoal": "Set a goal",
-    "reachedTimes": "Goal reached ({{times}} × the goal)"
+    "reachedTimes": "Goal reached ({{times}} × the goal)",
+    "expand": "Expand {{name}}",
+    "collapse": "Collapse {{name}}"
   },
   "editorial": {
     "intro": "The texts that present the novel to a publisher or agent. Independent from the synopsis.",

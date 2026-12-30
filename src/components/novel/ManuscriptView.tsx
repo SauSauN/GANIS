@@ -134,6 +134,19 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
               {t("manuscript.loadingDocuments")}
             </span>
           )}
+          {/* Manuscrit vide : par où commencer (jamais de bouton dans le cadre vide). */}
+          {empty && (
+            <>
+              <Button variant="outline" size="sm" onClick={() => onOpenFeature("structure.plan")}>
+                <ListTree />
+                {t("manuscript.openPlan")}
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => onOpenFeature("manuscript.import")}>
+                <FileUp />
+                {t("import.title")}
+              </Button>
+            </>
+          )}
           <Button variant="ghost" size="sm" onClick={manuscript.refresh} title={t("manuscript.refresh")}>
             <RefreshCw />
             {t("manuscript.refresh")}
@@ -179,16 +192,6 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
               <BookOpenText className="size-8 text-muted-foreground/60" aria-hidden="true" />
               <p className="mt-4 font-medium">{t("manuscript.empty")}</p>
               <p className="mt-1 text-sm text-muted-foreground">{t("manuscript.emptyHint")}</p>
-              <div className="mt-5 flex flex-wrap justify-center gap-2">
-                <Button variant="outline" onClick={() => onOpenFeature("structure.plan")}>
-                  <ListTree />
-                  {t("manuscript.openPlan")}
-                </Button>
-                <Button variant="outline" onClick={() => onOpenFeature("manuscript.import")}>
-                  <FileUp />
-                  {t("import.title")}
-                </Button>
-              </div>
             </div>
           ) : (
             // Rien ne doit dépasser en largeur (pas de défilement horizontal).

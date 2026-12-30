@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { create } from "zustand";
 import { getAutoSave, useAutoSave } from "@/lib/preferences";
 
@@ -164,6 +164,16 @@ export const UnsavedTabContext = createContext<{ id: string; label: string } | n
 // ----------------------------------------------------------------------------
 // Hook des écrans
 // ----------------------------------------------------------------------------
+
+/**
+ * « Réessayer » après un échec : enregistre l'écran tel qu'il est au moment
+ * du clic, pas tel qu'il était à l'échec. Ne fait rien si l'onglet a été
+ * fermé ou si tout est déjà enregistré.
+ */
+export function useRetrySave(): () => Promise<unknown> {
+  const id = useContext(UnsavedTabContext)?.id;
+  return useCallback(async () => (id ? useUnsavedStore.getState().entries[id]?.save() : undefined), [id]);
+}
 
 interface UseUnsavedChangesOptions {
   /** Vrai tant que des modifications ne sont pas enregistrées. */

@@ -123,7 +123,7 @@
   "folder": {
     "root": "Aucun dossier",
     "deleteTitle": "Supprimer le dossier « {{name}} » ?",
-    "deleteBody": "Ses sous-dossiers sont supprimés aussi. Les notes qu'ils contiennent sont conservées et déplacées hors dossier.",
+    "deleteBody": "Le dossier et ses sous-dossiers iront dans la corbeille : vous pourrez les restaurer pendant 30 jours. Les notes qu'ils contiennent sont conservées et déplacées hors dossier.",
     "deleteConfirm": "Supprimer le dossier"
   },
   "list": {
@@ -167,7 +167,6 @@
     "deleteBody": "La note et tout son contenu (tableaux, schémas…) iront dans la corbeille : vous pourrez les restaurer pendant 30 jours.",
     "deleteConfirm": "Supprimer la note",
     "saved": "Note enregistrée",
-    "saveFailed": "Échec de l'enregistrement",
     "loading": "Chargement de la note…",
     "notFound": "Cette note n'existe plus.",
     "retry": "Réessayer",

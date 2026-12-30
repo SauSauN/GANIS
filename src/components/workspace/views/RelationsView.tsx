@@ -16,6 +16,7 @@ import {
   Search,
   SlidersHorizontal,
   X,
+  Waypoints,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,6 +46,7 @@ import {
   type GraphLayout,
   type Positions,
 } from "@/lib/relations";
+import { fold } from "@/lib/glossary";
 import { cn } from "@/lib/utils";
 import { useProjectCharacters } from "@/stores/characterStore";
 import { useProjectRelations } from "@/stores/relationStore";
@@ -182,9 +184,9 @@ export function RelationsView({ projectId, feature, onOpenFeature }: RelationsVi
   );
 
   const highlightIds = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = fold(query.trim());
     if (!q) return new Set<string>();
-    return new Set(characters.filter((c) => fullName(c).toLowerCase().includes(q)).map((c) => c.id));
+    return new Set(characters.filter((c) => fold(fullName(c)).includes(q)).map((c) => c.id));
   }, [characters, query]);
 
   /** Personnage choisi : seuls lui et ses proches restent nets. */
@@ -451,13 +453,12 @@ export function RelationsView({ projectId, feature, onOpenFeature }: RelationsVi
             <>
               {prefs.layout !== "tree" && relations.length === 0 && (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <div className="pointer-events-auto max-w-sm rounded-xl border bg-card/95 px-8 py-7 text-center shadow-lg">
+                  <div className="pointer-events-auto flex max-w-sm flex-col items-center rounded-xl border bg-card/95 px-8 py-7 text-center shadow-lg">
+                    <span className="mb-3 flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <Waypoints className="size-6" aria-hidden="true" />
+                    </span>
                     <p className="text-lg font-semibold">{t("view.noRelations")}</p>
                     <p className="mt-2 text-sm text-muted-foreground">{t("view.noRelationsHint")}</p>
-                    <Button className="mt-5" size="lg" onClick={() => openCreate()}>
-                      <Plus />
-                      {t("view.newRelation")}
-                    </Button>
                   </div>
                 </div>
               )}
@@ -494,7 +495,6 @@ export function RelationsView({ projectId, feature, onOpenFeature }: RelationsVi
                   onClose={() => setSelectedId(null)}
                   onOpen={() => onOpenFeature(characterTabId(selected.id))}
                   onEdit={openEdit}
-                  onAdd={() => openCreate(selected.id)}
                 />
               )}
             </>
@@ -716,7 +716,6 @@ function DetailsPanel({
   onClose,
   onOpen,
   onEdit,
-  onAdd,
 }: {
   projectId: string;
   character: Character;
@@ -727,7 +726,6 @@ function DetailsPanel({
   onClose: () => void;
   onOpen: () => void;
   onEdit: (id: string) => void;
-  onAdd: () => void;
 }) {
   const { t } = useTranslation("relations");
   const relationColors = useRelationColors();
@@ -783,10 +781,6 @@ function DetailsPanel({
         <Button size="lg" variant="outline" className="flex-1" onClick={onOpen}>
           <ExternalLink />
           {t("view.details.openSheet")}
-        </Button>
-        <Button size="lg" className="flex-1" onClick={onAdd}>
-          <Plus />
-          {t("view.newRelation")}
         </Button>
       </div>
     </aside>
