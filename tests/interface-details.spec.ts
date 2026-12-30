@@ -98,11 +98,21 @@ async function openProject() {
   await expect(modules()).toBeVisible({ timeout: FIRST_DISPLAY });
 }
 
-test("tableau de bord : filtres compacts, recherche sans tenir compte des accents", async () => {
+test("tableau de bord : quatre grands filtres, recherche sans tenir compte des accents", async () => {
   const filtre = page.getByRole("button", { name: /Projets actifs 2/ });
   await expect(filtre).toHaveAttribute("aria-pressed", "true");
   await shot("tableau-de-bord");
-  expect.soft((await filtre.boundingBox())!.height, "hauteur d'un filtre").toBeLessThan(48);
+  // Quatre grands boutons, de même taille, sur toute la largeur de la recherche.
+  const groupe = page.getByRole("group", { name: "Projets à afficher" });
+  const barre = (await page.getByRole("textbox", { name: "Rechercher un projet" }).boundingBox())!;
+  const cadre = (await groupe.boundingBox())!;
+  expect.soft(Math.abs(cadre.width - barre.width), "écart de largeur avec la recherche").toBeLessThan(4);
+  const tailles = await groupe.getByRole("button").evaluateAll((all) => all.map((one) => [Math.round(one.clientWidth / 4), one.clientHeight].join("x")));
+  expect.soft(new Set(tailles).size, tailles.join(" ")).toBe(1);
+  expect.soft((await filtre.boundingBox())!.height, "hauteur d'un filtre").toBeGreaterThan(70);
+  await page.evaluate(() => document.documentElement.classList.add("dark"));
+  await shot("tableau-de-bord-sombre");
+  await page.evaluate(() => document.documentElement.classList.remove("dark"));
 
   const recherche = page.getByRole("textbox", { name: "Rechercher un projet" });
   await recherche.fill("helene");
@@ -128,10 +138,78 @@ test("tableau de bord : filtres compacts, recherche sans tenir compte des accent
   await page.getByRole("button", { name: /^Projets actifs 2/ }).click();
 });
 
+test("corbeille des projets : ⓘ à côté du nombre, on sélectionne avant de supprimer", async () => {
+  const input = { name: "À jeter", description: "", projectType: "novel" };
+  const { id } = await engine<{ id: string }>("create_project", { input });
+  await engine("delete_project", { projectId: id, confirmName: "À jeter" });
+  await go("/settings");
+  await go("/dashboard");
+  await page.getByRole("button", { name: /^Corbeille 1/ }).click();
+  await expect(page.getByText("À jeter")).toBeVisible();
+  await shot("corbeille");
+  await expect.soft(page.getByText(/Suppression définitive/)).toHaveCount(0);
+
+  const main = page.getByRole("main");
+  const titre = (await main.getByRole("heading", { name: "Corbeille (1)" }).boundingBox())!;
+  const info = (await main.locator("section").getByRole("button", { name: "Plus d'informations" }).boundingBox())!;
+  expect.soft(info.x - (titre.x + titre.width), "écart entre le nombre et le ⓘ").toBeLessThan(16);
+  expect.soft(Math.abs(info.y + info.height / 2 - (titre.y + titre.height / 2)), "même ligne").toBeLessThan(4);
+
+  // Plus de « Vider la corbeille » : rien à supprimer tant que rien n'est coché.
+  const supprimer = main.getByRole("button", { name: "Supprimer définitivement" });
+  await expect.soft(main.getByRole("button", { name: "Vider la corbeille" })).toHaveCount(0);
+  await expect.soft(supprimer).toHaveCount(0);
+
+  await expect.soft(main.getByText("Tout sélectionner")).toHaveCount(0);
+
+  // Cocher un projet montre les actions entre le titre et la liste, sans faire bouger la liste.
+  const nom = page.getByText("À jeter");
+  const avant = (await nom.boundingBox())!.y;
+  await main.getByRole("checkbox", { name: "Sélectionner « À jeter »" }).click();
+  await expect(supprimer).toBeVisible();
+  const barre = (await main.getByRole("group", { name: "Sélection" }).boundingBox())!;
+  expect.soft(barre.y, "sous le titre").toBeGreaterThanOrEqual(titre.y + titre.height);
+  expect.soft(barre.y + barre.height, "au-dessus de la liste").toBeLessThan(avant);
+  await page.evaluate(() => document.documentElement.classList.add("dark"));
+  await shot("corbeille-sombre");
+  await page.evaluate(() => document.documentElement.classList.remove("dark"));
+  await page.setViewportSize({ width: 640, height: 800 });
+  await shot("corbeille-etroite");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await shot("corbeille-selection");
+  expect.soft((await nom.boundingBox())!.y).toBe(avant);
+  await supprimer.click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Annuler" }).click();
+  await main.getByRole("checkbox", { name: "Sélectionner « À jeter »" }).click();
+  await expect(supprimer).toHaveCount(0);
+
+  // Restaurer et supprimer sont rangés dans le menu « ⋯ » de la ligne.
+  await expect.soft(main.getByRole("button", { name: /Restaurer|Supprimer/ })).toHaveCount(0);
+  const actions = page.getByRole("button", { name: "Actions pour « À jeter »" });
+  await actions.click();
+  await shot("corbeille-menu");
+  await page.getByRole("menuitem", { name: "Restaurer" }).click();
+  await expect(page.getByRole("button", { name: /^Projets actifs 3/ })).toBeVisible();
+
+  await engine("delete_project", { projectId: id, confirmName: "À jeter" });
+  await go("/settings");
+  await go("/dashboard");
+  await page.getByRole("button", { name: /^Corbeille 1/ }).click();
+  await actions.click();
+  await page.getByRole("menuitem", { name: "Supprimer définitivement" }).click();
+  const question = page.getByRole("alertdialog");
+  await question.getByRole("textbox").fill("À jeter");
+  await question.getByRole("button", { name: "Supprimer définitivement" }).click();
+  await expect(page.getByRole("button", { name: /^Corbeille 0/ })).toBeVisible();
+  await page.getByRole("button", { name: /^Projets actifs 2/ }).click();
+});
+
 test("synopsis : éditeur nommé ; échecs répétés, un seul message, « Réessayer » enregistre le dernier texte", async () => {
   await openProject();
   await openFeature("Détails", "Synopsis du projet");
   await expect.soft(view().getByRole("textbox", { name: "Contenu" })).toBeVisible({ timeout: 3_000 });
+  await expect.soft(view().getByText("Résumé, genres, ton et informations générales")).toHaveCount(0);
+  await shot("synopsis");
   const editeur = view().locator("[contenteditable=true]").first();
 
   await refuse("update_synopsis");
@@ -226,6 +304,10 @@ test("paramètres des modules : un seul titre par page", async () => {
 
 test("dossier de notes : la confirmation annonce la corbeille, d'où il revient", async () => {
   await openProject();
+  await openFeature("Notes", "Créer une note");
+  await expect(view().getByText("Nouvelle note")).toBeVisible();
+  await expect.soft(view().getByText("Idées, références et documentation libre.")).toHaveCount(0);
+  await shot("note-creation");
   await engine("create_note_folder", { projectId, parentId: null, name: "Recherches" });
   await openProject();
   await openFeature("Notes", "Liste des notes");

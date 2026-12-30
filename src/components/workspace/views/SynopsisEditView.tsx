@@ -323,11 +323,8 @@ export function SynopsisEditView({ projectId, feature }: SynopsisEditViewProps) 
             EN-TÊTE
             ================================================================ */}
 
-        <header className="mb-6">
-          <h1 className="sr-only">{feature.label}</h1>
-
-          <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{feature.description}</p>
-        </header>
+        {/* Le titre est déjà sur l'onglet : gardé pour les lecteurs d'écran. */}
+        <h1 className="sr-only">{feature.label}</h1>
 
         {/* ================================================================
             ERREUR

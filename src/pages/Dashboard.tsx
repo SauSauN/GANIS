@@ -8,6 +8,7 @@ import { GanixUnlockDialog } from "@/components/projects/GanixUnlockDialog";
 import { GANIX_OPENED_HERE } from "@/components/projects/GanixOpenListener";
 import { ProjectBackupsDialog } from "@/components/projects/ProjectBackupsDialog";
 import { ProjectCard, ProjectCardSkeleton } from "@/components/projects/ProjectCard";
+import { InfoTip } from "@/components/common/InfoTip";
 import { ProjectsEmpty } from "@/components/projects/ProjectsEmpty";
 import { ProjectTrashList } from "@/components/projects/ProjectTrashList";
 import { SpaceInfoDialog } from "@/components/projects/SpaceInfoDialog";
@@ -26,7 +27,6 @@ import { projectsInSpace, spaceOf } from "@/lib/projectSpace";
 import { showGuideOnce } from "@/lib/shortcuts";
 import { getDashboardListOpen, setDashboardListOpen } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
-import { SEGMENTED_GROUP, SEGMENTED_ITEM, SEGMENTED_ON } from "@/components/common/segmented";
 import { useAuthStore } from "@/stores/authStore";
 import { usePendingVisibility } from "@/stores/pendingVisibilityStore";
 import { useProjectStore } from "@/stores/projectStore";
@@ -644,8 +644,8 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* Quels projets montrer : un sélecteur, chaque choix avec son nombre. */}
-          <div role="group" aria-label={t("filters.label")} className={cn(SEGMENTED_GROUP, "mt-4 h-auto max-w-full flex-wrap")}>
+          {/* Quels projets montrer : quatre grands boutons sur toute la largeur, chacun avec son nombre. */}
+          <div role="group" aria-label={t("filters.label")} className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
             {filters.map(({ id, label, count, icon: Icon }) => (
               <button
                 key={id}
@@ -656,10 +656,13 @@ export default function Dashboard() {
                   // Choisir un filtre déplie la liste pour en montrer le résultat.
                   setListOpen(true);
                 }}
-                className={cn(SEGMENTED_ITEM, "h-8 px-3", filter === id && SEGMENTED_ON)}
+                className={cn(
+                  "flex h-20 min-w-0 items-center gap-3 rounded-xl border px-5 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                  filter === id ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-accent/50",
+                )}
               >
-                <Icon aria-hidden="true" />
-                {label} <span className="tabular-nums opacity-80">{count}</span>
+                <Icon className={cn("size-5 shrink-0", filter !== id && "text-muted-foreground")} aria-hidden="true" />
+                <span className="min-w-0 flex-1 truncate text-base font-medium">{label}</span> <span className="text-2xl font-bold tabular-nums">{count}</span>
               </button>
             ))}
           </div>
@@ -677,32 +680,35 @@ export default function Dashboard() {
 
           {/* Liste des projets (repliable) */}
           <section className="mt-8">
-            <h2 className="mb-4 text-lg font-semibold">
-              {searching || scoped.length === 0 ? (
-                // Liste forcément ouverte (recherche, aucun projet) : pas de bouton.
-                <span className="flex items-center gap-2">
-                  {listTitle}
-                  <span className="text-sm font-normal text-muted-foreground">({visible.length})</span>
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  aria-expanded={listOpen}
-                  aria-controls={listOpen ? "projects-list" : undefined}
-                  title={listOpen ? t("list.collapse") : t("list.expand")}
-                  onClick={toggleList}
-                  className="flex items-center gap-2 rounded-md text-left transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <IconSwap state={listOpen}>
-                    {listOpen ? <ChevronDown className="h-5 w-5 shrink-0" /> : <ChevronRight className="h-5 w-5 shrink-0" />}
-                  </IconSwap>
+            <div className="mb-4 flex items-center gap-2">
+              <h2 className="text-lg font-semibold">
+                {searching || scoped.length === 0 ? (
+                  // Liste forcément ouverte (recherche, aucun projet) : pas de bouton.
+                  <span className="flex items-center gap-2">
+                    {listTitle}
+                    <span className="text-sm font-normal text-muted-foreground">({visible.length})</span>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    aria-expanded={listOpen}
+                    aria-controls={listOpen ? "projects-list" : undefined}
+                    title={listOpen ? t("list.collapse") : t("list.expand")}
+                    onClick={toggleList}
+                    className="flex items-center gap-2 rounded-md text-left transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <IconSwap state={listOpen}>
+                      {listOpen ? <ChevronDown className="h-5 w-5 shrink-0" /> : <ChevronRight className="h-5 w-5 shrink-0" />}
+                    </IconSwap>
 
-                  {listTitle}
+                    {listTitle}
 
-                  <span className="text-sm font-normal text-muted-foreground">({visible.length})</span>
-                </button>
-              )}
-            </h2>
+                    <span className="text-sm font-normal text-muted-foreground">({visible.length})</span>
+                  </button>
+                )}
+              </h2>
+              {filter === "trash" && visible.length > 0 && <InfoTip>{t("trash.intro")}</InfoTip>}
+            </div>
 
             {listVisible && filter === "trash" && (
               <div id="projects-list">

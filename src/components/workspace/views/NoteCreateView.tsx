@@ -65,7 +65,7 @@ export function NoteCreateView({ projectId, feature, onOpenFeature }: NoteCreate
   }
 
   return (
-    <PageShell title={feature.label} description={feature.description}>
+    <PageShell title={feature.label}>
       <Card className={cardClass}>
         <CardHeader className={cardHeaderClass}>
           <TitleWithInfo className="text-base" info={t("create.cardDescription")}>

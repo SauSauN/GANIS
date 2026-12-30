@@ -674,7 +674,7 @@
         },
         {
           "q": "I deleted a project by mistake.",
-          "a": "Click “Undo” in the message that appears, or open Trash on the dashboard and choose “Restore”. A project stays in the trash for 30 days before being permanently deleted."
+          "a": "Click “Undo” in the message that appears, or open Trash on the dashboard and choose “Restore” in the project's “⋯” menu. A project stays in the trash for 30 days before being permanently deleted."
         },
         {
           "q": "How do I lock GANIS when I step away?",

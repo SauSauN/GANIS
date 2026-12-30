@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RotateCcw, Trash2 } from "lucide-react";
-import { InfoTip } from "@/components/common/InfoTip";
+import { ActionMenu } from "@/components/documents/ActionMenu";
 import { SelectionBar, SelectionCheckbox } from "@/components/common/SelectionBar";
 import { TypedConfirmation, confirmationMatches } from "@/components/common/TypedConfirmation";
 import { Button } from "@/components/ui/button";
@@ -14,18 +14,6 @@ import { useProjectStore } from "@/stores/projectStore";
 import { toast } from "@/stores/toastStore";
 import type { Project } from "@/types";
 import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
-
-/** Durée de conservation d'un projet dans la corbeille (comme Rust). */
-export const PROJECT_TRASH_DAYS = 30;
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** Jours restants avant la suppression définitive (0 = délai écoulé). */
-export function daysLeft(deletedAt: string, now: number = Date.now()): number {
-  const expires = new Date(deletedAt).getTime() + PROJECT_TRASH_DAYS * DAY_MS;
-
-  return Math.max(0, Math.ceil((expires - now) / DAY_MS));
-}
 
 interface ProjectTrashListProps {
   /** Projets de la corbeille à afficher (déjà limités à l'espace courant). */
@@ -116,13 +104,9 @@ export function ProjectTrashList({ projects, loading }: ProjectTrashListProps) {
   }
 
   if (loading && projects.length === 0) {
-    // Même bloc que la vraie liste : barre d’actions, titre du jour, lignes.
+    // Même bloc que la vraie liste : titre du jour, lignes.
     return (
-      <SkeletonStatus label={t("trash.loading")} className="space-y-3">
-        <div className="flex min-h-9 items-center gap-3">
-          <Skeleton className="size-4 rounded-full" />
-          <Skeleton className="ml-auto h-8 w-40 rounded-md" />
-        </div>
+      <SkeletonStatus label={t("trash.loading")} className="pt-9">
         <section>
           <SkeletonLine className="mb-2 text-xs" width="w-24" />
           <div className="divide-y overflow-hidden rounded-xl border bg-card">
@@ -133,8 +117,7 @@ export function ProjectTrashList({ projects, loading }: ProjectTrashListProps) {
                   <SkeletonLine width={widthAt(index)} />
                   <SkeletonLine className="text-xs" width="w-40" />
                 </div>
-                <Skeleton className="h-8 w-28 shrink-0 rounded-md" />
-                <Skeleton className="size-7 shrink-0 rounded-md" />
+                <Skeleton className="size-8 shrink-0 rounded-md" />
               </div>
             ))}
           </div>
@@ -148,13 +131,12 @@ export function ProjectTrashList({ projects, loading }: ProjectTrashListProps) {
   }
 
   return (
-    <div className="space-y-3">
-      {/* Même hauteur dans les deux états : la liste ne bouge pas quand on coche. */}
-      <div className="flex min-h-9 items-center gap-3">
-        {selection.count > 0 ? (
-          // Barre de sélection : seulement une fois la sélection commencée, sans cadre,
-          // la case alignée sur celles des projets.
-          <SelectionBar selection={selection} disabled={busy} className="min-h-9 flex-1 rounded-none border-0 bg-transparent px-[13px] py-0">
+    <div className="space-y-2">
+      {/* Place gardée pour les actions, montrées seulement quand un projet est
+          coché : la liste ne bouge pas. */}
+      <div className="min-h-7">
+        {selection.count > 0 && (
+          <SelectionBar selection={selection} disabled={busy} className="min-h-7 rounded-none border-0 bg-transparent px-[13px] py-0">
             <Button size="sm" variant="outline" disabled={busy} onClick={() => void restore(selection.selected)}>
               <RotateCcw className="mr-1.5 size-3.5" />
               {t("trash.restoreSelected")}
@@ -164,14 +146,6 @@ export function ProjectTrashList({ projects, loading }: ProjectTrashListProps) {
               {t("trash.purgeSelected")}
             </Button>
           </SelectionBar>
-        ) : (
-          <>
-            <InfoTip>{t("trash.intro")}</InfoTip>
-            <Button className="ml-auto" size="sm" variant="destructive" disabled={busy} onClick={() => askPurge(projects.map((project) => project.id))}>
-              <Trash2 className="mr-1.5 size-3.5" />
-              {t("trash.empty")}
-            </Button>
-          </>
         )}
       </div>
 
@@ -181,7 +155,6 @@ export function ProjectTrashList({ projects, loading }: ProjectTrashListProps) {
             {group.day && <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase first-letter:uppercase">{group.day}</h2>}
             <ul className="divide-y overflow-hidden rounded-xl border bg-card">
               {group.projects.map((project) => {
-                const left = project.deletedAt ? daysLeft(project.deletedAt) : PROJECT_TRASH_DAYS;
                 const checked = selection.isSelected(project.id);
 
                 return (
@@ -190,36 +163,24 @@ export function ProjectTrashList({ projects, loading }: ProjectTrashListProps) {
 
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{project.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {project.deletedAt && `${timeFormat.format(new Date(project.deletedAt))} · `}
-                        <span className={cn(left <= 3 && "font-medium text-destructive")}>
-                          {left === 0 ? t("trash.expiresToday") : t("trash.expiresIn", { count: left })}
-                        </span>
-                      </p>
+                      {project.deletedAt && <p className="text-xs text-muted-foreground">{timeFormat.format(new Date(project.deletedAt))}</p>}
                     </div>
 
-                    <div className="flex shrink-0 gap-1.5">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={busy}
-                        onClick={() => void restore([project.id])}
-                        aria-label={t("trash.restoreNamed", { name: project.name })}
-                      >
-                        <RotateCcw className="mr-1.5 size-3.5" />
-                        {t("trash.restore")}
-                      </Button>
-                      <Button
-                        size="icon-sm"
-                        variant="ghost"
-                        disabled={busy}
-                        onClick={() => askPurge([project.id])}
-                        aria-label={t("trash.purgeNamed", { name: project.name })}
-                        title={t("trash.purge")}
-                      >
-                        <Trash2 />
-                      </Button>
-                    </div>
+                    <ActionMenu
+                      label={t("trash.actionsNamed", { name: project.name })}
+                      items={[
+                        { id: "restore", label: t("trash.restore"), icon: RotateCcw, disabled: busy, run: () => void restore([project.id]) },
+                        {
+                          id: "purge",
+                          label: t("trash.purge"),
+                          icon: Trash2,
+                          danger: true,
+                          separated: true,
+                          disabled: busy,
+                          run: () => askPurge([project.id]),
+                        },
+                      ]}
+                    />
                   </li>
                 );
               })}

@@ -158,7 +158,7 @@ test("roman géant : ouverture et écrans principaux", async () => {
   await page.screenshot({ path: path.join(DIR!, "captures", "00-tableau-de-bord.png") });
 
   // Projet resté dans la corbeille (fenêtre fermée en plein essai…) : on le restaure.
-  const restore = page.getByRole("button", { name: `Restaurer « ${PROJECT} »` });
+  const restore = page.getByRole("button", { name: `Actions pour « ${PROJECT} »` });
   if (!(await page.getByRole("button", { name: PROJECT, exact: true }).count())) {
     await page
       .getByRole("button", { name: /Corbeille/ })
@@ -166,6 +166,7 @@ test("roman géant : ouverture et écrans principaux", async () => {
       .click();
     if (await restore.isVisible({ timeout: 5_000 }).catch(() => false)) {
       await restore.click();
+      await page.getByRole("menuitem", { name: "Restaurer" }).click();
       console.log("Projet restauré depuis la corbeille.");
     }
     await page

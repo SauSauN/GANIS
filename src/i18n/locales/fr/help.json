@@ -674,7 +674,7 @@
         },
         {
           "q": "J'ai supprimé un projet par erreur.",
-          "a": "Cliquez sur « Annuler » dans le message qui apparaît, ou ouvrez Corbeille sur le tableau de bord puis « Restaurer ». Un projet reste 30 jours dans la corbeille avant d'être supprimé définitivement."
+          "a": "Cliquez sur « Annuler » dans le message qui apparaît, ou ouvrez Corbeille sur le tableau de bord, puis choisissez « Restaurer » dans le menu « ⋯ » du projet. Un projet reste 30 jours dans la corbeille avant d'être supprimé définitivement."
         },
         {
           "q": "Comment verrouiller GANIS quand je m'absente ?",

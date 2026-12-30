@@ -316,7 +316,8 @@ test.describe("Tableau de bord", () => {
     await expect(page.getByRole("button", { name: /Projets actifs 2/ })).toBeVisible();
 
     await page.getByRole("button", { name: /Corbeille 1/ }).click();
-    await page.getByRole("button", { name: `Restaurer « ${copie} »` }).click();
+    await page.getByRole("button", { name: `Actions pour « ${copie} »` }).click();
+    await page.getByRole("menuitem", { name: "Restaurer" }).click();
     await expect(page.getByRole("button", { name: /Corbeille 0/ })).toBeVisible();
     await expect(page.getByRole("button", { name: /Projets actifs 3/ })).toBeVisible();
     await page.getByRole("button", { name: /Projets actifs/ }).click();
