@@ -101,7 +101,11 @@ export function FieldError({ id, issue }: { id: string; issue: ValidationIssue |
   );
 }
 
-/** Champ mot de passe avec un bouton pour afficher ou masquer la saisie. */
+/**
+ * Champ mot de passe avec un bouton pour afficher ou masquer la saisie.
+ * WebView2 (Edge) dessine aussi son œil dans le champ : masqué ici, et ici
+ * seulement, car il reste le seul des champs sans ce bouton.
+ */
 export function PasswordInput({ className, placeholder, ...props }: Omit<ComponentProps<typeof Input>, "type"> & { placeholder: string }) {
   const { t } = useTranslation("common");
   const [visible, setVisible] = useState(false);
@@ -109,7 +113,7 @@ export function PasswordInput({ className, placeholder, ...props }: Omit<Compone
 
   return (
     <div className="relative">
-      <Input {...props} placeholder={placeholder} type={visible ? "text" : "password"} className={cn("pr-9", className)} />
+      <Input {...props} placeholder={placeholder} type={visible ? "text" : "password"} className={cn("pr-9 [&::-ms-reveal]:hidden", className)} />
       <button
         type="button"
         onClick={() => setVisible((value) => !value)}

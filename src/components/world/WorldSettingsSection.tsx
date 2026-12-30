@@ -7,6 +7,7 @@ import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { LevelPicker } from "@/components/characters/LevelPicker";
 import { cardClass, cardContentClass, cardHeaderClass, fieldClass } from "@/components/workspace/views/PageShell";
 import { useWorldLabels } from "@/components/world/useWorldLabels";
@@ -94,26 +95,12 @@ export function WorldSettingsSection({ projectId, module }: { projectId: string;
               </Button>
             </div>
             {busy === "enabled" && <LoadingDots className="mt-1 size-4 text-muted-foreground" aria-hidden="true" />}
-            <button
-              type="button"
-              role="switch"
-              aria-checked={settings.enabled}
-              aria-labelledby={switchLabel}
+            <Switch
+              checked={settings.enabled}
+              labelledBy={switchLabel}
               disabled={locked}
               onClick={() => void run("enabled", () => setEnabled(projectId, module, !settings.enabled))}
-              className={cn(
-                "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-transparent transition-colors",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50",
-                settings.enabled ? "bg-primary" : "bg-input",
-              )}
-            >
-              <span
-                className={cn(
-                  "inline-block h-5 w-5 rounded-full bg-background shadow transition-transform",
-                  settings.enabled ? "translate-x-5" : "translate-x-0",
-                )}
-              />
-            </button>
+            />
           </div>
         </CardContent>
       </Card>

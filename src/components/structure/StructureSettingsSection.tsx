@@ -3,12 +3,12 @@ import { useTranslation } from "react-i18next";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import { StructureLevelsEditor } from "@/components/structure/StructureLevelsEditor";
 import { StructureTemplatePicker } from "@/components/structure/StructureTemplatePicker";
 import { useStructureLabels } from "@/components/structure/useProjectStructure";
 import { cardClass, cardContentClass, cardHeaderClass } from "@/components/workspace/views/PageShell";
 import { api } from "@/lib/api";
-import { cn } from "@/lib/utils";
 import { useProjectStructureData } from "@/stores/structureStore";
 import type { Project, StructureTemplateId } from "@/types";
 import { errorText } from "@/lib/errors";
@@ -111,7 +111,7 @@ export function StructureSettingsSection({ project }: { project: Project }) {
             <Switch
               checked={structure.autoNumbering}
               disabled={busy}
-              onChange={(checked) => void changeAutoNumbering(checked)}
+              onClick={() => void changeAutoNumbering(!structure.autoNumbering)}
               labelledBy="structure-auto-numbering"
             />
           </div>
@@ -127,35 +127,5 @@ export function StructureSettingsSection({ project }: { project: Project }) {
         </CardContent>
       </Card>
     </div>
-  );
-}
-
-/** Interrupteur, comme celui de l'enregistrement automatique. */
-function Switch({
-  checked,
-  disabled,
-  onChange,
-  labelledBy,
-}: {
-  checked: boolean;
-  disabled?: boolean;
-  onChange: (checked: boolean) => void;
-  labelledBy: string;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-labelledby={labelledBy}
-      disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className={cn(
-        "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50",
-        checked ? "bg-primary" : "bg-input",
-      )}
-    >
-      <span className={cn("inline-block h-5 w-5 rounded-full bg-background shadow transition-transform", checked ? "translate-x-5" : "translate-x-0")} />
-    </button>
   );
 }
