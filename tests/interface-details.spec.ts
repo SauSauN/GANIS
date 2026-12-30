@@ -109,6 +109,23 @@ test("tableau de bord : filtres compacts, recherche sans tenir compte des accent
   await expect.soft(page.getByRole("button", { name: "Hélène en été", exact: true })).toBeVisible({ timeout: 3_000 });
   await expect.soft(page.getByRole("button", { name: "Autre", exact: true })).toHaveCount(0);
   await recherche.fill("");
+
+  // Listes vides : même cadre en petits traits partout, icône et texte, sans bouton.
+  const vide = page.getByTestId("projects-empty");
+  const verifier = async (titre: string, nom: string) => {
+    await expect(vide.getByRole("heading", { name: titre })).toBeVisible();
+    await expect.soft(vide).toHaveCSS("border-top-style", "dashed");
+    await expect.soft(vide.getByRole("button")).toHaveCount(0);
+    await shot(nom);
+  };
+  await recherche.fill("introuvable-xyz");
+  await verifier("Aucun projet ne correspond", "vide-recherche");
+  await recherche.fill("");
+  await page.getByRole("button", { name: /^Favoris 0/ }).click();
+  await verifier("Aucun projet favori", "vide-favoris");
+  await page.getByRole("button", { name: /^Corbeille 0/ }).click();
+  await verifier("La corbeille est vide", "vide-corbeille");
+  await page.getByRole("button", { name: /^Projets actifs 2/ }).click();
 });
 
 test("synopsis : éditeur nommé ; échecs répétés, un seul message, « Réessayer » enregistre le dernier texte", async () => {

@@ -8,6 +8,7 @@ import { GanixUnlockDialog } from "@/components/projects/GanixUnlockDialog";
 import { GANIX_OPENED_HERE } from "@/components/projects/GanixOpenListener";
 import { ProjectBackupsDialog } from "@/components/projects/ProjectBackupsDialog";
 import { ProjectCard, ProjectCardSkeleton } from "@/components/projects/ProjectCard";
+import { ProjectsEmpty } from "@/components/projects/ProjectsEmpty";
 import { ProjectTrashList } from "@/components/projects/ProjectTrashList";
 import { SpaceInfoDialog } from "@/components/projects/SpaceInfoDialog";
 import { useSetupStore } from "@/stores/setupStore";
@@ -15,7 +16,6 @@ import { ProjectDeleteDialog } from "@/components/projects/ProjectDeleteDialog";
 import { ProjectFormDialog, type ProjectFormValues } from "@/components/projects/ProjectFormDialog";
 import { StatusBar } from "@/components/layout/StatusBar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { askGanixExport } from "@/lib/ganixExport";
@@ -38,6 +38,9 @@ import { SkeletonStatus } from "@/components/ui/skeleton";
 import { ignoreError } from "@/lib/problemReport";
 
 type Filter = "all" | "favorites" | "archived" | "trash";
+
+/** Icône du cadre vide, selon la liste affichée. */
+const EMPTY_ICONS = { all: FolderOpen, favorites: Star, archived: Archive, trash: Trash2, search: Search };
 
 const RECENT_LIMIT = 3;
 
@@ -716,28 +719,7 @@ export default function Dashboard() {
                     ))}
                   </SkeletonStatus>
                 ) : visible.length === 0 ? (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>{emptyTitle}</CardTitle>
-                      <CardDescription>{emptyDescription}</CardDescription>
-                    </CardHeader>
-                    {filter === "all" && !searching && projects.length === 0 && (
-                      <CardContent>
-                        <div className="flex flex-wrap gap-2">
-                          <Button onClick={openCreateDialog}>
-                            <Plus />
-                            {t("empty.createFirst")}
-                          </Button>
-                          {signedIn && (
-                            <Button variant="outline" disabled={inspecting} onClick={() => void handleInspect()}>
-                              <FileUp className="mr-2 h-4 w-4" />
-                              {t("projects:ganix.import.button")}
-                            </Button>
-                          )}
-                        </div>
-                      </CardContent>
-                    )}
-                  </Card>
+                  <ProjectsEmpty icon={EMPTY_ICONS[listMode]} title={emptyTitle} description={emptyDescription} />
                 ) : (
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 min-[137.5rem]:grid-cols-5">{visible.map(renderCard)}</div>
                 )}

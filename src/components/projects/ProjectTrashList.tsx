@@ -5,7 +5,7 @@ import { InfoTip } from "@/components/common/InfoTip";
 import { SelectionBar, SelectionCheckbox } from "@/components/common/SelectionBar";
 import { TypedConfirmation, confirmationMatches } from "@/components/common/TypedConfirmation";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ProjectsEmpty } from "@/components/projects/ProjectsEmpty";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { errorText } from "@/lib/errors";
 import { useSelection } from "@/lib/useSelection";
@@ -144,14 +144,7 @@ export function ProjectTrashList({ projects, loading }: ProjectTrashListProps) {
   }
 
   if (projects.length === 0) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("empty.trash.title")}</CardTitle>
-          <CardDescription>{t("empty.trash.description")}</CardDescription>
-        </CardHeader>
-      </Card>
-    );
+    return <ProjectsEmpty icon={Trash2} title={t("empty.trash.title")} description={t("empty.trash.description")} />;
   }
 
   return (

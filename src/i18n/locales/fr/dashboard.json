@@ -33,7 +33,7 @@
     },
     "all": {
       "title": "Aucun projet pour l'instant",
-      "description": "Créez votre premier projet pour commencer à écrire."
+      "description": "Créez votre premier projet avec « Nouveau projet », en haut à droite."
     },
     "favorites": {
       "title": "Aucun projet favori",
@@ -43,7 +43,6 @@
       "title": "Aucun projet archivé",
       "description": "Les projets que vous archivez apparaissent ici."
     },
-    "createFirst": "Créer mon premier projet",
     "trash": {
       "title": "La corbeille est vide",
       "description": "Gardés 30 jours avant suppression."
