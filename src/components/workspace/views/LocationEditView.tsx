@@ -42,6 +42,7 @@ import { useSheetPreview } from "@/stores/sheetPreviewStore";
 import { DockShell } from "@/components/common/SheetDock";
 import { SkeletonSheet } from "@/components/ui/skeleton";
 import { loose } from "@/i18n/loose";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 interface LocationEditViewProps {
   projectId: string;
@@ -82,7 +83,6 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
   const [showNameError, setShowNameError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [bannerBusy, setBannerBusy] = useState(false);
-  const [bannerError, setBannerError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -130,13 +130,12 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
 
   async function pickBanner(file: File) {
     setBannerBusy(true);
-    setBannerError(null);
 
     try {
       const { data } = await preparePortrait(file, GALLERY_MAX_SIDE);
       await setPortrait(projectId, locationId, data);
     } catch (e) {
-      setBannerError(e instanceof PortraitError ? t(`characters:portrait.errors.${e.code}`) : errorText(e));
+      notifyError(e instanceof PortraitError ? t(`characters:portrait.errors.${e.code}`) : errorText(e), "location:banner");
     } finally {
       setBannerBusy(false);
     }
@@ -144,12 +143,11 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
 
   async function dropBanner() {
     setBannerBusy(true);
-    setBannerError(null);
 
     try {
       await removePortrait(projectId, locationId);
     } catch (e) {
-      setBannerError(errorText(e));
+      notifyError(errorText(e), "location:banner");
     } finally {
       setBannerBusy(false);
     }
@@ -416,7 +414,6 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
           banner={{
             url: imageUrl,
             busy: bannerBusy,
-            error: bannerError,
             onPick: (file) => void pickBanner(file),
             onRemove: () => void dropBanner(),
             frameKey: portraitFrameKey("location", location.id),
@@ -461,11 +458,7 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
           </DialogDescription>
         </DialogHeader>
 
-        {deleteError && (
-          <p role="alert" className="mt-3 text-sm text-destructive">
-            {deleteError}
-          </p>
-        )}
+        <FormErrorLine message={deleteError} />
 
         <DialogFooter className="mt-6 gap-2">
           <Button variant="ghost" disabled={deleting} onClick={() => setConfirmDelete(false)}>

@@ -10,6 +10,7 @@ import { toast } from "@/stores/toastStore";
 import type { Project } from "@/types";
 import { PackageIdentity } from "./PackageIdentity";
 import { SheetPicker, sheetKindLabel } from "./SheetPicker";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 interface GanixDataImportDialogProps {
   /** Projet auquel ajouter les fiches. */
@@ -126,11 +127,7 @@ export function GanixDataImportDialog({ project, data, onClose, onImported }: Ga
 
           {duplicates > 0 && <p className="text-xs text-muted-foreground">{t("ganixpkg.data.duplicates", { count: duplicates })}</p>}
 
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
+          <FormErrorLine message={error} className="my-0" />
         </div>
 
         <DialogFooter band className="gap-2">

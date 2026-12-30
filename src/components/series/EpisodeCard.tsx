@@ -146,7 +146,15 @@ export function EpisodeCard({ projectId, node, scenes, writtenScenes, minutes, f
         {!inDock && <p className="text-sm text-muted-foreground">{t("episode.scenes", { written: writtenScenes, count: scenes })}</p>}
         {!film && (
           <label className={inDock ? "w-full space-y-1.5" : "ml-auto space-y-1.5"}>
-            <span className="block text-sm font-medium">{t("episode.dueDate")}</span>
+            {/* À côté du libellé : la carte ne bouge pas quand l'échéance est dépassée. */}
+            <span className="flex items-baseline justify-between gap-2 text-sm font-medium">
+              {t("episode.dueDate")}
+              {isOverdue(node) && (
+                <span id={`due-${node.id}`} className="text-xs font-normal text-destructive">
+                  {t("episode.overdue")}
+                </span>
+              )}
+            </span>
             <input
               type="date"
               value={node.dueDate ?? ""}
@@ -154,11 +162,6 @@ export function EpisodeCard({ projectId, node, scenes, writtenScenes, minutes, f
               className={cn(input, !inDock && "w-44", isOverdue(node) && "border-destructive text-destructive")}
               aria-describedby={isOverdue(node) ? `due-${node.id}` : undefined}
             />
-            {isOverdue(node) && (
-              <span id={`due-${node.id}`} className="block text-xs text-destructive">
-                {t("episode.overdue")}
-              </span>
-            )}
           </label>
         )}
       </div>

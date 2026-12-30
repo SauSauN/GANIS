@@ -111,7 +111,6 @@ interface BannerPickerProps {
   type: string;
   category: LocationCategory | undefined;
   busy?: boolean;
-  error?: string | null;
   disabled?: boolean;
   /** Palette du lieu : un cadre de ces couleurs entoure l'image. */
   ringColors?: string[];
@@ -136,7 +135,6 @@ export function BannerPicker({
   type,
   category,
   busy = false,
-  error,
   disabled = false,
   ringColors = [],
   tall = false,
@@ -253,11 +251,6 @@ export function BannerPicker({
         }}
       />
 
-      {error && (
-        <p role="alert" className="text-center text-xs text-destructive">
-          {error}
-        </p>
-      )}
       {viewing && url && projectId && frameKey && (
         <ImageDialog
           open

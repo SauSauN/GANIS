@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { CircleAlert, Globe, Lock } from "lucide-react";
+import { Globe, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -18,6 +18,8 @@ import { announceVisibility } from "@/lib/visibilityNotice";
 import { cn } from "@/lib/utils";
 import { IconSwap } from "@/components/common/IconSwap";
 import { LoadingDots } from "@/components/common/LoadingDots";
+import { notifyError } from "@/lib/notify";
+import { FieldErrorLine } from "@/components/common/ErrorLine";
 
 interface VisibilityCardProps {
   project: Project;
@@ -53,19 +55,17 @@ export function VisibilityCard({ project, cardClass, cardHeaderClass }: Visibili
   /** Nom confirmé, transmis à la connexion quand elle est nécessaire. */
   const [confirmedName, setConfirmedName] = useState("");
   const [signInOpen, setSignInOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const isPublic = project.visibility === "public";
   const Icon = isPublic ? Globe : Lock;
 
   async function apply(target: Project["visibility"], confirmName?: string) {
     setBusy(true);
-    setError(null);
 
     try {
       announceVisibility(await setVisibility(project.id, target, confirmName));
     } catch (e) {
-      setError(errorText(e, "projectSettings:visibility.failed"));
+      notifyError(errorText(e, "projectSettings:visibility.failed"), "visibility");
     } finally {
       setBusy(false);
       setConfirmOpen(false);
@@ -112,12 +112,6 @@ export function VisibilityCard({ project, cardClass, cardHeaderClass }: Visibili
           <IconSwap state={isPublic}>{isPublic ? <Lock className="mr-2 h-4 w-4" /> : <Globe className="mr-2 h-4 w-4" />}</IconSwap>
           {isPublic ? t("visibility.makePrivate") : t("visibility.makePublic")}
         </Button>
-
-        {error && (
-          <p role="alert" className="w-full text-sm text-destructive">
-            {error}
-          </p>
-        )}
       </CardContent>
 
       {/* Confirmation : privé → public */}
@@ -245,6 +239,8 @@ function SignInToMakePrivate({
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  /** Champ en cause quand l'erreur vient de la saisie. */
+  const [missing, setMissing] = useState<"username" | "password" | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
 
   function close() {
@@ -269,13 +265,16 @@ function SignInToMakePrivate({
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setLocalError(null);
+    setMissing(null);
 
     if (!username.trim()) {
-      setLocalError(t("login:errors.usernameRequired"));
+      setMissing("username");
+      document.getElementById("visibility-username")?.focus();
       return;
     }
     if (!password) {
-      setLocalError(t("login:errors.passwordRequired"));
+      setMissing("password");
+      document.getElementById("visibility-password")?.focus();
       return;
     }
 
@@ -337,8 +336,14 @@ function SignInToMakePrivate({
               autoFocus
               value={username}
               disabled={busy}
-              onChange={(e) => setUsername(e.target.value)}
+              aria-invalid={missing === "username" ? true : undefined}
+              aria-describedby={missing === "username" ? "visibility-username-error" : undefined}
+              onChange={(e) => {
+                setUsername(e.target.value);
+                setMissing((current) => (current === "username" ? null : current));
+              }}
             />
+            <FieldErrorLine id="visibility-username-error" message={missing === "username" ? t("login:errors.usernameRequired") : null} />
           </div>
 
           <div className="space-y-2">
@@ -350,16 +355,19 @@ function SignInToMakePrivate({
               autoComplete="current-password"
               value={password}
               disabled={busy}
-              onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={missing === "password" ? true : undefined}
+              aria-describedby={missing === "password" ? "visibility-password-error" : undefined}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setMissing((current) => (current === "password" ? null : current));
+              }}
+            />
+            <FieldErrorLine
+              id="visibility-password-error"
+              message={missing === "password" ? t("login:errors.passwordRequired") : shownError}
+              className="min-h-8"
             />
           </div>
-
-          {shownError && (
-            <p role="alert" className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-              <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              {shownError}
-            </p>
-          )}
 
           {/* Bandeau du bas, comme le pied de la page de connexion :
               Annuler tout à gauche, se connecter à droite, puis le lien

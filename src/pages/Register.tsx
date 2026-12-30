@@ -10,7 +10,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { EMAIL_RECOVERY_ENABLED, enableEmailRecovery, endEmailSession } from "@/lib/emailRecovery";
 import { notifyError } from "@/lib/notify";
-import { RECOVERY_KEY_ENABLED } from "@/lib/recoveryKey";
 import { useAuthStore } from "@/stores/authStore";
 
 export default function Register() {
@@ -39,8 +38,6 @@ export default function Register() {
 
   /** Vrai si l'adresse saisie servira à la récupération par e-mail. */
   const withEmailRecovery = EMAIL_RECOVERY_ENABLED && email.trim() !== "";
-  /** Sans clé ni e-mail de récupération : le mot de passe ne se retrouve pas. */
-  const showPasswordWarning = !RECOVERY_KEY_ENABLED && !withEmailRecovery;
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -134,7 +131,7 @@ export default function Register() {
 
   return (
     <main className="relative flex flex-1 items-center justify-center bg-background px-4 py-6">
-      <Card className="w-full max-w-sm">
+      <Card className="w-full max-w-md">
         <form onSubmit={onSubmit} noValidate>
           <CardHeader>
             <CardTitle>{t("title")}</CardTitle>
@@ -163,12 +160,12 @@ export default function Register() {
                 {...validation.fieldProps("email", EMAIL_RECOVERY_ENABLED ? "email-hint" : undefined)}
                 onChange={(e) => setEmail(e.target.value)}
               />
-              <FieldError id={validation.errorId("email")} issue={validation.shown("email")} />
               {EMAIL_RECOVERY_ENABLED && (
                 <p id="email-hint" className="text-xs text-muted-foreground">
                   {t("recovery:email.signup.emailHint")}
                 </p>
               )}
+              <FieldError id={validation.errorId("email")} issue={validation.shown("email")} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">{t("password")}</Label>
@@ -176,15 +173,10 @@ export default function Register() {
                 placeholder={t("common:placeholders.newPassword")}
                 autoComplete="new-password"
                 value={password}
-                {...validation.fieldProps("password", showPasswordWarning ? "password-hint" : undefined)}
+                {...validation.fieldProps("password")}
                 onChange={(e) => setPassword(e.target.value)}
               />
               <FieldError id={validation.errorId("password")} issue={validation.shown("password")} />
-              {showPasswordWarning && (
-                <p id="password-hint" className="text-xs text-muted-foreground">
-                  {t("passwordWarning")}
-                </p>
-              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="confirm">{t("confirm")}</Label>
@@ -195,17 +187,11 @@ export default function Register() {
                 {...validation.fieldProps("confirm")}
                 onChange={(e) => setConfirm(e.target.value)}
               />
-              <FieldError id={validation.errorId("confirm")} issue={validation.shown("confirm")} />
+              <FieldError id={validation.errorId("confirm")} issue={validation.shown("confirm")} formError={shownError} />
             </div>
-
-            {shownError && (
-              <p role="alert" className="text-sm text-destructive">
-                {shownError}
-              </p>
-            )}
           </CardContent>
 
-          <CardFooter className="mt-4 flex-col gap-3">
+          <CardFooter className="mt-5.5 flex-col gap-3">
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? t("submitting") : t("submit")}
             </Button>

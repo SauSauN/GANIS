@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
 import { askConfirm } from "@/stores/confirmStore";
 import type { BackupInfo, DataLossKind } from "@/types";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 /**
  * Base de l'application (`app.db`) disparue ou abîmée au démarrage.
@@ -65,11 +66,7 @@ export function DataLost({ kind }: { kind: DataLossKind }) {
         <p className="text-sm">{t(`dataLost.reason.${kind}`)}</p>
         <p className="text-sm text-muted-foreground">{t("dataLost.explanation")}</p>
 
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
+        <FormErrorLine message={error} className="-my-3" />
 
         {copies === null ? (
           <div className="flex justify-center py-6">

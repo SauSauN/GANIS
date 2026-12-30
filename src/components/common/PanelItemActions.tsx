@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { usePanelMenuEnabled } from "@/lib/preferences";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 /** Champ de la fenêtre « Renommer » (un nom, ou un prénom et un nom). */
 export interface RenameField {
@@ -189,11 +190,7 @@ function RenameDialog({
         ))}
 
         {empty && <p className="text-xs text-muted-foreground">{t("panelActions.renameEmpty")}</p>}
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
+        <FormErrorLine message={error} className="-mt-2 mb-0" />
 
         <DialogFooter className="gap-2">
           <Button type="button" variant="ghost" disabled={busy} onClick={onCancel}>

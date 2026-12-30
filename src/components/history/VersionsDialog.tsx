@@ -23,6 +23,7 @@ import { errorText } from "@/lib/errors";
 import { notifyMangaScriptChanged } from "@/lib/mangaEvents";
 import { notifySeriesScriptChanged } from "@/stores/seriesStore";
 import { loose } from "@/i18n/loose";
+import { notifyError } from "@/lib/notify";
 
 interface VersionsDialogProps {
   open: boolean;
@@ -178,7 +179,7 @@ export function VersionsDialog({ open, onClose, projectId, kind, itemId, name }:
       toast({ message: t("restored", { date: formatNoteDate(version.createdAt, i18n.language) }), tone: "success" });
       onClose();
     } catch (cause) {
-      setError(errorText(cause));
+      notifyError(errorText(cause), "versions");
     } finally {
       setBusy(false);
     }
@@ -193,7 +194,7 @@ export function VersionsDialog({ open, onClose, projectId, kind, itemId, name }:
       await load();
       setSelected(created.id);
     } catch (cause) {
-      setError(errorText(cause));
+      notifyError(errorText(cause), "versions");
     } finally {
       setBusy(false);
     }
@@ -211,7 +212,7 @@ export function VersionsDialog({ open, onClose, projectId, kind, itemId, name }:
       await api.deleteVersion(projectId, id);
       await load();
     } catch (cause) {
-      setError(errorText(cause));
+      notifyError(errorText(cause), "versions");
     } finally {
       setBusy(false);
     }

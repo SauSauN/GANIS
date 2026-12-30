@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { buildWorldTree, flattenWorldTree, parentCandidates, statusValues, type WorldField } from "@/lib/world";
 import { useWorldStore } from "@/stores/worldStore";
 import type { WorldEntry, WorldModule, WorldSettings } from "@/types";
+import { notifyError } from "@/lib/notify";
 
 const selectClass = cn(fieldClass, "h-9");
 
@@ -185,7 +186,6 @@ export function WorldStatusSelect({
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const values = statusValues(module, settings.lists);
   const options = value && !values.includes(value) ? [...values, value] : values;
@@ -206,14 +206,13 @@ export function WorldStatusSelect({
     }
 
     setBusy(true);
-    setError(null);
     try {
       await setStatusList(projectId, module, [...values, added]);
       onChange(added);
       setAdding(false);
       setDraft("");
     } catch (e) {
-      setError(errorText(e));
+      notifyError(errorText(e), "choice:add");
     } finally {
       setBusy(false);
     }
@@ -248,7 +247,6 @@ export function WorldStatusSelect({
             <X />
           </Button>
         </div>
-        {error && <p className="text-xs text-destructive">{error}</p>}
       </div>
     );
   }

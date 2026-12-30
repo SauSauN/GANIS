@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { cn } from "@/lib/utils";
 import type { GanixCounts, GanixImportMode, GanixPreview } from "@/types";
 import { errorText } from "@/lib/errors";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 const DATE_LOCALES = { fr, en: enUS } as const;
 
@@ -186,11 +187,7 @@ export function GanixImportDialog({ preview, onConfirm, onCancel }: GanixImportD
               {replacing ? t("ganix.import.encryptionNoteReplace") : t("ganix.import.encryptionNote")}
             </p>
 
-            {error && (
-              <p role="alert" className="text-sm text-destructive">
-                {error}
-              </p>
-            )}
+            <FormErrorLine message={error} className="-mt-2 -mb-4" />
           </div>
         )}
 

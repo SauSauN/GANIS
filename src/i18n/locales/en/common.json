@@ -37,13 +37,13 @@
   "validation": {
     "usernameTooShort": "Username must be at least 3 characters long.",
     "usernameTooLong": "Username must not exceed 50 characters.",
-    "usernameInvalidChars": "Username can only contain letters, digits, hyphens and underscores.",
+    "usernameInvalidChars": "Username: only letters, digits, hyphens and underscores.",
     "passwordTooShort": "Password must be at least 12 characters long.",
     "passwordTooLong": "Password must not exceed 128 characters.",
     "passwordNeedsLetterAndDigit": "Password must contain at least one letter and one digit.",
     "passwordMismatch": "The two passwords do not match.",
     "emailInvalid": "This email address is not valid.",
-    "passwordWeak": "This password is too easy to guess: avoid common words (\"password\", \"qwerty\"…) and your username."
+    "passwordWeak": "This password is too common or too close to your username."
   },
   "image": {
     "removeTitle": "Remove this image?",

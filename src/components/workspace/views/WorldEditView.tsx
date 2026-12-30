@@ -46,6 +46,7 @@ import { useWorldEntries, useWorldEntry, useWorldImageUrl, useWorldStore } from 
 import type { WorldModule } from "@/types";
 import { SkeletonSheet } from "@/components/ui/skeleton";
 import { loose } from "@/i18n/loose";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 /**
  * Fiche d'un objet ou d'une espèce, dans son propre onglet. Les
@@ -89,7 +90,6 @@ export function WorldEditView({
   const [showNameError, setShowNameError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [bannerBusy, setBannerBusy] = useState(false);
-  const [bannerError, setBannerError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -129,12 +129,11 @@ export function WorldEditView({
 
   async function pickBanner(file: File) {
     setBannerBusy(true);
-    setBannerError(null);
     try {
       const { data } = await preparePortrait(file, GALLERY_MAX_SIDE);
       await setPortrait(projectId, module, entryId, data);
     } catch (e) {
-      setBannerError(e instanceof PortraitError ? t(`characters:portrait.errors.${e.code}`) : errorText(e));
+      notifyError(e instanceof PortraitError ? t(`characters:portrait.errors.${e.code}`) : errorText(e), "world:banner");
     } finally {
       setBannerBusy(false);
     }
@@ -142,11 +141,10 @@ export function WorldEditView({
 
   async function dropBanner() {
     setBannerBusy(true);
-    setBannerError(null);
     try {
       await removePortrait(projectId, module, entryId);
     } catch (e) {
-      setBannerError(errorText(e));
+      notifyError(errorText(e), "world:banner");
     } finally {
       setBannerBusy(false);
     }
@@ -399,7 +397,6 @@ export function WorldEditView({
           banner={{
             url: imageUrl,
             busy: bannerBusy,
-            error: bannerError,
             onPick: (file) => void pickBanner(file),
             onRemove: () => void dropBanner(),
             frameKey: portraitFrameKey(module, entry.id),
@@ -445,11 +442,7 @@ export function WorldEditView({
           </DialogDescription>
         </DialogHeader>
 
-        {deleteError && (
-          <p role="alert" className="mt-3 text-sm text-destructive">
-            {deleteError}
-          </p>
-        )}
+        <FormErrorLine message={deleteError} />
 
         <DialogFooter className="mt-6 gap-2">
           <Button variant="ghost" disabled={deleting} onClick={() => setConfirmDelete(false)}>

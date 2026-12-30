@@ -13,6 +13,7 @@ import type { useCoherenceAnalysis } from "./useCoherenceAnalysis";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 import { fieldClass as sharedField } from "@/components/ui/field";
 import { loose } from "@/i18n/loose";
+import { FieldErrorLine } from "@/components/common/ErrorLine";
 
 type Analysis = ReturnType<typeof useCoherenceAnalysis>;
 
@@ -186,11 +187,7 @@ export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
           />
         )}
       </Field>
-      {error && (
-        <p className="text-xs text-destructive" role="alert">
-          {t("universe.incomplete")}
-        </p>
-      )}
+      <FieldErrorLine message={error ? t("universe.incomplete") : null} className="mb-0" />
       <div className="flex gap-2 pt-1">
         <Button type="button" onClick={submit}>
           {t("universe.save")}

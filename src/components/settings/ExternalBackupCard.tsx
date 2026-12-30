@@ -14,6 +14,7 @@ import { errorText } from "@/lib/errors";
 import { notifyError, notifyInfo } from "@/lib/notify";
 import { useAuthStore } from "@/stores/authStore";
 import type { ExternalBackupStatus } from "@/types";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 const KEY = "external-backup";
 
@@ -187,11 +188,7 @@ function PasswordDialog({ folder, onCancel, onEnable }: PasswordDialogProps) {
           <FilePasswordFields value={password} disabled={busy} />
         </div>
 
-        {error && (
-          <p role="alert" className="mt-4 text-sm text-destructive">
-            {error}
-          </p>
-        )}
+        <FormErrorLine message={error} />
 
         <DialogFooter className="mt-6 gap-2">
           <Button type="button" variant="ghost" disabled={busy} onClick={onCancel}>

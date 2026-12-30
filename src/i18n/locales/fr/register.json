@@ -8,6 +8,5 @@
   "submit": "Créer le compte",
   "submitting": "Création…",
   "hasAccount": "Déjà un compte ?",
-  "signIn": "Se connecter",
-  "passwordWarning": "Sans lui, vos projets sont irrécupérables."
+  "signIn": "Se connecter"
 }

@@ -18,6 +18,7 @@ import { useProjectLocations } from "@/stores/locationStore";
 import { usePlaceLinkStore } from "@/stores/placeLinkStore";
 import type { CharacterLocationInput } from "@/types";
 import { errorText } from "@/lib/errors";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 interface PlaceLinkDialogProps {
   projectId: string;
@@ -204,11 +205,7 @@ export function PlaceLinkDialog({ projectId, linkId, initial, fixed, onClose }: 
           </Field>
         </div>
 
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
+        <FormErrorLine message={error} className="-mt-2 mb-0" />
 
         {/* Dans l'inspecteur, seulement « Supprimer » (lien existant) : « Enregistrer » de la fiche suffit. */}
         <DialogFooter className={cn("gap-2 pt-1", inPanel && !linkId && "hidden")}>

@@ -23,6 +23,7 @@ import { toast } from "@/stores/toastStore";
 import type { Project } from "@/types";
 import { sectionLabel, sectionSummary } from "./ganixPackageSummary";
 import { textareaClass as sharedArea } from "@/components/ui/field";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 interface GanixPackageExportDialogProps {
   /** Projet dont on exporte les modèles ; `null` ferme la fenêtre. */
@@ -270,11 +271,7 @@ export function GanixPackageExportDialog({ project, onClose }: GanixPackageExpor
               ))}
             </fieldset>
 
-            {error && (
-              <p role="alert" className="text-sm text-destructive">
-                {error}
-              </p>
-            )}
+            <FormErrorLine message={error} className="-mt-2 -mb-4" />
           </div>
         )}
 

@@ -12,8 +12,7 @@
   },
   "password": {
     "label": "Password",
-    "hint": "At least 12 characters, with one letter and one digit. A short phrase works well (for example \"purple quill 7\").",
-    "warning": "Without it, your projects can't be recovered."
+    "hint": "At least 12 characters, with one letter and one digit. A short phrase works well (for example \"purple quill 7\")."
   },
   "confirm": "Confirm password",
   "submit": "Create my account",

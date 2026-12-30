@@ -28,6 +28,7 @@ import { useSheetPreview } from "@/stores/sheetPreviewStore";
 import { DockShell } from "@/components/common/SheetDock";
 import { SkeletonSheet } from "@/components/ui/skeleton";
 import { loose } from "@/i18n/loose";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 interface CharacterEditViewProps {
   projectId: string;
@@ -68,7 +69,6 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
   const [showNameError, setShowNameError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [portraitBusy, setPortraitBusy] = useState(false);
-  const [portraitError, setPortraitError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -120,13 +120,12 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
 
   async function pickPortrait(file: File) {
     setPortraitBusy(true);
-    setPortraitError(null);
 
     try {
       const { data } = await preparePortrait(file);
       await setPortrait(projectId, characterId, data);
     } catch (e) {
-      setPortraitError(e instanceof PortraitError ? t(`portrait.errors.${e.code}`) : errorText(e));
+      notifyError(e instanceof PortraitError ? t(`portrait.errors.${e.code}`) : errorText(e), "character:portrait");
     } finally {
       setPortraitBusy(false);
     }
@@ -134,12 +133,11 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
 
   async function dropPortrait() {
     setPortraitBusy(true);
-    setPortraitError(null);
 
     try {
       await removePortrait(projectId, characterId);
     } catch (e) {
-      setPortraitError(errorText(e));
+      notifyError(errorText(e), "character:portrait");
     } finally {
       setPortraitBusy(false);
     }
@@ -360,7 +358,6 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
             colorKey: character.id,
             url: portraitUrl,
             busy: portraitBusy,
-            error: portraitError,
             onPick: (file) => void pickPortrait(file),
             onRemove: () => void dropPortrait(),
             frameKey: portraitFrameKey("character", character.id),
@@ -387,11 +384,7 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
           <DialogDescription>{t("edit.deleteDescription")}</DialogDescription>
         </DialogHeader>
 
-        {deleteError && (
-          <p role="alert" className="mt-3 text-sm text-destructive">
-            {deleteError}
-          </p>
-        )}
+        <FormErrorLine message={deleteError} />
 
         <DialogFooter className="mt-6 gap-2">
           <Button variant="ghost" disabled={deleting} onClick={() => setConfirmDelete(false)}>

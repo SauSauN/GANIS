@@ -30,6 +30,7 @@ import { errorText } from "@/lib/errors";
 import { CollapsibleCard, ColorField, ContrastRow, type SectionId } from "./FormFields";
 import { EditorFrame } from "./EditorFrame";
 import { readStoredJson, writeStored } from "@/lib/storage";
+import { FieldErrorLine, FormErrorLine } from "@/components/common/ErrorLine";
 
 /** Formulaire de l'éditeur de thème : informations, couleurs, relations, forme et aperçu. */
 type Mode = "light" | "dark";
@@ -258,11 +259,7 @@ export function ThemeForm({ initial, starters }: { initial: FormInitial; starter
                   aria-invalid={submitted && nameMissing}
                   aria-describedby={submitted && nameMissing ? "theme-name-error" : undefined}
                 />
-                {submitted && nameMissing && (
-                  <p id="theme-name-error" className="text-xs text-destructive">
-                    {t("editor.nameRequired")}
-                  </p>
-                )}
+                <FieldErrorLine id="theme-name-error" message={submitted && nameMissing ? t("editor.nameRequired") : null} />
               </div>
               <div className="space-y-2">
                 <div className="flex items-baseline justify-between gap-2">
@@ -434,11 +431,7 @@ export function ThemeForm({ initial, starters }: { initial: FormInitial; starter
           </div>
           {/* Actions de l'éditeur, placées sous la carte Lisibilité. */}
           <div className="space-y-3">
-            {(submitted && hasErrors) || error ? (
-              <p role="alert" className="text-sm text-destructive">
-                {submitted && hasErrors ? t("editor.fixErrors") : error}
-              </p>
-            ) : null}
+            <FormErrorLine message={submitted && hasErrors ? t("editor.fixErrors") : error} className="my-0 mb-3" />
             <div className="flex flex-wrap justify-end gap-2">
               <Button type="button" variant="ghost" onClick={() => navigate("/packages?view=installed")} disabled={saving}>
                 {t("editor.cancel")}

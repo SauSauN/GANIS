@@ -19,6 +19,8 @@ import { cn } from "@/lib/utils";
 import { useMangaStore } from "@/stores/mangaStore";
 import type { ExtraPageKind, ExtraPagePlacement, MangaExtraPage, ProductionStage } from "@/types";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
+import { FormErrorLine } from "@/components/common/ErrorLine";
+import { notifyError } from "@/lib/notify";
 
 /*
  * Briques de la fabrication d'un manga, partagées par le chemin de fer et le
@@ -301,11 +303,7 @@ export function ExtraPageDialog({ projectId, volumeId, extra, volumeExtras, onCl
           </div>
         </div>
 
-        {error && (
-          <p role="alert" className="mt-4 text-sm text-destructive">
-            {error}
-          </p>
-        )}
+        <FormErrorLine message={error} />
 
         <DialogFooter className="mt-6 gap-2">
           <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
@@ -331,14 +329,12 @@ export function ExtrasManager({ projectId, volumeId, extras }: { projectId: stri
   const reorderExtras = useMangaStore((s) => s.reorderExtras);
   const deleteExtra = useMangaStore((s) => s.deleteExtra);
   const [editing, setEditing] = useState<MangaExtraPage | null | undefined>(undefined);
-  const [error, setError] = useState<string | null>(null);
 
   const run = async (action: () => Promise<void>) => {
-    setError(null);
     try {
       await action();
     } catch (cause) {
-      setError(errorText(cause));
+      notifyError(errorText(cause), "manga:extras");
     }
   };
 
@@ -367,11 +363,6 @@ export function ExtrasManager({ projectId, volumeId, extras }: { projectId: stri
 
   return (
     <div className="space-y-3">
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
       {empty ? (
         <p className="text-sm text-muted-foreground">{t("extras.none")}</p>
       ) : (

@@ -12,6 +12,7 @@ import { fileNameOf } from "@/lib/notify";
 import { toast } from "@/stores/toastStore";
 import type { Project } from "@/types";
 import { SheetPicker } from "./SheetPicker";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 interface GanixDataExportDialogProps {
   /** Projet dont on exporte des fiches ; `null` ferme la fenêtre. */
@@ -137,11 +138,7 @@ export function GanixDataExportDialog({ project, onClose }: GanixDataExportDialo
             </>
           )}
 
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
+          <FormErrorLine message={error} className="my-0" />
         </div>
 
         <DialogFooter band className="gap-2">

@@ -26,6 +26,7 @@ import { InfoTip } from "@/components/common/InfoTip";
 import { IconSwap } from "@/components/common/IconSwap";
 import { useInspectorSlot } from "@/components/ui/inspectorSlot";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle, keepFocusInside } from "@/components/ui/dialog";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 interface RelationDialogProps {
   projectId: string;
@@ -509,11 +510,7 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
             )}
           </section>
 
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
+          <FormErrorLine message={error} className="my-0" />
         </div>
 
         {/* Pied, hors de l'inspecteur seulement : là, « Enregistrer » et « Rompre » sont dans la barre du bas de la fiche. */}

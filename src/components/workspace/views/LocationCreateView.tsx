@@ -65,7 +65,6 @@ export function LocationCreateView({ projectId, feature, onOpenFeature }: Locati
   const [showNameError, setShowNameError] = useState(false);
   const [banner, setBanner] = useState<PendingBanner | null>(null);
   const [bannerBusy, setBannerBusy] = useState(false);
-  const [bannerError, setBannerError] = useState<string | null>(null);
   const [gallery, setGallery] = useState<PendingImage[]>([]);
   const [saving, setSaving] = useState(false);
   // Erreurs en notification : la page ne bouge pas.
@@ -108,7 +107,6 @@ export function LocationCreateView({ projectId, feature, onOpenFeature }: Locati
     // Le lieu parent est gardé : on crée souvent plusieurs lieux au même endroit.
     setDraft(emptyLocationDraft("", draft.parentId));
     setBanner(null);
-    setBannerError(null);
     setGallery([]);
     setShowNameError(false);
     setError(null);
@@ -166,13 +164,12 @@ export function LocationCreateView({ projectId, feature, onOpenFeature }: Locati
 
   async function pickBanner(file: File) {
     setBannerBusy(true);
-    setBannerError(null);
 
     try {
       const { data, mime } = await preparePortrait(file, GALLERY_MAX_SIDE);
       setBanner({ data, url: `data:${mime};base64,${data}` });
     } catch (e) {
-      setBannerError(t(`characters:portrait.errors.${e instanceof PortraitError ? e.code : "unreadable"}`));
+      notifyError(t(`characters:portrait.errors.${e instanceof PortraitError ? e.code : "unreadable"}`), "location:banner");
     } finally {
       setBannerBusy(false);
     }
@@ -289,7 +286,6 @@ export function LocationCreateView({ projectId, feature, onOpenFeature }: Locati
           banner={{
             url: banner?.url ?? null,
             busy: bannerBusy,
-            error: bannerError,
             onPick: (file) => void pickBanner(file),
             onRemove: () => setBanner(null),
           }}

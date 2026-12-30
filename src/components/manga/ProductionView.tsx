@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils";
 import { useExtraPages, useMangaStore } from "@/stores/mangaStore";
 import type { MangaExtraPage, ProductionStage, Project, StructureNode } from "@/types";
 import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
+import { notifyError } from "@/lib/notify";
 
 interface ProductionViewProps {
   project: Project;
@@ -63,7 +64,6 @@ export function ProductionView({ project, feature, onOpenFeature }: ProductionVi
   const extraName = useExtraName();
   const [volumeId, setVolumeId] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const levelCount = structure?.levels.length ?? 0;
   const groups = useMemo(() => (structure ? pagesByVolume(structure.nodes, levelCount) : []), [structure, levelCount]);
@@ -105,7 +105,6 @@ export function ProductionView({ project, feature, onOpenFeature }: ProductionVi
 
   async function apply(targets: Row[], stage: ProductionStage | null) {
     setBusy(true);
-    setError(null);
     try {
       await setStage(
         project.id,
@@ -114,7 +113,7 @@ export function ProductionView({ project, feature, onOpenFeature }: ProductionVi
         stage,
       );
     } catch (cause) {
-      setError(errorText(cause));
+      notifyError(errorText(cause), "manga:production");
     } finally {
       setBusy(false);
     }
@@ -213,9 +212,9 @@ export function ProductionView({ project, feature, onOpenFeature }: ProductionVi
 
   return (
     <PageShell title={feature.label} info={t("production.info")} actions={headerActions}>
-      {(error || extrasError) && (
+      {extrasError && (
         <p role="alert" className="mb-4 text-sm text-destructive">
-          {error ?? extrasError}
+          {extrasError}
         </p>
       )}
 

@@ -37,6 +37,7 @@ import { IconSwap } from "@/components/common/IconSwap";
 import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 import { fieldBase } from "@/components/ui/field";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 /**
  * Au-delà de ce nombre de lignes affichées, le plan ne crée que les lignes
@@ -690,11 +691,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
               />
             </div>
 
-            {draftError && (
-              <p role="alert" className="text-sm text-destructive">
-                {draftError}
-              </p>
-            )}
+            <FormErrorLine message={draftError} className="-mt-2 mb-2" />
 
             <div className="flex gap-2">
               <Button type="submit" size="sm" disabled={!dirty}>

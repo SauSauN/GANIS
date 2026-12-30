@@ -15,6 +15,7 @@ import { saveEntries, useUnsavedStore } from "@/lib/unsavedChanges";
 import { useAuthStore } from "@/stores/authStore";
 import { usePlotStore } from "@/stores/plotStore";
 import { ignoreError } from "@/lib/problemReport";
+import { FieldErrorLine } from "@/components/common/ErrorLine";
 
 /** Gestes qui comptent comme une activité. */
 const ACTIVITY_EVENTS = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"] as const;
@@ -258,11 +259,8 @@ export function IdleLock() {
             aria-describedby={error ? "idle-lock-error" : undefined}
             onChange={(e) => setPassword(e.target.value)}
           />
-          {error && (
-            <p id="idle-lock-error" role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
+          {/* Trois lignes : le refus de connexion est un long message. */}
+          <FieldErrorLine id="idle-lock-error" message={error} className="min-h-12" />
         </div>
 
         <div className="flex flex-col gap-2">

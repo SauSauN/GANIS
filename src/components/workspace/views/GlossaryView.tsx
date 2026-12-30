@@ -24,6 +24,8 @@ import type { GlossaryInput, GlossaryLink, GlossaryLinkKind, GlossaryTerm } from
 import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 import { CheckListSelect } from "@/components/common/CheckListSelect";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
+import { FieldErrorLine, FormErrorLine } from "@/components/common/ErrorLine";
+import { notifyError } from "@/lib/notify";
 
 /** Limites appliquées aussi côté Rust (voir `glossary_service.rs`). */
 const MAX_TERM = 200;
@@ -124,7 +126,6 @@ export function GlossaryView({ projectId, feature, onOpenFeature }: GlossaryView
   const [category, setCategory] = useState<string | null>(null);
   /** Terme ouvert dans la fenêtre : `null` pour un nouveau, absent si fermée. */
   const [editing, setEditing] = useState<GlossaryTerm | null | undefined>(undefined);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
   const groupRefs = useRef(new Map<string, HTMLElement>());
 
   const categories = useMemo(() => categoriesOf(terms), [terms]);
@@ -163,11 +164,10 @@ export function GlossaryView({ projectId, feature, onOpenFeature }: GlossaryView
   }
 
   async function remove(term: GlossaryTerm) {
-    setDeleteError(null);
     try {
       await deleteTerm(projectId, term.id);
     } catch (cause) {
-      setDeleteError(errorText(cause));
+      notifyError(errorText(cause), "glossary");
     }
   }
 
@@ -248,11 +248,6 @@ export function GlossaryView({ projectId, feature, onOpenFeature }: GlossaryView
             {t("retry")}
           </Button>
         </div>
-      )}
-      {deleteError && (
-        <p role="alert" className="mb-4 text-sm text-destructive">
-          {deleteError}
-        </p>
       )}
 
       {!loaded && error ? null : !loaded ? (
@@ -452,6 +447,7 @@ function TermDialog({ projectId, term, categories, sheets, loaded, onClose }: Te
     () => term?.links.filter((link) => !loaded[link.kind] || sheets[link.kind].some((sheet) => sheet.id === link.id)) ?? [],
   );
   const [busy, setBusy] = useState(false);
+  const [termMissing, setTermMissing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const linked = new Set(links.map(sheetKey));
@@ -461,7 +457,8 @@ function TermDialog({ projectId, term, categories, sheets, loaded, onClose }: Te
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!name.trim()) {
-      setError(t("form.termRequired"));
+      setTermMissing(true);
+      document.getElementById("glossary-term")?.focus();
       return;
     }
     const input: GlossaryInput = { term: name.trim(), category: category.trim(), definition: definition.trim(), links };
@@ -501,9 +498,15 @@ function TermDialog({ projectId, term, categories, sheets, loaded, onClose }: Te
                 maxLength={MAX_TERM}
                 autoFocus
                 required
-                onChange={(e) => setName(e.target.value)}
+                aria-invalid={termMissing ? true : undefined}
+                aria-describedby={termMissing ? "glossary-term-error" : undefined}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setTermMissing(false);
+                }}
                 placeholder={t("form.termPlaceholder")}
               />
+              <FieldErrorLine id="glossary-term-error" message={termMissing ? t("form.termRequired") : null} />
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="glossary-category">{t("form.category")}</Label>
@@ -582,11 +585,7 @@ function TermDialog({ projectId, term, categories, sheets, loaded, onClose }: Te
           </div>
         </div>
 
-        {error && (
-          <p role="alert" className="mt-4 text-sm text-destructive">
-            {error}
-          </p>
-        )}
+        <FormErrorLine message={error} />
 
         <DialogFooter className="mt-6 gap-2">
           <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>

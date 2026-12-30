@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { errorText } from "@/lib/errors";
+import { FieldErrorLine } from "@/components/common/ErrorLine";
 
 interface GanixUnlockDialogProps {
   /** Nom du `.ganix` protégé. */
@@ -55,11 +56,7 @@ export function GanixUnlockDialog({ fileName, onUnlock, onCancel }: GanixUnlockD
             aria-describedby="ganix-unlock-error"
             onChange={(event) => setPassword(event.target.value)}
           />
-          {error && (
-            <p id="ganix-unlock-error" role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
+          <FieldErrorLine id="ganix-unlock-error" message={error} />
         </div>
 
         <DialogFooter className="mt-6 gap-2">

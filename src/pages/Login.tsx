@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { EMAIL_RECOVERY_ENABLED } from "@/lib/emailRecovery";
 import { RECOVERY_KEY_ENABLED } from "@/lib/recoveryKey";
 import { useAuthStore } from "@/stores/authStore";
+import { FieldErrorLine } from "@/components/common/ErrorLine";
 
 type LoginIssue = "usernameRequired" | "passwordRequired";
 
@@ -33,10 +34,12 @@ export default function Login() {
 
     if (!username.trim()) {
       setLocalIssue("usernameRequired");
+      document.getElementById("username")?.focus();
       return;
     }
     if (!password) {
       setLocalIssue("passwordRequired");
+      document.getElementById("password")?.focus();
       return;
     }
 
@@ -57,8 +60,9 @@ export default function Login() {
     navigate("/dashboard", { replace: true });
   }
 
-  // Les erreurs renvoyées par Rust restent pour l'instant en français.
-  const shownError = localIssue ? t(`errors.${localIssue}`) : error;
+  const usernameError = localIssue === "usernameRequired" ? t("errors.usernameRequired") : null;
+  // Sous le mot de passe, aussi, l'échec de la connexion (Rust, encore en français).
+  const passwordError = localIssue === "passwordRequired" ? t("errors.passwordRequired") : localIssue ? null : error;
 
   if (pendingRecoveryKey) {
     return (
@@ -79,7 +83,7 @@ export default function Login() {
 
   return (
     <main className="relative flex flex-1 items-center justify-center bg-background px-4 py-6">
-      <Card className="w-full max-w-sm">
+      <Card className="w-full max-w-md">
         <form onSubmit={onSubmit}>
           <CardHeader>
             <CardTitle>{t("title")}</CardTitle>
@@ -94,8 +98,14 @@ export default function Login() {
                 placeholder={t("common:placeholders.username")}
                 autoComplete="username"
                 value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                aria-invalid={usernameError ? true : undefined}
+                aria-describedby={usernameError ? "username-error" : undefined}
+                onChange={(e) => {
+                  setUsername(e.target.value);
+                  if (usernameError) setLocalIssue(null);
+                }}
               />
+              <FieldErrorLine id="username-error" message={usernameError} />
             </div>
             <div className="space-y-2">
               <div className="flex items-baseline justify-between gap-2">
@@ -115,15 +125,16 @@ export default function Login() {
                 type="password"
                 autoComplete="current-password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                aria-invalid={localIssue === "passwordRequired" ? true : undefined}
+                aria-describedby={passwordError ? "password-error" : undefined}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (localIssue === "passwordRequired") setLocalIssue(null);
+                }}
               />
+              {/* Deux lignes : le refus de connexion est un long message. */}
+              <FieldErrorLine id="password-error" message={passwordError} className="min-h-8" />
             </div>
-
-            {shownError && (
-              <p role="alert" className="text-sm text-destructive">
-                {shownError}
-              </p>
-            )}
           </CardContent>
 
           <CardFooter className="mt-4 flex-col gap-3">

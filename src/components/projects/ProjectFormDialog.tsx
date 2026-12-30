@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS, type Project, type ProjectStatus, type ProjectType } from "@/types";
 import { fieldBase } from "@/components/ui/field";
+import { FieldErrorLine, FormErrorLine } from "@/components/common/ErrorLine";
 
 export interface ProjectFormValues {
   name: string;
@@ -24,13 +25,18 @@ const MAX_NAME_LENGTH = 200;
 const MAX_DESCRIPTION_LENGTH = 5000;
 
 /**
- * Erreur affichée sous le formulaire.
+ * Erreur du formulaire, affichée sous le champ concerné (`field`), ou en
+ * bas quand elle ne vient pas d'un champ (échec de l'enregistrement).
  *
  * On garde une clé (pas le texte) : le message suit la langue si elle
  * change pendant qu'il est affiché. `text` ne sert qu'aux erreurs
  * renvoyées par Rust (encore en français).
  */
-type FormError = { key: "nameRequired" | "nameTooLong" | "descriptionTooLong" | "failed" } | { text: string };
+type FormError =
+  | { field: "name"; key: "nameRequired" | "nameTooLong" }
+  | { field: "description"; key: "descriptionTooLong" }
+  | { field: null; key: "failed" }
+  | { field: null; text: string };
 
 const fieldClass = fieldBase;
 
@@ -72,6 +78,19 @@ function ProjectForm({ project, onSubmit, onClose }: ProjectFormProps) {
   const [status, setStatus] = useState<ProjectStatus>(project?.status ?? "preparing");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<FormError | null>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const descriptionRef = useRef<HTMLTextAreaElement>(null);
+
+  /** Signale l'erreur d'un champ et y ramène le curseur. */
+  function failField(next: Extract<FormError, { field: "name" | "description" }>) {
+    setError(next);
+    (next.field === "name" ? nameRef : descriptionRef).current?.focus();
+  }
+
+  /** Efface l'erreur d'un champ dès qu'on le corrige. */
+  function clearFieldError(field: "name" | "description") {
+    setError((current) => (current?.field === field ? null : current));
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -81,17 +100,17 @@ function ProjectForm({ project, onSubmit, onClose }: ProjectFormProps) {
     const trimmedDescription = description.trim();
 
     if (!trimmedName) {
-      setError({ key: "nameRequired" });
+      failField({ field: "name", key: "nameRequired" });
       return;
     }
 
     if (trimmedName.length > MAX_NAME_LENGTH) {
-      setError({ key: "nameTooLong" });
+      failField({ field: "name", key: "nameTooLong" });
       return;
     }
 
     if (trimmedDescription.length > MAX_DESCRIPTION_LENGTH) {
-      setError({ key: "descriptionTooLong" });
+      failField({ field: "description", key: "descriptionTooLong" });
       return;
     }
 
@@ -106,7 +125,7 @@ function ProjectForm({ project, onSubmit, onClose }: ProjectFormProps) {
       });
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? { text: e.message } : { key: "failed" });
+      setError(e instanceof Error ? { field: null, text: e.message } : { field: null, key: "failed" });
     } finally {
       setSubmitting(false);
     }
@@ -119,6 +138,8 @@ function ProjectForm({ project, onSubmit, onClose }: ProjectFormProps) {
       : t(`form.errors.${error.key}`, {
           max: error.key === "descriptionTooLong" ? MAX_DESCRIPTION_LENGTH : MAX_NAME_LENGTH,
         });
+  const nameError = error?.field === "name" ? errorMessage : null;
+  const descriptionError = error?.field === "description" ? errorMessage : null;
 
   return (
     <DialogContent>
@@ -131,19 +152,39 @@ function ProjectForm({ project, onSubmit, onClose }: ProjectFormProps) {
         <div className="mt-4 space-y-4">
           <div className="space-y-2">
             <Label htmlFor="project-name">{t("form.name.label")}</Label>
-            <Input id="project-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("form.name.placeholder")} autoFocus />
+            <Input
+              ref={nameRef}
+              id="project-name"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                clearFieldError("name");
+              }}
+              placeholder={t("form.name.placeholder")}
+              aria-invalid={nameError ? true : undefined}
+              aria-describedby={nameError ? "project-name-error" : undefined}
+              autoFocus
+            />
+            <FieldErrorLine id="project-name-error" message={nameError} />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="project-description">{t("form.description.label")}</Label>
             <textarea
+              ref={descriptionRef}
               id="project-description"
               rows={3}
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={(e) => {
+                setDescription(e.target.value);
+                clearFieldError("description");
+              }}
               placeholder={t("form.description.placeholder")}
+              aria-invalid={descriptionError ? true : undefined}
+              aria-describedby={descriptionError ? "project-description-error" : undefined}
               className={`${fieldClass} resize-none py-2`}
             />
+            <FieldErrorLine id="project-description-error" message={descriptionError} />
           </div>
 
           <div className="space-y-2">
@@ -170,11 +211,7 @@ function ProjectForm({ project, onSubmit, onClose }: ProjectFormProps) {
             </div>
           )}
 
-          {errorMessage && (
-            <p role="alert" className="text-sm text-destructive">
-              {errorMessage}
-            </p>
-          )}
+          <FormErrorLine message={error?.field === null ? errorMessage : null} className="-mt-2" />
         </div>
 
         <DialogFooter className="mt-6 gap-2">

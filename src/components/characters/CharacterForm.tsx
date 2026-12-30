@@ -30,13 +30,13 @@ import type { CharacterDetailLevel } from "@/types";
 import { InfoTip } from "@/components/common/InfoTip";
 import { readStoredJson, writeStored } from "@/lib/storage";
 import { loose } from "@/i18n/loose";
+import { FieldErrorLine } from "@/components/common/ErrorLine";
 
 export interface PortraitControls {
   /** Clé de couleur des initiales (identifiant du personnage, ou provisoire). */
   colorKey: string;
   url: string | null;
   busy?: boolean;
-  error?: string | null;
   onPick: (file: File) => void;
   onRemove: () => void;
   /** Clé du cadrage (fiche enregistrée) : un clic sur l'image l'ouvre en grand pour la cadrer, la remplacer ou la retirer. */
@@ -333,11 +333,7 @@ export function CharacterSheet({
               onChange={(e) => set("lastName", e.target.value.toLocaleUpperCase())}
             />
           </div>
-          {nameError && (
-            <p role="alert" className="text-sm text-destructive">
-              {nameError}
-            </p>
-          )}
+          <FieldErrorLine message={nameError} />
         </div>
       </Fragment>
     );
@@ -393,7 +389,6 @@ export function CharacterSheet({
             name={name}
             url={portrait.url}
             busy={portrait.busy}
-            error={portrait.error}
             disabled={disabled}
             frame
             ringColors={palette}
@@ -433,7 +428,6 @@ export function CharacterSheet({
               name={name}
               url={portrait.url}
               busy={portrait.busy}
-              error={portrait.error}
               disabled={disabled}
               frame
               ringColors={palette}
