@@ -19,7 +19,7 @@ import { useStructureStore } from "@/stores/structureStore";
 import { useSynopsisStore } from "@/stores/synopsisStore";
 import { useProjectLogoStore } from "@/stores/projectLogoStore";
 import type { GanixImportMode, GanixImportOutcome, Project, ProjectStatus, ProjectType, ProjectVisibility, VisibilityChange } from "@/types";
-import { messageOf } from "@/stores/helpers";
+import { createReader, messageOf } from "@/stores/helpers";
 import { ignoreError } from "@/lib/problemReport";
 
 export interface OpenFailure {
@@ -133,6 +133,9 @@ function upsert(projects: Project[], project: Project): Project[] {
   return exists ? projects.map((item) => (item.id === project.id ? project : item)) : [project, ...projects];
 }
 
+const projectReader = createReader(() => [useProjectStore.getState().projects]);
+const trashReader = createReader(() => [useProjectStore.getState().trash]);
+
 export const useProjectStore = create<ProjectState>((set, get) => {
   /**
    * Action refusée : l'erreur est relancée, et l'écran qui l'a demandée
@@ -166,20 +169,15 @@ export const useProjectStore = create<ProjectState>((set, get) => {
         error: null,
       });
 
-      try {
-        const projects = await api.listProjects();
-
-        set({
-          projects,
-          loading: false,
-          error: null,
-        });
-      } catch (error) {
-        set({
-          loading: false,
-          error: messageOf(error, i18n.t("errors:load.projects")),
-        });
-      }
+      await projectReader.read(
+        () => api.listProjects(),
+        (projects) => {
+          set({ projects, loading: false, error: null });
+        },
+        (error) => {
+          set({ loading: false, error: messageOf(error, i18n.t("errors:load.projects")) });
+        },
+      );
     },
 
     createProject: async (input) => {
@@ -341,13 +339,16 @@ export const useProjectStore = create<ProjectState>((set, get) => {
     fetchTrash: async () => {
       set({ trashLoading: true });
 
-      try {
-        const trash = await api.listProjectTrash();
-        set({ trash, trashLoading: false });
-      } catch (error) {
-        set({ trashLoading: false });
-        throw error;
-      }
+      await trashReader.read(
+        () => api.listProjectTrash(),
+        (trash) => {
+          set({ trash, trashLoading: false });
+        },
+        (error) => {
+          set({ trashLoading: false });
+          throw error;
+        },
+      );
     },
 
     restoreProjects: async (ids) => {
@@ -452,6 +453,8 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       // Caches d'images déchiffrées et autres stores inscrits (manga, série…).
       forgetSessionCaches();
 
+      projectReader.cancel();
+      trashReader.cancel();
       set(initial);
     },
   };

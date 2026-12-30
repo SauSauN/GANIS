@@ -6,6 +6,7 @@ import { normalizePlot, type PlotData, type PlotSelection } from "@/lib/plot";
 import { createSaveQueue } from "@/lib/saveQueue";
 import { readStoredDocument } from "@/lib/storedDocument";
 import { errorText } from "@/lib/errors";
+import { createReader } from "@/stores/helpers";
 
 /*
  * Trame du projet ouvert (voir `lib/plot.ts`).
@@ -53,7 +54,9 @@ interface PlotState {
 
 let lastKey: string | null = null;
 let lastTime = 0;
-let requestId = 0;
+/** Écritures finies : une lecture commencée avant l'une d'elles est refaite. */
+let written = 0;
+const reader = createReader(() => [written]);
 
 const mainName = () => i18n.t("plot:defaults.mainLane");
 
@@ -65,7 +68,10 @@ function clone(data: PlotData): PlotData {
 const queue = createSaveQueue<PlotData>({
   prefix: "plot",
   delay: SAVE_DELAY,
-  write: (projectId, _itemId, data) => api.updatePlot(projectId, JSON.stringify(data)),
+  write: async (projectId, _itemId, data) => {
+    await api.updatePlot(projectId, JSON.stringify(data));
+    written++;
+  },
   failed: (error) => errorText(error, "errors:load.plot"),
 });
 
@@ -84,25 +90,25 @@ export const usePlotStore = create<PlotState>((set, get) => ({
   load: async (projectId) => {
     const state = get();
     if (state.projectId === projectId && (state.data || state.loading)) return;
-    const id = ++requestId;
     set({ projectId, loading: true, error: null, data: null, undoStack: [], redoStack: [], selection: null });
-    try {
-      const plot = await api.getPlot(projectId);
-      if (id !== requestId) return;
-      // Ce qui n'a pas encore pu être écrit l'emporte sur la version lue.
-      const waiting = queue.waiting(projectId, "");
-      const raw = readStoredDocument(plot.data);
-      // Illisible : signalée, sans trame vide que le prochain geste
-      // enregistrerait par-dessus (`mutate` n'agit pas sans `data`).
-      if (!waiting && (!raw || (raw.lanes !== undefined && !Array.isArray(raw.lanes)))) {
-        set({ loading: false, error: i18n.t("plot:unreadable") });
-        return;
-      }
-      set({ data: waiting ? clone(waiting) : normalizePlot(raw, mainName()), loading: false });
-    } catch (error) {
-      if (id !== requestId) return;
-      set({ loading: false, error: errorText(error, "errors:load.plot") });
-    }
+    await reader.read(
+      () => api.getPlot(projectId),
+      (plot) => {
+        // Ce qui n'a pas encore pu être écrit l'emporte sur la version lue.
+        const waiting = queue.waiting(projectId, "");
+        const raw = readStoredDocument(plot.data);
+        // Illisible : signalée, sans trame vide que le prochain geste
+        // enregistrerait par-dessus (`mutate` n'agit pas sans `data`).
+        if (!waiting && (!raw || (raw.lanes !== undefined && !Array.isArray(raw.lanes)))) {
+          set({ loading: false, error: i18n.t("plot:unreadable") });
+          return;
+        }
+        set({ data: waiting ? clone(waiting) : normalizePlot(raw, mainName()), loading: false });
+      },
+      (error) => {
+        set({ loading: false, error: errorText(error, "errors:load.plot") });
+      },
+    );
   },
 
   mutate: (projectId, fn, options = {}) => {
@@ -159,7 +165,7 @@ export const usePlotStore = create<PlotState>((set, get) => ({
 
   reload: async (projectId) => {
     if (get().projectId !== projectId) return;
-    requestId++;
+    reader.cancel();
     // La version restaurée remplace ce qui n'avait pas encore été écrit.
     queue.forget(projectId, "");
     set({ data: null, loading: false, projectId: null });
@@ -169,7 +175,7 @@ export const usePlotStore = create<PlotState>((set, get) => ({
   reset: () => {
     // Dernier enregistrement de la trame du projet qu'on quitte.
     void queue.flush();
-    requestId++;
+    reader.cancel();
     lastKey = null;
     set({
       projectId: null,

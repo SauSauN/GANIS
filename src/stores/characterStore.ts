@@ -10,7 +10,7 @@ import { useWorldLinkStore } from "@/stores/worldLinkStore";
 import { useWorldStore } from "@/stores/worldStore";
 import { useRelationStore } from "@/stores/relationStore";
 import type { Character, CharacterDetailLevel, CharacterInput, CharacterListKey, CharacterSettings } from "@/types";
-import { messageOf, replaceById } from "@/stores/helpers";
+import { createReader, messageOf, replaceById } from "@/stores/helpers";
 import { onTrashRestored, registerNames } from "@/lib/trashEvents";
 
 /*
@@ -73,7 +73,11 @@ interface CharacterState {
 }
 
 /** Numéro du dernier chargement de liste : seule la dernière réponse compte. */
-let latestFetch = 0;
+/** Lecture en cours : refaite si un enregistrement passe devant. */
+const reader = createReader(() => {
+  const { characters, detailLevel, lists, powersEnabled } = useCharacterStore.getState();
+  return [characters, detailLevel, lists, powersEnabled];
+});
 
 /** Photos en cours de chargement (`id@version`) : pas de demande en double. */
 const loadingPortraits = new Set<string>();
@@ -104,7 +108,6 @@ export const useCharacterStore = create<CharacterState>((set, get) => {
     portraits: {},
 
     fetchCharacters: async (projectId) => {
-      const request = ++latestFetch;
       const sameProject = get().projectId === projectId;
 
       set({
@@ -119,28 +122,26 @@ export const useCharacterStore = create<CharacterState>((set, get) => {
         error: null,
       });
 
-      try {
-        const [characters, settings] = await Promise.all([api.listCharacters(projectId), api.getCharacterSettings(projectId)]);
-
-        if (request !== latestFetch) return;
-
-        set({
-          characters,
-          detailLevel: settings.detailLevel,
-          lists: settings.lists,
-          listsDamaged: settings.damaged?.includes("lists") ?? false,
-          powersEnabled: settings.powersEnabled,
-          loaded: true,
-          loading: false,
-        });
-      } catch (error) {
-        if (request !== latestFetch) return;
-
-        set({
-          loading: false,
-          error: messageOf(error, i18n.t("errors:load.characters")),
-        });
-      }
+      await reader.read(
+        () => Promise.all([api.listCharacters(projectId), api.getCharacterSettings(projectId)]),
+        ([characters, settings]) => {
+          set({
+            characters,
+            detailLevel: settings.detailLevel,
+            lists: settings.lists,
+            listsDamaged: settings.damaged?.includes("lists") ?? false,
+            powersEnabled: settings.powersEnabled,
+            loaded: true,
+            loading: false,
+          });
+        },
+        (error) => {
+          set({
+            loading: false,
+            error: messageOf(error, i18n.t("errors:load.characters")),
+          });
+        },
+      );
     },
 
     setDetailLevel: async (projectId, level) => {
@@ -265,7 +266,7 @@ export const useCharacterStore = create<CharacterState>((set, get) => {
     },
 
     reset: () => {
-      latestFetch++;
+      reader.cancel();
       loadingPortraits.clear();
 
       set({

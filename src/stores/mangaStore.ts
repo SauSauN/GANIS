@@ -8,6 +8,7 @@ import type { ExtraPageInput, ExtraPagePlacement, ExtraPageUpdate, MangaExtraPag
 import { errorText } from "@/lib/errors";
 import { onSessionEnd } from "@/lib/sessionCache";
 import { onTrashRestored } from "@/lib/trashEvents";
+import { createReader } from "@/stores/helpers";
 
 /*
  * Scénario de manga du projet ouvert : seuils d'alerte du volume de texte,
@@ -46,6 +47,10 @@ interface MangaState {
 
 const mine = (state: MangaState, projectId: string) => state.projectId === projectId;
 
+const settingsReader = createReader(() => [useMangaStore.getState().settings]);
+const panelsReader = createReader(() => [useMangaStore.getState().panels]);
+const extrasReader = createReader(() => [useMangaStore.getState().extras]);
+
 export const useMangaStore = create<MangaState>((set, get) => ({
   projectId: null,
   settings: null,
@@ -56,12 +61,15 @@ export const useMangaStore = create<MangaState>((set, get) => ({
 
   fetchSettings: async (projectId) => {
     if (!mine(get(), projectId)) set({ projectId, settings: null, panels: null, error: null, extras: null, extrasError: null });
-    try {
-      const settings = await api.getMangaSettings(projectId);
-      if (mine(get(), projectId)) set({ settings });
-    } catch {
-      // Seuils indisponibles : pas d'alerte, le reste fonctionne.
-    }
+    await settingsReader.read(
+      () => api.getMangaSettings(projectId),
+      (settings) => {
+        if (mine(get(), projectId)) set({ settings });
+      },
+      () => {
+        // Seuils indisponibles : pas d'alerte, le reste fonctionne.
+      },
+    );
   },
 
   saveSettings: async (projectId, value) => {
@@ -71,22 +79,28 @@ export const useMangaStore = create<MangaState>((set, get) => ({
 
   fetchPanels: async (projectId) => {
     if (!mine(get(), projectId)) set({ projectId, settings: null, panels: null, error: null, extras: null, extrasError: null });
-    try {
-      const panels = await api.getScriptPanels(projectId);
-      if (mine(get(), projectId)) set({ panels, error: null });
-    } catch (e) {
-      if (mine(get(), projectId)) set({ error: errorText(e, "errors:load.manga") });
-    }
+    await panelsReader.read(
+      () => api.getScriptPanels(projectId),
+      (panels) => {
+        if (mine(get(), projectId)) set({ panels, error: null });
+      },
+      (e) => {
+        if (mine(get(), projectId)) set({ error: errorText(e, "errors:load.manga") });
+      },
+    );
   },
 
   fetchExtras: async (projectId) => {
     if (!mine(get(), projectId)) set({ projectId, settings: null, panels: null, error: null, extras: null, extrasError: null });
-    try {
-      const extras = await api.listMangaExtraPages(projectId);
-      if (mine(get(), projectId)) set({ extras, extrasError: null });
-    } catch (e) {
-      if (mine(get(), projectId)) set({ extrasError: errorText(e, "errors:load.manga") });
-    }
+    await extrasReader.read(
+      () => api.listMangaExtraPages(projectId),
+      (extras) => {
+        if (mine(get(), projectId)) set({ extras, extrasError: null });
+      },
+      (e) => {
+        if (mine(get(), projectId)) set({ extrasError: errorText(e, "errors:load.manga") });
+      },
+    );
   },
 
   createExtra: async (projectId, input) => {
@@ -123,13 +137,7 @@ export const useMangaStore = create<MangaState>((set, get) => ({
     if (mine(get(), projectId) && extraIds.length) {
       set((state) => ({ extras: (state.extras ?? []).map((item) => (changedExtras.has(item.id) ? { ...item, productionStage: stage } : item)) }));
     }
-    const structure = useStructureStore.getState();
-    if (structure.projectId === projectId && structure.structure && pageIds.length) {
-      const changed = new Set(pageIds);
-      useStructureStore.setState({
-        structure: { ...structure.structure, nodes: structure.structure.nodes.map((n) => (changed.has(n.id) ? { ...n, productionStage: stage } : n)) },
-      });
-    }
+    if (pageIds.length) useStructureStore.getState().patchNodes(projectId, new Set(pageIds), { productionStage: stage });
   },
 }));
 

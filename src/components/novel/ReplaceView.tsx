@@ -185,7 +185,7 @@ export function ReplaceView({ project, feature, onOpenFeature }: ReplaceViewProp
   const preview = (text: string) => (result && !result.options.caseSensitive ? adaptCase(text, replacement) : replacement);
 
   return (
-    <PageShell title={feature.label} description={t("replace.hint")}>
+    <PageShell title={feature.label}>
       <div className="space-y-5">
         <form onSubmit={submit} className="space-y-3 rounded-xl border bg-card p-5 shadow-sm">
           <div className="grid gap-3 md:grid-cols-2">

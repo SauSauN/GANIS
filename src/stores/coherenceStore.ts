@@ -29,6 +29,11 @@ interface CoherenceState {
 
 let requestId = 0;
 
+/** Une écriture à la fois : la dernière demandée est la dernière écrite. */
+let writing: Promise<unknown> = Promise.resolve();
+/** Derniers réglages vraiment sur le disque : on y revient si l'écriture échoue. */
+let stored: CoherenceSettings = EMPTY_SETTINGS;
+
 export const useCoherenceStore = create<CoherenceState>((set, get) => ({
   projectId: null,
   settings: EMPTY_SETTINGS,
@@ -42,11 +47,14 @@ export const useCoherenceStore = create<CoherenceState>((set, get) => ({
     const id = ++requestId;
     set({ projectId, settings: EMPTY_SETTINGS, loaded: false, loading: true, error: null });
     try {
+      await writing;
       const row = await api.getCoherenceSettings(projectId);
       if (id !== requestId) return;
       const data = readStoredDocument(row.data);
-      if (data) set({ settings: normalizeCoherenceSettings(data), loaded: true, loading: false });
-      else set({ loaded: true, loading: false, error: `${i18n.t("errors:stored.unreadable")} ${i18n.t("errors:hints.stored.unreadable")}` });
+      if (data) {
+        stored = normalizeCoherenceSettings(data);
+        set({ settings: stored, loaded: true, loading: false });
+      } else set({ loaded: true, loading: false, error: `${i18n.t("errors:stored.unreadable")} ${i18n.t("errors:hints.stored.unreadable")}` });
     } catch (error) {
       if (id !== requestId) return;
       // L'analyse marche sans eux (tout est signalé), mais les enregistrer
@@ -66,14 +74,20 @@ export const useCoherenceStore = create<CoherenceState>((set, get) => ({
       return;
     }
     set({ settings: next });
-    api.saveCoherenceSettings(projectId, JSON.stringify(next)).catch((error) => {
-      if (get().projectId === projectId && get().settings === next) set({ settings: previous });
-      toast({ message: errorText(error, "coherence:saveFailed"), tone: "error" });
+    writing = writing.then(async () => {
+      try {
+        await api.saveCoherenceSettings(projectId, JSON.stringify(next));
+        if (get().projectId === projectId) stored = next;
+      } catch (error) {
+        if (get().projectId === projectId && get().settings === next) set({ settings: stored });
+        toast({ message: errorText(error, "coherence:saveFailed"), tone: "error" });
+      }
     });
   },
 }));
 
 onSessionEnd(() => {
+  requestId++;
   useCoherenceStore.setState(useCoherenceStore.getInitialState(), true);
 });
 

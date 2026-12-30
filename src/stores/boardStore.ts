@@ -11,6 +11,7 @@ import { announceDeletion } from "@/lib/trash";
 import { onTrashRestored } from "@/lib/trashEvents";
 import { useUnsavedStore } from "@/lib/unsavedChanges";
 import { toast } from "@/stores/toastStore";
+import { createReader } from "@/stores/helpers";
 
 /*
  * Planches d'inspiration du projet ouvert (voir `lib/boards.ts`). Les
@@ -72,7 +73,9 @@ const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const unsent = new Map<string, Unsent>();
 const writing = new Map<string, Promise<boolean>>();
 let revision = 0;
-let requestId = 0;
+/** Écritures finies : une lecture commencée avant l'une d'elles est refaite. */
+let written = 0;
+const reader = createReader(() => [useBoardStore.getState().boards, written]);
 
 const unsavedId = (key: string) => `board:${key}`;
 
@@ -103,6 +106,7 @@ function write(key: string): Promise<boolean> {
     const sent = entry.revision;
     try {
       await api.saveBoardItems(entry.projectId, entry.id, JSON.stringify(entry.data));
+      written++;
     } catch (error) {
       if (unsent.get(key)?.revision === sent) {
         toast({
@@ -168,24 +172,28 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     const state = get();
     if (state.projectId === projectId && (state.loaded || state.loading)) return;
     await get().flush();
-    const id = ++requestId;
     set({ projectId, boards: [], loaded: false, loading: true, error: null });
-    try {
-      const rows = await api.listBoards(projectId);
-      if (id !== requestId) return;
-      set({ boards: fromRows(projectId, rows), loaded: true, loading: false });
-    } catch (error) {
-      if (id !== requestId) return;
-      set({ loading: false, error: errorText(error, "workspaceHome:boards.loadFailed") });
-    }
+    await reader.read(
+      () => api.listBoards(projectId),
+      (rows) => {
+        set({ boards: fromRows(projectId, rows), loaded: true, loading: false });
+      },
+      (error) => {
+        set({ loading: false, error: errorText(error, "workspaceHome:boards.loadFailed") });
+      },
+    );
   },
 
   reload: async (projectId) => {
     if (get().projectId !== projectId) return;
     await get().flush();
-    const id = ++requestId;
-    const rows = await api.listBoards(projectId);
-    if (id === requestId) set({ boards: fromRows(projectId, rows), loaded: true, loading: false, error: null });
+    await reader.read(
+      () => api.listBoards(projectId),
+      (rows) => set({ boards: fromRows(projectId, rows), loaded: true, loading: false, error: null }),
+      (error) => {
+        throw error;
+      },
+    );
   },
 
   create: async (projectId, name) => {
@@ -255,6 +263,7 @@ onSessionEnd(() => {
   for (const key of [...unsent.keys()]) forget(key);
   for (const timer of timers.values()) clearTimeout(timer);
   timers.clear();
+  reader.cancel();
   useBoardStore.setState(useBoardStore.getInitialState(), true);
 });
 

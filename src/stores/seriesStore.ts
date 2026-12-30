@@ -8,6 +8,7 @@ import { createFieldQueue } from "@/lib/saveQueue";
 import { BREAKDOWN_FIELDS, type FilmDetails, type SceneBlock, type SceneBreakdown, type SceneBreakdownRow } from "@/types";
 import { onSessionEnd } from "@/lib/sessionCache";
 import { onTrashRestored } from "@/lib/trashEvents";
+import { createReader } from "@/stores/helpers";
 
 /*
  * Scénario de série ou de film du projet ouvert : tous les éléments des scènes (pour
@@ -43,6 +44,12 @@ interface SeriesState {
   saveFilm: (projectId: string, changes: Partial<FilmDetails>) => void;
 }
 
+const blocksReader = createReader(() => [useSeriesStore.getState().blocks]);
+// Fiches réécrites en entier : une lecture périmée effacerait, au geste
+// suivant, le champ enregistré entre-temps.
+const filmReader = createReader(() => [useSeriesStore.getState().film]);
+const breakdownReader = createReader(() => [useBreakdownStore.getState().rows]);
+
 export const useSeriesStore = create<SeriesState>((set, get) => ({
   projectId: null,
   blocks: null,
@@ -50,12 +57,15 @@ export const useSeriesStore = create<SeriesState>((set, get) => ({
 
   fetchBlocks: async (projectId) => {
     if (get().projectId !== projectId) set({ projectId, blocks: null, error: null });
-    try {
-      const blocks = await api.getSeriesBlocks(projectId);
-      if (get().projectId === projectId) set({ blocks, error: null });
-    } catch (e) {
-      if (get().projectId === projectId) set({ error: errorText(e, "errors:load.series") });
-    }
+    await blocksReader.read(
+      () => api.getSeriesBlocks(projectId),
+      (blocks) => {
+        if (get().projectId === projectId) set({ blocks, error: null });
+      },
+      (e) => {
+        if (get().projectId === projectId) set({ error: errorText(e, "errors:load.series") });
+      },
+    );
   },
 
   filmProjectId: null,
@@ -63,15 +73,18 @@ export const useSeriesStore = create<SeriesState>((set, get) => ({
 
   fetchFilm: async (projectId) => {
     if (get().filmProjectId !== projectId) set({ filmProjectId: projectId, film: null });
-    try {
-      const film = await api.getFilmDetails(projectId);
-      if (get().filmProjectId === projectId) set({ film });
-    } catch (e) {
-      // Pas de fiche vide à la place : le premier champ rempli effacerait
-      // tous les autres. Une fiche déjà lue reste affichée ; sinon rouvrir
-      // l'écran la relit.
-      if (get().filmProjectId === projectId) notifyError(errorText(e, "errors:load.film"), "film:load");
-    }
+    await filmReader.read(
+      () => api.getFilmDetails(projectId),
+      (film) => {
+        if (get().filmProjectId === projectId) set({ film });
+      },
+      (e) => {
+        // Pas de fiche vide à la place : le premier champ rempli effacerait
+        // tous les autres. Une fiche déjà lue reste affichée ; sinon rouvrir
+        // l'écran la relit.
+        if (get().filmProjectId === projectId) notifyError(errorText(e, "errors:load.film"), "film:load");
+      },
+    );
   },
 
   saveFilm: (projectId, changes) => {
@@ -151,14 +164,16 @@ export const useBreakdownStore = create<BreakdownState>((set, get) => ({
 
   fetch: async (projectId) => {
     if (get().projectId !== projectId) set({ projectId, rows: null, damaged: new Set(), error: null });
-    try {
-      const rows = await api.getSceneBreakdowns(projectId);
-      if (get().projectId === projectId) {
+    await breakdownReader.read(
+      () => api.getSceneBreakdowns(projectId),
+      (rows) => {
+        if (get().projectId !== projectId) return;
         set({ rows: toMap(rows), damaged: new Set(rows.filter((row) => row.damaged).map((row) => row.sceneId)), error: null });
-      }
-    } catch (e) {
-      if (get().projectId === projectId) set({ error: errorText(e, "errors:load.breakdown") });
-    }
+      },
+      (e) => {
+        if (get().projectId === projectId) set({ error: errorText(e, "errors:load.breakdown") });
+      },
+    );
   },
 
   save: (projectId, sceneId, changes) => {

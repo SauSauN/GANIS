@@ -7,7 +7,7 @@ import { createSaveQueue } from "@/lib/saveQueue";
 import { announceDeletion, announceDeletions } from "@/lib/trash";
 import { folderAndDescendants } from "@/lib/notes";
 import type { Note, NoteFolder, NoteSummary, NoteUpdate, StickyColor, StickyNote, StickyUpdate } from "@/types";
-import { messageOf, replaceById } from "@/stores/helpers";
+import { createReader, messageOf, replaceById } from "@/stores/helpers";
 import { ignoreError } from "@/lib/problemReport";
 import { onTrashRestored } from "@/lib/trashEvents";
 
@@ -69,8 +69,11 @@ interface NoteState {
   reset: () => void;
 }
 
-let latestFetch = 0;
-let latestStickies = 0;
+const noteReader = createReader(() => {
+  const { folders, notes } = useNoteStore.getState();
+  return [folders, notes];
+});
+const stickyReader = createReader(() => [useNoteStore.getState().stickies]);
 
 const summaryOf = ({ content: _content, ...summary }: Note): NoteSummary => summary;
 
@@ -128,7 +131,6 @@ export const useNoteStore = create<NoteState>((set, get) => {
     createFolder: null,
 
     fetchNotes: async (projectId, language) => {
-      const request = ++latestFetch;
       const same = mine(projectId);
 
       set({
@@ -144,17 +146,19 @@ export const useNoteStore = create<NoteState>((set, get) => {
         error: null,
       });
 
-      try {
-        // Notes système : titres dans la langue du logiciel, contenu à jour des fiches.
-        await api.syncSystemNotes(projectId, language ?? i18n.language).catch(ignoreError);
-        const [folders, notes] = await Promise.all([api.listNoteFolders(projectId), api.listNotes(projectId)]);
-
-        if (request !== latestFetch) return;
-        set({ folders, notes, loaded: true, loading: false });
-      } catch (error) {
-        if (request !== latestFetch) return;
-        set({ loading: false, error: messageOf(error, i18n.t("errors:load.notes")) });
-      }
+      await noteReader.read(
+        async () => {
+          // Notes système : titres dans la langue du logiciel, contenu à jour des fiches.
+          await api.syncSystemNotes(projectId, language ?? i18n.language).catch(ignoreError);
+          return Promise.all([api.listNoteFolders(projectId), api.listNotes(projectId)]);
+        },
+        ([folders, notes]) => {
+          set({ folders, notes, loaded: true, loading: false });
+        },
+        (error) => {
+          set({ loading: false, error: messageOf(error, i18n.t("errors:load.notes")) });
+        },
+      );
     },
 
     createFolderIn: async (projectId, parentId, name) => {
@@ -231,11 +235,9 @@ export const useNoteStore = create<NoteState>((set, get) => {
     },
 
     fetchStickies: async (projectId) => {
-      const request = ++latestStickies;
-
       if (!mine(projectId)) {
         // Le mur peut s'ouvrir avant la liste : le store change de projet.
-        latestFetch++;
+        noteReader.cancel();
         set({
           projectId,
           folders: [],
@@ -251,14 +253,17 @@ export const useNoteStore = create<NoteState>((set, get) => {
 
       set({ stickiesError: null });
 
-      try {
-        const stickies = await api.listStickyNotes(projectId);
-        if (request !== latestStickies || !mine(projectId)) return;
-        set({ stickies, stickiesLoaded: true });
-      } catch (error) {
-        if (request !== latestStickies || !mine(projectId)) return;
-        set({ stickiesError: messageOf(error, i18n.t("errors:load.stickies")) });
-      }
+      await stickyReader.read(
+        () => api.listStickyNotes(projectId),
+        (stickies) => {
+          if (!mine(projectId)) return;
+          set({ stickies, stickiesLoaded: true });
+        },
+        (error) => {
+          if (!mine(projectId)) return;
+          set({ stickiesError: messageOf(error, i18n.t("errors:load.stickies")) });
+        },
+      );
     },
 
     createSticky: async (projectId, color, x, y) => {
@@ -311,8 +316,8 @@ export const useNoteStore = create<NoteState>((set, get) => {
     setCreateFolder: (folderId) => set({ createFolder: folderId }),
 
     reset: () => {
-      latestFetch++;
-      latestStickies++;
+      noteReader.cancel();
+      stickyReader.cancel();
       set({
         projectId: null,
         folders: [],

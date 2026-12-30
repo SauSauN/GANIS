@@ -10,6 +10,7 @@ import { readStoredDocument } from "@/lib/storedDocument";
 import { onSessionEnd } from "@/lib/sessionCache";
 import { useCharacterStore } from "@/stores/characterStore";
 import { readStored, writeStored } from "@/lib/storage";
+import { createReader } from "@/stores/helpers";
 
 /*
  * Arcs des personnages du projet ouvert (voir `lib/arcs.ts`). Chaque
@@ -46,13 +47,18 @@ function savedCharacter(): string | null {
     return null;
   }
 }
-let requestId = 0;
+/** Écritures finies : une lecture commencée avant l'une d'elles est refaite. */
+let written = 0;
+const reader = createReader(() => [written]);
 
 /** Arcs modifiés pas encore écrits : un par personnage. */
 const queue = createSaveQueue<CharacterArcData>({
   prefix: "arc",
   delay: SAVE_DELAY,
-  write: (projectId, characterId, arc) => api.saveCharacterArc(projectId, characterId, JSON.stringify(arc)),
+  write: async (projectId, characterId, arc) => {
+    await api.saveCharacterArc(projectId, characterId, JSON.stringify(arc));
+    written++;
+  },
   failed: (error) => errorText(error, "characters:arcs.saveFailed"),
 });
 
@@ -85,31 +91,31 @@ export const useArcStore = create<ArcState>((set, get) => ({
     const state = get();
     if (state.projectId === projectId && (state.loaded || state.loading)) return;
     await get().flush();
-    const id = ++requestId;
     set({ projectId, arcs: {}, unreadable: [], loaded: false, loading: true, error: null });
-    try {
-      const rows = await api.listCharacterArcs(projectId);
-      if (id !== requestId) return;
-      const arcs: Record<string, CharacterArcData> = {};
-      const unreadable: string[] = [];
-      for (const row of rows) {
-        const raw = readStoredDocument(row.data);
-        if (raw) arcs[row.characterId] = normalizeArc(raw);
-        else unreadable.push(row.characterId);
-      }
-      // Ce qui n'a pas encore pu être écrit l'emporte sur la version lue.
-      for (const [characterId, arc] of queue.waitingIn(projectId)) arcs[characterId] = structuredClone(arc);
-      set({ arcs, unreadable: unreadable.filter((characterId) => !arcs[characterId]), loaded: true, loading: false });
-    } catch (error) {
-      if (id !== requestId) return;
-      set({ loading: false, error: errorText(error, "characters:arcs.loadFailed") });
-    }
+    await reader.read(
+      () => api.listCharacterArcs(projectId),
+      (rows) => {
+        const arcs: Record<string, CharacterArcData> = {};
+        const unreadable: string[] = [];
+        for (const row of rows) {
+          const raw = readStoredDocument(row.data);
+          if (raw) arcs[row.characterId] = normalizeArc(raw);
+          else unreadable.push(row.characterId);
+        }
+        // Ce qui n'a pas encore pu être écrit l'emporte sur la version lue.
+        for (const [characterId, arc] of queue.waitingIn(projectId)) arcs[characterId] = structuredClone(arc);
+        set({ arcs, unreadable: unreadable.filter((characterId) => !arcs[characterId]), loaded: true, loading: false });
+      },
+      (error) => {
+        set({ loading: false, error: errorText(error, "characters:arcs.loadFailed") });
+      },
+    );
   },
 
   update: (projectId, characterId, fn) => {
     const state = get();
-    // Arc illisible : jamais remplacé par un arc vide.
-    if (state.projectId !== projectId || state.unreadable.includes(characterId)) return;
+    // Arc illisible ou pas encore lu : jamais remplacé par un arc vide.
+    if (state.projectId !== projectId || !state.loaded || state.unreadable.includes(characterId)) return;
     const current = state.arcs[characterId] ?? normalizeArc({});
     const draft = structuredClone(current);
     fn(draft);
@@ -122,7 +128,10 @@ export const useArcStore = create<ArcState>((set, get) => ({
 }));
 
 // Fin de session : plus rien de ce projet en mémoire.
-onSessionEnd(() => useArcStore.setState(useArcStore.getInitialState(), true));
+onSessionEnd(() => {
+  reader.cancel();
+  useArcStore.setState(useArcStore.getInitialState(), true);
+});
 
 /** Arcs du projet, chargés au premier besoin. */
 export function useProjectArcs(projectId: string) {

@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { api } from "@/lib/api";
 import { findBuiltinTheme, getActiveColorThemeId, resetColorTheme, setActiveColorTheme } from "@/lib/colorTheme";
 import type { ThemeData, UserPackage } from "@/types";
+import { createReader } from "@/stores/helpers";
 
 /**
  * Packages créés par l'utilisateur connecté.
@@ -34,6 +35,8 @@ interface PackageState {
   reset: () => void;
 }
 
+const reader = createReader(() => [usePackageStore.getState().packages]);
+
 export const usePackageStore = create<PackageState>((set, get) => ({
   packages: [],
   loaded: false,
@@ -43,28 +46,30 @@ export const usePackageStore = create<PackageState>((set, get) => ({
   load: async () => {
     set({ loading: true, loadError: null });
 
-    try {
-      const packages = await api.listMyPackages();
+    await reader.read(
+      () => api.listMyPackages(),
+      (packages) => {
+        set({ packages, loaded: true, loading: false });
 
-      set({ packages, loaded: true, loading: false });
+        // Thème actif créé par l'utilisateur : rafraîchit le cache local.
+        // S'il n'appartient pas à ce compte (autre compte sur cet appareil,
+        // thème supprimé), on revient au thème par défaut.
+        const activeId = getActiveColorThemeId();
 
-      // Thème actif créé par l'utilisateur : rafraîchit le cache local.
-      // S'il n'appartient pas à ce compte (autre compte sur cet appareil,
-      // thème supprimé), on revient au thème par défaut.
-      const activeId = getActiveColorThemeId();
+        if (!findBuiltinTheme(activeId)) {
+          const active = packages.find((p) => p.id === activeId);
 
-      if (!findBuiltinTheme(activeId)) {
-        const active = packages.find((p) => p.id === activeId);
-
-        if (active) {
-          setActiveColorTheme(active.id, active.theme);
-        } else {
-          resetColorTheme();
+          if (active) {
+            setActiveColorTheme(active.id, active.theme);
+          } else {
+            resetColorTheme();
+          }
         }
-      }
-    } catch (e) {
-      set({ loading: false, loadError: e });
-    }
+      },
+      (error) => {
+        set({ loading: false, loadError: error });
+      },
+    );
   },
 
   createTheme: async (input) => {
@@ -102,6 +107,7 @@ export const usePackageStore = create<PackageState>((set, get) => ({
   },
 
   reset: () => {
+    reader.cancel();
     set({ packages: [], loaded: false, loading: false, loadError: null });
   },
 }));

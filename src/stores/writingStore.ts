@@ -4,6 +4,7 @@ import i18n from "@/i18n";
 import { api } from "@/lib/api";
 import { toast } from "@/stores/toastStore";
 import type { WritingStats } from "@/types";
+import { createReader } from "@/stores/helpers";
 
 /*
  * Écriture au jour le jour d'un roman ouvert : mots écrits aujourd'hui,
@@ -35,7 +36,7 @@ interface WritingState {
   newSession: () => void;
 }
 
-let latest = 0;
+const reader = createReader(() => [useWritingStore.getState().stats]);
 
 export const useWritingStore = create<WritingState>((set, get) => ({
   projectId: null,
@@ -54,22 +55,24 @@ export const useWritingStore = create<WritingState>((set, get) => ({
 
   refresh: async (projectId) => {
     if (get().projectId !== projectId) return;
-    const request = ++latest;
-    try {
-      const stats = await api.getWritingStats(projectId);
-      if (request !== latest || get().projectId !== projectId) return;
-      celebrateGoal(get().stats, stats);
-      const session = get().session;
-      set({
-        stats,
-        session:
-          session && session.day === stats.today
-            ? session
-            : { day: stats.today, baseWords: session ? 0 : stats.wordsToday, startedAt: session?.startedAt ?? Date.now() },
-      });
-    } catch {
-      // Statistiques indisponibles : l'écriture continue sans compteur.
-    }
+    await reader.read(
+      () => api.getWritingStats(projectId),
+      (stats) => {
+        if (get().projectId !== projectId) return;
+        celebrateGoal(get().stats, stats);
+        const session = get().session;
+        set({
+          stats,
+          session:
+            session && session.day === stats.today
+              ? session
+              : { day: stats.today, baseWords: session ? 0 : stats.wordsToday, startedAt: session?.startedAt ?? Date.now() },
+        });
+      },
+      () => {
+        // Statistiques indisponibles : l'écriture continue sans compteur.
+      },
+    );
   },
 
   setGoal: async (projectId, goal) => {

@@ -5,7 +5,7 @@ import { errorText } from "@/lib/errors";
 import { sortTerms } from "@/lib/glossary";
 import { announceDeletion } from "@/lib/trash";
 import type { GlossaryInput, GlossaryTerm } from "@/types";
-import { replaceById } from "@/stores/helpers";
+import { createReader, replaceById } from "@/stores/helpers";
 import { onTrashRestored } from "@/lib/trashEvents";
 
 /*
@@ -29,7 +29,11 @@ interface GlossaryState {
 }
 
 const EMPTY: GlossaryTerm[] = [];
-let latest = 0;
+/** Lecture en cours : refaite si un enregistrement passe devant. */
+const reader = createReader(() => {
+  const { terms } = useGlossaryStore.getState();
+  return [terms];
+});
 
 export const useGlossaryStore = create<GlossaryState>((set, get) => {
   const mine = (projectId: string) => get().projectId === projectId;
@@ -48,17 +52,17 @@ export const useGlossaryStore = create<GlossaryState>((set, get) => {
     error: null,
 
     fetchTerms: async (projectId) => {
-      const request = ++latest;
       const same = mine(projectId);
       set({ projectId, terms: same ? get().terms : EMPTY, loading: true, error: null, loaded: same && get().loaded });
-      try {
-        const terms = await api.listGlossaryTerms(projectId);
-        if (request !== latest) return;
-        set({ terms: sortTerms(terms), loaded: true, loading: false });
-      } catch (error) {
-        if (request !== latest) return;
-        set({ loading: false, error: errorText(error, "errors:load.glossary") });
-      }
+      await reader.read(
+        () => api.listGlossaryTerms(projectId),
+        (terms) => {
+          set({ terms: sortTerms(terms), loaded: true, loading: false });
+        },
+        (error) => {
+          set({ loading: false, error: errorText(error, "errors:load.glossary") });
+        },
+      );
     },
 
     createTerm: async (projectId, input) => {
@@ -81,7 +85,7 @@ export const useGlossaryStore = create<GlossaryState>((set, get) => {
     },
 
     reset: () => {
-      latest++;
+      reader.cancel();
       set({ projectId: null, terms: EMPTY, loaded: false, loading: false, error: null });
     },
   };
