@@ -362,6 +362,213 @@ export function setAutoSave(changes: Partial<AutoSaveSettings>) {
 export function useAutoSave(): AutoSaveSettings {
   return useSyncExternalStore(subscribeTo(AUTO_SAVE_EVENT), getAutoSave);
 }
+
+// ----------------------------------------------------------------------------
+// Écriture (aspect du texte écrit dans GANIS, orthographe)
+// ----------------------------------------------------------------------------
+
+/** `auto` : la police prévue par chaque écran (livre pour une scène, interface pour une note). */
+export const WRITING_FONTS = ["auto", "serif", "sans", "mono"] as const;
+export type WritingFont = (typeof WRITING_FONTS)[number];
+
+export const WRITING_FONT_STACKS: Record<WritingFont, string | null> = {
+  auto: null,
+  serif: '"Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif',
+  sans: '"Geist Variable", "Segoe UI", sans-serif',
+  mono: '"Courier New", Courier, monospace',
+};
+
+export const WRITING_LEADINGS = ["tight", "normal", "airy"] as const;
+export type WritingLeading = (typeof WRITING_LEADINGS)[number];
+
+/** Multiplie l'interligne prévu par chaque écran. */
+export const WRITING_LEADING_FACTOR: Record<WritingLeading, number> = { tight: 0.85, normal: 1, airy: 1.2 };
+
+/** Taille du texte écrit, en pour cent de la taille prévue. */
+export const WRITING_SIZE_MIN = 80;
+export const WRITING_SIZE_MAX = 160;
+export const WRITING_SIZE_STEP = 10;
+
+export interface WritingSettings {
+  font: WritingFont;
+  size: number;
+  leading: WritingLeading;
+  /** Souligner les fautes dans l'éditeur. */
+  spelling: boolean;
+}
+
+const WRITING_KEY = "ganis-writing";
+const WRITING_EVENT = "ganis:writing-change";
+export const DEFAULT_WRITING: WritingSettings = { font: "auto", size: 100, leading: "normal", spelling: true };
+
+// Même objet tant que la valeur enregistrée ne change pas.
+let writingRaw: string | null | undefined;
+let writingCache: WritingSettings = DEFAULT_WRITING;
+
+export function getWritingSettings(): WritingSettings {
+  const raw = readStored(WRITING_KEY);
+  if (raw === writingRaw) return writingCache;
+
+  writingRaw = raw;
+  writingCache = DEFAULT_WRITING;
+
+  try {
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+
+    if (typeof parsed === "object" && parsed !== null) {
+      const { font, size, leading, spelling } = parsed as Record<string, unknown>;
+
+      writingCache = {
+        font: WRITING_FONTS.find((value) => value === font) ?? DEFAULT_WRITING.font,
+        size:
+          typeof size === "number" && Number.isFinite(size) ? Math.min(WRITING_SIZE_MAX, Math.max(WRITING_SIZE_MIN, Math.round(size))) : DEFAULT_WRITING.size,
+        leading: WRITING_LEADINGS.find((value) => value === leading) ?? DEFAULT_WRITING.leading,
+        spelling: typeof spelling === "boolean" ? spelling : DEFAULT_WRITING.spelling,
+      };
+    }
+  } catch {
+    /* valeur illisible : réglage par défaut */
+  }
+
+  return writingCache;
+}
+
+/** Variables CSS lues par les éditeurs ; absentes, chaque écran garde son aspect. */
+function paintWriting({ font, size, leading }: WritingSettings) {
+  const { style } = document.documentElement;
+  const set = (name: string, value: string | null) => (value === null ? style.removeProperty(name) : style.setProperty(name, value));
+  set("--writing-font", WRITING_FONT_STACKS[font]);
+  set("--writing-scale", size === 100 ? null : String(size / 100));
+  set("--writing-leading", leading === "normal" ? null : String(WRITING_LEADING_FACTOR[leading]));
+}
+
+/** Applique le réglage enregistré au démarrage, avant le premier rendu. */
+export function initWriting() {
+  paintWriting(getWritingSettings());
+}
+
+export function setWritingSettings(patch: Partial<WritingSettings>) {
+  writeStored(WRITING_KEY, JSON.stringify({ ...getWritingSettings(), ...patch }));
+  paintWriting(getWritingSettings());
+  window.dispatchEvent(new Event(WRITING_EVENT));
+}
+
+export function useWritingSettings(): WritingSettings {
+  return useSyncExternalStore(subscribeTo(WRITING_EVENT), getWritingSettings);
+}
+
+// ----------------------------------------------------------------------------
+// Notifications (messages temporaires, voir `Toaster`)
+// ----------------------------------------------------------------------------
+
+export const NOTIFICATION_POSITIONS = ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"] as const;
+
+export type NotificationPosition = (typeof NOTIFICATION_POSITIONS)[number];
+
+/** `list` : chaque message en entier ; `stack` : une pile, qu'un clic étale. */
+export const NOTIFICATION_LAYOUTS = ["list", "stack"] as const;
+
+export type NotificationLayout = (typeof NOTIFICATION_LAYOUTS)[number];
+
+/** `manual` : le message reste jusqu'à ce qu'on le ferme. */
+export const NOTIFICATION_DURATIONS = ["short", "normal", "long", "manual"] as const;
+
+export type NotificationDuration = (typeof NOTIFICATION_DURATIONS)[number];
+
+/** Durée prévue par chaque message, multipliée selon le choix. */
+export const NOTIFICATION_DURATION_FACTOR: Record<NotificationDuration, number> = { short: 0.6, normal: 1, long: 2, manual: Infinity };
+
+export interface NotificationSettings {
+  /** Messages « … enregistré ». Les erreurs s'affichent toujours. */
+  confirmations: boolean;
+  layout: NotificationLayout;
+  position: NotificationPosition;
+  duration: NotificationDuration;
+}
+
+const NOTIFICATION_KEY = "ganis-notifications";
+const NOTIFICATION_EVENT = "ganis:notifications-change";
+const DEFAULT_NOTIFICATIONS: NotificationSettings = { confirmations: true, layout: "list", position: "bottom-center", duration: "normal" };
+
+// Même objet tant que la valeur enregistrée ne change pas.
+let notificationRaw: string | null | undefined;
+let notificationCache: NotificationSettings = DEFAULT_NOTIFICATIONS;
+
+export function getNotificationSettings(): NotificationSettings {
+  let raw: string | null = null;
+
+  try {
+    raw = readStored(NOTIFICATION_KEY);
+  } catch {
+    /* stockage indisponible : réglage par défaut */
+  }
+
+  if (raw === notificationRaw) return notificationCache;
+
+  notificationRaw = raw;
+  notificationCache = DEFAULT_NOTIFICATIONS;
+
+  try {
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+
+    if (typeof parsed === "object" && parsed !== null) {
+      const { confirmations, layout, position, duration } = parsed as Record<string, unknown>;
+
+      notificationCache = {
+        confirmations: typeof confirmations === "boolean" ? confirmations : DEFAULT_NOTIFICATIONS.confirmations,
+        layout: NOTIFICATION_LAYOUTS.find((value) => value === layout) ?? DEFAULT_NOTIFICATIONS.layout,
+        position: NOTIFICATION_POSITIONS.find((value) => value === position) ?? DEFAULT_NOTIFICATIONS.position,
+        duration: NOTIFICATION_DURATIONS.find((value) => value === duration) ?? DEFAULT_NOTIFICATIONS.duration,
+      };
+    }
+  } catch {
+    /* valeur illisible : réglage par défaut */
+  }
+
+  return notificationCache;
+}
+
+export function setNotificationSettings(patch: Partial<NotificationSettings>) {
+  try {
+    writeStored(NOTIFICATION_KEY, JSON.stringify({ ...getNotificationSettings(), ...patch }));
+  } catch {
+    /* ignoré */
+  }
+
+  window.dispatchEvent(new Event(NOTIFICATION_EVENT));
+}
+
+/** Réglages des notifications, mis à jour dès qu'ils changent. */
+export function useNotificationSettings(): NotificationSettings {
+  return useSyncExternalStore(subscribeTo(NOTIFICATION_EVENT), getNotificationSettings);
+}
+
+const EMPTY_TABS_REMINDER_KEY = "ganis-empty-tabs-reminder-hidden";
+
+/** Rappel de l'espace de travail vide : affiché tant qu'on ne l'a pas refusé. */
+export function getEmptyTabsReminder(): boolean {
+  try {
+    return readStored(EMPTY_TABS_REMINDER_KEY) !== "1";
+  } catch {
+    return true;
+  }
+}
+
+export function setEmptyTabsReminder(enabled: boolean) {
+  try {
+    if (enabled) removeStored(EMPTY_TABS_REMINDER_KEY);
+    else writeStored(EMPTY_TABS_REMINDER_KEY, "1");
+  } catch {
+    /* ignoré */
+  }
+
+  window.dispatchEvent(new Event(NOTIFICATION_EVENT));
+}
+
+export function useEmptyTabsReminderEnabled(): boolean {
+  return useSyncExternalStore(subscribeTo(NOTIFICATION_EVENT), getEmptyTabsReminder);
+}
+
 // ----------------------------------------------------------------------------
 // Verrouillage après une période d'inactivité
 // ----------------------------------------------------------------------------

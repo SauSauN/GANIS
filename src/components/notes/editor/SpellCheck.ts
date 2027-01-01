@@ -2,6 +2,7 @@ import { Extension } from "@tiptap/core";
 import type { Node as PmNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
 import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
+import { getWritingSettings } from "@/lib/preferences";
 import { cachedCorrect, checkWords, wordsOf, type SpellLanguage } from "@/lib/spellcheck";
 
 /*
@@ -53,6 +54,8 @@ interface Found {
 
 function collect(doc: PmNode, options: SpellCheckOptions): Found[] {
   const found: Found[] = [];
+  // Correcteur coupé (Paramètres généraux › Écriture) : rien à vérifier ni à souligner.
+  if (!getWritingSettings().spelling) return found;
   const accepted = options.getAccepted();
   doc.descendants((node, pos, parent) => {
     if (node.type.name === "codeBlock") return false;

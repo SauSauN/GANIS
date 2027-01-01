@@ -29,8 +29,15 @@ export type CommandId =
   // Affichage
   | "togglePanel"
   | "toggleRail"
+  /** Mode concentration : l'onglet seul, sans barre des modules ni panneau. */
+  | "focusMode"
   | "nextTab"
   | "previousTab"
+  /** Va à l'onglet de ce rang (Ctrl+1 à 8) ou au dernier (Ctrl+9). */
+  | "goToTab"
+  /** Fiche du découpage affichée : élément voisin de même niveau (chapitre, scène…). */
+  | "nextNode"
+  | "previousNode"
   // Projet
   | "openHome"
   | "openSynopsis"
@@ -42,11 +49,18 @@ export type CommandId =
   /** Tutoriel du module affiché (sinon du type de projet). */
   | "openTutorial"
   | "palette"
+  /** Ouvrir un élément en tapant son nom (Ctrl+P). */
+  | "quickOpen"
+  /** Crée une note et l'ouvre, depuis n'importe quel module. */
+  | "quickNote"
   // Recherche dans le projet (loupe de la barre de titre, Ctrl+F)
-  | "search";
+  | "search"
+  /** « Rechercher et remplacer » (roman, Ctrl+H). */
+  | "replace";
 
 export interface CommandHandler {
-  run: () => void;
+  /** `rank` : rang de l'onglet demandé (`goToTab` seulement). */
+  run: (rank?: number) => void;
   /** Libellé propre à l'écran (« Nouveau personnage »…). */
   label?: string;
   /** Vrai : visible mais grisée (ex. rien à enregistrer). */
@@ -90,10 +104,10 @@ export function useCommand(id: CommandId): CommandHandler | undefined {
 }
 
 /** Exécute une commande ; renvoie `false` si aucun écran ne la propose. */
-export function runCommand(id: CommandId): boolean {
+export function runCommand(id: CommandId, rank?: number): boolean {
   const handler = findHandler(useCommandStore.getState().owners, id);
   if (!handler || handler.disabled) return false;
-  handler.run();
+  handler.run(rank);
   return true;
 }
 
@@ -147,7 +161,7 @@ export function useRegisterCommands(handlers: Handlers) {
         label: current.label,
         disabled: current.disabled,
         active: current.active,
-        run: () => latest.current[id]?.run(),
+        run: (rank) => latest.current[id]?.run(rank),
       };
     }
     useCommandStore.getState().set(owner.current, wrapped);

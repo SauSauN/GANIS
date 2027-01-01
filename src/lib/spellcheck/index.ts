@@ -2,6 +2,7 @@ import enAff from "@/assets/dictionaries/en.aff?url&no-inline";
 import enDic from "@/assets/dictionaries/en.dic?url&no-inline";
 import frAff from "@/assets/dictionaries/fr.aff?url&no-inline";
 import frDic from "@/assets/dictionaries/fr.dic?url&no-inline";
+import { useSyncExternalStore } from "react";
 import { writeStored, readStoredJson } from "@/lib/storage";
 
 /*
@@ -50,20 +51,38 @@ function readPersonal(): Set<string> {
 }
 
 let personal: Set<string> | null = null;
+const personalListeners = new Set<() => void>();
+
+/** Remplacé à chaque changement (jamais modifié) : les écrans voient la différence. */
+function savePersonal(words: Set<string>) {
+  personal = words;
+  writeStored(PERSONAL_KEY, JSON.stringify([...words]));
+  for (const listener of personalListeners) listener();
+}
+
+function personalWords(): Set<string> {
+  personal ??= readPersonal();
+  return personal;
+}
+
+/** Mots du dictionnaire personnel, mis à jour dès qu'ils changent. */
+export function usePersonalWords(): ReadonlySet<string> {
+  return useSyncExternalStore((onChange) => {
+    personalListeners.add(onChange);
+    return () => personalListeners.delete(onChange);
+  }, personalWords);
+}
 
 export function isPersonalWord(word: string): boolean {
-  personal ??= readPersonal();
-  return personal.has(word.toLowerCase());
+  return personalWords().has(word.toLowerCase());
 }
 
 export function addPersonalWord(word: string) {
-  personal ??= readPersonal();
-  personal.add(word.toLowerCase());
-  try {
-    writeStored(PERSONAL_KEY, JSON.stringify([...personal]));
-  } catch {
-    // Stockage indisponible : le mot reste accepté pendant la séance.
-  }
+  savePersonal(new Set([...personalWords(), word.toLowerCase()]));
+}
+
+export function removePersonalWord(word: string) {
+  savePersonal(new Set([...personalWords()].filter((item) => item !== word)));
 }
 
 // ----------------------------------------------------------------------------

@@ -128,9 +128,9 @@
 
 /* Texte d'une scène dans sa fiche : même police, page confortable. */
 .novel-scene-text .note-content {
-  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
-  font-size: 1.05rem;
-  line-height: 1.7;
+  font-family: var(--writing-font, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif);
+  font-size: calc(1.05rem * var(--writing-scale, 1));
+  line-height: calc(1.7 * var(--writing-leading, 1));
 }
 
 /* Dans la fiche : le cadre de l'éditeur a une hauteur minimale ; un clic sous le texte y place le curseur. */
@@ -162,6 +162,6 @@
 }
 
 .novel-scene-text-expanded .note-content {
-  font-size: 1.15rem;
-  line-height: 1.8;
+  font-size: calc(1.15rem * var(--writing-scale, 1));
+  line-height: calc(1.8 * var(--writing-leading, 1));
 }

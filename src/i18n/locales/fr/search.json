@@ -41,6 +41,9 @@
   "palette": {
     "title": "Palette de commandes",
     "placeholder": "Aller à une page, lancer une action ou chercher un élément…",
+    "namesTitle": "Ouvrir un élément par son nom",
+    "namesPlaceholder": "Nom d'une fiche, d'un chapitre, d'une note…",
+    "namesHint": "Tapez un nom pour ouvrir l'élément.",
     "suggestions": "Suggestions",
     "actions": "Pages et actions",
     "commands": "Action"

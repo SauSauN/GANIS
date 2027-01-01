@@ -35,7 +35,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { writeText as writeNativeClipboard } from "@tauri-apps/plugin-clipboard-manager";
 import { api, isTauri } from "@/lib/api";
-import { notifyError, notifySaved } from "@/lib/notify";
+import { notifyError, notifyDone } from "@/lib/notify";
 import { toast } from "@/stores/toastStore";
 import { useUpdateStore } from "@/stores/updateStore";
 import { UpdateDialog } from "@/components/layout/UpdateDialog";
@@ -45,6 +45,7 @@ import { RELEASES, releaseId, shouldShowWhatsNew } from "@/lib/releaseNotes";
 import { useSaveStatusStore } from "@/lib/saveStatus";
 import { useAuthStore } from "@/stores/authStore";
 import { comboParts, REFERENCE, SHORTCUTS, useHelpStore, type AppAction, type KeyCombo, type KeyLabels } from "@/lib/shortcuts";
+import { InfoTip } from "@/components/common/InfoTip";
 import { useKeyLabels } from "@/lib/keyLabels";
 import { cn } from "@/lib/utils";
 import { CENTER_SECTIONS, helpSectionOfTab, type CenterSection } from "@/components/layout/helpSection";
@@ -561,12 +562,12 @@ function HelpCenterDialog({ open, onClose }: { open: boolean; onClose: () => voi
       guardInput={false}
     >
       <div className="flex items-start justify-between gap-4 border-b px-6 py-4">
-        <div>
+        <div className="flex min-h-8 items-center gap-1.5">
           <DialogTitle className="flex items-center gap-2">
             <BookOpen className="size-5 text-muted-foreground" />
             {t("center.title")}
           </DialogTitle>
-          <DialogDescription className="mt-1.5">{t("center.description")}</DialogDescription>
+          <InfoTip>{t("center.description")}</InfoTip>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => show("guide")}>
@@ -592,6 +593,8 @@ function HelpCenterDialog({ open, onClose }: { open: boolean; onClose: () => voi
         <nav className="flex w-60 shrink-0 flex-col gap-2 border-r p-3" aria-label={t("center.title")}>
           <input
             type="search"
+            // Le clavier part d'ici, et non du « i » du titre.
+            autoFocus
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("center.search")}
@@ -773,7 +776,7 @@ function ReportDialog({ open, onClose }: { open: boolean; onClose: () => void })
 
   // Résultat en notification, comme pour les autres actions.
   async function copy() {
-    if (await copyText(report)) notifySaved(t("report.copied"), "report-copy");
+    if (await copyText(report)) notifyDone(t("report.copied"), "report-copy");
     else notifyError(t("report.copyFailed"), "report-copy");
   }
 

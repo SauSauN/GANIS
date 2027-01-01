@@ -9,6 +9,7 @@
   },
   "file": {
     "new": "Nouveau",
+    "quickNote": "Nouvelle note rapide",
     "newIn": {
       "characters.create": "Nouveau personnage",
       "locations.create": "Nouveau lieu",
@@ -43,6 +44,8 @@
     "nothing": "Rien à annuler ici : placez d'abord le curseur dans un champ.",
     "pasteEmpty": "Rien à coller : le presse-papiers ne contient pas de texte.",
     "searchProject": "Rechercher dans le projet",
+    "quickOpen": "Ouvrir par nom…",
+    "replace": "Rechercher et remplacer",
     "search": "Rechercher…",
     "history": "Historique…"
   },
@@ -53,8 +56,12 @@
     "toggleRail": "Barre des modules",
     "railNames": "Barre des modules : icônes et noms",
     "railIcons": "Barre des modules : icônes seules",
+    "focusMode": "Mode concentration",
+    "leaveFocusMode": "Quitter le mode concentration",
     "nextTab": "Onglet suivant",
     "previousTab": "Onglet précédent",
+    "nextNode": "Chapitre ou scène suivant",
+    "previousNode": "Chapitre ou scène précédent",
     "darkTheme": "Thème sombre",
     "lightTheme": "Thème clair",
     "panelImagesLarger": "Agrandir les images du panneau",

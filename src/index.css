@@ -888,3 +888,11 @@
     opacity: 0.5;
   }
 }
+
+/* Synopsis : police, taille et interligne choisis dans Paramètres généraux › Écriture. */
+.writing-text {
+  font-family: var(--writing-font, inherit);
+  font-size: calc(1em * var(--writing-scale, 1));
+  /* Interligne de `text-sm`, celui de la carte. */
+  line-height: calc((1.25 / 0.875) * var(--writing-leading, 1));
+}

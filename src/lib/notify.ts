@@ -1,6 +1,7 @@
 import i18n from "@/i18n";
 import { ApiError } from "@/lib/api";
 import { errorText } from "@/lib/errors";
+import { getNotificationSettings } from "@/lib/preferences";
 import { toast, useToastStore } from "@/stores/toastStore";
 
 /*
@@ -15,8 +16,20 @@ import { toast, useToastStore } from "@/stores/toastStore";
 /** Durée d'une confirmation d'enregistrement (courte : c'est fréquent). */
 export const SAVED_DURATION = 2500;
 
-/** « … enregistré » : confirmation discrète. */
+/**
+ * « … enregistré » : confirmation discrète, que l'utilisateur peut couper
+ * (Paramètres généraux › Notifications).
+ */
 export function notifySaved(message: string, key?: string) {
+  if (getNotificationSettings().confirmations) return notifyDone(message, key);
+
+  // Rien à afficher, mais l'échec précédent de cette source n'est plus vrai.
+  const { toasts, dismiss } = useToastStore.getState();
+  for (const item of toasts) if (key && item.key === `saved:${key}`) dismiss(item.id);
+}
+
+/** Action demandée et faite (copie restaurée, texte copié…) : toujours affichée. */
+export function notifyDone(message: string, key?: string) {
   toast({ tone: "success", message, key: key && `saved:${key}`, duration: SAVED_DURATION });
 }
 

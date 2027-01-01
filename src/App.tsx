@@ -109,7 +109,7 @@ export default function App() {
                 <Route path="/workspace/:projectId" element={<ReloadableWorkspace />} />
 
                 {/* Paramètres généraux : sans compte, seulement ce qui est
-                    propre à l'appareil (apparence, enregistrement). */}
+                    propre à l'appareil (apparence, enregistrement, notifications). */}
                 <Route path="/settings" element={<Settings />} />
 
                 {/* Packages : thèmes système et créations de l'utilisateur */}

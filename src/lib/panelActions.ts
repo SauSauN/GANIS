@@ -1,6 +1,6 @@
 import i18n from "@/i18n";
 import { api } from "@/lib/api";
-import { notifySaved } from "@/lib/notify";
+import { notifyDone } from "@/lib/notify";
 import { useCharacterStore } from "@/stores/characterStore";
 import { useLocationStore } from "@/stores/locationStore";
 import { useNoteStore } from "@/stores/noteStore";
@@ -20,7 +20,7 @@ export function copyName(name: string): string {
 }
 
 function announce(name: string) {
-  notifySaved(i18n.t("common:panelActions.duplicated", { name }), "panel-duplicate");
+  notifyDone(i18n.t("common:panelActions.duplicated", { name }), "panel-duplicate");
 }
 
 /** Copier une fiche illisible créerait une fiche vide, sans le dire. */

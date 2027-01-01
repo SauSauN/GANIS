@@ -21,6 +21,8 @@ interface CommandPaletteProps {
   onOpenFeature: (featureId: string) => void;
   /** Modules du projet (selon son type, voir `modulesFor`). */
   modules?: WorkspaceModule[];
+  /** Ctrl+P : seulement les éléments dont le nom correspond, sans pages ni actions. */
+  namesOnly?: boolean;
 }
 
 interface PaletteAction {
@@ -42,7 +44,7 @@ const fold = (value: string) =>
  * Palette de commandes (Ctrl+K) : ouvrir une page du projet, lancer une
  * action, ou trouver un élément en tapant son nom.
  */
-export function CommandPalette({ open, onClose, projectId, onOpenFeature, modules = WORKSPACE_MODULES }: CommandPaletteProps) {
+export function CommandPalette({ open, onClose, projectId, onOpenFeature, modules = WORKSPACE_MODULES, namesOnly = false }: CommandPaletteProps) {
   const { t } = useTranslation(["search", "menus", "modules"]);
   useReturnFocus(open);
   const showHelp = useHelpStore((state) => state.show);
@@ -85,6 +87,7 @@ export function CommandPalette({ open, onClose, projectId, onOpenFeature, module
     const commands: PaletteAction[] = (
       [
         ["new", t("menus:file.new")],
+        ["quickNote", t("menus:file.quickNote")],
         ["save", t("menus:file.save")],
         ["saveAll", t("menus:file.saveAll")],
         ["closeTab", t("menus:file.closeTab")],
@@ -93,6 +96,7 @@ export function CommandPalette({ open, onClose, projectId, onOpenFeature, module
         ["exportPackage", t("menus:project.exportPackage")],
         ["exportSheets", t("menus:project.exportSheets")],
         ["importPackage", t("menus:project.importPackage")],
+        ["focusMode", t("menus:view.focusMode")],
         ["readStory", t("menus:project.read")],
         ["openTutorial", t("menus:help.tutorial")],
       ] as Array<[CommandId, string]>
@@ -128,8 +132,8 @@ export function CommandPalette({ open, onClose, projectId, onOpenFeature, module
   }, [owners, onOpenFeature, showHelp, t, modules]);
 
   const q = fold(query.trim());
-  const shownActions = q ? actions.filter((action) => fold(`${action.label} ${action.group}`).includes(q)).slice(0, 6) : actions.slice(0, 12);
-  const orderedHits: SearchHit[] = SEARCH_ORDER.flatMap((kind) => hits.filter((hit) => hit.kind === kind));
+  const shownActions = namesOnly ? [] : q ? actions.filter((action) => fold(`${action.label} ${action.group}`).includes(q)).slice(0, 6) : actions.slice(0, 12);
+  const orderedHits: SearchHit[] = SEARCH_ORDER.flatMap((kind) => hits.filter((hit) => hit.kind === kind && (!namesOnly || hit.inTitle)));
   const total = shownActions.length + orderedHits.length;
 
   useEffect(() => {
@@ -168,7 +172,7 @@ export function CommandPalette({ open, onClose, projectId, onOpenFeature, module
 
   return (
     <Dialog open={open} onOpenChange={(value) => !value && onClose()} className="max-w-2xl p-0" guardInput={false}>
-      <DialogTitle className="sr-only">{t("palette.title")}</DialogTitle>
+      <DialogTitle className="sr-only">{t(namesOnly ? "palette.namesTitle" : "palette.title")}</DialogTitle>
       <div className="flex items-center gap-2 border-b px-4">
         <IconSwap state={loading}>
           {loading ? <LoadingDots className="size-4 text-muted-foreground" /> : <Search className="size-4 text-muted-foreground" />}
@@ -178,8 +182,8 @@ export function CommandPalette({ open, onClose, projectId, onOpenFeature, module
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={onKeyDown}
-          placeholder={t("palette.placeholder")}
-          aria-label={t("palette.placeholder")}
+          placeholder={t(namesOnly ? "palette.namesPlaceholder" : "palette.placeholder")}
+          aria-label={t(namesOnly ? "palette.namesPlaceholder" : "palette.placeholder")}
           role="combobox"
           aria-expanded="true"
           aria-controls="command-palette-list"
@@ -229,6 +233,8 @@ export function CommandPalette({ open, onClose, projectId, onOpenFeature, module
             onOpen={(hit) => run(shownActions.length + orderedHits.indexOf(hit))}
           />
         )}
+
+        {namesOnly && !q && <p className="px-2 py-6 text-center text-sm text-muted-foreground">{t("palette.namesHint")}</p>}
 
         {q && !loading && total === 0 && <p className="px-2 py-6 text-center text-sm text-muted-foreground">{t("none")}</p>}
       </div>

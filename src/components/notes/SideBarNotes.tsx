@@ -401,6 +401,12 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
                     type="button"
                     onClick={() => toggle(folder.id)}
                     onDoubleClick={() => !folder.system && setRenaming(folder.id)}
+                    onKeyDown={(event) => {
+                      if (event.key !== "F2" || folder.system) return;
+                      event.preventDefault();
+                      setDraftParent(undefined);
+                      setRenaming(folder.id);
+                    }}
                     className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1 text-sm hover:bg-sidebar-accent"
                   >
                     {folder.system ? (

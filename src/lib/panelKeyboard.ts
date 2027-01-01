@@ -6,6 +6,7 @@
  * - Début / Fin : premier / dernier élément ;
  * - Flèche droite / gauche, sur un élément d'arbre : déplie / replie
  *   (ou, déjà replié, remonte à l'élément parent) ;
+ * - F2 : renomme l'élément, comme « Renommer » du clic droit ;
  * - Entrée ou Espace ouvre l'élément (comportement normal d'un bouton).
  *
  * Les éléments sont les boutons qui portent un texte (le nom d'une fiche,
@@ -13,6 +14,16 @@
  * aide) sont sautés. Rien n'est fait dans un champ de saisie, un menu ou
  * une fenêtre, ni si un composant a déjà traité la touche.
  */
+
+/** Clics droits simulés par F2 : la ligne ouvre « Renommer » au lieu de son menu (voir `PanelItemActions`). */
+export const renameRequests = new WeakSet<Event>();
+
+/** Demande à la ligne de se renommer ; faux si elle ne le propose pas. */
+function requestRename(item: HTMLElement): boolean {
+  const request = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
+  renameRequests.add(request);
+  return !item.dispatchEvent(request);
+}
 
 const SKIP = 'input, textarea, select, [contenteditable="true"], [role="menu"], [role="listbox"], [role="dialog"]';
 
@@ -106,6 +117,8 @@ export function handlePanelKey(panel: HTMLElement, event: PanelKeyEvent): boolea
       if (!arrowStepDue(Boolean(event.repeat), performance.now())) return true;
       focusItem(items[current < 0 ? 0 : Math.max(0, current - 1)]);
       return true;
+    case "F2":
+      return current >= 0 && requestRename(target);
     case "Home":
       focusItem(items[0]);
       return true;

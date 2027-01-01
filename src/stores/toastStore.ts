@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { getNotificationSettings, type NotificationLayout } from "@/lib/preferences";
 
 /*
  * Messages temporaires en bas de l'écran (« Personnage supprimé — Annuler »).
@@ -50,8 +51,8 @@ interface ToastState {
 
 let nextId = 0;
 
-/** Au plus trois messages à la fois : le plus ancien laisse sa place. */
-const MAX_TOASTS = 3;
+/** Messages à la fois : au-delà, le plus ancien laisse sa place. Une pile prend moins de place. */
+const MAX_TOASTS: Record<NotificationLayout, number> = { list: 3, stack: 6 };
 
 export const useToastStore = create<ToastState>((set, get) => ({
   toasts: [],
@@ -79,7 +80,7 @@ export const useToastStore = create<ToastState>((set, get) => ({
       next[sameSource] = full;
       set({ toasts: next });
     } else {
-      set({ toasts: [...current, full].slice(-MAX_TOASTS) });
+      set({ toasts: [...current, full].slice(-MAX_TOASTS[getNotificationSettings().layout]) });
     }
     return id;
   },

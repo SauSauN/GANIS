@@ -177,7 +177,9 @@
         "text": "Tout se fait aussi au clavier.",
         "points": [
           "Ctrl+N créer, Ctrl+S enregistrer, Ctrl+W fermer l'onglet.",
-          "Ctrl+Tab changer d'onglet, Ctrl+K tout retrouver.",
+          "Ctrl+Tab changer d'onglet, Ctrl+1 à 8 aller à un onglet, Ctrl+K tout retrouver.",
+          "Alt+PgSuiv et Alt+PgPréc passer au chapitre ou à la scène d'à côté.",
+          "Ctrl+P ouvrir un élément par son nom, Ctrl+Maj+N noter une idée, Ctrl+Maj+F ne garder que le texte à l'écran.",
           "Alt ou F10 donne le clavier à la barre de menus.",
           "La liste complète : Aide › Raccourcis clavier (Ctrl+/)."
         ]
@@ -199,6 +201,14 @@
       "reopenTab": "Rouvrir l'onglet fermé",
       "nextTab": "Onglet suivant",
       "previousTab": "Onglet précédent",
+      "quickNote": "Nouvelle note rapide",
+      "quickOpen": "Ouvrir un élément par son nom",
+      "focusMode": "Mode concentration",
+      "exportProject": "Exporter le projet",
+      "nextNode": "Chapitre ou scène suivant",
+      "previousNode": "Chapitre ou scène précédent",
+      "replace": "Rechercher et remplacer",
+      "settings": "Paramètres généraux",
       "guide": "Guide de démarrage",
       "shortcuts": "Raccourcis clavier",
       "palette": "Palette de commandes",
@@ -210,9 +220,12 @@
     "reference": {
       "undoDeletion": "Annuler une suppression",
       "panelNavigate": "Panneau du milieu : se déplacer",
+      "panelRename": "Panneau du milieu : renommer",
       "panelTree": "Panneau du milieu : replier un dossier",
       "escape": "Fermer une fenêtre ou un menu",
       "quit": "Quitter GANIS",
+      "goToTab": "Aller à l'onglet 1 à 8",
+      "lastTab": "Aller au dernier onglet",
       "moveTab": "Déplacer l'onglet",
       "tabMenu": "Menu de l'onglet",
       "undo": "Annuler",
@@ -605,7 +618,7 @@
           "Découpage : les niveaux du plan (Partie, Chapitre, Scène…), leurs noms, leur numérotation et leur couleur. Trame : la couleur des trames, la précision des dates et le nom des années de la frise. Notes : les notes système, qui permettent de modifier depuis les notes les descriptions des fiches.",
           "Mise en page des exports : un seul réglage pour le manuscrit, la lecture complète et le dossier éditorial (Word, PDF, EPUB, texte). Partez d'un préréglage (« Livre » ou « Manuscrit pour éditeur »), puis ajustez police, taille, interligne, justification, retrait, page de titre, chapitres sur une nouvelle page, en-têtes et séparateur de scènes. Le scénario d'un film, d'une série ou d'un manga garde son format standard.",
           "Copies de sécurité : les copies automatiques du projet, à restaurer en un clic (voir « Projets, fichiers et sécurité »). Gestion du projet : exporter en .ganix, dupliquer le projet ou le mettre à la corbeille (30 jours pour changer d'avis).",
-          "Paramètres généraux (roue dentée en haut) : compte, mot de passe, clé de récupération, langue, apparence, enregistrement automatique ou manuel.",
+          "Paramètres généraux (roue dentée en haut) : compte, mot de passe, clé de récupération, langue, niveau d'expérience et guides, apparence, écriture (police, taille, interligne, orthographe, dictionnaire personnel), enregistrement automatique ou manuel, notifications (messages affichés, position et durée).",
           "Packages : des thèmes de couleurs pour toute l'application."
         ]
       },

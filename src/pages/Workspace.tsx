@@ -86,6 +86,9 @@ import { useReloadStore } from "@/stores/reloadStore";
 import { useCharacterStore } from "@/stores/characterStore";
 import { useEnabledWorldModules, useWorldStore } from "@/stores/worldStore";
 import { useTabLabelSources } from "@/pages/useTabLabelSources";
+import { neighbourNodeId, structureNodeIdOfTab, structureNodeTabId } from "@/lib/structure";
+import { useNoteStore } from "@/stores/noteStore";
+import { noteTabId } from "@/lib/notes";
 import { useStructureStore } from "@/stores/structureStore";
 import { useProjectStore } from "@/stores/projectStore";
 import { useWritingTracker } from "@/stores/writingStore";
@@ -290,6 +293,8 @@ export default function Workspace() {
 
   /** Palette de commandes (Ctrl+K) et « Que voulez-vous créer ? ». */
   const [paletteOpen, setPaletteOpen] = useState(false);
+  /** Palette limitée aux noms des éléments (Ctrl+P). */
+  const [paletteNames, setPaletteNames] = useState(false);
   /** Paquet de modèles `.ganixpkg` : fenêtre d'export, paquet à appliquer. */
   const [packageExportOpen, setPackageExportOpen] = useState(false);
   const [packageToApply, setPackageToApply] = useState<PackageFile | null>(null);
@@ -403,6 +408,8 @@ export default function Workspace() {
    * Les fonctions appelées sont définies plus bas : elles ne servent
    * qu'au moment où la commande est exécutée.
    */
+  /** Fiche du découpage affichée (chapitre, scène…). */
+  const activeNodeId = activeTab ? structureNodeIdOfTab(activeTab) : null;
   const activeDirty = activeTab !== null && activeTab in unsavedEntries;
   /** Onglet actif sur une fiche (personnage, lieu, monde) : bouton livre / crayon, aperçu dans la fiche. */
   const previewSheetId = hasSheetPreview(activeTab) ? activeTab : null;
@@ -425,7 +432,26 @@ export default function Workspace() {
       label: createTarget ? t(`menus:file.newIn.${createTarget}` as never) : t("menus:file.newChoose"),
       run: () => (createTarget ? openFeature(createTarget) : setChooserOpen(true)),
     },
-    palette: { run: () => setPaletteOpen(true) },
+    palette: {
+      run: () => {
+        setPaletteNames(false);
+        setPaletteOpen(true);
+      },
+    },
+    quickOpen: {
+      run: () => {
+        setPaletteNames(true);
+        setPaletteOpen(true);
+      },
+    },
+    quickNote: { disabled: !project, run: () => void createQuickNote() },
+    // Comme le double-clic sur un onglet : même disposition, même retour (Échap).
+    focusMode: {
+      disabled: activeTab === null,
+      active: maximized && activeTab !== null,
+      label: maximized && activeTab !== null ? t("menus:view.leaveFocusMode") : t("menus:view.focusMode"),
+      run: () => setMaximized((current) => !current),
+    },
     // Loupe de la barre de titre et Ctrl+F : la recherche s'ouvre dans le
     // panneau du milieu (elle n'est plus dans la barre de gauche). Déjà
     // ouverte : le curseur revient dans le champ, texte sélectionné.
@@ -475,6 +501,17 @@ export default function Workspace() {
     },
     nextTab: { disabled: layout.tabs.length < 2, run: () => cycleTab(1) },
     previousTab: { disabled: layout.tabs.length < 2, run: () => cycleTab(-1) },
+    goToTab: {
+      disabled: layout.tabs.length < 2,
+      run: (rank = 1) => {
+        const tabs = layoutRef.current.tabs;
+        const tab = rank === 9 ? tabs[tabs.length - 1] : tabs[rank - 1];
+        if (tab) activate(tab);
+      },
+    },
+    nextNode: { disabled: activeNodeId === null, run: () => openNeighbourNode(1) },
+    previousNode: { disabled: activeNodeId === null, run: () => openNeighbourNode(-1) },
+    replace: { disabled: project?.type !== "novel", run: () => openFeature("manuscript.replace") },
     togglePanel: {
       label: panelOpen ? t("menus:view.hidePanel") : t("menus:view.showPanel"),
       run: () => {
@@ -797,6 +834,26 @@ export default function Workspace() {
     activate(tabs[(index + delta + tabs.length) % tabs.length]);
   }
 
+  /** Fiche du chapitre ou de la scène voisine, en aperçu : les onglets ne s'accumulent pas. */
+  function openNeighbourNode(delta: 1 | -1) {
+    const nodeId = activeTabRef.current ? structureNodeIdOfTab(activeTabRef.current) : null;
+    const { projectId: loaded, structure } = useStructureStore.getState();
+    if (!nodeId || !structure || loaded !== projectId) return;
+    const neighbour = neighbourNodeId(structure.nodes, nodeId, delta);
+    if (neighbour) previewFeature(structureNodeTabId(neighbour));
+  }
+
+  /** Note vide, hors dossier, ouverte tout de suite. */
+  async function createQuickNote() {
+    if (!project) return;
+    try {
+      const note = await useNoteStore.getState().createNote(project.id, null, "");
+      openFeature(noteTabId(note.id));
+    } catch (e) {
+      toast({ message: errorText(e), tone: "error" });
+    }
+  }
+
   /** Exporte le projet ouvert en `.ganix` (menu Fichier ou Projet). */
   /** Fait choisir un `.ganixpkg` ; son aperçu s'affiche avant d'appliquer quoi que ce soit. */
   async function openPackageFile() {
@@ -1092,6 +1149,7 @@ export default function Workspace() {
       <CommandPalette
         modules={modulesFor(project.type, worldModules, moduleOrder)}
         open={paletteOpen}
+        namesOnly={paletteNames}
         onClose={() => setPaletteOpen(false)}
         projectId={project.id}
         onOpenFeature={openFeature}

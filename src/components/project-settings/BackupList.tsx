@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { formatSize } from "@/lib/documents";
 import { errorText } from "@/lib/errors";
-import { notifyError, notifyInfo, notifySaved } from "@/lib/notify";
+import { notifyError, notifyInfo, notifyDone } from "@/lib/notify";
 import { forgetProjectSaves } from "@/lib/saveQueue";
 import { saveEntries, useUnsavedStore } from "@/lib/unsavedChanges";
 import { askConfirm } from "@/stores/confirmStore";
@@ -62,7 +62,7 @@ export function BackupList({ projectId, opened, onRestored }: BackupListProps) {
       // Les brouillons en cours entrent dans la copie.
       await saveEntries(Object.keys(useUnsavedStore.getState().entries));
       await api.createProjectBackup(projectId);
-      notifySaved(t("backups.backedUp"), NOTIFY_KEY);
+      notifyDone(t("backups.backedUp"), NOTIFY_KEY);
       await load();
     } catch (e) {
       notifyError(errorText(e, "projectSettings:backups.backupFailed"), NOTIFY_KEY);
@@ -103,7 +103,7 @@ export function BackupList({ projectId, opened, onRestored }: BackupListProps) {
 
     // La notification part après : refermer le projet vide les notifications.
     window.setTimeout(() => {
-      if (previous) notifySaved(t("backups.restored", { date }), NOTIFY_KEY);
+      if (previous) notifyDone(t("backups.restored", { date }), NOTIFY_KEY);
       else notifyInfo(`${t("backups.restored", { date })}\n${t("backups.setAside")}`, NOTIFY_KEY);
     }, 300);
   }

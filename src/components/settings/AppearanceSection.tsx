@@ -205,9 +205,15 @@ export function AppearanceSection() {
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("appearance.preview.title")}</p>
 
             {/* En pixels : l'aperçu montre la taille choisie, quelle que soit celle de l'interface. */}
-            <p className="leading-[1.75]" style={{ fontSize: TEXT_SIZE_PX[shownSize] * 0.875 }}>
-              {t("appearance.preview.text")}
-            </p>
+            <div className="grid items-center leading-[1.75]">
+              <p className="col-start-1 row-start-1" style={{ fontSize: TEXT_SIZE_PX[shownSize] * 0.875 }}>
+                {t("appearance.preview.text")}
+              </p>
+              {/* Garde la place de la plus grande taille : les boutons dessous ne bougent pas d'un choix à l'autre. */}
+              <p aria-hidden="true" className="invisible col-start-1 row-start-1" style={{ fontSize: TEXT_SIZE_PX.large * 0.875 }}>
+                {t("appearance.preview.text")}
+              </p>
+            </div>
           </div>
 
           <div className="flex min-h-9 flex-wrap items-center gap-3">
@@ -686,6 +692,8 @@ function SheetPreviewCard() {
 function PanelImageCard() {
   const { t } = useTranslation(["settings", "common"]);
   const size = usePanelImageSize();
+  /** Place de la plus grande image, en rem comme `--panel-thumb`. */
+  const slot = `${PANEL_IMAGE_MAX / 16}rem`;
   const rows = [
     { key: "character", label: t("appearance.panelImage.sample.character") },
     { key: "location", label: t("appearance.panelImage.sample.location"), icon: MapPin },
@@ -699,7 +707,8 @@ function PanelImageCard() {
 
         {/* Retour à la taille par défaut : seulement après une modification. */}
         {size !== PANEL_IMAGE_DEFAULT && (
-          <CardAction className={cardHeaderActionClass}>
+          // Une seule rangée : l'en-tête garde sa hauteur quand le bouton apparaît.
+          <CardAction className={cn(cardHeaderActionClass, "row-span-1")}>
             <Button type="button" variant="ghost" size="sm" onClick={() => setPanelImageSize(PANEL_IMAGE_DEFAULT)}>
               <RotateCcw />
               {t("appearance.panelImage.reset")}
@@ -729,20 +738,23 @@ function PanelImageCard() {
           </p>
         </div>
 
-        {/* Aperçu : trois lignes comme dans le panneau du milieu. */}
+        {/* Aperçu : trois lignes comme dans le panneau du milieu. Chacune garde la
+            place de la plus grande image : seule l'image change de taille. */}
         <div className="rounded-lg border bg-sidebar p-2" aria-hidden="true">
           <p className="mb-1 px-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("appearance.preview.title")}</p>
           {rows.map(({ key, label, icon: Icon }) => (
             <div key={key} className="flex items-center gap-2 rounded-md px-2 py-1 text-sm">
-              {Icon ? (
-                <span className="flex size-(--panel-thumb) shrink-0 items-center justify-center rounded-md bg-primary/70 text-white">
-                  <Icon className="size-[calc(var(--panel-thumb)*0.6)]" />
-                </span>
-              ) : (
-                <span className="inline-flex size-(--panel-thumb) shrink-0 items-center justify-center rounded-full bg-primary text-[length:calc(var(--panel-thumb)*0.4)] font-semibold text-white">
-                  AB
-                </span>
-              )}
+              <span className="flex shrink-0 items-center justify-center" style={{ width: slot, height: slot }}>
+                {Icon ? (
+                  <span className="flex size-(--panel-thumb) shrink-0 items-center justify-center rounded-md bg-primary/70 text-white">
+                    <Icon className="size-[calc(var(--panel-thumb)*0.6)]" />
+                  </span>
+                ) : (
+                  <span className="inline-flex size-(--panel-thumb) shrink-0 items-center justify-center rounded-full bg-primary text-[length:calc(var(--panel-thumb)*0.4)] font-semibold text-white">
+                    AB
+                  </span>
+                )}
+              </span>
               <span className="truncate">{label}</span>
             </div>
           ))}

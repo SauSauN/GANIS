@@ -188,7 +188,7 @@ export function SynopsisEditView({ projectId, feature }: SynopsisEditViewProps) 
         role: "textbox",
         "aria-multiline": "true",
         "aria-label": t("content"),
-        class: "prose prose-sm dark:prose-invert max-w-none focus:outline-none min-h-[240px]",
+        class: "writing-text prose prose-sm dark:prose-invert max-w-none focus:outline-none min-h-[240px]",
       },
     },
   });

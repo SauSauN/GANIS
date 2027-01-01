@@ -10,6 +10,14 @@
       "label": "Compte",
       "description": "Vos informations, votre adresse e-mail et votre mot de passe."
     },
+    "general": {
+      "label": "Général",
+      "description": "Langue, niveau d'expérience et guides, sur cet appareil."
+    },
+    "writing": {
+      "label": "Écriture",
+      "description": "L'aspect du texte que vous écrivez et la correction orthographique, sur cet appareil."
+    },
     "appearance": {
       "label": "Apparence",
       "description": "Thème et taille du texte de GANIS, valables pour tous vos projets."
@@ -21,6 +29,10 @@
     "saving": {
       "label": "Enregistrement",
       "description": "Enregistrement automatique ou manuel de vos modifications, sur cet appareil."
+    },
+    "notifications": {
+      "label": "Notifications",
+      "description": "Les petits messages de GANIS : lesquels s'affichent, à quel endroit et combien de temps, sur cet appareil."
     }
   },
   "account": {
@@ -336,6 +348,80 @@
       "cancel": "Annuler",
       "leaving": "Désactivation…",
       "failed": "Impossible de quitter le mode développeur."
+    }
+  },
+  "notifications": {
+    "messages": {
+      "title": "Messages affichés",
+      "description": "Choisissez les messages que GANIS affiche. Les erreurs s'affichent toujours, pour que vous sachiez quand quelque chose n'a pas marché.",
+      "confirmations": "Confirmations d'enregistrement",
+      "confirmationsInfo": "« Note enregistrée », « Personnage enregistré »… Sans elles, la barre d'état en bas de la fenêtre indique toujours si tout est enregistré.",
+      "reminder": "Rappel quand aucun onglet n'est ouvert",
+      "reminderInfo": "Après 45 secondes sans onglet ouvert, un message rappelle de choisir une fonctionnalité à gauche. « Ne plus revoir » le désactive ; vous pouvez le réactiver ici."
+    },
+    "display": {
+      "title": "Affichage",
+      "description": "Ces réglages valent pour tous les messages."
+    },
+    "layout": {
+      "title": "Plusieurs messages",
+      "description": "Étalés : chaque message s'affiche en entier, trois au plus. Regroupés : ils s'ajoutent au fur et à mesure dans une pile, six au plus, et disparaissent après leur durée. Cliquez sur la pile pour l'étaler, puis sur le nombre pour la regrouper. Une erreur passe toujours devant.",
+      "options": { "list": "Étalés", "stack": "Regroupés" }
+    },
+    "position": {
+      "title": "Position",
+      "options": {
+        "top-left": "En haut à gauche",
+        "top-center": "En haut au centre",
+        "top-right": "En haut à droite",
+        "bottom-left": "En bas à gauche",
+        "bottom-center": "En bas au centre",
+        "bottom-right": "En bas à droite"
+      }
+    },
+    "duration": {
+      "title": "Durée",
+      "description": "Une erreur ou un message avec un bouton reste toujours plus longtemps qu'une simple confirmation. Un message ne disparaît pas tant que la souris est dessus.",
+      "options": { "short": "Courte", "normal": "Normale", "long": "Longue", "manual": "Jusqu'à fermeture" }
+    },
+    "sample": { "show": "Voir un exemple", "message": "Exemple de notification {{number}}" }
+  },
+  "general": {
+    "language": { "title": "Langue", "description": "Langue de l'interface et du correcteur d'orthographe. Vos textes ne sont pas traduits." },
+    "level": { "title": "Niveau d'expérience" },
+    "seen": {
+      "title": "Guides et messages déjà vus",
+      "description": "Le guide de démarrage, les tutoriels et les explications ne s'affichent qu'une fois. Ce bouton les fait revenir, chacun à sa prochaine occasion. Les tutoriels suivent le niveau d'expérience choisi ci-dessus.",
+      "reset": "Les afficher à nouveau",
+      "done": "Les guides et les messages s'afficheront à nouveau."
+    }
+  },
+  "writing": {
+    "text": {
+      "title": "Texte",
+      "description": "S'applique aux notes, aux textes des scènes et au synopsis pendant que vous écrivez. Le scénario garde son format standard, et les exports suivent la mise en page du projet.",
+      "reset": "Réglages par défaut",
+      "sample": "La pluie tombait depuis trois jours quand elle poussa enfin la porte."
+    },
+    "font": {
+      "title": "Police",
+      "description": "Automatique : une police de livre pour les scènes, celle de l'interface pour les notes et le synopsis.",
+      "options": { "auto": "Automatique", "serif": "Livre", "sans": "Simple", "mono": "Machine à écrire" }
+    },
+    "size": { "title": "Taille du texte", "value": "{{value}} %" },
+    "leading": { "title": "Interligne", "options": { "tight": "Serré", "normal": "Normal", "airy": "Aéré" } },
+    "spelling": {
+      "title": "Orthographe",
+      "description": "Vérifie les notes et les textes des scènes, dans la langue de l'interface. Un clic droit sur un mot souligné propose des corrections.",
+      "toggle": "Souligner les fautes"
+    },
+    "words": {
+      "title": "Dictionnaire personnel",
+      "description": "Les mots que le correcteur accepte, dans tous vos projets. Un clic droit sur un mot souligné l'ajoute aussi. Les noms de vos personnages et de vos lieux sont déjà acceptés.",
+      "placeholder": "Ajouter un mot",
+      "add": "Ajouter",
+      "empty": "Aucun mot ajouté pour l'instant.",
+      "remove": "Retirer « {{word}} »"
     }
   },
   "saving": {

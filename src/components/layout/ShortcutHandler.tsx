@@ -1,8 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { runCommand } from "@/lib/commands";
 import { isBrowserShortcut } from "@/lib/nativeGuards";
 import { isEditable, trackEditableFocus } from "@/lib/editCommands";
-import { findShortcut, useHelpStore } from "@/lib/shortcuts";
+import { findShortcut, tabRankOf, useHelpStore } from "@/lib/shortcuts";
 import { undoLastDeletion } from "@/lib/trash";
 
 /** Une fenêtre modale est ouverte : les raccourcis de l'application attendent. */
@@ -18,6 +19,13 @@ function modalOpen(): boolean {
  * saisie annule la dernière suppression.
  */
 export function ShortcutHandler() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const openSettings = useRef(() => {});
+  openSettings.current = () => {
+    if (pathname !== "/settings") navigate("/settings");
+  };
+
   useEffect(() => trackEditableFocus(), []);
 
   useEffect(() => {
@@ -36,6 +44,13 @@ export function ShortcutHandler() {
         return;
       }
 
+      const rank = tabRankOf(event);
+      if (rank !== null) {
+        event.preventDefault();
+        if (!modalOpen()) runCommand("goToTab", rank);
+        return;
+      }
+
       const shortcut = findShortcut(event);
       if (!shortcut) return;
 
@@ -48,6 +63,11 @@ export function ShortcutHandler() {
 
       if (shortcut.action === "guide" || shortcut.action === "shortcuts" || shortcut.action === "center") {
         useHelpStore.getState().show(shortcut.action);
+        return;
+      }
+
+      if (shortcut.action === "settings") {
+        openSettings.current();
         return;
       }
 

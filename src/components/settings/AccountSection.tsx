@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { notifyError, notifySaved } from "@/lib/notify";
+import { notifyError, notifyDone } from "@/lib/notify";
 import { CalendarDays, Feather, Mail, ShieldCheck, Trash2, User as UserIcon } from "lucide-react";
 import { EmailCodeForm } from "@/components/auth/EmailCodeForm";
 import { RecoveryKeyPanel } from "@/components/auth/RecoveryKeyPanel";
@@ -71,7 +71,7 @@ function FeedbackMessage({ feedback }: { feedback: Feedback | null }) {
     if (feedback.kind === "error") {
       notifyError(message, "account");
     } else {
-      notifySaved(message, "account");
+      notifyDone(message, "account");
     }
     // Un nouveau retour = un nouvel objet : annoncé une fois.
     // eslint-disable-next-line react-hooks/exhaustive-deps

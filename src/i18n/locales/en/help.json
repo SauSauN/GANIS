@@ -177,7 +177,9 @@
         "text": "Everything can be done from the keyboard too.",
         "points": [
           "Ctrl+N create, Ctrl+S save, Ctrl+W close the tab.",
-          "Ctrl+Tab switch tabs, Ctrl+K find anything.",
+          "Ctrl+Tab switch tabs, Ctrl+1 to 8 go to a tab, Ctrl+K find anything.",
+          "Alt+PgDn and Alt+PgUp go to the next or previous chapter or scene.",
+          "Ctrl+P open an item by name, Ctrl+Shift+N jot down an idea, Ctrl+Shift+F keep only the text on screen.",
           "Alt or F10 moves the keyboard to the menu bar.",
           "Full list: Help › Keyboard shortcuts (Ctrl+/)."
         ]
@@ -199,6 +201,14 @@
       "reopenTab": "Reopen closed tab",
       "nextTab": "Next tab",
       "previousTab": "Previous tab",
+      "quickNote": "New quick note",
+      "quickOpen": "Open an item by name",
+      "focusMode": "Focus mode",
+      "exportProject": "Export the project",
+      "nextNode": "Next chapter or scene",
+      "previousNode": "Previous chapter or scene",
+      "replace": "Find and replace",
+      "settings": "General settings",
       "guide": "Getting started",
       "shortcuts": "Keyboard shortcuts",
       "palette": "Command palette",
@@ -210,9 +220,12 @@
     "reference": {
       "undoDeletion": "Undo a deletion",
       "panelNavigate": "Middle panel: move around",
+      "panelRename": "Middle panel: rename",
       "panelTree": "Middle panel: collapse a folder",
       "escape": "Close a dialog or menu",
       "quit": "Quit GANIS",
+      "goToTab": "Go to tab 1 to 8",
+      "lastTab": "Go to the last tab",
       "moveTab": "Move the tab",
       "tabMenu": "Tab menu",
       "undo": "Undo",
@@ -605,7 +618,7 @@
           "Structure: the outline's levels (Part, Chapter, Scene…), their names, numbering and colour. Plot: plot line colours, the timeline's date precision and the name of the years. Notes: system notes, which let you edit sheet descriptions from the notes.",
           "Export layout: one setting for the manuscript, the full reading and the editorial pack (Word, PDF, EPUB, text). Start from a preset (“Book” or “Submission manuscript”), then adjust font, size, line spacing, justification, indent, title page, chapters on a new page, headers and scene break. Film, series and manga scripts keep their standard format.",
           "Backups: the project's automatic copies, restored in one click (see “Projects, files and security”). Project management: export as .ganix, duplicate the project or move it to the trash (30 days to change your mind).",
-          "General settings (gear at the top): account, password, recovery key, language, appearance, automatic or manual saving.",
+          "General settings (gear at the top): account, password, recovery key, language, experience level and guides, appearance, writing (font, size, line spacing, spelling, personal dictionary), automatic or manual saving, notifications (messages shown, position and duration).",
           "Packages: colour themes for the whole app."
         ]
       },

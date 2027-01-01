@@ -19,7 +19,7 @@ export interface KeyCombo {
   key: string;
 }
 
-export type AppAction = CommandId | "guide" | "shortcuts" | "center";
+export type AppAction = CommandId | "guide" | "shortcuts" | "center" | "settings";
 
 export interface Shortcut {
   action: AppAction;
@@ -30,6 +30,7 @@ export interface Shortcut {
 
 export const SHORTCUTS: Shortcut[] = [
   { action: "new", combos: [{ ctrl: true, key: "n" }], inFields: true },
+  { action: "quickNote", combos: [{ ctrl: true, shift: true, key: "n" }], inFields: true },
   { action: "save", combos: [{ ctrl: true, key: "s" }], inFields: true },
   // Ctrl+Maj+S est déjà « Barré » dans l'éditeur de note.
   { action: "saveAll", combos: [{ ctrl: true, alt: true, key: "s" }], inFields: true },
@@ -58,13 +59,24 @@ export const SHORTCUTS: Shortcut[] = [
     ],
     inFields: true,
   },
+  // Chapitre ou scène voisin. Pas Alt+↑ / ↓ : ces touches déplacent déjà une
+  // ligne du scénario ou un document.
+  { action: "previousNode", combos: [{ alt: true, key: "pageup" }], inFields: true },
+  { action: "nextNode", combos: [{ alt: true, key: "pagedown" }], inFields: true },
   { action: "palette", combos: [{ ctrl: true, key: "k" }], inFields: true },
+  // Le moteur web ne doit pas imprimer : voir `isBrowserShortcut`.
+  { action: "quickOpen", combos: [{ ctrl: true, key: "p" }], inFields: true },
+  { action: "focusMode", combos: [{ ctrl: true, shift: true, key: "f" }], inFields: true },
+  // Ctrl+Maj+E est déjà « Centrer » dans l'éditeur de note.
+  { action: "exportProject", combos: [{ ctrl: true, shift: true, key: "x" }], inFields: true },
   // Ctrl+B : replier ou déplier le panneau du milieu. Hors des champs de
   // saisie seulement : dans l'éditeur, Ctrl+B reste « Gras ».
   { action: "togglePanel", combos: [{ ctrl: true, key: "b" }], inFields: false },
   // Ctrl+F : la recherche du projet (loupe de la barre de titre), même
   // depuis un champ ; le moteur web n'ouvre pas sa propre recherche.
   { action: "search", combos: [{ ctrl: true, key: "f" }], inFields: true },
+  { action: "replace", combos: [{ ctrl: true, key: "h" }], inFields: true },
+  { action: "settings", combos: [{ ctrl: true, key: "," }], inFields: true },
   { action: "center", combos: [{ key: "f1" }], inFields: true },
   // F5 : « lancer » le projet, comme le bouton ▶ de la barre de titre.
   { action: "readStory", combos: [{ key: "f5" }], inFields: true },
@@ -92,6 +104,17 @@ export function matches(combo: KeyCombo, event: Pick<KeyboardEvent, "key" | "ctr
 
 export function findShortcut(event: KeyboardEvent): Shortcut | undefined {
   return SHORTCUTS.find((shortcut) => shortcut.combos.some((combo) => matches(combo, event)));
+}
+
+/**
+ * Ctrl+1 à Ctrl+9 : rang de l'onglet demandé, sinon `null`. Lu d'après la
+ * place de la touche (`code`) : sur un clavier AZERTY, la touche « 1 » sans
+ * Maj donne « & ».
+ */
+export function tabRankOf(event: Pick<KeyboardEvent, "code" | "ctrlKey" | "metaKey" | "shiftKey" | "altKey">): number | null {
+  if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) return null;
+  const digit = /^(?:Digit|Numpad)([1-9])$/.exec(event.code);
+  return digit ? Number(digit[1]) : null;
 }
 
 /**
@@ -170,6 +193,9 @@ export const REFERENCE: Array<{ group: "general" | "tabs" | "editor"; id: string
     id: "panelTree",
     keys: [{ key: "arrowleft" }, { key: "arrowright" }],
   },
+  { group: "general", id: "panelRename", keys: [{ key: "f2" }] },
+  { group: "tabs", id: "goToTab", keys: ["1", "2", "3", "4", "5", "6", "7", "8"].map((key) => ({ ctrl: true, key })) },
+  { group: "tabs", id: "lastTab", keys: [{ ctrl: true, key: "9" }] },
   {
     group: "tabs",
     id: "moveTab",

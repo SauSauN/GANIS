@@ -1,19 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { Check, Circle, Info } from "lucide-react";
-import { cardClass, cardHeaderClass } from "@/components/settings/styles";
+import { cardClass, cardHeaderClass, rowTileClass } from "@/components/settings/styles";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { AUTO_SAVE_DELAYS, setAutoSave, useAutoSave } from "@/lib/preferences";
-import { cn } from "@/lib/utils";
+import { InfoTip } from "@/components/common/InfoTip";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
 import { BackupSettingsCard } from "@/components/settings/BackupSettingsCard";
 import { ExternalBackupCard } from "@/components/settings/ExternalBackupCard";
-
-const tileClass = (selected: boolean) =>
-  cn(
-    "flex items-center justify-between gap-2 rounded-lg border px-4 py-3 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
-    selected ? "border-primary bg-primary/5 font-medium ring-1 ring-primary" : "border-input enabled:hover:bg-accent/50",
-  );
 
 /**
  * Section « Enregistrement » : enregistrement automatique ou manuel.
@@ -40,11 +34,11 @@ export function SavingSection() {
         <CardContent className="space-y-6 px-6 py-6">
           {/* Interrupteur */}
           <div className="flex items-center justify-between gap-4">
-            <div>
+            <div className="flex min-w-0 items-center gap-1.5">
               <p id="auto-save-label" className="text-sm font-medium">
                 {t("saving.autoSave.toggle")}
               </p>
-              <p className="text-sm text-muted-foreground">{enabled ? t("saving.autoSave.on", { count: delay }) : t("saving.autoSave.off")}</p>
+              <InfoTip>{enabled ? t("saving.autoSave.on", { count: delay }) : t("saving.autoSave.off")}</InfoTip>
             </div>
 
             <Switch checked={enabled} labelledBy="auto-save-label" onClick={() => setAutoSave({ enabled: !enabled })} />
@@ -69,7 +63,7 @@ export function SavingSection() {
                     aria-checked={selected}
                     disabled={!enabled}
                     onClick={() => setAutoSave({ delay: value })}
-                    className={tileClass(selected && enabled)}
+                    className={rowTileClass(selected && enabled)}
                   >
                     {t("saving.delay.option", { count: value })}
                     {selected && enabled && <Check className="h-4 w-4 text-primary" />}

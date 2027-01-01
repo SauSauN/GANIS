@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
+import { renameRequests } from "@/lib/panelKeyboard";
 import { usePanelMenuEnabled } from "@/lib/preferences";
 import { FormErrorLine } from "@/components/common/ErrorLine";
 
@@ -57,6 +58,14 @@ export function PanelItemActions({ name, onOpen, rename, addInside, onDuplicate,
   const enabled = usePanelMenuEnabled();
 
   function onContextMenu(event: ReactMouseEvent<HTMLElement>) {
+    // F2 : directement la fenêtre « Renommer », même si le menu est désactivé.
+    if (renameRequests.has(event.nativeEvent)) {
+      event.stopPropagation();
+      if (!rename) return;
+      event.preventDefault();
+      setRenaming(true);
+      return;
+    }
     if (!enabled) return;
     event.preventDefault();
     event.stopPropagation();
@@ -72,7 +81,7 @@ export function PanelItemActions({ name, onOpen, rename, addInside, onDuplicate,
 
   const items: MenuItem[] = [
     { id: "open", label: t("panelActions.open"), icon: ExternalLink, run: onOpen },
-    ...(rename ? [{ id: "rename", label: t("panelActions.rename"), icon: Pencil, run: () => setRenaming(true) }] : []),
+    ...(rename ? [{ id: "rename", label: t("panelActions.rename"), icon: Pencil, hint: "F2", run: () => setRenaming(true) }] : []),
     ...(addInside ? [{ id: "add", label: addInside.label, icon: Plus, run: attempt(addInside.run) }] : []),
     ...(onDuplicate ? [{ id: "duplicate", label: t("panelActions.duplicate"), icon: Copy, run: attempt(onDuplicate) }] : []),
     ...(remove ? [{ id: "delete", label: t("panelActions.delete"), icon: Trash2, danger: true, separated: true, run: () => setDeleting(true) }] : []),

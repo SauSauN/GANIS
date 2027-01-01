@@ -347,6 +347,18 @@ export function structureNodeIdOfTab(tabId: string): string | null {
   return tabId.startsWith(STRUCTURE_NODE_TAB_PREFIX) ? tabId.slice(STRUCTURE_NODE_TAB_PREFIX.length) : null;
 }
 
+/**
+ * Élément suivant (`1`) ou précédent (`-1`) de même niveau, dans l'ordre du
+ * découpage : après la dernière scène d'un chapitre vient la première du
+ * suivant. `null` au début et à la fin.
+ */
+export function neighbourNodeId(nodes: StructureNode[], nodeId: string, delta: 1 | -1): string | null {
+  const ordered = flattenVisible(buildStructureTree(nodes), new Set());
+  const level = ordered.find((node) => node.id === nodeId)?.level;
+  const same = ordered.filter((node) => node.level === level);
+  return same[same.findIndex((node) => node.id === nodeId) + delta]?.id ?? null;
+}
+
 /** Parents d'un élément, du plus large au plus proche. */
 export function ancestorsOf(nodes: StructureNode[], nodeId: string): StructureNode[] {
   const byId = new Map(nodes.map((node) => [node.id, node]));

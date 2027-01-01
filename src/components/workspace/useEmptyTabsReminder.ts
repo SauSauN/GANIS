@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { readStored, writeStored } from "@/lib/storage";
+import { getEmptyTabsReminder, setEmptyTabsReminder } from "@/lib/preferences";
 import { toast, useToastStore } from "@/stores/toastStore";
 
 /**
@@ -8,16 +8,15 @@ import { toast, useToastStore } from "@/stores/toastStore";
  *
  * Quand aucun onglet n'est ouvert depuis 45 secondes, un message en bas de
  * l'écran rappelle de choisir une fonctionnalité dans le panneau de gauche.
- * « Ne plus revoir » : l'auteur a compris, le rappel ne revient plus jamais
- * sur cet appareil.
+ * « Ne plus revoir » : l'auteur a compris, le rappel ne revient plus sur cet
+ * appareil, sauf s'il le réactive dans Paramètres généraux › Notifications.
  */
 
-const HIDDEN_KEY = "ganis-empty-tabs-reminder-hidden";
 const TOAST_KEY = "empty-tabs-reminder";
 export const EMPTY_TABS_REMINDER_DELAY = 45_000;
 
 export function emptyTabsReminderHidden(): boolean {
-  return readStored(HIDDEN_KEY) === "1";
+  return !getEmptyTabsReminder();
 }
 
 /** Retire le rappel s'il est affiché (un onglet vient de s'ouvrir). */
@@ -41,7 +40,7 @@ export function useEmptyTabsReminder(empty: boolean) {
         action: {
           label: t("empty.neverShow"),
           run: () => {
-            writeStored(HIDDEN_KEY, "1");
+            setEmptyTabsReminder(false);
             dismissReminder();
           },
         },

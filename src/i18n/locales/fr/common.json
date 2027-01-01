@@ -1,4 +1,5 @@
 {
+  "toasts": { "expand_one": "Voir {{count}} message", "expand_other": "Voir les {{count}} messages", "collapse": "Regrouper les messages" },
   "search": "Rechercher…",
   "noResults": "Aucun résultat.",
   "language": {
