@@ -1,5 +1,6 @@
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
-import { ChevronRight, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { Button } from "@/components/ui/button";
 import { useBareCards } from "@/components/workspace/views/CollapsibleCard";
 import { cn } from "@/lib/utils";
@@ -16,12 +17,17 @@ import { cn } from "@/lib/utils";
  * le nom, et le badge est masqué.
  */
 
-export function LinkList({ children, ordered }: { children: ReactNode; ordered?: boolean }) {
+/** `topLine` : trait au-dessus de la première ligne, pour une liste sans titre souligné juste au-dessus. */
+export function LinkList({ children, ordered, topLine }: { children: ReactNode; ordered?: boolean; topLine?: boolean }) {
   const bare = useBareCards();
   // `overflow-hidden` : le survol d'une ligne suit les coins arrondis.
   // Sans cadre (sous-onglet de la fiche) : de fins traits entre les lignes, comme la lecture.
   // `@container` : les lignes choisissent leurs colonnes selon la largeur de la liste.
-  const className = cn("@container", bare ? "divide-y divide-border/60 border-b border-border/60" : "divide-y overflow-hidden rounded-lg border");
+  const className = cn(
+    "@container",
+    bare ? "divide-y divide-border/60 border-b border-border/60" : "divide-y overflow-hidden rounded-lg border",
+    bare && topLine && "border-t",
+  );
   return ordered ? <ol className={className}>{children}</ol> : <ul className={className}>{children}</ul>;
 }
 
@@ -43,7 +49,7 @@ export function LinkGroup({ title, count, children }: { title: string; count?: n
             onClick={() => setOpen((value) => !value)}
             className="-ml-1 flex items-baseline gap-2 rounded-md px-1 text-left hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            <ChevronRight className={cn("size-4 shrink-0 self-center transition-transform", open && "rotate-90")} aria-hidden="true" />
+            <DisclosureIcon open={open} className="self-center" />
             {title}
             {count !== undefined && <span className="text-sm font-normal text-muted-foreground tabular-nums">{count}</span>}
           </button>
@@ -104,6 +110,8 @@ interface LinkRowProps {
   editLabel?: string;
   /** Icône du bouton d'action, à la place du crayon (« + » : lier). */
   editIcon?: ReactNode;
+  /** Hauteur fixe de la ligne, par exemple (`min-h-20` : deux lignes de texte sous le nom). */
+  className?: string;
 }
 
 /**
@@ -111,7 +119,22 @@ interface LinkRowProps {
  * du nom s'étend sur la ligne entière (un seul arrêt au clavier) ; le crayon
  * reste au-dessus et garde son propre clic.
  */
-export function LinkRow({ thumb, label, labelColor, name, onOpen, detail, secondary, badge, hint, status, onEdit, editLabel, editIcon }: LinkRowProps) {
+export function LinkRow({
+  thumb,
+  label,
+  labelColor,
+  name,
+  onOpen,
+  detail,
+  secondary,
+  badge,
+  hint,
+  status,
+  onEdit,
+  editLabel,
+  editIcon,
+  className,
+}: LinkRowProps) {
   const bare = useBareCards();
   // Pastille de la nature du lien : seule sa bordure prend la couleur du lien
   // (sinon : couleur principale) ; texte neutre, sans fond.
@@ -127,6 +150,7 @@ export function LinkRow({ thumb, label, labelColor, name, onOpen, detail, second
         "@2xl:grid-cols-[2rem_minmax(0,1fr)_minmax(0,13rem)_minmax(0,10rem)_4.5rem] @2xl:gap-x-4",
         bare ? "px-1 py-3" : "px-3 py-2.5",
         onOpen && "relative transition-colors hover:bg-muted/50 focus-within:bg-muted/50",
+        className,
       )}
       title={hint}
     >

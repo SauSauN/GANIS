@@ -130,7 +130,7 @@ export function GanixDataImportDialog({ project, data, onClose, onImported }: Ga
           <FormErrorLine message={error} className="my-0" />
         </div>
 
-        <DialogFooter band className="gap-2">
+        <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
             {t("common:actions.cancel")}
           </Button>

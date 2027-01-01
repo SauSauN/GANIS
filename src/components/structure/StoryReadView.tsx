@@ -22,6 +22,7 @@ import { useProjectLocations } from "@/stores/locationStore";
 import { useProjectPlot } from "@/stores/plotStore";
 import { usesMangaTools, type Project, type StructureNode } from "@/types";
 import "@/components/novel/manuscript.css";
+import { ResizableToc } from "@/components/common/ResizableToc";
 import { IconSwap } from "@/components/common/IconSwap";
 import { ManuscriptSkeleton } from "@/components/novel/ManuscriptView";
 import { readStored, writeStored } from "@/lib/storage";
@@ -33,6 +34,7 @@ interface StoryReadViewProps {
 }
 
 const TOC_KEY = "ganis.story.toc";
+const TOC_WIDTH_KEY = "ganis.story.tocWidth";
 
 type Heading = Extract<StoryEntry, { kind: "heading" }>;
 
@@ -130,7 +132,7 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
   }
 
   if (!structure || !manuscript.ready) {
-    return <ManuscriptSkeleton label={t("reading.loading")} toc={toc} summary={false} />;
+    return <ManuscriptSkeleton label={t("reading.loading")} toc={toc} tocWidthKey={TOC_WIDTH_KEY} summary={false} />;
   }
 
   const empty = entries.length === 0;
@@ -170,7 +172,7 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
       <div className="flex min-h-0 flex-1">
         {/* Sommaire */}
         {toc && headings.length > 0 && (
-          <nav aria-label={t("reading.toc")} className="w-60 shrink-0 overflow-y-auto border-r bg-card/40 py-2">
+          <ResizableToc label={t("reading.toc")} storageKey={TOC_WIDTH_KEY}>
             {headings.map((entry) => (
               <button
                 key={entry.node.id}
@@ -185,7 +187,7 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
                 <span className={cn("truncate", entry.depth === 0 && "font-medium")}>{entry.label}</span>
               </button>
             ))}
-          </nav>
+          </ResizableToc>
         )}
 
         <div ref={scrollRef} className="screen-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">

@@ -91,6 +91,8 @@
     "keepEditing": "Continuer la saisie",
     "discard": "Abandonner"
   },
+  "resizePanel": "Redimensionner le panneau (double-clic : largeur par défaut)",
+  "resizeToc": "Redimensionner le sommaire (double-clic : largeur par défaut)",
   "selection": {
     "label": "Sélection multiple",
     "all": "Tout sélectionner",

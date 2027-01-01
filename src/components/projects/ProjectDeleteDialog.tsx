@@ -57,7 +57,7 @@ export function ProjectDeleteDialog({ project, busy, onCancel, onConfirm }: Proj
           </>
         )}
 
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button type="button" variant="outline" onClick={onCancel} disabled={busy}>
             {t("common:actions.cancel")}
           </Button>

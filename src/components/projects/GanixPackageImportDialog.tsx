@@ -151,7 +151,7 @@ export function GanixPackageImportDialog({ project, pkg, onClose, onApplied }: G
           )}
         </div>
 
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
             {failures.length > 0 ? t("common:actions.close", { defaultValue: t("common:actions.cancel") }) : t("common:actions.cancel")}
           </Button>

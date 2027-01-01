@@ -1,10 +1,11 @@
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { FilterResults } from "@/components/common/FilterResults";
 import { SEGMENTED_GROUP, SEGMENTED_ITEM, SEGMENTED_ON } from "@/components/common/segmented";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { portraitFrameKey } from "@/lib/imageFrame";
 import { useImageFrame } from "@/stores/imageFrameStore";
-import { ChevronDown, ChevronRight, LayoutGrid, ListTree, Plus, Search, Settings2, UserRound } from "lucide-react";
+import { LayoutGrid, ListTree, Plus, Search, Settings2, UserRound } from "lucide-react";
 import { ProfileCard } from "@/components/common/ProfileCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +21,6 @@ import { TreeGuides } from "@/components/common/TreeGuides";
 import { buildWorldTree, catalogOf, createFeatureOf, defaultStatus, findType, flattenWorldTree, hasNature, worldSettingsTab, worldTabId } from "@/lib/world";
 import { useWorldEntries, useWorldImageUrl, useWorldStore } from "@/stores/worldStore";
 import type { CustomLocationType, SpeciesNature, WorldEntry, WorldModule } from "@/types";
-import { IconSwap } from "@/components/common/IconSwap";
 import { SkeletonFilterBar, SkeletonLine, SkeletonProfileGrid, SkeletonStatus, SkeletonTreeRows } from "@/components/ui/skeleton";
 import { readStored, writeStored } from "@/lib/storage";
 
@@ -190,7 +190,7 @@ export function WorldListView({
           // Même bloc que la liste chargée : barre de filtres, puis cartes ou arborescence.
           <SkeletonStatus label={t("list.loading")}>
             <SkeletonFilterBar selects={["w-52", "w-48"]} />
-            {layout === "grid" ? <SkeletonProfileGrid /> : <SkeletonTreeRows />}
+            {layout === "grid" ? <SkeletonProfileGrid /> : <SkeletonTreeRows rowClassName="min-h-16 py-2" />}
           </SkeletonStatus>
         )}
       </PageShell>
@@ -307,7 +307,7 @@ export function WorldListView({
                 role="treeitem"
                 aria-level={depth + 1}
                 aria-expanded={children.length > 0 ? open : undefined}
-                className={cn("group relative flex items-center gap-2 px-3 py-2 hover:bg-muted/40", dimmed && "opacity-50")}
+                className={cn("group relative flex items-center gap-2 px-3 hover:bg-muted/40", dimmed && "opacity-50")}
                 style={{ paddingLeft: `${0.75 + depth * 1.5}rem` }}
               >
                 {/* Lignes verticales vers les fiches qui contiennent celle-ci (sous la flèche de chacune). */}
@@ -322,13 +322,13 @@ export function WorldListView({
                     (children.length === 0 || filtering) && "invisible",
                   )}
                 >
-                  <IconSwap state={open}>{open ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}</IconSwap>
+                  <DisclosureIcon open={open} />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => onOpenFeature(worldTabId(module, entry.id))}
-                  className="flex min-w-0 flex-1 items-center gap-3 rounded-md text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-md py-2 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   <WorldThumb projectId={projectId} module={module} entry={entry} customTypes={customTypes} size="sm" />
                   <span className="min-w-0 flex-1">

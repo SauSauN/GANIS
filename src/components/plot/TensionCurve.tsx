@@ -1,4 +1,4 @@
-import { smoothPath } from "@/components/plot/geometry";
+import { rowsInWindow, smoothPath, type PlotWindow } from "@/components/plot/geometry";
 import { type PlotData } from "@/lib/plot";
 
 /** Courbe de tension, moment par moment (0 à gauche, 10 à droite). */
@@ -9,6 +9,7 @@ export function TensionCurve({
   rowHeight,
   width,
   rowLines,
+  shown,
 }: {
   data: PlotData;
   rows: number;
@@ -16,6 +17,7 @@ export function TensionCurve({
   rowHeight: number;
   width: number;
   rowLines: boolean;
+  shown: PlotWindow;
 }) {
   // `rows` : lignes affichées, passé narratif compris (`past` lignes en haut).
   const height = rows * rowHeight;
@@ -29,7 +31,7 @@ export function TensionCurve({
   return (
     <svg className="pointer-events-none absolute inset-0" width={width} height={height} aria-hidden="true">
       {rowLines &&
-        Array.from({ length: rows + 1 }, (_, r) => (
+        rowsInWindow(shown, rowHeight, rows + 1).map((r) => (
           <line key={r} x1={0} x2={width} y1={r * rowHeight} y2={r * rowHeight} className="stroke-border dark:opacity-50" strokeWidth={1} />
         ))}
       {[0, 0.5, 1].map((f) => (

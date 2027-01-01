@@ -224,7 +224,7 @@ export function MangaChapterCard({ projectId, node, pages, writtenPages }: Manga
           </div>
         )}
         {!inPanel && (
-          <DialogFooter className="mt-5 gap-2">
+          <DialogFooter>
             <Button variant="ghost" disabled={busy} onClick={() => setDraft(null)}>
               {t("common:actions.cancel")}
             </Button>

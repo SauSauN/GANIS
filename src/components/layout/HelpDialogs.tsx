@@ -148,7 +148,7 @@ function GuideDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
         ))}
       </div>
 
-      <DialogFooter className="mt-6 gap-2">
+      <DialogFooter>
         {/* « Fermer le guide » à gauche, loin de la navigation. */}
         <Button variant="ghost" className="sm:mr-auto" onClick={onClose}>
           {t("guide.close")}
@@ -487,7 +487,7 @@ function AboutDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
         </section>
       </div>
 
-      <DialogFooter className="mt-6">
+      <DialogFooter>
         <Button variant="outline" onClick={() => show("center")}>
           <BookOpen className="mr-1.5 size-4" />
           {t("about.openHelp")}
@@ -701,7 +701,7 @@ function WhatsNewDialog({ open, onClose }: { open: boolean; onClose: () => void 
         })}
       </div>
 
-      <DialogFooter className="mt-6">
+      <DialogFooter>
         <Button onClick={onClose}>{t("common:actions.close")}</Button>
       </DialogFooter>
     </Dialog>
@@ -822,7 +822,7 @@ function ReportDialog({ open, onClose }: { open: boolean; onClose: () => void })
         </div>
       </div>
 
-      <DialogFooter className="mt-6 gap-2">
+      <DialogFooter>
         <Button variant="ghost" onClick={onClose}>
           {t("common:actions.close")}
         </Button>

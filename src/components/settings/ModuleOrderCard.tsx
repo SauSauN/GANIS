@@ -63,12 +63,12 @@ export function ModuleOrderCard() {
       </CardHeader>
 
       <CardContent className="px-6 py-6">
-        <ol ref={listRef} className="max-w-md divide-y rounded-lg border">
+        <ol ref={listRef} className="divide-y rounded-lg border">
           {order.map((key, index) => {
             const Icon = iconOf(key);
             const label = labelOf(key);
             return (
-              <li key={key} {...moveKey(key)} className="flex items-center gap-3 py-1.5 pr-1.5 pl-3 text-sm hover:bg-muted/40">
+              <li key={key} {...moveKey(key)} className="flex min-h-12.25 items-center gap-3 px-3 py-1.5 text-sm hover:bg-muted/40">
                 <span className="w-5 text-right text-xs text-muted-foreground tabular-nums">{index + 1}</span>
                 <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span className="min-w-0 flex-1 truncate">{label}</span>

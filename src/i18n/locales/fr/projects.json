@@ -81,30 +81,31 @@
       "checking": "Vérification du fichier…",
       "failed": "L'import du projet a échoué.",
       "title": "Importer ce projet ?",
-      "description": "Le fichier a été vérifié. Rien n'est ajouté à votre compte avant votre confirmation.",
       "exportedAt": "Exporté le {{date}}",
-      "createdWith": "Créé avec {{app}}",
-      "size": "Taille : {{size}}",
+      "details": {
+        "exportedAt": "Export",
+        "createdWith": "Version de GANIS",
+        "size": "Taille"
+      },
       "counts": {
         "characters": "Personnages",
         "locations": "Lieux",
-        "structureNodes": "Éléments de structure",
+        "structureNodes": "Découpage",
         "relations": "Relations",
-        "placeLinks": "Liens personnage ↔ lieu"
+        "placeLinks": "Liens avec les lieux"
       },
       "conflictTitle": "Vous avez déjà ce projet",
-      "conflictDescription": "Un projet de votre compte vient de ce fichier. Que voulez-vous faire ?",
       "modes": {
         "copy": {
           "label": "Importer comme copie",
-          "description": "Ajoute un nouveau projet nommé « {{name}} (importé) ». Votre projet actuel ne change pas."
+          "description": "Votre projet actuel ne change pas."
         },
         "replace": {
           "label": "Remplacer mon projet",
-          "description": "Le contenu de votre projet est remplacé par celui du fichier. Une copie chiffrée de la version actuelle est d'abord placée dans la corbeille des projets (restaurable pendant 30 jours)."
+          "description": "La version actuelle reste 30 jours dans la corbeille."
         }
       },
-      "replaceConfirm": "Je confirme le remplacement de mon projet actuel.",
+      "replaceConfirm": "Je confirme le remplacement",
       "encryptionNote": "Le projet sera chiffré avec une nouvelle clé dès son ajout à votre compte.",
       "confirm": "Importer",
       "confirmReplace": "Remplacer",

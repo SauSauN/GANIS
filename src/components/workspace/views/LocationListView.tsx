@@ -1,10 +1,11 @@
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { FilterResults } from "@/components/common/FilterResults";
 import { SEGMENTED_GROUP, SEGMENTED_ITEM, SEGMENTED_ON } from "@/components/common/segmented";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { portraitFrameKey } from "@/lib/imageFrame";
 import { useImageFrame } from "@/stores/imageFrameStore";
-import { ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, LayoutGrid, ListTree, MapPinned, Plus, Search } from "lucide-react";
+import { ChevronsDownUp, ChevronsUpDown, LayoutGrid, ListTree, MapPinned, Plus, Search } from "lucide-react";
 import { ProfileCard } from "@/components/common/ProfileCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -176,7 +177,7 @@ export function LocationListView({ projectId, feature, onOpenFeature }: Location
           // Même bloc que la liste chargée : barre de filtres, puis cartes ou arborescence.
           <SkeletonStatus label={t("list.loading")}>
             <SkeletonFilterBar selects={["w-56"]} />
-            {layout === "grid" ? <SkeletonProfileGrid /> : <SkeletonTreeRows />}
+            {layout === "grid" ? <SkeletonProfileGrid /> : <SkeletonTreeRows rowClassName="min-h-16 py-2" />}
           </SkeletonStatus>
         )}
       </PageShell>
@@ -345,13 +346,13 @@ function TreeRow({
         aria-label={expanded ? t("list.collapse") : t("list.expand")}
         className={cn("flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary", !hasChildren && "invisible")}
       >
-        <IconSwap state={expanded}>{expanded ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}</IconSwap>
+        <DisclosureIcon open={expanded} />
       </button>
 
       <button
         type="button"
         onClick={onOpen}
-        className="flex min-w-0 flex-1 items-center gap-3 rounded-md py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-md py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <LocationThumb projectId={projectId} location={location} customTypes={customTypes} size="sm" />
         <span className="min-w-0 truncate text-sm font-medium group-hover:text-primary">{location.name}</span>

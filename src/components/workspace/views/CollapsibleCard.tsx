@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useId, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, type LucideIcon } from "lucide-react";
+import { type LucideIcon } from "lucide-react";
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { InfoTip } from "@/components/common/InfoTip";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cardClass, cardContentClass, cardHeaderClass } from "@/components/workspace/views/PageShell";
@@ -161,7 +162,7 @@ export function CollapsibleCard({
           className="flex shrink-0 items-center gap-4 self-stretch rounded-tr-xl py-5 pr-6 pl-2"
         >
           {count !== undefined && <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground tabular-nums">{count}</span>}
-          <ChevronDown className={cn("size-5 text-muted-foreground transition-transform duration-300", !open && "-rotate-90")} />
+          <DisclosureIcon open={open} className="size-5 text-muted-foreground" />
         </button>
       </CardHeader>
 

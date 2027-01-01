@@ -473,7 +473,7 @@
         "items": [
           "The text is written in each scene's sheet (“Text” card), or comes from a Word or text document kept on the scene. The scene's “Writing” card holds its word goal, drafting state, point of view and narration (person, tense).",
           "Novel › Manuscript: the whole book in one piece, in outline order, with contents, word count and reading time. It exports to Word, PDF or text.",
-          "Novel › Progress: words per chapter, the novel's goal and words left, drafting states, point of view. Scenes whose narration differs from the rest of the novel (another person, another tense) are flagged.",
+          "Manuscript › Writing progress has two tabs. “Goals”: words written against the novel goal, words of the day. “Progress”: words per chapter, writing statuses. Scenes whose narration differs from the rest of the novel (another person, another tense) are flagged.",
           "“Today” tracks your daily word goal, the current session (“New session” starts again from zero), your streak and the last 30 days. The status bar shows the words written today.",
           "Novel › Replace fixes a name or a word in the text of every scene (case, whole word). Tick the occurrences to replace: a version of each changed scene is kept, and “Undo” reverses the whole replacement.",
           "Novel › Import takes a Word (.docx), Markdown (.md) or text (.txt) file and splits it into parts, chapters and scenes (* * * separators cut scenes). You check the proposed structure before importing, and the import can be undone in one click.",
@@ -487,11 +487,11 @@
         "items": [
           "Script › Flatplan shows a volume's pages as spreads, in the chosen reading direction. A page shows the art filed on its sheet; otherwise, art filed on the chapter is shared out in order. The first printed page decides which pages face each other: a reveal planned at the page turn on an even page is flagged.",
           "Non-story pages (cover, title page, contents, credits, bonus, afterword…) are added below the flatplan. They take their place in the spreads and the page numbers; covers stand apart, without a page number.",
-          "Script › Production tracking gives each page its step (storyboard, pencils, inks, screentones, lettering, approved), one page or a whole selection at a time. The flatplan can show these steps in colour (“Show: Production”).",
+          "Script › Production tracking gives each page its step (storyboard, pencils, inks, screentones, lettering, approved), one page or a whole selection at a time, in the “Pages” tab, filtered by step if needed; “Overview” shows the progress of the volume and of each chapter. The flatplan can show these steps in colour (“Show: Production”).",
           "“Export the script”, in the flatplan, saves the volume script for the artist (Word, PDF or text): characters and locations first, non-story pages, each page's number, panels and texts.",
           "A chapter's sheet creates its pages in one go (“Add pages”). File each piece of art on its page's sheet: it shows next to the panels, and the chapter's “Read the pages” chains them. Panels are found by the search and kept in the page's versions.",
           "Script › Reading: the story chapter by chapter, with each chapter's explanation (its summary), then what its pages show.",
-          "Script › Progress: planned and written pages, statuses and amount of text.",
+          "Script › Script progress has three tabs. “Overview”: pages, panels and words of the whole story. “Chapters”: planned and written pages, panels and status of each chapter (hover the panels for words and average per page). “Text volume”: pages and panels with too much text, based on your thresholds.",
           "Script › Continuity: where each character appears, and in what state, panel by panel."
         ]
       },
@@ -500,15 +500,15 @@
         "intro": "The Screenplay module of a film or series writes in the standard format and prepares the shoot.",
         "items": [
           "Film: each scene sheet has its script in standard format (INT. / EXT. heading, location, time; actions, lines, transitions, shots, notes). A sequence sheet tracks its writing status and estimated runtime (one script page per minute).",
-          "Film: Screenplay › Film tracking gathers the film sheet (logline, target runtime, writer), the estimated runtime of the whole film against the target, the runtime and share of each act, the status of the sequences and the lines per character.",
+          "Film: Screenplay › Film tracking has three tabs. “Film sheet”: logline, target runtime, writer, pitch and statement of intent. “Progress”: the estimated runtime of the whole film against the target, the runtime and share of each act, the status of the sequences. “Rhythm”: structure beats and speaking time.",
           "Film: Screenplay › Script reading shows the whole film, scenes numbered, and exports it to Word, PDF, text or Fountain: a title page (writer, logline), without act or sequence titles, like a feature screenplay.",
           "Film: the film sheet (Screenplay › Film tracking) holds the logline, pitch and statement of intent; “Export the dossier” adds the project synopsis, characters, step outline and treatment, built from the outline, as Word, PDF or text.",
           "Film: Screenplay › Breakdown gives, for each scene, the characters and their state, the linked sheets, and the extras, props, wardrobe, effects… to plan; the Shooting schedule tab groups scenes by set, interior or exterior, day or night.",
           "Film: Screenplay › Index cards shows one card per scene, in its act's colour; drag a card to move it, even into another sequence.",
           "Film: in script reading, “Revisions” locks scene numbers (an added scene becomes 12A) and starts a coloured revision: anything changed afterwards is marked with an asterisk. Choosing an actor keeps only their scenes, for auditions. The PDF export follows the standard format (Courier 12, 55 lines per page, (MORE) and (CONT'D)).",
           "Film: Screenplay › Import a screenplay brings in a Fountain or Final Draft (.fdx) file; characters and locations are linked to sheets with the same name, or created. In a scene sheet, suggestions follow your typing (transitions, shots, character and location names).",
-          "Series: Screenplay has the same tools as the film — Index cards (one column per episode), Breakdown and shooting schedule across episodes, Fountain or Final Draft import, revisions and locked numbers (episode.scene: 2.5, then 2.5A). Episode tracking shows each episode's due date (in red once passed), speaking time by episode, and “Export the bible” assembles the concept, characters, seasons and their episodes.",
-          "Film: Film tracking places the structure beats (inciting incident, plot points, midpoint, climax) on scenes and tells you whether they fall too early or too late; each character's speaking time shows by act, with their longest absence."
+          "Series: Screenplay has the same tools as the film — Index cards (one column per episode), Breakdown and shooting schedule across episodes, Fountain or Final Draft import, revisions and locked numbers (episode.scene: 2.5, then 2.5A). Episode tracking has three tabs: “Episodes” shows each episode's due date (in red once passed), “Arcs” the plots episode by episode, “Speaking time” the speaking time by episode; and “Export the bible” assembles the concept, characters, seasons and their episodes.",
+          "Film: the “Rhythm” tab of Film tracking places the structure beats (inciting incident, plot points, midpoint, climax) on scenes and tells you whether they fall too early or too late; each character's speaking time shows by act, with their longest absence."
         ]
       },
       "reading": {

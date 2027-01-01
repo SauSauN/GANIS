@@ -256,6 +256,15 @@
     select option::checkmark {
       color: var(--primary);
     }
+    /* Pastille de couleur à gauche d'un choix (`--option-dot` ; transparente : la place reste). */
+    select option.option-dot::before {
+      content: "";
+      flex-shrink: 0;
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 9999px;
+      background-color: var(--option-dot, transparent);
+    }
     select optgroup {
       background-color: transparent;
     }

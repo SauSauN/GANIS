@@ -29,6 +29,7 @@ import {
 } from "@/lib/world";
 import { useWorldEntries, useWorldStore } from "@/stores/worldStore";
 import type { CharacterDetailLevel, WorldModule } from "@/types";
+import { InfoTip } from "@/components/common/InfoTip";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
 import { IconSwap } from "@/components/common/IconSwap";
 import { SkeletonSheet } from "@/components/ui/skeleton";
@@ -217,9 +218,9 @@ export function WorldCreateView({
   if (!draft.type) {
     return (
       <PageShell title={feature.label}>
-        <div className="mb-5">
+        <div className="mb-5 flex items-center gap-1.5">
           <h2 className="text-lg font-semibold">{labels.text("picker.title")}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{labels.text("picker.description")}</p>
+          <InfoTip>{labels.text("picker.description")}</InfoTip>
         </div>
 
         {parent && (

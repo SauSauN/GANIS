@@ -86,6 +86,10 @@
     "reading": "Environ {{minutes}} min de lecture"
   },
   "progress": {
+    "tabs": {
+      "goals": "Objectifs",
+      "elements": "Avancement"
+    },
     "manuscript": "Manuscrit",
     "goal": "Objectif du roman",
     "goalPlaceholder": "0",
@@ -98,11 +102,12 @@
     "all": "Tous",
     "element": "Élément",
     "words": "Mots",
+    "actions": "Actions",
+    "more": "Modifier {{name}}",
+    "goalWords": "Objectif (mots)",
     "goalColumn": "Objectif",
     "statusColumn": "État",
-    "narration": "Narration",
     "pov": "Point de vue",
-    "povMissing": "—",
     "personChange": "Personne différente du reste du roman ({{usual}})",
     "tenseChange": "Temps différent du reste du roman ({{usual}})",
     "narrationSummary": "Narration la plus fréquente : {{person}}, {{tense}}.",
@@ -153,7 +158,7 @@
   "today": {
     "title": "Aujourd'hui",
     "goal": "Objectif par jour",
-    "goalPlaceholder": "0",
+    "editGoal": "Modifier l'objectif par jour",
     "reached": "Objectif du jour atteint",
     "celebrate_one": "Objectif du jour atteint : {{words}} mots. Bravo, {{count}} jour d'affilée.",
     "celebrate_other": "Objectif du jour atteint : {{words}} mots. Bravo, {{count}} jours d'affilée.",

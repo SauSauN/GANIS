@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, Flag, LocateFixed, Plus, Trash2 } from "lucide-react";
+import { Flag, LocateFixed, Plus, Trash2 } from "lucide-react";
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { InfoTip } from "@/components/common/InfoTip";
 import { YearInput } from "@/components/plot/YearInput";
 import { ColorSwatches } from "@/components/structure/ColorSwatches";
@@ -157,7 +158,7 @@ function EraCard({
               {yearText(era.from)} → {yearText(era.to)}
             </span>
           </span>
-          <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", !open && "-rotate-90")} aria-hidden="true" />
+          <DisclosureIcon open={open} className="text-muted-foreground" />
         </button>
       </div>
 
@@ -202,8 +203,8 @@ function EraCard({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="text-sm font-medium">{t("timeline.eraColor")}</span>
+          <div className="space-y-2">
+            <span className="block text-sm leading-none font-medium">{t("timeline.eraColor")}</span>
             <ColorSwatches
               label={t("timeline.eraColor")}
               value={era.color}

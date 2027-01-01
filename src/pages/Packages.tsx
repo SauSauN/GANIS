@@ -302,7 +302,7 @@ function InstalledView() {
           <DialogTitle>{t("delete.title")}</DialogTitle>
           <DialogDescription>{t("delete.description", { name: toDelete?.name ?? "" })}</DialogDescription>
         </DialogHeader>
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button variant="outline" onClick={() => setToDelete(null)} disabled={deleting}>
             {t("delete.cancel")}
           </Button>

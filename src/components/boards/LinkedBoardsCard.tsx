@@ -88,11 +88,11 @@ export function LinkedBoardsCard({ projectId, target, name, onOpenFeature }: Lin
         ))}
       </div>
       {!inPanel && (
-        <DialogFooter className="mt-5 gap-2">
-          <Button type="button" size="sm" variant="ghost" onClick={() => setPicking(false)}>
+        <DialogFooter>
+          <Button type="button" variant="ghost" onClick={() => setPicking(false)}>
             {t("common:actions.cancel")}
           </Button>
-          <Button type="button" size="sm" disabled={checked.size === 0} onClick={linkChecked}>
+          <Button type="button" disabled={checked.size === 0} onClick={linkChecked}>
             {t("boards.links.link")}
           </Button>
         </DialogFooter>

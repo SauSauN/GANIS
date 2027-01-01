@@ -324,7 +324,7 @@ export function NodeLinkDialog({ group, initial, onClose }: { group: LinkGroupSp
         </div>
       </div>
 
-      <DialogFooter className={cn("mt-6 gap-2", inPanel && !editingExisting && "hidden")}>
+      <DialogFooter className={cn(inPanel && !editingExisting && "hidden")}>
         {editingExisting && (
           <Button
             type="button"
@@ -395,7 +395,7 @@ export function ChildrenCard({ name, items, headingLabel, colorOf, countOf, canA
         // Même présentation que « Liens avec l'univers » : la couleur du
         // niveau en vignette, le titre seul en tête, le début du résumé
         // dessous, et ce qu'il contient dans une pastille à droite.
-        <LinkList>
+        <LinkList topLine>
           {items.map((child) => (
             <LinkRow
               key={child.id}
@@ -408,6 +408,8 @@ export function ChildrenCard({ name, items, headingLabel, colorOf, countOf, canA
               onOpen={() => onOpen(child.id)}
               secondary={child.summary.trim() || undefined}
               badge={countOf(child)}
+              // Même hauteur pour toutes, que le résumé soit vide, court ou sur deux lignes.
+              className="min-h-20"
               hint={child.summary.trim() || undefined}
             />
           ))}

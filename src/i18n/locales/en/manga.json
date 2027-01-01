@@ -205,6 +205,18 @@
     "firstFolioMenu": "First page: no. {{folio}}…"
   },
   "production": {
+    "tabs": {
+      "overview": "Overview",
+      "pages": "Pages"
+    },
+    "show": "Show",
+    "all": "All",
+    "noneAtStage": "No page at this step.",
+    "chapter": "Chapter",
+    "progress": "Produced",
+    "approved": "Approved pages",
+    "approvedShort": "Approved",
+    "percentShort": "{{percent}}%",
     "stages": {
       "none": "Not started",
       "storyboard": "Storyboard",
@@ -217,14 +229,11 @@
     "stageHint": "Last finished step of the page.",
     "stageOf": "Production step: {{name}}",
     "info": "How far the art of each page has come: storyboard (the “name”), pencils, inks, screentones, lettering, then approval. The chosen step is the last one finished. Non-story pages (cover, bonus…) are tracked here too.",
-    "percent": "{{percent}}% produced",
-    "summary": "{{done}} approved out of {{total}}",
     "front": "Before the story",
     "back": "After the story",
     "covers": "Covers",
     "noChapter": "No chapter",
     "folio": "p. {{folio}}",
-    "noFolio": "—",
     "setSelected": "Move to…",
     "selectAll": "Select all",
     "select": "Select {{name}}",
@@ -328,6 +337,11 @@
     "failed": "Could not export the pages."
   },
   "progress": {
+    "tabs": {
+      "overview": "Overview",
+      "chapters": "Chapters",
+      "text": "Text volume"
+    },
     "pages": "Pages",
     "pagesWritten": "{{written}} written / {{goal}} planned",
     "pagesCount": "{{written}} written",
@@ -337,8 +351,22 @@
     "chapter": "Chapter",
     "goal": "Goal",
     "status": "Status",
-    "volume": "Text volume",
     "breakdown": "Breakdown",
+    "show": "Show",
+    "place": "Location",
+    "issue": "Alert",
+    "editThresholds": "Edit the alert thresholds",
+    "issueFilter": {
+      "all": "All alerts",
+      "page": "Busy pages",
+      "panel": "Busy panels",
+      "silent": "Silent panels"
+    },
+    "issueKind": {
+      "page": "Busy page",
+      "panel": "Busy panel",
+      "silent": "Silent panel"
+    },
     "thresholds": "Alert thresholds",
     "panelMax": "Words per panel",
     "pageMax": "Words per page",
@@ -352,12 +380,6 @@
     "silentShare": "Silent panels",
     "silentShareHint": "Share of panels with no text at all: many make a fast scroll, few a slow one.",
     "none": "None",
-    "highPages_one": "{{count}} busy page",
-    "highPages_other": "{{count}} busy pages",
-    "highPanels_one": "{{count}} busy panel",
-    "highPanels_other": "{{count}} busy panels",
-    "silentPanels_one": "{{count}} silent panel",
-    "silentPanels_other": "{{count}} silent panels",
     "allGood": "No page or panel above the thresholds.",
     "indicative": "Indicative: readability also depends on balloons and art.",
     "noChapter": "No chapter",

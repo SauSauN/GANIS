@@ -23,8 +23,11 @@ const event = (id: string, row: number, title: string) => ({
 });
 const PLOT = JSON.stringify({
   version: 1,
-  lanes: [{ id: "l1", name: "L'inventaire", color: "#dc2626", main: true }],
-  events: [event("e0", -1, "Avant tout"), event("e1", 0, "Le carnet d'Émile"), event("e2", 8, "La fin")],
+  lanes: [
+    { id: "l1", name: "L'inventaire", color: "#dc2626", main: true },
+    ...Array.from({ length: 14 }, (_, i) => ({ id: `s${i}`, name: `Secondaire ${i}`, color: "#4a90d9", main: false, hidden: i === 12 })),
+  ],
+  events: [event("e0", -1, "Avant tout"), event("e1", 0, "Le carnet d'Émile"), event("e2", 8, "La fin"), { ...event("e3", 40, "Très loin"), laneId: "s11" }],
   links: [],
   rowLabels: { "-1": "1913 - 1931" },
   acts: { 0: "I. Le relevé" },
@@ -116,4 +119,25 @@ test("l'aide de la courbe de tension s'affiche près de la souris", async () => 
   const tip = (await bubble.boundingBox())!;
   await shot("plateau-tension");
   expect(Math.abs(tip.y + tip.height - y)).toBeLessThan(40);
+});
+
+test("un clic sur une trame de la liste fait défiler le plateau jusqu'à elle", async () => {
+  const list = page.getByRole("region", { name: /^Trames/ });
+  const header = (name: string) => main().getByRole("group", { name: new RegExp(name) });
+
+  // Trame hors de l'écran, dont le seul événement est loin dans le temps.
+  await expect(page.locator('[data-event="e3"]')).not.toBeInViewport();
+  await list.getByRole("button", { name: /^Secondaire 11/ }).click();
+  await expect(header("Secondaire 11")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('[data-event="e3"]')).toBeInViewport({ ratio: 1 });
+  await shot("plateau-trame-choisie");
+
+  await list.getByRole("button", { name: /^L'inventaire/ }).click();
+  await expect(header("L'inventaire")).toBeInViewport({ ratio: 1 });
+  await expect(header("Secondaire 11")).not.toBeInViewport();
+
+  // Trame masquée : réaffichée, puis montrée.
+  await expect(header("Secondaire 12")).toHaveCount(0);
+  await list.getByRole("button", { name: /^Secondaire 12/ }).click();
+  await expect(header("Secondaire 12")).toBeInViewport({ ratio: 1 });
 });

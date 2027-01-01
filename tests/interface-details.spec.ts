@@ -142,15 +142,17 @@ test("corbeille des projets : ⓘ à côté du nombre, on sélectionne avant de 
   const input = { name: "À jeter", description: "", projectType: "novel" };
   const { id } = await engine<{ id: string }>("create_project", { input });
   await engine("delete_project", { projectId: id, confirmName: "À jeter" });
+  const autre = await engine<{ id: string }>("create_project", { input: { ...input, name: "Brouillon" } });
+  await engine("delete_project", { projectId: autre.id, confirmName: "Brouillon" });
   await go("/settings");
   await go("/dashboard");
-  await page.getByRole("button", { name: /^Corbeille 1/ }).click();
+  await page.getByRole("button", { name: /^Corbeille 2/ }).click();
   await expect(page.getByText("À jeter")).toBeVisible();
   await shot("corbeille");
   await expect.soft(page.getByText(/Suppression définitive/)).toHaveCount(0);
 
   const main = page.getByRole("main");
-  const titre = (await main.getByRole("heading", { name: "Corbeille (1)" }).boundingBox())!;
+  const titre = (await main.getByRole("heading", { name: "Corbeille (2)" }).boundingBox())!;
   const info = (await main.locator("section").getByRole("button", { name: "Plus d'informations" }).boundingBox())!;
   expect.soft(info.x - (titre.x + titre.width), "écart entre le nombre et le ⓘ").toBeLessThan(16);
   expect.soft(Math.abs(info.y + info.height / 2 - (titre.y + titre.height / 2)), "même ligne").toBeLessThan(4);
@@ -178,6 +180,17 @@ test("corbeille des projets : ⓘ à côté du nombre, on sélectionne avant de 
   await page.setViewportSize({ width: 1280, height: 800 });
   await shot("corbeille-selection");
   expect.soft((await nom.boundingBox())!.y).toBe(avant);
+
+  // « Tout sélectionner » est écrit en clair ; grisé quand tout est coché.
+  const tout = main.getByRole("button", { name: "Tout sélectionner" });
+  await tout.click();
+  await expect(main.getByText("2 éléments sélectionnés")).toBeVisible();
+  await expect.soft(main.getByRole("checkbox", { name: "Sélectionner « Brouillon »" })).toBeChecked();
+  await expect.soft(tout).toBeDisabled();
+  await shot("corbeille-tout");
+  await main.getByRole("button", { name: "Désélectionner" }).click();
+  await expect(supprimer).toHaveCount(0);
+  await main.getByRole("checkbox", { name: "Sélectionner « À jeter »" }).click();
   await supprimer.click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Annuler" }).click();
   await main.getByRole("checkbox", { name: "Sélectionner « À jeter »" }).click();
@@ -194,13 +207,13 @@ test("corbeille des projets : ⓘ à côté du nombre, on sélectionne avant de 
   await engine("delete_project", { projectId: id, confirmName: "À jeter" });
   await go("/settings");
   await go("/dashboard");
-  await page.getByRole("button", { name: /^Corbeille 1/ }).click();
+  await page.getByRole("button", { name: /^Corbeille 2/ }).click();
   await actions.click();
   await page.getByRole("menuitem", { name: "Supprimer définitivement" }).click();
   const question = page.getByRole("alertdialog");
   await question.getByRole("textbox").fill("À jeter");
   await question.getByRole("button", { name: "Supprimer définitivement" }).click();
-  await expect(page.getByRole("button", { name: /^Corbeille 0/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Corbeille 1/ })).toBeVisible();
   await page.getByRole("button", { name: /^Projets actifs 2/ }).click();
 });
 
@@ -322,4 +335,29 @@ test("dossier de notes : la confirmation annonce la corbeille, d'où il revient"
   await expect(question).toHaveCount(0);
   await page.getByRole("status").getByRole("button", { name: "Annuler" }).click();
   await expect.poll(async () => (await engine<{ name: string }[]>("list_note_folders", { projectId })).map((folder) => folder.name)).toContain("Recherches");
+});
+
+test("liste des notes : « Tout sélectionner » en clair, la barre tient dans l'en-tête sur une page étroite", async () => {
+  for (const title of ["Première", "Seconde"]) await engine("create_note", { projectId, folderId: null, title });
+  await openProject();
+  await openFeature("Notes", /Liste des notes/);
+  await page.setViewportSize({ width: 1024, height: 800 });
+  const premiere = view().getByRole("checkbox", { name: "Sélectionner « Première »" });
+  const avant = (await premiere.boundingBox())!.y;
+  await premiere.click();
+  const barre = view().getByRole("group", { name: "Sélection multiple" });
+  await expect(barre.getByText("1 élément sélectionné")).toBeVisible();
+  await shot("notes-selection");
+  const cadre = (await barre.boundingBox())!;
+  const fiche = (await view().boundingBox())!;
+  expect.soft(cadre.x, "rien de coupé à gauche").toBeGreaterThanOrEqual(fiche.x);
+  expect.soft((await premiere.boundingBox())!.y, "la liste ne bouge pas").toBe(avant);
+
+  await barre.getByRole("button", { name: "Tout sélectionner" }).click();
+  await expect.soft(view().getByRole("checkbox", { name: "Sélectionner « Seconde »" })).toBeChecked();
+  // Page étroite : la croix seule, mais toujours nommée.
+  await barre.getByRole("button", { name: "Désélectionner" }).click();
+  await expect(barre).toHaveCount(0);
+  await expect(view().getByRole("button", { name: "Nouvelle note" })).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 800 });
 });

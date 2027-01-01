@@ -147,8 +147,8 @@ export function NotesListView({ projectId, feature, onOpenFeature }: NotesListVi
       description={loaded ? t("list.count", { count: notes.length }) : <SkeletonLine className="text-sm leading-6" width="w-24" />}
       actions={
         <div className="relative flex items-center">
-          {/* Sélection : seulement quand une note est cochée, à côté de « Nouvelle note ».
-              Hors du flux (à gauche du bouton) : l'en-tête et la liste ne bougent pas. */}
+          {/* Sélection : seulement quand une note est cochée, à la place de « Nouvelle note »
+              (la barre ne tiendrait pas à côté). Hors du flux : l'en-tête et la liste ne bougent pas. */}
           {selection.count > 0 && (
             <SelectionBar selection={selection} disabled={busy} inHeader>
               <select
@@ -159,7 +159,7 @@ export function NotesListView({ projectId, feature, onOpenFeature }: NotesListVi
                   const value = event.target.value;
                   if (value) void moveSelected(value === ROOT ? null : value);
                 }}
-                className={cn(fieldClass, "h-8 w-52")}
+                className={cn(fieldClass, "h-8 w-44")}
               >
                 <option value="">{t("list.moveTo")}</option>
                 <option value={ROOT}>{t("list.rootOnly")}</option>
@@ -175,7 +175,7 @@ export function NotesListView({ projectId, feature, onOpenFeature }: NotesListVi
               </Button>
             </SelectionBar>
           )}
-          <Button onClick={newNote}>
+          <Button onClick={newNote} className={cn(selection.count > 0 && "invisible")}>
             <Plus className="size-4" />
             {t("list.newNote")}
           </Button>

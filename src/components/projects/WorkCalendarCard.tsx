@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Activity, ChevronLeft, ChevronRight, Flame, RefreshCw, TrendingDown, TrendingUp } from "lucide-react";
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -321,7 +322,7 @@ export function WorkCalendarCard({ projects, expanded = false }: WorkCalendarCar
               « Rythme de travail » ; un clic sur l'en-tête l'ouvre ou le referme. */}
           <details className="group/details border-t pt-3">
             <summary className="flex h-8 cursor-pointer list-none items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
-              <ChevronRight aria-hidden className="size-4 transition-transform group-open/details:rotate-90" />
+              <DisclosureIcon className="group-open/details:rotate-90" />
               {summary.rhythm !== "none" && (
                 <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">{tt(`rhythm.${summary.rhythm}`)}</span>
               )}

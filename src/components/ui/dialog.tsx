@@ -34,6 +34,8 @@ interface DialogProps {
 const DialogIdsContext = React.createContext<{
   titleId: string;
   descriptionId: string;
+  /** Affiché dans l'inspecteur, et non en fenêtre. */
+  inPanel: boolean;
 } | null>(null);
 
 /** Champ où l'on tape du texte (zone, champ texte, éditeur). */
@@ -189,7 +191,7 @@ function Dialog({ open, onOpenChange, children, className, guardInput = true, ro
     if (!slot?.element) return null;
     return createPortal(
       <section ref={panelRef} role={role} aria-labelledby={titleId} aria-describedby={descriptionId} tabIndex={-1} className="px-4 py-4 outline-none">
-        <DialogIdsContext.Provider value={{ titleId, descriptionId }}>{children}</DialogIdsContext.Provider>
+        <DialogIdsContext.Provider value={{ titleId, descriptionId, inPanel }}>{children}</DialogIdsContext.Provider>
       </section>,
       slot.element,
     );
@@ -243,7 +245,7 @@ function Dialog({ open, onOpenChange, children, className, guardInput = true, ro
             </button>
           </div>
         )}
-        <DialogIdsContext.Provider value={{ titleId, descriptionId }}>{children}</DialogIdsContext.Provider>
+        <DialogIdsContext.Provider value={{ titleId, descriptionId, inPanel }}>{children}</DialogIdsContext.Provider>
       </div>
     </div>
   );
@@ -265,13 +267,19 @@ function DialogDescription({ className, ...props }: React.ComponentProps<"p">) {
   return <p id={ids?.descriptionId} className={cn("text-sm text-muted-foreground", className)} {...props} />;
 }
 
-/** `band` : bande grise sur toute la largeur, comme le bas d'une carte (`CardFooter`). */
-function DialogFooter({ className, band, ...props }: React.ComponentProps<"div"> & { band?: boolean }) {
+/**
+ * Boutons d'une fenêtre : toujours dans une bande grise en bas, séparée du
+ * texte par un trait, sur toute la largeur et de la même hauteur partout. À
+ * placer en dernier dans la fenêtre. Dans l'inspecteur : une simple ligne.
+ */
+function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
+  const inPanel = React.useContext(DialogIdsContext)?.inPanel;
+
   return (
     <div
       className={cn(
-        "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
-        band && "-mx-6 -mb-6 rounded-b-xl border-t bg-muted/50 px-6 py-4",
+        "mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end sm:space-x-2",
+        !inPanel && "-mx-6 -mb-6 min-h-16.25 rounded-b-xl border-t bg-muted/50 px-6 py-4",
         className,
       )}
       {...props}

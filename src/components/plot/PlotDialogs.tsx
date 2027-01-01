@@ -1,5 +1,6 @@
+import { InfoTip } from "@/components/common/InfoTip";
 import { NumberStepper } from "@/components/common/NumberStepper";
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { blankEvent } from "@/components/plot/actions";
 import type { PlotLinks } from "@/components/plot/usePlotLinks";
@@ -14,8 +15,62 @@ import { usePlotStore } from "@/stores/plotStore";
 import { toast } from "@/stores/toastStore";
 import { loose, looseObjects } from "@/i18n/loose";
 
+/**
+ * Modèle à choisir : son nom, son nombre d'étapes, son explication et la place
+ * de ses étapes du début à la fin de l'histoire.
+ */
+function TemplateCard({
+  name,
+  hint,
+  count,
+  beats,
+  countClassName,
+  onClick,
+}: {
+  name: string;
+  hint: string;
+  count: string;
+  /** Place de chaque étape, de 0 (début) à 1 (fin). */
+  beats: number[];
+  countClassName?: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex h-full w-full flex-col gap-1 rounded-lg border p-3 text-left transition-colors hover:border-primary hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    >
+      <span className="flex w-full items-baseline justify-between gap-2">
+        <span className="truncate text-sm font-semibold">{name}</span>
+        <span className={cn("shrink-0 text-xs text-muted-foreground tabular-nums", countClassName)}>{count}</span>
+      </span>
+      <span className="line-clamp-2 text-xs leading-5 text-muted-foreground">{hint}</span>
+      {/* Toujours en bas : aligné entre deux cartes de la même rangée. */}
+      <span className="mt-auto w-full pt-2">
+        <span aria-hidden="true" className="relative mx-1 block h-2">
+          <span className="absolute inset-x-0 top-1/2 h-px bg-border" />
+          {beats.map((beat, index) => (
+            <span key={index} className="absolute top-0 size-2 -translate-x-1/2 rounded-full bg-primary" style={{ left: `${beat * 100}%` }} />
+          ))}
+        </span>
+      </span>
+    </button>
+  );
+}
+
 /** Modèles de structure : place les actes et étapes sur les moments (ou rien du tout). */
-export function PlotTemplatesDialog({ open, projectId, data, onClose }: { open: boolean; projectId: string; data: PlotData; onClose: () => void }) {
+export const PlotTemplatesDialog = memo(function PlotTemplatesDialog({
+  open,
+  projectId,
+  data,
+  onClose,
+}: {
+  open: boolean;
+  projectId: string;
+  data: PlotData;
+  onClose: () => void;
+}) {
   const { t: typed } = useTranslation(["plot", "common"]);
   const t = loose(typed);
   const mutate = usePlotStore((s) => s.mutate);
@@ -75,53 +130,50 @@ export function PlotTemplatesDialog({ open, projectId, data, onClose }: { open: 
     });
   }
 
-  const card =
-    "flex h-full w-full flex-col items-start rounded-lg border p-3 text-left transition-colors hover:border-primary hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
   const draftSteps = draft ? parseSteps(draft.steps) : [];
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()} className="max-w-3xl">
-      <DialogHeader>
-        <DialogTitle>{t("templates.title")}</DialogTitle>
-        <DialogDescription>{t("templates.description")}</DialogDescription>
+      {/* En-tête fixe, séparé de la liste : l'explication est derrière le ⓘ. */}
+      <DialogHeader className="-mx-6 border-b px-6 pb-4">
+        <div className="flex items-center gap-1.5">
+          <DialogTitle>{t("templates.title")}</DialogTitle>
+          <InfoTip>{t("templates.description")}</InfoTip>
+        </div>
+        <DialogDescription className="sr-only">{t("templates.description")}</DialogDescription>
+        <div className="flex min-h-8 flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-sm">
+          <label className="flex items-center gap-2">
+            {t("templates.rows")}
+            <NumberStepper
+              value={rows}
+              min={4}
+              placeholder={t("common:placeholders.rows")}
+              aria-label={t("templates.rows")}
+              onChange={(value) => value !== null && setRows(Math.max(4, Math.round(value)))}
+              size="sm"
+              valueClassName="w-12"
+            />
+          </label>
+          {/* Sans acte sur le plateau, il n'y a rien à remplacer. */}
+          {hasActs && (
+            <label className="flex items-center gap-2">
+              <input type="checkbox" className="size-4 accent-primary" checked={replace} onChange={(e) => setReplace(e.target.checked)} />
+              {t("templates.replace")}
+            </label>
+          )}
+        </div>
       </DialogHeader>
 
-      <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
-        <label className="flex items-center gap-2">
-          {t("templates.rows")}
-          <NumberStepper
-            value={rows}
-            min={4}
-            placeholder={t("common:placeholders.rows")}
-            aria-label={t("templates.rows")}
-            onChange={(value) => value !== null && setRows(Math.max(4, Math.round(value)))}
-            size="sm"
-            valueClassName="w-12"
-          />
-        </label>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" className="size-4 accent-primary" checked={replace} onChange={(e) => setReplace(e.target.checked)} />
-          {t("templates.replace")}
-        </label>
-      </div>
-
-      <div className="mt-4 max-h-[58vh] space-y-5 overflow-y-auto pr-1">
+      <div className="-mx-6 max-h-[58vh] space-y-6 overflow-y-auto px-6 py-5">
         {/* Les modèles de l'auteur */}
         <section>
           <div className="mb-2 flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold">{t("templates.mine")}</h3>
             {!draft && (
-              <div className="flex gap-1.5">
-                {hasActs && (
-                  <Button variant="ghost" size="sm" onClick={() => setDraft({ id: "", name: "", steps: actsInOrder(data).join("\n") })}>
-                    {t("templates.fromActs")}
-                  </Button>
-                )}
-                <Button size="sm" onClick={() => setDraft({ id: "", name: "", steps: "" })}>
-                  <Plus />
-                  {t("templates.create")}
-                </Button>
-              </div>
+              <Button variant="outline" size="sm" onClick={() => setDraft({ id: "", name: "", steps: "" })}>
+                <Plus />
+                {t("templates.create")}
+              </Button>
             )}
           </div>
 
@@ -149,7 +201,12 @@ export function PlotTemplatesDialog({ open, projectId, data, onClose }: { open: 
                 />
               </label>
               <p className="mt-1 text-xs text-muted-foreground">{t("templates.stepsHint", { count: draftSteps.length })}</p>
-              <div className="mt-3 flex justify-end gap-2">
+              <div className="mt-3 flex flex-wrap justify-end gap-2">
+                {!draft.id && hasActs && (
+                  <Button variant="ghost" size="sm" className="mr-auto" onClick={() => setDraft({ ...draft, steps: actsInOrder(data).join("\n") })}>
+                    {t("templates.fromActs")}
+                  </Button>
+                )}
                 <Button variant="ghost" size="sm" onClick={() => setDraft(null)}>
                   {t("dialogs.cancel")}
                 </Button>
@@ -166,14 +223,16 @@ export function PlotTemplatesDialog({ open, projectId, data, onClose }: { open: 
             <ul className="grid gap-2 sm:grid-cols-2">
               {data.templates.map((tpl) => (
                 <li key={tpl.id} className="group/tpl relative">
-                  <button type="button" onClick={() => applyNamed(tpl.name, customBeats(tpl.steps), tpl.steps)} className={cn(card, "pr-16")}>
-                    <span className="flex w-full items-baseline justify-between gap-2">
-                      <span className="truncate font-semibold">{tpl.name}</span>
-                      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{t("templates.steps", { count: tpl.steps.length })}</span>
-                    </span>
-                    <span className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">{tpl.steps.join(" · ")}</span>
-                  </button>
-                  <span className="absolute top-2 right-2 flex gap-0.5 opacity-0 group-hover/tpl:opacity-100 focus-within:opacity-100">
+                  <TemplateCard
+                    name={tpl.name}
+                    hint={tpl.steps.join(" · ")}
+                    count={t("templates.steps", { count: tpl.steps.length })}
+                    beats={customBeats(tpl.steps)}
+                    // Le nombre d'étapes laisse sa place aux boutons de la carte.
+                    countClassName="group-focus-within/tpl:invisible group-hover/tpl:invisible"
+                    onClick={() => applyNamed(tpl.name, customBeats(tpl.steps), tpl.steps)}
+                  />
+                  <span className="absolute top-2 right-2 flex gap-0.5 opacity-0 group-focus-within/tpl:opacity-100 group-hover/tpl:opacity-100">
                     <Button
                       variant="ghost"
                       size="icon-xs"
@@ -206,34 +265,35 @@ export function PlotTemplatesDialog({ open, projectId, data, onClose }: { open: 
           <ul className="grid gap-2 sm:grid-cols-2">
             {PLOT_TEMPLATES.map((tpl) => (
               <li key={tpl.id}>
-                <button type="button" onClick={() => apply(tpl.id, tpl.beats)} className={card}>
-                  <span className="flex w-full items-baseline justify-between gap-2">
-                    <span className="font-semibold">{t(`templates.${tpl.id}.name`)}</span>
-                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{t("templates.steps", { count: tpl.beats.length })}</span>
-                  </span>
-                  <span className="mt-1 text-xs leading-5 text-muted-foreground">{t(`templates.${tpl.id}.description`)}</span>
-                </button>
+                <TemplateCard
+                  name={t(`templates.${tpl.id}.name`)}
+                  hint={t(`templates.${tpl.id}.description`)}
+                  count={t("templates.steps", { count: tpl.beats.length })}
+                  beats={tpl.beats}
+                  onClick={() => apply(tpl.id, tpl.beats)}
+                />
               </li>
             ))}
           </ul>
         </section>
       </div>
 
-      <DialogFooter className="mt-4 flex-wrap gap-2">
+      <DialogFooter>
         {hasActs && (
           <Button variant="ghost" className="mr-auto text-destructive hover:text-destructive" onClick={clearActs}>
+            <Trash2 />
             {t("templates.clear")}
           </Button>
         )}
         <Button variant="outline" onClick={onClose}>
-          {t("templates.none")}
+          {t("dialogs.cancel")}
         </Button>
       </DialogFooter>
     </Dialog>
   );
-}
+});
 
-export function PlotStructureImportDialog({
+export const PlotStructureImportDialog = memo(function PlotStructureImportDialog({
   open,
   projectId,
   data,
@@ -290,14 +350,18 @@ export function PlotStructureImportDialog({
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()} className="max-w-lg">
+      {/* Comme les modèles de structure : l'explication est derrière le ⓘ. */}
       <DialogHeader>
-        <DialogTitle>{t("import.title")}</DialogTitle>
-        <DialogDescription>{t("import.description")}</DialogDescription>
+        <div className="flex items-center gap-1.5">
+          <DialogTitle>{t("import.title")}</DialogTitle>
+          <InfoTip>{t("import.description")}</InfoTip>
+        </div>
+        <DialogDescription className="sr-only">{t("import.description")}</DialogDescription>
       </DialogHeader>
       {links.nodes.length === 0 ? (
-        <p className="mt-4 text-sm text-muted-foreground">{t("import.noStructure")}</p>
+        <p className="pt-4 pb-5 text-sm text-muted-foreground">{t("import.noStructure")}</p>
       ) : (
-        <div className="mt-4 space-y-3 text-sm">
+        <div className="space-y-4 pt-4 pb-5 text-sm">
           <label className="block">
             <span className="mb-1 block text-xs font-semibold text-muted-foreground">{t("import.level")}</span>
             <select value={level} onChange={(e) => setLevel(Number(e.target.value))} className={cn(fieldClass, "h-9")}>
@@ -322,10 +386,9 @@ export function PlotStructureImportDialog({
             <input type="checkbox" className="size-4 accent-primary" checked={skip} onChange={(e) => setSkip(e.target.checked)} />
             {t("import.skip")}
           </label>
-          <p className="text-muted-foreground">{t("import.count", { count: candidates.length })}</p>
         </div>
       )}
-      <DialogFooter className="mt-5 gap-2">
+      <DialogFooter>
         <Button variant="ghost" onClick={onClose}>
           {t("dialogs.cancel")}
         </Button>
@@ -335,4 +398,4 @@ export function PlotStructureImportDialog({
       </DialogFooter>
     </Dialog>
   );
-}
+});

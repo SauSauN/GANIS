@@ -1,11 +1,11 @@
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Plus } from "lucide-react";
-import { linkPath, rowTop, type Metrics } from "@/components/plot/geometry";
+import { inWindow, linkPath, rowsInWindow, rowTop, type Metrics, type PlotWindow } from "@/components/plot/geometry";
 import type { PlotView } from "@/components/plot/PlotViewMenu";
 import type { PlotLinks } from "@/components/plot/usePlotLinks";
 import { doubleClickHint } from "@/lib/doubleClick";
-import { eventOf, momentNumber, type PlotData, type PlotEvent } from "@/lib/plot";
+import { momentNumber, type PlotData, type PlotEvent } from "@/lib/plot";
 import type { PlotLane } from "@/lib/plotTypes";
 import { cn } from "@/lib/utils";
 
@@ -97,6 +97,7 @@ export function PlotLaneHeaders({ lanes, m, links, selectedLane, dragging, onSta
 interface MomentsProps {
   /** Lignes affichées (passé narratif compris). */
   total: number;
+  shown: PlotWindow;
   past: number;
   rowHeight: number;
   rowLabels: PlotData["rowLabels"];
@@ -105,11 +106,11 @@ interface MomentsProps {
 }
 
 /** Numéros (et noms) des moments et repère du début de l'histoire, colonne de gauche. Le passé narratif a des numéros négatifs. */
-export function PlotMoments({ total, past, rowHeight, rowLabels, selectedRow, onSelect }: MomentsProps) {
+export function PlotMoments({ total, shown, past, rowHeight, rowLabels, selectedRow, onSelect }: MomentsProps) {
   const { t } = useTranslation(["plot", "common"]);
   return (
     <>
-      {Array.from({ length: total }, (_, index) => {
+      {rowsInWindow(shown, rowHeight, total).map((index) => {
         const row = index - past;
         const label = rowLabels[row];
         return (
@@ -147,6 +148,8 @@ export function PlotMoments({ total, past, rowHeight, rowLabels, selectedRow, on
 
 interface OverlayProps {
   data: PlotData;
+  eventById: Map<string, PlotEvent>;
+  shown: PlotWindow;
   view: PlotView;
   m: Metrics;
   selectedLink: string | null;
@@ -158,19 +161,20 @@ interface OverlayProps {
 }
 
 /** Noms des liens et débuts d'actes, par-dessus la scène. */
-export function PlotBoardOverlay({ data, view, m, selectedLink, geometryOf, linkDimmed, onSelectLink, onSelectRow }: OverlayProps) {
+export function PlotBoardOverlay({ data, eventById, shown, view, m, selectedLink, geometryOf, linkDimmed, onSelectLink, onSelectRow }: OverlayProps) {
   const { t } = useTranslation(["plot", "common"]);
   return (
     <div className="pointer-events-none absolute inset-0 z-[3]">
       {view.labels &&
         data.links.map((link) => {
           if (!view.kinds[link.kind] || !link.label) return null;
-          const a = eventOf(data, link.from);
-          const b = eventOf(data, link.to);
+          const a = eventById.get(link.from);
+          const b = eventById.get(link.to);
           const ga = a && geometryOf(a);
           const gb = b && geometryOf(b);
           if (!ga || !gb) return null;
           const path = linkPath(m, ga, gb);
+          if (!inWindow(shown, path.mx, path.my, path.mx, path.my)) return null;
           const selected = selectedLink === link.id;
           return (
             <button

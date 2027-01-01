@@ -390,13 +390,13 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions }: Document
         count={documents ? list.length : undefined}
         actions={
           <div className="flex flex-1 items-center justify-end gap-1">
-            {/* Documents cochés : la sélection et ses actions sur la même ligne que « Ajouter des fichiers ».
+            {/* Documents cochés : la sélection et ses actions, à la place des boutons d'ajout (la carte est trop étroite pour les deux).
                 Sinon, le mode d'emploi de la liste (déposer, raccourcis) en haut à gauche. */}
             {list.length > 1 && selection.count > 0 ? (
               <SelectionBar
                 selection={selection}
                 disabled={busy !== null}
-                className="mr-auto min-h-8 flex-nowrap rounded-none border-0 bg-transparent p-0 whitespace-nowrap"
+                className="mr-auto min-h-8 min-w-0 flex-1 flex-nowrap rounded-none border-0 bg-transparent p-0 whitespace-nowrap [&>div:last-child]:min-w-0 [&>div:last-child]:flex-nowrap"
               >
                 {nodeOptions.length > 1 && (
                   <select
@@ -404,7 +404,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions }: Document
                     value=""
                     disabled={busy !== null}
                     onChange={(event) => event.target.value && void moveSelected(event.target.value)}
-                    className={cn(fieldClass, "h-8 w-52")}
+                    className={cn(fieldClass, "h-8 w-44 min-w-0")}
                   >
                     <option value="">{t("selection.moveTo")}</option>
                     {nodeOptions
@@ -417,28 +417,32 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions }: Document
                       ))}
                   </select>
                 )}
-                <Button size="sm" variant="destructive" disabled={busy !== null} onClick={() => setConfirming("selection")}>
+                <Button size="sm" variant="destructive" disabled={busy !== null} title={t("selection.delete")} onClick={() => setConfirming("selection")}>
                   <Trash2 />
-                  {t("selection.delete")}
+                  <span className="@max-2xl:sr-only">{t("selection.delete")}</span>
                 </Button>
               </SelectionBar>
             ) : (
               list.length > 0 && <InfoTip className="mr-auto">{t("dropHint")}</InfoTip>
             )}
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              onClick={() => void newText()}
-              aria-label={t("actions.newText")}
-              title={`${t("actions.newText")} : ${t("actions.newTextHint")}`}
-            >
-              <FilePlus2 />
-            </Button>
-            <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void pick()}>
-              <Upload />
-              <span className="hidden sm:inline">{t("actions.add")}</span>
-            </Button>
+            {!(list.length > 1 && selection.count > 0) && (
+              <>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => void newText()}
+                  aria-label={t("actions.newText")}
+                  title={`${t("actions.newText")} : ${t("actions.newTextHint")}`}
+                >
+                  <FilePlus2 />
+                </Button>
+                <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void pick()}>
+                  <Upload />
+                  <span className="hidden sm:inline">{t("actions.add")}</span>
+                </Button>
+              </>
+            )}
           </div>
         }
       >
@@ -640,7 +644,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions }: Document
           className={cn(fieldClass, "mt-4 resize-y py-2 leading-6")}
         />
         {!noteInPanel && (
-          <DialogFooter className="mt-4 gap-2">
+          <DialogFooter>
             <Button variant="ghost" onClick={() => setNoteOf(null)}>
               {t("common:actions.cancel")}
             </Button>
@@ -669,7 +673,7 @@ export function DocumentsCard({ projectId, nodeId, name, nodeOptions }: Document
           ))}
         </select>
         {!moveInPanel && (
-          <DialogFooter className="mt-4 gap-2">
+          <DialogFooter>
             <Button variant="ghost" onClick={() => setMoving(null)}>
               {t("common:actions.cancel")}
             </Button>

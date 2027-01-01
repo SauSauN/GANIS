@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type CSSProperties, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowUp, ImagePlus, Pencil, Plus, Trash2, X } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
@@ -42,18 +42,28 @@ export function StageDot({ stage, className }: { stage: ProductionStage | null; 
   );
 }
 
-/** Liste déroulante des étapes ; « Pas commencée » vaut `null`. */
+/** Couleur d'une étape, à gauche de son nom dans une liste déroulante (classe `option-dot`). */
+export function stageOptionStyle(stage: ProductionStage | "none"): CSSProperties {
+  return { "--option-dot": PRODUCTION_STAGE_COLORS[stage] } as CSSProperties;
+}
+
+/**
+ * Liste déroulante des étapes ; « Pas commencée » vaut `null`. `bare` : sans
+ * cadre, l'étape et sa flèche, comme un simple texte (lignes d'un tableau).
+ */
 export function StageSelect({
   value,
   onChange,
   label,
   disabled,
+  bare,
   className,
 }: {
   value: ProductionStage | null;
   onChange: (stage: ProductionStage | null) => void;
   label: string;
   disabled?: boolean;
+  bare?: boolean;
   className?: string;
 }) {
   const { t } = useTranslation("manga");
@@ -66,11 +76,17 @@ export function StageSelect({
         value={value ?? ""}
         disabled={disabled}
         onChange={(e) => onChange((e.target.value || null) as ProductionStage | null)}
-        className={cn(fieldClass, "h-8 w-full pl-7")}
+        className={
+          bare
+            ? "h-8 w-auto cursor-pointer rounded-md border-0 bg-transparent pr-1.5 pl-7 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+            : cn(fieldClass, "h-8 w-full pl-7")
+        }
       >
-        <option value="">{t("production.stages.none")}</option>
+        <option value="" className="option-dot" style={stageOptionStyle("none")}>
+          {t("production.stages.none")}
+        </option>
         {PRODUCTION_STAGES.map((stage) => (
-          <option key={stage} value={stage}>
+          <option key={stage} value={stage} className="option-dot" style={stageOptionStyle(stage)}>
             {t(`production.stages.${stage}`)}
           </option>
         ))}
@@ -305,7 +321,7 @@ export function ExtraPageDialog({ projectId, volumeId, extra, volumeExtras, onCl
 
         <FormErrorLine message={error} />
 
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
             {t("common:actions.cancel")}
           </Button>

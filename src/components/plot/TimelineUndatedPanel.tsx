@@ -85,7 +85,7 @@ export function TimelineUndatedPanel({ id, open, anchorRef, data, events, defaul
       style={{ top: position?.top ?? -9999, left: position?.left ?? -9999, width: position?.width, maxHeight: position?.maxHeight }}
       className="fixed z-(--z-popover) flex flex-col overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-lg outline-none"
     >
-      <div className="flex shrink-0 items-center gap-2 border-b py-2 pr-2 pl-4">
+      <div className="flex min-h-16.5 shrink-0 items-center gap-2 border-b py-2 pr-2 pl-4">
         <CalendarClock className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <h2 id={`${id}-title`} className="min-w-0 flex-1 truncate text-sm font-semibold">
           {t("timeline.undated")}
@@ -96,12 +96,11 @@ export function TimelineUndatedPanel({ id, open, anchorRef, data, events, defaul
         </Button>
       </div>
 
-      <p className="shrink-0 px-4 pt-3 text-xs text-muted-foreground">{t("timeline.undatedHint", { year: defaultDate })}</p>
-      <ul className="min-h-0 divide-y overflow-y-auto px-4 pt-1 pb-2">
+      <ul className="min-h-0 divide-y overflow-y-auto px-4 py-2">
         {events.map((event) => {
           const lane = laneOf(data, event.laneId);
           return (
-            <li key={event.id} className="flex items-center gap-3 py-2">
+            <li key={event.id} className="flex min-h-19.5 items-center gap-3 py-2">
               <span className="size-2.5 shrink-0 rounded-full" style={{ background: lane?.color }} aria-hidden="true" />
               <span className="min-w-0 flex-1">
                 <button

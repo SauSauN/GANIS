@@ -15,7 +15,6 @@ import { useSetupStore } from "@/stores/setupStore";
 import type { Project } from "@/types";
 import { errorText } from "@/lib/errors";
 import { announceVisibility } from "@/lib/visibilityNotice";
-import { cn } from "@/lib/utils";
 import { IconSwap } from "@/components/common/IconSwap";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { notifyError } from "@/lib/notify";
@@ -128,7 +127,7 @@ export function VisibilityCard({ project, cardClass, cardHeaderClass }: Visibili
             <DialogDescription>{t("visibility.confirmDescription")}</DialogDescription>
           </DialogHeader>
 
-          <DialogFooter className={FOOTER_BAND}>
+          <DialogFooter className={FOOTER_SPREAD}>
             <Button type="button" variant="outline" disabled={busy} onClick={() => setConfirmOpen(false)}>
               {t("common:actions.cancel")}
             </Button>
@@ -166,7 +165,7 @@ export function VisibilityCard({ project, cardClass, cardHeaderClass }: Visibili
             disabled={busy}
           />
 
-          <DialogFooter className={FOOTER_BAND}>
+          <DialogFooter className={FOOTER_SPREAD}>
             <Button type="button" variant="outline" disabled={busy} onClick={() => setPrivateOpen(false)}>
               {t("common:actions.cancel")}
             </Button>
@@ -190,12 +189,8 @@ export function VisibilityCard({ project, cardClass, cardHeaderClass }: Visibili
   );
 }
 
-/**
- * Pied des fenêtres de visibilité : un bandeau collé aux bords, sur un fond
- * un peu différent, séparé par un trait (comme le pied de la page de
- * connexion). Les marges négatives compensent celles de la fenêtre (p-6).
- */
-const FOOTER_BAND = "-mx-6 -mb-6 mt-6 gap-2 rounded-b-xl border-t bg-muted/50 px-6 py-4 sm:justify-between sm:space-x-0";
+/** Fenêtres de visibilité : « Annuler » tout à gauche, l'action à droite. */
+const FOOTER_SPREAD = "sm:justify-between sm:space-x-0";
 
 /**
  * En-tête des deux fenêtres du passage en privé : le titre et une
@@ -317,7 +312,7 @@ function SignInToMakePrivate({
       <SimpleDialogHeader title={t("visibility.signIn.title")} description={t("visibility.signIn.description", { name: project.name })} />
 
       {needsSetup ? (
-        <DialogFooter className={FOOTER_BAND}>
+        <DialogFooter className={FOOTER_SPREAD}>
           <Button type="button" variant="outline" onClick={close}>
             {t("common:actions.cancel")}
           </Button>
@@ -369,32 +364,29 @@ function SignInToMakePrivate({
             />
           </div>
 
-          {/* Bandeau du bas, comme le pied de la page de connexion :
-              Annuler tout à gauche, se connecter à droite, puis le lien
-              pour créer un compte. */}
-          <div className={cn(FOOTER_BAND, "!mt-2 space-y-3")}>
-            <DialogFooter className="gap-2 sm:justify-between sm:space-x-0">
-              <Button type="button" variant="outline" disabled={busy} onClick={close}>
-                {t("common:actions.cancel")}
-              </Button>
-              <Button type="submit" disabled={busy}>
-                {busy && <LoadingDots />}
-                {t("visibility.signIn.submit")}
-              </Button>
-            </DialogFooter>
+          {/* Le lien pour créer un compte, puis les boutons : Annuler tout à
+              gauche, se connecter à droite. */}
+          <p className="text-center text-sm text-muted-foreground">
+            {t("login:noAccount")}{" "}
+            <button
+              type="button"
+              onClick={() => continueElsewhere("/register")}
+              disabled={busy}
+              className="text-primary underline-offset-4 hover:underline disabled:opacity-50"
+            >
+              {t("login:createAccount")}
+            </button>
+          </p>
 
-            <p className="text-center text-sm text-muted-foreground">
-              {t("login:noAccount")}{" "}
-              <button
-                type="button"
-                onClick={() => continueElsewhere("/register")}
-                disabled={busy}
-                className="text-primary underline-offset-4 hover:underline disabled:opacity-50"
-              >
-                {t("login:createAccount")}
-              </button>
-            </p>
-          </div>
+          <DialogFooter className={FOOTER_SPREAD}>
+            <Button type="button" variant="outline" disabled={busy} onClick={close}>
+              {t("common:actions.cancel")}
+            </Button>
+            <Button type="submit" disabled={busy}>
+              {busy && <LoadingDots />}
+              {t("visibility.signIn.submit")}
+            </Button>
+          </DialogFooter>
         </form>
       )}
     </Dialog>

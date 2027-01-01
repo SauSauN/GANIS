@@ -165,7 +165,7 @@ export function DocumentVersionsDialog({ projectId, document, onClose }: Documen
         )}
       </div>
 
-      <DialogFooter className="mt-5">
+      <DialogFooter>
         <Button variant="ghost" onClick={onClose}>
           {t("viewer.close")}
         </Button>

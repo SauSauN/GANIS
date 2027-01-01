@@ -54,7 +54,7 @@ export function UpdateDialog() {
         </div>
       )}
 
-      <DialogFooter className="mt-6 gap-2">
+      <DialogFooter>
         {phase === "confirm" && (
           <>
             <Button variant="outline" onClick={close}>

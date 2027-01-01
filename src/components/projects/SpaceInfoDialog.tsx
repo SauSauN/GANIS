@@ -94,7 +94,7 @@ export function SpaceInfoDialog({ open, space, mode, onClose, onContinue, onSign
         </label>
       )}
 
-      <DialogFooter className="mt-6 gap-2">
+      <DialogFooter>
         {space === "public" && onSignIn && (
           <Button variant="outline" onClick={() => close(onSignIn)}>
             <LogIn className="mr-2 h-4 w-4" aria-hidden="true" />

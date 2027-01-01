@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { useDashboardIntent, useRegisterCommands } from "@/lib/commands";
 import { useNavigate } from "react-router-dom";
-import { Archive, ChevronDown, ChevronRight, Clock, FileUp, FolderOpen, Globe, History, Info, Lock, Plus, Search, Star, Trash2 } from "lucide-react";
+import { Archive, Clock, FileUp, FolderOpen, Globe, History, Info, Lock, Plus, Search, Star, Trash2 } from "lucide-react";
 import { GanixImportDialog } from "@/components/projects/GanixImportDialog";
 import { GanixUnlockDialog } from "@/components/projects/GanixUnlockDialog";
 import { GANIX_OPENED_HERE } from "@/components/projects/GanixOpenListener";
@@ -33,7 +34,6 @@ import { useProjectStore } from "@/stores/projectStore";
 import { toast, useToastStore } from "@/stores/toastStore";
 import { fileNameOf, notifyError, notifyExported, notifyInfo, notifyFailure } from "@/lib/notify";
 import type { GanixImportMode, GanixInspection, GanixPreview, Project } from "@/types";
-import { IconSwap } from "@/components/common/IconSwap";
 import { SkeletonStatus } from "@/components/ui/skeleton";
 import { ignoreError } from "@/lib/problemReport";
 
@@ -697,9 +697,7 @@ export default function Dashboard() {
                     onClick={toggleList}
                     className="flex items-center gap-2 rounded-md text-left transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <IconSwap state={listOpen}>
-                      {listOpen ? <ChevronDown className="h-5 w-5 shrink-0" /> : <ChevronRight className="h-5 w-5 shrink-0" />}
-                    </IconSwap>
+                    <DisclosureIcon open={listOpen} className="size-5" />
 
                     {listTitle}
 

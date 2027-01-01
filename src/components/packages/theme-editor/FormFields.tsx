@@ -1,6 +1,7 @@
 import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, Check, ChevronDown } from "lucide-react";
+import { AlertTriangle, Check } from "lucide-react";
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { cardClass, cardHeaderClass } from "@/components/settings/styles";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -119,7 +120,7 @@ export function CollapsibleCard({
             </CardTitle>
             <CardDescription className="mt-1.5">{description}</CardDescription>
           </span>
-          <ChevronDown className={cn("size-5 shrink-0 text-muted-foreground transition-transform duration-300", !open && "-rotate-90")} aria-hidden="true" />
+          <DisclosureIcon open={open} className="size-5 text-muted-foreground" />
         </button>
       </CardHeader>
       {/* Repli animé : la hauteur passe de 0 à « auto » (grille 0fr → 1fr). */}

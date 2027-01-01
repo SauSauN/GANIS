@@ -30,7 +30,7 @@ export function ProjectBackupsDialog({ project, onClose, onRestored }: ProjectBa
         {project && <BackupList key={project.id} projectId={project.id} opened={false} onRestored={onRestored} />}
       </div>
 
-      <DialogFooter className="mt-6">
+      <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose}>
           {t("common:actions.close")}
         </Button>

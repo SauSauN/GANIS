@@ -59,7 +59,7 @@ export function GanixUnlockDialog({ fileName, onUnlock, onCancel }: GanixUnlockD
           <FieldErrorLine id="ganix-unlock-error" message={error} />
         </div>
 
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button type="button" variant="ghost" disabled={busy} onClick={onCancel}>
             {t("common:actions.cancel")}
           </Button>

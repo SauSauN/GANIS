@@ -38,6 +38,8 @@ interface PlotState {
   selection: PlotSelection;
   /** Événement à montrer à l'ouverture du plateau (demandé par un autre onglet). */
   focusRequest: { eventId: string; at: number } | null;
+  /** Trame à montrer sur le plateau ; vidée dès que le plateau y a défilé. */
+  laneRequest: { laneId: string } | null;
 
   load: (projectId: string) => Promise<void>;
   mutate: (projectId: string, fn: (draft: PlotData) => void, options?: { key?: string }) => void;
@@ -47,6 +49,8 @@ interface PlotState {
   flush: () => Promise<boolean>;
   select: (selection: PlotSelection) => void;
   requestFocus: (eventId: string) => void;
+  /** Choisit une trame et fait défiler le plateau jusqu'à elle. */
+  requestLane: (laneId: string) => void;
   /** Relit la trame (après la restauration d'une version). */
   reload: (projectId: string) => Promise<void>;
   reset: () => void;
@@ -86,6 +90,7 @@ export const usePlotStore = create<PlotState>((set, get) => ({
   redoStack: [],
   selection: null,
   focusRequest: null,
+  laneRequest: null,
 
   load: async (projectId) => {
     const state = get();
@@ -163,6 +168,8 @@ export const usePlotStore = create<PlotState>((set, get) => ({
 
   requestFocus: (eventId) => set({ focusRequest: { eventId, at: Date.now() }, selection: { type: "event", id: eventId } }),
 
+  requestLane: (laneId) => set({ laneRequest: { laneId }, selection: { type: "lane", id: laneId } }),
+
   reload: async (projectId) => {
     if (get().projectId !== projectId) return;
     reader.cancel();
@@ -186,6 +193,7 @@ export const usePlotStore = create<PlotState>((set, get) => ({
       redoStack: [],
       selection: null,
       focusRequest: null,
+      laneRequest: null,
     });
   },
 }));

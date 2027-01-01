@@ -445,7 +445,7 @@ export function WorldEditView({
 
         <FormErrorLine message={deleteError} />
 
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button variant="ghost" disabled={deleting} onClick={() => setConfirmDelete(false)}>
             {t("common:actions.cancel")}
           </Button>

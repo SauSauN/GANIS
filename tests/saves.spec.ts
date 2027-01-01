@@ -403,14 +403,19 @@ test.describe("Deux changements enchaînés sur une fiche", () => {
     await openFeature("Scénario", "Suivi du film");
     const goal = view().getByLabel("Durée visée (minutes)");
     const inciting = view().getByLabel("Élément déclencheur");
-    await expect(goal).toBeEnabled();
+    const tab = (name: string) => view().getByRole("tab", { name }).click();
+    await tab("Rythme");
     await expect(inciting).toBeEnabled();
+    await tab("Fiche du film");
+    await expect(goal).toBeEnabled();
     await disturb({ slow: { set_film_details: 250 } });
 
     for (let i = 0; i < 4; i++) {
       await goal.fill(String(90 + i));
       await goal.press("Tab");
+      await tab("Rythme");
       await inciting.selectOption(i % 2 ? "" : scene);
+      await tab("Fiche du film");
       await page.waitForTimeout(1_000);
       const saved = await engine<{ runtimeGoal: number | null; beats: Record<string, string> }>("get_film_details", { projectId: film });
       expect([saved.runtimeGoal, saved.beats.inciting ?? ""], `essai ${i + 1}`).toEqual([90 + i, i % 2 ? "" : scene]);

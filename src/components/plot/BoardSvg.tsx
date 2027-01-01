@@ -1,11 +1,13 @@
-import { linkPath, metrics, rowTop } from "@/components/plot/geometry";
+import { inWindow, linkPath, metrics, rowsInWindow, rowTop, type PlotWindow } from "@/components/plot/geometry";
 import { type PlotView } from "@/components/plot/PlotViewMenu";
-import { computeFocus, eventOf, type PlotData, type PlotEvent } from "@/lib/plot";
+import { computeFocus, type PlotData, type PlotEvent } from "@/lib/plot";
 import { usePlotStore } from "@/stores/plotStore";
 
-/** Fond du plateau de la trame : grille, actes, trames, tension et liens. */
+/** Fond du plateau de la trame : grille, actes, trames et liens, pour la partie visible. */
 interface BoardSvgProps {
   data: PlotData;
+  eventById: Map<string, PlotEvent>;
+  shown: PlotWindow;
   m: ReturnType<typeof metrics>;
   lanes: PlotData["lanes"];
   rows: number;
@@ -17,7 +19,7 @@ interface BoardSvgProps {
   dimmed: (event: PlotEvent) => boolean;
 }
 
-export function BoardSvg({ data, m, lanes, rows, height, view, selection, focus, geometryOf, dimmed }: BoardSvgProps) {
+export function BoardSvg({ data, eventById, shown, m, lanes, rows, height, view, selection, focus, geometryOf, dimmed }: BoardSvgProps) {
   const select = usePlotStore((s) => s.select);
   const acts = Object.keys(data.acts)
     .map(Number)
@@ -26,14 +28,16 @@ export function BoardSvg({ data, m, lanes, rows, height, view, selection, focus,
 
   const linkPaths = data.links.flatMap((link) => {
     if (!view.kinds[link.kind]) return [];
-    const a = eventOf(data, link.from);
-    const b = eventOf(data, link.to);
+    const a = eventById.get(link.from);
+    const b = eventById.get(link.to);
     const ga = a && geometryOf(a);
     const gb = b && geometryOf(b);
     if (!a || !b || !ga || !gb) return [];
+    const path = linkPath(m, ga, gb);
+    // Un lien qui remonte dans la même trame déborde à droite de ses deux bouts.
+    if (!inWindow(shown, Math.min(path.x1, path.x2), path.y1, Math.max(path.x1, path.x2, path.mx), path.y2)) return [];
     colors.add(ga.color);
     colors.add(gb.color);
-    const path = linkPath(m, ga, gb);
     const dim = (focus && !focus.links.has(link.id)) || dimmed(a) || dimmed(b);
     const selected = selection?.type === "link" && selection.id === link.id;
     const gradient = !path.sameColumn && path.x1 !== path.x2 && ga.color !== gb.color;
@@ -98,7 +102,7 @@ export function BoardSvg({ data, m, lanes, rows, height, view, selection, focus,
         ) : null,
       )}
       {view.rowLines &&
-        Array.from({ length: rows + 1 }, (_, r) => (
+        rowsInWindow(shown, m.row, rows + 1).map((r) => (
           <line key={`grid-${r}`} x1={0} x2="100%" y1={r * m.row} y2={r * m.row} className="stroke-border dark:opacity-50" strokeWidth={1} />
         ))}
       {acts.map((row) => (

@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import type { Project, StructureNode } from "@/types";
 import "@/components/novel/manuscript.css";
+import { ResizableToc, readTocWidth } from "@/components/common/ResizableToc";
 import { IconSwap } from "@/components/common/IconSwap";
 import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 import { readStored, writeStored } from "@/lib/storage";
@@ -26,6 +27,7 @@ interface ManuscriptViewProps {
 }
 
 const TOC_KEY = "ganis.manuscript.toc";
+const TOC_WIDTH_KEY = "ganis.manuscript.tocWidth";
 
 /**
  * Manuscrit continu : le roman d'un seul tenant, assemblé dans l'ordre du
@@ -96,7 +98,7 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
   }
 
   if (!structure || !manuscript.ready) {
-    return <ManuscriptSkeleton label={t("text.loading")} toc={toc} />;
+    return <ManuscriptSkeleton label={t("text.loading")} toc={toc} tocWidthKey={TOC_WIDTH_KEY} />;
   }
 
   const empty = !manuscript.entries.some((e) => e.kind === "text");
@@ -166,7 +168,7 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
       <div className="flex min-h-0 flex-1">
         {/* Sommaire */}
         {toc && headings.length > 0 && (
-          <nav aria-label={t("manuscript.toc")} className="w-60 shrink-0 overflow-y-auto border-r bg-card/40 py-2">
+          <ResizableToc label={t("manuscript.toc")} storageKey={TOC_WIDTH_KEY}>
             {headings.map((entry) => (
               <button
                 key={entry.node.id}
@@ -182,7 +184,7 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
                 <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{(manuscript.totals.get(entry.node.id) ?? 0).toLocaleString()}</span>
               </button>
             ))}
-          </nav>
+          </ResizableToc>
         )}
 
         {/* Texte */}
@@ -265,7 +267,7 @@ function ManuscriptParagraphSkeleton({ lines, indent = true }: { lines: number; 
  * Chargement du manuscrit (et de la lecture de l'histoire) : même barre, même sommaire et même page de livre
  * (titre, titre de chapitre centré, paragraphes justifiés avec retrait).
  */
-export function ManuscriptSkeleton({ label, toc, summary = true }: { label: string; toc: boolean; summary?: boolean }) {
+export function ManuscriptSkeleton({ label, toc, tocWidthKey, summary = true }: { label: string; toc: boolean; tocWidthKey: string; summary?: boolean }) {
   return (
     <main className="flex min-h-0 flex-1 flex-col">
       <SkeletonStatus label={label} className="flex min-h-0 flex-1 flex-col">
@@ -279,7 +281,7 @@ export function ManuscriptSkeleton({ label, toc, summary = true }: { label: stri
         </div>
         <div className="flex min-h-0 flex-1 overflow-hidden">
           {toc && (
-            <div className="w-60 shrink-0 border-r bg-card/40 py-2">
+            <div className="max-w-1/2 shrink-0 border-r bg-card/40 py-2" style={{ width: readTocWidth(tocWidthKey) }}>
               {Array.from({ length: 8 }, (_, index) => (
                 <div
                   key={index}

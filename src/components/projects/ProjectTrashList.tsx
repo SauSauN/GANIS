@@ -223,7 +223,7 @@ export function ProjectTrashList({ projects, loading }: ProjectTrashListProps) {
             </>
           )}
 
-          <DialogFooter className="mt-6 gap-2">
+          <DialogFooter>
             <Button type="button" variant="ghost" disabled={busy} onClick={() => setConfirming(null)}>
               {t("common:actions.cancel")}
             </Button>

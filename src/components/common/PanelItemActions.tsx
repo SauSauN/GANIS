@@ -192,7 +192,7 @@ function RenameDialog({
         {empty && <p className="text-xs text-muted-foreground">{t("panelActions.renameEmpty")}</p>}
         <FormErrorLine message={error} className="-mt-2 mb-0" />
 
-        <DialogFooter className="gap-2">
+        <DialogFooter>
           <Button type="button" variant="ghost" disabled={busy} onClick={onCancel}>
             {t("actions.cancel")}
           </Button>

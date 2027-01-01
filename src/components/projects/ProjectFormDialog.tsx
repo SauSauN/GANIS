@@ -214,7 +214,7 @@ function ProjectForm({ project, onSubmit, onClose }: ProjectFormProps) {
           <FormErrorLine message={error?.field === null ? errorMessage : null} className="-mt-2" />
         </div>
 
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
             {t("common:actions.cancel")}
           </Button>

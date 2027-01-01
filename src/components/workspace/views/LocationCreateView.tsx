@@ -28,6 +28,7 @@ import { useLocationStore, useProjectLocations } from "@/stores/locationStore";
 import type { CharacterDetailLevel } from "@/types";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
+import { InfoTip } from "@/components/common/InfoTip";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
 import { IconSwap } from "@/components/common/IconSwap";
 import { SkeletonSheet } from "@/components/ui/skeleton";
@@ -237,9 +238,9 @@ export function LocationCreateView({ projectId, feature, onOpenFeature }: Locati
   if (!draft.type) {
     return (
       <PageShell title={feature.label}>
-        <div className="mb-5">
+        <div className="mb-5 flex items-center gap-1.5">
           <h2 className="text-lg font-semibold">{t("picker.title")}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{t("picker.description")}</p>
+          <InfoTip>{t("picker.description")}</InfoTip>
         </div>
 
         {parent && (

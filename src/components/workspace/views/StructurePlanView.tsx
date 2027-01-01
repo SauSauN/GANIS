@@ -1,8 +1,9 @@
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { NumberStepper } from "@/components/common/NumberStepper";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type FormEvent, type ReactNode, type RefObject } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useTranslation } from "react-i18next";
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, CornerDownRight, IdCard, ListOrdered, ListTree, Pencil, Plus, Settings2, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight, CornerDownRight, IdCard, ListOrdered, ListTree, Pencil, Plus, Settings2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -33,7 +34,6 @@ import type { Project, StructureNode, StructureTemplateId } from "@/types";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { doubleClickHint, onRowDoubleClick } from "@/lib/doubleClick";
-import { IconSwap } from "@/components/common/IconSwap";
 import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 import { moveKey, useMoveAnimation } from "@/components/common/useMoveAnimation";
 import { fieldBase } from "@/components/ui/field";
@@ -46,8 +46,8 @@ import { FormErrorLine } from "@/components/common/ErrorLine";
  * (recherche dans la page, lecteurs d'écran).
  */
 const VIRTUAL_FROM = 300;
-/** Hauteur d'une ligne repliée (40 px et son trait), avant mesure. */
-const ROW_HEIGHT = 41;
+/** Hauteur d'une ligne repliée (60 px et son trait), avant mesure. */
+const ROW_HEIGHT = 61;
 
 const fieldClass = fieldBase;
 
@@ -434,17 +434,15 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
         {/* Même bloc que le plan : modèle et niveaux, boutons d’ajout, puis lignes. */}
         <SkeletonStatus label={t("plan.loading")} className="space-y-5">
           <div className="space-y-4 rounded-xl border bg-card p-4">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="min-w-56 flex-1 space-y-2">
-                <SkeletonLine className="text-sm" width="w-24" />
-                <Skeleton className="h-9 rounded-md" />
-              </div>
-              <Skeleton className="h-8 w-40 rounded-md" />
+            <div className="space-y-2">
+              <SkeletonLine className="text-sm" width="w-24" />
+              <Skeleton className="h-9 max-w-xs rounded-md" />
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               {[0, 1, 2].map((level) => (
                 <Skeleton key={level} className="h-7 w-28 rounded-md" />
               ))}
+              <Skeleton className="ml-auto h-8 w-32 rounded-md" />
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -454,7 +452,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
           </div>
           <div className="divide-y rounded-xl border bg-card">
             {[0, 1, 1, 2, 2, 1, 0, 1, 2].map((depth, index) => (
-              <div key={index} className="flex min-h-10 items-center gap-2 pr-2" style={{ paddingLeft: `${0.5 + depth * 1.5}rem` }}>
+              <div key={index} className="flex min-h-15 items-center gap-2 pr-2" style={{ paddingLeft: `${0.5 + depth * 1.5}rem` }}>
                 <span className="w-6 shrink-0" />
                 <Skeleton className="size-2.5 shrink-0 rounded-full" />
                 <SkeletonLine className="min-w-0 flex-1 text-sm" width={widthAt(index)} />
@@ -493,7 +491,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
           onDoubleClick={onOpenFeature ? onRowDoubleClick(() => onOpenFeature(structureNodeTabId(node.id))) : undefined}
           title={onOpenFeature ? doubleClickHint("openSheet") : undefined}
           className={cn(
-            "group flex min-h-10 items-center gap-2 pr-2 transition-colors duration-700",
+            "group flex min-h-15 items-center gap-2 pr-2 transition-colors duration-700",
             editing && "bg-muted/40",
             highlight === node.id && "bg-primary/10",
           )}
@@ -511,7 +509,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
               aria-label={isCollapsed ? t("plan.toggle.expand") : t("plan.toggle.collapse")}
               className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
             >
-              <IconSwap state={isCollapsed}>{isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}</IconSwap>
+              <DisclosureIcon open={!isCollapsed} />
             </button>
           ) : (
             <span className="w-6 shrink-0" />
@@ -721,16 +719,29 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
           MODÈLE ET NIVEAUX
           ===================================================================== */}
       <section className="space-y-4 rounded-xl border bg-card p-4">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <StructureTemplatePicker
-            structure={structure}
-            projectType={project.type}
-            disabled={busy}
-            onChange={(template) => void changeTemplate(template)}
-            showHint={false}
-            hintAsTip
-            className="min-w-56 flex-1"
-          />
+        <StructureTemplatePicker
+          structure={structure}
+          projectType={project.type}
+          disabled={busy}
+          onChange={(template) => void changeTemplate(template)}
+          showHint={false}
+          hintAsTip
+        />
+
+        {/* Niveaux, avec le nombre d'éléments de chacun, et « Personnaliser » au bout de la ligne */}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <ol className="flex flex-wrap items-center gap-1.5 text-sm" aria-label={t("levels.title")}>
+            {levels.map((level, index) => (
+              <li key={level.id} className="flex items-center gap-1.5">
+                {index > 0 && <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />}
+                <span className="inline-flex items-center gap-1.5 rounded-md border bg-background px-2 py-1">
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: level.color }} />
+                  {level.other}
+                  <span className="text-xs text-muted-foreground tabular-nums">{counts[index] ?? 0}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
 
           <Button
             type="button"
@@ -743,20 +754,6 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
             {t("levels.customize")}
           </Button>
         </div>
-
-        {/* Niveaux, avec le nombre d'éléments de chacun */}
-        <ol className="flex flex-wrap items-center gap-1.5 text-sm" aria-label={t("levels.title")}>
-          {levels.map((level, index) => (
-            <li key={level.id} className="flex items-center gap-1.5">
-              {index > 0 && <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />}
-              <span className="inline-flex items-center gap-1.5 rounded-md border bg-background px-2 py-1">
-                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: level.color }} />
-                {level.other}
-                <span className="text-xs text-muted-foreground tabular-nums">{counts[index] ?? 0}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
 
         {customizing && (
           <div className="space-y-3 border-t pt-4">
@@ -813,8 +810,10 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
           ref={treeRef}
           role="tree"
           aria-label={feature.label}
-          className={cn("rounded-xl border bg-card", !virtual && "divide-y")}
-          style={virtual ? { position: "relative", height: virtualizer.getTotalSize() } : undefined}
+          // `overflow-clip` : la bande de couleur des lignes suit l'arrondi du cadre.
+          className={cn("overflow-clip rounded-xl border bg-card", !virtual && "divide-y")}
+          // + 2 : les traits du haut et du bas du cadre, compris dans la hauteur.
+          style={virtual ? { position: "relative", height: virtualizer.getTotalSize() + 2 } : undefined}
         >
           {virtual
             ? virtualizer.getVirtualItems().map((item) => {
@@ -844,7 +843,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
           <DialogDescription>{t("numbering.confirmDescription")}</DialogDescription>
         </DialogHeader>
 
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button variant="ghost" onClick={() => setRenumbering(false)}>
             {t("common:actions.cancel")}
           </Button>
@@ -863,7 +862,7 @@ export function StructurePlanView({ project, feature, onOpenFeature }: Structure
           </DialogDescription>
         </DialogHeader>
 
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button variant="ghost" onClick={() => setToDelete(null)}>
             {t("common:actions.cancel")}
           </Button>

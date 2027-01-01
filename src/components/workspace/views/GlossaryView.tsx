@@ -587,7 +587,7 @@ function TermDialog({ projectId, term, categories, sheets, loaded, onClose }: Te
 
         <FormErrorLine message={error} />
 
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
             {tc("actions.cancel")}
           </Button>

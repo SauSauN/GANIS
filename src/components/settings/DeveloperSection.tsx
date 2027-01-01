@@ -124,7 +124,7 @@ function BecomeDeveloper() {
           <DialogTitle>{t("developer.become.confirmTitle")}</DialogTitle>
           <DialogDescription>{t("developer.become.confirmText", { username: user?.username ?? "" })}</DialogDescription>
         </DialogHeader>
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button variant="outline" onClick={() => setConfirming(false)} disabled={busy}>
             {t("developer.become.cancel")}
           </Button>
@@ -265,7 +265,7 @@ function LeaveDeveloper() {
           <DialogTitle>{t("developer.leave.confirmTitle")}</DialogTitle>
           <DialogDescription>{t("developer.leave.confirmText")}</DialogDescription>
         </DialogHeader>
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button variant="outline" onClick={() => setConfirming(false)} disabled={busy}>
             {t("developer.leave.cancel")}
           </Button>

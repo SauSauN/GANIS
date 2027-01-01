@@ -91,6 +91,8 @@
     "keepEditing": "Keep editing",
     "discard": "Discard"
   },
+  "resizePanel": "Resize the panel (double-click: default width)",
+  "resizeToc": "Resize the contents (double-click: default width)",
   "selection": {
     "label": "Multiple selection",
     "all": "Select all",

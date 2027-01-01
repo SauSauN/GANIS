@@ -1292,7 +1292,6 @@ test.describe("Série", () => {
 
     await openFeature("Scénario", "Suivi des épisodes");
     await expect(view()).toContainText("Épisode 1");
-    await expect(view()).toContainText("Le gardien du phare reçoit une visite.");
     await expect(view()).toContainText("1 / 1");
     await expect(page.getByText(/Une erreur (est survenue|d'affichage)/)).toHaveCount(0);
   });
@@ -1314,6 +1313,7 @@ test.describe("Série", () => {
 
     await openFeature("Scénario", "Suivi des épisodes");
     await expect(view()).toContainText("15/01/2020");
+    await view().getByRole("tab", { name: "Temps de parole" }).click();
     await expect(view().getByTestId("speaking-stats")).toBeVisible();
     await expect(view().getByTestId("film-beats")).toHaveCount(0);
     await expect(view().getByRole("button", { name: "Exporter la bible" })).toBeVisible();
@@ -1390,6 +1390,7 @@ test.describe("Film", () => {
     await view().getByLabel("Scénariste").fill("Auteur E2E");
     await view().getByLabel("Durée visée (minutes)").fill("100");
     await view().getByLabel("Durée visée (minutes)").press("Enter");
+    await view().getByRole("tab", { name: "Avancement" }).click();
     await expect(view()).toContainText("Acte 1");
     await expect(view()).toContainText("% du film");
     await expect(view()).toContainText("1 séquence");
@@ -1416,9 +1417,11 @@ test.describe("Film", () => {
   test("la fiche du film est conservée", async () => {
     await openFeature("Détails", "Accueil du projet");
     await openFeature("Scénario", "Suivi du film");
+    await view().getByRole("tab", { name: "Fiche du film" }).click();
     await expect(view().getByLabel("Logline")).toHaveValue("Une cheffe doit sauver son restaurant en une nuit.");
     await expect(view().getByLabel("Durée visée (minutes)")).toHaveValue("100");
     // Repères de structure et temps de parole.
+    await view().getByRole("tab", { name: "Rythme" }).click();
     await expect(view().getByTestId("film-beats")).toBeVisible();
     await view().getByLabel("Premier pivot").selectOption({ index: 1 });
     await expect(view().getByTestId("film-beats")).toContainText(/Trop tôt|Bien placé|Trop tard/);
@@ -1427,6 +1430,7 @@ test.describe("Film", () => {
 
   test("dossier du film : pitch et note d'intention dans la fiche du film, export du dossier", async () => {
     await openFeature("Scénario", "Suivi du film");
+    await view().getByRole("tab", { name: "Fiche du film" }).click();
     await view().getByLabel("Pitch").fill("Une nuit pour sauver un restaurant.");
     await view().getByLabel("Note d'intention").fill("Filmer une cuisine comme un champ de bataille.");
     await view().getByLabel("Note d'intention").blur();

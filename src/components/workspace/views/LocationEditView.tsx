@@ -461,7 +461,7 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
 
         <FormErrorLine message={deleteError} />
 
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button variant="ghost" disabled={deleting} onClick={() => setConfirmDelete(false)}>
             {t("common:actions.cancel")}
           </Button>

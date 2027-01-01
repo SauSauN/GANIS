@@ -63,7 +63,7 @@ export function ConfirmDialog({ open, title, description, confirmLabel, onCancel
 
       <FormErrorLine message={error} />
 
-      <DialogFooter className="mt-6 gap-2">
+      <DialogFooter>
         <Button variant="ghost" disabled={busy} onClick={onCancel}>
           {t("actions.cancel")}
         </Button>

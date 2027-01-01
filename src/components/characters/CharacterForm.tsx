@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Brain, ChevronDown, Eye, Fingerprint, WandSparkles, type LucideIcon } from "lucide-react";
+import { Brain, Eye, Fingerprint, WandSparkles, type LucideIcon } from "lucide-react";
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
 import { useProjectCharacters } from "@/stores/characterStore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -505,7 +506,7 @@ export function CharacterSheet({
                   <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground tabular-nums">
                     {progress.filled} / {progress.total}
                   </span>
-                  <ChevronDown className={cn("size-5 shrink-0 text-muted-foreground transition-transform duration-300", !open && "-rotate-90")} />
+                  <DisclosureIcon open={open} className="size-5 text-muted-foreground" />
                 </button>
               </CardHeader>
 

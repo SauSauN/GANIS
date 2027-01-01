@@ -17,8 +17,8 @@ import { FieldErrorLine } from "@/components/common/ErrorLine";
 
 type Analysis = ReturnType<typeof useCoherenceAnalysis>;
 
-/** Champs du formulaire : même hauteur que ses boutons (et que « Ajouter une règle »). */
-const field = sharedField("sm");
+/** Champs du formulaire : hauteur normale, comme les fiches. */
+const field = sharedField();
 
 /** Brouillon d'une règle : tous les champs possibles, remplis au fil du formulaire. */
 type Draft = { id: string; kind: UniverseRuleKind; note: string } & Partial<Record<string, string>>;
@@ -90,7 +90,7 @@ export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
   };
 
   const pick = (label: string, key: string, options: Array<{ id: string; name: string }>) => (
-    <Field key={key} label={label}>
+    <Field form key={key} label={label}>
       {(id) => (
         <select id={id} value={draft?.[key] ?? ""} onChange={(e) => set({ [key]: e.target.value })} className={field}>
           <option value="">—</option>
@@ -108,9 +108,9 @@ export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
   const nodeOptions = nodes.map((n) => ({ id: n.id, name: labelOf(n) }));
 
   const form = draft && (
-    <div className="space-y-3 rounded-xl border bg-card p-4">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={t("universe.kind")}>
+    <div className="space-y-4 rounded-xl border bg-card p-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field form label={t("universe.kind")}>
           {(id) => (
             <select
               id={id}
@@ -128,7 +128,7 @@ export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
         </Field>
         {draft.kind === "onlyGroup" && (
           <>
-            <Field label={t("universe.fields.subjectKind")}>
+            <Field form label={t("universe.fields.subjectKind")}>
               {(id) => (
                 <select id={id} value={draft.subjectKind} onChange={(e) => set({ subjectKind: e.target.value, subjectId: "" })} className={field}>
                   <option value="magic">{t("universe.subjectKinds.magic")}</option>
@@ -137,7 +137,7 @@ export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
               )}
             </Field>
             {pick(t("universe.fields.subject"), "subjectId", world[draft.subjectKind === "item" ? "item" : "magic"])}
-            <Field label={t("universe.fields.groupKind")}>
+            <Field form label={t("universe.fields.groupKind")}>
               {(id) => (
                 <select id={id} value={draft.groupKind} onChange={(e) => set({ groupKind: e.target.value, groupId: "" })} className={field}>
                   <option value="faction">{t("universe.groupKinds.faction")}</option>
@@ -153,7 +153,7 @@ export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
         {draft.kind === "forbiddenPlace" && pick(t("universe.fields.location"), "locationId", locations)}
         {draft.kind === "forbiddenEra" && pick(t("universe.fields.era"), "eraId", eras)}
         {draft.kind === "cost" && (
-          <Field label={t("universe.fields.cost")}>
+          <Field form label={t("universe.fields.cost")}>
             {(id) => (
               <input
                 id={id}
@@ -174,7 +174,7 @@ export function UniverseRulesCard({ analysis }: { analysis: Analysis }) {
           </>
         )}
       </div>
-      <Field label={t("universe.note")}>
+      <Field form label={t("universe.note")}>
         {(id) => (
           <textarea
             id={id}

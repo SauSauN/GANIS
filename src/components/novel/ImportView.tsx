@@ -141,7 +141,7 @@ export function ImportView({ project, feature, onOpenFeature }: ImportViewProps)
   const kindLabel = (kind: HeadingKind) => (kind === "part" ? levelName(partLevel, 1) : kind === "chapter" ? levelName(chapterIndex, 1) : t("import.asText"));
 
   return (
-    <PageShell title={feature.label} description={t("import.formats")}>
+    <PageShell title={feature.label} info={t("import.formats")}>
       <div className="space-y-5">
         <input
           ref={input}

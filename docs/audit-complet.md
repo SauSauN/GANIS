@@ -374,17 +374,41 @@ Deux tests de P1-4 (`external_backup_tests.rs`) échouaient par moments, à caus
 | Une mise à jour sans copie aurait mis les textes en danger                                  | —                                         | Copie vérifiée des projets accessibles qui ont changé ; si elle échoue, rien n'est installé et le projet est nommé                       | `update_tests.rs`, `update.spec.ts`                             |
 | Aucune façon répétable de préparer une version                                              | —                                         | `release.yml` : étiquette `v…` → brouillon signé, publié à la main ; mode d'emploi dans `publier-une-version.md`                         | `releaseManifest.test.ts` ; workflow **non lancé** sur GitHub   |
 
-**Version publiée compilée une fois sur cet ordinateur, avec une clé temporaire :** installateurs `.exe` et `.msi` signés pour la version 1.0.0, `latest.json` produit à partir d'eux. Ils n'ont pas été installés. Un premier essai depuis Git Bash a échoué (mauvais Perl pour OpenSSL) : l'étape de `release.yml` utilise donc PowerShell.
+**Version publiée compilée une fois sur cet ordinateur, avec une clé temporaire :** installateurs `.exe` et `.msi` signés pour la version 1.0.0, `latest.json` produit à partir d'eux. Ces fichiers-là n'ont pas été installés. Un premier essai depuis Git Bash a échoué (mauvais Perl pour OpenSSL) : l'étape de `release.yml` utilise donc PowerShell.
 
 **Test fiabilisé :** `AppearanceSection.test.tsx` dépassait parfois son délai de 5 secondes (6,8 s). Ses recherches sont limitées à la carte concernée : 0,27 s, mêmes vérifications.
 
 **Restes connus**
 
 - Le bouton « Installer » n'apparaît pas tant que la clé publique n'est pas dans `tauri.conf.json` : GANIS garde alors la page de téléchargement.
-- L'installation réelle d'une version par-dessus une autre n'a **pas** été essayée : le parcours utilise un faux installateur.
+- Le bouton « Installer la version » n'a pas été essayé avec le vrai installateur : `update.spec.ts` en utilise un faux. L'installation par-dessus une autre version, elle, est essayée (ci-dessous).
 - GANIS 1.0.0 doit être remplacé une fois à la main.
 - Avant une mise à jour, seuls les projets publics et ceux du compte connecté sont copiés. Un projet déjà illisible est laissé tel quel, sans bloquer.
 - Alerte de Windows à l'installation : P1-5b.
+
+### Essai réel d'installation (31 décembre 2026)
+
+Installateurs de GANIS 1.0.0 créés sur cet ordinateur, non signés, non publiés : `GANIS_1.0.0_x64-setup.exe` (10 Mo) et `GANIS_1.0.0_x64_en-US.msi` (13 Mo), dans `src-tauri/target/release/bundle`.
+
+L'essai a été fait avec « GANIS Essai » : même code, mais nom, dossier et données séparés, pour ne pas remplacer le GANIS 0.1.0 déjà installé.
+
+| Étape                                                                         | Résultat                |
+| ----------------------------------------------------------------------------- | ----------------------- |
+| Installation, raccourci, liste des applications de Windows                    | Réussi                  |
+| Premier lancement, assistant, projet et texte enregistrés                     | Réussi                  |
+| Version 1.0.1 installée par-dessus la 1.0.0 : projet et texte intacts         | Réussi                  |
+| Désinstallation : programme et raccourci retirés, projets gardés              | Réussi                  |
+| Réinstallation : projet et texte retrouvés                                    | Réussi                  |
+| Dossiers du GANIS 0.1.0 et des vrais projets identiques avant et après        | Réussi                  |
+| Association des fichiers `.ganix` et `.ganixpkg` retirée à la désinstallation | Réussi après correction |
+
+**Défaut trouvé et corrigé :** après une mise à jour puis une désinstallation, Windows gardait pour `.ganix` et `.ganixpkg` un lien vers un programme absent. Cause : le modèle d'installateur de Tauri (`APP_ASSOCIATE`) notait GANIS comme « ancien programme » lors de la seconde installation, puis le remettait en se désinstallant.
+
+- **Correction :** `src-tauri/windows/hooks.nsh`, déclaré dans `tauri.conf.json` (`installerHooks`). Avant l'installation, le vrai ancien programme est remis ; après la désinstallation, ce que GANIS a laissé est retiré. Ce qu'un autre programme a inscrit est gardé.
+- **Preuve :** sept situations dans un petit installateur de test (l'ancien code laisse des traces dans les sept, le nouveau dans aucune), puis l'essai complet ci-dessus refait en entier. `installerHooks.test.ts` vérifie que chaque type de fichier déclaré est traité.
+- **Limite :** l'essai à sept situations a été fait à la main, il n'est pas dans la CI. L'installateur `.msi` n'utilise pas ce modèle et n'a pas été essayé.
+
+**Non essayé :** l'installateur `.msi`, l'installateur « GANIS » lui-même (il remplacerait la version 0.1.0), les fenêtres de l'installateur (essai en mode silencieux), le double-clic sur un `.ganix`, un autre ordinateur et l'alerte de Windows au téléchargement (P1-5b).
 
 ---
 

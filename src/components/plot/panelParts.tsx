@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, X } from "lucide-react";
+import { X } from "lucide-react";
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import type { TourState } from "@/components/plot/PlotTour";
 import type { PlotLinks } from "@/components/plot/usePlotLinks";
 import { Button } from "@/components/ui/button";
@@ -58,7 +59,7 @@ export function Fold({
         onClick={() => setOpen((o) => !o)}
         className="flex min-h-8 w-full items-center gap-1.5 rounded-md text-left text-sm font-semibold hover:text-foreground"
       >
-        <ChevronRight className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")} />
+        <DisclosureIcon open={open} className="text-muted-foreground" />
         <span className="shrink-0">{title}</span>
         {count !== undefined && count > 0 && (
           <span className="rounded-full bg-muted px-1.5 text-xs font-medium text-muted-foreground tabular-nums">{count}</span>

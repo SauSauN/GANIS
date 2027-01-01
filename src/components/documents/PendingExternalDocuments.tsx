@@ -125,7 +125,7 @@ export function PendingExternalDocuments() {
         })}
       </ul>
 
-      <DialogFooter className="mt-5">
+      <DialogFooter>
         <Button variant="ghost" onClick={() => setDismissed(true)}>
           {t("pending.later")}
         </Button>

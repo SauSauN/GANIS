@@ -1,20 +1,8 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ChevronDown,
-  ChevronRight,
-  FilePlus2,
-  Folder,
-  FolderLock,
-  FolderOpen,
-  FolderPlus,
-  MoreHorizontal,
-  NotebookText,
-  Pencil,
-  Pin,
-  Trash2,
-} from "lucide-react";
+import { FilePlus2, Folder, FolderLock, FolderOpen, FolderPlus, MoreHorizontal, NotebookText, Pencil, Pin, Trash2 } from "lucide-react";
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { ActionMenu } from "@/components/documents/ActionMenu";
 import { TreeGuides } from "@/components/common/TreeGuides";
 import { NoteItemMenu } from "@/components/common/PanelItemMenus";
@@ -30,7 +18,6 @@ import { errorText } from "@/lib/errors";
 const VIRTUAL_FROM = 300;
 /** Hauteur d'une ligne de l'arbre, avant mesure. */
 const ROW_HEIGHT = 28;
-import { IconSwap } from "@/components/common/IconSwap";
 import { SkeletonTree } from "@/components/ui/skeleton";
 import { notifyError } from "@/lib/notify";
 
@@ -407,7 +394,7 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
                       !hasContent && "invisible",
                     )}
                   >
-                    <IconSwap state={open}>{open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}</IconSwap>
+                    <DisclosureIcon open={open} className="size-3.5" />
                   </button>
 
                   <button

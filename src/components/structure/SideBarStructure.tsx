@@ -1,15 +1,14 @@
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { softColor } from "@/lib/colorTheme";
 import { useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, ChevronRight } from "lucide-react";
 import { StructureItemMenu } from "@/components/common/PanelItemMenus";
 import { TreeGuides } from "@/components/common/TreeGuides";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import { buildStructureTree, flattenVisible, structureNodeTabId } from "@/lib/structure";
 import { activeGuide } from "@/lib/treeGuides";
 import { cn } from "@/lib/utils";
-import { IconSwap } from "@/components/common/IconSwap";
 import { SkeletonTree } from "@/components/ui/skeleton";
 
 /** Au-delà, seules les lignes visibles de l'arborescence sont créées (voir `StructurePlanView`). */
@@ -121,7 +120,7 @@ export function SideBarStructure({ projectId, activeTab, onOpenFeature }: SideBa
                         node.children.length === 0 && "invisible",
                       )}
                     >
-                      <IconSwap state={expanded}>{expanded ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}</IconSwap>
+                      <DisclosureIcon open={expanded} className="size-3.5" />
                     </button>
 
                     <button

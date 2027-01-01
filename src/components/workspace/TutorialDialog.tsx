@@ -131,7 +131,7 @@ export function TutorialDialog({ projectType, onOpenFeature, isModuleEnabled }: 
         })}
       </div>
 
-      <DialogFooter className="mt-6 gap-2">
+      <DialogFooter>
         {/* « Ouvrir : … » à gauche, loin de la navigation. Sans fonctionnalité
             à ouvrir, la place reste vide : les autres boutons ne bougent pas. */}
         {feature && openId ? (

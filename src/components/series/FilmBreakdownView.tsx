@@ -1,7 +1,8 @@
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { UnreadableNotice } from "@/components/common/UnreadableNotice";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarRange, ChevronDown, ChevronRight, ExternalLink, ListChecks } from "lucide-react";
+import { CalendarRange, ExternalLink, ListChecks } from "lucide-react";
 import { SEGMENTED_GROUP, SEGMENTED_ITEM, SEGMENTED_ON } from "@/components/common/segmented";
 import { ExportMenu } from "@/components/novel/ExportMenu";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
@@ -14,7 +15,6 @@ import { useSceneBreakdowns } from "@/stores/seriesStore";
 import { useWorldEntries } from "@/stores/worldStore";
 import { BREAKDOWN_FIELDS, type BreakdownField, type Project, type SceneBreakdown, type ScenePlace } from "@/types";
 import { useFilmScript } from "./useFilmScript";
-import { IconSwap } from "@/components/common/IconSwap";
 import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 
 const EMPTY: SceneBreakdown = { extras: "", props: "", costumes: "", makeup: "", vehicles: "", effects: "", sound: "", notes: "" };
@@ -155,8 +155,8 @@ export function FilmBreakdownView({ project, feature, onOpenFeature }: FilmBreak
         // Mêmes lignes que le dépouillement : flèche, numéro, en-tête et détail, durée, compte.
         <SkeletonStatus label={t("read.loading")} className="divide-y overflow-hidden rounded-xl border bg-card shadow-sm">
           {Array.from({ length: 8 }, (_, index) => (
-            <div key={index} className="flex items-start gap-3 px-4 py-3 text-sm">
-              <Skeleton className="mt-0.5 size-4 shrink-0 rounded" />
+            <div key={index} className="flex min-h-20 items-center gap-3 px-4 py-3 text-sm">
+              <Skeleton className="size-4 shrink-0 rounded" />
               <SkeletonLine className="w-10 shrink-0 font-mono" width="w-6" />
               <div className="min-w-0 flex-1">
                 <SkeletonLine className="font-mono" width={widthAt(index)} />
@@ -196,11 +196,9 @@ export function FilmBreakdownView({ project, feature, onOpenFeature }: FilmBreak
                       type="button"
                       aria-expanded={expanded}
                       onClick={() => setOpen(expanded ? null : s.sceneId)}
-                      className="flex w-full items-start gap-3 px-4 py-3 text-left text-sm hover:bg-muted/40"
+                      className="flex min-h-20 w-full items-center gap-3 px-4 py-3 text-left text-sm hover:bg-muted/40"
                     >
-                      <IconSwap state={expanded}>
-                        {expanded ? <ChevronDown className="mt-0.5 size-4 shrink-0" /> : <ChevronRight className="mt-0.5 size-4 shrink-0" />}
-                      </IconSwap>
+                      <DisclosureIcon open={expanded} />
                       <span className="w-10 shrink-0 font-mono font-semibold tabular-nums">{s.number}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-mono font-semibold">{s.heading}</span>
@@ -286,19 +284,41 @@ function BreakdownEditor({
 
   return (
     <div className="space-y-4 border-t bg-muted/20 px-4 py-4 sm:px-12">
-      <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-        <p>
-          <span className="font-medium">{t("breakdown.cast")} : </span>
-          {scene.cast.length ? scene.cast.map((c) => (c.state ? `${c.name} (${c.state})` : c.name)).join(", ") : "—"}
-        </p>
-        <p>
-          <span className="font-medium">{t("breakdown.entries")} : </span>
-          {scene.entries.length ? scene.entries.map((e) => e.name).join(", ") : "—"}
-        </p>
-        <button type="button" onClick={onOpen} className="ml-auto inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ExternalLink className="size-3.5" />
-          {t("read.openScene")}
-        </button>
+      {/* Ce que la scène contient déjà (lecture seule), séparé des champs à remplir. */}
+      <div className="space-y-4 pb-2">
+        <section className="space-y-2">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-sm font-semibold">{t("breakdown.cast")}</h3>
+            <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={onOpen}>
+              <ExternalLink />
+              {t("read.openScene")}
+            </Button>
+          </div>
+          {scene.cast.length > 0 ? (
+            <ul className="flex flex-wrap gap-3">
+              {scene.cast.map((c) => (
+                <li key={c.id} className="max-w-full min-w-0 rounded-lg border bg-background px-4 py-3 text-base">
+                  <span className="block font-medium break-words">{c.name}</span>
+                  {c.state && <span className="mt-0.5 block text-sm break-words text-muted-foreground">{c.state}</span>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">{t("breakdown.noCast")}</p>
+          )}
+        </section>
+        {scene.entries.length > 0 && (
+          <section className="space-y-2">
+            <h3 className="text-sm font-semibold">{t("breakdown.entries")}</h3>
+            <ul className="flex flex-wrap gap-3">
+              {scene.entries.map((entry, index) => (
+                <li key={`${entry.kind}-${index}`} className="max-w-full min-w-0 rounded-lg border bg-background px-4 py-3 text-base break-words">
+                  {entry.name}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {BREAKDOWN_FIELDS.map((field) => (

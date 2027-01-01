@@ -521,7 +521,7 @@ export function RelationsView({ projectId, feature, onOpenFeature }: RelationsVi
               periodOf={(r) => {
                 const since = r.sinceNode ? story.order.find((n) => n.id === r.sinceNode) : undefined;
                 const until = r.untilNode ? story.order.find((n) => n.id === r.untilNode) : undefined;
-                return since || until ? `${since ? story.labelOf(since) : t("form.start")} → ${until ? story.labelOf(until) : t("form.end")}` : "—";
+                return since || until ? { from: since ? story.labelOf(since) : t("form.start"), to: until ? story.labelOf(until) : t("form.end") } : null;
               }}
               onEdit={openEdit}
             />
@@ -897,7 +897,8 @@ function RelationList({
   characters: Character[];
   relations: Relation[];
   labelOf: (relation: Relation) => string;
-  periodOf: (relation: Relation) => string;
+  /** Début et fin de la relation ; `null` : aucune période donnée. */
+  periodOf: (relation: Relation) => { from: string; to: string } | null;
   onEdit: (id: string) => void;
 }) {
   const { t } = useTranslation("relations");
@@ -913,54 +914,71 @@ function RelationList({
     return c ? (
       <span className="flex min-w-0 items-center gap-2">
         <CharacterAvatar projectId={projectId} character={c} size="sm" />
-        <span className="truncate font-medium">{fullName(c)}</span>
+        <span className="truncate font-medium" title={fullName(c)}>
+          {fullName(c)}
+        </span>
       </span>
     ) : null;
   };
 
   return (
     <div className="screen-scroll [--screen-scroll-pad:2rem] absolute inset-0 overflow-auto px-6 pt-2 pb-8 lg:px-10 [scrollbar-gutter:stable]">
-      <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
-        <table className="w-full text-sm">
+      <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
+        {/* Colonnes fixes et textes coupés (entiers au survol) : toutes les lignes ont la même hauteur, avec ou sans période. */}
+        <table className="w-full min-w-[52rem] table-fixed text-sm">
           <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
             <tr>
-              <th className="px-4 py-4 font-medium">{t("list.characters")}</th>
-              <th className="px-4 py-4 font-medium">{t("list.type")}</th>
+              <th className="w-[41%] px-4 py-4 font-medium">{t("list.characters")}</th>
+              <th className="w-[29%] px-4 py-4 font-medium">{t("list.type")}</th>
               <th className="px-4 py-4 font-medium">{t("list.period")}</th>
-              <th className="px-4 py-4 font-medium">{t("list.intensity")}</th>
+              <th className="w-28 px-4 py-4 font-medium">{t("list.intensity")}</th>
             </tr>
           </thead>
           <tbody>
-            {relations.map((r) => (
-              <tr key={r.id} onClick={() => onEdit(r.id)} className="cursor-pointer border-b last:border-0 hover:bg-muted/40">
-                <td className="px-4 py-2.5">
-                  <span className="flex items-center gap-2">
-                    {person(r.sourceId)}
-                    {r.directed ? (
-                      <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" />
+            {relations.map((r) => {
+              const period = periodOf(r);
+              return (
+                <tr key={r.id} onClick={() => onEdit(r.id)} className="h-18.75 cursor-pointer border-b last:border-0 hover:bg-muted/40">
+                  <td className="px-4 py-1.5">
+                    <span className="flex items-center gap-2">
+                      {person(r.sourceId)}
+                      {r.directed ? (
+                        <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" />
+                      ) : (
+                        <ArrowLeftRight className="size-3.5 shrink-0 text-muted-foreground" />
+                      )}
+                      {person(r.targetId)}
+                    </span>
+                  </td>
+                  <td className="px-4 py-1.5">
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: relationColors[r.type] }} />
+                      <span className="truncate" title={labelOf(r)}>
+                        {labelOf(r)}
+                      </span>
+                      {r.label && <span className="shrink-0 text-xs whitespace-nowrap text-muted-foreground">· {t(`types.${r.type}`)}</span>}
+                    </span>
+                  </td>
+                  <td className="px-4 py-1.5 text-xs text-muted-foreground" title={period ? `${period.from} → ${period.to}` : undefined}>
+                    {period ? (
+                      <>
+                        <span className="block truncate">{period.from}</span>
+                        <span className="block truncate">→ {period.to}</span>
+                      </>
                     ) : (
-                      <ArrowLeftRight className="size-3.5 shrink-0 text-muted-foreground" />
+                      "—"
                     )}
-                    {person(r.targetId)}
-                  </span>
-                </td>
-                <td className="px-4 py-2.5">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="size-2.5 rounded-full" style={{ backgroundColor: relationColors[r.type] }} />
-                    <span className="whitespace-nowrap">{labelOf(r)}</span>
-                    {r.label && <span className="text-xs whitespace-nowrap text-muted-foreground">· {t(`types.${r.type}`)}</span>}
-                  </span>
-                </td>
-                <td className="px-4 py-2.5 text-xs text-muted-foreground">{periodOf(r)}</td>
-                <td className="px-4 py-2.5">
-                  <span className="flex gap-0.5" aria-label={t(`intensity.${r.intensity}` as "intensity.1")}>
-                    {[1, 2, 3, 4, 5].map((i) => (
-                      <span key={i} className="h-2 w-3 rounded-sm" style={{ backgroundColor: i <= r.intensity ? relationColors[r.type] : "var(--muted)" }} />
-                    ))}
-                  </span>
-                </td>
-              </tr>
-            ))}
+                  </td>
+                  <td className="px-4 py-1.5">
+                    <span className="flex gap-0.5" aria-label={t(`intensity.${r.intensity}` as "intensity.1")}>
+                      {[1, 2, 3, 4, 5].map((i) => (
+                        <span key={i} className="h-2 w-3 rounded-sm" style={{ backgroundColor: i <= r.intensity ? relationColors[r.type] : "var(--muted)" }} />
+                      ))}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

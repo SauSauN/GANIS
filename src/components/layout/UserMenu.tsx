@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Blocks, Check, ChevronRight, Languages, LogOut, Maximize, Minimize, Settings, User as UserIcon } from "lucide-react";
+import { Blocks, Check, Languages, LogOut, Maximize, Minimize, Settings, User as UserIcon } from "lucide-react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useNavigate } from "react-router-dom";
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { useGuardedNavigate } from "@/components/layout/UnsavedChangesGuard";
 import { DEFAULT_LANGUAGE, isLanguage, LANGUAGE_NAMES, LANGUAGES, setLanguage } from "@/i18n";
 import { isTauri } from "@/lib/api";
@@ -34,7 +35,7 @@ function LanguageItem() {
         <span className="truncate text-xs text-muted-foreground" lang={current}>
           {LANGUAGE_NAMES[current]}
         </span>
-        <ChevronRight className={cn("h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")} />
+        <DisclosureIcon open={open} className="size-3.5 text-muted-foreground" />
       </button>
 
       {open && (

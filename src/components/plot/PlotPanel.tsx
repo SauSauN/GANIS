@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { StatusMark, statusProgress } from "@/components/common/StatusMark";
 import {
@@ -57,13 +58,13 @@ import { toast } from "@/stores/toastStore";
 import { CheckListSelect } from "@/components/common/CheckListSelect";
 
 /** Panneau de droite du plateau : ce qui est choisi, sinon le projet. */
-export function PlotPanel(props: PlotPanelProps) {
+export const PlotPanel = memo(function PlotPanel(props: PlotPanelProps) {
   return (
     <PanelCloseContext.Provider value={props.onClose}>
       <PanelContent {...props} />
     </PanelCloseContext.Provider>
   );
-}
+});
 
 function PanelContent(props: PlotPanelProps) {
   const { data } = props;
