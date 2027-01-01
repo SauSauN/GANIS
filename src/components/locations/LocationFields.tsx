@@ -13,6 +13,7 @@ import { useProjectCharacters } from "@/stores/characterStore";
 import { useLocationStore } from "@/stores/locationStore";
 import type { Location, LocationSettings } from "@/types";
 import { errorText } from "@/lib/errors";
+import { notifyError } from "@/lib/notify";
 
 const selectClass = cn(fieldClass, "h-9");
 
@@ -252,7 +253,6 @@ export function StatusSelect({
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const values = statusValues(settings.lists);
   const options = value && !values.includes(value) ? [...values, value] : values;
@@ -275,7 +275,6 @@ export function StatusSelect({
     }
 
     setBusy(true);
-    setError(null);
 
     try {
       await setStatusList(projectId, [...values, added]);
@@ -283,7 +282,7 @@ export function StatusSelect({
       setAdding(false);
       setDraft("");
     } catch (e) {
-      setError(errorText(e));
+      notifyError(errorText(e), "choice:add");
     } finally {
       setBusy(false);
     }
@@ -318,7 +317,6 @@ export function StatusSelect({
             <X />
           </Button>
         </div>
-        {error && <p className="text-xs text-destructive">{error}</p>}
       </div>
     );
   }

@@ -92,7 +92,7 @@
     "rename": "Renommer",
     "delete": "Supprimer la planche",
     "deleteTitle": "Supprimer « {{name}} » ?",
-    "deleteBody": "La planche et sa disposition seront supprimées définitivement. Les images restent dans la galerie.",
+    "deleteBody": "La planche va dans la corbeille du projet : vous pouvez la restaurer pendant 30 jours. Les images restent dans la galerie.",
     "name": "Nom de la planche",
     "count_one": "{{count}} élément",
     "count_other": "{{count}} éléments",
@@ -199,6 +199,8 @@
       "linkedNone": "Liée à aucune fiche"
     },
     "fromComputer": "Depuis l'ordinateur",
-    "galleryFull": "La galerie est pleine ({{max}} images à la racine)."
+    "galleryFull": "La galerie est pleine ({{max}} images à la racine).",
+    "unreadable": "La planche « {{name}} » est illisible : ses données sont abîmées. Rien n'a été modifié. Restaurez une copie de sécurité dans Paramètres du projet › Copies de sécurité.",
+    "unreadableShort": "Contenu illisible"
   }
 }

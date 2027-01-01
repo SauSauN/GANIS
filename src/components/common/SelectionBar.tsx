@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { X } from "lucide-react";
+import { CheckCheck, X } from "lucide-react";
 import type { Selection } from "@/lib/useSelection";
 import { cn } from "@/lib/utils";
 
@@ -12,22 +12,26 @@ interface SelectionBarProps {
   idle?: ReactNode;
   disabled?: boolean;
   /**
-   * Dans l'en-tête de la page, à gauche du bouton principal (liste des notes,
-   * corbeille, suivi de fabrication) : sans cadre ni fond, hors du flux, pour
-   * que l'en-tête et la liste ne bougent pas quand elle apparaît. Le parent
-   * est en `relative`.
+   * Dans l'en-tête de la page (liste des notes, corbeille, suivi de
+   * fabrication), à la place du bouton principal, que le parent rend
+   * `invisible` : sans cadre, hors du flux, pour que l'en-tête et la liste ne
+   * bougent pas quand elle apparaît. Le parent est en `relative`.
    */
   inHeader?: boolean;
   className?: string;
 }
 
-/** Barre posée dans l'en-tête (voir `inHeader`) : à gauche du parent, centrée en hauteur. */
+/** Barre posée dans l'en-tête (voir `inHeader`) : alignée à droite, centrée en hauteur ; sa marge gauche couvre en entier le ⓘ ou le nombre qu'elle atteint sur une page étroite. */
 const IN_HEADER =
-  "absolute top-1/2 right-full mr-3 min-h-9 -translate-y-1/2 flex-nowrap rounded-none border-0 bg-background p-0 whitespace-nowrap [&>div]:flex-nowrap";
+  "absolute top-1/2 right-0 min-h-9 -translate-y-1/2 flex-nowrap rounded-none border-0 bg-background py-0 pr-0 pl-10 whitespace-nowrap [&>div]:flex-nowrap";
+
+const TEXT_BUTTON =
+  "flex h-7 items-center gap-1 rounded-md px-1.5 text-xs whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50";
 
 /**
- * Barre de sélection multiple : case « Tout sélectionner », nombre
- * d'éléments choisis et actions groupées (restaurer, supprimer, déplacer…).
+ * Barre de sélection multiple : nombre d'éléments choisis, « Tout
+ * sélectionner », « Désélectionner » et actions groupées (restaurer,
+ * supprimer, déplacer…).
  */
 export function SelectionBar({ selection, children, idle, disabled, inHeader, className }: SelectionBarProps) {
   const { t } = useTranslation("common");
@@ -38,31 +42,24 @@ export function SelectionBar({ selection, children, idle, disabled, inHeader, cl
       role="group"
       aria-label={t("selection.label")}
     >
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          className="size-4 accent-primary"
-          checked={selection.allSelected}
-          ref={(input) => {
-            if (input) input.indeterminate = selection.partial;
-          }}
-          onChange={selection.toggleAll}
-          disabled={disabled}
-        />
-        <span aria-live="polite">{selection.count > 0 ? t("selection.count", { count: selection.count }) : t("selection.all")}</span>
-      </label>
+      <span aria-live="polite" className="text-sm">
+        {t("selection.count", { count: selection.count })}
+      </span>
 
-      {selection.count > 0 && (
-        <button
-          type="button"
-          onClick={selection.clear}
-          disabled={disabled}
-          className="flex h-7 items-center gap-1 rounded-md px-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
-        >
-          <X className="size-3.5" />
-          {t("selection.clear")}
+      {/* Écrit en toutes lettres : une case à moitié cochée ne dit pas qu'elle
+          sélectionne tout. Grisé (et non retiré) quand tout est choisi, pour que
+          « Désélectionner » ne vienne pas se placer sous la souris. */}
+      <div className="flex items-center gap-1">
+        <button type="button" onClick={selection.toggleAll} disabled={disabled || selection.allSelected} className={TEXT_BUTTON}>
+          <CheckCheck className="size-3.5" />
+          {t("selection.all")}
         </button>
-      )}
+        <button type="button" onClick={selection.clear} disabled={disabled || selection.count === 0} title={t("selection.clear")} className={TEXT_BUTTON}>
+          <X className="size-3.5" />
+          {/* Page étroite : la croix seule, pour que la barre tienne sur une ligne. */}
+          <span className="@max-3xl:sr-only">{t("selection.clear")}</span>
+        </button>
+      </div>
 
       {/* Clés distinctes : les boutons ne sont pas réutilisés d'un état à
           l'autre (sinon leurs couleurs s'animent de l'un vers l'autre). */}

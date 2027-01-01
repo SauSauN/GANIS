@@ -678,7 +678,6 @@
       "description": "Vos objets sont gardés. Réactivez le module dans les paramètres du projet pour les retrouver."
     },
     "settings": {
-      "title": "Objets",
       "description": "Les objets de votre histoire : armes, véhicules, vêtements, téléphones, objets magiques…",
       "enable": "Activer les objets",
       "enabledHint": "Le module « Objets » est dans la barre de gauche.",
@@ -891,7 +890,6 @@
       "description": "Vos fiches sont gardées. Réactivez le module dans les paramètres du projet pour les retrouver."
     },
     "settings": {
-      "title": "Faune et flore",
       "description": "Les animaux et les plantes de votre univers : des espèces entières, et des individus qui peuvent aussi être des personnages.",
       "enable": "Activer la faune et la flore",
       "enabledHint": "Le module « Faune et flore » est dans la barre de gauche.",
@@ -1127,7 +1125,6 @@
       "description": "Vos factions sont gardées. Réactivez le module dans les paramètres du projet pour les retrouver."
     },
     "settings": {
-      "title": "Factions et organisations",
       "description": "Les groupes de votre histoire : guildes, ordres, clans, armées, cultes, sociétés secrètes…",
       "enable": "Activer les factions",
       "enabledHint": "Le module « Factions » est dans la barre de gauche.",
@@ -1330,7 +1327,6 @@
       "description": "Vos fiches sont gardées. Réactivez le module dans les paramètres du projet pour les retrouver."
     },
     "settings": {
-      "title": "Peuples, cultures et religions",
       "description": "Les peuples et races de votre univers, leurs cultures, leurs langues et leurs croyances. Les organisations (tribus, clans, églises, cultes) restent dans les Factions.",
       "enable": "Activer les peuples, cultures et religions",
       "enabledHint": "Le module « Peuples » est dans la barre de gauche.",
@@ -1526,7 +1522,6 @@
       "description": "Vos fiches sont gardées. Réactivez le module dans les paramètres du projet pour les retrouver."
     },
     "settings": {
-      "title": "Systèmes de magie et de pouvoirs",
       "description": "Les règles communes du pouvoir dans votre univers : sources, coûts, limites, écoles, sorts et techniques. Les pouvoirs propres à un personnage restent sur sa carte « Pouvoirs ».",
       "enable": "Activer la magie et les pouvoirs",
       "enabledHint": "Le module « Magie » est dans la barre de gauche.",

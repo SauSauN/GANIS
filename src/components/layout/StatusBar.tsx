@@ -146,7 +146,7 @@ export function StatusBar() {
         <p role="alert" className="mt-4 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm whitespace-pre-line text-destructive">
           {lastError}
         </p>
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           {!errorDismissed && (
             <Button
               variant="ghost"

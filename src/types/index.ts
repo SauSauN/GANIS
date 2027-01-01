@@ -15,6 +15,8 @@ import type { UserPublic } from "./generated/UserPublic";
 export type { AuthorProfile } from "./generated/AuthorProfile";
 export type { BackupInfo } from "./generated/BackupInfo";
 export type { BackupSettings } from "./generated/BackupSettings";
+export type { ExternalBackupReport } from "./generated/ExternalBackupReport";
+export type { ExternalBackupStatus } from "./generated/ExternalBackupStatus";
 export type { PackageType } from "./generated/PackageType";
 export type { Project } from "./generated/Project";
 export type { ProjectStatus } from "./generated/ProjectStatus";
@@ -24,6 +26,7 @@ export type { Role } from "./generated/Role";
 export type { ThemeData } from "./generated/ThemeData";
 export type { ThemePalette } from "./generated/ThemePalette";
 export type { UserPackage } from "./generated/UserPackage";
+export type { VisibilityChange } from "./generated/VisibilityChange";
 
 /**
  * Utilisateur tel qu'exposé par le backend (`UserPublic` en Rust). Le hash
@@ -90,6 +93,9 @@ export interface GanixPreview {
   /** L'utilisateur a déjà ce projet : copie ou remplacement. */
   alreadyOwned: boolean;
 }
+
+/** Fichier choisi ou ouvert : son aperçu, ou son nom s'il est protégé par un mot de passe. */
+export type GanixInspection = { kind: "preview"; preview: GanixPreview } | { kind: "locked"; fileName: string };
 
 /** Choix quand l'utilisateur a déjà le projet du fichier. */
 export type GanixImportMode = "copy" | "replace";
@@ -318,6 +324,8 @@ export interface FilmDetails {
   revision: FilmRevision | null;
   /** Scène → numéro verrouillé (« 12 », « 12A »). */
   lockedNumbers: Record<string, string>;
+  /** Partie illisible (données abîmées) : affichée vide, jamais remplacée. */
+  damaged?: boolean;
 }
 
 /** Dépouillement d'une scène : ce qui n'a pas de fiche (voir `045_film_tools.sql`). */
@@ -328,6 +336,8 @@ export type SceneBreakdown = Record<BreakdownField, string>;
 export interface SceneBreakdownRow {
   sceneId: string;
   breakdown: SceneBreakdown;
+  /** Partie illisible (données abîmées) : affichée vide, jamais remplacée. */
+  damaged?: boolean;
 }
 
 // ----------------------------------------------------------------------------
@@ -527,21 +537,28 @@ export interface FindMatch {
 
 export interface FindResult {
   matches: FindMatch[];
-  nodes: Array<{ id: string; updatedAt: string; count: number }>;
+  nodes: Array<{ id: string; fingerprint: string; count: number }>;
   total: number;
   truncated: boolean;
 }
 
 export interface ReplaceTarget {
   nodeId: string;
-  updatedAt: string;
+  fingerprint: string;
   indices: number[];
 }
 
 export interface ReplaceResult {
   replaced: number;
   /** Éléments modifiés et leur texte d'avant (pour annuler). */
-  nodes: Array<{ node: StructureNode; before: string }>;
+  nodes: Array<{ node: StructureNode; before: string; fingerprint: string }>;
+}
+
+/** Annulation d'un remplacement. */
+export interface UndoReplaceResult {
+  restored: StructureNode[];
+  /** Éléments modifiés ou supprimés depuis : laissés tels quels. */
+  kept: string[];
 }
 
 /** Élément du plan d'un manuscrit importé. */
@@ -658,6 +675,8 @@ export interface Character {
   status: string;
   /** Champs remplis de la fiche, par clé (voir `characterFields.json`). */
   fields: Record<string, string>;
+  /** Champs illisibles (données abîmées) : `fields` est vide, et le moteur refuse de les remplacer. */
+  damaged?: boolean;
   /** Date de l'image principale ; `null` : pas d'image (initiales). */
   portraitUpdatedAt: string | null;
   /** Nombre d'images de la galerie de références. */
@@ -676,6 +695,9 @@ export interface CharacterInput {
 }
 
 /** Réglages des personnages d'un projet. */
+/** Réglage gardé en JSON, que le moteur peut signaler illisible. */
+export type DamagedSetting = "lists" | "customTypes";
+
 export interface CharacterSettings {
   /** Niveau de détail de toutes les fiches ; `null` : pas encore choisi. */
   detailLevel: CharacterDetailLevel | null;
@@ -683,6 +705,8 @@ export interface CharacterSettings {
   lists: Partial<Record<CharacterListKey, string[]>>;
   /** Carte « Pouvoirs » affichée sur les fiches (désactivée par défaut). */
   powersEnabled: boolean;
+  /** Réglages illisibles (données abîmées) : affichés vides, jamais remplacés. */
+  damaged?: DamagedSetting[];
 }
 
 /** Image de la galerie, sans son contenu. */
@@ -714,6 +738,8 @@ export interface Location {
   status: string;
   /** Champs remplis de la fiche, par clé (voir `locationCatalog.json`). */
   fields: Record<string, string>;
+  /** Champs illisibles (données abîmées) : `fields` est vide, et le moteur refuse de les remplacer. */
+  damaged?: boolean;
   /** Date de l'image principale ; `null` : pas d'image. */
   portraitUpdatedAt: string | null;
   galleryCount: number;
@@ -744,6 +770,8 @@ export interface LocationSettings {
   customTypes: CustomLocationType[];
   /** Listes personnalisées (absente : valeurs par défaut). */
   lists: Partial<Record<"status", string[]>>;
+  /** Réglages illisibles (données abîmées) : affichés vides, jamais remplacés. */
+  damaged?: DamagedSetting[];
 }
 
 /** Lien entre un personnage et un lieu (visible sur les deux fiches). */
@@ -829,6 +857,8 @@ export interface WorldEntry {
   characterId: string | null;
   status: string;
   fields: Record<string, string>;
+  /** Champs illisibles (données abîmées) : `fields` est vide, et le moteur refuse de les remplacer. */
+  damaged?: boolean;
   portraitUpdatedAt: string | null;
   galleryCount: number;
   createdAt: string;
@@ -853,6 +883,8 @@ export interface WorldSettings {
   detailLevel: CharacterDetailLevel | null;
   customTypes: CustomLocationType[];
   lists: Partial<Record<"status", string[]>>;
+  /** Réglages illisibles (données abîmées) : affichés vides, jamais remplacés. */
+  damaged?: DamagedSetting[];
 }
 
 /** Image de la galerie d'un objet ou d'une espèce, sans son contenu. */
@@ -954,10 +986,15 @@ export interface AppInfo {
  */
 export type DeviceLockIssue = "missing" | "unreadable" | "wrongKey";
 
+/** Ce qui est arrivé à la base de l'application, au démarrage. */
+export type DataLossKind = "missing" | "damaged";
+
 /** État de la clé d'appareil au démarrage (`device_status`). */
 export interface DeviceStatus {
   locked: boolean;
   issue: DeviceLockIssue | null;
+  /** Base de l'application (`app.db`) disparue ou abîmée. */
+  loss: DataLossKind | null;
 }
 
 /**
@@ -1097,7 +1134,8 @@ export type TrashKind =
   | "magic"
   | "worldLink"
   | "glossaryTerm"
-  | "mangaExtraPage";
+  | "mangaExtraPage"
+  | "board";
 
 export interface TrashItem {
   id: string;
@@ -1290,6 +1328,8 @@ export interface GlossaryTerm {
   /** Catégorie libre ; vide si aucune. */
   category: string;
   links: GlossaryLink[];
+  /** Partie illisible (données abîmées) : affichée vide, jamais remplacée. */
+  damaged?: boolean;
   createdAt: string;
   updatedAt: string;
 }

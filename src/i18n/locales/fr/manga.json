@@ -205,6 +205,18 @@
     "firstFolioMenu": "Première page : n° {{folio}}…"
   },
   "production": {
+    "tabs": {
+      "overview": "Vue d'ensemble",
+      "pages": "Pages"
+    },
+    "show": "Afficher",
+    "all": "Toutes",
+    "noneAtStage": "Aucune page à cette étape.",
+    "chapter": "Chapitre",
+    "progress": "Fabriqué",
+    "approved": "Pages validées",
+    "approvedShort": "Validées",
+    "percentShort": "{{percent}} %",
     "stages": {
       "none": "Pas commencée",
       "storyboard": "Storyboard",
@@ -217,14 +229,11 @@
     "stageHint": "Dernière étape terminée de la page.",
     "stageOf": "Étape de fabrication : {{name}}",
     "info": "Où en est le dessin de chaque page : storyboard (le « name »), crayonné, encrage, trames, lettrage, puis validation. L'étape choisie est la dernière terminée. Les pages hors récit (couverture, bonus…) se suivent ici aussi.",
-    "percent": "{{percent}} % fabriqué",
-    "summary": "{{done}} validées sur {{total}}",
     "front": "Avant le récit",
     "back": "Après le récit",
     "covers": "Couvertures",
     "noChapter": "Sans chapitre",
     "folio": "p. {{folio}}",
-    "noFolio": "—",
     "setSelected": "Passer à…",
     "selectAll": "Tout sélectionner",
     "select": "Sélectionner {{name}}",
@@ -328,6 +337,11 @@
     "failed": "Impossible d'exporter les planches."
   },
   "progress": {
+    "tabs": {
+      "overview": "Vue d'ensemble",
+      "chapters": "Chapitres",
+      "text": "Volume de texte"
+    },
     "pages": "Pages",
     "pagesWritten": "{{written}} écrites / {{goal}} prévues",
     "pagesCount": "{{written}} écrites",
@@ -337,8 +351,22 @@
     "chapter": "Chapitre",
     "goal": "Objectif",
     "status": "Statut",
-    "volume": "Volume de texte",
     "breakdown": "Répartition",
+    "show": "Afficher",
+    "place": "Emplacement",
+    "issue": "Alerte",
+    "editThresholds": "Modifier les seuils d'alerte",
+    "issueFilter": {
+      "all": "Toutes les alertes",
+      "page": "Pages chargées",
+      "panel": "Cases chargées",
+      "silent": "Cases sans texte"
+    },
+    "issueKind": {
+      "page": "Page chargée",
+      "panel": "Case chargée",
+      "silent": "Case sans texte"
+    },
     "thresholds": "Seuils d'alerte",
     "panelMax": "Mots par case",
     "pageMax": "Mots par page",
@@ -352,12 +380,6 @@
     "silentShare": "Cases muettes",
     "silentShareHint": "Part des cases sans aucun texte : beaucoup donnent un défilement rapide, peu un défilement lent.",
     "none": "Aucun",
-    "highPages_one": "{{count}} page chargée",
-    "highPages_other": "{{count}} pages chargées",
-    "highPanels_one": "{{count}} case chargée",
-    "highPanels_other": "{{count}} cases chargées",
-    "silentPanels_one": "{{count}} case sans texte",
-    "silentPanels_other": "{{count}} cases sans texte",
     "allGood": "Aucune page ni case au-delà des seuils.",
     "indicative": "Indicatif : la lisibilité dépend aussi des bulles et du dessin.",
     "noChapter": "Sans chapitre",

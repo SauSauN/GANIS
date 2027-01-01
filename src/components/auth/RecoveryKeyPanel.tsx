@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { api, isTauri } from "@/lib/api";
 import { normalizeRecoveryGroup, RECOVERY_KEY_GROUPS, splitRecoveryKey } from "@/lib/recoveryKey";
 import { IconSwap } from "@/components/common/IconSwap";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 /**
  * Raison de l'affichage de la clé :
@@ -122,11 +123,7 @@ export function RecoveryKeyPanel({ recoveryKey, username, context, onConfirmed }
         )}
       </div>
 
-      {(status === "copyFailed" || status === "saveFailed") && (
-        <p role="alert" className="text-sm text-destructive">
-          {t(`panel.${status}`)}
-        </p>
-      )}
+      <FormErrorLine message={status === "copyFailed" || status === "saveFailed" ? t(`panel.${status}`) : null} className="-mt-3 mb-2" />
 
       <div className="flex gap-3 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
         <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-warning" />

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   normalizeColorInput,
@@ -181,6 +182,26 @@ describe("couleurs d'état lisibles", () => {
         }
       }
     }
+  });
+
+  it("un interrupteur éteint est gris neutre, visible et distinct de l'allumé, dans chaque thème", () => {
+    for (const theme of BUILTIN_THEMES) {
+      for (const mode of ["light", "dark"] as const) {
+        const p = theme.theme[mode];
+        const off = paletteToVars(p)["--switch-off"];
+        expect(off, `${theme.id} ${mode}`).toMatch(/^#(..)\1\1$/);
+        for (const bg of [p.background, p.card]) {
+          expect(contrastRatio(off, bg), `${theme.id} ${mode} éteint sur ${bg}`).toBeGreaterThanOrEqual(3);
+        }
+        expect(off.toUpperCase(), `${theme.id} ${mode} allumé`).not.toBe(p.primary.toUpperCase());
+      }
+    }
+  });
+
+  it("le thème par défaut (index.css) a le même gris que celui calculé", () => {
+    const values = [...readFileSync("src/index.css", "utf8").matchAll(/--switch-off: (#[0-9a-f]{6});/g)].map((match) => match[1].toUpperCase());
+    const { light, dark } = BUILTIN_THEMES.find((theme) => theme.id === DEFAULT_THEME_ID)!.theme;
+    expect(values).toEqual([light, dark].map((palette) => paletteToVars(palette)["--switch-off"]));
   });
 
   it("une couleur trop pâle d'un thème personnalisé est ajustée sans changer de teinte", () => {

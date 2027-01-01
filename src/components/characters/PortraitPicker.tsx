@@ -14,7 +14,6 @@ interface PortraitPickerProps {
   name: string;
   url: string | null;
   busy?: boolean;
-  error?: string | null;
   disabled?: boolean;
   size?: AvatarSize;
   /** Couleurs de la palette du personnage : un anneau entoure la photo. */
@@ -40,7 +39,6 @@ export function PortraitPicker({
   name,
   url,
   busy = false,
-  error,
   disabled = false,
   size = "xl",
   ringColors = [],
@@ -173,11 +171,6 @@ export function PortraitPicker({
         }}
       />
 
-      {error && (
-        <p role="alert" className="text-center text-xs text-destructive">
-          {error}
-        </p>
-      )}
       {viewing && url && projectId && frameKey && (
         <ImageDialog
           open

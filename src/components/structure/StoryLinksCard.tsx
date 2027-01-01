@@ -223,7 +223,7 @@ function EntryLinkDialog({
         </div>
       </div>
 
-      <DialogFooter className={cn("mt-6 gap-2", inPanel && !editingExisting && "hidden")}>
+      <DialogFooter className={cn(inPanel && !editingExisting && "hidden")}>
         {editingExisting && (
           <Button
             type="button"

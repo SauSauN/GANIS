@@ -4,15 +4,26 @@ import { PackageOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { InfoTip } from "@/components/common/InfoTip";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
-import { buildPackageContent, exportableSections, isContentEmpty, loadPackageSources, type PackageSectionId, type PackageSources } from "@/lib/ganixpkg";
+import { UnreadableNotice } from "@/components/common/UnreadableNotice";
+import {
+  buildPackageContent,
+  exportableSections,
+  isContentEmpty,
+  loadPackageSources,
+  unreadableModules,
+  type PackageSectionId,
+  type PackageSources,
+} from "@/lib/ganixpkg";
 import { fileNameOf } from "@/lib/notify";
 import { toast } from "@/stores/toastStore";
 import type { Project } from "@/types";
-import { sectionSummary } from "./ganixPackageSummary";
+import { sectionLabel, sectionSummary } from "./ganixPackageSummary";
 import { textareaClass as sharedArea } from "@/components/ui/field";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 interface GanixPackageExportDialogProps {
   /** Projet dont on exporte les modèles ; `null` ferme la fenêtre. */
@@ -134,12 +145,17 @@ export function GanixPackageExportDialog({ project, onClose }: GanixPackageExpor
     >
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <PackageOpen className="size-5 text-muted-foreground" aria-hidden="true" />
-            {t("ganixpkg.export.title")}
-          </DialogTitle>
+          <div className="flex items-center gap-1.5">
+            <DialogTitle className="flex items-center gap-2">
+              <PackageOpen className="size-5 text-muted-foreground" aria-hidden="true" />
+              {t("ganixpkg.export.title")}
+            </DialogTitle>
+            <InfoTip>{t("ganixpkg.export.info")}</InfoTip>
+          </div>
           <DialogDescription>{t("ganixpkg.export.description")}</DialogDescription>
         </DialogHeader>
+
+        {sources && unreadableModules(sources).length > 0 && <UnreadableNotice />}
 
         {!sources && !loadError && (
           <p className="flex items-center gap-2 py-6 text-sm text-muted-foreground" role="status">
@@ -202,7 +218,7 @@ export function GanixPackageExportDialog({ project, onClose }: GanixPackageExpor
                       onChange={() => toggle(section)}
                     />
                     <span className="min-w-0">
-                      <span className="block text-sm font-medium">{t(`ganixpkg.sections.${section}`)}</span>
+                      <span className="block text-sm font-medium">{sectionLabel(section)}</span>
                       <span className="block text-xs text-muted-foreground">{sectionSummary(section, preview)}</span>
                     </span>
                   </label>
@@ -255,15 +271,11 @@ export function GanixPackageExportDialog({ project, onClose }: GanixPackageExpor
               ))}
             </fieldset>
 
-            {error && (
-              <p role="alert" className="text-sm text-destructive">
-                {error}
-              </p>
-            )}
+            <FormErrorLine message={error} className="-mt-2 -mb-4" />
           </div>
         )}
 
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
             {t("common:actions.cancel")}
           </Button>

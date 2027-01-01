@@ -33,4 +33,26 @@ describe("infobulles des attributs title", () => {
     expect(screen.queryByRole("tooltip")).toBeNull();
     expect(button.getAttribute("title")).toBe("Fermer l'onglet");
   });
+
+  // Une colonne plus haute que l'écran (courbe de tension) : bulle à la souris.
+  // Un bouton : bulle au-dessus de lui, où que soit la souris.
+  it.each([
+    ["grande zone", new DOMRect(64, -400, 76, 2000), "284px"],
+    ["bouton", new DOMRect(64, 500, 76, 30), "494px"],
+  ])("%s : à côté de ce qu'on regarde", (_, box, top) => {
+    render(
+      <>
+        <TitleTooltips />
+        <button title="Aide">x</button>
+      </>,
+    );
+    const button = screen.getByRole("button");
+    vi.spyOn(button, "getBoundingClientRect").mockReturnValue(box);
+    const at = (type: string, clientY: number) => button.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "mouse", clientX: 100, clientY }));
+
+    act(() => void at("pointerover", 520));
+    act(() => void at("pointermove", 300));
+    act(() => vi.advanceTimersByTime(600));
+    expect(screen.getByRole("tooltip").style.top).toBe(top);
+  });
 });

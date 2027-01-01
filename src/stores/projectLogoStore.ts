@@ -18,20 +18,29 @@ interface ProjectLogoState {
   reset: () => void;
 }
 
+/** Augmente quand les logos sont vidés (projet quitté, déconnexion). */
+let session = 0;
+
 export const useProjectLogoStore = create<ProjectLogoState>((set, get) => ({
   logos: {},
 
   fetchLogo: async (projectId) => {
     if (projectId in get().logos) return;
 
+    const started = session;
     const logo = await api.getProjectLogo(projectId);
+    // Projet quitté, ou logo choisi entre-temps : réponse périmée.
+    if (started !== session || projectId in get().logos) return;
     const url = logo ? `data:${logo.mime};base64,${logo.data}` : null;
     set((state) => ({ logos: { ...state.logos, [projectId]: url } }));
   },
 
   setLogo: (projectId, url) => set((state) => ({ logos: { ...state.logos, [projectId]: url } })),
 
-  reset: () => set({ logos: {} }),
+  reset: () => {
+    session++;
+    set({ logos: {} });
+  },
 }));
 
 /** Logo d'un projet (`undefined` tant qu'il n'est pas chargé). */

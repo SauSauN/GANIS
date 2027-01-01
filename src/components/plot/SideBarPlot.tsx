@@ -13,13 +13,13 @@ interface SideBarPlotProps {
 
 /**
  * Trames du projet dans le panneau du module « Trame », sous ses pages :
- * un clic montre la trame sur le plateau (et l'ouvre dans le panneau de
+ * un clic fait défiler le plateau jusqu'à la trame (et l'ouvre dans le panneau de
  * droite) ; le nombre d'événements de chacune est indiqué.
  */
 export function SideBarPlot({ projectId, activeTab, onOpenFeature }: SideBarPlotProps) {
   const { t } = useTranslation("plot");
-  const { data } = useProjectPlot(projectId);
-  const select = usePlotStore((s) => s.select);
+  const { data, error } = useProjectPlot(projectId);
+  const requestLane = usePlotStore((s) => s.requestLane);
   const selection = usePlotStore((s) => s.selection);
 
   return (
@@ -28,7 +28,11 @@ export function SideBarPlot({ projectId, activeTab, onOpenFeature }: SideBarPlot
         {t("sidebar.title")}
         {data && ` (${data.lanes.length})`}
       </h3>
-      {!data ? (
+      {!data && error ? (
+        <p role="alert" className="px-4 text-xs text-destructive">
+          {error}
+        </p>
+      ) : !data ? (
         <SkeletonTree label={t("loading")} marker="dot" trailing />
       ) : (
         <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
@@ -36,7 +40,7 @@ export function SideBarPlot({ projectId, activeTab, onOpenFeature }: SideBarPlot
             const count = data.events.filter((e) => e.laneId === lane.id).length;
             const current = activeTab === "plot.board" && selection?.type === "lane" && selection.id === lane.id;
             const open = () => {
-              select({ type: "lane", id: lane.id });
+              requestLane(lane.id);
               onOpenFeature("plot.board");
             };
             return (

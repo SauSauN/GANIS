@@ -1,7 +1,8 @@
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { fileNameOf } from "@/lib/notify";
 import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, ChevronDown, ChevronRight, FileStack, KeyRound, ListTree, MapPin, NotebookPen, Repeat2, Users } from "lucide-react";
+import { ArrowRight, ChevronRight, FileStack, KeyRound, ListTree, MapPin, NotebookPen, Repeat2, Users } from "lucide-react";
 import { CharacterAvatar } from "@/components/characters/CharacterAvatar";
 import { DocumentIcon } from "@/components/documents/DocumentIcon";
 import { DocumentViewer } from "@/components/documents/DocumentViewer";
@@ -96,7 +97,7 @@ function Block({ id, icon: Icon, title, summary, children }: { id: string; icon:
         <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <span className="shrink-0 text-sm font-semibold">{title}</span>
         {!open && summary ? <span className="min-w-0 flex-1 truncate text-right text-xs text-muted-foreground">{summary}</span> : <span className="flex-1" />}
-        <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", !open && "-rotate-90")} aria-hidden="true" />
+        <DisclosureIcon open={open} className="text-muted-foreground" />
       </button>
       {open && (
         // Séparé du titre par un trait ; le contenu prend toute la largeur de la carte.
@@ -448,7 +449,7 @@ function NodeBlock({
             onClick={toggleDocs}
             className="flex min-h-8 items-center gap-1.5 rounded-md text-xs font-semibold text-muted-foreground hover:text-foreground"
           >
-            <ChevronDown className={cn("size-3.5 transition-transform", !showDocs && "-rotate-90")} aria-hidden="true" />
+            <DisclosureIcon open={showDocs} className="size-3.5" />
             <FileStack className="size-3.5" aria-hidden="true" />
             {t("plot:reading.documents", { count: list.length })}
           </button>

@@ -93,7 +93,7 @@ export function StructureTemplatePicker({
           <DialogTitle>{t("template.replaceTitle")}</DialogTitle>
           <DialogDescription>{t("template.replaceDescription", { name: pendingName })}</DialogDescription>
         </DialogHeader>
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button variant="ghost" onClick={() => setPending(null)}>
             {t("common:actions.cancel")}
           </Button>

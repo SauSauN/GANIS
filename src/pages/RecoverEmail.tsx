@@ -12,6 +12,7 @@ import { endEmailSession, fetchRecoverySecrets } from "@/lib/emailRecovery";
 import { errorText } from "@/lib/errors";
 import { RECOVERY_KEY_ENABLED } from "@/lib/recoveryKey";
 import { checkEmail, checkPassword, type ValidationIssue } from "@/lib/validators";
+import { FieldErrorLine, FormErrorLine } from "@/components/common/ErrorLine";
 
 type Step = "identify" | "code" | "password" | "done";
 
@@ -83,13 +84,12 @@ export default function RecoverEmail() {
     }
   }
 
-  const message = !problem
-    ? null
-    : "local" in problem
-      ? t(`email.errors.${problem.local}`)
-      : "issue" in problem
-        ? t(`common:validation.${problem.issue}`)
-        : problem.text;
+  const local = problem && "local" in problem ? problem.local : null;
+  const issue = problem && "issue" in problem ? problem.issue : null;
+  const usernameError = local === "usernameRequired" ? t("email.errors.usernameRequired") : null;
+  const emailError = local === "emailRequired" ? t("email.errors.emailRequired") : issue === "emailInvalid" ? t("common:validation.emailInvalid") : null;
+  const passwordError = issue && issue !== "passwordMismatch" && issue !== "emailInvalid" ? t(`common:validation.${issue}`) : null;
+  const confirmError = issue === "passwordMismatch" ? t("common:validation.passwordMismatch") : null;
 
   if (step === "done") {
     return (
@@ -129,8 +129,14 @@ export default function RecoverEmail() {
                   autoComplete="username"
                   autoFocus
                   value={username}
-                  onChange={(e) => setUsername(e.target.value)}
+                  aria-invalid={usernameError ? true : undefined}
+                  aria-describedby={usernameError ? "recover-email-username-error" : undefined}
+                  onChange={(e) => {
+                    setUsername(e.target.value);
+                    if (usernameError) setProblem(null);
+                  }}
                 />
+                <FieldErrorLine id="recover-email-username-error" message={usernameError} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="recover-email-address">{t("email.recover.email")}</Label>
@@ -140,16 +146,16 @@ export default function RecoverEmail() {
                   autoComplete="email"
                   placeholder={t("common:placeholders.email")}
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  aria-invalid={emailError ? true : undefined}
+                  aria-describedby={emailError ? "recover-email-address-error" : undefined}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (emailError) setProblem(null);
+                  }}
                 />
                 <p className="text-xs text-muted-foreground">{t("email.recover.emailHint")}</p>
+                <FieldErrorLine id="recover-email-address-error" message={emailError} />
               </div>
-
-              {message && (
-                <p role="alert" className="text-sm text-destructive">
-                  {message}
-                </p>
-              )}
 
               <Button type="submit" className="w-full">
                 {t("email.recover.sendCode")}
@@ -170,8 +176,14 @@ export default function RecoverEmail() {
                   autoComplete="new-password"
                   autoFocus
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  aria-invalid={passwordError ? true : undefined}
+                  aria-describedby={passwordError ? "recover-email-password-error" : undefined}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (passwordError) setProblem(null);
+                  }}
                 />
+                <FieldErrorLine id="recover-email-password-error" message={passwordError} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="recover-email-confirm">{t("forgot.confirm")}</Label>
@@ -181,15 +193,17 @@ export default function RecoverEmail() {
                   type="password"
                   autoComplete="new-password"
                   value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
+                  aria-invalid={confirmError ? true : undefined}
+                  aria-describedby={confirmError ? "recover-email-confirm-error" : undefined}
+                  onChange={(e) => {
+                    setConfirm(e.target.value);
+                    if (confirmError) setProblem(null);
+                  }}
                 />
+                <FieldErrorLine id="recover-email-confirm-error" message={confirmError} />
               </div>
 
-              {message && (
-                <p role="alert" className="text-sm text-destructive">
-                  {message}
-                </p>
-              )}
+              <FormErrorLine message={problem && "text" in problem ? problem.text : null} className="my-0 mb-4" />
 
               <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? t("forgot.submitting") : t("forgot.submit")}

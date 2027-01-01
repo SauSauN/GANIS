@@ -138,9 +138,9 @@ export function TitleBar() {
 
       <div className="flex shrink-0 items-center gap-1 pr-2" onMouseDown={stopDrag}>
         {/* Langue de l'interface avant connexion (accueil, connexion,
-            inscription, configuration). Une fois connecté, elle se change
-            dans le menu du compte. */}
-        {!user && <LanguageSwitcher className="mr-1" />}
+            inscription, configuration). Connecté ou dans l'espace public,
+            elle se change dans le menu de droite. */}
+        {!user && !guest && <LanguageSwitcher className="mr-1" />}
 
         {/* Recherche dans le projet ouvert (loupe), enfoncée quand le
             panneau de recherche est ouvert. */}

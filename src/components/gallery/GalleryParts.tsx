@@ -10,7 +10,7 @@ import { ImageDownloadButton } from "@/components/common/ImageDownloadButton";
 import { useConfirmImageRemoval } from "@/components/common/useConfirmImageRemoval";
 import { useFolderOptions } from "@/components/notes/FolderSelect";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { errorText } from "@/lib/errors";
@@ -254,7 +254,7 @@ export function FolderNameDialog({
             onChange={(event) => setName(event.target.value)}
           />
         </div>
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <Button type="button" variant="ghost" onClick={onCancel}>
             {tc("actions.cancel")}
           </Button>
@@ -262,7 +262,7 @@ export function FolderNameDialog({
             {saving && <LoadingDots />}
             {submitLabel}
           </Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>,
     document.body,

@@ -32,6 +32,7 @@ import type {
   ImportResult,
   ReplaceResult,
   ReplaceTarget,
+  UndoReplaceResult,
   WritingStats,
   NovelFields,
 } from "@/types";
@@ -70,6 +71,13 @@ export const structureApi = {
   /** Remplace les occurrences choisies (une version nommée par scène). */
   replaceInManuscript: (projectId: string, options: FindOptions, replacement: string, targets: ReplaceTarget[], versionName: string) =>
     call<ReplaceResult>("replace_in_manuscript", { projectId, options, replacement, targets, versionName }),
+
+  /** Annule un remplacement, sauf aux scènes modifiées depuis. */
+  undoReplaceInManuscript: (projectId: string, replaced: ReplaceResult) =>
+    call<UndoReplaceResult>("undo_replace_in_manuscript", {
+      projectId,
+      targets: replaced.nodes.map(({ node, before, fingerprint }) => ({ nodeId: node.id, before, fingerprint })),
+    }),
 
   /** Mots écrits aujourd'hui, objectif quotidien, série, jours récents. */
   getWritingStats: (projectId: string) => call<WritingStats>("get_writing_stats", { projectId }),

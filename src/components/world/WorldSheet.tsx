@@ -37,11 +37,11 @@ import { parseList } from "@/lib/characters";
 import { cn } from "@/lib/utils";
 import type { SpeciesNature, WorldEntry, WorldModule, WorldSettings } from "@/types";
 import { InfoTip } from "@/components/common/InfoTip";
+import { FieldErrorLine } from "@/components/common/ErrorLine";
 
 export interface WorldBannerControls {
   url: string | null;
   busy?: boolean;
-  error?: string | null;
   onPick: (file: File) => void;
   onRemove: () => void;
   /** Clé du cadrage (fiche enregistrée) : un clic sur l'image l'ouvre en grand pour la cadrer, la remplacer ou la retirer. */
@@ -267,11 +267,7 @@ export function WorldSheet({
               disabled={disabled}
               onChange={(e) => set("name", e.target.value)}
             />
-            {nameError && (
-              <p role="alert" className="text-sm text-destructive">
-                {nameError}
-              </p>
-            )}
+            <FieldErrorLine message={nameError} />
           </div>
         )}
       </Field>
@@ -479,7 +475,6 @@ export function WorldSheet({
               type={draft.type}
               category={category}
               busy={banner.busy}
-              error={banner.error}
               disabled={disabled}
               ringColors={parseList(draft.fields.colorPalette)}
               onPick={banner.onPick}
@@ -527,7 +522,6 @@ export function WorldSheet({
               type={draft.type}
               category={category}
               busy={banner.busy}
-              error={banner.error}
               disabled={disabled}
               ringColors={parseList(draft.fields.colorPalette)}
               onPick={banner.onPick}

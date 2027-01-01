@@ -1,5 +1,6 @@
 import { CoherenceFactsCard } from "@/components/coherence/CoherenceFactsCard";
 import { SheetSaveButton } from "@/components/common/SheetSaveButton";
+import { UnreadableSheet } from "@/components/common/UnreadableSheet";
 import { LinkedBoardsCard } from "@/components/boards/LinkedBoardsCard";
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { VersionsButton } from "@/components/history/VersionsDialog";
@@ -19,14 +20,15 @@ import { useSheetDisplay } from "@/stores/sheetDisplayStore";
 import { PageShell, cardClass, cardContentClass, cardHeaderClass } from "@/components/workspace/views/PageShell";
 import { MAX_NAME_LENGTH, characterTabId, draftFromCharacter, fullName, nameError, sameDraft, toInput, type CharacterDraft } from "@/lib/characters";
 import { PortraitError, preparePortrait } from "@/lib/portraitImage";
-import { useUnsavedChanges } from "@/lib/unsavedChanges";
+import { useRetrySave, useUnsavedChanges } from "@/lib/unsavedChanges";
 import { useCharacterStore, usePortraitUrl, useProjectCharacter, useProjectCharacters } from "@/stores/characterStore";
 import { errorText } from "@/lib/errors";
-import { notifyError, notifySaved } from "@/lib/notify";
+import { notifyError, notifySaveFailed, notifySaved } from "@/lib/notify";
 import { useSheetPreview } from "@/stores/sheetPreviewStore";
 import { DockShell } from "@/components/common/SheetDock";
 import { SkeletonSheet } from "@/components/ui/skeleton";
 import { loose } from "@/i18n/loose";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 interface CharacterEditViewProps {
   projectId: string;
@@ -60,14 +62,13 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
   const setPortrait = useCharacterStore((state) => state.setPortrait);
   const removePortrait = useCharacterStore((state) => state.removePortrait);
 
-  /** Fiche telle qu'enregistrée. */
-  const base = useMemo(() => (character ? draftFromCharacter(character) : null), [character]);
+  /** Fiche telle qu'enregistrée. Champs illisibles : pas de brouillon, donc rien à enregistrer par-dessus. */
+  const base = useMemo(() => (character && !character.damaged ? draftFromCharacter(character) : null), [character]);
 
   const [draft, setDraft] = useState<CharacterDraft | null>(null);
   const [showNameError, setShowNameError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [portraitBusy, setPortraitBusy] = useState(false);
-  const [portraitError, setPortraitError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -85,6 +86,7 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
 
   const nameProblem = draft ? nameError(draft.firstName, draft.lastName) : null;
 
+  const retrySave = useRetrySave();
   async function save(): Promise<boolean> {
     if (!draft) return true;
 
@@ -104,7 +106,7 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
       notifySaved(t("edit.saved"), `character:${characterId}`);
       return true;
     } catch (e) {
-      notifyError(errorText(e), `character:${characterId}`);
+      notifySaveFailed(e, `character:${characterId}`, retrySave);
       return false;
     } finally {
       setSaving(false);
@@ -119,13 +121,12 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
 
   async function pickPortrait(file: File) {
     setPortraitBusy(true);
-    setPortraitError(null);
 
     try {
       const { data } = await preparePortrait(file);
       await setPortrait(projectId, characterId, data);
     } catch (e) {
-      setPortraitError(e instanceof PortraitError ? t(`portrait.errors.${e.code}`) : errorText(e));
+      notifyError(e instanceof PortraitError ? t(`portrait.errors.${e.code}`) : errorText(e), "character:portrait");
     } finally {
       setPortraitBusy(false);
     }
@@ -133,12 +134,11 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
 
   async function dropPortrait() {
     setPortraitBusy(true);
-    setPortraitError(null);
 
     try {
       await removePortrait(projectId, characterId);
     } catch (e) {
-      setPortraitError(errorText(e));
+      notifyError(errorText(e), "character:portrait");
     } finally {
       setPortraitBusy(false);
     }
@@ -167,6 +167,10 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
   // ---------------------------------------------------------------------------
   // Chargement, personnage introuvable
   // ---------------------------------------------------------------------------
+
+  if (character?.damaged) {
+    return <UnreadableSheet projectId={projectId} kind="character" itemId={characterId} name={fullName(character)} />;
+  }
 
   if (!character || !draft) {
     const missing = loaded && !character;
@@ -355,7 +359,6 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
             colorKey: character.id,
             url: portraitUrl,
             busy: portraitBusy,
-            error: portraitError,
             onPick: (file) => void pickPortrait(file),
             onRemove: () => void dropPortrait(),
             frameKey: portraitFrameKey("character", character.id),
@@ -382,13 +385,9 @@ export function CharacterEditView({ projectId, characterId, onClose, onOpenFeatu
           <DialogDescription>{t("edit.deleteDescription")}</DialogDescription>
         </DialogHeader>
 
-        {deleteError && (
-          <p role="alert" className="mt-3 text-sm text-destructive">
-            {deleteError}
-          </p>
-        )}
+        <FormErrorLine message={deleteError} />
 
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button variant="ghost" disabled={deleting} onClick={() => setConfirmDelete(false)}>
             {t("common:actions.cancel")}
           </Button>

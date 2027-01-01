@@ -4,6 +4,8 @@ import { api } from "@/lib/api";
 import { EMPTY_SETTINGS, type CoherenceSettings } from "@/lib/coherence/engine";
 import { normalizeCoherenceSettings } from "@/lib/coherence/settings";
 import { errorText } from "@/lib/errors";
+import i18n from "@/i18n";
+import { readStoredDocument } from "@/lib/storedDocument";
 import { onSessionEnd } from "@/lib/sessionCache";
 import { toast } from "@/stores/toastStore";
 
@@ -19,31 +21,45 @@ interface CoherenceState {
   settings: CoherenceSettings;
   loaded: boolean;
   loading: boolean;
+  /** Réglages pas lus ou abîmés : rien ne s'enregistre par-dessus. */
+  error: string | null;
   load: (projectId: string) => Promise<void>;
   change: (projectId: string, fn: (settings: CoherenceSettings) => CoherenceSettings) => void;
 }
 
 let requestId = 0;
 
+/** Une écriture à la fois : la dernière demandée est la dernière écrite. */
+let writing: Promise<unknown> = Promise.resolve();
+/** Derniers réglages vraiment sur le disque : on y revient si l'écriture échoue. */
+let stored: CoherenceSettings = EMPTY_SETTINGS;
+
 export const useCoherenceStore = create<CoherenceState>((set, get) => ({
   projectId: null,
   settings: EMPTY_SETTINGS,
   loaded: false,
   loading: false,
+  error: null,
 
   load: async (projectId) => {
     const state = get();
-    if (state.projectId === projectId && (state.loaded || state.loading)) return;
+    if (state.projectId === projectId && ((state.loaded && !state.error) || state.loading)) return;
     const id = ++requestId;
-    set({ projectId, settings: EMPTY_SETTINGS, loaded: false, loading: true });
+    set({ projectId, settings: EMPTY_SETTINGS, loaded: false, loading: true, error: null });
     try {
+      await writing;
       const row = await api.getCoherenceSettings(projectId);
       if (id !== requestId) return;
-      set({ settings: normalizeCoherenceSettings(row.data), loaded: true, loading: false });
-    } catch {
+      const data = readStoredDocument(row.data);
+      if (data) {
+        stored = normalizeCoherenceSettings(data);
+        set({ settings: stored, loaded: true, loading: false });
+      } else set({ loaded: true, loading: false, error: `${i18n.t("errors:stored.unreadable")} ${i18n.t("errors:hints.stored.unreadable")}` });
+    } catch (error) {
       if (id !== requestId) return;
-      // Sans réglages lisibles : tout est signalé, rien n'est perdu.
-      set({ loaded: true, loading: false });
+      // L'analyse marche sans eux (tout est signalé), mais les enregistrer
+      // effacerait les repères et les règles déjà saisis. Rouvrir l'écran relit.
+      set({ loaded: true, loading: false, error: errorText(error, "errors:load.coherence") });
     }
   },
 
@@ -53,15 +69,25 @@ export const useCoherenceStore = create<CoherenceState>((set, get) => ({
     const previous = state.settings;
     const next = fn(previous);
     if (next === previous) return;
+    if (!state.loaded || state.error) {
+      toast({ message: state.error ?? i18n.t("coherence:saveFailed"), tone: "error", key: "coherence:unread" });
+      return;
+    }
     set({ settings: next });
-    api.saveCoherenceSettings(projectId, JSON.stringify(next)).catch((error) => {
-      if (get().projectId === projectId && get().settings === next) set({ settings: previous });
-      toast({ message: errorText(error, "coherence:saveFailed"), tone: "error" });
+    writing = writing.then(async () => {
+      try {
+        await api.saveCoherenceSettings(projectId, JSON.stringify(next));
+        if (get().projectId === projectId) stored = next;
+      } catch (error) {
+        if (get().projectId === projectId && get().settings === next) set({ settings: stored });
+        toast({ message: errorText(error, "coherence:saveFailed"), tone: "error" });
+      }
     });
   },
 }));
 
 onSessionEnd(() => {
+  requestId++;
   useCoherenceStore.setState(useCoherenceStore.getInitialState(), true);
 });
 
@@ -69,6 +95,7 @@ onSessionEnd(() => {
 export function useCoherenceSettings(projectId: string) {
   const settings = useCoherenceStore((s) => (s.projectId === projectId ? s.settings : EMPTY_SETTINGS));
   const loaded = useCoherenceStore((s) => s.projectId === projectId && s.loaded);
+  const error = useCoherenceStore((s) => (s.projectId === projectId ? s.error : null));
   const load = useCoherenceStore((s) => s.load);
   const change = useCoherenceStore((s) => s.change);
 
@@ -76,5 +103,5 @@ export function useCoherenceSettings(projectId: string) {
     void load(projectId);
   }, [load, projectId]);
 
-  return { settings, loaded, change: (fn: (settings: CoherenceSettings) => CoherenceSettings) => change(projectId, fn) };
+  return { settings, loaded, error, change: (fn: (settings: CoherenceSettings) => CoherenceSettings) => change(projectId, fn) };
 }

@@ -82,6 +82,10 @@ pub struct AppState {
     /// doit pas bloquer la récupération, et inversement.
     pub recovery_throttle: LoginThrottle,
 
+    /// Une seule série de copies externes à la fois, automatique ou demandée
+    /// (voir `services::external_backup_service`).
+    pub external_backups: Mutex<()>,
+
     /// Horloge d'inactivité de la session : le moteur ferme lui-même une
     /// session restée sans geste de l'utilisateur au-delà du délai réglé,
     /// même si l'interface ne le demande pas (voir [`IdleClock`]).
@@ -126,6 +130,7 @@ impl AppState {
             account_key: Mutex::new(None),
             login_throttle: LoginThrottle::new(),
             recovery_throttle: LoginThrottle::new(),
+            external_backups: Mutex::new(()),
             idle: std::sync::Mutex::new(IdleClock { last_activity: Instant::now(), limit: Some(DEFAULT_IDLE_LIMIT) }),
         }
     }
@@ -196,7 +201,7 @@ impl AppState {
         let pools: Vec<SqlitePool> = self.project_pools.lock().await.drain().map(|(_, pool)| pool).collect();
 
         for pool in pools {
-            pool.close().await;
+            crate::db::project_db::close_db(&pool).await;
         }
     }
 

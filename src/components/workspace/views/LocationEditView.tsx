@@ -1,3 +1,4 @@
+import { UnreadableSheet } from "@/components/common/UnreadableSheet";
 import { CoherenceFactsCard } from "@/components/coherence/CoherenceFactsCard";
 import { SheetSaveButton } from "@/components/common/SheetSaveButton";
 import { LinkedBoardsCard } from "@/components/boards/LinkedBoardsCard";
@@ -33,14 +34,15 @@ import {
   type LocationDraft,
 } from "@/lib/locations";
 import { GALLERY_MAX_SIDE, PortraitError, preparePortrait } from "@/lib/portraitImage";
-import { useUnsavedChanges } from "@/lib/unsavedChanges";
+import { useRetrySave, useUnsavedChanges } from "@/lib/unsavedChanges";
 import { useLocationImageUrl, useLocationStore, useProjectLocation, useProjectLocations } from "@/stores/locationStore";
 import { errorText } from "@/lib/errors";
-import { notifyError, notifySaved } from "@/lib/notify";
+import { notifyError, notifySaveFailed, notifySaved } from "@/lib/notify";
 import { useSheetPreview } from "@/stores/sheetPreviewStore";
 import { DockShell } from "@/components/common/SheetDock";
 import { SkeletonSheet } from "@/components/ui/skeleton";
 import { loose } from "@/i18n/loose";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 interface LocationEditViewProps {
   projectId: string;
@@ -74,13 +76,13 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
 
   const [childrenOpen, setChildrenOpen] = useCollapsible("ganis.locationSheet.children.collapsed");
 
-  const base = useMemo(() => (location ? draftFromLocation(location) : null), [location]);
+  // Champs illisibles : pas de brouillon, donc rien à enregistrer par-dessus.
+  const base = useMemo(() => (location && !location.damaged ? draftFromLocation(location) : null), [location]);
 
   const [draft, setDraft] = useState<LocationDraft | null>(null);
   const [showNameError, setShowNameError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [bannerBusy, setBannerBusy] = useState(false);
-  const [bannerError, setBannerError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -97,6 +99,7 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
 
   const nameProblem = draft ? locationNameError(draft.name) : null;
 
+  const retrySave = useRetrySave();
   async function save(): Promise<boolean> {
     if (!draft) return true;
 
@@ -113,7 +116,7 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
       notifySaved(t("edit.saved"), `location:${locationId}`);
       return true;
     } catch (e) {
-      notifyError(errorText(e), `location:${locationId}`);
+      notifySaveFailed(e, `location:${locationId}`, retrySave);
       return false;
     } finally {
       setSaving(false);
@@ -128,13 +131,12 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
 
   async function pickBanner(file: File) {
     setBannerBusy(true);
-    setBannerError(null);
 
     try {
       const { data } = await preparePortrait(file, GALLERY_MAX_SIDE);
       await setPortrait(projectId, locationId, data);
     } catch (e) {
-      setBannerError(e instanceof PortraitError ? t(`characters:portrait.errors.${e.code}`) : errorText(e));
+      notifyError(e instanceof PortraitError ? t(`characters:portrait.errors.${e.code}`) : errorText(e), "location:banner");
     } finally {
       setBannerBusy(false);
     }
@@ -142,12 +144,11 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
 
   async function dropBanner() {
     setBannerBusy(true);
-    setBannerError(null);
 
     try {
       await removePortrait(projectId, locationId);
     } catch (e) {
-      setBannerError(errorText(e));
+      notifyError(errorText(e), "location:banner");
     } finally {
       setBannerBusy(false);
     }
@@ -181,6 +182,10 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
   // ---------------------------------------------------------------------------
   // Chargement, lieu introuvable
   // ---------------------------------------------------------------------------
+
+  if (location?.damaged) {
+    return <UnreadableSheet projectId={projectId} kind="location" itemId={locationId} name={location.name} />;
+  }
 
   if (!location || !draft) {
     const missing = loaded && !location;
@@ -410,7 +415,6 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
           banner={{
             url: imageUrl,
             busy: bannerBusy,
-            error: bannerError,
             onPick: (file) => void pickBanner(file),
             onRemove: () => void dropBanner(),
             frameKey: portraitFrameKey("location", location.id),
@@ -455,13 +459,9 @@ export function LocationEditView({ projectId, locationId, onClose, onOpenFeature
           </DialogDescription>
         </DialogHeader>
 
-        {deleteError && (
-          <p role="alert" className="mt-3 text-sm text-destructive">
-            {deleteError}
-          </p>
-        )}
+        <FormErrorLine message={deleteError} />
 
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button variant="ghost" disabled={deleting} onClick={() => setConfirmDelete(false)}>
             {t("common:actions.cancel")}
           </Button>

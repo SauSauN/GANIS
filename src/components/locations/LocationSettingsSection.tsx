@@ -1,3 +1,4 @@
+import { UnreadableNotice } from "@/components/common/UnreadableNotice";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SheetDisplayCard } from "@/components/project-settings/SheetDisplayCard";
@@ -74,7 +75,8 @@ export function LocationSettingsSection({ projectId }: { projectId: string }) {
     if (await save([...types, { name: value, category }])) setName("");
   }
 
-  const locked = !loaded || busy;
+  const typesDamaged = settings.damaged?.includes("customTypes") ?? false;
+  const locked = !loaded || busy || typesDamaged;
 
   return (
     <div className="space-y-8">
@@ -102,6 +104,7 @@ export function LocationSettingsSection({ projectId }: { projectId: string }) {
 
         {/* Barre d'ajout en haut : elle ne bouge pas quand la liste grandit. */}
         <CardContent className={`${cardContentClass} space-y-5`}>
+          {typesDamaged && <UnreadableNotice />}
           <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_14rem_auto]">
             <Input
               value={name}
@@ -136,7 +139,7 @@ export function LocationSettingsSection({ projectId }: { projectId: string }) {
             </Button>
           </div>
 
-          {types.length === 0 ? (
+          {typesDamaged ? null : types.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("settings.types.empty")}</p>
           ) : (
             <ul className="divide-y rounded-lg border">
@@ -221,7 +224,8 @@ function StatusListCard({ projectId }: { projectId: string }) {
     if (await save([...values, value])) setDraft("");
   }
 
-  const locked = !loaded || busy;
+  const damaged = settings.damaged?.includes("lists") ?? false;
+  const locked = !loaded || busy || damaged;
 
   return (
     <Card className={cardClass}>
@@ -239,6 +243,7 @@ function StatusListCard({ projectId }: { projectId: string }) {
 
       {/* Barre d'ajout en haut : elle ne bouge pas quand la liste grandit. */}
       <CardContent className={`${cardContentClass} space-y-4`}>
+        {damaged && <UnreadableNotice />}
         <div className="flex gap-2">
           <Input
             value={draft}

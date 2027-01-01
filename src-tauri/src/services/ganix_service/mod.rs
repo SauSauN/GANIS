@@ -63,6 +63,8 @@
 //! manifeste, compatibilité, empreintes, type réel des images, XML (aucune
 //! DTD ni entité externe, seulement les tables et colonnes connues),
 //! intégrité de la base reconstruite.
+//!
+//! Un `.ganix` peut être protégé par un mot de passe : voir `protected.rs`.
 
 use crate::db::migrations::{run_migrations, PROJECT_MIGRATOR};
 use crate::db::project_db::{export_encrypted, init_project_db, DB_FILE};
@@ -118,8 +120,7 @@ pub struct Progress {
 /// Reçoit l'avancement (la commande le transmet à l'interface).
 pub type Reporter<'a> = &'a (dyn Fn(Progress) + Send + Sync);
 
-/// Avancement ignoré (tests).
-#[cfg(test)]
+/// Avancement ignoré (copies automatiques, tests).
 pub fn no_progress(_: Progress) {}
 
 /// Version de la structure de l'archive (§23.1).
@@ -455,9 +456,11 @@ async fn user_tables(conn: &mut SqliteConnection) -> AppResult<BTreeMap<String, 
 }
 
 mod archive;
+mod data_package;
 mod export;
 mod import;
 mod package;
+mod protected;
 mod rebuild;
 mod xml;
 
@@ -465,8 +468,10 @@ mod xml;
 mod tests;
 
 pub use archive::*;
+pub use data_package::*;
 pub use export::*;
 pub use import::*;
 pub use package::*;
+pub use protected::*;
 use rebuild::*;
 use xml::*;

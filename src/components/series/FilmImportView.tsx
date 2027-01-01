@@ -133,7 +133,7 @@ export function FilmImportView({ project, feature, onOpenFeature }: FilmImportVi
   }
 
   return (
-    <PageShell title={feature.label} description={t("import.description")}>
+    <PageShell title={feature.label} info={t("import.description")}>
       <div className="space-y-5">
         <input
           ref={input}

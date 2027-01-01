@@ -86,6 +86,10 @@
     "reading": "Environ {{minutes}} min de lecture"
   },
   "progress": {
+    "tabs": {
+      "goals": "Objectifs",
+      "elements": "Avancement"
+    },
     "manuscript": "Manuscrit",
     "goal": "Objectif du roman",
     "goalPlaceholder": "0",
@@ -98,11 +102,12 @@
     "all": "Tous",
     "element": "Élément",
     "words": "Mots",
+    "actions": "Actions",
+    "more": "Modifier {{name}}",
+    "goalWords": "Objectif (mots)",
     "goalColumn": "Objectif",
     "statusColumn": "État",
-    "narration": "Narration",
     "pov": "Point de vue",
-    "povMissing": "—",
     "personChange": "Personne différente du reste du roman ({{usual}})",
     "tenseChange": "Temps différent du reste du roman ({{usual}})",
     "narrationSummary": "Narration la plus fréquente : {{person}}, {{tense}}.",
@@ -119,7 +124,9 @@
     "beyond": "Au-delà de l'objectif",
     "editGoal": "Modifier l'objectif",
     "setGoal": "Fixer un objectif",
-    "reachedTimes": "Objectif atteint ({{times}} × l'objectif)"
+    "reachedTimes": "Objectif atteint ({{times}} × l'objectif)",
+    "expand": "Déplier {{name}}",
+    "collapse": "Replier {{name}}"
   },
   "editorial": {
     "intro": "Les textes qui présentent le roman à un éditeur ou un agent. Indépendants du synopsis.",
@@ -151,7 +158,7 @@
   "today": {
     "title": "Aujourd'hui",
     "goal": "Objectif par jour",
-    "goalPlaceholder": "0",
+    "editGoal": "Modifier l'objectif par jour",
     "reached": "Objectif du jour atteint",
     "celebrate_one": "Objectif du jour atteint : {{words}} mots. Bravo, {{count}} jour d'affilée.",
     "celebrate_other": "Objectif du jour atteint : {{words}} mots. Bravo, {{count}} jours d'affilée.",
@@ -199,8 +206,9 @@
     "done_other": "{{count}} remplacements · {{scenes}}",
     "undo": "Annuler",
     "undone": "Remplacement annulé.",
+    "kept_one": "Texte modifié depuis, donc gardé : {{names}}. L'ancien est dans ses versions.",
+    "kept_other": "Textes modifiés depuis, donc gardés : {{names}}. Les anciens sont dans leurs versions.",
     "versionName": "Avant « {{from}} » → « {{to}} »",
-    "hint": "Texte des scènes seulement. Une version de chaque scène modifiée est gardée.",
     "unsaved": "Enregistrement impossible : {{names}}",
     "empty": "(supprimé)"
   },

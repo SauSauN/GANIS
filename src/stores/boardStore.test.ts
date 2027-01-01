@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const stored = new Map<string, string>();
 let failing = false;
+let trashed: string | undefined;
 
 vi.mock("@/lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api")>()),
@@ -13,11 +14,18 @@ vi.mock("@/lib/api", async (importOriginal) => ({
       stored.set(id, data);
       return "2026-01-01T00:00:01Z";
     }),
+    deleteBoard: vi.fn(async (_projectId: string, id: string) => {
+      // La corbeille garde ce qui est enregistré à cet instant.
+      trashed = stored.get(id);
+      return "t1";
+    }),
+    restoreTrash: vi.fn(async () => ({ id: "t1", kind: "board", itemId: "b1", label: "Ambiances", deletedAt: "2026-01-01T00:00:02Z" })),
   },
 }));
 
 import { useBoardStore, unsentBoards } from "@/stores/boardStore";
 import { useUnsavedStore } from "@/lib/unsavedChanges";
+import { useToastStore } from "@/stores/toastStore";
 
 const board = () => useBoardStore.getState().boards.find((b) => b.id === "b1");
 const cardCount = (data: string | undefined) => (data ? (JSON.parse(data).items?.length ?? 0) : 0);
@@ -70,5 +78,32 @@ describe("planches : une écriture échouée n'est pas oubliée", () => {
     await vi.advanceTimersByTimeAsync(5100);
     expect(unsentBoards("p1")).toEqual([]);
     expect(cardCount(stored.get("b1"))).toBe(1);
+  });
+});
+
+describe("planche supprimée", () => {
+  beforeEach(async () => {
+    stored.clear();
+    failing = false;
+    trashed = undefined;
+    useBoardStore.setState(useBoardStore.getInitialState(), true);
+    useToastStore.getState().clear();
+    await useBoardStore.getState().load("p1");
+  });
+
+  it("part à la corbeille avec le dernier geste, et « Annuler » la ramène", async () => {
+    useBoardStore.getState().update("p1", "b1", (data) => {
+      data.items.push({ id: "c1", kind: "note", x: 40, y: 40, w: 200, z: 1, rot: 0, imageId: null, text: "idée", by: "", colors: [] });
+    });
+    await useBoardStore.getState().remove("p1", "b1");
+
+    expect(cardCount(trashed)).toBe(1);
+    expect(board()).toBeUndefined();
+    expect(unsentBoards("p1")).toEqual([]);
+    const [notice] = useToastStore.getState().toasts;
+    expect(notice.message).toBe("Planche « Ambiances » supprimée.");
+
+    await notice.action!.run();
+    expect(board()?.data.items).toHaveLength(1);
   });
 });

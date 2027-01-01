@@ -92,7 +92,7 @@ The list below summarises what is implemented. The exhaustive, up-to-date list (
 - Manual and automatic saving, **automatic and named versions** with comparison and restore, item trash (30 days), activity history (90 days).
 - **Encrypted local backups** of each project, verified before being kept, taken regularly and before every database migration ([ADR 0002](docs/adr/0002-copies-de-securite-chiffrees-locales.md), [ADR 0003](docs/adr/0003-copie-avant-migration.md)).
 - **`.ganix` export / import**: a ZIP archive of XML and images for sharing or moving a project. It is **not encrypted**.
-- **`.ganixpkg` template packages**: reusable project settings (outline, sheet templates, glossary terms…) without any story content.
+- **`.ganixpkg` packages**, of two kinds: *templates* (outline, sheet templates, glossary terms… without any story content) and *data* (chosen character, place and world sheets, with their images and mutual links, to reuse in another project). They are not encrypted.
 - Full-story **reading mode** (`F5`), compiled in outline order, exportable.
 
 ### Interface

@@ -19,7 +19,8 @@
     "magic": "Magic or power",
     "worldLink": "Link between elements",
     "glossaryTerm": "Glossary term",
-    "mangaExtraPage": "Non-story page"
+    "mangaExtraPage": "Non-story page",
+    "board": "Inspiration board"
   },
   "deleted": {
     "character": "Character “{{name}}” deleted.",
@@ -40,7 +41,8 @@
     "magic": "“{{name}}” removed from magic and powers.",
     "worldLink": "Link “{{name}}” deleted.",
     "glossaryTerm": "Term “{{name}}” deleted from the glossary.",
-    "mangaExtraPage": "Page “{{name}}” deleted."
+    "mangaExtraPage": "Page “{{name}}” deleted.",
+    "board": "Board “{{name}}” deleted."
   },
   "restored": {
     "character": "Character “{{name}}” restored.",
@@ -61,7 +63,8 @@
     "magic": "“{{name}}” restored to magic and powers.",
     "worldLink": "Link “{{name}}” restored.",
     "glossaryTerm": "Term “{{name}}” restored to the glossary.",
-    "mangaExtraPage": "Page “{{name}}” restored."
+    "mangaExtraPage": "Page “{{name}}” restored.",
+    "board": "Board “{{name}}” restored."
   },
   "untitled": {
     "character": "Unnamed character",
@@ -82,7 +85,8 @@
     "magic": "Untitled sheet",
     "worldLink": "Link",
     "glossaryTerm": "Untitled term",
-    "mangaExtraPage": "Non-story page"
+    "mangaExtraPage": "Non-story page",
+    "board": "Untitled board"
   },
   "view": {
     "description": "Deleted items stay here for 30 days. Restoring one also brings back everything that went with it (images, relationships, sub-items…).",

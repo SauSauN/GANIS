@@ -167,7 +167,7 @@ export function NodeDeleteDialog({ open, name, contained, deleting, onCancel, on
           {contained > 0 ? t("plan.delete.withChildren", { count: contained }) : null} {t("plan.delete.description")}
         </DialogDescription>
       </DialogHeader>
-      <DialogFooter className="mt-6 gap-2">
+      <DialogFooter>
         <Button variant="ghost" disabled={deleting} onClick={onCancel}>
           {t("common:actions.cancel")}
         </Button>

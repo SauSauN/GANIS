@@ -23,6 +23,7 @@
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
+  --color-switch-off: var(--switch-off);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-success: var(--success);
@@ -93,6 +94,7 @@
   --warning: #92400e;
   --border: #e0e2f4; /* dérivé */
   --input: #848cd3; /* dérivé : 3:1 sur les fonds (WCAG 1.4.11) */
+  --switch-off: #919191; /* interrupteur éteint : gris neutre, 3:1 sur les fonds */
   --ring: #5b65dc;
   --chart-1: #5b65dc;
   --chart-2: #7c85f2;
@@ -133,6 +135,7 @@
   --warning: #fbbf24;
   --border: #2a3157; /* dérivé */
   --input: #5361ac; /* dérivé : 3:1 sur les fonds (WCAG 1.4.11) */
+  --switch-off: #6b6b6b; /* interrupteur éteint : gris neutre, 3:1 sur les fonds */
   --ring: #7c85f2;
   --chart-1: #7c85f2;
   --chart-2: #5b65dc;
@@ -252,6 +255,15 @@
     }
     select option::checkmark {
       color: var(--primary);
+    }
+    /* Pastille de couleur à gauche d'un choix (`--option-dot` ; transparente : la place reste). */
+    select option.option-dot::before {
+      content: "";
+      flex-shrink: 0;
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 9999px;
+      background-color: var(--option-dot, transparent);
     }
     select optgroup {
       background-color: transparent;
@@ -875,4 +887,12 @@
     cursor: not-allowed;
     opacity: 0.5;
   }
+}
+
+/* Synopsis : police, taille et interligne choisis dans Paramètres généraux › Écriture. */
+.writing-text {
+  font-family: var(--writing-font, inherit);
+  font-size: calc(1em * var(--writing-scale, 1));
+  /* Interligne de `text-sm`, celui de la carte. */
+  line-height: calc((1.25 / 0.875) * var(--writing-leading, 1));
 }

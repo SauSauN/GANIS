@@ -1,24 +1,30 @@
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Code2, Palette, Save, User as UserIcon, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Bell, Code2, Palette, PenLine, Save, SlidersHorizontal, User as UserIcon, type LucideIcon } from "lucide-react";
 import { StatusBar } from "@/components/layout/StatusBar";
 import { AccountSection } from "@/components/settings/AccountSection";
 import { AppearanceSection } from "@/components/settings/AppearanceSection";
 import { DeveloperSection } from "@/components/settings/DeveloperSection";
+import { GeneralSection } from "@/components/settings/GeneralSection";
+import { NotificationsSection } from "@/components/settings/NotificationsSection";
 import { SavingSection } from "@/components/settings/SavingSection";
+import { WritingSection } from "@/components/settings/WritingSection";
 import { Button } from "@/components/ui/button";
 import { PageTitleWithInfo } from "@/components/common/TitleWithInfo";
 import { clampPanelWidth, usePanelWidth } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 
-type SectionId = "account" | "appearance" | "saving" | "developer";
+type SectionId = "account" | "general" | "appearance" | "writing" | "saving" | "notifications" | "developer";
 
 /** Sections, dans l'ordre du menu (libellés dans `settings.json`). */
 const SECTIONS: { id: SectionId; icon: LucideIcon }[] = [
   { id: "account", icon: UserIcon },
+  { id: "general", icon: SlidersHorizontal },
   { id: "appearance", icon: Palette },
+  { id: "writing", icon: PenLine },
   { id: "saving", icon: Save },
+  { id: "notifications", icon: Bell },
   { id: "developer", icon: Code2 },
 ];
 
@@ -27,7 +33,7 @@ const navItemClass = (selected: boolean) =>
   cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-sidebar-accent", selected && "bg-sidebar-accent font-medium");
 
 /** Sections ouvertes sans compte (espace public) : réglages de l'appareil. */
-const GUEST_SECTIONS: SectionId[] = ["appearance", "saving"];
+const GUEST_SECTIONS: SectionId[] = ["general", "appearance", "writing", "saving", "notifications"];
 
 function isSectionId(value: string | null): value is SectionId {
   return SECTIONS.some((section) => section.id === value);
@@ -108,8 +114,11 @@ export default function Settings() {
 
             <section aria-live="polite" className="min-w-0">
               {section === "account" && <AccountSection />}
+              {section === "general" && <GeneralSection />}
               {section === "appearance" && <AppearanceSection />}
+              {section === "writing" && <WritingSection />}
               {section === "saving" && <SavingSection />}
+              {section === "notifications" && <NotificationsSection />}
               {section === "developer" && <DeveloperSection />}
             </section>
           </div>

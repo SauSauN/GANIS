@@ -38,7 +38,7 @@ export function LinkedBoardsCard({ projectId, target, name, onOpenFeature }: Lin
   /** Planches cochées à relier. */
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const linked = boards.filter((board) => boardLinksTo(board.data, target.kind, target.id));
-  const others = boards.filter((board) => !boardLinksTo(board.data, target.kind, target.id));
+  const others = boards.filter((board) => !board.unreadable && !boardLinksTo(board.data, target.kind, target.id));
 
   /** Relie les planches cochées à la fiche. */
   function linkChecked() {
@@ -88,11 +88,11 @@ export function LinkedBoardsCard({ projectId, target, name, onOpenFeature }: Lin
         ))}
       </div>
       {!inPanel && (
-        <DialogFooter className="mt-5 gap-2">
-          <Button type="button" size="sm" variant="ghost" onClick={() => setPicking(false)}>
+        <DialogFooter>
+          <Button type="button" variant="ghost" onClick={() => setPicking(false)}>
             {t("common:actions.cancel")}
           </Button>
-          <Button type="button" size="sm" disabled={checked.size === 0} onClick={linkChecked}>
+          <Button type="button" disabled={checked.size === 0} onClick={linkChecked}>
             {t("boards.links.link")}
           </Button>
         </DialogFooter>

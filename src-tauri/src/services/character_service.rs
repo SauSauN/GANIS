@@ -42,6 +42,8 @@
 //! Elles sont dans la base du projet, donc chiffrées avec elle.
 
 use crate::error::{AppError, AppResult};
+use crate::services::sheet_fields;
+use crate::services::stored_json;
 use crate::utils::{new_id, now_utc};
 use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine;
@@ -200,7 +202,7 @@ pub const FIELDS: &[FieldDef] = &[
 pub const POWER_FIELDS: &[FieldDef] =
     &[def("powers", Basic, LongText, LONG), def("powerLimits", Basic, LongText, LONG)];
 
-fn find_field(key: &str) -> Option<&'static FieldDef> {
+pub(crate) fn find_field(key: &str) -> Option<&'static FieldDef> {
     FIELDS.iter().chain(POWER_FIELDS).find(|def| def.key == key)
 }
 
@@ -219,6 +221,9 @@ pub struct Character {
     pub status: String,
     /// Champs remplis (les champs vides ne sont pas stockés).
     pub fields: BTreeMap<String, String>,
+    /// Champs illisibles (données abîmées) : affichés vides, jamais remplacés.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub damaged: bool,
     /// Date de l'image principale (`None` : pas d'image). Change à chaque
     /// nouvelle image : l'interface s'en sert pour son cache.
     pub portrait_updated_at: Option<String>,
@@ -251,6 +256,9 @@ pub struct CharacterSettings {
     pub lists: BTreeMap<String, Vec<String>>,
     /// Carte « Pouvoirs » affichée sur les fiches (désactivée par défaut).
     pub powers_enabled: bool,
+    /// Réglages illisibles (données abîmées) : affichés vides, jamais remplacés.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub damaged: Vec<&'static str>,
 }
 
 /// Image encodée en base64.
@@ -286,9 +294,7 @@ struct CharacterRow {
 
 impl CharacterRow {
     fn into_character(self) -> Character {
-        // Valeurs illisibles (base modifiée à la main, version future) :
-        // on affiche la fiche quand même plutôt que d'échouer.
-        let fields = serde_json::from_str::<BTreeMap<String, String>>(&self.fields).unwrap_or_default();
+        let (fields, damaged) = sheet_fields::read(&self.fields);
 
         Character {
             id: self.id,
@@ -297,6 +303,7 @@ impl CharacterRow {
             role: self.role,
             status: self.status,
             fields,
+            damaged,
             portrait_updated_at: self.portrait_updated_at,
             gallery_count: self.gallery_count,
             created_at: self.created_at,
@@ -380,7 +387,7 @@ fn is_color(value: &str) -> bool {
 }
 
 /// Nettoie la valeur d'un champ selon sa nature. `None` : champ vide.
-fn clean_value(def: &'static FieldDef, raw: &str) -> AppResult<Option<String>> {
+pub(crate) fn clean_value(def: &'static FieldDef, raw: &str) -> AppResult<Option<String>> {
     let value = raw.trim();
 
     if value.is_empty() {
@@ -549,11 +556,13 @@ pub async fn get_settings(pool: &SqlitePool) -> AppResult<CharacterSettings> {
             .await?;
 
     let (level, lists, powers) = row.unwrap_or((None, "{}".to_owned(), 0));
+    let (lists, lists_damaged) = stored_json::read(&lists);
 
     Ok(CharacterSettings {
         detail_level: level.as_deref().and_then(DetailLevel::parse),
-        lists: serde_json::from_str(&lists).unwrap_or_default(),
+        lists,
         powers_enabled: powers != 0,
+        damaged: stored_json::damaged_settings(&[("lists", lists_damaged)]),
     })
 }
 
@@ -596,6 +605,7 @@ pub async fn set_list(pool: &SqlitePool, list: &str, values: Option<&[String]>) 
     }
 
     let mut settings = get_settings(pool).await?;
+    stored_json::ensure_readable(&settings.damaged, "lists")?;
 
     match values {
         None => {
@@ -711,6 +721,7 @@ pub async fn create_character(pool: &SqlitePool, input: &CharacterInput) -> AppR
 /// Remplace la fiche d'un personnage.
 pub async fn update_character(pool: &SqlitePool, id: &str, input: &CharacterInput) -> AppResult<Character> {
     let clean = clean_input(pool, input).await?;
+    sheet_fields::ensure_readable(pool, "characters", id).await?;
 
     let result = sqlx::query(
         r#"
@@ -756,11 +767,13 @@ pub async fn delete_character(pool: &SqlitePool, id: &str) -> AppResult<String> 
 
     for key in crate::services::location_service::character_field_keys() {
         let path = format!("$.{key}");
-        let ids: Vec<String> = sqlx::query_scalar("SELECT id FROM locations WHERE json_extract(fields, ?) = ?")
-            .bind(&path)
-            .bind(id)
-            .fetch_all(&mut *tx)
-            .await?;
+        let ids: Vec<String> = sqlx::query_scalar(
+            "SELECT id FROM locations WHERE CASE WHEN json_valid(fields) THEN json_extract(fields, ?) END = ?",
+        )
+        .bind(&path)
+        .bind(id)
+        .fetch_all(&mut *tx)
+        .await?;
         for location in ids {
             snapshot.restore_json("locations", &location, "fields", &path, id, None);
         }
@@ -778,7 +791,7 @@ pub async fn delete_character(pool: &SqlitePool, id: &str) -> AppResult<String> 
     for key in crate::services::location_service::character_field_keys() {
         let path = format!("$.{key}");
 
-        sqlx::query("UPDATE locations SET fields = json_remove(fields, ?) WHERE json_extract(fields, ?) = ?")
+        sqlx::query("UPDATE locations SET fields = json_remove(fields, ?) WHERE CASE WHEN json_valid(fields) THEN json_extract(fields, ?) END = ?")
             .bind(&path)
             .bind(&path)
             .bind(id)

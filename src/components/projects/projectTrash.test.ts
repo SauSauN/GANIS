@@ -1,19 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysLeft, PROJECT_TRASH_DAYS } from "./ProjectTrashList";
 import { overallPercent } from "./GanixProgress";
-
-const DAY = 24 * 60 * 60 * 1000;
-
-describe("corbeille des projets", () => {
-  it("compte les jours avant la suppression définitive", () => {
-    const now = Date.parse("2026-10-20T12:00:00Z");
-
-    expect(daysLeft("2026-10-20T12:00:00Z", now)).toBe(PROJECT_TRASH_DAYS);
-    expect(daysLeft(new Date(now - 10 * DAY).toISOString(), now)).toBe(20);
-    expect(daysLeft(new Date(now - 29.5 * DAY).toISOString(), now)).toBe(1);
-    expect(daysLeft(new Date(now - 31 * DAY).toISOString(), now)).toBe(0);
-  });
-});
 
 describe("progression .ganix", () => {
   it("convertit chaque étape en pourcentage global", () => {

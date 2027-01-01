@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { api } from "@/lib/api";
 import { announceDeletion, relationLabel } from "@/lib/trash";
 import type { GraphPosition, Relation, RelationInput } from "@/types";
-import { messageOf } from "@/stores/helpers";
+import { createReader, messageOf } from "@/stores/helpers";
 import { onTrashRestored } from "@/lib/trashEvents";
 
 /*
@@ -36,7 +36,11 @@ interface RelationState {
   reset: () => void;
 }
 
-let latestFetch = 0;
+/** Lecture en cours : refaite si un enregistrement passe devant. */
+const reader = createReader(() => {
+  const { relations, positions } = useRelationStore.getState();
+  return [relations, positions];
+});
 
 export const useRelationStore = create<RelationState>((set, get) => {
   const mine = (projectId: string) => get().projectId === projectId;
@@ -50,7 +54,6 @@ export const useRelationStore = create<RelationState>((set, get) => {
     error: null,
 
     fetchRelations: async (projectId) => {
-      const request = ++latestFetch;
       const same = mine(projectId);
 
       set({
@@ -62,21 +65,20 @@ export const useRelationStore = create<RelationState>((set, get) => {
         error: null,
       });
 
-      try {
-        const [relations, positions] = await Promise.all([api.listRelations(projectId), api.getGraphPositions(projectId)]);
-
-        if (request !== latestFetch) return;
-
-        set({
-          relations,
-          positions: Object.fromEntries(positions.map((p) => [p.characterId, { x: p.x, y: p.y }])),
-          loaded: true,
-          loading: false,
-        });
-      } catch (error) {
-        if (request !== latestFetch) return;
-        set({ loading: false, error: messageOf(error, i18n.t("errors:load.relations")) });
-      }
+      await reader.read(
+        () => Promise.all([api.listRelations(projectId), api.getGraphPositions(projectId)]),
+        ([relations, positions]) => {
+          set({
+            relations,
+            positions: Object.fromEntries(positions.map((p) => [p.characterId, { x: p.x, y: p.y }])),
+            loaded: true,
+            loading: false,
+          });
+        },
+        (error) => {
+          set({ loading: false, error: messageOf(error, i18n.t("errors:load.relations")) });
+        },
+      );
     },
 
     createRelation: async (projectId, input) => {
@@ -134,7 +136,7 @@ export const useRelationStore = create<RelationState>((set, get) => {
     },
 
     reset: () => {
-      latestFetch++;
+      reader.cancel();
       set({ projectId: null, relations: [], positions: {}, loaded: false, loading: false, error: null });
     },
   };

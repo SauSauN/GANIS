@@ -3,6 +3,7 @@
 //! Les services contiennent la logique applicative utilisée par
 //! les commandes Tauri.
 
+pub mod app_backup_service;
 pub mod auth_service;
 pub mod backup_service;
 pub mod board_service;
@@ -13,6 +14,7 @@ pub mod coherence_service;
 pub mod demo_service;
 pub mod diagnostics_service;
 pub mod document_service;
+pub mod external_backup_service;
 pub mod ganix_service;
 pub mod glossary_service;
 pub mod history_service;
@@ -39,14 +41,23 @@ pub mod search_service;
 pub mod series_service;
 pub mod session_service;
 pub mod sheet_display_service;
+pub mod sheet_fields;
+pub mod stored_json;
 pub mod structure_link_service;
 pub mod structure_service;
 pub mod synopsis_service;
 pub mod system_note_service;
 pub mod trash_service;
+pub mod update_service;
 pub mod user_service;
 pub mod world_link_service;
 pub mod world_service;
 
 #[cfg(test)]
+mod concurrent_writes_tests;
+#[cfg(test)]
 mod encryption_tests;
+#[cfg(test)]
+mod unreadable_settings_tests;
+#[cfg(test)]
+mod unreadable_sheets_tests;

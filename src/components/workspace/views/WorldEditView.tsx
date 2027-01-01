@@ -1,5 +1,6 @@
 import { CoherenceFactsCard } from "@/components/coherence/CoherenceFactsCard";
 import { SheetSaveButton } from "@/components/common/SheetSaveButton";
+import { UnreadableSheet } from "@/components/common/UnreadableSheet";
 import { LinkedBoardsCard } from "@/components/boards/LinkedBoardsCard";
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -23,11 +24,11 @@ import { WorldSheet } from "@/components/world/WorldSheet";
 import { WorldThumb } from "@/components/world/WorldVisuals";
 import { useWorldLabels } from "@/components/world/useWorldLabels";
 import { errorText } from "@/lib/errors";
-import { notifyError, notifySaved } from "@/lib/notify";
+import { notifyError, notifySaveFailed, notifySaved } from "@/lib/notify";
 import { useSheetPreview } from "@/stores/sheetPreviewStore";
 import { DockShell } from "@/components/common/SheetDock";
 import { GALLERY_MAX_SIDE, PortraitError, preparePortrait } from "@/lib/portraitImage";
-import { useUnsavedChanges } from "@/lib/unsavedChanges";
+import { useRetrySave, useUnsavedChanges } from "@/lib/unsavedChanges";
 import {
   MAX_WORLD_NAME_LENGTH,
   childrenOf,
@@ -45,6 +46,7 @@ import { useWorldEntries, useWorldEntry, useWorldImageUrl, useWorldStore } from 
 import type { WorldModule } from "@/types";
 import { SkeletonSheet } from "@/components/ui/skeleton";
 import { loose } from "@/i18n/loose";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 /**
  * Fiche d'un objet ou d'une espèce, dans son propre onglet. Les
@@ -81,13 +83,13 @@ export function WorldEditView({
   const setCreatePreset = useWorldStore((state) => state.setCreatePreset);
 
   const [childrenOpen, setChildrenOpen] = useCollapsible(`ganis.worldSheet.${module}.children.collapsed`);
-  const base = useMemo(() => (entry ? draftFromEntry(entry) : null), [entry]);
+  // Champs illisibles : pas de brouillon, donc rien à enregistrer par-dessus.
+  const base = useMemo(() => (entry && !entry.damaged ? draftFromEntry(entry) : null), [entry]);
 
   const [draft, setDraft] = useState<WorldDraft | null>(null);
   const [showNameError, setShowNameError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [bannerBusy, setBannerBusy] = useState(false);
-  const [bannerError, setBannerError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -102,6 +104,7 @@ export function WorldEditView({
 
   const nameProblem = draft ? worldNameError(draft.name) : null;
 
+  const retrySave = useRetrySave();
   async function save(): Promise<boolean> {
     if (!draft) return true;
     if (nameProblem) {
@@ -116,7 +119,7 @@ export function WorldEditView({
       notifySaved(t("edit.saved"), `world:${entryId}`);
       return true;
     } catch (e) {
-      notifyError(errorText(e), `world:${entryId}`);
+      notifySaveFailed(e, `world:${entryId}`, retrySave);
       return false;
     } finally {
       setSaving(false);
@@ -127,12 +130,11 @@ export function WorldEditView({
 
   async function pickBanner(file: File) {
     setBannerBusy(true);
-    setBannerError(null);
     try {
       const { data } = await preparePortrait(file, GALLERY_MAX_SIDE);
       await setPortrait(projectId, module, entryId, data);
     } catch (e) {
-      setBannerError(e instanceof PortraitError ? t(`characters:portrait.errors.${e.code}`) : errorText(e));
+      notifyError(e instanceof PortraitError ? t(`characters:portrait.errors.${e.code}`) : errorText(e), "world:banner");
     } finally {
       setBannerBusy(false);
     }
@@ -140,11 +142,10 @@ export function WorldEditView({
 
   async function dropBanner() {
     setBannerBusy(true);
-    setBannerError(null);
     try {
       await removePortrait(projectId, module, entryId);
     } catch (e) {
-      setBannerError(errorText(e));
+      notifyError(errorText(e), "world:banner");
     } finally {
       setBannerBusy(false);
     }
@@ -167,6 +168,10 @@ export function WorldEditView({
   function onSubmit(event: FormEvent) {
     event.preventDefault();
     void save();
+  }
+
+  if (entry?.damaged) {
+    return <UnreadableSheet projectId={projectId} kind={module} itemId={entryId} name={entry.name} />;
   }
 
   if (!entry || !draft) {
@@ -393,7 +398,6 @@ export function WorldEditView({
           banner={{
             url: imageUrl,
             busy: bannerBusy,
-            error: bannerError,
             onPick: (file) => void pickBanner(file),
             onRemove: () => void dropBanner(),
             frameKey: portraitFrameKey(module, entry.id),
@@ -439,13 +443,9 @@ export function WorldEditView({
           </DialogDescription>
         </DialogHeader>
 
-        {deleteError && (
-          <p role="alert" className="mt-3 text-sm text-destructive">
-            {deleteError}
-          </p>
-        )}
+        <FormErrorLine message={deleteError} />
 
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button variant="ghost" disabled={deleting} onClick={() => setConfirmDelete(false)}>
             {t("common:actions.cancel")}
           </Button>

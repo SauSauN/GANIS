@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GANIS — Accueil : 3 versions fidèles</title>
+<style>
+  :root{
+    --bg:#161616; --card:#1f1f1f; --border:#2c2c2c; --border-2:#3a3a3a;
+    --fg:#ececec; --muted:#9a9a9a; --muted-2:#6f6f6f;
+    --primary:#1677e6; --primary-hover:#2a86f0;
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#0e0e0e;color:var(--fg)}
+  body{display:flex;flex-direction:column}
+  button{font:inherit;cursor:pointer}
+
+  /* Sélecteur */
+  .switcher{position:fixed;right:16px;top:56px;white-space:nowrap;z-index:50;display:flex;gap:4px;padding:4px;
+    background:rgba(30,30,30,.92);backdrop-filter:blur(8px);border:1px solid var(--border-2);border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  .switcher button{background:none;border:0;color:var(--muted);padding:8px 16px;border-radius:999px;font-size:13px;font-weight:500}
+  .switcher button:hover{color:var(--fg)}
+  .switcher button[aria-pressed="true"]{background:var(--fg);color:#111}
+
+  /* Fenêtre */
+  .window{flex:1;display:flex;flex-direction:column;min-height:100vh;background:var(--bg)}
+  .titlebar{height:44px;flex:none;display:flex;align-items:center;gap:10px;padding-left:18px;border-bottom:1px solid #222;background:#121212}
+  .titlebar .logo{width:22px;height:22px}
+  .titlebar .name{font-weight:600;font-size:15px}
+  .titlebar .right{margin-left:auto;display:flex;height:100%}
+  .titlebar .tb{height:100%;width:46px;display:grid;place-items:center;color:var(--muted);font-size:13px}
+  .titlebar .lang{width:auto;padding:0 12px;font-weight:600;color:var(--fg)}
+  .screen{display:none;flex:1;position:relative;overflow-x:hidden;overflow-y:auto;isolation:isolate}
+  .screen.active{display:flex}
+
+  /* Fonds existants : trame de points + halo */
+  .dots{position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background-image:radial-gradient(circle,#2c2c2c 1px,transparent 1.5px);background-size:22px 22px;
+    -webkit-mask-image:radial-gradient(ellipse 70% 65% at 65% 50%,#000,transparent);mask-image:radial-gradient(ellipse 70% 65% at 65% 50%,#000,transparent)}
+  .dots.center{-webkit-mask-image:radial-gradient(ellipse 55% 60% at 50% 50%,#000,transparent);mask-image:radial-gradient(ellipse 55% 60% at 50% 50%,#000,transparent)}
+  .halo{position:absolute;z-index:-1;right:-10%;top:50%;width:42rem;height:42rem;transform:translateY(-50%);border-radius:50%;opacity:.6;filter:blur(48px);
+    background:radial-gradient(circle,rgba(22,119,230,.18),transparent 65%);pointer-events:none}
+  .halo.center{right:auto;left:50%;transform:translate(-50%,-50%)}
+
+  /* Éléments existants */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;min-width:144px;border-radius:8px;font-size:15px;font-weight:600;border:1px solid transparent;color:var(--fg)}
+  .btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-hover)}
+  .btn-outline{background:rgba(22,22,22,.7);border-color:var(--border-2)}.btn-outline:hover{background:#202020;border-color:#555}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{width:44px;height:44px;flex:none}
+  .brand .n{font-weight:600;font-size:18px;letter-spacing:-.01em}
+  .brand .t{font-size:14px;color:var(--muted)}
+  .tagline{font-size:14px;color:var(--muted)}
+  h1{font-size:60px;line-height:1.05;letter-spacing:-.03em;font-weight:650}
+  .split{display:grid;grid-template-columns:5fr 6fr;align-items:center;gap:24px;width:100%;max-width:1150px;margin:auto;padding:48px 40px}
+  .split section{max-width:28rem}
+  .ctas{display:flex;gap:12px;margin-top:40px}
+  .storymap{width:100%;max-width:38rem;height:auto;display:block;margin:0 auto}
+
+  /* V2 : boutons à deux lignes (remplacent les deux boutons) */
+  .choice{display:flex;flex-direction:column;align-items:flex-start;gap:3px;height:auto;padding:12px 18px;min-width:0;flex:1;text-align:left;border-radius:10px}
+  .choice .l1{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+  .choice .l2{font-size:12.5px;font-weight:400;opacity:.8}
+  .choice.btn-outline .l2{color:var(--muted);opacity:1}
+
+  /* V3 : centrée */
+  .centered{margin:auto;text-align:center;padding:48px 24px;display:flex;flex-direction:column;align-items:center}
+  .centered h1{margin-top:36px}
+  .centered .ctas{justify-content:center}
+
+  @media (max-width:900px){ .split{grid-template-columns:1fr} h1{font-size:44px} }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="g-logo" viewBox="0 0 48 48">
+    <rect x="2" y="4" width="44" height="40" rx="7" fill="#1677e6"/>
+    <path d="M30 16c-7 0-13 4-13 11 0 5 4 8 9 8 4 0 7-2 8-5h-7v-4h12c0 8-5 14-13 14-8 0-14-5-14-13 0-10 8-16 18-16z" fill="#fff"/>
+  </symbol>
+  <symbol id="i-login" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .6 3.2 2.4 3.5 5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <defs>
+    <g id="map-base">
+      <path d="M20 250 C150 246 330 254 500 250" stroke="#1677e6" stroke-width="2" fill="none"/>
+      <path d="M20 300 C150 296 330 304 500 300" stroke="#1d4f85" stroke-width="1.5" fill="none"/>
+      <path d="M20 350 C150 346 330 354 500 350" stroke="#3a3a3a" stroke-width="1.5" fill="none"/>
+      <path d="M100 90 C100 150 80 200 80 236" stroke="#1d4f85" fill="none"/>
+      <path d="M100 90 C110 170 150 230 160 286" stroke="#1d4f85" fill="none"/>
+      <path d="M250 60 C250 150 210 200 205 236" stroke="#1677e6" fill="none"/>
+      <path d="M250 60 C255 160 300 240 300 286" stroke="#1677e6" fill="none"/>
+      <path d="M250 60 C248 200 240 300 240 336" stroke="#1677e6" fill="none"/>
+      <path d="M380 100 C380 170 330 200 330 236" stroke="#1d4f85" fill="none"/>
+      <path d="M380 100 C385 180 400 240 400 286" stroke="#1d4f85" fill="none"/>
+      <path d="M460 170 C460 210 440 220 440 236" stroke="#777" fill="none"/>
+      <path d="M118 78 Q180 30 232 52" stroke="#555" stroke-dasharray="3 4" fill="none"/>
+      <circle cx="100" cy="90" r="20" fill="#1a1a1a" stroke="#333"/><circle cx="100" cy="85" r="5" fill="#1677e6"/><path d="M90 100a10 7 0 0 1 20 0z" fill="#1677e6"/>
+      <circle cx="250" cy="60" r="22" fill="#1a1a1a" stroke="#1677e6" stroke-width="2"/><circle cx="250" cy="55" r="5.5" fill="#1677e6"/><path d="M239 71a11 8 0 0 1 22 0z" fill="#1677e6"/>
+      <circle cx="380" cy="100" r="20" fill="#1a1a1a" stroke="#333"/><circle cx="380" cy="95" r="5" fill="#1677e6"/><path d="M370 110a10 7 0 0 1 20 0z" fill="#1677e6"/>
+      <path d="M460 140c-9 0-14 7-14 13 0 9 14 19 14 19s14-10 14-19c0-6-5-13-14-13z" fill="#1a1a1a" stroke="#888"/><circle cx="460" cy="153" r="4" fill="#888"/>
+    </g>
+    <!-- Illustration actuelle : cartes avec barres grises -->
+    <g id="map-plain">
+      <use href="#map-base"/>
+      <g fill="#1a1a1a" stroke="#333">
+        <rect x="56" y="237" width="48" height="26" rx="5" stroke="#1d4f85"/><rect x="180" y="237" width="48" height="26" rx="5"/>
+        <rect x="306" y="237" width="48" height="26" rx="5" stroke="#1d4f85"/><rect x="416" y="237" width="48" height="26" rx="5"/>
+        <rect x="136" y="287" width="48" height="26" rx="5"/><rect x="276" y="287" width="48" height="26" rx="5" stroke="#1d4f85"/>
+        <rect x="376" y="287" width="48" height="26" rx="5"/><rect x="216" y="337" width="48" height="26" rx="5"/><rect x="430" y="337" width="48" height="26" rx="5"/>
+      </g>
+      <g stroke="#555" stroke-width="2"><path d="M64 247h28M188 247h28M314 247h28M424 247h28M144 297h28M284 297h28M384 297h28M224 347h28M438 347h28"/></g>
+    </g>
+    <!-- Même illustration : barres grises remplacées par des titres de scènes -->
+    <g id="map-labelled">
+      <use href="#map-base"/>
+      <g font-size="10.5" font-family="Segoe UI, system-ui, sans-serif" fill="#cfcfcf" text-anchor="middle">
+        <rect x="44" y="236" width="72" height="28" rx="6" fill="#1a1a1a" stroke="#1d4f85"/><text x="80" y="254">Départ</text>
+        <rect x="168" y="236" width="72" height="28" rx="6" fill="#1a1a1a" stroke="#3a3a3a"/><text x="204" y="254">Rencontre</text>
+        <rect x="294" y="236" width="72" height="28" rx="6" fill="#1a1a1a" stroke="#1d4f85"/><text x="330" y="254">Trahison</text>
+        <rect x="404" y="236" width="72" height="28" rx="6" fill="#1a1a1a" stroke="#3a3a3a"/><text x="440" y="254">Le port</text>
+        <rect x="124" y="286" width="72" height="28" rx="6" fill="#1a1a1a" stroke="#3a3a3a"/><text x="160" y="304">Exil</text>
+        <rect x="264" y="286" width="72" height="28" rx="6" fill="#1a1a1a" stroke="#1d4f85"/><text x="300" y="304">Le pacte</text>
+        <rect x="364" y="286" width="72" height="28" rx="6" fill="#1a1a1a" stroke="#3a3a3a"/><text x="400" y="304">Retour</text>
+        <rect x="204" y="336" width="72" height="28" rx="6" fill="#1a1a1a" stroke="#3a3a3a"/><text x="240" y="354">Souvenir</text>
+        <rect x="418" y="336" width="72" height="28" rx="6" fill="#1a1a1a" stroke="#3a3a3a"/><text x="454" y="354">Aveu</text>
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<div class="window">
+  <div class="titlebar">
+    <svg class="logo"><use href="#g-logo"/></svg><span class="name">GANIS</span>
+    <div class="right"><div class="tb lang">FR ⌄</div><div class="tb">☀</div><div class="tb">—</div><div class="tb">▢</div><div class="tb">✕</div></div>
+  </div>
+
+  <!-- ===== ACTUELLE ===== -->
+  <section class="screen active" id="actuelle">
+    <div class="dots"></div><div class="halo"></div>
+    <div class="split">
+      <section>
+        <div class="brand"><svg><use href="#g-logo"/></svg><div><div class="n">GANIS</div><div class="t">Studio de conception narrative</div></div></div>
+        <h1 style="margin-top:40px">Donnez forme<br>à vos histoires.</h1>
+        <div class="ctas">
+          <button class="btn btn-primary">Commencer</button>
+          <button class="btn btn-outline"><svg width="18" height="18"><use href="#i-login"/></svg>Se connecter</button>
+        </div>
+      </section>
+      <svg viewBox="0 0 520 380" class="storymap"><use href="#map-plain"/></svg>
+    </div>
+  </section>
+
+  <!-- ===== V1 : Retouches ===== -->
+  <section class="screen" id="v1">
+    <div class="dots"></div><div class="halo"></div>
+    <div class="split">
+      <section>
+        <p class="tagline">Studio de conception narrative</p>
+        <h1 style="margin-top:16px">Donnez forme<br>à vos histoires.</h1>
+        <div class="ctas">
+          <button class="btn btn-primary">Essayer sans compte</button>
+          <button class="btn btn-outline">Se connecter</button>
+        </div>
+      </section>
+      <svg viewBox="0 0 520 380" class="storymap"><use href="#map-labelled"/></svg>
+    </div>
+  </section>
+
+  <!-- ===== V2 : Choix explicite ===== -->
+  <section class="screen" id="v2">
+    <div class="dots"></div><div class="halo"></div>
+    <div class="split">
+      <section>
+        <div class="brand"><svg><use href="#g-logo"/></svg><div><div class="t" style="font-size:15px">Studio de conception narrative</div></div></div>
+        <h1 style="margin-top:40px">Donnez forme<br>à vos histoires.</h1>
+        <div class="ctas">
+          <button class="btn btn-primary choice"><span class="l1"><svg width="16" height="16"><use href="#i-lock"/></svg>Espace privé</span><span class="l2">Chiffré, rien que pour vous</span></button>
+          <button class="btn btn-outline choice"><span class="l1"><svg width="16" height="16"><use href="#i-users"/></svg>Sans compte</span><span class="l2">Non chiffré, visible par tous</span></button>
+        </div>
+      </section>
+      <svg viewBox="0 0 520 380" class="storymap"><use href="#map-labelled"/></svg>
+    </div>
+  </section>
+
+  <!-- ===== V3 : Centrée ===== -->
+  <section class="screen" id="v3">
+    <div class="dots center"></div><div class="halo center"></div>
+    <div class="centered">
+      <div class="brand"><svg><use href="#g-logo"/></svg><div style="text-align:left"><div class="n">GANIS</div><div class="t">Studio de conception narrative</div></div></div>
+      <h1>Donnez forme<br>à vos histoires.</h1>
+      <div class="ctas">
+        <button class="btn btn-primary">Essayer sans compte</button>
+        <button class="btn btn-outline">Se connecter</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav class="switcher" aria-label="Maquettes">
+  <button data-s="actuelle" aria-pressed="true">Actuelle</button>
+  <button data-s="v1" aria-pressed="false">V1 · Retouches</button>
+  <button data-s="v2" aria-pressed="false">V2 · Choix explicite</button>
+  <button data-s="v3" aria-pressed="false">V3 · Centrée</button>
+</nav>
+
+<script>
+  const ids = ['actuelle','v1','v2','v3'];
+  const btns = document.querySelectorAll('.switcher button');
+  function show(id){
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+    btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.s === id));
+  }
+  btns.forEach(b => b.addEventListener('click', () => show(b.dataset.s)));
+  document.addEventListener('keydown', e => { const i = '0123'.indexOf(e.key); if (i >= 0) show(ids[i]); });
+</script>
+</body>
+</html>

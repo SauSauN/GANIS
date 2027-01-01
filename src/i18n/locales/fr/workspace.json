@@ -3,6 +3,7 @@
   "loading": "Chargement du projet…",
   "empty": {
     "title": "Aucun onglet ouvert",
-    "hint": "Choisissez une fonctionnalité dans le panneau de gauche, ou cherchez-la avec Ctrl+K."
+    "reminder": "Pour commencer, choisissez une fonctionnalité dans le panneau de gauche.",
+    "neverShow": "Ne plus revoir"
   }
 }

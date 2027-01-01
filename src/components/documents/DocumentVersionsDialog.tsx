@@ -9,6 +9,7 @@ import { api } from "@/lib/api";
 import { errorText, formatSize, useDocumentStore } from "@/lib/documents";
 import { toast } from "@/stores/toastStore";
 import type { DocumentVersion, StructureDocument } from "@/types";
+import { notifyError } from "@/lib/notify";
 
 interface DocumentVersionsDialogProps {
   projectId: string;
@@ -46,11 +47,10 @@ export function DocumentVersionsDialog({ projectId, document, onClose }: Documen
 
   async function run(id: string, action: () => Promise<void>) {
     setBusy(id);
-    setError(null);
     try {
       await action();
     } catch (cause) {
-      setError(errorText(cause));
+      notifyError(errorText(cause), "document:versions");
     } finally {
       setBusy(null);
     }
@@ -165,7 +165,7 @@ export function DocumentVersionsDialog({ projectId, document, onClose }: Documen
         )}
       </div>
 
-      <DialogFooter className="mt-5">
+      <DialogFooter>
         <Button variant="ghost" onClick={onClose}>
           {t("viewer.close")}
         </Button>

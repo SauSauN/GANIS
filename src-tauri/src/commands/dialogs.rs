@@ -17,6 +17,18 @@ use tokio::sync::oneshot;
 
 use crate::error::{AppError, AppResult};
 
+/// Réponse préparée par les tests de bout en bout, qui ne peuvent pas piloter
+/// les fenêtres de Windows. Absente de la version publiée.
+#[cfg(debug_assertions)]
+fn prepared(variable: &str) -> Option<PathBuf> {
+    std::env::var_os(variable).filter(|path| !path.is_empty()).map(PathBuf::from)
+}
+
+#[cfg(not(debug_assertions))]
+fn prepared(_: &str) -> Option<PathBuf> {
+    None
+}
+
 /// Titre de fenêtre reçu de l'interface, borné à 100 caractères.
 pub fn title(title: &str) -> String {
     title.chars().take(100).collect()
@@ -25,9 +37,24 @@ pub fn title(title: &str) -> String {
 /// « Enregistrer sous » : chemin choisi, ou `None` si l'utilisateur a annulé.
 pub fn save_file<R: Runtime>(dialog: FileDialogBuilder<R>) -> impl Future<Output = AppResult<Option<PathBuf>>> {
     let (sender, receiver) = oneshot::channel();
-    dialog.save_file(move |path| {
-        let _ = sender.send(path);
-    });
+    match prepared("GANIS_TEST_SAVE_AS") {
+        Some(path) => drop(sender.send(Some(FilePath::Path(path)))),
+        None => dialog.save_file(move |path| {
+            let _ = sender.send(path);
+        }),
+    }
+    async move { into_path(wait(receiver).await?) }
+}
+
+/// « Choisir un dossier » : chemin choisi, ou `None` si l'utilisateur a annulé.
+pub fn pick_folder<R: Runtime>(dialog: FileDialogBuilder<R>) -> impl Future<Output = AppResult<Option<PathBuf>>> {
+    let (sender, receiver) = oneshot::channel();
+    match prepared("GANIS_TEST_FOLDER") {
+        Some(path) => drop(sender.send(Some(FilePath::Path(path)))),
+        None => dialog.pick_folder(move |path| {
+            let _ = sender.send(path);
+        }),
+    }
     async move { into_path(wait(receiver).await?) }
 }
 

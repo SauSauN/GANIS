@@ -1,3 +1,4 @@
+import { UnreadableNotice } from "@/components/common/UnreadableNotice";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SheetDisplayCard } from "@/components/project-settings/SheetDisplayCard";
@@ -90,6 +91,7 @@ function ListsEditor({ projectId, disabled }: { projectId: string; disabled: boo
   const { t } = useTranslation(["projectSettings", "characters"]);
   const label = useListLabel();
   const lists = useCharacterStore((state) => state.lists);
+  const damaged = useCharacterStore((state) => state.listsDamaged);
   const setList = useCharacterStore((state) => state.setList);
 
   const [target, setTarget] = useState<CharacterListKey>(LIST_KEYS[0]);
@@ -138,6 +140,8 @@ function ListsEditor({ projectId, disabled }: { projectId: string; disabled: boo
   }
 
   const locked = disabled || busy;
+
+  if (damaged) return <UnreadableNotice />;
 
   return (
     <div className="space-y-5">
@@ -196,7 +200,12 @@ function ListsEditor({ projectId, disabled }: { projectId: string; disabled: boo
                     <button
                       type="button"
                       disabled={locked || values.length <= 1}
-                      onClick={() => void save(list, values.filter((item) => item !== value))}
+                      onClick={() =>
+                        void save(
+                          list,
+                          values.filter((item) => item !== value),
+                        )
+                      }
                       aria-label={t("characters.lists.remove", { value: label(list, value) })}
                       className="rounded hover:text-destructive disabled:opacity-40"
                     >

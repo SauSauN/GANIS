@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 ///
 /// Le rôle détermine les privilèges et les actions autorisées.
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "lowercase")]
 #[sqlx(type_name = "TEXT")]
 #[sqlx(rename_all = "lowercase")]
@@ -15,13 +15,8 @@ pub enum Role {
     Developer,
 
     /// Utilisateur standard : création et gestion de ses projets.
+    #[default]
     User,
-}
-
-impl Default for Role {
-    fn default() -> Self {
-        Role::User
-    }
 }
 
 impl Role {

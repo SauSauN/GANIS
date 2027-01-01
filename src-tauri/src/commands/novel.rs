@@ -11,7 +11,9 @@ use crate::error::{AppError, AppResult};
 use crate::models::project::ProjectType;
 use crate::services::history_service as history;
 use crate::services::novel_import_service::{self, ImportNode, ImportResult};
-use crate::services::novel_replace_service::{self, FindOptions, FindResult, ReplaceResult, ReplaceTarget};
+use crate::services::novel_replace_service::{
+    self, FindOptions, FindResult, ReplaceResult, ReplaceTarget, UndoResult, UndoTarget,
+};
 use crate::services::novel_service::{self, Editorial, EditorialUpdate, NodeContent, NovelFields, WritingStats};
 use crate::services::project_service;
 use crate::services::project_storage;
@@ -125,6 +127,16 @@ pub async fn replace_in_manuscript(
     let pool = project_storage::pool_for_request(&state, &project_id).await?;
     let name: String = version_name.trim().chars().take(200).collect();
     novel_replace_service::replace(&pool, &options, &replacement, &targets, &name).await
+}
+
+/// Annule un remplacement, sauf aux scènes modifiées depuis.
+#[tauri::command(rename_all = "camelCase")]
+pub async fn undo_replace_in_manuscript(
+    state: State<'_, AppState>,
+    project_id: String,
+    targets: Vec<UndoTarget>,
+) -> AppResult<UndoResult> {
+    novel_replace_service::undo(&project_storage::pool_for_request(&state, &project_id).await?, targets).await
 }
 
 /// Mots écrits aujourd'hui, objectif quotidien, série et jours récents.

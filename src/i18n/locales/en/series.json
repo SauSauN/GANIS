@@ -113,6 +113,14 @@
     "estimate": "Estimated runtime: {{duration}}"
   },
   "progress": {
+    "tabs": {
+      "details": "Film sheet",
+      "progress": "Progress",
+      "rhythm": "Rhythm",
+      "episodes": "Episodes",
+      "arcs": "Arcs",
+      "speaking": "Speaking time"
+    },
     "title": "Episode tracking",
     "loading": "Loading…",
     "failed": "Could not load the tracking.",
@@ -132,7 +140,6 @@
       "due": "Due"
     },
     "noSeason": "No season",
-    "season": "{{label}} · {{duration}}",
     "overGoal": "Over the target runtime"
   },
   "film": {
@@ -144,12 +151,11 @@
     "sequences_other": "{{count}} sequences",
     "sequence": "Sequence",
     "noAct": "Outside any act",
-    "act": "{{label}} · {{duration}} · {{share}}% of the film",
+    "act": "{{duration}} · {{share}}% of the film",
     "details": {
-      "title": "Film sheet",
+      "essentials": "Essentials",
       "description": "Logline, target runtime and writer of the whole film; they appear on the title page of the export.",
       "loglinePlaceholder": "The film in one sentence: who wants what, and what stands in the way.",
-      "ofGoal": "{{duration}} / {{goal}}",
       "runtimeGoalPlaceholder": "E.g. 100",
       "writerPlaceholder": "Who writes this film?"
     }
@@ -268,7 +274,8 @@
     "sceneCount_one": "{{count}} scene",
     "sceneCount_other": "{{count}} scenes",
     "groupCount_one": "{{count}} shooting group",
-    "groupCount_other": "{{count}} shooting groups"
+    "groupCount_other": "{{count}} shooting groups",
+    "damaged": "Unreadable breakdown — scenes: {{scenes}}"
   },
   "board": {
     "description": "One card per scene, in its act's colour. Drag a card to move it; double-click to open the scene.",
@@ -344,7 +351,6 @@
     "exportTitle": "Export the series bible"
   },
   "arcs": {
-    "title": "Season arcs",
     "lane": "Plotline",
     "openBoard": "Open the plot",
     "empty": "No plotline moves forward in these episodes yet. Link plot events to scenes from their sheet.",

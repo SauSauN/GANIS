@@ -307,11 +307,11 @@ export function SceneEventsCard({ projectId, nodeId, name, onOpenFeature }: Scen
           </label>
         </div>
         {!inPanel && (
-          <DialogFooter className="mt-5 gap-2">
-            <Button size="sm" variant="ghost" onClick={() => setMode(null)}>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setMode(null)}>
               {t("dialogs.cancel")}
             </Button>
-            <Button size="sm" onClick={linkHere} disabled={checked.size === 0}>
+            <Button onClick={linkHere} disabled={checked.size === 0}>
               {t("scene.link")}
             </Button>
           </DialogFooter>

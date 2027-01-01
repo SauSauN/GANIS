@@ -1,5 +1,5 @@
 import { call } from "./client";
-import type { AccountCreated, AuthorProfile, AppInfo, DeviceStatus, LoginResult, User } from "@/types";
+import type { BackupInfo, AccountCreated, AuthorProfile, AppInfo, DeviceStatus, LoginResult, User } from "@/types";
 
 /** Compte : configuration initiale, authentification, récupération, profil. */
 export const accountApi = {
@@ -8,6 +8,12 @@ export const accountApi = {
   // -------------------------------------------------------------------------
 
   appInfo: () => call<AppInfo>("app_info"),
+
+  /** GANIS peut-il installer lui-même une nouvelle version ? (`update_service.rs`) */
+  canInstallUpdate: () => call<boolean>("can_install_update"),
+  /** Copie les projets, télécharge et installe : GANIS se ferme. `false` : annulé. */
+  installUpdate: () => call<boolean>("install_update"),
+  cancelUpdate: () => call<void>("cancel_update"),
 
   // -------------------------------------------------------------------------
   // Phase 2 — Configuration initiale
@@ -36,6 +42,15 @@ export const accountApi = {
    * convient, l'application redémarre ; `false` si la fenêtre est fermée.
    */
   restoreDeviceKey: (dialogTitle: string) => call<boolean>("restore_device_key", { dialogTitle }),
+
+  /** Base de l'application perdue : ses copies qui peuvent être restaurées. */
+  listAppBackups: () => call<BackupInfo[]>("list_app_backups"),
+
+  /** Remet une copie en place ; l'application redémarre. */
+  restoreAppBackup: (fileName: string) => call<void>("restore_app_backup", { fileName }),
+
+  /** Repart d'une base vide sans rien effacer ; l'application redémarre. */
+  startOverWithoutAppDb: () => call<void>("start_over_without_app_db"),
 
   /** Enregistre la clé de secours des données de cet ordinateur. */
   saveDeviceKeyBackup: (input: { language: string; dialogTitle: string }) => call<string | null>("save_device_key_backup", { input }),

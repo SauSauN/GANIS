@@ -7,6 +7,13 @@ const HOVER_DELAY = 500;
 const FOCUS_DELAY = 300;
 /** Marge entre l'élément et l'infobulle, et avec les bords de la fenêtre (px). */
 const GAP = 6;
+/**
+ * Au-delà de cette hauteur (px), la bulle suit la souris : au bord d'une
+ * grande zone (courbe de tension…), elle serait loin de ce qu'on regarde.
+ */
+const TALL = 160;
+/** Place laissée autour de la souris (px), pour ne pas cacher ce qu'elle montre. */
+const POINTER_ROOM = 10;
 
 interface Tip {
   text: string;
@@ -29,6 +36,7 @@ interface Tip {
 export function TitleTooltips() {
   const [tip, setTip] = useState<Tip | null>(null);
   const timer = useRef<number | undefined>(undefined);
+  const pointer = useRef({ x: 0, y: 0 });
   /** Élément survolé ou focalisé, et son `title` retiré pendant le survol. */
   const current = useRef<{ element: HTMLElement; removed: string | null } | null>(null);
 
@@ -54,14 +62,24 @@ export function TitleTooltips() {
 
       timer.current = window.setTimeout(
         () => {
-          if (current.current?.element === element && element.isConnected) setTip({ text, anchor: element.getBoundingClientRect() });
+          if (current.current?.element !== element || !element.isConnected) return;
+          const box = element.getBoundingClientRect();
+          const { x, y } = pointer.current;
+          const near = new DOMRect(x - POINTER_ROOM, y - POINTER_ROOM, 2 * POINTER_ROOM, 2 * POINTER_ROOM);
+          setTip({ text, anchor: fromPointer && box.height > TALL ? near : box });
         },
         fromPointer ? HOVER_DELAY : FOCUS_DELAY,
       );
     }
 
+    /** Position de la souris au moment où la bulle s'affiche. */
+    function onPointerMove(event: PointerEvent) {
+      pointer.current = { x: event.clientX, y: event.clientY };
+    }
+
     function onPointerOver(event: PointerEvent) {
       if (event.pointerType !== "mouse") return;
+      onPointerMove(event);
       const element = (event.target as Element | null)?.closest?.<HTMLElement>("[title]");
       if (element) show(element, true);
     }
@@ -83,6 +101,7 @@ export function TitleTooltips() {
     }
 
     document.addEventListener("pointerover", onPointerOver);
+    document.addEventListener("pointermove", onPointerMove);
     document.addEventListener("pointerout", onPointerOut);
     document.addEventListener("pointerdown", hide, true);
     document.addEventListener("focusin", onFocusIn);
@@ -94,6 +113,7 @@ export function TitleTooltips() {
     return () => {
       hide();
       document.removeEventListener("pointerover", onPointerOver);
+      document.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerout", onPointerOut);
       document.removeEventListener("pointerdown", hide, true);
       document.removeEventListener("focusin", onFocusIn);
@@ -108,7 +128,7 @@ export function TitleTooltips() {
   return createPortal(<TipBubble tip={tip} />, document.body);
 }
 
-/** La bulle : au-dessus de l'élément, en dessous s'il n'y a pas la place, toujours dans la fenêtre. */
+/** La bulle : au-dessus de l'élément (ou de la souris, sur une grande zone), en dessous s'il n'y a pas la place, toujours dans la fenêtre. */
 function TipBubble({ tip }: { tip: Tip }) {
   const ref = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null);

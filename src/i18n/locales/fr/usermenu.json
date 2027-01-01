@@ -4,5 +4,7 @@
   "logout": "Se déconnecter",
   "packages": "Packages",
   "language": "Langue",
-  "guest": "Espace public"
+  "guest": "Espace public",
+  "fullscreen": "Plein écran",
+  "exitFullscreen": "Quitter le plein écran"
 }

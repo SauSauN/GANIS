@@ -49,6 +49,96 @@ export function rowAt(m: Metrics, y: number, total: number) {
   return Math.min(total - 1, Math.max(0, Math.floor(y / m.row))) - m.past;
 }
 
+/**
+ * Défilement qui montre une trame. En largeur : rien si sa colonne est déjà
+ * entière à l'écran, sinon elle est centrée. En hauteur : rien si l'un de ses
+ * événements est visible (ou si elle n'en a pas), sinon le premier vient en
+ * haut. `sticky` : largeur des colonnes fixes de gauche (temps, tension).
+ */
+export function scrollToLane(
+  m: Metrics,
+  column: number,
+  eventRows: number[],
+  sticky: number,
+  view: { left: number; top: number; width: number; height: number },
+) {
+  const visibleWidth = view.width - sticky;
+  const visibleHeight = view.height - HEAD;
+  const x = column * m.lane;
+  const shownX = x >= view.left && x + m.lane <= view.left + visibleWidth;
+  const left = shownX ? view.left : Math.max(0, x - Math.max(0, (visibleWidth - m.lane) / 2));
+
+  const tops = eventRows.map((row) => rowTop(m, row));
+  const shownY = !tops.length || tops.some((y) => y >= view.top && y + m.row <= view.top + visibleHeight);
+  const top = shownY ? view.top : Math.max(0, Math.min(...tops) - Math.round(m.row * 0.35));
+  return { left, top };
+}
+
+/**
+ * Défilement qui montre une case entière : au plus près, ou centrée. Les
+ * colonnes fixes de gauche (`sticky`) et l'en-tête cachent une partie de la vue.
+ */
+export function scrollToCell(
+  m: Metrics,
+  column: number,
+  row: number,
+  center: boolean,
+  sticky: number,
+  view: { left: number; top: number; width: number; height: number },
+) {
+  const along = (start: number, size: number, from: number, length: number) => {
+    if (center || size > length) return Math.max(0, start - (length - size) / 2);
+    if (start < from) return start;
+    return start + size > from + length ? start + size - length : from;
+  };
+  return {
+    left: along(column * m.lane, m.lane, view.left, view.width - sticky),
+    top: along(rowTop(m, row), m.row, view.top, view.height - HEAD),
+  };
+}
+
+/**
+ * Fait défiler en douceur. De très loin, le début du trajet est sauté : on
+ * glisse sur un écran au plus, au lieu de traverser tout le plateau.
+ */
+export function glideTo(scroller: HTMLElement, target: { left: number; top: number }) {
+  const near = (from: number, to: number, screen: number) => (Math.abs(to - from) > screen ? to - Math.sign(to - from) * screen : from);
+  scroller.scrollLeft = near(scroller.scrollLeft, target.left, scroller.clientWidth);
+  scroller.scrollTop = near(scroller.scrollTop, target.top, scroller.clientHeight);
+  scroller.scrollTo({ ...target, behavior: "smooth" });
+}
+
+/** Partie de la scène à dessiner (px) : ce qui est à l'écran, plus une marge. */
+export interface PlotWindow {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+export const EMPTY_WINDOW: PlotWindow = { left: 0, top: 0, right: 0, bottom: 0 };
+
+/** Palier (px) de la fenêtre dessinée, et marge autour de l'écran. */
+const WINDOW_STEP = 300;
+
+export function plotWindow(view: { left: number; top: number; width: number; height: number }): PlotWindow {
+  const before = (v: number) => (Math.floor(v / WINDOW_STEP) - 1) * WINDOW_STEP;
+  const after = (v: number) => (Math.ceil(v / WINDOW_STEP) + 1) * WINDOW_STEP;
+  return { left: before(view.left), top: before(view.top), right: after(view.left + view.width), bottom: after(view.top + view.height) };
+}
+
+/** Le rectangle touche-t-il la partie dessinée ? */
+export function inWindow(w: PlotWindow, x1: number, y1: number, x2: number, y2: number) {
+  return Math.max(x1, x2) >= w.left && Math.min(x1, x2) <= w.right && Math.max(y1, y2) >= w.top && Math.min(y1, y2) <= w.bottom;
+}
+
+/** Lignes affichées (0 = la plus haute) dans la partie dessinée. */
+export function rowsInWindow(w: PlotWindow, rowHeight: number, total: number): number[] {
+  const first = Math.max(0, Math.floor(w.top / rowHeight));
+  const last = Math.min(total - 1, Math.ceil(w.bottom / rowHeight));
+  return Array.from({ length: Math.max(0, last - first + 1) }, (_, i) => first + i);
+}
+
 /** Centre d'une case. */
 export function cellCenter(m: Metrics, column: number, row: number) {
   return { cx: column * m.lane + m.lane / 2, cy: rowTop(m, row) + m.row / 2 };

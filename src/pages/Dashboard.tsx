@@ -1,23 +1,29 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { useDashboardIntent, useRegisterCommands } from "@/lib/commands";
 import { useNavigate } from "react-router-dom";
-import { Archive, ChevronDown, ChevronRight, Clock, FileUp, FolderOpen, Globe, Info, Lock, Plus, Search, Star, Trash2 } from "lucide-react";
+import { Archive, Clock, FileUp, FolderOpen, Globe, History, Info, Lock, Plus, Search, Star, Trash2 } from "lucide-react";
 import { GanixImportDialog } from "@/components/projects/GanixImportDialog";
+import { GanixUnlockDialog } from "@/components/projects/GanixUnlockDialog";
 import { GANIX_OPENED_HERE } from "@/components/projects/GanixOpenListener";
+import { ProjectBackupsDialog } from "@/components/projects/ProjectBackupsDialog";
 import { ProjectCard, ProjectCardSkeleton } from "@/components/projects/ProjectCard";
+import { InfoTip } from "@/components/common/InfoTip";
+import { ProjectsEmpty } from "@/components/projects/ProjectsEmpty";
 import { ProjectTrashList } from "@/components/projects/ProjectTrashList";
 import { SpaceInfoDialog } from "@/components/projects/SpaceInfoDialog";
 import { useSetupStore } from "@/stores/setupStore";
+import { ProjectDeleteDialog } from "@/components/projects/ProjectDeleteDialog";
 import { ProjectFormDialog, type ProjectFormValues } from "@/components/projects/ProjectFormDialog";
 import { StatusBar } from "@/components/layout/StatusBar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
-import { confirmGanixExport } from "@/lib/ganixExport";
+import { askGanixExport } from "@/lib/ganixExport";
 import { errorText } from "@/lib/errors";
+import { fold } from "@/lib/glossary";
+import { announceVisibility } from "@/lib/visibilityNotice";
 import { projectsInSpace, spaceOf } from "@/lib/projectSpace";
 import { showGuideOnce } from "@/lib/shortcuts";
 import { getDashboardListOpen, setDashboardListOpen } from "@/lib/preferences";
@@ -25,14 +31,16 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import { usePendingVisibility } from "@/stores/pendingVisibilityStore";
 import { useProjectStore } from "@/stores/projectStore";
-import { toast } from "@/stores/toastStore";
-import { fileNameOf, notifyError, notifyExported, notifyInfo } from "@/lib/notify";
-import type { GanixImportMode, GanixPreview, Project } from "@/types";
-import { IconSwap } from "@/components/common/IconSwap";
+import { toast, useToastStore } from "@/stores/toastStore";
+import { fileNameOf, notifyError, notifyExported, notifyInfo, notifyFailure } from "@/lib/notify";
+import type { GanixImportMode, GanixInspection, GanixPreview, Project } from "@/types";
 import { SkeletonStatus } from "@/components/ui/skeleton";
 import { ignoreError } from "@/lib/problemReport";
 
 type Filter = "all" | "favorites" | "archived" | "trash";
+
+/** Icône du cadre vide, selon la liste affichée. */
+const EMPTY_ICONS = { all: FolderOpen, favorites: Star, archived: Archive, trash: Trash2, search: Search };
 
 const RECENT_LIMIT = 3;
 
@@ -58,7 +66,7 @@ const RECENT_LIMIT = 3;
 export default function Dashboard() {
   const navigate = useNavigate();
   const needsSetup = useSetupStore((state) => state.needsSetup);
-  const { t } = useTranslation(["dashboard", "projects", "common", "menus"]);
+  const { t } = useTranslation(["dashboard", "projects", "common", "menus", "settings"]);
 
   const user = useAuthStore((state) => state.user);
   const signedIn = user !== null;
@@ -67,6 +75,8 @@ export default function Dashboard() {
   const projects = useProjectStore((state) => state.projects);
   const loading = useProjectStore((state) => state.loading);
   const error = useProjectStore((state) => state.error);
+  const openFailure = useProjectStore((state) => state.openFailure);
+  const clearOpenFailure = useProjectStore((state) => state.clearOpenFailure);
   const fetchProjects = useProjectStore((state) => state.fetchProjects);
   const createProject = useProjectStore((state) => state.createProject);
   const updateProject = useProjectStore((state) => state.updateProject);
@@ -98,6 +108,8 @@ export default function Dashboard() {
   const [editing, setEditing] = useState<Project | null>(null);
   const [deleting, setDeleting] = useState<Project | null>(null);
   const [deletingBusy, setDeletingBusy] = useState(false);
+  /** Projet dont les copies de sécurité sont affichées. */
+  const [backupsOf, setBackupsOf] = useState<Project | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   // Retours d'action (erreurs, export, import) : en notification, pas dans
   // la page, pour que rien ne bouge.
@@ -112,6 +124,8 @@ export default function Dashboard() {
   /** Import .ganix : vérification en cours, puis aperçu à confirmer. */
   const [inspecting, setInspecting] = useState(false);
   const [preview, setPreview] = useState<GanixPreview | null>(null);
+  /** `.ganix` protégé dont on attend le mot de passe. */
+  const [lockedFile, setLockedFile] = useState<string | null>(null);
 
   /** Guide de démarrage : ouvert une seule fois, à la première visite. */
   useEffect(() => {
@@ -146,12 +160,7 @@ export default function Dashboard() {
     if (!pendingVisibility) return;
 
     setVisibility(pendingVisibility.projectId, "private", pendingVisibility.confirmName)
-      .then((project) =>
-        toast({
-          tone: "success",
-          message: t("projects:visibility.madePrivate", { name: project.name }),
-        }),
-      )
+      .then(announceVisibility)
       .catch((e) =>
         toast({
           tone: "error",
@@ -172,7 +181,7 @@ export default function Dashboard() {
   );
 
   const visible = useMemo(() => {
-    const query = search.trim().toLowerCase();
+    const query = fold(search.trim());
 
     return (filter === "trash" ? scopedTrash : scoped)
       .filter((project) => {
@@ -183,7 +192,7 @@ export default function Dashboard() {
         }
         return !project.isArchived;
       })
-      .filter((project) => query === "" || project.name.toLowerCase().includes(query) || project.description.toLowerCase().includes(query))
+      .filter((project) => query === "" || fold(project.name).includes(query) || fold(project.description).includes(query))
       .sort((a, b) => (filter === "trash" ? (b.deletedAt ?? "").localeCompare(a.deletedAt ?? "") : b.updatedAt.localeCompare(a.updatedAt)));
   }, [scoped, scopedTrash, filter, search]);
 
@@ -195,6 +204,9 @@ export default function Dashboard() {
         .slice(0, RECENT_LIMIT),
     [scoped],
   );
+
+  /** Projet qui ne s'est pas ouvert, s'il est toujours dans cet espace. */
+  const unopened = scoped.find((project) => project.id === openFailure?.projectId);
 
   const searching = search.trim() !== "";
 
@@ -228,7 +240,7 @@ export default function Dashboard() {
     try {
       await task();
     } catch (e) {
-      setActionError(errorText(e, "dashboard:errors.actionFailed"));
+      notifyFailure(e, errorText(e, "dashboard:errors.actionFailed"), "dashboard", () => run(project, task));
     } finally {
       setBusyId(null);
     }
@@ -245,17 +257,47 @@ export default function Dashboard() {
     }
   }
 
+  /** Projet remis à l'état d'une copie : il peut s'ouvrir de nouveau. */
+  function handleRestored() {
+    setBackupsOf(null);
+    clearOpenFailure();
+    // Le message d'échec n'a plus lieu d'être.
+    useToastStore.getState().clear();
+    void fetchProjects();
+  }
+
   /** Exporte un projet en `<nom du projet>.ganix`. */
   function handleExport(project: Project) {
     void run(project, async () => {
-      if (!(await confirmGanixExport(project))) return;
+      const choice = await askGanixExport(project);
+      if (!choice) return;
 
-      const path = await api.exportProject(project.id, t("projects:ganix.export.dialogTitle"));
+      const path = await api.exportProject(project.id, t("projects:ganix.export.dialogTitle"), choice.password);
 
       if (path) {
-        notifyExported(`${t("projects:ganix.export.done", { file: fileNameOf(path) })}\n${t("projects:ganix.export.notEncrypted")}`, path, "dashboard");
+        notifyExported(
+          `${t("projects:ganix.export.done", { file: fileNameOf(path) })}\n${t(choice.password ? "projects:ganix.export.protected" : "projects:ganix.export.notEncrypted")}`,
+          path,
+          "dashboard",
+        );
       }
     });
+  }
+
+  /** Montre l'aperçu, ou demande d'abord le mot de passe du fichier. */
+  function showInspection(result: GanixInspection | null) {
+    if (result?.kind === "preview") setPreview(result.preview);
+    if (result?.kind === "locked") setLockedFile(result.fileName);
+  }
+
+  async function handleUnlock(password: string) {
+    setPreview(await api.unlockGanix(password));
+    setLockedFile(null);
+  }
+
+  function handleCancelUnlock() {
+    void api.forgetLockedGanix().catch(ignoreError);
+    setLockedFile(null);
   }
 
   /** Choisit un `.ganix`, le fait vérifier puis montre l'aperçu. */
@@ -269,7 +311,7 @@ export default function Dashboard() {
 
     try {
       const result = await api.inspectGanix(t("projects:ganix.import.dialogTitle"));
-      setPreview(result);
+      showInspection(result);
     } catch (e) {
       setActionError(errorText(e, "projects:ganix.import.failed"));
     } finally {
@@ -281,7 +323,7 @@ export default function Dashboard() {
   async function checkOpenedGanix() {
     try {
       const result = await api.takeOpenedGanix();
-      if (result) setPreview(result);
+      showInspection(result);
     } catch (e) {
       setActionError(errorText(e, "projects:ganix.import.failed"));
     }
@@ -294,6 +336,22 @@ export default function Dashboard() {
     const onOpened = () => void checkOpenedGanix();
     window.addEventListener(GANIX_OPENED_HERE, onOpened);
     return () => window.removeEventListener(GANIX_OPENED_HERE, onOpened);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signedIn]);
+
+  // Copies externes en retard d'une semaine : rappel à l'arrivée ici.
+  useEffect(() => {
+    if (!signedIn) return;
+    api.getExternalBackup().then((status) => {
+      if (!status?.overdue) return;
+      toast({
+        tone: "error",
+        message: t("settings:saving.external.overdue"),
+        key: "external-backup-overdue",
+        duration: 20000,
+        action: { label: t("settings:saving.external.openSettings"), run: () => navigate("/settings?section=saving") },
+      });
+    }, ignoreError);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signedIn]);
 
@@ -378,7 +436,7 @@ export default function Dashboard() {
     navigate(`/workspace/${created.id}`);
   }
 
-  async function handleConfirmDelete() {
+  async function handleConfirmDelete(confirmName?: string) {
     if (!deleting) return;
 
     setDeletingBusy(true);
@@ -386,7 +444,7 @@ export default function Dashboard() {
 
     try {
       const removed = deleting;
-      await deleteProject(removed.id);
+      await deleteProject(removed.id, confirmName);
       setDeleting(null);
       toast({
         tone: "success",
@@ -434,6 +492,7 @@ export default function Dashboard() {
           )
         }
         onEdit={openEditDialog}
+        onBackups={setBackupsOf}
         onDuplicate={(item) => void run(item, () => duplicateProject(item.id))}
         onExport={handleExport}
         onDelete={setDeleting}
@@ -555,13 +614,38 @@ export default function Dashboard() {
 
           {/* Erreurs */}
           {error && (
-            <div role="alert" className="mt-6 rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-              {error}
+            <div
+              role="alert"
+              className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+            >
+              <p className="min-w-0 flex-1 basis-80">{error}</p>
+              <Button type="button" variant="outline" className="text-foreground" onClick={() => void fetchProjects()}>
+                {t("common:actions.retry")}
+              </Button>
             </div>
           )}
 
-          {/* Filtres avec compteurs */}
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Projet qui ne s'ouvre pas : pourquoi, et une issue. */}
+          {openFailure && unopened && (
+            <div
+              role="alert"
+              className="mt-6 flex flex-wrap items-center gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+            >
+              <div className="min-w-0 flex-1 basis-80">
+                <p className="font-medium">{t("openFailure.title", { name: unopened.name })}</p>
+                <p>{openFailure.message}</p>
+              </div>
+              {openFailure.damaged && (
+                <Button type="button" variant="outline" className="text-foreground" onClick={() => setBackupsOf(unopened)}>
+                  <History className="mr-2 h-4 w-4" />
+                  {t("openFailure.restore")}
+                </Button>
+              )}
+            </div>
+          )}
+
+          {/* Quels projets montrer : quatre grands boutons sur toute la largeur, chacun avec son nombre. */}
+          <div role="group" aria-label={t("filters.label")} className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
             {filters.map(({ id, label, count, icon: Icon }) => (
               <button
                 key={id}
@@ -572,17 +656,13 @@ export default function Dashboard() {
                   // Choisir un filtre déplie la liste pour en montrer le résultat.
                   setListOpen(true);
                 }}
-                className="text-left"
+                className={cn(
+                  "flex h-20 min-w-0 items-center gap-3 rounded-xl border px-5 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                  filter === id ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-accent/50",
+                )}
               >
-                <Card className={cn("transition-colors hover:bg-accent/50", filter === id && "ring-2 ring-primary")}>
-                  <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">{label}</CardTitle>
-                    <Icon className="h-4 w-4 text-muted-foreground" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold">{count}</div>
-                  </CardContent>
-                </Card>
+                <Icon className={cn("size-5 shrink-0", filter !== id && "text-muted-foreground")} aria-hidden="true" />
+                <span className="min-w-0 flex-1 truncate text-base font-medium">{label}</span> <span className="text-2xl font-bold tabular-nums">{count}</span>
               </button>
             ))}
           </div>
@@ -600,32 +680,33 @@ export default function Dashboard() {
 
           {/* Liste des projets (repliable) */}
           <section className="mt-8">
-            <h2 className="mb-4 text-lg font-semibold">
-              {searching || scoped.length === 0 ? (
-                // Liste forcément ouverte (recherche, aucun projet) : pas de bouton.
-                <span className="flex items-center gap-2">
-                  {listTitle}
-                  <span className="text-sm font-normal text-muted-foreground">({visible.length})</span>
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  aria-expanded={listOpen}
-                  aria-controls={listOpen ? "projects-list" : undefined}
-                  title={listOpen ? t("list.collapse") : t("list.expand")}
-                  onClick={toggleList}
-                  className="flex items-center gap-2 rounded-md text-left transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <IconSwap state={listOpen}>
-                    {listOpen ? <ChevronDown className="h-5 w-5 shrink-0" /> : <ChevronRight className="h-5 w-5 shrink-0" />}
-                  </IconSwap>
+            <div className="mb-4 flex items-center gap-2">
+              <h2 className="text-lg font-semibold">
+                {searching || scoped.length === 0 ? (
+                  // Liste forcément ouverte (recherche, aucun projet) : pas de bouton.
+                  <span className="flex items-center gap-2">
+                    {listTitle}
+                    <span className="text-sm font-normal text-muted-foreground">({visible.length})</span>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    aria-expanded={listOpen}
+                    aria-controls={listOpen ? "projects-list" : undefined}
+                    title={listOpen ? t("list.collapse") : t("list.expand")}
+                    onClick={toggleList}
+                    className="flex items-center gap-2 rounded-md text-left transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <DisclosureIcon open={listOpen} className="size-5" />
 
-                  {listTitle}
+                    {listTitle}
 
-                  <span className="text-sm font-normal text-muted-foreground">({visible.length})</span>
-                </button>
-              )}
-            </h2>
+                    <span className="text-sm font-normal text-muted-foreground">({visible.length})</span>
+                  </button>
+                )}
+              </h2>
+              {filter === "trash" && visible.length > 0 && <InfoTip>{t("trash.intro")}</InfoTip>}
+            </div>
 
             {listVisible && filter === "trash" && (
               <div id="projects-list">
@@ -642,28 +723,7 @@ export default function Dashboard() {
                     ))}
                   </SkeletonStatus>
                 ) : visible.length === 0 ? (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>{emptyTitle}</CardTitle>
-                      <CardDescription>{emptyDescription}</CardDescription>
-                    </CardHeader>
-                    {filter === "all" && !searching && projects.length === 0 && (
-                      <CardContent>
-                        <div className="flex flex-wrap gap-2">
-                          <Button onClick={openCreateDialog}>
-                            <Plus />
-                            {t("empty.createFirst")}
-                          </Button>
-                          {signedIn && (
-                            <Button variant="outline" disabled={inspecting} onClick={() => void handleInspect()}>
-                              <FileUp className="mr-2 h-4 w-4" />
-                              {t("projects:ganix.import.button")}
-                            </Button>
-                          )}
-                        </div>
-                      </CardContent>
-                    )}
-                  </Card>
+                  <ProjectsEmpty icon={EMPTY_ICONS[listMode]} title={emptyTitle} description={emptyDescription} />
                 ) : (
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 min-[137.5rem]:grid-cols-5">{visible.map(renderCard)}</div>
                 )}
@@ -677,32 +737,18 @@ export default function Dashboard() {
       <ProjectFormDialog open={formOpen} onOpenChange={setFormOpen} project={editing} onSubmit={handleSubmit} />
 
       {/* Import .ganix : aperçu et confirmation */}
+      <ProjectBackupsDialog project={backupsOf} onClose={() => setBackupsOf(null)} onRestored={handleRestored} />
+
+      {lockedFile !== null && <GanixUnlockDialog fileName={lockedFile} onUnlock={handleUnlock} onCancel={handleCancelUnlock} />}
       <GanixImportDialog preview={preview} onConfirm={handleConfirmImport} onCancel={handleCancelImport} />
 
       {/* Confirmation de suppression */}
-      <Dialog
-        role="alertdialog"
-        open={deleting !== null}
-        onOpenChange={(open) => {
-          if (!open && !deletingBusy) setDeleting(null);
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("delete.title")}</DialogTitle>
-            <DialogDescription>{t("delete.description", { name: deleting?.name ?? "" })}</DialogDescription>
-          </DialogHeader>
-
-          <DialogFooter className="mt-6 gap-2">
-            <Button type="button" variant="outline" onClick={() => setDeleting(null)} disabled={deletingBusy}>
-              {t("common:actions.cancel")}
-            </Button>
-            <Button type="button" variant="destructive" onClick={() => void handleConfirmDelete()} disabled={deletingBusy}>
-              {deletingBusy ? t("delete.deleting") : t("delete.confirm")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ProjectDeleteDialog
+        project={deleting}
+        busy={deletingBusy}
+        onCancel={() => setDeleting(null)}
+        onConfirm={(confirmName) => void handleConfirmDelete(confirmName)}
+      />
 
       <StatusBar />
     </div>

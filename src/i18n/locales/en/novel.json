@@ -86,6 +86,10 @@
     "reading": "About {{minutes}} min of reading"
   },
   "progress": {
+    "tabs": {
+      "goals": "Goals",
+      "elements": "Progress"
+    },
     "manuscript": "Manuscript",
     "goal": "Novel goal",
     "goalPlaceholder": "0",
@@ -98,11 +102,12 @@
     "all": "All",
     "element": "Element",
     "words": "Words",
+    "actions": "Actions",
+    "more": "Edit {{name}}",
+    "goalWords": "Goal (words)",
     "goalColumn": "Goal",
     "statusColumn": "State",
-    "narration": "Narration",
     "pov": "Point of view",
-    "povMissing": "—",
     "personChange": "Person differs from the rest of the novel ({{usual}})",
     "tenseChange": "Tense differs from the rest of the novel ({{usual}})",
     "narrationSummary": "Most frequent narration: {{person}}, {{tense}}.",
@@ -119,7 +124,9 @@
     "beyond": "Beyond the goal",
     "editGoal": "Change the goal",
     "setGoal": "Set a goal",
-    "reachedTimes": "Goal reached ({{times}} × the goal)"
+    "reachedTimes": "Goal reached ({{times}} × the goal)",
+    "expand": "Expand {{name}}",
+    "collapse": "Collapse {{name}}"
   },
   "editorial": {
     "intro": "The texts that present the novel to a publisher or agent. Independent from the synopsis.",
@@ -151,7 +158,7 @@
   "today": {
     "title": "Today",
     "goal": "Daily goal",
-    "goalPlaceholder": "0",
+    "editGoal": "Edit the daily goal",
     "reached": "Today's goal reached",
     "celebrate_one": "Today's goal reached: {{words}} words. Well done, {{count}} day in a row.",
     "celebrate_other": "Today's goal reached: {{words}} words. Well done, {{count}} days in a row.",
@@ -199,8 +206,9 @@
     "done_other": "{{count}} replacements · {{scenes}}",
     "undo": "Undo",
     "undone": "Replacement undone.",
+    "kept_one": "Text changed since, so kept: {{names}}. The old one is in its versions.",
+    "kept_other": "Texts changed since, so kept: {{names}}. The old ones are in their versions.",
     "versionName": "Before “{{from}}” → “{{to}}”",
-    "hint": "Scene text only. A version of each changed scene is kept.",
     "unsaved": "Could not save: {{names}}",
     "empty": "(removed)"
   },

@@ -9,7 +9,6 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, ApiError } from "@/lib/api";
-import { RECOVERY_KEY_ENABLED } from "@/lib/recoveryKey";
 import { useAuthStore } from "@/stores/authStore";
 import { useSetupStore } from "@/stores/setupStore";
 
@@ -149,10 +148,10 @@ export default function Setup() {
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder={t("username.placeholder")}
               />
-              <FieldError id={validation.errorId("username")} issue={validation.shown("username")} />
               <p id="setup-username-hint" className="text-xs text-muted-foreground">
                 {t("username.hint")}
               </p>
+              <FieldError id={validation.errorId("username")} issue={validation.shown("username")} />
             </div>
 
             <div className="space-y-2">
@@ -177,11 +176,10 @@ export default function Setup() {
                 {...validation.fieldProps("password", "setup-password-hint")}
                 onChange={(e) => setPassword(e.target.value)}
               />
-              <FieldError id={validation.errorId("password")} issue={validation.shown("password")} />
               <p id="setup-password-hint" className="text-xs text-muted-foreground">
                 {t("password.hint")}
-                {!RECOVERY_KEY_ENABLED && <> {t("password.warning")}</>}
               </p>
+              <FieldError id={validation.errorId("password")} issue={validation.shown("password")} />
             </div>
 
             <div className="space-y-2">
@@ -193,17 +191,11 @@ export default function Setup() {
                 {...validation.fieldProps("confirm")}
                 onChange={(e) => setConfirm(e.target.value)}
               />
-              <FieldError id={validation.errorId("confirm")} issue={validation.shown("confirm")} />
+              <FieldError id={validation.errorId("confirm")} issue={validation.shown("confirm")} formError={errorMessage} />
             </div>
-
-            {errorMessage && (
-              <p role="alert" className="text-sm text-destructive">
-                {errorMessage}
-              </p>
-            )}
           </CardContent>
 
-          <CardFooter className="mt-4">
+          <CardFooter className="mt-5.5">
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? t("submitting") : t("submit")}
             </Button>

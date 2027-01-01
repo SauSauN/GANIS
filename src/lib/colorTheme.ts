@@ -154,6 +154,9 @@ export function paletteToVars(palette: ThemePalette): Record<string, string> {
     // Bordure des champs : elle seule les délimite, donc au moins 3:1 sur
     // les fonds (WCAG 1.4.11). Les séparateurs (--border) restent discrets.
     "--input": visibleOn(p.border, [p.background, p.card]),
+    // Interrupteur éteint : gris neutre quel que soit le thème (teinté, il
+    // paraîtrait allumé), visible sur les fonds comme la bordure des champs.
+    "--switch-off": visibleOn(luminance(p.background) < 0.2 ? "#6B6B6B" : "#949494", [p.background, p.card]),
     "--ring": p.primary,
     "--chart-1": p.primary,
     "--chart-2": `color-mix(in oklab, ${p.primary} 65%, ${p.background})`,

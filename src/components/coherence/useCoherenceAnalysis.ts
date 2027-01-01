@@ -64,7 +64,7 @@ export function useCoherenceAnalysis(projectId: string) {
   const people = useWorldEntries(projectId, "people");
   const magic = useWorldEntries(projectId, "magic");
   const world = { item, species, faction, people, magic };
-  const { settings, loaded: settingsLoaded, change } = useCoherenceSettings(projectId);
+  const { settings, loaded: settingsLoaded, error: settingsError, change } = useCoherenceSettings(projectId);
 
   const untitled = t("untitled");
 
@@ -163,6 +163,8 @@ export function useCoherenceAnalysis(projectId: string) {
   return {
     loading,
     failed,
+    /** Repères et règles illisibles : rien ne s'enregistre par-dessus. */
+    settingsError,
     result,
     snapshot,
     settings,

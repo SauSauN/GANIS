@@ -1,6 +1,7 @@
 import i18n from "@/i18n";
 import { create } from "zustand";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
+import { forgetProjectSaves } from "@/lib/saveQueue";
 import { forgetSessionCaches } from "@/lib/sessionCache";
 import { useCharacterStore } from "@/stores/characterStore";
 import { useLocationStore } from "@/stores/locationStore";
@@ -17,9 +18,16 @@ import { useTrashStore } from "@/stores/trashStore";
 import { useStructureStore } from "@/stores/structureStore";
 import { useSynopsisStore } from "@/stores/synopsisStore";
 import { useProjectLogoStore } from "@/stores/projectLogoStore";
-import type { GanixImportMode, GanixImportOutcome, Project, ProjectStatus, ProjectType, ProjectVisibility } from "@/types";
-import { messageOf } from "@/stores/helpers";
+import type { GanixImportMode, GanixImportOutcome, Project, ProjectStatus, ProjectType, ProjectVisibility, VisibilityChange } from "@/types";
+import { createReader, messageOf } from "@/stores/helpers";
 import { ignoreError } from "@/lib/problemReport";
+
+export interface OpenFailure {
+  projectId: string;
+  message: string;
+  /** Sa base est abîmée ou a disparu : une copie est proposée. */
+  damaged: boolean;
+}
 
 interface CreateProjectInput {
   name: string;
@@ -49,9 +57,12 @@ interface ProjectState {
   query: string;
   loading: boolean;
   error: string | null;
+  /** Dernier projet qui ne s'est pas ouvert, jusqu'à une ouverture réussie. */
+  openFailure: OpenFailure | null;
 
   setQuery: (query: string) => void;
   clearError: () => void;
+  clearOpenFailure: () => void;
 
   fetchProjects: () => Promise<void>;
 
@@ -65,10 +76,11 @@ interface ProjectState {
    * Rend un projet privé ou public (connexion nécessaire). Public → privé :
    * `confirmName` reprend le nom du projet, retapé par l'utilisateur.
    */
-  setVisibility: (id: string, visibility: ProjectVisibility, confirmName?: string) => Promise<Project>;
+  setVisibility: (id: string, visibility: ProjectVisibility, confirmName?: string) => Promise<VisibilityChange>;
 
   /** Place un projet dans la corbeille (30 jours). */
-  deleteProject: (id: string) => Promise<void>;
+  /** `confirmName` : nom retapé, exigé pour un projet public. */
+  deleteProject: (id: string, confirmName?: string) => Promise<void>;
 
   /** Projets dans la corbeille (chargés à la demande). */
   trash: Project[];
@@ -94,16 +106,25 @@ interface ProjectState {
   reset: () => void;
 }
 
-const initial: Pick<ProjectState, "projects" | "currentProjectId" | "lastProjectId" | "query" | "loading" | "error" | "trash" | "trashLoading"> = {
+const initial: Pick<
+  ProjectState,
+  "projects" | "currentProjectId" | "lastProjectId" | "query" | "loading" | "error" | "openFailure" | "trash" | "trashLoading"
+> = {
   projects: [],
   currentProjectId: null,
   lastProjectId: null,
   query: "",
   loading: false,
   error: null,
+  openFailure: null,
   trash: [],
   trashLoading: false,
 };
+
+/** Vrai si la base du projet est abîmée ou a disparu. */
+function isDamaged(error: unknown): boolean {
+  return error instanceof ApiError && (error.key === "project.dataMissing" || error.key === "project.dataUnreadable");
+}
 
 /** Remplace un projet existant ou l'ajoute en tête de liste. */
 function upsert(projects: Project[], project: Project): Project[] {
@@ -112,17 +133,19 @@ function upsert(projects: Project[], project: Project): Project[] {
   return exists ? projects.map((item) => (item.id === project.id ? project : item)) : [project, ...projects];
 }
 
+const projectReader = createReader(() => [useProjectStore.getState().projects]);
+const trashReader = createReader(() => [useProjectStore.getState().trash]);
+
 export const useProjectStore = create<ProjectState>((set, get) => {
-  /** Enregistre l'erreur dans le store puis la relance. */
+  /**
+   * Action refusée : l'erreur est relancée, et l'écran qui l'a demandée
+   * l'affiche. `error` ne garde que la lecture de la liste, sinon le même
+   * échec s'afficherait deux fois sur le tableau de bord.
+   */
   function fail(error: unknown, fallback: string): never {
-    const message = messageOf(error, fallback);
+    set({ loading: false });
 
-    set({
-      loading: false,
-      error: message,
-    });
-
-    throw error instanceof Error ? error : new Error(message);
+    throw error instanceof Error ? error : new Error(messageOf(error, fallback));
   }
 
   return {
@@ -136,26 +159,25 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       set({ error: null });
     },
 
+    clearOpenFailure: () => {
+      set({ openFailure: null });
+    },
+
     fetchProjects: async () => {
       set({
         loading: true,
         error: null,
       });
 
-      try {
-        const projects = await api.listProjects();
-
-        set({
-          projects,
-          loading: false,
-          error: null,
-        });
-      } catch (error) {
-        set({
-          loading: false,
-          error: messageOf(error, i18n.t("errors:load.projects")),
-        });
-      }
+      await projectReader.read(
+        () => api.listProjects(),
+        (projects) => {
+          set({ projects, loading: false, error: null });
+        },
+        (error) => {
+          set({ loading: false, error: messageOf(error, i18n.t("errors:load.projects")) });
+        },
+      );
     },
 
     createProject: async (input) => {
@@ -241,15 +263,15 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       });
 
       try {
-        const project = await api.setProjectVisibility(id, visibility, confirmName);
+        const change = await api.setProjectVisibility(id, visibility, confirmName);
 
         set((state) => ({
-          projects: upsert(state.projects, project),
+          projects: upsert(state.projects, change.project),
           loading: false,
           error: null,
         }));
 
-        return project;
+        return change;
       } catch (error) {
         return fail(error, i18n.t("errors:load.visibility"));
       }
@@ -261,6 +283,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       // Remplacement : les données gardées en mémoire pour ce projet sont
       // périmées et seront relues à la prochaine ouverture.
       if (outcome.backup) {
+        forgetProjectSaves(outcome.project.id);
         useSynopsisStore.getState().reset();
         useProjectLogoStore.getState().reset();
         useCharacterStore.getState().reset();
@@ -290,14 +313,14 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       return outcome;
     },
 
-    deleteProject: async (id) => {
+    deleteProject: async (id, confirmName) => {
       set({
         loading: true,
         error: null,
       });
 
       try {
-        await api.deleteProject(id);
+        await api.deleteProject(id, confirmName);
 
         set((state) => ({
           projects: state.projects.filter((project) => project.id !== id),
@@ -316,13 +339,16 @@ export const useProjectStore = create<ProjectState>((set, get) => {
     fetchTrash: async () => {
       set({ trashLoading: true });
 
-      try {
-        const trash = await api.listProjectTrash();
-        set({ trash, trashLoading: false });
-      } catch (error) {
-        set({ trashLoading: false });
-        throw error;
-      }
+      await trashReader.read(
+        () => api.listProjectTrash(),
+        (trash) => {
+          set({ trash, trashLoading: false });
+        },
+        (error) => {
+          set({ trashLoading: false });
+          throw error;
+        },
+      );
     },
 
     restoreProjects: async (ids) => {
@@ -368,11 +394,17 @@ export const useProjectStore = create<ProjectState>((set, get) => {
           currentProjectId: id,
           lastProjectId: id,
           error: null,
+          openFailure: null,
         }));
 
         return project;
       } catch (error) {
-        return fail(error, i18n.t("errors:load.openProject"));
+        // Gardé à part de `error`, effacé à chaque lecture de la liste : le
+        // tableau de bord explique ainsi l'échec même en y revenant.
+        set({
+          openFailure: { projectId: id, message: messageOf(error, i18n.t("errors:load.openProject")), damaged: isDamaged(error) },
+        });
+        throw error;
       }
     },
 
@@ -421,6 +453,8 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       // Caches d'images déchiffrées et autres stores inscrits (manga, série…).
       forgetSessionCaches();
 
+      projectReader.cancel();
+      trashReader.cancel();
       set(initial);
     },
   };

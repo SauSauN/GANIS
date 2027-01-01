@@ -26,8 +26,8 @@
           "Créé sans compte, un projet est public : il n'est pas chiffré, et toute personne utilisant GANIS sur cet ordinateur peut l'ouvrir, le modifier ou le supprimer.",
           "Créé une fois connecté, un projet est privé : chiffré et visible seulement depuis votre compte.",
           "Pour changer : paramètres du projet › Statut et organisation › Visibilité.",
-          "Rendre privé un projet public demande de se connecter et de retaper son nom : il disparaît alors de l'espace public pour les autres. Rendre public un projet privé demande une confirmation : il n'est plus chiffré.",
-          "Supprimer définitivement un projet public (corbeille) demande de retaper son nom, car les autres personnes de cet ordinateur le perdent aussi."
+          "Rendre privé un projet public demande de se connecter et de retaper son nom : il disparaît alors de l'espace public pour les autres. Ses anciennes copies de sécurité ne peuvent plus être restaurées : GANIS en fait une nouvelle aussitôt. Rendre public un projet privé demande une confirmation : il n'est plus chiffré.",
+          "Supprimer un projet public demande de retaper son nom, au moment de le mettre à la corbeille puis de l'effacer définitivement, car les autres personnes de cet ordinateur le perdent aussi."
         ]
       },
       "layout": {
@@ -156,9 +156,10 @@
         "text": "Exportez un projet en fichier .ganix pour le sauvegarder ou l'ouvrir sur un autre ordinateur.",
         "points": [
           "Fichier › Exporter le projet (.ganix), ou l'icône de téléchargement sur la carte du projet.",
-          "Le fichier .ganix n'est pas chiffré : rangez-le en lieu sûr.",
+          "À l'export, vous pouvez protéger le fichier par un mot de passe. Sans mot de passe, il n'est pas chiffré : rangez-le en lieu sûr.",
           "« Importer un projet » (avec un compte) l'ajoute à votre espace privé, ou remplace un projet existant après une sauvegarde.",
-          "Dupliquez un projet pour essayer une variante sans toucher à l'original."
+          "Dupliquez un projet pour essayer une variante sans toucher à l'original.",
+          "Pour reprendre seulement quelques fiches dans un autre projet : Projet › Exporter des données, puis, dans l'autre projet, Projet › Importer un paquet."
         ]
       },
       "personalize": {
@@ -176,7 +177,9 @@
         "text": "Tout se fait aussi au clavier.",
         "points": [
           "Ctrl+N créer, Ctrl+S enregistrer, Ctrl+W fermer l'onglet.",
-          "Ctrl+Tab changer d'onglet, Ctrl+K tout retrouver.",
+          "Ctrl+Tab changer d'onglet, Ctrl+1 à 8 aller à un onglet, Ctrl+K tout retrouver.",
+          "Alt+PgSuiv et Alt+PgPréc passer au chapitre ou à la scène d'à côté.",
+          "Ctrl+P ouvrir un élément par son nom, Ctrl+Maj+N noter une idée, Ctrl+Maj+F ne garder que le texte à l'écran.",
           "Alt ou F10 donne le clavier à la barre de menus.",
           "La liste complète : Aide › Raccourcis clavier (Ctrl+/)."
         ]
@@ -198,6 +201,14 @@
       "reopenTab": "Rouvrir l'onglet fermé",
       "nextTab": "Onglet suivant",
       "previousTab": "Onglet précédent",
+      "quickNote": "Nouvelle note rapide",
+      "quickOpen": "Ouvrir un élément par son nom",
+      "focusMode": "Mode concentration",
+      "exportProject": "Exporter le projet",
+      "nextNode": "Chapitre ou scène suivant",
+      "previousNode": "Chapitre ou scène précédent",
+      "replace": "Rechercher et remplacer",
+      "settings": "Paramètres généraux",
       "guide": "Guide de démarrage",
       "shortcuts": "Raccourcis clavier",
       "palette": "Palette de commandes",
@@ -209,9 +220,12 @@
     "reference": {
       "undoDeletion": "Annuler une suppression",
       "panelNavigate": "Panneau du milieu : se déplacer",
+      "panelRename": "Panneau du milieu : renommer",
       "panelTree": "Panneau du milieu : replier un dossier",
       "escape": "Fermer une fenêtre ou un menu",
       "quit": "Quitter GANIS",
+      "goToTab": "Aller à l'onglet 1 à 8",
+      "lastTab": "Aller au dernier onglet",
       "moveTab": "Déplacer l'onglet",
       "tabMenu": "Menu de l'onglet",
       "undo": "Annuler",
@@ -256,7 +270,24 @@
       "failed": "Vérification impossible : pas de connexion, ou le serveur ne répond pas. Réessayez plus tard.",
       "openFailed": "La page de téléchargement n'a pas pu s'ouvrir.",
       "auto": "Vérifier au démarrage (au plus une fois par jour)",
-      "privacy": "C'est la seule connexion de GANIS : elle lit seulement le numéro de la dernière version sur {{host}}. Rien n'est envoyé sur votre compte ni vos projets, et rien ne s'installe tout seul."
+      "privacy": "GANIS ne fait que lire le numéro de la dernière version sur {{host}}. Si vous choisissez de l'installer, il la télécharge depuis github.com. Rien n'est envoyé sur votre compte ni vos projets, et rien ne s'installe tout seul.",
+      "installVersion": "Installer la version {{version}}",
+      "installShort": "Installer",
+      "install": {
+        "title": "Installer GANIS {{version}}",
+        "text": "GANIS enregistre votre travail, fait une copie de sécurité de vos projets, télécharge la nouvelle version et vérifie qu'elle est authentique. Il se ferme ensuite, s'installe et se relance. Si une étape échoue, rien n'est installé.",
+        "confirm": "Installer et redémarrer",
+        "later": "Plus tard",
+        "saving": "Enregistrement de votre travail…",
+        "backup": "Copie de sécurité de vos projets…",
+        "download": "Téléchargement…",
+        "downloadPercent": "Téléchargement… {{percent}} %",
+        "install": "Installation : GANIS va se fermer…",
+        "progress": "Avancement de la mise à jour",
+        "failedTitle": "La version {{version}} n'a pas été installée",
+        "failedText": "Votre version actuelle et vos projets n'ont pas changé.",
+        "manual": "Télécharger à la main"
+      }
     }
   },
   "whatsNew": {
@@ -275,7 +306,8 @@
           "Édition › Coller fonctionne depuis le menu.",
           "Nouveau : Aide › Signaler un problème, pour copier les informations techniques utiles.",
           "Les messages d'enregistrement (réussite ou échec) s'affichent en notification en bas de l'écran : la page ne bouge plus.",
-          "Double-clic : sur une ligne du plan, de l'avancement ou de l'historique, et dans le sommaire de lecture, il ouvre la fiche ; sur l'en-tête d'une piste de la trame, il la renomme."
+          "Double-clic : sur une ligne du plan, de l'avancement ou de l'historique, et dans le sommaire de lecture, il ouvre la fiche ; sur l'en-tête d'une piste de la trame, il la renomme.",
+          "Nouveau : Projet › Exporter des données, pour reprendre des personnages, des lieux ou d'autres fiches dans un autre projet sans les ressaisir."
         ]
       }
     }
@@ -454,7 +486,7 @@
         "items": [
           "Le texte s'écrit dans la fiche de chaque scène (carte « Texte »), ou vient d'un document Word ou texte rangé sur la scène. La carte « Écriture » de la scène note son objectif de mots, son état de rédaction, son point de vue et sa narration (personne, temps).",
           "Roman › Manuscrit : tout le livre d'un seul tenant, dans l'ordre du plan, avec sommaire, nombre de mots et temps de lecture. Il s'exporte en Word, PDF ou texte.",
-          "Roman › Progression : mots par chapitre, objectif du roman et mots restants, états de rédaction, point de vue. Les scènes dont la narration s'écarte du reste du roman (autre personne, autre temps) sont signalées.",
+          "Manuscrit › Suivi de rédaction a deux onglets. « Objectifs » : mots écrits face à l'objectif du roman, mots du jour. « Avancement » : mots par chapitre, états de rédaction. Les scènes dont la narration s'écarte du reste du roman (autre personne, autre temps) sont signalées.",
           "« Aujourd'hui » suit votre objectif de mots par jour, la séance en cours (« Nouvelle séance » repart de zéro), les jours d'affilée et les 30 derniers jours. La barre d'état affiche les mots écrits dans la journée.",
           "Roman › Remplacer corrige un nom ou un mot dans le texte de toutes les scènes (casse, mot entier). Cochez les occurrences à remplacer : une version de chaque scène modifiée est gardée, et « Annuler » défait tout le remplacement.",
           "Roman › Importer reprend un fichier Word (.docx), Markdown (.md) ou texte (.txt) et le découpe en parties, chapitres et scènes (les séparateurs * * * coupent les scènes). Le découpage proposé se vérifie avant l'import, qui s'annule d'un clic.",
@@ -468,11 +500,11 @@
         "items": [
           "Scénario › Chemin de fer montre les pages d'un tome en planches, dans le sens de lecture choisi. Une page affiche le dessin rangé sur sa fiche ; à défaut, les dessins rangés sur le chapitre sont répartis dans l'ordre. La première page imprimée décide des vis-à-vis : une révélation prévue au tourné sur une page paire est signalée.",
           "Les pages hors récit (couverture, page de titre, sommaire, crédits, bonus, postface…) s'ajoutent sous le chemin de fer. Elles prennent leur place dans les planches et dans les folios ; les couvertures sont à part, sans folio.",
-          "Scénario › Suivi de fabrication donne l'étape de chaque page (storyboard, crayonné, encrage, trames, lettrage, validée), une page ou toute une sélection à la fois. Le chemin de fer peut afficher ces étapes en couleur (« Afficher : Fabrication »).",
+          "Scénario › Suivi de fabrication donne l'étape de chaque page (storyboard, crayonné, encrage, trames, lettrage, validée), une page ou toute une sélection à la fois, dans l'onglet « Pages », filtré par étape au besoin ; « Vue d'ensemble » montre l'avancement du tome et de chaque chapitre. Le chemin de fer peut afficher ces étapes en couleur (« Afficher : Fabrication »).",
           "« Exporter le scénario », dans le chemin de fer, enregistre le scénario du tome pour le dessinateur (Word, PDF ou texte) : personnages et lieux en tête, pages hors récit, folio de chaque page, cases et textes.",
           "La fiche d'un chapitre crée ses pages en une fois (« Ajouter des pages »). Rangez chaque dessin sur la fiche de sa page : il s'affiche à côté des cases, et « Lire les pages » du chapitre les enchaîne. Les cases sont trouvées par la recherche et gardées dans les versions de la page.",
           "Scénario › Lecture : l'histoire chapitre par chapitre, avec l'explication de chaque chapitre (son résumé), puis ce que montrent ses pages.",
-          "Scénario › Progression : pages prévues et écrites, statuts et volume de texte.",
+          "Scénario › Suivi du scénario a trois onglets. « Vue d'ensemble » : pages, cases et mots de toute l'histoire. « Chapitres » : pages prévues et écrites, cases et statut de chaque chapitre (mots et moyenne par page au survol des cases). « Volume de texte » : pages et cases trop chargées, selon vos seuils.",
           "Scénario › Continuité : où apparaît chaque personnage, et dans quel état, case par case."
         ]
       },
@@ -481,15 +513,15 @@
         "intro": "Le module Scénario d'un film ou d'une série écrit au format standard et prépare le tournage.",
         "items": [
           "Film : la fiche de chaque scène a son scénario au format standard (en-tête INT. / EXT., lieu, moment ; actions, répliques, transitions, plans, notes). La fiche d'une séquence suit son statut d'écriture et sa durée estimée (une page de scénario par minute).",
-          "Film : Scénario › Suivi du film réunit la fiche du film (logline, durée visée, scénariste), la durée estimée du film entier par rapport à la durée visée, la durée et la part de chaque acte, le statut des séquences et les répliques par personnage.",
+          "Film : Scénario › Suivi du film a trois onglets. « Fiche du film » : logline, durée visée, scénariste, pitch et note d'intention. « Avancement » : la durée estimée du film entier par rapport à la durée visée, la durée et la part de chaque acte, le statut des séquences. « Rythme » : les repères de structure et le temps de parole.",
           "Film : Scénario › Lecture du scénario montre tout le film, scènes numérotées, et l'exporte en Word, PDF, texte ou Fountain : une page de titre (scénariste, logline), sans titres d'actes ni de séquences, comme un scénario de long métrage.",
           "Film : la fiche du film (Scénario › Suivi du film) réunit la logline, le pitch et la note d'intention ; « Exporter le dossier » y ajoute le synopsis du projet, les personnages, le séquencier et le traitement, calculés à partir du plan, en Word, PDF ou texte.",
           "Film : Scénario › Dépouillement donne, pour chaque scène, les personnages et leur état, les fiches liées, et les figurants, accessoires, costumes, effets… à prévoir ; l'onglet Plan de travail regroupe les scènes par décor, intérieur ou extérieur, jour ou nuit.",
           "Film : Scénario › Tableau de liège montre une carte par scène, de la couleur de son acte ; glissez une carte pour la déplacer, même dans une autre séquence.",
           "Film : dans la lecture du scénario, « Révisions » verrouille les numéros de scène (une scène ajoutée devient 12A) et ouvre une révision en couleur : ce qui change ensuite est marqué d'un astérisque. Le choix d'un comédien ne garde que ses scènes, pour les auditions. L'export PDF suit le format standard (Courier 12, 55 lignes par page, « (À SUIVRE) » et « (SUITE) »).",
           "Film : Scénario › Importer un scénario reprend un fichier Fountain ou Final Draft (.fdx) ; les personnages et les lieux sont reliés aux fiches du même nom, ou créés. Dans la fiche d'une scène, des suggestions accompagnent la frappe (transitions, plans, noms des personnages et des lieux).",
-          "Série : Scénario a les mêmes outils que le film — Tableau de liège (une colonne par épisode), Dépouillement et plan de travail sur tous les épisodes, import Fountain ou Final Draft, révisions et numéros verrouillés (épisode.scène : 2.5, puis 2.5A). Le Suivi des épisodes montre l'échéance de chaque épisode (en rouge une fois dépassée), le temps de parole par épisode, et « Exporter la bible » assemble le concept, les personnages, les saisons et leurs épisodes.",
-          "Film : le Suivi du film place les repères de structure (élément déclencheur, pivots, point médian, climax) sur des scènes et dit s'ils tombent trop tôt ou trop tard ; le temps de parole de chaque personnage s'y lit par acte, avec sa plus longue absence."
+          "Série : Scénario a les mêmes outils que le film — Tableau de liège (une colonne par épisode), Dépouillement et plan de travail sur tous les épisodes, import Fountain ou Final Draft, révisions et numéros verrouillés (épisode.scène : 2.5, puis 2.5A). Le Suivi des épisodes a trois onglets : « Épisodes » montre l'échéance de chaque épisode (en rouge une fois dépassée), « Arcs » les trames épisode par épisode, « Temps de parole » le temps de parole par épisode, et « Exporter la bible » assemble le concept, les personnages, les saisons et leurs épisodes.",
+          "Film : l'onglet « Rythme » du Suivi du film place les repères de structure (élément déclencheur, pivots, point médian, climax) sur des scènes et dit s'ils tombent trop tôt ou trop tard ; le temps de parole de chaque personnage s'y lit par acte, avec sa plus longue absence."
         ]
       },
       "reading": {
@@ -508,7 +540,7 @@
         "title": "Trame",
         "intro": "Le plateau des intrigues parallèles : une colonne par trame, le temps vers le bas.",
         "items": [
-          "Double-cliquez dans une colonne pour poser un événement ; glissez les cartes pour les changer de moment ou de trame.",
+          "Double-cliquez dans une colonne pour poser un événement, et sur un événement pour le modifier ; glissez les cartes pour les changer de moment ou de trame.",
           "Tirez la poignée ronde d'une carte vers une autre pour créer un lien : impact, influence ou croisement.",
           "Reliez chaque événement au projet : point de vue, personnages présents, lieu, chapitre du découpage et notes.",
           "« Lecture de la trame » affiche les événements dans l'ordre du lecteur (par défaut celui du découpage) avec tout ce qui s'y rattache, documents du chapitre compris.",
@@ -565,9 +597,13 @@
         "intro": "Vos projets restent sur cet ordinateur.",
         "items": [
           "Chaque projet privé est chiffré : sans votre mot de passe, ses données sont illisibles. Les projets publics (créés sans compte) ne sont pas chiffrés et sont accessibles à toute personne qui utilise GANIS sur cet ordinateur.",
-          "Exporter en .ganix (Fichier › Exporter) crée une copie complète du projet, à garder en sauvegarde ou à ouvrir sur un autre ordinateur. Attention : ce fichier n'est pas chiffré.",
+          "Exporter en .ganix (Fichier › Exporter) crée une copie complète du projet, à garder en sauvegarde ou à ouvrir sur un autre ordinateur. Vous pouvez le protéger par un mot de passe, demandé à l'import ; sans mot de passe, ce fichier n'est pas chiffré.",
           "Importer un .ganix (Fichier › Importer) ajoute le projet, ou remplace celui qui existe (l'ancienne version va d'abord dans la corbeille des projets, chiffrée, pendant 30 jours).",
-          "Copies de sécurité (Paramètres du projet › Copies de sécurité) : GANIS copie le projet tout seul quand il a changé, à la fréquence choisie dans Paramètres › Enregistrement, à la déconnexion et avant chaque mise à jour. Les copies restent chiffrées. « Faire une copie maintenant » en crée une tout de suite ; « Restaurer » ramène le projet à l'état d'une copie, après avoir copié son état actuel pour pouvoir y revenir.",
+          "Exporter des modèles (Projet › Exporter des modèles) enregistre un fichier .ganixpkg avec la façon de travailler du projet : découpage, modèles de fiches, listes, mots du glossaire. Il ne contient aucune fiche ni aucun texte.",
+          "Exporter des données (Projet › Exporter des données) enregistre un fichier .ganixpkg avec les fiches que vous cochez : personnages, lieux, objets, faune et flore, factions, peuples, magie, avec leurs images et les liens entre elles. Attention : ce fichier n'est pas chiffré.",
+          "Importer un paquet (Projet › Importer un paquet) ouvre un .ganixpkg dans le projet ouvert : GANIS reconnaît seul s'il contient des modèles ou des fiches, et vous cochez ce que vous voulez reprendre. Aucune fiche existante n'est remplacée.",
+          "Copies de sécurité (Paramètres du projet › Copies de sécurité) : GANIS copie le projet tout seul quand il a changé, à la fréquence choisie dans Paramètres › Enregistrement, à la déconnexion et avant chaque mise à jour. Les copies restent chiffrées. « Faire une copie maintenant » en crée une tout de suite ; « Restaurer » ramène le projet à l'état d'une copie, après avoir copié son état actuel pour pouvoir y revenir. Si un projet ne s'ouvre plus, ses copies restent accessibles depuis le tableau de bord (menu « ⋯ » de sa carte).",
+          "Copies dans un dossier externe (Paramètres › Enregistrement) : choisissez une clé USB, un disque externe ou un dossier synchronisé, puis un mot de passe. GANIS y copie une fois par jour chaque projet ouvert qui a changé, et garde les 5 dernières copies de chacun. En cas de panne ou de vol, importez-les dans GANIS sur un autre ordinateur. Mot de passe oublié : les copies ne peuvent plus être ouvertes.",
           "GANIS fonctionne entièrement hors ligne."
         ]
       },
@@ -582,7 +618,7 @@
           "Découpage : les niveaux du plan (Partie, Chapitre, Scène…), leurs noms, leur numérotation et leur couleur. Trame : la couleur des trames, la précision des dates et le nom des années de la frise. Notes : les notes système, qui permettent de modifier depuis les notes les descriptions des fiches.",
           "Mise en page des exports : un seul réglage pour le manuscrit, la lecture complète et le dossier éditorial (Word, PDF, EPUB, texte). Partez d'un préréglage (« Livre » ou « Manuscrit pour éditeur »), puis ajustez police, taille, interligne, justification, retrait, page de titre, chapitres sur une nouvelle page, en-têtes et séparateur de scènes. Le scénario d'un film, d'une série ou d'un manga garde son format standard.",
           "Copies de sécurité : les copies automatiques du projet, à restaurer en un clic (voir « Projets, fichiers et sécurité »). Gestion du projet : exporter en .ganix, dupliquer le projet ou le mettre à la corbeille (30 jours pour changer d'avis).",
-          "Paramètres généraux (roue dentée en haut) : compte, mot de passe, clé de récupération, langue, apparence, enregistrement automatique ou manuel.",
+          "Paramètres généraux (roue dentée en haut) : compte, mot de passe, clé de récupération, langue, niveau d'expérience et guides, apparence, écriture (police, taille, interligne, orthographe, dictionnaire personnel), enregistrement automatique ou manuel, notifications (messages affichés, position et durée).",
           "Packages : des thèmes de couleurs pour toute l'application."
         ]
       },
@@ -634,6 +670,10 @@
           "a": "Exportez le projet en .ganix (Fichier › Exporter), copiez le fichier, puis importez-le dans GANIS sur l'autre ordinateur."
         },
         {
+          "q": "Comment reprendre un personnage dans un autre projet ?",
+          "a": "Dans le projet d'origine, choisissez Projet › Exporter des données, cochez le personnage (et ce qui lui est lié, si vous voulez), puis enregistrez le fichier sur votre ordinateur. Ouvrez l'autre projet, choisissez Projet › Importer un paquet et ouvrez ce fichier. Le personnage y arrive avec tous ses champs et ses images, et les deux fiches vivent ensuite chacune de leur côté. Ses scènes, sa trajectoire et vos notes restent dans le premier projet."
+        },
+        {
           "q": "Pourquoi les numéros de chapitres ne changent-ils pas quand je les déplace ?",
           "a": "La numérotation automatique est désactivée par défaut. Activez-la dans Paramètres du projet › Découpage, ou renumérotez à la main."
         },
@@ -647,7 +687,7 @@
         },
         {
           "q": "J'ai supprimé un projet par erreur.",
-          "a": "Cliquez sur « Annuler » dans le message qui apparaît, ou ouvrez Corbeille sur le tableau de bord puis « Restaurer ». Un projet reste 30 jours dans la corbeille avant d'être supprimé définitivement."
+          "a": "Cliquez sur « Annuler » dans le message qui apparaît, ou ouvrez Corbeille sur le tableau de bord, puis choisissez « Restaurer » dans le menu « ⋯ » du projet. Un projet reste 30 jours dans la corbeille avant d'être supprimé définitivement."
         },
         {
           "q": "Comment verrouiller GANIS quand je m'absente ?",
@@ -691,7 +731,7 @@
         },
         {
           "q": "Comment revenir à une ancienne copie de mon projet ?",
-          "a": "Paramètres du projet › Copies de sécurité : choisissez la copie à sa date et cliquez sur « Restaurer ». L'état actuel du projet est d'abord copié : vous pourrez y revenir depuis la même liste. Pour une seule fiche, « Versions » dans la fiche suffit."
+          "a": "Paramètres du projet › Copies de sécurité : choisissez la copie à sa date et cliquez sur « Restaurer ». L'état actuel du projet est d'abord copié : vous pourrez y revenir depuis la même liste. Pour une seule fiche, « Versions » dans la fiche suffit. Si le projet ne s'ouvre plus : tableau de bord, menu « ⋯ » de sa carte › Copies de sécurité ; sa base illisible est mise de côté sans être effacée."
         },
         {
           "q": "Comment régler l'apparence de mes exports (police, interligne, page de titre) ?",

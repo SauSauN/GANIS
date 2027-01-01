@@ -2,16 +2,19 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { enUS, fr } from "date-fns/locale";
-import { CopyPlus, FileArchive, Lock, RefreshCcw } from "lucide-react";
+import { CopyPlus, FileArchive, RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { InfoTip } from "@/components/common/InfoTip";
 import { cn } from "@/lib/utils";
 import type { GanixCounts, GanixImportMode, GanixPreview } from "@/types";
 import { errorText } from "@/lib/errors";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 const DATE_LOCALES = { fr, en: enUS } as const;
 
-const COUNT_KEYS: (keyof GanixCounts)[] = ["characters", "locations", "structureNodes", "relations", "placeLinks"];
+const MAIN_COUNTS: (keyof GanixCounts)[] = ["characters", "locations", "structureNodes"];
+const OTHER_COUNTS: (keyof GanixCounts)[] = ["relations", "placeLinks"];
 
 /** Taille lisible (Ko, Mo, Go). */
 export function formatBytes(bytes: number, language: string): string {
@@ -39,7 +42,7 @@ interface GanixImportDialogProps {
 
 /**
  * Aperçu d'un `.ganix` avant import (étape 5 du cahier des charges) :
- * nom, type, contenu, date d'export. Si l'utilisateur a déjà ce projet,
+ * nom, type, date d'export et contenu principal ; le reste derrière le « i ». Si l'utilisateur a déjà ce projet,
  * il choisit entre une copie (par défaut) et un remplacement, qu'il doit
  * confirmer explicitement.
  */
@@ -74,12 +77,23 @@ export function GanixImportDialog({ preview, onConfirm, onCancel }: GanixImportD
     }
   }
 
-  const exportedAt = preview
-    ? (() => {
-        const date = new Date(preview.exportedAt);
-        return Number.isNaN(date.getTime()) ? preview.exportedAt : format(date, "d MMM yyyy, HH:mm", { locale: DATE_LOCALES[language] });
-      })()
-    : "";
+  /** Date d'export, telle quelle si elle est illisible. */
+  const exported = (pattern: string) => {
+    if (!preview) return "";
+    const date = new Date(preview.exportedAt);
+    return Number.isNaN(date.getTime()) ? preview.exportedAt : format(date, pattern, { locale: DATE_LOCALES[language] });
+  };
+  const exportedOn = exported("d MMM yyyy");
+
+  /** Détails du fichier, derrière le « i ». */
+  const details: [string, string][] = preview
+    ? [
+        ...OTHER_COUNTS.map((key): [string, string] => [t(`ganix.import.counts.${key}`), preview.counts[key].toLocaleString(language)]),
+        [t("ganix.import.details.exportedAt"), exported("d MMM yyyy, HH:mm")],
+        [t("ganix.import.details.createdWith"), preview.createdWith],
+        [t("ganix.import.details.size"), formatBytes(preview.sizeBytes, language)],
+      ]
+    : [];
 
   return (
     <Dialog
@@ -90,47 +104,55 @@ export function GanixImportDialog({ preview, onConfirm, onCancel }: GanixImportD
     >
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{t("ganix.import.title")}</DialogTitle>
-          <DialogDescription>{t("ganix.import.description")}</DialogDescription>
+          <div className="flex items-center gap-1.5">
+            <DialogTitle>{t("ganix.import.title")}</DialogTitle>
+            {preview && (
+              <InfoTip>
+                <dl className="grid grid-cols-[1fr_auto] gap-x-6">
+                  {details.map(([label, value]) => (
+                    <div key={label} className="contents">
+                      <dt className="text-muted-foreground">{label}</dt>
+                      <dd className="text-right font-medium tabular-nums">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-2 border-t pt-2">{replacing ? t("ganix.import.encryptionNoteReplace") : t("ganix.import.encryptionNote")}</p>
+              </InfoTip>
+            )}
+          </div>
         </DialogHeader>
 
         {preview && (
-          <div className="mt-2 space-y-4">
+          <div className="mt-5 space-y-5">
             {/* Identité du projet */}
-            <div className="flex items-start gap-3 rounded-lg border bg-muted/30 p-4">
+            <div className="flex items-center gap-3">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <FileArchive className="size-5" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{preview.name}</p>
-                <p className="text-xs text-muted-foreground">
-                  {t(`types.${preview.type}`)} · {t(`statuses.${preview.status}`)}
+                <p className="truncate font-semibold" title={preview.name}>
+                  {preview.name}
                 </p>
-                {preview.description && <p className="mt-1 line-clamp-3 text-sm text-muted-foreground">{preview.description}</p>}
+                <p className="text-sm text-muted-foreground">
+                  {t(`types.${preview.type}`)} · {t("ganix.import.exportedAt", { date: exportedOn })}
+                </p>
               </div>
             </div>
 
-            {/* Contenu */}
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm sm:grid-cols-3">
-              {COUNT_KEYS.map((key) => (
-                <div key={key} className="flex items-baseline justify-between gap-2 sm:block">
-                  <dt className="text-xs text-muted-foreground">{t(`ganix.import.counts.${key}`)}</dt>
-                  <dd className="font-medium tabular-nums">{preview.counts[key]}</dd>
+            {/* L'essentiel du contenu ; le reste est derrière le « i » du titre */}
+            <dl className="grid grid-cols-3 divide-x rounded-lg border py-3">
+              {MAIN_COUNTS.map((key) => (
+                <div key={key} className="flex min-w-0 flex-col-reverse items-center px-2 text-center">
+                  <dt className="max-w-full truncate text-xs text-muted-foreground">{t(`ganix.import.counts.${key}`)}</dt>
+                  <dd className="text-xl font-semibold tabular-nums">{preview.counts[key].toLocaleString(language)}</dd>
                 </div>
               ))}
             </dl>
-
-            <p className="text-xs text-muted-foreground">
-              {t("ganix.import.exportedAt", { date: exportedAt })} · {t("ganix.import.createdWith", { app: preview.createdWith })} ·{" "}
-              {t("ganix.import.size", { size: formatBytes(preview.sizeBytes, language) })}
-            </p>
 
             {/* Conflit : le projet est déjà dans le compte */}
             {preview.alreadyOwned && (
               <fieldset className="space-y-2">
                 <legend className="text-sm font-medium">{t("ganix.import.conflictTitle")}</legend>
-                <p className="text-xs text-muted-foreground">{t("ganix.import.conflictDescription")}</p>
-
                 <div role="radiogroup" className="grid gap-2">
                   {(
                     [
@@ -160,7 +182,7 @@ export function GanixImportDialog({ preview, onConfirm, onCancel }: GanixImportD
                       />
                       <span>
                         <span className="block text-sm font-medium">{t(`ganix.import.modes.${id}.label`)}</span>
-                        <span className="block text-xs text-muted-foreground">{t(`ganix.import.modes.${id}.description`, { name: preview.name })}</span>
+                        <span className="block text-xs text-muted-foreground">{t(`ganix.import.modes.${id}.description`)}</span>
                       </span>
                     </button>
                   ))}
@@ -181,25 +203,18 @@ export function GanixImportDialog({ preview, onConfirm, onCancel }: GanixImportD
               </fieldset>
             )}
 
-            <p className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Lock className="size-3.5 shrink-0" aria-hidden="true" />
-              {replacing ? t("ganix.import.encryptionNoteReplace") : t("ganix.import.encryptionNote")}
-            </p>
-
-            {error && (
-              <p role="alert" className="text-sm text-destructive">
-                {error}
-              </p>
-            )}
+            <FormErrorLine message={error} className="-mt-2 -mb-4" />
           </div>
         )}
 
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button type="button" variant="outline" onClick={onCancel} disabled={busy}>
             {t("common:actions.cancel")}
           </Button>
           <Button
             type="button"
+            // Le clavier part d'ici, et non du « i » du titre.
+            autoFocus
             variant={replacing ? "destructive" : "default"}
             disabled={busy || (replacing && !replaceConfirmed)}
             onClick={() => void handleConfirm()}

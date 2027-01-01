@@ -66,7 +66,8 @@ sha2 = "0.10"
 
 # --- Chiffrement des données (voir src/security/mod.rs) ---
 # Chiffrement authentifié des clés et des champs sensibles.
-chacha20poly1305 = "0.10"
+# `stream` : fichiers `.ganix` protégés, chiffrés bloc par bloc.
+chacha20poly1305 = { version = "0.10", features = ["stream"] }
 # Effacement des clés de la mémoire dès qu'elles ne servent plus.
 zeroize = "1"
 # Encodage texte des données chiffrées.
@@ -86,6 +87,9 @@ futures-util = { version = "0.3", default-features = false }
 # Compilation sous Windows : Perl est nécessaire (Strawberry Perl).
 libsqlite3-sys = { version = "0.30", features = ["bundled-sqlcipher-vendored-openssl"] }
 tauri-plugin-single-instance = "2"
+# Mise à jour intégrée : télécharge la version publiée, vérifie sa signature
+# puis lance son installateur (voir services/update_service.rs).
+tauri-plugin-updater = "2"
 
 [dev-dependencies]
 # Tests asynchrones des services (base SQLite en mémoire).

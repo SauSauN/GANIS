@@ -19,10 +19,10 @@
 //!   plein milieu.
 
 use crate::db::project_db::{self, export_encrypted, init_project_db, open_db, DB_FILE};
-use crate::error::{AppError, AppResult};
+use crate::error::{AppError, AppResult, ErrorCode};
 use crate::models::project::{Project, ProjectVisibility};
 use crate::security::crypto::SecretKey;
-use crate::services::{project_service, structure_service};
+use crate::services::{backup_service, project_service, structure_service};
 use crate::state::{AppState, Viewer};
 use sqlx::SqlitePool;
 use std::path::{Path, PathBuf};
@@ -44,6 +44,9 @@ const REKEY_FILE: &str = "project.db.rekeying";
 /// Copie de sécurité en cours de remise en place (voir
 /// [`replace_db_with_copy`]).
 const RESTORING_FILE: &str = "project.db.restoring";
+
+/// Début du nom d'une base illisible, mise de côté par une restauration.
+const DAMAGED_FILE: &str = "project.db.illisible-";
 
 /// Ancien emplacement (dossier temporaire du système), utilisé avant
 /// que les bases soient rangées dans le dossier de données.
@@ -198,17 +201,73 @@ fn finish_interrupted_restore(dir: &Path) -> AppResult<()> {
     }
 }
 
+/// Met de côté la base actuelle, illisible, sans rien effacer : elle reste
+/// dans le dossier du projet, sous un nom daté.
+fn set_aside(dir: &Path) -> AppResult<()> {
+    let stamp = chrono::Utc::now().format("%Y-%m-%dT%H-%M-%S%.3fZ");
+
+    // La base en dernier : tant qu'elle est là, une restauration
+    // interrompue est annulée (voir `finish_interrupted_restore`).
+    for suffix in ["-wal", "-journal", ""] {
+        let from = dir.join(format!("{DB_FILE}{suffix}"));
+        let to = dir.join(format!("{DAMAGED_FILE}{stamp}{suffix}"));
+
+        match retry_locked(|| std::fs::rename(&from, &to)) {
+            Ok(()) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => {
+                return Err(AppError::io(&e).with_detail(format!("Mise de côté de la base illisible impossible : {e}")))
+            }
+        }
+    }
+
+    Ok(())
+}
+
+/// Vrai si la base actuelle d'un projet a disparu ou est abîmée. Sa
+/// connexion est fermée ; elle se rouvrira à la prochaine commande.
+pub async fn is_damaged(state: &AppState, project_id: &str, project_key: &SecretKey) -> AppResult<bool> {
+    let db_path = project_dir(state, project_id)?.join(DB_FILE);
+
+    // Pas d'ouverture pendant le contrôle.
+    let mut pools = state.project_pools.lock().await;
+    if let Some(pool) = pools.remove(project_id) {
+        project_db::close_db(&pool).await;
+    }
+
+    let damage = project_db::damage_of(&db_path, project_key).await?;
+    drop(pools);
+
+    if let Some(detail) = &damage {
+        tracing::warn!(detail, "Base d'un projet abîmée ou disparue");
+    }
+
+    Ok(damage.is_some())
+}
+
+/// Ce que devient la base remplacée par une copie de sécurité.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OldDb {
+    /// Effacée : son contenu est déjà dans une copie vérifiée.
+    Erase,
+    /// Mise de côté : illisible, elle n'a pas pu être copiée.
+    SetAside,
+}
+
 /// Remplace la base d'un projet par une copie de sécurité (déjà vérifiée
 /// avec la clé du projet par l'appelant). La connexion au projet est
 /// fermée ; elle se rouvrira à la prochaine commande (avec les migrations,
 /// si la copie vient d'une version plus ancienne).
-pub async fn replace_db_with_copy(state: &AppState, project_id: &str, copy: &Path) -> AppResult<()> {
+pub async fn replace_db_with_copy(state: &AppState, project_id: &str, copy: &Path, old: OldDb) -> AppResult<()> {
     let dir = project_dir(state, project_id)?;
+    // Tout le dossier du projet a pu disparaître avec sa base.
+    std::fs::create_dir_all(&dir)
+        .map_err(|e| AppError::io(&e).with_detail(format!("Dossier du projet à restaurer : {e}")))?;
 
     // Pas d'ouverture pendant le remplacement.
     let mut pools = state.project_pools.lock().await;
     if let Some(pool) = pools.remove(project_id) {
-        pool.close().await;
+        project_db::close_db(&pool).await;
     }
 
     let staging = dir.join(RESTORING_FILE);
@@ -218,6 +277,9 @@ pub async fn replace_db_with_copy(state: &AppState, project_id: &str, copy: &Pat
         return Err(AppError::io(&e).with_detail(format!("Préparation de la restauration : {e}")));
     }
 
+    if old == OldDb::SetAside {
+        set_aside(&dir)?;
+    }
     swap_in(&dir, RESTORING_FILE)?;
     drop(pools);
 
@@ -358,6 +420,20 @@ async fn apply_pending_template(state: &AppState, project_id: &str, pool: &Sqlit
     Ok(())
 }
 
+fn unreadable() -> AppError {
+    AppError::new(ErrorCode::Database, "Les données de ce projet sont illisibles : son fichier est abîmé.")
+        .with_key("project.dataUnreadable")
+}
+
+/// Base qui ne s'ouvre pas : dit si elle est abîmée (une copie de sécurité
+/// peut la remplacer), sinon garde l'erreur d'origine.
+async fn explain_failed_opening(dir: &Path, project_key: &SecretKey, error: AppError) -> AppError {
+    match project_db::damage_of(&dir.join(DB_FILE), project_key).await {
+        Ok(Some(detail)) => unreadable().with_detail(format!("{error} ; contrôle : {detail}")),
+        _ => error,
+    }
+}
+
 /// Ouvre (ou crée) la base d'un projet avec sa clé.
 async fn open_with_key(state: &AppState, project_id: &str, project_key: &SecretKey) -> AppResult<SqlitePool> {
     let dir = project_dir(state, project_id)?;
@@ -366,21 +442,24 @@ async fn open_with_key(state: &AppState, project_id: &str, project_key: &SecretK
     finish_interrupted_rekey(&dir, project_key).await?;
     finish_interrupted_restore(&dir)?;
 
-    // Cas normal : la base existe.
-    if dir.join(DB_FILE).exists() {
-        let pool = init_project_db(&dir, project_key).await?;
+    // Cas normal : la base existe. Un fichier vide n'en est pas une.
+    if project_db::has_content(&dir.join(DB_FILE)) {
+        let pool = match init_project_db(&dir, project_key).await {
+            Ok(pool) => pool,
+            Err(error) => return Err(explain_failed_opening(&dir, project_key, error).await),
+        };
         mark_db_ready(state, project_id).await?;
         apply_pending_template(state, project_id, &pool).await?;
 
         return Ok(pool);
     }
 
-    // La base avait été créée mais le fichier a disparu : on le signale
-    // plutôt que de repartir d'une base vide qui masquerait la perte.
+    // La base avait été créée mais le fichier a disparu ou a été vidé : on
+    // le signale plutôt que de repartir d'une base vide qui masquerait la perte.
     if is_db_ready(state, project_id).await? {
         return Err(AppError::not_found("Les données de ce projet sont introuvables.")
             .with_key("project.dataMissing")
-            .with_detail("project.db absent alors que db_ready = 1"));
+            .with_detail("project.db absent ou vide alors que db_ready = 1"));
     }
 
     // Projet dont la base n'avait jamais été créée.
@@ -423,8 +502,7 @@ async fn finish_interrupted_rekey(dir: &Path, project_key: &SecretKey) -> AppRes
     }
 
     // Ni l'une ni l'autre ne s'ouvre : rien n'est supprimé.
-    Err(AppError::internal("Base du projet illisible")
-        .with_detail("Ni project.db ni la copie rechiffrée ne s'ouvrent avec la clé du projet"))
+    Err(unreadable().with_detail("Ni project.db ni la copie rechiffrée ne s'ouvrent avec la clé du projet"))
 }
 
 /// Rechiffre la base d'un projet avec `new_key`, en enregistrant la clé par
@@ -458,7 +536,7 @@ where
         let _ = remove_db_files(&copy, false);
 
         let exported = export_encrypted(&pool, &copy, new_key).await;
-        pool.close().await;
+        project_db::close_db(&pool).await;
 
         if let Err(error) = exported {
             let _ = remove_db_files(&copy, false);
@@ -484,16 +562,28 @@ where
     Ok(saved)
 }
 
+/// Résultat d'un changement de visibilité.
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VisibilityChange {
+    pub project: Project,
+    /// Devenu privé, mais sans copie de sécurité utilisable : les anciennes
+    /// ont l'ancienne clé, et la nouvelle a échoué.
+    pub backup_failed: bool,
+}
+
 /// Rend un projet privé ou public (voir `project_service::set_visibility`).
 ///
 /// Public → privé : l'ancienne clé était gardée en clair dans `app.db` ; la
-/// base est rechiffrée avec une clé neuve (voir [`rekey_storage`]).
+/// base est rechiffrée avec une clé neuve (voir [`rekey_storage`]). Les
+/// copies d'avant ne se restaurent plus : une nouvelle est faite aussitôt.
 pub async fn change_visibility(
     state: &AppState,
     project_id: &str,
     visibility: ProjectVisibility,
     confirm_name: Option<&str>,
-) -> AppResult<Project> {
+) -> AppResult<VisibilityChange> {
     let (user, account_key) = state.require_session().await?;
 
     // Ouvre la base : vérifie l'accès et chiffre au besoin un projet privé
@@ -518,7 +608,7 @@ pub async fn change_visibility(
             let old_key = project_service::project_key_for_viewer(&current, &viewer)?;
             let new_key = SecretKey::generate();
 
-            return rekey_storage(state, project_id, &old_key, &new_key, || {
+            let project = rekey_storage(state, project_id, &old_key, &new_key, || {
                 project_service::set_visibility(
                     &state.app_db,
                     project_id,
@@ -529,12 +619,30 @@ pub async fn change_visibility(
                     Some(&new_key),
                 )
             })
-            .await;
+            .await?;
+
+            // Le projet est déjà privé : un échec ici ne l'annule pas, il est
+            // signalé à l'utilisateur.
+            let copied = backup_service::write_backup(state, project_id, &viewer).await;
+            if let Err(error) = &copied {
+                tracing::error!(error = %error, "Copie de sécurité après « Rendre privé » impossible");
+            }
+            return Ok(VisibilityChange { project, backup_failed: copied.is_err() });
         }
     }
 
-    project_service::set_visibility(&state.app_db, project_id, &user.id, &account_key, visibility, confirm_name, None)
-        .await
+    let project = project_service::set_visibility(
+        &state.app_db,
+        project_id,
+        &user.id,
+        &account_key,
+        visibility,
+        confirm_name,
+        None,
+    )
+    .await?;
+
+    Ok(VisibilityChange { project, backup_failed: false })
 }
 
 // ----------------------------------------------------------------------------
@@ -599,7 +707,7 @@ async fn encrypt_legacy_project(
 
         let plain = open_db(source, None).await?;
         let exported = export_encrypted(&plain, &dir.join(ENCRYPTING_FILE), &project_key).await;
-        plain.close().await;
+        project_db::close_db(&plain).await;
 
         if let Err(error) = exported {
             let _ = remove_db_files(&dir.join(ENCRYPTING_FILE), false);
@@ -768,7 +876,7 @@ pub async fn close_pool(state: &AppState, project_id: &str) {
     let cached = state.project_pools.lock().await.remove(project_id);
 
     if let Some(pool) = cached {
-        pool.close().await;
+        project_db::close_db(&pool).await;
     }
 }
 
@@ -785,11 +893,14 @@ pub async fn delete_storage(state: &AppState, project_id: &str) {
     if let Err(error) = crate::services::received_documents::forget_project(&state.app_db, project_id).await {
         tracing::warn!(error = %error, "Marques de documents reçus non effacées");
     }
+    if let Err(error) = crate::services::external_backup_service::forget_project(&state.app_db, project_id).await {
+        tracing::warn!(error = %error, "Suivi des copies externes non effacé");
+    }
 
     let cached = state.project_pools.lock().await.remove(project_id);
 
     if let Some(pool) = cached {
-        pool.close().await;
+        project_db::close_db(&pool).await;
     }
 
     // Suppression définitive : ses copies de sécurité partent avec lui.

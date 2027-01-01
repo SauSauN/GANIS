@@ -5,6 +5,7 @@ import type { NodeCharacterRole, NodeEntryRole, NodeLocationRole, Structure, Str
 import { errorText } from "@/lib/errors";
 import { ignoreError } from "@/lib/problemReport";
 import { onTrashRestored } from "@/lib/trashEvents";
+import { createReader } from "@/stores/helpers";
 
 /*
  * Découpage du projet ouvert, partagé par le plan, l'arborescence du
@@ -44,6 +45,8 @@ interface StructureState {
    * réglages du romancier) sans tout recharger.
    */
   applyNode: (projectId: string, node: StructureNode) => void;
+  /** Change les mêmes champs de plusieurs éléments, déjà enregistrés par Rust. */
+  patchNodes: (projectId: string, nodeIds: ReadonlySet<string>, change: Partial<StructureNode>) => void;
   /** Objectif de mots du manuscrit (roman). */
   setManuscriptGoal: (projectId: string, goal: number | null) => Promise<void>;
   /** Demande au plan de montrer un élément. */
@@ -61,47 +64,76 @@ const initial = {
   focus: null,
 };
 
-/** Une seule demande à la fois par projet. */
+/** Une seule lecture à la fois par projet. */
 const inflight = new Map<string, Promise<Structure | null>>();
+
+/**
+ * Demandes arrivées pendant une lecture. Elles suivent souvent une
+ * modification que la lecture en cours n'a pas vue : elle est refaite.
+ */
+let askedAgain = 0;
+const reader = createReader(() => [useStructureStore.getState().structure, askedAgain]);
+const linkReader = createReader(() => [useStructureStore.getState().links]);
 
 export const useStructureStore = create<StructureState>()((set, get) => ({
   ...initial,
 
   fetchStructure: (projectId) => {
     const running = inflight.get(projectId);
-    if (running) return running;
+    if (running) {
+      askedAgain++;
+      return running;
+    }
 
-    const request = api
-      .getStructure(projectId)
-      .then((structure) => {
-        // Projet quitté entre-temps : réponse ignorée.
-        if (get().projectId !== null && get().projectId !== projectId) return null;
-        // Autre projet : ses liens ne sont pas encore chargés.
-        const sameProject = get().projectId === projectId;
-        set((state) => ({
-          projectId,
-          structure,
-          error: null,
-          links: state.projectId === projectId ? state.links : null,
-        }));
-        // Un élément supprimé emporte ses liens : on les relit.
-        if (sameProject && get().links) void get().fetchLinks(projectId).catch(ignoreError);
-        return structure;
-      })
-      .catch((e: unknown) => {
-        set({ projectId, error: errorText(e, "errors:load.structure") });
-        return null;
-      })
-      .finally(() => inflight.delete(projectId));
+    // Projet déjà quitté : rien à relire.
+    const opened = get().projectId;
+    if (opened !== null && opened !== projectId) return Promise.resolve(null);
+
+    let result: Structure | null = null;
+
+    const request: Promise<Structure | null> = reader
+      .read(
+        () => api.getStructure(projectId),
+        (structure) => {
+          inflight.delete(projectId);
+          result = structure;
+          const sameProject = get().projectId === projectId;
+
+          // Autre projet : ses liens ne sont pas encore chargés.
+          set((state) => ({ projectId, structure, error: null, links: sameProject ? state.links : null }));
+
+          // Un élément supprimé emporte ses liens : on les relit.
+          if (sameProject && get().links) void get().fetchLinks(projectId).catch(ignoreError);
+        },
+        (e) => {
+          inflight.delete(projectId);
+          set({ projectId, error: errorText(e, "errors:load.structure") });
+        },
+      )
+      .then(() => result)
+      .finally(() => {
+        if (inflight.get(projectId) === request) inflight.delete(projectId);
+      });
 
     inflight.set(projectId, request);
     return request;
   },
 
   fetchLinks: async (projectId) => {
-    const links = await api.listStructureLinks(projectId);
-    if (get().projectId === projectId) set({ links });
-    return links;
+    if (get().projectId !== projectId) return null;
+
+    let result: StructureLinks | null = null;
+    await linkReader.read(
+      () => api.listStructureLinks(projectId),
+      (links) => {
+        result = links;
+        set({ links });
+      },
+      (error) => {
+        throw error;
+      },
+    );
+    return result;
   },
 
   linkCharacter: async (projectId, nodeId, characterId, role) => {
@@ -153,6 +185,13 @@ export const useStructureStore = create<StructureState>()((set, get) => ({
     set({ structure: { ...structure, nodes: structure.nodes.map((n) => (n.id === node.id ? node : n)) } });
   },
 
+  patchNodes: (projectId, nodeIds, change) => {
+    const { structure } = get();
+    if (get().projectId !== projectId || !structure) return;
+
+    set({ structure: { ...structure, nodes: structure.nodes.map((n) => (nodeIds.has(n.id) ? { ...n, ...change } : n)) } });
+  },
+
   setManuscriptGoal: async (projectId, goal) => {
     const saved = await api.setManuscriptGoal(projectId, goal);
     const { structure } = get();
@@ -165,6 +204,8 @@ export const useStructureStore = create<StructureState>()((set, get) => ({
 
   reset: () => {
     inflight.clear();
+    reader.cancel();
+    linkReader.cancel();
     set(initial);
   },
 }));
@@ -180,7 +221,8 @@ export function useProjectStructureData(projectId: string) {
   const fetchStructure = useStructureStore((state) => state.fetchStructure);
 
   useEffect(() => {
-    if (!sameProject || (!structure && !error)) {
+    // Plusieurs panneaux s'ouvrent ensemble : une seule lecture suffit.
+    if ((!sameProject || (!structure && !error)) && !inflight.has(projectId)) {
       void fetchStructure(projectId);
     }
     // Chargé une fois par projet ; les modifications rechargent elles-mêmes.

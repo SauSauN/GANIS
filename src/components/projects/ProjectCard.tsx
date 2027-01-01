@@ -2,11 +2,12 @@ import type { MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { enUS, fr } from "date-fns/locale";
-import { Archive, ArchiveRestore, Copy, Download, FileText, Globe, Lock, Pencil, Star, Trash2 } from "lucide-react";
+import { AlertTriangle, Archive, ArchiveRestore, Copy, Download, Globe, History, Lock, Pencil, Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ActionMenu, type MenuItem } from "@/components/documents/ActionMenu";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton, SkeletonLine, widthAt } from "@/components/ui/skeleton";
+import { projectTypeIcon } from "@/components/workspace/modules";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types";
 
@@ -23,6 +24,8 @@ interface ProjectCardProps {
   onDuplicate: (project: Project) => void;
   /** Export en `.ganix` (facultatif). */
   onExport?: (project: Project) => void;
+  /** Copies de sécurité du projet (facultatif). */
+  onBackups?: (project: Project) => void;
   onDelete: (project: Project) => void;
 }
 
@@ -33,7 +36,18 @@ interface ProjectCardProps {
  * (favori, modifier) ; les autres sont dans le menu « ⋯ ». Les boutons
  * d'action bloquent la propagation pour ne pas déclencher l'ouverture.
  */
-export function ProjectCard({ project, busy = false, onOpen, onToggleFavorite, onToggleArchive, onEdit, onDuplicate, onExport, onDelete }: ProjectCardProps) {
+export function ProjectCard({
+  project,
+  busy = false,
+  onOpen,
+  onToggleFavorite,
+  onToggleArchive,
+  onEdit,
+  onDuplicate,
+  onExport,
+  onBackups,
+  onDelete,
+}: ProjectCardProps) {
   const { t, i18n } = useTranslation("projects");
 
   const dateLocale = i18n.resolvedLanguage === "en" ? DATE_LOCALES.en : DATE_LOCALES.fr;
@@ -43,12 +57,14 @@ export function ProjectCard({ project, busy = false, onOpen, onToggleFavorite, o
   const archiveLabel = project.isArchived ? t("card.unarchive") : t("card.archive");
 
   const isPublic = project.visibility === "public";
+  const TypeIcon = projectTypeIcon(project.type);
   const VisibilityIcon = isPublic ? Globe : Lock;
 
   /** Actions secondaires, rangées dans le menu « ⋯ » ; la suppression en dernier, à part. */
   const menuItems: MenuItem[] = [
     { id: "duplicate", label: t("card.duplicate"), icon: Copy, run: () => onDuplicate(project) },
     ...(onExport ? [{ id: "export", label: t("card.export"), icon: Download, run: () => onExport(project) }] : []),
+    ...(onBackups ? [{ id: "backups", label: t("card.backups"), icon: History, run: () => onBackups(project) }] : []),
     { id: "archive", label: archiveLabel, icon: project.isArchived ? ArchiveRestore : Archive, run: () => onToggleArchive(project) },
     { id: "delete", label: t("card.delete"), icon: Trash2, danger: true, separated: true, run: () => onDelete(project) },
   ];
@@ -74,7 +90,7 @@ export function ProjectCard({ project, busy = false, onOpen, onToggleFavorite, o
       <CardHeader>
         <div className="flex items-start justify-between gap-2">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-            <FileText className="h-5 w-5" />
+            <TypeIcon className="h-5 w-5" aria-hidden="true" />
           </div>
 
           <div className="relative z-10 flex items-center gap-0.5">
@@ -111,7 +127,19 @@ export function ProjectCard({ project, busy = false, onOpen, onToggleFavorite, o
           </button>
         </CardTitle>
 
-        <CardDescription className="line-clamp-2 min-h-[2lh]">{project.description || t("card.noDescription")}</CardDescription>
+        {project.damage ? (
+          // Fiche abîmée : le projet reste là, avec ce qu'on peut faire.
+          <CardDescription className="min-h-[2lh]">
+            <span className="flex items-start gap-1.5 text-warning">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span>
+                <strong className="font-semibold">{t("card.damaged")}</strong> · {t(`card.damage.${project.damage}`)}
+              </span>
+            </span>
+          </CardDescription>
+        ) : (
+          <CardDescription className="line-clamp-2 min-h-[2lh]">{project.description || t("card.noDescription")}</CardDescription>
+        )}
       </CardHeader>
 
       <CardContent className="space-y-1 text-xs text-muted-foreground">

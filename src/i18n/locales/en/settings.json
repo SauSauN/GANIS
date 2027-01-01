@@ -10,6 +10,14 @@
       "label": "Account",
       "description": "Your details, email address and password."
     },
+    "general": {
+      "label": "General",
+      "description": "Language, experience level and guides, on this device."
+    },
+    "writing": {
+      "label": "Writing",
+      "description": "How the text you write looks, and spell checking, on this device."
+    },
     "appearance": {
       "label": "Appearance",
       "description": "GANIS theme and text size, applied to all your projects."
@@ -21,6 +29,10 @@
     "saving": {
       "label": "Saving",
       "description": "Automatic or manual saving of your changes, on this device."
+    },
+    "notifications": {
+      "label": "Notifications",
+      "description": "GANIS's short messages: which ones appear, where and for how long, on this device."
     }
   },
   "account": {
@@ -338,6 +350,80 @@
       "failed": "Couldn't leave developer mode."
     }
   },
+  "notifications": {
+    "messages": {
+      "title": "Messages shown",
+      "description": "Choose which messages GANIS shows. Errors always appear, so you know when something went wrong.",
+      "confirmations": "Save confirmations",
+      "confirmationsInfo": "“Note saved”, “Character saved”… Without them, the status bar at the bottom of the window still tells you whether everything is saved.",
+      "reminder": "Reminder when no tab is open",
+      "reminderInfo": "After 45 seconds without an open tab, a message reminds you to pick a feature on the left. “Don't show again” turns it off; you can turn it back on here."
+    },
+    "display": {
+      "title": "Display",
+      "description": "These settings apply to every message."
+    },
+    "layout": {
+      "title": "Several messages",
+      "description": "Spread out: each message is shown in full, three at most. Grouped: they add up in a pile, six at most, and disappear after their duration. Click the pile to spread it out, then the number to group it again. An error always comes to the front.",
+      "options": { "list": "Spread out", "stack": "Grouped" }
+    },
+    "position": {
+      "title": "Position",
+      "options": {
+        "top-left": "Top left",
+        "top-center": "Top centre",
+        "top-right": "Top right",
+        "bottom-left": "Bottom left",
+        "bottom-center": "Bottom centre",
+        "bottom-right": "Bottom right"
+      }
+    },
+    "duration": {
+      "title": "Duration",
+      "description": "An error or a message with a button always stays longer than a simple confirmation. A message does not disappear while the mouse is over it.",
+      "options": { "short": "Short", "normal": "Normal", "long": "Long", "manual": "Until closed" }
+    },
+    "sample": { "show": "Show an example", "message": "Example notification {{number}}" }
+  },
+  "general": {
+    "language": { "title": "Language", "description": "Language of the interface and the spell checker. Your texts are not translated." },
+    "level": { "title": "Experience level" },
+    "seen": {
+      "title": "Guides and messages already seen",
+      "description": "The getting started guide, tutorials and explanations appear only once. This button brings them back, each at its next occasion. Tutorials follow the experience level chosen above.",
+      "reset": "Show them again",
+      "done": "Guides and messages will appear again."
+    }
+  },
+  "writing": {
+    "text": {
+      "title": "Text",
+      "description": "Applies to notes, scene texts and the synopsis while you write. Scripts keep their standard format, and exports follow the project's layout.",
+      "reset": "Default settings",
+      "sample": "It had been raining for three days when she finally pushed the door open."
+    },
+    "font": {
+      "title": "Font",
+      "description": "Automatic: a book font for scenes, the interface font for notes and the synopsis.",
+      "options": { "auto": "Automatic", "serif": "Book", "sans": "Simple", "mono": "Typewriter" }
+    },
+    "size": { "title": "Text size", "value": "{{value}}%" },
+    "leading": { "title": "Line spacing", "options": { "tight": "Tight", "normal": "Normal", "airy": "Airy" } },
+    "spelling": {
+      "title": "Spelling",
+      "description": "Checks notes and scene texts, in the interface language. Right-click an underlined word for suggestions.",
+      "toggle": "Underline mistakes"
+    },
+    "words": {
+      "title": "Personal dictionary",
+      "description": "Words the spell checker accepts, in all your projects. Right-clicking an underlined word also adds it. The names of your characters and locations are already accepted.",
+      "placeholder": "Add a word",
+      "add": "Add",
+      "empty": "No words added yet.",
+      "remove": "Remove “{{word}}”"
+    }
+  },
   "saving": {
     "autoSave": {
       "title": "Auto save",
@@ -370,6 +456,37 @@
       "keep_one": "The most recent one",
       "keep_other": "The {{count}} most recent",
       "saved": "Backup settings saved."
+    },
+    "external": {
+      "title": "Copies in an external folder",
+      "description": "Each open project that changed is copied once a day to the chosen folder, as a password-protected .ganix file. These copies can be imported into GANIS on any computer. The project name stays visible in the file name. This setting belongs to your account.",
+      "signIn": "Sign in to copy your projects to an external folder.",
+      "off": "Backups are on the same disk as your projects. Choose a USB stick, an external drive or a synced folder to get them back after a failure or a theft.",
+      "choose": "Choose a folder…",
+      "change": "Change folder or password…",
+      "dialogTitle": "Copies folder",
+      "lastCopy": "Last copy: {{date}}.",
+      "noCopy": "No copy yet.",
+      "keep_one": "The most recent one is kept for each project.",
+      "keep_other": "The {{count}} most recent ones are kept for each project.",
+      "unavailable": "Folder not found: plug in the stick or drive. Pending copies will then be made on their own.",
+      "pending": "A copy could not be made. GANIS will try again, or click “Copy now”.",
+      "copyNow": "Copy now",
+      "copying": "Copying…",
+      "copied_one": "{{count}} project copied to the external folder.",
+      "copied_other": "{{count}} projects copied to the external folder.",
+      "upToDate": "Everything is already up to date in the external folder.",
+      "nothing": "No project to copy.",
+      "someFailed": "Could not copy: {{names}}.",
+      "stop": "Stop the copies",
+      "stopTitle": "Stop external copies?",
+      "stopDescription": "GANIS will no longer copy anything to this folder. Copies already made stay there and still open with their password.",
+      "passwordTitle": "Password for the copies",
+      "passwordDescription": "Copies will be stored in “{{folder}}”. This password will be asked for to import them. Copies already made keep their own.",
+      "enable": "Turn on copies",
+      "enabling": "Turning on…",
+      "overdue": "Your external copies are more than a week late: plug in the stick or drive, or check the folder.",
+      "openSettings": "View setting"
     }
   },
   "lock": {

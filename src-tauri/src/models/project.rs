@@ -4,21 +4,16 @@ use serde::{Deserialize, Serialize};
 
 /// Statut d'un projet narratif.
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "snake_case")]
 #[sqlx(type_name = "TEXT")]
 #[sqlx(rename_all = "snake_case")]
 pub enum ProjectStatus {
+    #[default]
     Preparing,
     InProgress,
     Paused,
     Done,
-}
-
-impl Default for ProjectStatus {
-    fn default() -> Self {
-        ProjectStatus::Preparing
-    }
 }
 
 impl ProjectStatus {
@@ -46,7 +41,7 @@ impl ProjectStatus {
 
 /// Type de projet narratif.
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "lowercase")]
 #[sqlx(type_name = "TEXT")]
 #[sqlx(rename_all = "lowercase")]
@@ -56,13 +51,8 @@ pub enum ProjectType {
     Novel,
     Film,
     Series,
+    #[default]
     Custom,
-}
-
-impl Default for ProjectType {
-    fn default() -> Self {
-        ProjectType::Custom
-    }
 }
 
 impl ProjectType {
@@ -100,19 +90,14 @@ impl ProjectType {
 ///   personne : toute personne utilisant GANIS sur cet appareil peut
 ///   l'ouvrir, sans se connecter.
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "lowercase")]
 #[sqlx(type_name = "TEXT")]
 #[sqlx(rename_all = "lowercase")]
 pub enum ProjectVisibility {
+    #[default]
     Private,
     Public,
-}
-
-impl Default for ProjectVisibility {
-    fn default() -> Self {
-        ProjectVisibility::Private
-    }
 }
 
 impl ProjectVisibility {
@@ -123,6 +108,17 @@ impl ProjectVisibility {
             ProjectVisibility::Public => "public",
         }
     }
+}
+
+/// Ce qui est illisible dans la fiche d'un projet (ligne abîmée d'`app.db`).
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ProjectDamage {
+    /// Nom ou description : le contenu du projet reste accessible.
+    Details,
+    /// Clé du projet : son contenu ne peut pas être ouvert.
+    Key,
 }
 
 /// Représente un projet narratif.
@@ -194,6 +190,13 @@ pub struct Project {
     #[serde(rename = "deletedAt")]
     #[sqlx(default)]
     pub deleted_at: Option<String>,
+
+    /// Fiche abîmée : le projet reste listé, avec un avertissement.
+    /// Absent pour un projet intact.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    #[sqlx(skip)]
+    pub damage: Option<ProjectDamage>,
 
     // ------------------------------------------------------------------
     // Chiffrement (jamais envoyé à l'interface)

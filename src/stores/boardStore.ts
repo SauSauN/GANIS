@@ -2,11 +2,16 @@ import { useEffect } from "react";
 import { create } from "zustand";
 import i18n from "@/i18n";
 import { api } from "@/lib/api";
+import type { StoredBoard } from "@/lib/api/arcsBoards";
 import { normalizeBoard, type BoardData } from "@/lib/boards";
 import { errorText } from "@/lib/errors";
+import { readStoredDocument } from "@/lib/storedDocument";
 import { onSessionEnd } from "@/lib/sessionCache";
+import { announceDeletion } from "@/lib/trash";
+import { onTrashRestored } from "@/lib/trashEvents";
 import { useUnsavedStore } from "@/lib/unsavedChanges";
 import { toast } from "@/stores/toastStore";
+import { createReader } from "@/stores/helpers";
 
 /*
  * Planches d'inspiration du projet ouvert (voir `lib/boards.ts`). Les
@@ -27,6 +32,8 @@ export interface BoardEntry {
   id: string;
   name: string;
   data: BoardData;
+  /** Contenu enregistré illisible : signalé (`data` est vide), jamais réécrit. */
+  unreadable?: boolean;
   /** Dernière modification (RFC 3339). */
   updatedAt: string;
 }
@@ -38,6 +45,8 @@ interface BoardState {
   loading: boolean;
   error: string | null;
   load: (projectId: string) => Promise<void>;
+  /** Relit les planches du projet ouvert (une planche restaurée est revenue). */
+  reload: (projectId: string) => Promise<void>;
   create: (projectId: string, name: string) => Promise<BoardEntry>;
   rename: (projectId: string, id: string, name: string) => Promise<void>;
   /** Copie d'une planche (mêmes éléments), placée à la fin de la liste. */
@@ -64,7 +73,9 @@ const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const unsent = new Map<string, Unsent>();
 const writing = new Map<string, Promise<boolean>>();
 let revision = 0;
-let requestId = 0;
+/** Écritures finies : une lecture commencée avant l'une d'elles est refaite. */
+let written = 0;
+const reader = createReader(() => [useBoardStore.getState().boards, written]);
 
 const unsavedId = (key: string) => `board:${key}`;
 
@@ -95,6 +106,7 @@ function write(key: string): Promise<boolean> {
     const sent = entry.revision;
     try {
       await api.saveBoardItems(entry.projectId, entry.id, JSON.stringify(entry.data));
+      written++;
     } catch (error) {
       if (unsent.get(key)?.revision === sent) {
         toast({
@@ -135,12 +147,17 @@ export function unsentBoards(projectId: string): string[] {
   return [...unsent.values()].filter((entry) => entry.projectId === projectId).map((entry) => entry.id);
 }
 
-function parse(data: string): BoardData {
-  try {
-    return normalizeBoard(data ? JSON.parse(data) : {});
-  } catch {
-    return normalizeBoard({});
-  }
+function parse(data: string): Pick<BoardEntry, "data" | "unreadable"> {
+  const raw = readStoredDocument(data);
+  return raw ? { data: normalizeBoard(raw) } : { data: normalizeBoard({}), unreadable: true };
+}
+
+/** Planches lues ; ce qui n'a pas encore pu être écrit l'emporte. */
+function fromRows(projectId: string, rows: StoredBoard[]): BoardEntry[] {
+  return rows.map((row) => {
+    const waiting = unsent.get(keyOf(projectId, row.id));
+    return { id: row.id, name: row.name, ...(waiting ? { data: structuredClone(waiting.data) } : parse(row.data)), updatedAt: row.updatedAt };
+  });
 }
 
 export const useBoardStore = create<BoardState>((set, get) => ({
@@ -155,34 +172,42 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     const state = get();
     if (state.projectId === projectId && (state.loaded || state.loading)) return;
     await get().flush();
-    const id = ++requestId;
     set({ projectId, boards: [], loaded: false, loading: true, error: null });
-    try {
-      const rows = await api.listBoards(projectId);
-      if (id !== requestId) return;
-      // Ce qui n'a pas encore pu être écrit l'emporte sur la version lue.
-      const boards = rows.map((row) => {
-        const waiting = unsent.get(keyOf(projectId, row.id));
-        return { id: row.id, name: row.name, data: waiting ? structuredClone(waiting.data) : parse(row.data), updatedAt: row.updatedAt };
-      });
-      set({ boards, loaded: true, loading: false });
-    } catch (error) {
-      if (id !== requestId) return;
-      set({ loading: false, error: errorText(error, "workspaceHome:boards.loadFailed") });
-    }
+    await reader.read(
+      () => api.listBoards(projectId),
+      (rows) => {
+        set({ boards: fromRows(projectId, rows), loaded: true, loading: false });
+      },
+      (error) => {
+        set({ loading: false, error: errorText(error, "workspaceHome:boards.loadFailed") });
+      },
+    );
+  },
+
+  reload: async (projectId) => {
+    if (get().projectId !== projectId) return;
+    await get().flush();
+    await reader.read(
+      () => api.listBoards(projectId),
+      (rows) => set({ boards: fromRows(projectId, rows), loaded: true, loading: false, error: null }),
+      (error) => {
+        throw error;
+      },
+    );
   },
 
   create: async (projectId, name) => {
     const row = await api.createBoard(projectId, name);
-    const entry = { id: row.id, name: row.name, data: parse(row.data), updatedAt: row.updatedAt };
+    const entry = { id: row.id, name: row.name, ...parse(row.data), updatedAt: row.updatedAt };
     if (get().projectId === projectId) set({ boards: [...get().boards, entry] });
     return entry;
   },
 
   duplicate: async (projectId, id, name) => {
     const source = get().boards.find((b) => b.id === id);
+    if (source?.unreadable) throw new Error("Planche illisible : rien à dupliquer");
     const row = await api.createBoard(projectId, name);
-    const data = source ? structuredClone(source.data) : parse("");
+    const data = source ? structuredClone(source.data) : normalizeBoard({});
     const updatedAt = source ? await api.saveBoardItems(projectId, row.id, JSON.stringify(data)) : row.updatedAt;
     const entry = { id: row.id, name: row.name, data, updatedAt };
     if (get().projectId === projectId) set({ boards: [...get().boards, entry] });
@@ -195,8 +220,13 @@ export const useBoardStore = create<BoardState>((set, get) => ({
   },
 
   remove: async (projectId, id) => {
-    await api.deleteBoard(projectId, id);
-    forget(keyOf(projectId, id));
+    const key = keyOf(projectId, id);
+    // Le dernier geste part d'abord : la corbeille garde la planche complète.
+    if (unsent.has(key) || writing.has(key)) await write(key);
+    const name = get().boards.find((b) => b.id === id)?.name ?? "";
+    const trashId = await api.deleteBoard(projectId, id);
+    forget(key);
+    announceDeletion(projectId, trashId, "board", name);
     if (get().projectId === projectId) set({ boards: get().boards.filter((b) => b.id !== id) });
   },
 
@@ -204,7 +234,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     const state = get();
     if (state.projectId !== projectId) return;
     const board = state.boards.find((b) => b.id === id);
-    if (!board) return;
+    if (!board || board.unreadable) return;
     const draft = structuredClone(board.data);
     fn(draft);
     set({ boards: state.boards.map((b) => (b.id === id ? { ...b, data: draft, updatedAt: new Date().toISOString() } : b)) });
@@ -233,7 +263,13 @@ onSessionEnd(() => {
   for (const key of [...unsent.keys()]) forget(key);
   for (const timer of timers.values()) clearTimeout(timer);
   timers.clear();
+  reader.cancel();
   useBoardStore.setState(useBoardStore.getInitialState(), true);
+});
+
+// Corbeille : une planche restaurée revient dans la liste.
+onTrashRestored((projectId, kind) => {
+  if (kind === "board") return useBoardStore.getState().reload(projectId);
 });
 
 /** Planches du projet, chargées au premier besoin. */

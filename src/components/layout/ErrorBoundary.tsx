@@ -1,10 +1,10 @@
 import { Component, useState, type ErrorInfo, type ReactNode } from "react";
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { recordError } from "@/lib/problemReport";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, ChevronDown, ChevronRight, RefreshCw, RotateCcw, ShieldCheck } from "lucide-react";
+import { AlertTriangle, RefreshCw, RotateCcw, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { saveEntries, useUnsavedStore } from "@/lib/unsavedChanges";
-import { IconSwap } from "@/components/common/IconSwap";
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -115,7 +115,7 @@ function CrashScreen({ error, scope, onRetry }: { error: Error; scope: "app" | "
             onClick={() => setDetails((open) => !open)}
             className="flex items-center gap-1.5 rounded text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            <IconSwap state={details}>{details ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}</IconSwap>
+            <DisclosureIcon open={details} className="size-3.5" />
             {t("crash.details")}
           </button>
           {details && (

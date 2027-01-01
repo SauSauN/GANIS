@@ -15,7 +15,11 @@
       "start": {
         "title": "Posez votre histoire",
         "text": "Commencez par quelques lignes : de quoi parle ce roman ? Le synopsis pourra servir ensuite de base au dossier éditorial.",
-        "points": ["Détails › Synopsis du projet : résumé, genres, sous-genres et ton.", "Rien n'est figé : vous y reviendrez aussi souvent que nécessaire."]
+        "points": [
+          "Détails › Synopsis du projet : résumé, genres, sous-genres et ton.",
+          "Le bouton « Versions » garde chaque état du synopsis : réécrivez sans crainte de perdre l'ancien.",
+          "Rien n'est figé : vous y reviendrez aussi souvent que nécessaire."
+        ]
       },
       "plan": {
         "title": "Construisez le plan",
@@ -23,7 +27,9 @@
         "points": [
           "Découpage › Plan du récit : ajoutez vos parties, chapitres et scènes.",
           "Pas besoin de parties : un chapitre peut être placé directement à la racine du plan.",
-          "Déplacer une scène dans le plan la déplace aussi dans le manuscrit."
+          "Déplacer une scène dans le plan la déplace aussi dans le manuscrit.",
+          "« Monter » et « Descendre » réordonnent les éléments ; la renumérotation automatique s'active dans Paramètres du projet › Découpage.",
+          "Sortez un prologue ou un interlude de la numérotation."
         ]
       },
       "write": {
@@ -32,35 +38,49 @@
         "points": [
           "Ouvrez une scène depuis le plan, puis écrivez dans la carte « Texte ».",
           "« Écriture » : objectif de mots, état de rédaction, point de vue, personne et temps.",
+          "Tapez « $$ » puis quelques lettres pour citer un personnage, un lieu ou une note : un clic sur le lien ouvre sa fiche.",
           "Le texte s'enregistre avec la fiche (Ctrl+S ou enregistrement automatique) et garde ses versions."
         ]
       },
       "import": {
         "title": "Vous avez déjà un texte ?",
         "text": "Importez un fichier Word, Markdown ou texte : GANIS le découpe en parties, chapitres et scènes.",
-        "points": ["Manuscrit › Importer un manuscrit.", "Sans import, une scène peut aussi reprendre le texte d'un document qui y est rangé."]
+        "points": [
+          "Manuscrit › Importer un manuscrit : Word (.docx), Markdown (.md) ou texte (.txt).",
+          "Les séparateurs « * * * » coupent les scènes.",
+          "Vérifiez le découpage proposé avant d'importer ; « Annuler l'import » revient en arrière.",
+          "Sans import, une scène peut aussi reprendre le texte d'un document qui y est rangé."
+        ]
       },
       "manuscript": {
         "title": "Lisez et exportez le manuscrit",
         "text": "Le manuscrit assemble tout le roman d'un seul tenant, dans l'ordre du plan. Rien n'est copié : il reste toujours à jour.",
         "points": [
-          "Manuscrit › Manuscrit, ou le bouton ▶ de la barre de titre (F5) pour lire sur tout l'espace.",
-          "Export Word, PDF ou texte, avec page de titre et chapitres sur une nouvelle page."
+          "Manuscrit › Manuscrit : sommaire, nombre de mots et temps de lecture.",
+          "Le bouton ▶ de la barre de titre (F5) l'affiche sur tout l'espace ; un second appui rend la disposition d'édition.",
+          "Export Word, PDF ou texte, avec page de titre et chapitres sur une nouvelle page.",
+          "Police, interligne, retrait, en-têtes : Paramètres du projet › Mise en page des exports, à partir de « Livre » ou « Manuscrit pour éditeur »."
         ]
       },
       "progress": {
         "title": "Suivez votre rédaction",
         "text": "Le suivi rassemble mots et objectifs, du roman entier jusqu'à la scène, et signale les changements de narration.",
         "points": [
+          "Mots par chapitre, objectif du roman et mots restants.",
           "Filtrez les chapitres par état : à écrire, premier jet, en révision, relu, corrigé.",
           "Une scène dont la personne ou le temps diffère du reste du roman est signalée.",
-          "Fixez un objectif par jour et suivez votre séance et vos jours d'affilée."
+          "« Aujourd'hui » : objectif par jour, séance en cours (« Nouvelle séance » repart de zéro) et jours d'affilée.",
+          "La barre d'état affiche les mots écrits dans la journée."
         ]
       },
       "replace": {
         "title": "Corrigez dans tout le roman",
         "text": "Un personnage change de nom ? Rechercher et remplacer corrige un nom ou un mot dans tout le texte des scènes.",
-        "points": ["Manuscrit › Rechercher et remplacer."]
+        "points": [
+          "Manuscrit › Rechercher et remplacer : tenez compte de la casse ou du mot entier si besoin.",
+          "Cochez seulement les occurrences à remplacer.",
+          "Une version de chaque scène modifiée est gardée, et « Annuler » défait tout le remplacement."
+        ]
       },
       "editorial": {
         "title": "Préparez le dossier éditorial",
@@ -68,7 +88,8 @@
         "points": [
           "Pitch en une phrase, résumé court et résumé long.",
           "« Partir du synopsis » en fait une première base.",
-          "Chaque texte s'exporte séparément."
+          "Chaque texte s'exporte séparément et garde ses versions.",
+          "La mise en page de l'export suit Paramètres du projet › Mise en page des exports."
         ]
       }
     }
@@ -83,18 +104,27 @@
         "text": "Commencez par quelques lignes : de quoi parle cette série, et sur quel ton ?",
         "points": [
           "Détails › Synopsis du projet : résumé, genres, sous-genres et ton.",
-          "Créez vos personnages et vos lieux quand vous voulez : les cases pourront s'y référer."
+          "Créez vos personnages et vos lieux quand vous voulez : les cases pourront s'y référer.",
+          "Le bouton « Versions » garde chaque état du synopsis."
         ]
       },
       "plan": {
         "title": "Construisez le plan",
         "text": "Le manga se découpe en tomes, chapitres et pages. Le plan décide de l'ordre de lecture.",
-        "points": ["Découpage › Plan du récit : ajoutez un tome, puis ses chapitres.", "Pour une BD ou un one-shot, gardez seulement les niveaux utiles."]
+        "points": [
+          "Découpage › Plan du récit : ajoutez un tome, puis ses chapitres.",
+          "Pour une BD ou un one-shot, gardez seulement les niveaux utiles.",
+          "Les noms, la numérotation et la couleur des niveaux se règlent dans Paramètres du projet › Découpage."
+        ]
       },
       "chapter": {
         "title": "Préparez un chapitre",
         "text": "La fiche d'un chapitre porte sa carte « Scénario du chapitre » : ce qu'il doit accomplir, combien de pages il vise, et où il en est.",
-        "points": ["Objectif narratif, pages visées et statut.", "« Ajouter des pages » crée plusieurs pages d'un coup."]
+        "points": [
+          "Objectif narratif, pages visées et statut.",
+          "« Ajouter des pages » crée plusieurs pages d'un coup.",
+          "Le résumé du chapitre devient son explication dans la lecture de l'histoire."
+        ]
       },
       "panels": {
         "title": "Écrivez la page, case par case",
@@ -104,7 +134,8 @@
           "Donnez un état à un personnage (blessure, tenue…) : la vue Continuité le reprend.",
           "« Tourné de page » : prévoit une révélation pour la page suivante.",
           "Une page ou une case trop chargée en texte est signalée.",
-          "Sans dessin, la fiche montre un modèle de page selon le nombre de cases : « Autre disposition » en propose d'autres."
+          "Sans dessin, la fiche montre un modèle de page selon le nombre de cases : « Autre disposition » en propose d'autres.",
+          "Les cases sont trouvées par la recherche et gardées dans les versions de la page."
         ]
       },
       "art": {
@@ -112,8 +143,10 @@
         "text": "Déposez chaque dessin sur la fiche de sa page : il s'affiche à côté de ses cases.",
         "points": [
           "Carte « Documents » : « Ajouter des fichiers », ou glisser-déposer.",
+          "Rangez les pages dans l'ordre avec Alt+↑ / Alt+↓.",
           "« Lire les pages » d'un chapitre enchaîne ses dessins.",
-          "Des dessins rangés sur le chapitre sont répartis dans l'ordre sur ses pages."
+          "Des dessins rangés sur le chapitre sont répartis dans l'ordre sur ses pages.",
+          "« Modifier dans l'application » ouvre un fichier dans Clip Studio ou un autre logiciel : chaque enregistrement est repris."
         ]
       },
       "read": {
@@ -121,6 +154,7 @@
         "text": "L'histoire chapitre par chapitre : l'explication de chaque chapitre, puis ce que montrent ses pages.",
         "points": [
           "Le sommaire, à gauche, mène à un chapitre ; le crayon ouvre sa fiche.",
+          "Les détails des cases (cadrage, bulles, onomatopées…) restent dans les fiches des pages.",
           "« Exporter » enregistre l'histoire en Word, PDF ou texte.",
           "Le bouton ▶ de la barre de titre (F5) lance la lecture sur tout l'espace."
         ]
@@ -132,8 +166,8 @@
           "Droite à gauche pour un manga, gauche à droite pour une BD.",
           "Le numéro de la première page décide des pages en vis-à-vis.",
           "Une révélation mal placée par rapport au tourné de page est signalée.",
-          "Les pages hors récit (couverture, page de titre, bonus…) s'ajoutent sous les planches.",
-          "« Exporter le scénario » prépare le script du tome pour le dessinateur."
+          "Les pages hors récit (couverture, page de titre, bonus…) s'ajoutent sous les planches ; les couvertures n'ont pas de folio.",
+          "« Exporter le scénario » prépare le script du tome pour le dessinateur : personnages et lieux en tête, folios, cases et textes."
         ]
       },
       "production": {
@@ -142,13 +176,14 @@
         "points": [
           "L'étape choisie est la dernière terminée.",
           "Cochez plusieurs pages pour les faire avancer d'un coup.",
-          "Le chemin de fer peut montrer les étapes en couleur."
+          "Dans le chemin de fer, « Afficher : Fabrication » montre les étapes en couleur."
         ]
       },
       "progress": {
         "title": "Suivez l'avancement",
         "text": "Pages prévues et écrites, statuts et volume de texte, chapitre par chapitre.",
         "points": [
+          "Pages prévues et pages écrites, chapitre par chapitre.",
           "Réglez les seuils d'alerte : mots par case et mots par page.",
           "Ces alertes restent indicatives : la lisibilité dépend aussi des bulles et du dessin."
         ]
@@ -156,7 +191,11 @@
       "continuity": {
         "title": "Gardez la continuité",
         "text": "Choisissez un personnage : toutes les cases où il apparaît, avec son état, son lieu et son moment.",
-        "points": ["Repérez d'un coup d'œil où son état change.", "Filtrez par lieu pour vérifier une scène précise."]
+        "points": [
+          "Repérez d'un coup d'œil où son état change.",
+          "Filtrez par lieu pour vérifier une scène précise.",
+          "L'état se note dans la case, sur la fiche de la page."
+        ]
       }
     }
   },
@@ -168,35 +207,58 @@
       "start": {
         "title": "Posez votre histoire",
         "text": "Commencez par quelques lignes : de quoi parle ce projet, et sur quel ton ?",
-        "points": ["Détails › Synopsis du projet : résumé, genres, sous-genres et ton."]
+        "points": [
+          "Détails › Synopsis du projet : résumé, genres, sous-genres et ton.",
+          "Le bouton « Versions » garde chaque état du synopsis.",
+          "Rien n'est figé : vous y reviendrez aussi souvent que nécessaire."
+        ]
       },
       "cast": {
         "title": "Créez vos personnages",
         "text": "Une fiche par personnage, du plus simple au plus détaillé, puis leurs relations.",
-        "points": ["Personnages › Créer un personnage, ou Ctrl+N dans le module.", "Le graphe des relations montre qui est lié à qui."]
+        "points": [
+          "Personnages › Créer un personnage, ou Ctrl+N dans le module.",
+          "Le niveau de détail des fiches se règle dans Paramètres du projet › Personnages.",
+          "Le graphe des relations montre qui est lié à qui.",
+          "Personnages › Arcs de personnage suit leur évolution au fil du récit."
+        ]
       },
       "world": {
         "title": "Construisez votre monde",
         "text": "Du continent à la pièce : les lieux se rangent les uns dans les autres.",
-        "points": ["Besoin d'objets, d'animaux ou de plantes ? Activez ces modules dans les paramètres du projet."]
+        "points": [
+          "Lieux › Créer un lieu, puis choisissez son type : la fiche s'y adapte.",
+          "« Ajouter un lieu dans… » crée un lieu à l'intérieur d'un autre.",
+          "Besoin d'objets, d'animaux, de factions ou de magie ? Activez ces modules dans les paramètres du projet."
+        ]
       },
       "plan": {
         "title": "Découpez le récit",
         "text": "Pour ce type de projet, le plan propose par défaut : {{levels}}. Vous pouvez renommer ces niveaux dans les paramètres.",
         "points": [
           "Découpage › Plan du récit : ajoutez les éléments et rangez-les.",
-          "Chaque élément a sa fiche : résumé, texte, personnages, lieux et documents."
+          "Chaque élément a sa fiche : résumé, texte, personnages, lieux et documents.",
+          "Sortez un élément de la numérotation pour un prologue ou un interlude."
         ]
       },
       "plot": {
         "title": "Tissez les intrigues",
         "text": "Le plateau montre vos intrigues en colonnes, le temps vers le bas, et leurs liens de cause à effet.",
-        "points": ["Double-cliquez dans une colonne pour poser un événement.", "Rattachez un événement à un élément du plan : il alimente la lecture complète."]
+        "points": [
+          "Double-cliquez dans une colonne pour poser un événement.",
+          "Tirez la poignée ronde d'une carte vers une autre : impact, influence ou croisement.",
+          "Rattachez un événement à un élément du plan : il alimente la lecture complète.",
+          "Trame › Frise chronologique place les événements selon leur date dans l'histoire."
+        ]
       },
       "read": {
         "title": "Lisez toute l'histoire",
         "text": "La lecture complète compile l'histoire dans l'ordre du plan : résumés, textes et documents, ou à défaut les événements de la trame.",
-        "points": ["Le bouton ▶ de la barre de titre (F5) l'affiche sur tout l'espace.", "Elle s'exporte en Word, PDF ou texte."]
+        "points": [
+          "Le bouton ▶ de la barre de titre (F5) l'affiche sur tout l'espace ; un second appui rend la disposition d'édition.",
+          "Elle se met à jour d'elle-même quand le plan change.",
+          "Elle s'exporte en Word, PDF ou texte."
+        ]
       }
     }
   },
@@ -208,26 +270,32 @@
       "start": {
         "title": "Posez votre histoire",
         "text": "Commencez par quelques lignes : de quoi parle ce film, et sur quel ton ?",
-        "points": ["Détails › Synopsis du projet : résumé, genres, sous-genres et ton."]
+        "points": ["Détails › Synopsis du projet : résumé, genres, sous-genres et ton.", "Le synopsis entre ensuite dans le dossier du film."]
       },
       "cast": {
         "title": "Créez vos personnages",
         "text": "Une fiche par personnage : ce sont eux qui prendront la parole dans les répliques.",
         "points": [
           "Personnages › Créer un personnage, ou Ctrl+N dans le module.",
-          "Créez aussi vos lieux : ils servent à l'en-tête des scènes (INT. CUISINE — NUIT)."
+          "Créez aussi vos lieux : ils servent à l'en-tête des scènes (INT. CUISINE — NUIT).",
+          "Vous avez déjà un scénario ? Scénario › Importer un scénario reprend un fichier Fountain ou Final Draft (.fdx) et relie ou crée personnages et lieux."
         ]
       },
       "plan": {
         "title": "Découpez le film",
         "text": "Le plan propose par défaut : {{levels}}. Vous pouvez renommer ces niveaux dans les paramètres.",
-        "points": ["Découpage › Plan du récit : ajoutez vos actes, leurs séquences, puis leurs scènes."]
+        "points": [
+          "Découpage › Plan du récit : ajoutez vos actes, leurs séquences, puis leurs scènes.",
+          "Les noms, la numérotation et la couleur des niveaux se règlent dans Paramètres du projet › Découpage."
+        ]
       },
       "scene": {
         "title": "Écrivez les scènes",
         "text": "La fiche de chaque scène a son scénario : l'en-tête, puis les actions, répliques, transitions et plans, au format standard.",
         "points": [
+          "En-tête : INT. ou EXT., lieu et moment.",
           "Ctrl+Entrée passe à l'élément suivant ; après une réplique, l'autre personnage répond.",
+          "Des suggestions accompagnent la frappe : transitions, plans, noms des personnages et des lieux.",
           "La durée s'estime à une page de scénario par minute.",
           "La fiche d'une séquence suit son statut d'écriture et sa durée."
         ]
@@ -237,7 +305,9 @@
         "text": "Le suivi du film réunit la fiche du film et l'avancement : durée estimée par rapport à la durée visée, durée de chaque acte, statut des séquences.",
         "points": [
           "Renseignez la logline, la durée visée et le scénariste : ils figurent sur la page de titre de l'export.",
-          "La part de chaque acte montre un acte trop long."
+          "La part de chaque acte montre un acte trop long.",
+          "Placez les repères de structure (élément déclencheur, pivots, point médian, climax) : GANIS dit s'ils tombent trop tôt ou trop tard.",
+          "Le temps de parole de chaque personnage se lit par acte, avec sa plus longue absence."
         ]
       },
       "read": {
@@ -245,28 +315,37 @@
         "text": "La lecture du scénario montre tout le film au format du scénario, scènes numérotées.",
         "points": [
           "Le bouton ▶ de la barre de titre (F5) l'affiche sur tout l'espace.",
-          "Export Word, PDF, texte ou Fountain (Final Draft, Highland, WriterDuet…)."
+          "Export Word, PDF, texte ou Fountain (Final Draft, Highland, WriterDuet…).",
+          "Le PDF suit le format standard : Courier 12, « (À SUIVRE) » et « (SUITE) ».",
+          "Choisir un comédien ne garde que ses scènes, pour les auditions."
         ]
       },
       "continuity": {
         "title": "Vérifiez la continuité",
         "text": "Où apparaît chaque personnage, dans quel état, avec ses répliques, scène par scène.",
-        "points": ["Le tableau des présences montre qui apparaît dans quelle séquence."]
+        "points": [
+          "Le tableau des présences montre qui apparaît dans quelle séquence.",
+          "Liez les personnages dans la fiche d'une scène, puis notez leur état dans sa carte « Continuité »."
+        ]
       },
       "board": {
         "title": "Réorganisez sur le tableau de liège",
         "text": "Une carte par scène, de la couleur de son acte : glissez-les d'une séquence à l'autre pour essayer un autre ordre.",
-        "points": ["Double-cliquez sur une carte pour ouvrir la scène."]
+        "points": ["Double-cliquez sur une carte pour ouvrir la scène.", "Une carte peut changer de séquence en la glissant."]
       },
       "dossier": {
         "title": "Préparez le dossier du film",
         "text": "Dans le Suivi du film, la fiche du film réunit la logline, le pitch et la note d'intention ; « Exporter le dossier » y ajoute le synopsis du projet, les personnages, le séquencier et le traitement.",
-        "points": ["Rien n'est écrit deux fois : le séquencier et le traitement viennent des résumés du plan."]
+        "points": ["Rien n'est écrit deux fois : le séquencier et le traitement viennent des résumés du plan.", "Le dossier s'exporte en Word, PDF ou texte."]
       },
       "breakdown": {
         "title": "Dépouillez pour le tournage",
         "text": "Pour chaque scène, ce que la régie doit prévoir ; le plan de travail regroupe les scènes par décor et par moment.",
-        "points": ["Verrouillez les numéros de scène et ouvrez une révision en couleur dans la lecture du scénario quand le tournage approche."]
+        "points": [
+          "Pour chaque scène : personnages et leur état, fiches liées, figurants, accessoires, costumes, effets…",
+          "Le plan de travail regroupe les scènes par décor, intérieur ou extérieur, jour ou nuit.",
+          "Quand le tournage approche, « Révisions » dans la lecture du scénario verrouille les numéros (une scène ajoutée devient 12A) et marque chaque changement d'un astérisque."
+        ]
       }
     }
   },
@@ -278,22 +357,39 @@
       "create": {
         "title": "Créez un personnage",
         "text": "Identité, apparence et personnalité : remplissez seulement ce qui vous est utile.",
-        "points": ["Chaque fiche s'ouvre dans son propre onglet.", "Ctrl+N dans le module crée un personnage."]
+        "points": [
+          "Chaque fiche s'ouvre dans son propre onglet.",
+          "Ctrl+N dans le module crée un personnage.",
+          "Personnages › Liste des personnages : grille ou tableau, avec recherche, filtres par rôle et statut, et tri."
+        ]
       },
       "level": {
         "title": "Choisissez le niveau de détail",
         "text": "Essentiel, intermédiaire ou avancé : ce niveau vaut pour toutes les fiches du projet.",
-        "points": ["Les champs déjà remplis ne sont jamais effacés quand vous en changez."]
+        "points": [
+          "Les champs déjà remplis ne sont jamais effacés quand vous en changez.",
+          "Des pouvoirs dans votre histoire ? Activez la carte « Pouvoirs » dans les mêmes paramètres.",
+          "Rôles, genres et corpulences proposés se personnalisent aussi."
+        ]
       },
       "images": {
         "title": "Ajoutez des images",
         "text": "Une image principale, une galerie de références et une palette de couleurs sur chaque fiche.",
-        "points": ["Glissez vos images directement sur la fiche.", "Les couleurs de la palette encadrent le portrait."]
+        "points": [
+          "Glissez vos images directement sur la fiche.",
+          "Les couleurs de la palette encadrent le portrait.",
+          "Formats acceptés : PNG, JPEG, WebP et GIF."
+        ]
       },
       "relations": {
         "title": "Reliez-les",
         "text": "Famille, amitiés, rivalités, alliances : le graphe montre tout le monde d'un coup d'œil.",
-        "points": ["Les personnages se déplacent librement dans le graphe.", "Depuis la fiche, reliez aussi un personnage à ses lieux."]
+        "points": [
+          "Les personnages se déplacent librement dans le graphe.",
+          "Trois affichages : Graphe, Matrice et Liste ; « Moment de l'histoire » montre les relations à une période donnée.",
+          "Disposition « Arbre » : l'arbre généalogique d'un personnage, d'après les relations « Famille ».",
+          "Depuis la fiche, « Liens avec l'univers » relie aussi un personnage à ses lieux, objets, factions…"
+        ]
       }
     }
   },
@@ -305,22 +401,33 @@
       "create": {
         "title": "Créez un lieu",
         "text": "Le type du lieu (ville, forêt, palais…) choisit les champs de sa fiche.",
-        "points": ["Chaque fiche a une bannière, une galerie et une palette de couleurs."]
+        "points": [
+          "Chaque fiche a une bannière, une galerie et une palette de couleurs.",
+          "Ctrl+N dans le module crée un lieu.",
+          "La fiche liste aussi les personnages liés."
+        ]
       },
       "nest": {
         "title": "Rangez les lieux les uns dans les autres",
         "text": "Un continent contient des royaumes, qui contiennent des villes. Le panneau les montre en arbre.",
-        "points": ["« Ajouter un lieu dans… » crée un lieu à l'intérieur d'un autre."]
+        "points": [
+          "« Ajouter un lieu dans… » crée un lieu à l'intérieur d'un autre.",
+          "Le panneau peut aussi ranger les lieux par ordre alphabétique (Paramètres du projet › Lieux)."
+        ]
       },
       "types": {
         "title": "Ajoutez vos propres types",
         "text": "Un univers particulier ? Les paramètres du projet accueillent vos types de lieux et vos statuts.",
-        "points": []
+        "points": ["Chaque type personnalisé se range dans une catégorie.", "Les statuts proposés se modifient depuis une barre d'ajout en haut de la liste."]
       },
       "links": {
         "title": "Reliez-les à l'histoire",
         "text": "Les personnages liés à un lieu apparaissent sur sa fiche, et les éléments du découpage indiquent leurs lieux.",
-        "points": ["Où un personnage vit, travaille, a grandi — avec la période du récit si besoin."]
+        "points": [
+          "Où un personnage vit, travaille, a grandi — avec la période du récit si besoin.",
+          "La fiche d'une scène indique ses lieux, avec leur rôle.",
+          "Les sections « Trame » et « Récit » s'affichent dans Paramètres du projet › Lieux."
+        ]
       }
     }
   },
@@ -337,7 +444,7 @@
       "categories": {
         "title": "Gardez les catégories utiles",
         "text": "Choisissez ce dont votre histoire a besoin : seules ces catégories sont proposées à la création.",
-        "points": ["Ajoutez vos propres types et statuts.", "Réglez le niveau de détail des fiches du module."]
+        "points": ["Ajoutez vos propres types et statuts.", "Réglez le niveau de détail des fiches du module : en changer n'efface rien."]
       },
       "create": {
         "title": "Créez un objet",
@@ -347,12 +454,15 @@
       "nest": {
         "title": "Rangez les objets",
         "text": "Un objet peut être rangé dans un autre, comme une clé dans un coffre. Le panneau les montre en arbre.",
-        "points": []
+        "points": ["Un moteur dans un vaisseau, une lettre dans un tiroir : chaque objet rangé garde sa propre fiche."]
       },
       "links": {
         "title": "Reliez-les à l'histoire",
         "text": "Sur la fiche, liez un objet à un personnage, à un lieu ou à un autre objet : « possède », « fait partie de »…",
-        "points": ["Précisez une période du récit quand un objet change de main."]
+        "points": [
+          "« Liens avec l'univers » › « Ajouter un lien » : qui le possède, l'utilise ou le recherche, et où il se trouve.",
+          "Précisez une période du récit quand un objet change de main."
+        ]
       }
     }
   },
@@ -364,27 +474,27 @@
       "enable": {
         "title": "Activez le module",
         "text": "Faune et flore est facultatif : il n'apparaît dans la barre de gauche qu'une fois activé dans les paramètres du projet.",
-        "points": ["Choisissez ensuite les catégories utiles et le niveau de détail.", "Le désactiver plus tard ne supprime rien."]
+        "points": ["Choisissez ensuite la faune, la flore ou les deux, et le niveau de détail.", "Le désactiver plus tard ne supprime rien."]
       },
       "nature": {
         "title": "Espèce ou individu ?",
         "text": "Une fiche décrit soit toute une espèce (les loups gris, la rose de lune), soit un animal ou une plante précis (Éclair, le cheval du héros).",
-        "points": ["Choisissez sa nature à la création : les champs de la fiche s'y adaptent."]
+        "points": ["Choisissez sa nature à la création : les champs de la fiche s'y adaptent.", "Ajoutez vos propres types dans les paramètres du module."]
       },
       "hierarchy": {
         "title": "Rangez les individus sous leur espèce",
         "text": "Le panneau montre les espèces en arbre, avec leurs individus.",
-        "points": []
+        "points": ["Un individu se range sous son espèce, comme un dossier."]
       },
       "character": {
         "title": "Un animal peut être un personnage",
         "text": "Votre animal parle ou a des relations ? Sur sa fiche, créez sa fiche de personnage, ou associez-le à un personnage existant.",
-        "points": ["Les deux fiches restent reliées."]
+        "points": ["Les deux fiches restent reliées : la fiche du personnage le montre en retour."]
       },
       "links": {
         "title": "Reliez-les à l'histoire",
         "text": "Sur la fiche, liez-les aux personnages, aux lieux, aux objets et aux autres espèces : « vit à », « appartient à »…",
-        "points": ["Précisez une période du récit si besoin."]
+        "points": ["Où il vit, de quoi il se nourrit, à qui il appartient et ce qu'on en fait.", "Précisez une période du récit si besoin."]
       }
     }
   },
@@ -406,17 +516,20 @@
       "branches": {
         "title": "Organisez ses branches",
         "text": "Une faction peut dépendre d'une autre : la section d'un ordre, la cellule d'un réseau, la famille d'un clan. Le panneau les montre en arbre.",
-        "points": []
+        "points": ["Chaque branche a sa propre fiche, avec ses membres et ses liens."]
       },
       "members": {
         "title": "Donnez-lui des membres",
         "text": "Sur la fiche, liez des personnages à la faction : « dirige », « fait partie de », « a fondé ».",
-        "points": ["Les liens apparaissent aussi sur la fiche de chaque personnage."]
+        "points": ["Les liens apparaissent aussi sur la fiche de chaque personnage.", "Le rôle précis (capitaine, espion…) se note dans la précision du lien."]
       },
       "relations": {
         "title": "Placez-la dans le monde",
         "text": "Alliés et ennemis, siège, territoires et objets qu'elle contrôle : tout se relie depuis la carte des liens.",
-        "points": ["Précisez une période du récit quand une alliance se noue ou se brise."]
+        "points": [
+          "Précisez une période du récit quand une alliance se noue ou se brise.",
+          "Trame › Cohérence signale ensuite ce qui se contredit dans ces liens."
+        ]
       }
     }
   },
@@ -433,22 +546,28 @@
       "create": {
         "title": "Créez une fiche",
         "text": "Choisissez son type : la fiche s'adapte. Un peuple a son apparence et ses coutumes, une langue son écriture, une divinité ses domaines.",
-        "points": ["Ctrl+N dans le module crée une fiche."]
+        "points": [
+          "Ctrl+N dans le module crée une fiche.",
+          "Les langues se rangent dans les cultures et traditions ; panthéons, divinités, mythologies et prophéties dans les religions."
+        ]
       },
       "branches": {
         "title": "Rangez-les",
         "text": "Une fiche peut dépendre d'une autre : les elfes des bois dans les elfes, une hérésie dans sa religion, une déesse dans son panthéon.",
-        "points": []
+        "points": ["Le panneau les montre en arbre."]
       },
       "links": {
         "title": "Reliez-les au monde",
         "text": "Sur la fiche, liez des personnages : « appartient à », « pratique », « parle », « vénère ». Notez aussi où vit un peuple.",
-        "points": ["La carte « Qui en fait partie » les regroupe par rôle."]
+        "points": [
+          "« Liens avec l'univers » les regroupe par rôle : membres, pratiquants, locuteurs, fidèles.",
+          "Notez aussi les pouvoirs qu'un peuple maîtrise."
+        ]
       },
       "existing": {
         "title": "Avec les factions",
         "text": "L'église, le culte ou le clan qui organise un peuple ou une religion reste une faction : reliez-la par « pratique » ou « appartient à », sans rien recopier.",
-        "points": []
+        "points": ["Une religion (ses croyances, ses rites) est ici ; l'église ou le culte qui l'organise reste une faction."]
       }
     }
   },
@@ -465,22 +584,26 @@
       "create": {
         "title": "Créez un système",
         "text": "Magie, énergie intérieure, super-pouvoirs… Notez sa source, ses règles, son coût et ses limites : c'est ce qui rend un pouvoir crédible.",
-        "points": ["Ctrl+N dans le module crée une fiche."]
+        "points": ["Ctrl+N dans le module crée une fiche.", "Une technique a ses effets, sa puissance, sa portée et ses risques."]
       },
       "branches": {
         "title": "Ajoutez écoles et techniques",
         "text": "Rangez les écoles et les éléments dans leur système, puis les sorts et techniques dans leur école. Le panneau les montre en arbre.",
-        "points": []
+        "points": ["Trois niveaux : le système, ses écoles et branches (éléments, lignées), puis ses sorts et techniques."]
       },
       "links": {
         "title": "Reliez-le au monde",
         "text": "Liez qui le maîtrise ou l'enseigne, ce qui en est la source (un lieu, un objet, une divinité) et qui l'interdit.",
-        "points": ["La carte « Qui la maîtrise » les regroupe par rôle."]
+        "points": [
+          "« Liens avec l'univers » les regroupe par rôle : qui la maîtrise, qui l'enseigne, sa source, qui l'interdit.",
+          "Trame › Cohérence peut signaler une magie utilisée alors que personne de présent ne la maîtrise.",
+          "Posez aussi les règles du monde dans l'écran Cohérence : magie impossible dans un lieu ou pendant une époque, coût à noter…"
+        ]
       },
       "existing": {
         "title": "Avec les personnages",
         "text": "Les pouvoirs propres d'un personnage restent sur sa carte « Pouvoirs » : reliez-le simplement au système par « maîtrise ».",
-        "points": []
+        "points": ["Rien n'est recopié : la fiche du système montre qui le maîtrise."]
       }
     }
   },
@@ -492,25 +615,39 @@
       "plan": {
         "title": "Construisez le plan",
         "text": "Ajoutez vos éléments dans Plan du récit : ils forment une arborescence, numérotée pour vous.",
-        "points": ["Sortez un élément de la numérotation pour un prologue ou un interlude."]
+        "points": [
+          "Sortez un élément de la numérotation pour un prologue ou un interlude.",
+          "« Monter » et « Descendre » réordonnent les éléments.",
+          "Double-cliquez sur une ligne du plan pour ouvrir sa fiche."
+        ]
       },
       "sheet": {
         "title": "Remplissez les fiches",
         "text": "Chaque élément a sa fiche : résumé, personnages (point de vue, présents…) et lieux.",
-        "points": ["Le module Trame peut aussi s'y rattacher."]
+        "points": [
+          "« Ajouter un lien », dans « Liens avec l'univers », propose la sorte, puis l'élément et son rôle (point de vue, présent…).",
+          "Le crayon d'une ligne change le rôle ou retire le lien.",
+          "Découpage › Continuité suit ensuite chaque personnage élément par élément.",
+          "Le module Trame peut aussi s'y rattacher."
+        ]
       },
       "documents": {
         "title": "Rangez les documents",
         "text": "PDF, Word, images, sons : rangez les fichiers sur la fiche d'un élément, avec « Ajouter des fichiers » ou par glisser-déposer.",
         "points": [
           "Cliquez sur un document pour le lire dans GANIS.",
-          "« Modifier dans l'application » reprend chaque enregistrement et garde les anciennes versions."
+          "« Modifier dans l'application » l'ouvre dans Word, Acrobat, Clip Studio… : chaque enregistrement est repris, l'ancien contenu reste dans les versions.",
+          "Cliquez « Terminer » quand vous avez fini : la copie de travail est supprimée.",
+          "Les documents sont chiffrés si le projet est privé, et exportés dans le .ganix."
         ]
       },
       "settings": {
         "title": "Adaptez les niveaux",
         "text": "Dans les paramètres du projet : nom de chaque niveau, numérotation automatique et couleurs.",
-        "points": []
+        "points": [
+          "La renumérotation automatique est désactivée par défaut : activez-la si vous déplacez souvent vos chapitres.",
+          "Les noms se changent dans Paramètres du projet › Découpage › Personnaliser."
+        ]
       }
     }
   },
@@ -522,22 +659,95 @@
       "board": {
         "title": "Posez les événements",
         "text": "Double-cliquez dans une colonne pour poser un événement ; glissez les cartes pour changer leur moment ou leur trame.",
-        "points": ["Remontez au-dessus du moment 1 pour le passé narratif : flash-back et souvenirs.", "Ctrl+Z annule chaque geste sur le plateau."]
+        "points": [
+          "Remontez au-dessus du moment 1 pour le passé narratif : flash-back et souvenirs.",
+          "Ajoutez des trames parallèles à la trame principale ; double-cliquez sur l'en-tête d'une piste pour la renommer.",
+          "Suivez l'état de chaque événement : idée, brouillon, écrit, relu.",
+          "Ctrl+Z annule chaque geste sur le plateau ; le zoom est en bas, dans la barre d'état."
+        ]
       },
       "links": {
         "title": "Reliez-les",
         "text": "Tirez la poignée ronde d'une carte vers une autre : impact, influence ou croisement.",
-        "points": ["Le bouton « Tension » affiche la courbe de tension."]
+        "points": [
+          "Le bouton « Tension » affiche la courbe de tension.",
+          "Mystères : plantez les indices dans des événements et choisissez celui de la révélation.",
+          "Modèles de structure (trois actes, voyage du héros…) : ils placent les grandes étapes sur le plateau."
+        ]
       },
       "connect": {
         "title": "Rattachez-les au projet",
         "text": "Point de vue, personnages présents, lieu, chapitre du découpage et notes : tout se relie depuis l'événement.",
-        "points": ["Les fiches liées montrent ces événements dans leur section « Trame »."]
+        "points": [
+          "Les fiches liées montrent ces événements dans leur section « Trame ».",
+          "« Événements depuis le découpage » crée un événement par chapitre (ou autre niveau), déjà relié.",
+          "Donnez une année à un événement pour le voir sur la frise chronologique.",
+          "Trame › Cohérence signale ce qui se contredit : personnage présent après sa mort, indice planté après la révélation…"
+        ]
       },
       "reading": {
         "title": "Lisez dans l'ordre du lecteur",
         "text": "Lecture de la trame affiche les événements dans l'ordre de lecture, par défaut celui du découpage.",
-        "points": ["« Parcourir » suit l'histoire événement par événement, directement sur le plateau."]
+        "points": [
+          "« Parcourir » suit l'histoire événement par événement, directement sur le plateau.",
+          "Reliez les événements aux chapitres (« Raconté dans ») pour suivre l'ordre du découpage.",
+          "Un ordre manuel peut aussi se choisir en haut de la lecture."
+        ]
+      }
+    }
+  },
+  "details": {
+    "title": "Tutoriel : Détails",
+    "name": "Détails",
+    "intro": "Le cœur du projet : sa présentation, son résumé, ses mots, ses images et sa mémoire.",
+    "steps": {
+      "home": {
+        "title": "L'accueil du projet",
+        "text": "La carte d'identité du projet : logo, description, type, statut et aperçu du synopsis.",
+        "points": [
+          "Le logo se choisit dans la galerie et s'affiche à côté du nom du projet.",
+          "Le nom, la description et le type se modifient dans les paramètres du projet.",
+          "Le statut (en préparation, en cours, en pause, terminé) aide à suivre l'avancement."
+        ]
+      },
+      "synopsis": {
+        "title": "Racontez votre histoire",
+        "text": "Le synopsis résume l'histoire, avec ses genres, sous-genres et son ton.",
+        "points": [
+          "Le bouton « Versions » garde ses états précédents : comparez-les (supprimé en rouge, ajouté en vert) ou revenez en arrière.",
+          "Nommez une version pour garder un jalon (« Avant réécriture »)."
+        ]
+      },
+      "glossary": {
+        "title": "Définissez vos mots",
+        "text": "Le glossaire réunit les termes propres à l'histoire (mots inventés, lieux, concepts, titres…), par ordre alphabétique.",
+        "points": [
+          "Chaque terme a sa définition, une catégorie et des liens vers les fiches.",
+          "Les mots du glossaire partent dans « Exporter des modèles », pour un autre projet."
+        ]
+      },
+      "gallery": {
+        "title": "Rassemblez vos images",
+        "text": "La galerie garde les images de l'univers et de l'histoire : affiches, cartes du monde, ambiances, croquis…",
+        "points": [
+          "Rangez-les en dossiers de 30 images au plus ; le glisser-déposer est accepté.",
+          "Chaque image se télécharge depuis son aperçu.",
+          "Citez une image dans une note avec « $i$ » ; Notes › Planches d'inspiration les dispose librement."
+        ]
+      },
+      "history": {
+        "title": "Retrouvez ce qui s'est passé",
+        "text": "L'historique liste, jour par jour, tout ce qui a été créé, modifié, supprimé ou restauré ces 90 derniers jours.",
+        "points": ["Un clic sur un nom ouvre l'élément ; un double-clic sur une ligne aussi.", "Pour revenir sur une fiche, utilisez son bouton « Versions »."]
+      },
+      "trash": {
+        "title": "Changez d'avis",
+        "text": "Un élément supprimé reste 30 jours dans la corbeille, où il peut être restauré.",
+        "points": [
+          "Juste après une suppression, « Annuler » (ou Ctrl+Z hors d'un champ) la défait tout de suite.",
+          "Restaurer un élément ramène aussi ce qui avait disparu avec lui : images, relations, sous-éléments…",
+          "Un projet entier supprimé va, lui, dans la corbeille du tableau de bord."
+        ]
       }
     }
   },
@@ -549,22 +759,34 @@
       "create": {
         "title": "Créez une note",
         "text": "Une note s'écrit avec un vrai éditeur, enregistré et versionné comme le reste du projet.",
-        "points": []
+        "points": [
+          "Ctrl+N dans le module crée une note.",
+          "Tapez « $$ » puis quelques lettres pour citer un élément du projet : un clic sur le lien ouvre sa fiche.",
+          "« $c$ » ne propose que les personnages, « $l$ » les lieux, « $n$ » les notes."
+        ]
       },
       "editor": {
         "title": "Structurez vos idées",
         "text": "Titres, listes, tableaux et liens, mais aussi encadrés, cases enchaînées et schémas.",
-        "points": ["Les outils moins courants sont dans le menu « … » au bout de la barre."]
+        "points": [
+          "Titres, polices, tailles, couleurs, listes et tableaux.",
+          "Encadré post-it : un bloc coloré au milieu du texte.",
+          "Cases enchaînées : des étapes reliées par des flèches ; schéma : des boîtes à déplacer et relier à la souris.",
+          "Les outils moins courants sont dans le menu « … » au bout de la barre."
+        ]
       },
       "organize": {
         "title": "Rangez vos notes",
         "text": "Classez les notes dans des dossiers par glisser-déposer, et épinglez les plus importantes.",
-        "points": []
+        "points": [
+          "La recherche (Ctrl+F) fouille aussi le contenu des notes.",
+          "Les notes système permettent de modifier depuis les notes les descriptions des fiches (Paramètres du projet › Notes)."
+        ]
       },
       "wall": {
         "title": "Videz-vous la tête sur le mur",
         "text": "Le mur de post-it accueille les idées en vrac : déplacez-les par leur bandeau, agrandissez-les par leur coin.",
-        "points": []
+        "points": ["Planches d'inspiration : images de la galerie, couleurs, citations et notes, disposées librement pour l'ambiance du récit."]
       }
     }
   }

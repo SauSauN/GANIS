@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
 import type { DeviceLockIssue } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 /**
  * Données verrouillées au démarrage.
@@ -46,11 +47,7 @@ export function DeviceLocked({ issue }: { issue: DeviceLockIssue }) {
         <p className="text-sm text-muted-foreground">{t(`device.locked.reason.${issue}`)}</p>
         <p className="text-sm text-muted-foreground">{t("device.locked.explanation")}</p>
 
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
+        <FormErrorLine message={error} className="-my-3" />
 
         <Button onClick={() => void restore()} disabled={busy} className="self-start">
           <IconSwap state={busy}>{busy ? <LoadingDots className="" /> : <KeyRound />}</IconSwap>

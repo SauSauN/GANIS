@@ -12,8 +12,7 @@
   },
   "password": {
     "label": "Mot de passe",
-    "hint": "Au moins 12 caractères, avec une lettre et un chiffre. Une petite phrase est idéale (par exemple « plume violette 7 »).",
-    "warning": "Sans lui, vos projets sont irrécupérables."
+    "hint": "Au moins 12 caractères, avec une lettre et un chiffre. Une petite phrase est idéale (par exemple « plume violette 7 »)."
   },
   "confirm": "Confirmer le mot de passe",
   "submit": "Créer mon compte",

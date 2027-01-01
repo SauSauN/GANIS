@@ -68,9 +68,9 @@ const DOUBLE_CLICK_MS = 600;
 export function SideBar({ module: moduleId, projectId, projectName, activeTab, onOpenFeature, onPreviewFeature, onClose }: SideBarProps) {
   const { t } = useTranslation("sidebar");
   const module = getModule(moduleId);
+  const projectType = useProjectStore((s) => s.projects.find((p) => p.id === projectId)?.type);
   const tutorial = tutorialForModule(moduleId);
   const showTutorial = useTutorialStore((s) => s.show);
-  const projectType = useProjectStore((s) => s.projects.find((p) => p.id === projectId)?.type);
   const savedWidth = usePanelWidth();
 
   /** Largeur demandée pendant un glisser (`null` hors glisser). */

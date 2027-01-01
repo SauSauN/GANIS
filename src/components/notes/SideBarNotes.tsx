@@ -1,20 +1,8 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ChevronDown,
-  ChevronRight,
-  FilePlus2,
-  Folder,
-  FolderLock,
-  FolderOpen,
-  FolderPlus,
-  MoreHorizontal,
-  NotebookText,
-  Pencil,
-  Pin,
-  Trash2,
-} from "lucide-react";
+import { FilePlus2, Folder, FolderLock, FolderOpen, FolderPlus, MoreHorizontal, NotebookText, Pencil, Pin, Trash2 } from "lucide-react";
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { ActionMenu } from "@/components/documents/ActionMenu";
 import { TreeGuides } from "@/components/common/TreeGuides";
 import { NoteItemMenu } from "@/components/common/PanelItemMenus";
@@ -30,8 +18,8 @@ import { errorText } from "@/lib/errors";
 const VIRTUAL_FROM = 300;
 /** Hauteur d'une ligne de l'arbre, avant mesure. */
 const ROW_HEIGHT = 28;
-import { IconSwap } from "@/components/common/IconSwap";
 import { SkeletonTree } from "@/components/ui/skeleton";
+import { notifyError } from "@/lib/notify";
 
 interface SideBarNotesProps {
   projectId: string;
@@ -147,7 +135,6 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
   const [renaming, setRenaming] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<NoteFolder | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   const untitled = t("untitled");
 
@@ -178,7 +165,7 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
     return result;
   }, [folders, notes, collapsed, draftParent, renaming, untitled]);
 
-  const report = (cause: unknown) => setError(errorText(cause));
+  const report = (cause: unknown) => notifyError(errorText(cause), "sidebar:notes");
 
   function toggle(id: string) {
     setCollapsed((current) => {
@@ -190,7 +177,6 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
   }
 
   function startFolder(parentId: string | null) {
-    setError(null);
     setRenaming(null);
     if (parentId) {
       setCollapsed((current) => {
@@ -203,7 +189,6 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
   }
 
   async function newNote(folderId: string | null) {
-    setError(null);
     try {
       const note = await createNote(projectId, folderId, "");
       if (folderId) {
@@ -249,7 +234,6 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
       return;
     }
 
-    setError(null);
     try {
       if (item.kind === "note") {
         const note = notes.find((entry) => entry.id === item.id);
@@ -335,12 +319,6 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
         {iconButton(t("sidebar.newFolder"), <FolderPlus className="size-3.5" />, () => startFolder(null))}
       </div>
 
-      {error && (
-        <p role="alert" className="mx-4 mb-1 text-xs text-destructive">
-          {error}
-        </p>
-      )}
-
       {!loaded && loadError ? (
         <p role="alert" className="px-4 text-xs text-destructive">
           {loadError}
@@ -416,13 +394,19 @@ export function SideBarNotes({ projectId, activeTab, onOpenFeature }: SideBarNot
                       !hasContent && "invisible",
                     )}
                   >
-                    <IconSwap state={open}>{open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}</IconSwap>
+                    <DisclosureIcon open={open} className="size-3.5" />
                   </button>
 
                   <button
                     type="button"
                     onClick={() => toggle(folder.id)}
                     onDoubleClick={() => !folder.system && setRenaming(folder.id)}
+                    onKeyDown={(event) => {
+                      if (event.key !== "F2" || folder.system) return;
+                      event.preventDefault();
+                      setDraftParent(undefined);
+                      setRenaming(folder.id);
+                    }}
                     className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1 text-sm hover:bg-sidebar-accent"
                   >
                     {folder.system ? (

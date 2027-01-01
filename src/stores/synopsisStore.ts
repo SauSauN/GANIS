@@ -2,7 +2,7 @@ import i18n from "@/i18n";
 import { create } from "zustand";
 import { api } from "@/lib/api";
 import type { Synopsis } from "@/types";
-import { messageOf } from "@/stores/helpers";
+import { createReader, messageOf } from "@/stores/helpers";
 
 /*
  * Store du synopsis du projet actuellement ouvert.
@@ -54,12 +54,11 @@ interface SynopsisState {
   reset: () => void;
 }
 
-/**
- * Numéro de la dernière demande (chargement, enregistrement ou
- * réinitialisation). Une réponse n'est appliquée que si son numéro
- * est toujours le dernier.
- */
-let latestRequest = 0;
+/** Lecture en cours : refaite si un enregistrement passe devant. */
+const reader = createReader(() => {
+  const { synopsis } = useSynopsisStore.getState();
+  return [synopsis];
+});
 
 export const useSynopsisStore = create<SynopsisState>((set, get) => ({
   projectId: null,
@@ -69,63 +68,55 @@ export const useSynopsisStore = create<SynopsisState>((set, get) => ({
   error: null,
 
   fetchSynopsis: async (projectId) => {
-    const request = ++latestRequest;
     const sameProject = get().projectId === projectId;
 
     set({
       projectId,
       // Changer de projet efface immédiatement le synopsis précédent.
       synopsis: sameProject ? get().synopsis : null,
+      saving: sameProject && get().saving,
       loading: true,
       error: null,
     });
 
-    try {
-      const synopsis = await api.getSynopsis(projectId);
-
-      if (request !== latestRequest) {
-        return;
-      }
-
-      set({ synopsis, loading: false });
-    } catch (error) {
-      if (request !== latestRequest) {
-        return;
-      }
-
-      set({
-        loading: false,
-        error: messageOf(error, i18n.t("errors:load.synopsis")),
-      });
-    }
+    await reader.read(
+      () => api.getSynopsis(projectId),
+      (synopsis) => {
+        set({ synopsis, loading: false });
+      },
+      (error) => {
+        set({
+          loading: false,
+          error: messageOf(error, i18n.t("errors:load.synopsis")),
+        });
+      },
+    );
   },
 
   updateSynopsis: async (projectId, input) => {
+    const mine = () => get().projectId === projectId;
+
+    // Projet déjà quitté : enregistré, sans toucher au synopsis affiché.
+    if (!mine()) return api.updateSynopsis(projectId, input);
+
     // Invalide les chargements plus anciens encore en cours : leur
     // réponse, antérieure à l'enregistrement, ne doit pas l'écraser.
-    latestRequest++;
+    reader.cancel();
 
-    set({ projectId, saving: true, loading: false, error: null });
+    set({ saving: true, loading: false, error: null });
 
     try {
       const saved = await api.updateSynopsis(projectId, input);
 
-      // Appliqué seulement si on est toujours sur ce projet.
-      if (get().projectId === projectId) {
-        set({ synopsis: saved, saving: false });
-      } else {
-        set({ saving: false });
-      }
+      if (mine()) set({ synopsis: saved, saving: false });
 
       return saved;
     } catch (error) {
-      if (get().projectId === projectId) {
+      if (mine()) {
         set({
           saving: false,
           error: messageOf(error, i18n.t("errors:load.saveSynopsis")),
         });
-      } else {
-        set({ saving: false });
       }
 
       // On relance l'erreur pour que le composant appelant puisse réagir.
@@ -134,7 +125,7 @@ export const useSynopsisStore = create<SynopsisState>((set, get) => ({
   },
 
   reset: () => {
-    latestRequest++;
+    reader.cancel();
 
     set({
       projectId: null,

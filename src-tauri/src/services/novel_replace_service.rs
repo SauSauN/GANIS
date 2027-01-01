@@ -9,21 +9,26 @@
 //! Le remplacement :
 //! - ne touche que les occurrences cochées (numérotées par élément, dans
 //!   l'ordre du texte) ;
-//! - vérifie que chaque élément n'a pas changé depuis la recherche
-//!   (`updated_at`), sinon il faut relancer la recherche ;
-//! - garde une version nommée de chaque élément modifié, et renvoie l'ancien
-//!   texte pour pouvoir annuler aussitôt ;
+//! - vérifie que chaque texte n'a pas changé depuis la recherche
+//!   (`fingerprint`), sinon il faut relancer la recherche ;
+//! - garde d'abord une version nommée de chaque élément ; sans elle, rien
+//!   n'est remplacé ;
+//! - se fait partout ou nulle part, et n'écrase jamais un texte enregistré
+//!   entre-temps ;
+//! - renvoie l'ancien texte pour pouvoir annuler aussitôt (`undo`) : un texte
+//!   modifié depuis le remplacement est alors gardé ;
 //! - sans « respecter la casse », adapte la casse du remplacement à celle de
 //!   l'occurrence (« marc » → « martin » : « Marc » devient « Martin »,
 //!   « MARC » devient « MARTIN »).
 
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use sqlx::SqlitePool;
 
 use crate::error::{AppError, AppResult};
 use crate::services::history_service as history;
-use crate::services::novel_service;
-use crate::services::structure_service::StructureNode;
+use crate::services::novel_service::{self, TextSwap};
+use crate::services::structure_service::{find_node, StructureNode};
 
 /// Longueur maximale du texte cherché ou du remplacement.
 const MAX_QUERY_CHARS: usize = 500;
@@ -58,7 +63,7 @@ pub struct FindMatch {
 #[serde(rename_all = "camelCase")]
 pub struct FindNode {
     pub id: String,
-    pub updated_at: String,
+    pub fingerprint: String,
     pub count: usize,
 }
 
@@ -76,7 +81,7 @@ pub struct FindResult {
 #[serde(rename_all = "camelCase")]
 pub struct ReplaceTarget {
     pub node_id: String,
-    pub updated_at: String,
+    pub fingerprint: String,
     pub indices: Vec<usize>,
 }
 
@@ -86,6 +91,25 @@ pub struct ReplaceTarget {
 pub struct ReplacedNode {
     pub node: StructureNode,
     pub before: String,
+    /// Empreinte du nouveau texte : `undo` ne touche que celui-là.
+    pub fingerprint: String,
+}
+
+/// Remplacement à annuler dans un élément.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UndoTarget {
+    pub node_id: String,
+    pub fingerprint: String,
+    pub before: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UndoResult {
+    pub restored: Vec<StructureNode>,
+    /// Éléments modifiés (ou supprimés) depuis : laissés tels quels.
+    pub kept: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -97,6 +121,12 @@ pub struct ReplaceResult {
 
 fn invalid_query() -> AppError {
     AppError::validation("Le texte à chercher est vide ou trop long.").with_key("novel.replaceQuery")
+}
+
+/// Empreinte d'un texte. L'heure de modification ne suffit pas : elle est à
+/// la seconde près.
+fn fingerprint(content: &str) -> String {
+    format!("{:x}", Sha256::digest(content.as_bytes()))
 }
 
 fn stale() -> AppError {
@@ -365,19 +395,17 @@ fn checked_query(options: &FindOptions) -> AppResult<Vec<char>> {
 /// Cherche dans le texte de tous les éléments.
 pub async fn find(pool: &SqlitePool, options: &FindOptions) -> AppResult<FindResult> {
     let query = checked_query(options)?;
-    let rows: Vec<(String, String, String)> =
-        sqlx::query_as("SELECT id, content, updated_at FROM structure_nodes WHERE content <> ''")
-            .fetch_all(pool)
-            .await?;
+    let rows: Vec<(String, String)> =
+        sqlx::query_as("SELECT id, content FROM structure_nodes WHERE content <> ''").fetch_all(pool).await?;
 
     let mut result = FindResult { matches: Vec::new(), nodes: Vec::new(), total: 0, truncated: false };
-    for (id, content, updated_at) in rows {
+    for (id, content) in rows {
         let found = matches_in(&id, &content, options, &query);
         if found.is_empty() {
             continue;
         }
         result.total += found.len();
-        result.nodes.push(FindNode { id, updated_at, count: found.len() });
+        result.nodes.push(FindNode { id, fingerprint: fingerprint(&content), count: found.len() });
         let room = MAX_MATCHES.saturating_sub(result.matches.len());
         if found.len() > room {
             result.truncated = true;
@@ -385,6 +413,20 @@ pub async fn find(pool: &SqlitePool, options: &FindOptions) -> AppResult<FindRes
         result.matches.extend(found.into_iter().take(room));
     }
     Ok(result)
+}
+
+async fn current(pool: &SqlitePool, id: &str) -> AppResult<Option<String>> {
+    Ok(sqlx::query_scalar("SELECT content FROM structure_nodes WHERE id = ?").bind(id).fetch_optional(pool).await?)
+}
+
+/// Élément après écriture, avec sa ligne dans l'historique. `None` : supprimé
+/// entre-temps.
+async fn written(pool: &SqlitePool, id: &str) -> AppResult<Option<StructureNode>> {
+    let node = find_node(pool, id).await?;
+    if let Some(node) = &node {
+        history::record(pool, "updated", "structureNode", &node.id, &node.title, "").await;
+    }
+    Ok(node)
 }
 
 /// Remplace les occurrences choisies. `version_name` : nom de la version
@@ -403,32 +445,56 @@ pub async fn replace(
 
     // Tout est vérifié et calculé avant d'écrire quoi que ce soit.
     let mut planned = Vec::new();
+    let mut replaced = 0;
     for target in targets.iter().filter(|t| !t.indices.is_empty()) {
-        let row: Option<(String, String)> =
-            sqlx::query_as("SELECT content, updated_at FROM structure_nodes WHERE id = ?")
-                .bind(&target.node_id)
-                .fetch_optional(pool)
-                .await?;
-        let Some((before, updated_at)) = row else { return Err(stale()) };
-        if updated_at != target.updated_at {
+        let Some(before) = current(pool, &target.node_id).await? else { return Err(stale()) };
+        if fingerprint(&before) != target.fingerprint {
             return Err(stale());
         }
         let (after, count) = replace_in(&before, options, &query, replacement, &target.indices);
         if count != target.indices.len() {
             return Err(stale());
         }
-        planned.push((target.node_id.clone(), before, after, count));
+        replaced += count;
+        planned.push(TextSwap { id: target.node_id.clone(), before, after });
     }
 
-    let mut result = ReplaceResult { replaced: 0, nodes: Vec::new() };
-    for (id, before, after, count) in planned {
-        if let Err(error) = history::create_named_version(pool, "structureNode", &id, version_name).await {
-            tracing::warn!(%error, "Remplacement : version impossible");
+    for swap in &planned {
+        history::create_named_version(pool, "structureNode", &swap.id, version_name).await?;
+    }
+    if novel_service::swap_contents(pool, &planned, true).await?.contains(&false) {
+        return Err(stale());
+    }
+
+    let mut nodes = Vec::new();
+    for TextSwap { id, before, after } in planned {
+        if let Some(node) = written(pool, &id).await? {
+            nodes.push(ReplacedNode { node, before, fingerprint: fingerprint(novel_service::stored_form(&after)?) });
         }
-        let node = novel_service::write_content(pool, &id, &after, true).await?;
-        history::record(pool, "updated", "structureNode", &node.id, &node.title, "").await;
-        result.replaced += count;
-        result.nodes.push(ReplacedNode { node, before });
+    }
+    Ok(ReplaceResult { replaced, nodes })
+}
+
+/// Annule un remplacement : remet l'ancien texte, sauf aux éléments modifiés
+/// depuis (leur ancien texte reste dans la version nommée).
+pub async fn undo(pool: &SqlitePool, targets: Vec<UndoTarget>) -> AppResult<UndoResult> {
+    let mut result = UndoResult { restored: Vec::new(), kept: Vec::new() };
+    let mut planned = Vec::new();
+    for target in targets {
+        match current(pool, &target.node_id).await? {
+            Some(now) if fingerprint(&now) == target.fingerprint => {
+                planned.push(TextSwap { id: target.node_id, before: now, after: target.before });
+            }
+            _ => result.kept.push(target.node_id),
+        }
+    }
+
+    let done = novel_service::swap_contents(pool, &planned, false).await?;
+    for (swap, done) in planned.into_iter().zip(done) {
+        match if done { written(pool, &swap.id).await? } else { None } {
+            Some(node) => result.restored.push(node),
+            None => result.kept.push(swap.id),
+        }
     }
     Ok(result)
 }
@@ -511,8 +577,11 @@ mod tests {
         let found = find(&pool, &o).await.unwrap();
         assert_eq!(found.total, 2);
         assert_eq!(found.nodes.len(), 1);
-        let target =
-            ReplaceTarget { node_id: a.id.clone(), updated_at: found.nodes[0].updated_at.clone(), indices: vec![0, 1] };
+        let target = ReplaceTarget {
+            node_id: a.id.clone(),
+            fingerprint: found.nodes[0].fingerprint.clone(),
+            indices: vec![0, 1],
+        };
 
         let done = replace(&pool, &o, "Martin", std::slice::from_ref(&target), "Avant remplacement").await.unwrap();
         assert_eq!(done.replaced, 2);

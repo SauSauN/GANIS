@@ -15,9 +15,11 @@ import { ActionMenu } from "@/components/documents/ActionMenu";
 import { IconSwap } from "@/components/common/IconSwap";
 import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 import { readStored, writeStored } from "@/lib/storage";
+import { ResizableToc, readTocWidth } from "@/components/common/ResizableToc";
 import { EventReading } from "@/components/plot/PlotEventReading";
 
 const TOC_KEY = "ganis.plot.reading.toc";
+const TOC_WIDTH_KEY = "ganis.plot.reading.tocWidth";
 const MODE_KEY = "ganis.plot.reading.mode";
 
 interface PlotReadingViewProps {
@@ -345,7 +347,7 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
 
       <div className="flex min-h-0 flex-1">
         {toc && list.length > 0 && (
-          <nav aria-label={t("reading.toc")} className="w-60 shrink-0 overflow-y-auto border-r bg-card/40 py-2">
+          <ResizableToc label={t("reading.toc")} storageKey={TOC_WIDTH_KEY}>
             {list.map((event, i) => {
               const act = data.acts[event.row];
               const showAct = act && (i === 0 || mode !== "structure" || list[i - 1].row !== event.row);
@@ -360,7 +362,7 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
                       type="button"
                       onClick={() => go(event.id)}
                       aria-current={event.id === current?.id ? "true" : undefined}
-                      className={cn("flex min-w-0 flex-1 items-start gap-2 py-1.5 pr-3 pl-3 text-left text-sm", event.id === current?.id && "font-medium")}
+                      className={cn("flex min-w-0 flex-1 items-start gap-2 py-3 pr-3 pl-3 text-left text-sm", event.id === current?.id && "font-medium")}
                     >
                       <span className="mt-1.5 size-2 shrink-0 rounded-full" style={{ backgroundColor: lane?.color }} />
                       <span className="min-w-0 flex-1">
@@ -376,7 +378,7 @@ export function PlotReadingView({ projectId, feature, onOpenFeature }: PlotReadi
                 </div>
               );
             })}
-          </nav>
+          </ResizableToc>
         )}
 
         <div ref={scrollRef} className="screen-scroll min-w-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
@@ -451,12 +453,12 @@ function PlotReadingSkeleton({ label, toc }: { label: string; toc: boolean }) {
         </div>
         <div className="flex min-h-0 flex-1 overflow-hidden">
           {toc && (
-            <div className="w-60 shrink-0 border-r bg-card/40 py-2">
+            <div className="max-w-1/2 shrink-0 border-r bg-card/40 py-2" style={{ width: readTocWidth(TOC_WIDTH_KEY) }}>
               {[0, 1].map((act) => (
                 <div key={act}>
                   <SkeletonLine className="px-3 pt-3 pb-1 text-xs" width="w-16" />
                   {Array.from({ length: 4 }, (_, index) => (
-                    <div key={index} className="flex items-center gap-2 px-3 py-1.5 text-sm">
+                    <div key={index} className="flex min-h-15 items-center gap-2 px-3 text-sm">
                       <Skeleton className="size-2 shrink-0 rounded-full" />
                       <SkeletonLine className="min-w-0 flex-1" width={widthAt(act * 4 + index)} />
                     </div>

@@ -11,6 +11,7 @@ use serde_json::Value;
 use sqlx::SqlitePool;
 
 use crate::error::{AppError, AppResult};
+use crate::services::trash_service::Snapshot;
 use crate::utils::{new_id, now_utc};
 
 /// Taille maximale des éléments d'une planche (2 Mo de JSON : les images
@@ -128,19 +129,31 @@ pub async fn save_items(pool: &SqlitePool, id: &str, data: &str) -> AppResult<St
     Ok(now)
 }
 
-/// Supprime définitivement une planche (ses images restent dans la galerie).
-pub async fn delete(pool: &SqlitePool, id: &str) -> AppResult<()> {
-    let result = sqlx::query("DELETE FROM inspiration_boards WHERE id = ?").bind(id).execute(pool).await?;
-    if result.rows_affected() == 0 {
+/// Met une planche dans la corbeille du projet (ses images restent dans la
+/// galerie). Renvoie l'entrée de la corbeille.
+pub async fn delete(pool: &SqlitePool, id: &str) -> AppResult<String> {
+    let mut tx = pool.begin().await?;
+    let mut snapshot = Snapshot::new();
+    snapshot.capture(&mut tx, "inspiration_boards", "id", id).await?;
+    if snapshot.is_empty() {
         return Err(not_found());
     }
-    Ok(())
+    let label: String =
+        sqlx::query_scalar("SELECT name FROM inspiration_boards WHERE id = ?").bind(id).fetch_one(&mut *tx).await?;
+
+    sqlx::query("DELETE FROM inspiration_boards WHERE id = ?").bind(id).execute(&mut *tx).await?;
+
+    let trash_id = snapshot.store(&mut tx, "board", id, &label).await?;
+    tx.commit().await?;
+
+    Ok(trash_id)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::db::migrations::{run_migrations, PROJECT_MIGRATOR};
+    use crate::services::trash_service;
     use sqlx::sqlite::SqlitePoolOptions;
 
     async fn pool() -> SqlitePool {
@@ -175,8 +188,15 @@ mod tests {
         assert_eq!(all.iter().map(|x| x.id.as_str()).collect::<Vec<_>>(), vec![a.id.as_str(), b.id.as_str()]);
         assert!(all[0].data.contains("Cloches"));
 
-        delete(&pool, &a.id).await.unwrap();
+        // Supprimée : dans la corbeille, d'où elle revient telle quelle.
+        let trash_id = delete(&pool, &a.id).await.unwrap();
         assert!(delete(&pool, &a.id).await.is_err());
         assert_eq!(list(&pool).await.unwrap().len(), 1);
+        let trash = trash_service::list(&pool).await.unwrap();
+        assert_eq!((trash.len(), trash[0].kind.as_str(), trash[0].label.as_str()), (1, "board", "Ton général"));
+        trash_service::restore(&pool, &trash_id).await.unwrap();
+        let back = list(&pool).await.unwrap();
+        assert_eq!((&back[0].id, &back[0].data, back[0].position), (&all[0].id, &all[0].data, 0));
+        assert!(trash_service::list(&pool).await.unwrap().is_empty());
     }
 }

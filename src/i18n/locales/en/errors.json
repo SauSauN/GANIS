@@ -89,6 +89,8 @@
     "nameTooLong": "Project name cannot exceed 200 characters.",
     "descriptionTooLong": "The description cannot exceed {{max}} characters.",
     "dataMissing": "This project's data cannot be found.",
+    "dataUnreadable": "This project's data is unreadable: its file is damaged.",
+    "trashPublicConfirm": "This public project is shared with the other people who use this computer: type its name again to move it to the trash.",
     "purgePublicConfirm": "This public project is shared with the other people who use this computer: confirm its permanent deletion.",
     "makePrivateConfirm": "To make this project private, type its name again: other people who use this computer will no longer have access to it.",
     "imageNotFound": "Image not found.",
@@ -98,7 +100,9 @@
     "galleryFolderNotFound": "Folder not found.",
     "galleryFolderNameEmpty": "The folder name cannot be empty.",
     "galleryFolderNameTooLong": "The folder name cannot exceed {{max}} characters.",
-    "galleryFolderCycle": "A folder cannot go into one of its subfolders."
+    "galleryFolderCycle": "A folder cannot go into one of its subfolders.",
+    "keyUnreadable": "This project's key is unreadable: it cannot be opened.",
+    "detailsUnreadable": "This project's name or description is unreadable."
   },
   "synopsis": {
     "tooManyTags": "{{field}}: {{max}} items maximum.",
@@ -205,7 +209,9 @@
     "tooNew": "This project was created with a newer version of GANIS: update the application to open it.",
     "stagingMissing": "This import is no longer available. Please choose the file again.",
     "signInFirst": "Sign in to import the project you opened: it will show up next.",
-    "migrationFailed": "This project could not be updated for this version of GANIS."
+    "migrationFailed": "This project could not be updated for this version of GANIS.",
+    "passwordRequired": "This file is protected with a password.",
+    "wrongPassword": "Wrong password."
   },
   "structureLink": {
     "invalidRole": "Unknown role."
@@ -254,7 +260,10 @@
     },
     "project": {
       "notFound": "It may have been deleted or imported under another name: go back to the dashboard.",
-      "dataMissing": "If you have a .ganix backup, import it from the dashboard."
+      "dataMissing": "Restore a backup from the dashboard (the project's “⋯” menu), or import your .ganix file if you have one.",
+      "dataUnreadable": "Restore a backup from the dashboard (the project's “⋯” menu), or import your .ganix file if you have one.",
+      "keyUnreadable": "Its file was not changed. If you have a .ganix file of this project, import it from the dashboard.",
+      "detailsUnreadable": "From the dashboard, edit the project to give it a name and description again, then retry."
     },
     "recovery": {
       "invalid": "The key is in the file saved when the account was created (6 groups of 6 characters)."
@@ -310,6 +319,13 @@
       "notFound": "Reopen the backup list: it may have been replaced by a newer one.",
       "verifyFailed": "Check that the disk has free space, then try again.",
       "beforeMigrationFailed": "Check that the disk has free space, then reopen the project."
+    },
+    "sheet": {
+      "unreadable": "Go back to an earlier version (“Versions” button), or restore a backup in Project settings › Backups.",
+      "exportUnreadable": "Untick this sheet to export the others, or open it and go back to an earlier version (“Versions” button)."
+    },
+    "stored": {
+      "unreadable": "You can restore a backup in Project settings › Backups."
     }
   },
   "history": {
@@ -364,7 +380,10 @@
     "manuscript": "Unable to assemble the manuscript.",
     "world": "Couldn’t load objects or fauna and flora.",
     "worldLinks": "Couldn’t load links between elements.",
-    "glossary": "Couldn’t load the glossary."
+    "glossary": "Couldn’t load the glossary.",
+    "film": "The film sheet could not be loaded.",
+    "breakdown": "The breakdown could not be loaded.",
+    "coherence": "The consistency settings could not be loaded."
   },
   "novel": {
     "contentTooLong": "This text is too long (at most {{max}} characters).",
@@ -474,7 +493,8 @@
     "damaged": "This package is damaged or holds invalid values.",
     "tooNew": "This package was made with a newer version of GANIS: update the application.",
     "empty": "Choose at least one item to put in the package.",
-    "nameRequired": "Give the package a name."
+    "nameRequired": "Give the package a name.",
+    "notOpened": "This package is no longer open: open it again."
   },
   "backup": {
     "notFound": "This backup could not be found.",
@@ -486,5 +506,28 @@
   "publishing": {
     "tooLarge": "The publishing settings exceed 256 KB.",
     "invalid": "The publishing settings received are unreadable."
+  },
+  "externalBackup": {
+    "unavailable": "The copies folder cannot be found: plug in the stick or drive.",
+    "insideData": "Choose a folder outside GANIS data (USB stick, external drive, synced folder).",
+    "notWritable": "GANIS cannot write to this folder: choose another one.",
+    "notEnabled": "Choose a folder first."
+  },
+  "update": {
+    "untrusted": "The file received is not a genuine version of GANIS: it was not installed.",
+    "network": "The download did not finish: the connection dropped, or the server is not responding. Try again later.",
+    "unavailable": "This version cannot be installed from GANIS: download it manually.",
+    "failed": "The installer could not start. Try again, or download the version manually.",
+    "appBackup": "Backing up your accounts and project list failed. Check that there is space left on the disk.",
+    "projectBackup": "Backing up the project “{{name}}” failed. Check that there is space left on the disk.",
+    "running": "An update is already in progress."
+  },
+  "sheet": {
+    "unreadableTitle": "Unreadable sheet",
+    "unreadable": "This sheet is unreadable: its data is damaged. Nothing was changed.",
+    "exportUnreadable": "“{{name}}” is an unreadable sheet: its data is damaged. Nothing was exported."
+  },
+  "stored": {
+    "unreadable": "This data is unreadable because it is damaged. Nothing was changed."
   }
 }

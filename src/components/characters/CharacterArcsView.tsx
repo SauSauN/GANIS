@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, Minus, Plus, Trash2, TrendingDown, TrendingUp, UserRound } from "lucide-react";
+import { Minus, Plus, Trash2, TrendingDown, TrendingUp, UserRound } from "lucide-react";
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { InfoTip } from "@/components/common/InfoTip";
 import { NumberStepper } from "@/components/common/NumberStepper";
 import { CharacterAvatar } from "@/components/characters/CharacterAvatar";
@@ -186,9 +187,9 @@ function SectionToggle({ id, open, onToggle, count, children }: { id: string; op
         aria-expanded={open}
         aria-controls={`${id}-content`}
         onClick={onToggle}
-        className="-ml-1 flex items-center gap-1.5 rounded-md px-1 py-0.5 text-left transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="group -ml-1 flex items-center gap-1.5 rounded-md px-1 py-0.5 text-left transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
-        <ChevronRight className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")} aria-hidden="true" />
+        <DisclosureIcon open={open} className="text-muted-foreground group-hover:text-primary" />
         {children}
         {count > 0 && <span className="text-sm font-normal text-muted-foreground tabular-nums">({count})</span>}
       </button>
@@ -223,7 +224,7 @@ function DeltaBadge({ delta }: { delta: number }) {
 export function CharacterArcsView({ projectId, feature, onOpenFeature }: CharacterArcsViewProps) {
   const { t } = useTranslation("characters");
   const links = usePlotLinks(projectId);
-  const { arcs, loaded, error } = useProjectArcs(projectId);
+  const { arcs, unreadable, loaded, error } = useProjectArcs(projectId);
   const update = useArcStore((s) => s.update);
   // Le personnage se choisit dans la liste du panneau du milieu (voir `SideBarCharacters`).
   const characterId = useArcStore((s) => s.selectedCharacterId);
@@ -303,6 +304,16 @@ export function CharacterArcsView({ projectId, feature, onOpenFeature }: Charact
       // Même écran vide que la liste des personnages.
       <PageShell title={feature.label}>
         <CharactersEmptyState message={t("arcs.noCharacters")} onCreate={() => onOpenFeature("characters.create")} />
+      </PageShell>
+    );
+  }
+
+  if (unreadable.includes(current.id)) {
+    return (
+      <PageShell title={feature.label}>
+        <p role="alert" className="text-sm text-destructive">
+          {t("arcs.unreadable", { name: fullName(current) })}
+        </p>
       </PageShell>
     );
   }

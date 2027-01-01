@@ -4,5 +4,7 @@
   "logout": "Sign out",
   "packages": "Packages",
   "language": "Language",
-  "guest": "Public space"
+  "guest": "Public space",
+  "fullscreen": "Full screen",
+  "exitFullscreen": "Exit full screen"
 }

@@ -4,7 +4,7 @@ import { api } from "@/lib/api";
 import { announceDeletion, placeLinkLabel } from "@/lib/trash";
 import type { CharacterLocation, CharacterLocationInput } from "@/types";
 import { errorText } from "@/lib/errors";
-import { replaceById } from "@/stores/helpers";
+import { createReader, replaceById } from "@/stores/helpers";
 import { onTrashRestored } from "@/lib/trashEvents";
 
 /*
@@ -29,7 +29,11 @@ interface PlaceLinkState {
   reset: () => void;
 }
 
-let latestFetch = 0;
+/** Lecture en cours : refaite si un enregistrement passe devant. */
+const reader = createReader(() => {
+  const { links } = usePlaceLinkStore.getState();
+  return [links];
+});
 
 export const usePlaceLinkStore = create<PlaceLinkState>((set, get) => {
   function upsert(projectId: string, link: CharacterLocation) {
@@ -45,7 +49,6 @@ export const usePlaceLinkStore = create<PlaceLinkState>((set, get) => {
     error: null,
 
     fetchLinks: async (projectId) => {
-      const request = ++latestFetch;
       const sameProject = get().projectId === projectId;
 
       set({
@@ -56,17 +59,18 @@ export const usePlaceLinkStore = create<PlaceLinkState>((set, get) => {
         error: null,
       });
 
-      try {
-        const links = await api.listCharacterLocations(projectId);
-        if (request !== latestFetch) return;
-        set({ links, loaded: true, loading: false });
-      } catch (error) {
-        if (request !== latestFetch) return;
-        set({
-          loading: false,
-          error: errorText(error, "errors:load.placeLinks"),
-        });
-      }
+      await reader.read(
+        () => api.listCharacterLocations(projectId),
+        (links) => {
+          set({ links, loaded: true, loading: false });
+        },
+        (error) => {
+          set({
+            loading: false,
+            error: errorText(error, "errors:load.placeLinks"),
+          });
+        },
+      );
     },
 
     createLink: async (projectId, input) => {
@@ -97,7 +101,7 @@ export const usePlaceLinkStore = create<PlaceLinkState>((set, get) => {
     },
 
     reset: () => {
-      latestFetch++;
+      reader.cancel();
       set({ projectId: null, links: [], loaded: false, loading: false, error: null });
     },
   };

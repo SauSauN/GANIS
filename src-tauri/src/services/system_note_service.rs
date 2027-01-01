@@ -30,7 +30,7 @@
 use crate::error::{AppError, AppResult};
 use crate::models::project::ProjectType;
 use crate::services::structure_service::{self, StructureTemplate};
-use crate::services::{location_service, note_service};
+use crate::services::{location_service, note_service, sheet_fields};
 use crate::utils::{new_id, now_utc};
 use serde::Serialize;
 use serde_json::{json, Map, Value};
@@ -191,6 +191,8 @@ pub async fn set_enabled(
     if enabled {
         sync(pool, project_type, Some(&language)).await?;
     } else {
+        // Une mise à jour en cours finit d'abord : elle ne remet pas de notes après coup.
+        let _guard = SYNC.lock().await;
         remove_all(pool).await?;
     }
     settings(pool).await
@@ -254,6 +256,14 @@ struct Entity {
     id: String,
     name: String,
     values: Vec<String>,
+    /// Champs de la fiche illisibles : sa note garde alors la dernière
+    /// bonne copie du texte, sans y toucher.
+    damaged: bool,
+}
+
+/// Champs d'une fiche ; `None` s'ils sont illisibles (données abîmées).
+fn parse_fields(raw: &str) -> Option<Map<String, Value>> {
+    serde_json::from_str(raw).ok()
 }
 
 fn field_text(fields: &Map<String, Value>, key: &str) -> String {
@@ -270,11 +280,14 @@ async fn entities(pool: &SqlitePool, kind: Kind, project_type: ProjectType, t: &
             .await?;
             rows.into_iter()
                 .map(|(id, first, last, fields)| {
-                    let fields: Map<String, Value> = serde_json::from_str(&fields).unwrap_or_default();
+                    let fields = parse_fields(&fields);
+                    let damaged = fields.is_none();
+                    let fields = fields.unwrap_or_default();
                     Entity {
                         id,
                         name: format!("{} {}", first.trim(), last.trim()).trim().to_owned(),
                         values: kind.fields().iter().map(|key| field_text(&fields, key)).collect(),
+                        damaged,
                     }
                 })
                 .collect()
@@ -284,8 +297,15 @@ async fn entities(pool: &SqlitePool, kind: Kind, project_type: ProjectType, t: &
                 sqlx::query_as("SELECT id, name, fields FROM locations ORDER BY name").fetch_all(pool).await?;
             rows.into_iter()
                 .map(|(id, name, fields)| {
-                    let fields: Map<String, Value> = serde_json::from_str(&fields).unwrap_or_default();
-                    Entity { id, name, values: kind.fields().iter().map(|key| field_text(&fields, key)).collect() }
+                    let fields = parse_fields(&fields);
+                    let damaged = fields.is_none();
+                    let fields = fields.unwrap_or_default();
+                    Entity {
+                        id,
+                        name,
+                        values: kind.fields().iter().map(|key| field_text(&fields, key)).collect(),
+                        damaged,
+                    }
                 })
                 .collect()
         }
@@ -331,7 +351,7 @@ async fn entities(pool: &SqlitePool, kind: Kind, project_type: ProjectType, t: &
                         None if title.is_empty() => level_name,
                         None => title.to_owned(),
                     };
-                    Entity { id: node.id.clone(), name, values: vec![node.summary.clone()] }
+                    Entity { id: node.id.clone(), name, values: vec![node.summary.clone()], damaged: false }
                 })
                 .collect()
         }
@@ -581,6 +601,16 @@ async fn ensure_folder(
     Ok(id)
 }
 
+/// Note à écrire : `new` porte sa fiche si elle n'existe pas encore.
+struct NoteWrite {
+    id: String,
+    new: Option<(Kind, String)>,
+    title: String,
+    content: String,
+    excerpt: String,
+    folder: String,
+}
+
 /// Met les notes système à jour depuis les fiches (rien si l'option est
 /// désactivée). `language` : langue des titres, si elle a changé.
 pub async fn sync(pool: &SqlitePool, project_type: ProjectType, language: Option<&str>) -> AppResult<()> {
@@ -634,6 +664,9 @@ async fn sync_locked(pool: &SqlitePool, project_type: ProjectType, language: Opt
         rows.into_iter().map(|(id, title, content, folder)| (id, (title, content, folder))).collect()
     };
 
+    // Tout est préparé d'abord, puis écrit d'un bloc : la base n'est occupée
+    // qu'un instant, et le disque attendu une fois, pas une fois par note.
+    let mut writes: Vec<NoteWrite> = Vec::new();
     for kind in Kind::ALL {
         let folder = &folders[&kind];
         for entity in entities(pool, kind, project_type, &t).await? {
@@ -642,63 +675,88 @@ async fn sync_locked(pool: &SqlitePool, project_type: ProjectType, language: Opt
             } else {
                 entity.name.trim().chars().take(200).collect()
             };
-            let now = now_utc();
             match by_entity.get(&(kind, entity.id.clone())).filter(|id| notes.contains_key(*id)) {
                 Some(note_id) => {
                     kept.insert(note_id.clone());
+                    if entity.damaged {
+                        continue;
+                    }
                     let (old_title, old_content, old_folder) = &notes[note_id];
                     let content = reconcile(kind, &entity, &t, old_content);
                     if *old_title != title || *old_content != content || old_folder.as_deref() != Some(folder.as_str())
                     {
-                        sqlx::query("UPDATE notes SET title = ?, content = ?, excerpt = ?, folder_id = ?, updated_at = ? WHERE id = ?")
-                            .bind(&title)
-                            .bind(&content)
-                            .bind(excerpt(&entity))
-                            .bind(folder)
-                            .bind(&now)
-                            .bind(note_id)
-                            .execute(pool)
-                            .await?;
+                        writes.push(NoteWrite {
+                            id: note_id.clone(),
+                            new: None,
+                            title,
+                            content,
+                            excerpt: excerpt(&entity),
+                            folder: folder.clone(),
+                        });
                     }
                 }
-                None => {
-                    let id = new_id();
-                    let content = render(kind, &entity, &t);
-                    sqlx::query("DELETE FROM system_notes WHERE kind = ? AND entity_id = ?")
-                        .bind(kind.as_str())
-                        .bind(&entity.id)
-                        .execute(pool)
-                        .await?;
-                    sqlx::query(
-                        "INSERT INTO notes (id, folder_id, title, content, excerpt, pinned, created_at, updated_at) \
-                         VALUES (?, ?, ?, ?, ?, 0, ?, ?)",
-                    )
-                    .bind(&id)
-                    .bind(folder)
-                    .bind(&title)
-                    .bind(&content)
-                    .bind(excerpt(&entity))
-                    .bind(&now)
-                    .bind(&now)
-                    .execute(pool)
-                    .await?;
-                    sqlx::query("INSERT INTO system_notes (note_id, kind, entity_id) VALUES (?, ?, ?)")
-                        .bind(&id)
-                        .bind(kind.as_str())
-                        .bind(&entity.id)
-                        .execute(pool)
-                        .await?;
-                    kept.insert(id);
-                }
+                None if entity.damaged => {}
+                None => writes.push(NoteWrite {
+                    id: new_id(),
+                    title,
+                    content: render(kind, &entity, &t),
+                    excerpt: excerpt(&entity),
+                    folder: folder.clone(),
+                    new: Some((kind, entity.id)),
+                }),
             }
         }
     }
 
+    let now = now_utc();
+    let mut tx = pool.begin().await?;
+    for note in &writes {
+        let Some((kind, entity_id)) = &note.new else {
+            sqlx::query(
+                "UPDATE notes SET title = ?, content = ?, excerpt = ?, folder_id = ?, updated_at = ? WHERE id = ?",
+            )
+            .bind(&note.title)
+            .bind(&note.content)
+            .bind(&note.excerpt)
+            .bind(&note.folder)
+            .bind(&now)
+            .bind(&note.id)
+            .execute(&mut *tx)
+            .await?;
+            continue;
+        };
+        sqlx::query("DELETE FROM system_notes WHERE kind = ? AND entity_id = ?")
+            .bind(kind.as_str())
+            .bind(entity_id)
+            .execute(&mut *tx)
+            .await?;
+        sqlx::query(
+            "INSERT INTO notes (id, folder_id, title, content, excerpt, pinned, created_at, updated_at) \
+             VALUES (?, ?, ?, ?, ?, 0, ?, ?)",
+        )
+        .bind(&note.id)
+        .bind(&note.folder)
+        .bind(&note.title)
+        .bind(&note.content)
+        .bind(&note.excerpt)
+        .bind(&now)
+        .bind(&now)
+        .execute(&mut *tx)
+        .await?;
+        sqlx::query("INSERT INTO system_notes (note_id, kind, entity_id) VALUES (?, ?, ?)")
+            .bind(&note.id)
+            .bind(kind.as_str())
+            .bind(entity_id)
+            .execute(&mut *tx)
+            .await?;
+    }
+
     // Notes d'éléments qui n'existent plus.
     for note_id in notes.keys().filter(|id| !kept.contains(*id)) {
-        sqlx::query("DELETE FROM notes WHERE id = ?").bind(note_id).execute(pool).await?;
+        sqlx::query("DELETE FROM notes WHERE id = ?").bind(note_id).execute(&mut *tx).await?;
     }
-    sqlx::query("DELETE FROM system_notes WHERE note_id NOT IN (SELECT id FROM notes)").execute(pool).await?;
+    sqlx::query("DELETE FROM system_notes WHERE note_id NOT IN (SELECT id FROM notes)").execute(&mut *tx).await?;
+    tx.commit().await?;
     Ok(())
 }
 
@@ -725,12 +783,15 @@ pub async fn update_note(
         match kind {
             Kind::Character | Kind::Location => {
                 let table = if kind == Kind::Character { "characters" } else { "locations" };
-                let raw: Option<String> = sqlx::query_scalar(&format!("SELECT fields FROM {table} WHERE id = ?"))
-                    .bind(&entity_id)
-                    .fetch_optional(pool)
-                    .await?;
-                if let Some(raw) = raw {
-                    let mut fields: Map<String, Value> = serde_json::from_str(&raw).unwrap_or_default();
+                // La fiche a pu être enregistrée entre la lecture et l'écriture :
+                // rien n'est alors écrit, et on repart de ses nouvelles valeurs.
+                loop {
+                    let raw: Option<String> = sqlx::query_scalar(&format!("SELECT fields FROM {table} WHERE id = ?"))
+                        .bind(&entity_id)
+                        .fetch_optional(pool)
+                        .await?;
+                    let Some(raw) = raw else { break };
+                    let mut fields = parse_fields(&raw).ok_or_else(sheet_fields::unreadable)?;
                     let before = fields.clone();
                     for (index, key) in kind.fields().iter().enumerate() {
                         let Some(text) = texts.get(index) else { continue };
@@ -751,13 +812,21 @@ pub async fn update_note(
                             fields.insert((*key).to_owned(), Value::String(value));
                         }
                     }
-                    if fields != before {
-                        sqlx::query(&format!("UPDATE {table} SET fields = ?, updated_at = ? WHERE id = ?"))
-                            .bind(Value::Object(fields).to_string())
-                            .bind(&now)
-                            .bind(&entity_id)
-                            .execute(pool)
-                            .await?;
+                    if fields == before {
+                        break;
+                    }
+                    let written = sqlx::query(&format!(
+                        "UPDATE {table} SET fields = ?, updated_at = ? WHERE id = ? AND fields = ?"
+                    ))
+                    .bind(Value::Object(fields).to_string())
+                    .bind(&now)
+                    .bind(&entity_id)
+                    .bind(&raw)
+                    .execute(pool)
+                    .await?
+                    .rows_affected();
+                    if written > 0 {
+                        break;
                     }
                 }
             }
@@ -813,11 +882,13 @@ async fn refresh_one(
                 .bind(entity_id)
                 .fetch_optional(pool)
                 .await?;
-            let fields: Map<String, Value> = raw.and_then(|raw| serde_json::from_str(&raw).ok()).unwrap_or_default();
+            let Some(fields) = parse_fields(raw.as_deref().unwrap_or("{}")) else {
+                return Ok(());
+            };
             kind.fields().iter().map(|key| field_text(&fields, key)).collect()
         }
     };
-    let entity = Entity { id: entity_id.to_owned(), name: title, values };
+    let entity = Entity { id: entity_id.to_owned(), name: title, values, damaged: false };
     sqlx::query("UPDATE notes SET content = ?, excerpt = ?, updated_at = ? WHERE id = ?")
         .bind(reconcile(kind, &entity, &t, edited.unwrap_or(&stored)))
         .bind(excerpt(&entity))
@@ -1054,5 +1125,97 @@ mod tests {
             {"type":"paragraph"}
         ]}"#;
         assert_eq!(sections(doc), vec!["un\ndeux\n- point".to_owned(), String::new()]);
+    }
+
+    /// Roman de `scenes` scènes, avec un personnage.
+    async fn add_scenes(pool: &SqlitePool, scenes: usize) {
+        add_character(pool, "c1", "Aldric", r#"{"description":"Le prince."}"#).await;
+        let mut tx = pool.begin().await.unwrap();
+        for i in 0..scenes {
+            sqlx::query(
+                "INSERT INTO structure_nodes (id, parent_id, level, title, summary, position, created_at, updated_at) \
+                 VALUES (?, NULL, 0, ?, 'Le train part.', ?, 'x', 'x')",
+            )
+            .bind(format!("s{i}"))
+            .bind(format!("Scène {i}"))
+            .bind(i as i64)
+            .execute(&mut *tx)
+            .await
+            .unwrap();
+        }
+        tx.commit().await.unwrap();
+    }
+
+    async fn note_count(pool: &SqlitePool) -> i64 {
+        sqlx::query_scalar("SELECT COUNT(*) FROM notes").fetch_one(pool).await.unwrap()
+    }
+
+    /// Le disque est attendu à chaque enregistrement : leur nombre ne doit
+    /// pas suivre celui des fiches (32 s d'attente sur un roman de 5 000 scènes).
+    #[tokio::test]
+    async fn many_notes_are_written_together() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::Arc;
+
+        let pool = pool().await;
+        add_scenes(&pool, 200).await;
+        let commits = Arc::new(AtomicUsize::new(0));
+        let counter = commits.clone();
+        let mut conn = pool.acquire().await.unwrap();
+        conn.lock_handle().await.unwrap().set_commit_hook(move || {
+            counter.fetch_add(1, Ordering::Relaxed);
+            true
+        });
+        drop(conn);
+
+        // Création, titres dans une autre langue, puis fiches supprimées.
+        set_enabled(&pool, ProjectType::Novel, true, "fr").await.unwrap();
+        assert_eq!(note_count(&pool).await, 201);
+        assert!(commits.swap(0, Ordering::Relaxed) < 20);
+        sync(&pool, ProjectType::Novel, Some("en")).await.unwrap();
+        assert!(commits.swap(0, Ordering::Relaxed) < 20);
+        sqlx::query("DELETE FROM structure_nodes").execute(&pool).await.unwrap();
+        sync(&pool, ProjectType::Novel, None).await.unwrap();
+        assert_eq!(note_count(&pool).await, 1);
+        assert!(commits.load(Ordering::Relaxed) < 20);
+    }
+
+    /// Une écriture refusée au milieu : aucune note à moitié créée, et la
+    /// lecture suivante les crée toutes.
+    #[tokio::test]
+    async fn interrupted_update_leaves_nothing_half_done() {
+        let pool = pool().await;
+        add_scenes(&pool, 5).await;
+        sqlx::query(
+            "CREATE TRIGGER stop BEFORE INSERT ON system_notes WHEN NEW.entity_id = 's3' \
+             BEGIN SELECT RAISE(ABORT, 'disque plein'); END",
+        )
+        .execute(&pool)
+        .await
+        .unwrap();
+        assert!(set_enabled(&pool, ProjectType::Novel, true, "fr").await.is_err());
+        assert_eq!(note_count(&pool).await, 0);
+
+        sqlx::query("DROP TRIGGER stop").execute(&pool).await.unwrap();
+        sync(&pool, ProjectType::Novel, None).await.unwrap();
+        assert_eq!(note_count(&pool).await, 6);
+    }
+
+    /// Mesure sur une vraie base chiffrée, sur le disque.
+    #[tokio::test]
+    #[ignore = "mesure de durée ; à lancer à la main"]
+    async fn measure_a_very_large_project() {
+        let dir = std::env::temp_dir().join(format!("ganis-notes-{}", new_id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let key = crate::security::crypto::SecretKey::generate();
+        let pool = crate::db::init_project_db(&dir, &key).await.unwrap();
+        add_scenes(&pool, 5_000).await;
+        for step in ["première ouverture", "ouverture suivante"] {
+            let start = std::time::Instant::now();
+            set_enabled(&pool, ProjectType::Novel, true, "fr").await.unwrap();
+            println!("{step} : {:?}", start.elapsed());
+        }
+        crate::db::project_db::close_db(&pool).await;
+        crate::utils::remove_dir_eventually(&dir).await;
     }
 }

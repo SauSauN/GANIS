@@ -1,3 +1,4 @@
+import { UnreadableNotice } from "@/components/common/UnreadableNotice";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ExternalLink, Lock, LockOpen, PenLine } from "lucide-react";
@@ -6,9 +7,7 @@ import { ExportMenu } from "@/components/novel/ExportMenu";
 import { continuitySelect } from "@/components/structure/ContinuityControls";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { PageShell } from "@/components/workspace/views/PageShell";
-import { errorText } from "@/lib/errors";
 import { lockNumbers, revisedBlocks, scenesOfCharacter } from "@/lib/filmTools";
-import { notifyError } from "@/lib/notify";
 import { renderScreenplay } from "@/lib/screenplayExport";
 import { buildFountain, buildSeriesExport } from "@/lib/series";
 import { structureNodeTabId } from "@/lib/structure";
@@ -113,14 +112,7 @@ export function SeriesReadView({ project, feature, onOpenFeature }: SeriesReadVi
   const actorName = actor ? characterName(actor) : "";
   const fileBase = [project.name, selected?.label, actor ? t("sides.file", { name: actorName }) : ""].filter(Boolean).join(" — ");
 
-  async function update(changes: Partial<FilmDetails>) {
-    if (!details) return;
-    try {
-      await saveDetails({ ...details, ...changes });
-    } catch (e) {
-      notifyError(errorText(e), "series:revision");
-    }
-  }
+  const update = (changes: Partial<FilmDetails>) => saveDetails(changes);
   const locked = Object.keys(details?.lockedNumbers ?? {}).length > 0;
   const nextColor = (): RevisionColor => {
     if (!revision) return "blue";
@@ -170,7 +162,7 @@ export function SeriesReadView({ project, feature, onOpenFeature }: SeriesReadVi
             </p>
           )}
           <div className={cn("flex shrink-0 items-center gap-2", (script.loading || entries.length === 0) && "ml-auto")}>
-            {details && (
+            {details && !details.damaged && (
               <ActionMenu
                 label={t("revision.menu")}
                 className="h-8 w-auto gap-2 border px-3 text-sm text-foreground"
@@ -189,17 +181,17 @@ export function SeriesReadView({ project, feature, onOpenFeature }: SeriesReadVi
                     id: "next",
                     label: t("revision.start", { color: t(`revision.colors.${nextColor()}`) }),
                     icon: PenLine,
-                    run: () => void update({ revision: { color: nextColor(), since: new Date().toISOString() } }),
+                    run: () => update({ revision: { color: nextColor(), since: new Date().toISOString() } }),
                   },
-                  ...(revision ? [{ id: "stop", label: t("revision.stop"), icon: PenLine, run: () => void update({ revision: null }) }] : []),
+                  ...(revision ? [{ id: "stop", label: t("revision.stop"), icon: PenLine, run: () => update({ revision: null }) }] : []),
                   locked
-                    ? { id: "unlock", label: t("revision.unlock"), icon: LockOpen, separated: true, run: () => void update({ lockedNumbers: {} }) }
+                    ? { id: "unlock", label: t("revision.unlock"), icon: LockOpen, separated: true, run: () => update({ lockedNumbers: {} }) }
                     : {
                         id: "lock",
                         label: t("revision.lock"),
                         icon: Lock,
                         separated: true,
-                        run: () => void update({ lockedNumbers: lockNumbers(allEntries, {}, script.baseNumbers) }),
+                        run: () => update({ lockedNumbers: lockNumbers(allEntries, {}, script.baseNumbers) }),
                       },
                 ]}
               />
@@ -218,6 +210,7 @@ export function SeriesReadView({ project, feature, onOpenFeature }: SeriesReadVi
       }
     >
       <div className="space-y-6">
+        {details?.damaged && <UnreadableNotice />}
         {revision && (
           <p
             className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm"

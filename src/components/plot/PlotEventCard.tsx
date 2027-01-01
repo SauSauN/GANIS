@@ -30,6 +30,9 @@ interface PlotEventCardProps {
   onStartMove: (event: ReactPointerEvent) => void;
   onStartLink: (event: ReactPointerEvent) => void;
   onSelect: () => void;
+  /** Double clic : ouvre le panneau pour modifier l'événement. */
+  onOpen: () => void;
+  /** F2 : renomme directement sur la carte. */
   onEdit: () => void;
   /** Fin de la modification du titre (`null` : annulée). */
   onTitleDone: (value: string | null) => void;
@@ -56,6 +59,7 @@ export function PlotEventCard({
   onStartMove,
   onStartLink,
   onSelect,
+  onOpen,
   onEdit,
   onTitleDone,
 }: PlotEventCardProps) {
@@ -87,7 +91,9 @@ export function PlotEventCard({
       }}
       onDoubleClick={(e) => {
         e.stopPropagation();
-        onEdit();
+        // Dans le titre en cours de saisie, un double clic choisit un mot ;
+        // sur la poignée, il ne fait que préparer un lien.
+        if (!(e.target as Element).closest("textarea, [data-handle]")) onOpen();
       }}
       onKeyDown={(e) => {
         if (e.target !== e.currentTarget) return;

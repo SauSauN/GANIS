@@ -1,5 +1,5 @@
 import { fileNameOf } from "@/lib/notify";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useParams } from "react-router-dom";
 import { FileText, type LucideIcon } from "lucide-react";
@@ -26,19 +26,27 @@ import {
 import { WorkspaceScreenBar, WorkspaceTabs, type TabInfo } from "@/components/workspace/WorkspaceTabs";
 import { WorkspaceView } from "@/components/workspace/WorkspaceView";
 import { CreateChooser } from "@/components/workspace/CreateChooser";
+import { useEmptyTabsReminder } from "@/components/workspace/useEmptyTabsReminder";
 import { ProjectPrefetch } from "@/components/workspace/ProjectPrefetch";
 import { TutorialDialog } from "@/components/workspace/TutorialDialog";
 import { CommandPalette } from "@/components/search/CommandPalette";
 import { GanixPackageExportDialog } from "@/components/projects/GanixPackageExportDialog";
 import { GanixPackageImportDialog } from "@/components/projects/GanixPackageImportDialog";
+import { GanixDataExportDialog } from "@/components/projects/GanixDataExportDialog";
+import { GanixDataImportDialog } from "@/components/projects/GanixDataImportDialog";
 import { PACKAGE_OPENED_HERE } from "@/components/projects/GanixPackageOpenListener";
 import type { PackageFile } from "@/lib/ganixpkg";
+import type { OpenedData, OpenedFile } from "@/lib/ganixpkgData";
 import { WORKSPACE_MODULE, WORLD_MODULES, worldModuleOfWorkspace } from "@/lib/world";
 import { useLocationStore } from "@/stores/locationStore";
 import { useSheetDisplayStore } from "@/stores/sheetDisplayStore";
 import { useGlossaryStore } from "@/stores/glossaryStore";
 import { useCoherenceStore } from "@/stores/coherenceStore";
 import { useMangaStore } from "@/stores/mangaStore";
+import { useImageFrameStore } from "@/stores/imageFrameStore";
+import { usePlaceLinkStore } from "@/stores/placeLinkStore";
+import { useRelationStore } from "@/stores/relationStore";
+import { useWorldLinkStore } from "@/stores/worldLinkStore";
 
 import i18n from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -70,7 +78,7 @@ import {
 } from "@/lib/tabLayout";
 import { UnsavedTabContext, discardEntries, saveEntries, useUnsavedStore } from "@/lib/unsavedChanges";
 import { api, isTauri } from "@/lib/api";
-import { confirmGanixExport } from "@/lib/ganixExport";
+import { askGanixExport } from "@/lib/ganixExport";
 import { useRegisterCommands } from "@/lib/commands";
 import { showTutorialOnce, tutorialForModule, tutorialForProject, tutorialText, useTutorialStore } from "@/lib/tutorials";
 import { toast } from "@/stores/toastStore";
@@ -78,6 +86,9 @@ import { useReloadStore } from "@/stores/reloadStore";
 import { useCharacterStore } from "@/stores/characterStore";
 import { useEnabledWorldModules, useWorldStore } from "@/stores/worldStore";
 import { useTabLabelSources } from "@/pages/useTabLabelSources";
+import { neighbourNodeId, structureNodeIdOfTab, structureNodeTabId } from "@/lib/structure";
+import { useNoteStore } from "@/stores/noteStore";
+import { noteTabId } from "@/lib/notes";
 import { useStructureStore } from "@/stores/structureStore";
 import { useProjectStore } from "@/stores/projectStore";
 import { useWritingTracker } from "@/stores/writingStore";
@@ -282,9 +293,13 @@ export default function Workspace() {
 
   /** Palette de commandes (Ctrl+K) et « Que voulez-vous créer ? ». */
   const [paletteOpen, setPaletteOpen] = useState(false);
+  /** Palette limitée aux noms des éléments (Ctrl+P). */
+  const [paletteNames, setPaletteNames] = useState(false);
   /** Paquet de modèles `.ganixpkg` : fenêtre d'export, paquet à appliquer. */
   const [packageExportOpen, setPackageExportOpen] = useState(false);
   const [packageToApply, setPackageToApply] = useState<PackageFile | null>(null);
+  const [sheetsExportOpen, setSheetsExportOpen] = useState(false);
+  const [dataToImport, setDataToImport] = useState<OpenedData | null>(null);
   const [chooserOpen, setChooserOpen] = useState(false);
 
   /** Écrans à recréer (restauration d'une version). */
@@ -393,6 +408,8 @@ export default function Workspace() {
    * Les fonctions appelées sont définies plus bas : elles ne servent
    * qu'au moment où la commande est exécutée.
    */
+  /** Fiche du découpage affichée (chapitre, scène…). */
+  const activeNodeId = activeTab ? structureNodeIdOfTab(activeTab) : null;
   const activeDirty = activeTab !== null && activeTab in unsavedEntries;
   /** Onglet actif sur une fiche (personnage, lieu, monde) : bouton livre / crayon, aperçu dans la fiche. */
   const previewSheetId = hasSheetPreview(activeTab) ? activeTab : null;
@@ -415,7 +432,26 @@ export default function Workspace() {
       label: createTarget ? t(`menus:file.newIn.${createTarget}` as never) : t("menus:file.newChoose"),
       run: () => (createTarget ? openFeature(createTarget) : setChooserOpen(true)),
     },
-    palette: { run: () => setPaletteOpen(true) },
+    palette: {
+      run: () => {
+        setPaletteNames(false);
+        setPaletteOpen(true);
+      },
+    },
+    quickOpen: {
+      run: () => {
+        setPaletteNames(true);
+        setPaletteOpen(true);
+      },
+    },
+    quickNote: { disabled: !project, run: () => void createQuickNote() },
+    // Comme le double-clic sur un onglet : même disposition, même retour (Échap).
+    focusMode: {
+      disabled: activeTab === null,
+      active: maximized && activeTab !== null,
+      label: maximized && activeTab !== null ? t("menus:view.leaveFocusMode") : t("menus:view.focusMode"),
+      run: () => setMaximized((current) => !current),
+    },
     // Loupe de la barre de titre et Ctrl+F : la recherche s'ouvre dans le
     // panneau du milieu (elle n'est plus dans la barre de gauche). Déjà
     // ouverte : le curseur revient dans le champ, texte sélectionné.
@@ -465,6 +501,17 @@ export default function Workspace() {
     },
     nextTab: { disabled: layout.tabs.length < 2, run: () => cycleTab(1) },
     previousTab: { disabled: layout.tabs.length < 2, run: () => cycleTab(-1) },
+    goToTab: {
+      disabled: layout.tabs.length < 2,
+      run: (rank = 1) => {
+        const tabs = layoutRef.current.tabs;
+        const tab = rank === 9 ? tabs[tabs.length - 1] : tabs[rank - 1];
+        if (tab) activate(tab);
+      },
+    },
+    nextNode: { disabled: activeNodeId === null, run: () => openNeighbourNode(1) },
+    previousNode: { disabled: activeNodeId === null, run: () => openNeighbourNode(-1) },
+    replace: { disabled: project?.type !== "novel", run: () => openFeature("manuscript.replace") },
     togglePanel: {
       label: panelOpen ? t("menus:view.hidePanel") : t("menus:view.showPanel"),
       run: () => {
@@ -485,6 +532,7 @@ export default function Workspace() {
     openTrash: { run: () => openFeature("trash") },
     exportProject: { disabled: !project, run: () => void exportCurrentProject() },
     exportPackage: { disabled: !project, run: () => setPackageExportOpen(true) },
+    exportSheets: { disabled: !project, run: () => setSheetsExportOpen(true) },
     importPackage: { disabled: !project, run: () => void openPackageFile() },
     // Bouton ▶ (barre de titre) et F5 : « lance » le projet. L'histoire est
     // compilée dans l'ordre du découpage (manuscrit pour un roman, scénario
@@ -516,20 +564,23 @@ export default function Workspace() {
    * ouvert (au chargement du projet, ou tout de suite s'il est déjà ouvert).
    */
   const hasProject = Boolean(project);
+  /** Montre un paquet ouvert : modèles à appliquer, ou fiches à ajouter. */
+  const showPackage = useCallback((opened: OpenedFile | null) => {
+    if (opened?.kind === "templates") setPackageToApply(opened.package);
+    else if (opened) setDataToImport(opened);
+  }, []);
   useEffect(() => {
     if (!hasProject || !isTauri()) return;
     const take = () => {
       api
         .takeOpenedPackage()
-        .then((pkg) => {
-          if (pkg) setPackageToApply(pkg);
-        })
+        .then(showPackage)
         .catch((e) => toast({ message: errorText(e, "projects:ganixpkg.import.failed"), tone: "error" }));
     };
     take();
     window.addEventListener(PACKAGE_OPENED_HERE, take);
     return () => window.removeEventListener(PACKAGE_OPENED_HERE, take);
-  }, [hasProject]);
+  }, [hasProject, showPackage]);
 
   const projectType = project?.type;
   useEffect(() => {
@@ -577,6 +628,9 @@ export default function Workspace() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [maximized, activeTab]);
+
+  /** Aucun onglet ouvert depuis 45 s : rappel « Ne plus revoir ». */
+  useEmptyTabsReminder(Boolean(project) && layout.tabs.length === 0);
 
   /**
    * Si le projet est inexistant ou a été supprimé,
@@ -780,12 +834,31 @@ export default function Workspace() {
     activate(tabs[(index + delta + tabs.length) % tabs.length]);
   }
 
+  /** Fiche du chapitre ou de la scène voisine, en aperçu : les onglets ne s'accumulent pas. */
+  function openNeighbourNode(delta: 1 | -1) {
+    const nodeId = activeTabRef.current ? structureNodeIdOfTab(activeTabRef.current) : null;
+    const { projectId: loaded, structure } = useStructureStore.getState();
+    if (!nodeId || !structure || loaded !== projectId) return;
+    const neighbour = neighbourNodeId(structure.nodes, nodeId, delta);
+    if (neighbour) previewFeature(structureNodeTabId(neighbour));
+  }
+
+  /** Note vide, hors dossier, ouverte tout de suite. */
+  async function createQuickNote() {
+    if (!project) return;
+    try {
+      const note = await useNoteStore.getState().createNote(project.id, null, "");
+      openFeature(noteTabId(note.id));
+    } catch (e) {
+      toast({ message: errorText(e), tone: "error" });
+    }
+  }
+
   /** Exporte le projet ouvert en `.ganix` (menu Fichier ou Projet). */
   /** Fait choisir un `.ganixpkg` ; son aperçu s'affiche avant d'appliquer quoi que ce soit. */
   async function openPackageFile() {
     try {
-      const pkg = await api.openPackage(t("projects:ganixpkg.import.dialogTitle"));
-      if (pkg) setPackageToApply(pkg);
+      showPackage(await api.openPackage(t("projects:ganixpkg.import.dialogTitle")));
     } catch (e) {
       toast({ message: errorText(e, "projects:ganixpkg.import.failed"), tone: "error" });
     }
@@ -809,14 +882,30 @@ export default function Workspace() {
     for (const tab of layoutRef.current.tabs) bump(tab);
   }
 
+  /** Après un import de fiches : listes, liens et cadrages relus (les onglets ouverts ne changent pas). */
+  async function refreshAfterImport() {
+    if (!project) return;
+    const id = project.id;
+    await Promise.allSettled([
+      useCharacterStore.getState().fetchCharacters(id),
+      useLocationStore.getState().fetchLocations(id),
+      ...WORLD_MODULES.map((module) => useWorldStore.getState().fetchEntries(id, module)),
+      useRelationStore.getState().fetchRelations(id),
+      usePlaceLinkStore.getState().fetchLinks(id),
+      useWorldLinkStore.getState().fetchLinks(id),
+      useImageFrameStore.getState().fetchFrames(id, true),
+    ]);
+  }
+
   async function exportCurrentProject() {
     if (!project) return;
-    if (!(await confirmGanixExport(project))) return;
+    const choice = await askGanixExport(project);
+    if (!choice) return;
     try {
-      const path = await api.exportProject(project.id, t("projects:ganix.export.dialogTitle"));
+      const path = await api.exportProject(project.id, t("projects:ganix.export.dialogTitle"), choice.password);
       if (path) {
         toast({
-          message: `${t("projects:ganix.export.done", { file: fileNameOf(path) })} ${t("projects:ganix.export.notEncrypted")}`,
+          message: `${t("projects:ganix.export.done", { file: fileNameOf(path) })} ${t(choice.password ? "projects:ganix.export.protected" : "projects:ganix.export.notEncrypted")}`,
           tone: "success",
           duration: 10000,
           reveal: path,
@@ -1030,15 +1119,13 @@ export default function Workspace() {
                ----------------------------------------------------- */
             <main className="flex flex-1 items-center justify-center p-6">
               {/* Cadre vide : le logo de GANIS au trait (sans le « G ») et un
-                  texte qui dit quoi faire, sans bouton. */}
+                  titre, sans bouton. La consigne arrive en rappel au bout de
+                  45 s (`useEmptyTabsReminder`). */}
               <div className="flex select-none flex-col items-center gap-4 text-center">
                 {/* Couleur des icônes de la barre de gauche, un tout petit peu plus
                     foncée ; elle suit le thème. */}
                 <GanisMark letter={false} className="size-32 text-[color-mix(in_oklab,var(--muted-foreground)_88%,black)] sm:size-40" />
-                <div className="space-y-1">
-                  <p className="text-base font-medium">{t("empty.title")}</p>
-                  <p className="max-w-sm text-sm text-muted-foreground">{t("empty.hint")}</p>
-                </div>
+                <p className="text-base font-medium">{t("empty.title")}</p>
               </div>
             </main>
           )}
@@ -1062,6 +1149,7 @@ export default function Workspace() {
       <CommandPalette
         modules={modulesFor(project.type, worldModules, moduleOrder)}
         open={paletteOpen}
+        namesOnly={paletteNames}
         onClose={() => setPaletteOpen(false)}
         projectId={project.id}
         onOpenFeature={openFeature}
@@ -1071,6 +1159,8 @@ export default function Workspace() {
       {/* Paquets de modèles (.ganixpkg) */}
       <GanixPackageExportDialog project={packageExportOpen ? project : null} onClose={() => setPackageExportOpen(false)} />
       <GanixPackageImportDialog project={project} pkg={packageToApply} onClose={() => setPackageToApply(null)} onApplied={refreshAfterPackage} />
+      <GanixDataExportDialog project={sheetsExportOpen ? project : null} onClose={() => setSheetsExportOpen(false)} />
+      <GanixDataImportDialog project={project} data={dataToImport} onClose={() => setDataToImport(null)} onImported={refreshAfterImport} />
 
       {/* Mode de démarrage du type de projet et tutoriels des modules */}
       <TutorialDialog

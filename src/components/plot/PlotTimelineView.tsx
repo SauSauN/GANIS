@@ -1,21 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowDown, CalendarClock, CalendarRange, ChevronDown, ChevronRight, Columns3, Flag, LocateFixed, Shapes, TriangleAlert, X } from "lucide-react";
-import { InfoTip } from "@/components/common/InfoTip";
+import { ArrowDown, CalendarRange, ChevronRight, Columns3, Flag, LocateFixed, Shapes, TriangleAlert, X } from "lucide-react";
 import { StepperGroup } from "@/components/common/NumberStepper";
 import { CharacterAvatar } from "@/components/characters/CharacterAvatar";
 import { usePlotLinks } from "@/components/plot/usePlotLinks";
 import { ErasEditor } from "@/components/plot/ErasEditor";
 import { useMonthNames } from "@/components/plot/EventWhenFields";
 import { SEGMENTED_GROUP, SEGMENTED_ITEM, SEGMENTED_ON } from "@/components/common/segmented";
-import { YearInput } from "@/components/plot/YearInput";
+import { TimelineUndatedPanel } from "@/components/plot/TimelineUndatedPanel";
 import { Button } from "@/components/ui/button";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import {
   DEFAULT_YEAR,
   eventOf,
   laneOf,
-  momentNumber,
   timeline,
   timelineRange,
   datePartsOf,
@@ -145,7 +143,8 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
     setPanelState(next);
     store(PANEL_KEY, next ?? "closed");
   }, []);
-  const [undatedOpen, setUndatedOpen] = useState(true);
+  const [undatedOpen, setUndatedOpen] = useState(false);
+  const closeUndated = useCallback(() => setUndatedOpen(false), []);
   /** Légende cachée par défaut, affichée à la demande (souvenue pour ce poste). */
   const [legendOpen, setLegendOpen] = useState(() => readChoice(LEGEND_KEY, ["open", "closed"] as const, "closed") === "open");
   const toggleLegend = () =>
@@ -155,7 +154,7 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
     });
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const remProbeRef = useRef<HTMLSpanElement>(null);
-  const undatedRef = useRef<HTMLElement>(null);
+  const undatedButtonRef = useRef<HTMLButtonElement>(null);
   const [viewport, setViewport] = useState(900);
   const [rem, setRem] = useState(remInPx);
   /**
@@ -281,15 +280,8 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
     [ordered, selectedIndex, select],
   );
 
-  /** Bouton « N sans année » : ouvre la section (et la montre), ou la referme si elle est ouverte. */
-  const toggleUndated = () => {
-    if (undatedOpen) {
-      setUndatedOpen(false);
-      return;
-    }
-    setUndatedOpen(true);
-    requestAnimationFrame(() => undatedRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
-  };
+  /** Bouton « N sans année » : ouvre ou referme le panneau flottant des événements sans année. */
+  const toggleUndated = () => setUndatedOpen((open) => !open);
 
   // ← → : événement précédent / suivant dans le temps (hors saisie).
   useEffect(() => {
@@ -499,10 +491,12 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
         )}
         {view.undated.length > 0 && (
           <Button
+            ref={undatedButtonRef}
             variant={undatedOpen ? "secondary" : "outline"}
             onClick={toggleUndated}
-            aria-pressed={undatedOpen}
-            aria-controls="timeline-undated-list"
+            aria-expanded={undatedOpen}
+            aria-haspopup="dialog"
+            aria-controls="timeline-undated"
             title={undatedOpen ? t("timeline.hideUndated") : t("timeline.showUndated")}
           >
             <TriangleAlert className="text-warning" aria-hidden="true" />
@@ -799,80 +793,25 @@ export function PlotTimelineView({ projectId, feature, onOpenFeature }: PlotTime
                 }
               </div>
             </section>
-
-            {/* Événements sans année (repliable) : seulement s'il y en a. */}
-            {view.undated.length > 0 && (
-              <section ref={undatedRef} className="scroll-mt-4 border-t bg-background" aria-labelledby="timeline-undated">
-                <div className="flex items-center gap-2 px-4 py-3">
-                  <button
-                    type="button"
-                    onClick={() => setUndatedOpen((open) => !open)}
-                    aria-expanded={undatedOpen}
-                    aria-controls="timeline-undated-list"
-                    className={cn(
-                      "-mx-1 flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-0.5 text-left transition-colors hover:text-foreground",
-                      FOCUS_RING,
-                    )}
-                  >
-                    <ChevronDown
-                      className={cn("size-4 shrink-0 text-muted-foreground transition-transform", !undatedOpen && "-rotate-90")}
-                      aria-hidden="true"
-                    />
-                    <CalendarClock className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                    <h2 id="timeline-undated" className="truncate text-sm font-semibold">
-                      {t("timeline.undated")}
-                    </h2>
-                  </button>
-                  <InfoTip>{t("timeline.undatedInfo", { year: defaultDate })}</InfoTip>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2.5 py-0.5 text-xs font-medium text-warning tabular-nums">
-                    <TriangleAlert className="size-3 shrink-0" aria-hidden="true" />
-                    {view.undated.length}
-                  </span>
-                </div>
-                {undatedOpen && (
-                  <div id="timeline-undated-list" className="border-t px-4 pt-3 pb-3">
-                    <p className="text-xs text-muted-foreground">{t("timeline.undatedHint", { year: defaultDate })}</p>
-                    <ul className="mt-2 divide-y">
-                      {view.undated.map((event) => {
-                        const lane = laneOf(data, event.laneId);
-                        const inputId = `timeline-undated-${event.id}`;
-                        return (
-                          <li key={event.id} className="flex items-center gap-3 py-2">
-                            <span className="size-2.5 shrink-0 rounded-full" style={{ background: lane?.color }} aria-hidden="true" />
-                            <span className="min-w-0 flex-1">
-                              <button
-                                type="button"
-                                onClick={() => select(event.id)}
-                                className={cn("block max-w-full truncate rounded-sm text-left text-sm font-medium hover:text-primary", FOCUS_RING)}
-                              >
-                                {event.title || t("untitled")}
-                              </button>
-                              <span className="block truncate text-xs text-muted-foreground">
-                                {lane?.name} · {t("board.moment", { number: momentNumber(event.row) })}
-                              </span>
-                            </span>
-                            <YearInput
-                              id={inputId}
-                              value={event.year}
-                              placeholder={String(DEFAULT_YEAR)}
-                              aria-label={`${t("event.year")} : ${event.title || t("untitled")}`}
-                              onChange={(year) =>
-                                mutate((d) => {
-                                  const e = eventOf(d, event.id);
-                                  if (e) e.year = year;
-                                }, `ev:${event.id}:year`)
-                              }
-                              className="w-36 shrink-0"
-                            />
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                )}
-              </section>
-            )}
           </div>
+
+          {/* Événements sans année : panneau flottant sous le bouton « N sans année ». */}
+          <TimelineUndatedPanel
+            id="timeline-undated"
+            open={undatedOpen}
+            anchorRef={undatedButtonRef}
+            data={data}
+            events={view.undated}
+            defaultDate={defaultDate}
+            onSelect={select}
+            onYear={(eventId, year) =>
+              mutate((d) => {
+                const e = eventOf(d, eventId);
+                if (e) e.year = year;
+              }, `ev:${eventId}:year`)
+            }
+            onClose={closeUndated}
+          />
 
           {/* Comment lire la frise : à la demande (bouton « Légende »), en bas comme le pied du plateau, au-dessus de la vue d'ensemble. */}
           {range && legendOpen && (

@@ -35,6 +35,7 @@ const SPACING_KEY = { 1: "1", 1.5: "1_5", 2: "2" } as const;
 export function PublishingSection({ projectId }: { projectId: string }) {
   const { t } = useTranslation("projectSettings");
   const [settings, setSettings] = useState<PublishingSettings | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   // Le dernier changement l'emporte : un enregistrement plus ancien qui
   // répond après lui ne remet pas l'ancienne valeur.
@@ -47,8 +48,8 @@ export function PublishingSection({ projectId }: { projectId: string }) {
       .then((saved) => alive && setSettings(parsePublishingSettings(saved.data)))
       .catch((error) => {
         if (!alive) return;
-        setSettings(parsePublishingSettings(""));
-        notifyError(errorText(error), "settings:publishing");
+        // Pas de réglages par défaut à la place : le premier choix effacerait les vrais.
+        setFailed(errorText(error));
       });
     return () => {
       alive = false;
@@ -67,6 +68,14 @@ export function PublishingSection({ projectId }: { projectId: string }) {
     } finally {
       if (mine === version.current) setSaving(false);
     }
+  }
+
+  if (failed) {
+    return (
+      <p role="alert" className="text-sm text-destructive">
+        {failed}
+      </p>
+    );
   }
 
   if (!settings) {

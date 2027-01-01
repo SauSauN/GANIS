@@ -92,7 +92,7 @@
     "rename": "Rename",
     "delete": "Delete the board",
     "deleteTitle": "Delete “{{name}}”?",
-    "deleteBody": "The board and its layout will be deleted for good. The images stay in the gallery.",
+    "deleteBody": "The board goes to the project trash: you can restore it for 30 days. The images stay in the gallery.",
     "name": "Board name",
     "count_one": "{{count}} item",
     "count_other": "{{count}} items",
@@ -199,6 +199,8 @@
       "linkedNone": "Not linked to anything"
     },
     "fromComputer": "From computer",
-    "galleryFull": "The gallery is full ({{max}} images at the root)."
+    "galleryFull": "The gallery is full ({{max}} images at the root).",
+    "unreadable": "The board “{{name}}” is unreadable: its data is damaged. Nothing was changed. Restore a backup in Project settings › Backups.",
+    "unreadableShort": "Unreadable content"
   }
 }

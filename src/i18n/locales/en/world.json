@@ -678,7 +678,6 @@
       "description": "Your objects are kept. Turn the module back on in the project settings to find them again."
     },
     "settings": {
-      "title": "Objects",
       "description": "The objects in your story: weapons, vehicles, clothing, phones, magic items…",
       "enable": "Turn on objects",
       "enabledHint": "The “Objects” module is in the left bar.",
@@ -891,7 +890,6 @@
       "description": "Your entries are kept. Turn the module back on in the project settings to find them again."
     },
     "settings": {
-      "title": "Fauna and flora",
       "description": "The animals and plants of your world: whole species, and individuals that can also be characters.",
       "enable": "Turn on fauna and flora",
       "enabledHint": "The “Fauna and flora” module is in the left bar.",
@@ -1127,7 +1125,6 @@
       "description": "Your factions are kept. Turn the module back on in the project settings to find them again."
     },
     "settings": {
-      "title": "Factions and organisations",
       "description": "The groups in your story: guilds, orders, clans, armies, cults, secret societies…",
       "enable": "Turn on factions",
       "enabledHint": "The “Factions” module is in the left bar.",
@@ -1330,7 +1327,6 @@
       "description": "Your sheets are kept. Turn the module back on in the project settings to find them again."
     },
     "settings": {
-      "title": "Peoples, cultures and religions",
       "description": "The peoples and races of your world, their cultures, languages and beliefs. Organisations (tribes, clans, churches, cults) stay in Factions.",
       "enable": "Turn on peoples, cultures and religions",
       "enabledHint": "The “Peoples” module is in the left bar.",
@@ -1526,7 +1522,6 @@
       "description": "Your sheets are kept. Turn the module back on in the project settings to find them again."
     },
     "settings": {
-      "title": "Magic and power systems",
       "description": "The shared rules of power in your world: sources, costs, limits, schools, spells and techniques. A character's own powers stay on their “Powers” card.",
       "enable": "Turn on magic and powers",
       "enabledHint": "The “Magic” module is in the left bar.",

@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { format } from "date-fns";
-import { enUS, fr } from "date-fns/locale";
-import { PackageOpen, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { errorText } from "@/lib/errors";
@@ -10,9 +8,8 @@ import { applyPackage, packageSections, type ApplyReport, type PackageFile, type
 import { cn } from "@/lib/utils";
 import { toast } from "@/stores/toastStore";
 import { usesMangaTools, type Project } from "@/types";
-import { sectionReplaces, sectionSummary } from "./ganixPackageSummary";
-
-const DATE_LOCALES = { fr, en: enUS } as const;
+import { PackageIdentity } from "./PackageIdentity";
+import { sectionLabel, sectionReplaces, sectionSummary } from "./ganixPackageSummary";
 
 interface GanixPackageImportDialogProps {
   /** Projet auquel appliquer le paquet. */
@@ -31,8 +28,7 @@ interface GanixPackageImportDialogProps {
  * projet. Rien n'est jamais supprimé.
  */
 export function GanixPackageImportDialog({ project, pkg, onClose, onApplied }: GanixPackageImportDialogProps) {
-  const { t, i18n } = useTranslation(["projects", "common", "structure"]);
-  const language = i18n.resolvedLanguage === "en" ? "en" : "fr";
+  const { t } = useTranslation(["projects", "common", "structure"]);
 
   const [selected, setSelected] = useState<Set<PackageSectionId>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -52,11 +48,6 @@ export function GanixPackageImportDialog({ project, pkg, onClose, onApplied }: G
 
   const sections = packageSections(pkg.content);
   const replacing = [...selected].some((section) => sectionReplaces(section, pkg.content));
-  const createdAt = (() => {
-    const date = new Date(pkg.info.createdAt);
-    return Number.isNaN(date.getTime()) ? pkg.info.createdAt : format(date, "d MMM yyyy", { locale: DATE_LOCALES[language] });
-  })();
-  const sourceType = pkg.info.sourceProjectType;
 
   function toggle(section: PackageSectionId) {
     setSelected((current) => {
@@ -104,23 +95,7 @@ export function GanixPackageImportDialog({ project, pkg, onClose, onApplied }: G
         </DialogHeader>
 
         <div className="mt-2 max-h-[60vh] space-y-4 overflow-y-auto pr-1">
-          {/* Identité du paquet */}
-          <div className="flex items-start gap-3 rounded-lg border bg-muted/30 p-4">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <PackageOpen className="size-5" aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold">
-                {pkg.info.name}
-                {pkg.info.author && <span className="font-normal text-muted-foreground"> · {t("ganixpkg.import.by", { author: pkg.info.author })}</span>}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {t("ganixpkg.import.createdAt", { date: createdAt, app: pkg.info.createdWith })}
-                {sourceType && ` · ${t("ganixpkg.import.from", { type: t(`types.${sourceType}`, { defaultValue: sourceType }) })}`}
-              </p>
-              {pkg.info.description && <p className="mt-1 text-sm whitespace-pre-line text-muted-foreground">{pkg.info.description}</p>}
-            </div>
-          </div>
+          <PackageIdentity info={pkg.info} />
 
           {/* Parties */}
           <fieldset className="space-y-2">
@@ -141,7 +116,7 @@ export function GanixPackageImportDialog({ project, pkg, onClose, onApplied }: G
                   />
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
-                      {t(`ganixpkg.sections.${section}`)}
+                      {sectionLabel(section)}
                       <span className="rounded border px-1.5 py-px text-xs font-normal text-muted-foreground">
                         {replaces ? t("ganixpkg.effects.replace") : t("ganixpkg.effects.merge")}
                       </span>
@@ -168,7 +143,7 @@ export function GanixPackageImportDialog({ project, pkg, onClose, onApplied }: G
               <ul className="list-disc space-y-0.5 pl-5">
                 {failures.map(({ section, message }) => (
                   <li key={section}>
-                    <span className="font-medium">{t(`ganixpkg.sections.${section}`)}</span> : {message}
+                    <span className="font-medium">{sectionLabel(section)}</span> : {message}
                   </li>
                 ))}
               </ul>
@@ -176,7 +151,7 @@ export function GanixPackageImportDialog({ project, pkg, onClose, onApplied }: G
           )}
         </div>
 
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
             {failures.length > 0 ? t("common:actions.close", { defaultValue: t("common:actions.cancel") }) : t("common:actions.cancel")}
           </Button>

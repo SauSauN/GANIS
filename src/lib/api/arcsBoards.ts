@@ -33,5 +33,6 @@ export const arcsBoardsApi = {
   /** Enregistre les éléments d'une planche ; renvoie l'heure d'enregistrement. */
   saveBoardItems: (projectId: string, boardId: string, data: string) => call<string>("save_board_items", { projectId, boardId, data }),
 
-  deleteBoard: (projectId: string, boardId: string) => call<void>("delete_board", { projectId, boardId }),
+  /** Met la planche dans la corbeille ; renvoie l'entrée de la corbeille. */
+  deleteBoard: (projectId: string, boardId: string) => call<string>("delete_board", { projectId, boardId }),
 };

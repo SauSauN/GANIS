@@ -43,6 +43,8 @@ use crate::error::{AppError, AppResult};
 use crate::services::character_service::{self, decode_image, CharacterInput, DetailLevel, Portrait};
 use crate::services::location_service::{CustomType, CustomTypeInput};
 use crate::services::nesting;
+use crate::services::sheet_fields;
+use crate::services::stored_json;
 use crate::services::trash_service::Snapshot;
 use crate::services::world_link_service;
 use crate::utils::{new_id, now_utc};
@@ -153,6 +155,18 @@ impl Module {
             Module::Faction => "faction",
             Module::People => "people",
             Module::Magic => "magic",
+        }
+    }
+
+    /// Module d'une sorte d'élément (`None` : personnage, lieu, inconnue).
+    pub fn from_kind(kind: &str) -> Option<Self> {
+        match kind {
+            "item" => Some(Module::Item),
+            "species" => Some(Module::Species),
+            "faction" => Some(Module::Faction),
+            "people" => Some(Module::People),
+            "magic" => Some(Module::Magic),
+            _ => None,
         }
     }
 
@@ -274,19 +288,19 @@ pub struct Catalog {
 }
 
 impl Catalog {
-    fn field(&self, key: &str) -> Option<&FieldDef> {
+    pub(crate) fn field(&self, key: &str) -> Option<&FieldDef> {
         self.fields.iter().find(|field| field.key == key)
     }
 
-    fn builtin_type(&self, id: &str) -> Option<&TypeDef> {
+    pub(crate) fn builtin_type(&self, id: &str) -> Option<&TypeDef> {
         self.types.iter().find(|item| item.id == id)
     }
 
-    fn has_category(&self, id: &str) -> bool {
+    pub(crate) fn has_category(&self, id: &str) -> bool {
         self.categories.iter().any(|category| category == id)
     }
 
-    fn nature(&self, id: &str) -> Option<&NatureDef> {
+    pub(crate) fn nature(&self, id: &str) -> Option<&NatureDef> {
         self.natures.iter().find(|nature| nature.id == id)
     }
 }
@@ -310,6 +324,9 @@ pub struct WorldEntry {
     pub character_id: Option<String>,
     pub status: String,
     pub fields: BTreeMap<String, String>,
+    /// Champs illisibles (données abîmées) : affichés vides, jamais remplacés.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub damaged: bool,
     pub portrait_updated_at: Option<String>,
     pub gallery_count: i64,
     pub created_at: String,
@@ -344,6 +361,9 @@ pub struct WorldSettings {
     pub detail_level: Option<DetailLevel>,
     pub custom_types: Vec<CustomType>,
     pub lists: BTreeMap<String, Vec<String>>,
+    /// Réglages illisibles (données abîmées) : affichés vides, jamais remplacés.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub damaged: Vec<&'static str>,
 }
 
 #[derive(sqlx::FromRow)]
@@ -365,6 +385,7 @@ struct EntryRow {
 
 impl EntryRow {
     fn into_entry(self) -> WorldEntry {
+        let (fields, damaged) = sheet_fields::read(&self.fields);
         WorldEntry {
             id: self.id,
             name: self.name,
@@ -373,7 +394,8 @@ impl EntryRow {
             parent_id: self.parent_id,
             character_id: self.character_id,
             status: self.status,
-            fields: serde_json::from_str(&self.fields).unwrap_or_default(),
+            fields,
+            damaged,
             portrait_updated_at: self.portrait_updated_at,
             gallery_count: self.gallery_count,
             created_at: self.created_at,
@@ -449,6 +471,18 @@ fn category_of<'a>(module: Module, kind: &str, settings: &'a WorldSettings) -> O
 }
 
 async fn clean_value(pool: &SqlitePool, def: &FieldDef, raw: &str) -> AppResult<Option<String>> {
+    if def.kind == FieldKind::Reference {
+        let value = raw.trim();
+        let found = exists(pool, "SELECT id FROM structure_nodes WHERE id = ?", value).await?;
+        return Ok(found.then(|| value.to_owned()));
+    }
+
+    clean_plain_value(def, raw)
+}
+
+/// Nettoie une valeur qui ne dépend pas du projet (aussi : fiches d'un
+/// paquet `.ganixpkg`). Un lien vers le découpage est retiré.
+pub(crate) fn clean_plain_value(def: &FieldDef, raw: &str) -> AppResult<Option<String>> {
     let value = raw.trim();
 
     if value.is_empty() {
@@ -495,10 +529,7 @@ async fn clean_value(pool: &SqlitePool, def: &FieldDef, raw: &str) -> AppResult<
                 Err(AppError::validation("Valeur inconnue.").with_key("world.invalidValue"))
             }
         }
-        FieldKind::Reference => {
-            let found = exists(pool, "SELECT id FROM structure_nodes WHERE id = ?", value).await?;
-            Ok(found.then(|| value.to_owned()))
-        }
+        FieldKind::Reference => Ok(None),
         FieldKind::Colors => {
             let colors = character_service::clean_palette(value)
                 .ok_or_else(|| AppError::validation("Palette illisible.").with_key("world.invalidValue"))?;
@@ -639,6 +670,9 @@ pub async fn get_settings(pool: &SqlitePool, module: Module) -> AppResult<WorldS
     let (enabled, categories, level, custom_types, lists) =
         row.unwrap_or_else(|| (0, "[]".to_owned(), None, "[]".to_owned(), "{}".to_owned()));
 
+    let (custom_types, types_damaged) = stored_json::read(&custom_types);
+    let (lists, lists_damaged) = stored_json::read(&lists);
+
     // Catégories connues seulement, dans l'ordre du catalogue.
     let chosen: Vec<String> = serde_json::from_str(&categories).unwrap_or_default();
     let categories = module.catalog().categories.iter().filter(|category| chosen.contains(category)).cloned().collect();
@@ -647,8 +681,9 @@ pub async fn get_settings(pool: &SqlitePool, module: Module) -> AppResult<WorldS
         enabled: enabled != 0,
         categories,
         detail_level: level.as_deref().and_then(DetailLevel::parse),
-        custom_types: serde_json::from_str(&custom_types).unwrap_or_default(),
-        lists: serde_json::from_str(&lists).unwrap_or_default(),
+        custom_types,
+        lists,
+        damaged: stored_json::damaged_settings(&[("customTypes", types_damaged), ("lists", lists_damaged)]),
     })
 }
 
@@ -730,6 +765,7 @@ pub async fn set_custom_types(
     inputs: &[CustomTypeInput],
 ) -> AppResult<WorldSettings> {
     let settings = get_settings(pool, module).await?;
+    stored_json::ensure_readable(&settings.damaged, "customTypes")?;
     let known: HashSet<&str> = settings.custom_types.iter().map(|item| item.id.as_str()).collect();
 
     if inputs.len() > MAX_CUSTOM_TYPES {
@@ -794,7 +830,9 @@ pub async fn set_list(
         return Err(AppError::validation("Liste inconnue.").with_key("world.invalidList"));
     }
 
-    let mut lists = get_settings(pool, module).await?.lists;
+    let settings = get_settings(pool, module).await?;
+    stored_json::ensure_readable(&settings.damaged, "lists")?;
+    let mut lists = settings.lists;
 
     match values {
         None => {
@@ -927,6 +965,7 @@ pub async fn update_entry(
 ) -> AppResult<WorldEntry> {
     let current = get_entry(pool, module, id).await?;
     let clean = clean_input(pool, module, input, Some(id)).await?;
+    sheet_fields::ensure_readable(pool, module.table(), id).await?;
 
     if module.has_nature() {
         // Une espèce ne peut pas être un personnage, et elle peut regrouper

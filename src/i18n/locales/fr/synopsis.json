@@ -23,6 +23,5 @@
     "full": "{{max}} éléments au maximum"
   },
   "retry": "Réessayer",
-  "saved": "Synopsis enregistré.",
-  "saveFailed": "Échec de l'enregistrement."
+  "saved": "Synopsis enregistré."
 }

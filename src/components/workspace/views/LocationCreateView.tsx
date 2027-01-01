@@ -28,6 +28,7 @@ import { useLocationStore, useProjectLocations } from "@/stores/locationStore";
 import type { CharacterDetailLevel } from "@/types";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
+import { InfoTip } from "@/components/common/InfoTip";
 import { TitleWithInfo } from "@/components/common/TitleWithInfo";
 import { IconSwap } from "@/components/common/IconSwap";
 import { SkeletonSheet } from "@/components/ui/skeleton";
@@ -65,7 +66,6 @@ export function LocationCreateView({ projectId, feature, onOpenFeature }: Locati
   const [showNameError, setShowNameError] = useState(false);
   const [banner, setBanner] = useState<PendingBanner | null>(null);
   const [bannerBusy, setBannerBusy] = useState(false);
-  const [bannerError, setBannerError] = useState<string | null>(null);
   const [gallery, setGallery] = useState<PendingImage[]>([]);
   const [saving, setSaving] = useState(false);
   // Erreurs en notification : la page ne bouge pas.
@@ -108,7 +108,6 @@ export function LocationCreateView({ projectId, feature, onOpenFeature }: Locati
     // Le lieu parent est gardé : on crée souvent plusieurs lieux au même endroit.
     setDraft(emptyLocationDraft("", draft.parentId));
     setBanner(null);
-    setBannerError(null);
     setGallery([]);
     setShowNameError(false);
     setError(null);
@@ -166,13 +165,12 @@ export function LocationCreateView({ projectId, feature, onOpenFeature }: Locati
 
   async function pickBanner(file: File) {
     setBannerBusy(true);
-    setBannerError(null);
 
     try {
       const { data, mime } = await preparePortrait(file, GALLERY_MAX_SIDE);
       setBanner({ data, url: `data:${mime};base64,${data}` });
     } catch (e) {
-      setBannerError(t(`characters:portrait.errors.${e instanceof PortraitError ? e.code : "unreadable"}`));
+      notifyError(t(`characters:portrait.errors.${e instanceof PortraitError ? e.code : "unreadable"}`), "location:banner");
     } finally {
       setBannerBusy(false);
     }
@@ -240,9 +238,9 @@ export function LocationCreateView({ projectId, feature, onOpenFeature }: Locati
   if (!draft.type) {
     return (
       <PageShell title={feature.label}>
-        <div className="mb-5">
+        <div className="mb-5 flex items-center gap-1.5">
           <h2 className="text-lg font-semibold">{t("picker.title")}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{t("picker.description")}</p>
+          <InfoTip>{t("picker.description")}</InfoTip>
         </div>
 
         {parent && (
@@ -289,7 +287,6 @@ export function LocationCreateView({ projectId, feature, onOpenFeature }: Locati
           banner={{
             url: banner?.url ?? null,
             busy: bannerBusy,
-            error: bannerError,
             onPick: (file) => void pickBanner(file),
             onRemove: () => setBanner(null),
           }}

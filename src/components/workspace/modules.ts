@@ -492,6 +492,11 @@ export function projectTypeModuleId(projectType: string | null | undefined): Mod
   return PROJECT_TYPE_MODULE[projectType ?? ""]?.id ?? null;
 }
 
+/** Icône d'un type de projet : celle de son module dans la barre de gauche (projet personnalisé : une page). */
+export function projectTypeIcon(projectType: string | null | undefined): LucideIcon {
+  return PROJECT_TYPE_MODULE[projectType ?? ""]?.icon ?? FileText;
+}
+
 function defaultModulesFor(projectType: string | null | undefined, world: EnabledWorldModules): WorkspaceModule[] {
   // Objets, Faune et flore, Factions, Peuples puis Magie, juste après les
   // Lieux, s'ils sont activés.

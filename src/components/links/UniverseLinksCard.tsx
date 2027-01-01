@@ -537,7 +537,7 @@ function AnimalDialog({
         </div>
       )}
 
-      <DialogFooter className={cn("mt-6 gap-2", inPanel && !animal && "hidden")}>
+      <DialogFooter className={cn(inPanel && !animal && "hidden")}>
         {animal && (
           <Button
             type="button"
@@ -652,7 +652,7 @@ function AnimalCharacterDialog({
         </div>
       )}
 
-      <DialogFooter className={cn("mt-6 gap-2", inPanel && !entry.characterId && "hidden")}>
+      <DialogFooter className={cn(inPanel && !entry.characterId && "hidden")}>
         {entry.characterId && (
           <Button
             type="button"

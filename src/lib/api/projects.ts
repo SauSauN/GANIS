@@ -1,5 +1,5 @@
 import { call } from "./client";
-import type { GanixImportMode, GanixImportOutcome, GanixPreview, Project, Synopsis } from "@/types";
+import type { GanixImportMode, GanixImportOutcome, GanixInspection, GanixPreview, Project, Synopsis, VisibilityChange } from "@/types";
 
 /** Projets, format .ganix et synopsis. */
 export const projectsApi = {
@@ -25,7 +25,7 @@ export const projectsApi = {
    * personnes qui utilisent cet ordinateur.
    */
   setProjectVisibility: (projectId: string, visibility: Project["visibility"], confirmName?: string) =>
-    call<Project>("set_project_visibility", { projectId, visibility, confirmName }),
+    call<VisibilityChange>("set_project_visibility", { projectId, visibility, confirmName }),
 
   /**
    * Liste les projets accessibles : projets publics, et projets privés du
@@ -72,8 +72,11 @@ export const projectsApi = {
 
   /**
    * Place un projet dans la corbeille (restaurable pendant 30 jours).
+   *
+   * Projet public (partagé sur cet ordinateur) : refusé par Rust si
+   * `confirmName` ne reprend pas son nom.
    */
-  deleteProject: (projectId: string) => call<void>("delete_project", { projectId }),
+  deleteProject: (projectId: string, confirmName?: string) => call<void>("delete_project", { projectId, confirmName }),
 
   /**
    * Projets dans la corbeille (les projets expirés sont d'abord effacés).
@@ -100,22 +103,30 @@ export const projectsApi = {
   /**
    * Exporte un projet dans un fichier `.ganix` choisi par l'utilisateur
    * (fenêtre ouverte par Rust). Retourne le nom du fichier écrit, ou `null`
-   * si l'utilisateur a annulé.
+   * si l'utilisateur a annulé. `password` : `null` pour un fichier non protégé.
    */
-  exportProject: (projectId: string, dialogTitle: string) => call<string | null>("export_project", { projectId, dialogTitle }),
+  exportProject: (projectId: string, dialogTitle: string, password: string | null) =>
+    call<string | null>("export_project", { projectId, dialogTitle, password }),
 
   /**
    * Fait choisir un `.ganix`, le vérifie et le met en attente. Retourne
-   * l'aperçu, ou `null` si l'utilisateur a annulé.
+   * l'aperçu, le nom du fichier s'il faut d'abord son mot de passe, ou
+   * `null` si l'utilisateur a annulé.
    */
-  inspectGanix: (dialogTitle: string) => call<GanixPreview | null>("inspect_ganix", { dialogTitle }),
+  inspectGanix: (dialogTitle: string) => call<GanixInspection | null>("inspect_ganix", { dialogTitle }),
+
+  /** Ouvre le `.ganix` protégé en attente (`ganix.wrongPassword` : à corriger). */
+  unlockGanix: (password: string) => call<GanixPreview>("unlock_ganix", { password }),
+
+  /** Abandonne la saisie du mot de passe. */
+  forgetLockedGanix: () => call<void>("forget_locked_ganix"),
 
   /**
    * `.ganix` ouvert depuis Windows (double-clic) : vérifié et mis en
    * attente comme par « Importer ». `null` s'il n'y en a pas. Sans
    * connexion, erreur `ganix.signInFirst` (le fichier est gardé).
    */
-  takeOpenedGanix: () => call<GanixPreview | null>("take_opened_ganix"),
+  takeOpenedGanix: () => call<GanixInspection | null>("take_opened_ganix"),
 
   /** Ajoute au compte le projet en attente. */
   confirmGanixImport: (stagingId: string, mode: GanixImportMode) => call<GanixImportOutcome>("confirm_ganix_import", { stagingId, mode }),

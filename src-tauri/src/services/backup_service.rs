@@ -20,7 +20,8 @@
 use crate::db::project_db::{export_encrypted, DB_FILE};
 use crate::error::{AppError, AppResult};
 use crate::security::crypto::SecretKey;
-use crate::services::{project_service, project_storage};
+use crate::services::project_service;
+use crate::services::project_storage::{self, OldDb};
 use crate::state::{AppState, Viewer};
 use serde::{Deserialize, Serialize};
 use sqlx::sqlite::SqliteConnectOptions;
@@ -146,9 +147,13 @@ pub fn backup_dir(data_dir: &Path, project_id: &str) -> AppResult<PathBuf> {
 
 /// Copies terminées d'un projet, de la plus récente à la plus ancienne.
 pub fn list_backups(data_dir: &Path, project_id: &str) -> AppResult<Vec<BackupInfo>> {
-    let dir = backup_dir(data_dir, project_id)?;
-    let Ok(entries) = std::fs::read_dir(&dir) else {
-        return Ok(Vec::new());
+    Ok(list_dir(&backup_dir(data_dir, project_id)?))
+}
+
+/// Copies terminées d'un dossier, de la plus récente à la plus ancienne.
+pub(crate) fn list_dir(dir: &Path) -> Vec<BackupInfo> {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return Vec::new();
     };
 
     let mut backups: Vec<(SystemTime, BackupInfo)> = entries
@@ -174,12 +179,12 @@ pub fn list_backups(data_dir: &Path, project_id: &str) -> AppResult<Vec<BackupIn
     // Les noms sont des dates : ils départagent deux copies de la même seconde.
     backups.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| b.1.file_name.cmp(&a.1.file_name)));
 
-    Ok(backups.into_iter().map(|(_, info)| info).collect())
+    backups.into_iter().map(|(_, info)| info).collect()
 }
 
 /// Date de la dernière modification des fichiers de la base d'un projet
 /// (base et journal WAL).
-fn last_change(project_dir: &Path) -> Option<SystemTime> {
+pub(crate) fn last_change(project_dir: &Path) -> Option<SystemTime> {
     let wal = project_dir.join(format!("{DB_FILE}-wal"));
 
     [project_dir.join(DB_FILE), wal].iter().filter_map(|path| std::fs::metadata(path).ok()?.modified().ok()).max()
@@ -280,8 +285,10 @@ pub async fn backup_project(state: &AppState, project_id: &str, viewer: &Viewer)
     Ok(info)
 }
 
-/// Copie vérifiée, sans faire le tri des anciennes copies.
-async fn write_backup(state: &AppState, project_id: &str, viewer: &Viewer) -> AppResult<BackupInfo> {
+/// Copie vérifiée, sans faire le tri des anciennes copies : la restauration
+/// en a encore besoin, et « Rendre privé » n'efface rien (le tri suit à la
+/// prochaine copie).
+pub(crate) async fn write_backup(state: &AppState, project_id: &str, viewer: &Viewer) -> AppResult<BackupInfo> {
     let project =
         project_service::find_stored_for_viewer(&state.app_db, project_id, viewer).await?.ok_or_else(not_found)?;
     let key = project_service::project_key_for_viewer(&project, viewer)?;
@@ -421,15 +428,19 @@ pub fn backup_path(data_dir: &Path, project_id: &str, file_name: &str) -> AppRes
 /// Remet un projet dans l'état d'une de ses copies de sécurité.
 ///
 /// L'état actuel est d'abord copié (la restauration peut donc elle-même être
-/// annulée en restaurant cette copie, retournée). Une copie qui ne s'ouvre
-/// pas avec la clé actuelle du projet (faite avant un changement de
-/// visibilité) est refusée sans rien toucher.
+/// annulée en restaurant cette copie, retournée). Si la base actuelle est
+/// abîmée ou a disparu, cette copie est impossible : la base est mise de
+/// côté dans le dossier du projet, et `None` est retourné. Si elle est saine
+/// mais que la copie échoue (disque plein…), rien n'est touché.
+///
+/// Une copie qui ne s'ouvre pas avec la clé actuelle du projet (faite avant
+/// un changement de visibilité) est refusée sans rien toucher.
 pub async fn restore_backup(
     state: &AppState,
     project_id: &str,
     file_name: &str,
     viewer: &Viewer,
-) -> AppResult<BackupInfo> {
+) -> AppResult<Option<BackupInfo>> {
     let project =
         project_service::find_stored_for_viewer(&state.app_db, project_id, viewer).await?.ok_or_else(not_found)?;
     let key = project_service::project_key_for_viewer(&project, viewer)?;
@@ -443,8 +454,15 @@ pub async fn restore_backup(
 
     // Copie de l'état actuel, sans tri : le tri pourrait sinon effacer la
     // copie à restaurer (la plus ancienne). Il est fait après.
-    let safety = write_backup(state, project_id, viewer).await?;
-    project_storage::replace_db_with_copy(state, project_id, &path).await?;
+    let (safety, old) = match write_backup(state, project_id, viewer).await {
+        Ok(info) => (Some(info), OldDb::Erase),
+        Err(error) if project_storage::is_damaged(state, project_id, &key).await? => {
+            tracing::warn!(error = %error, "Base illisible : restauration sans copie de l'état actuel");
+            (None, OldDb::SetAside)
+        }
+        Err(error) => return Err(error),
+    };
+    project_storage::replace_db_with_copy(state, project_id, &path, old).await?;
     prune(&state.data_dir, project_id, load_settings(&state.data_dir).keep())?;
 
     tracing::info!("Projet restauré depuis une copie de sécurité");

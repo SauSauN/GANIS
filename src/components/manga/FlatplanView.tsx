@@ -553,7 +553,7 @@ function FirstFolioDialog({ value, onSave, onClose }: { value: number; onSave: (
           onChange={(value) => value !== null && setDraft(String(Math.round(value)))}
           className="mt-4"
         />
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button type="button" variant="ghost" onClick={onClose}>
             {t("common:actions.cancel")}
           </Button>

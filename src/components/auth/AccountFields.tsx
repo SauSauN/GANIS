@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { checkEmail, checkPassword, checkUsername, type ValidationIssue } from "@/lib/validators";
 import { IconSwap } from "@/components/common/IconSwap";
+import { FieldErrorLine } from "@/components/common/ErrorLine";
 
 /**
  * Pièces communes aux formulaires de création de compte (inscription,
@@ -90,18 +91,21 @@ export function useAccountValidation(values: AccountValues, ids: Record<AccountF
   return { shown, validateAll, fieldProps, errorId: (field: AccountField) => `${ids[field]}-error` };
 }
 
-/** Message d'erreur sous un champ (rien si le champ est correct). */
-export function FieldError({ id, issue }: { id: string; issue: ValidationIssue | null }) {
+/**
+ * Erreur d'un champ, en dernier dans son bloc ; sa place est réservée.
+ * `formError` (dernier champ du formulaire) : l'échec de l'envoi (nom déjà
+ * pris…), au même endroit, sur deux lignes au plus.
+ */
+export function FieldError({ id, issue, formError }: { id: string; issue: ValidationIssue | null; formError?: string | null }) {
   const { t } = useTranslation("common");
-  if (!issue) return null;
-  return (
-    <p id={id} className="text-xs text-destructive">
-      {t(`validation.${issue}`)}
-    </p>
-  );
+  return <FieldErrorLine id={id} message={issue ? t(`validation.${issue}`) : formError} className={formError === undefined ? undefined : "min-h-8"} />;
 }
 
-/** Champ mot de passe avec un bouton pour afficher ou masquer la saisie. */
+/**
+ * Champ mot de passe avec un bouton pour afficher ou masquer la saisie.
+ * WebView2 (Edge) dessine aussi son œil dans le champ : masqué ici, et ici
+ * seulement, car il reste le seul des champs sans ce bouton.
+ */
 export function PasswordInput({ className, placeholder, ...props }: Omit<ComponentProps<typeof Input>, "type"> & { placeholder: string }) {
   const { t } = useTranslation("common");
   const [visible, setVisible] = useState(false);
@@ -109,7 +113,7 @@ export function PasswordInput({ className, placeholder, ...props }: Omit<Compone
 
   return (
     <div className="relative">
-      <Input {...props} placeholder={placeholder} type={visible ? "text" : "password"} className={cn("pr-9", className)} />
+      <Input {...props} placeholder={placeholder} type={visible ? "text" : "password"} className={cn("pr-9 [&::-ms-reveal]:hidden", className)} />
       <button
         type="button"
         onClick={() => setVisible((value) => !value)}

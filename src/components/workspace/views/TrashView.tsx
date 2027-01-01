@@ -6,6 +6,7 @@ import {
   Drama,
   Flag,
   Folder,
+  Images,
   LayoutPanelTop,
   Link2,
   ListTree,
@@ -61,6 +62,7 @@ const KIND_ICONS: Record<TrashKind, LucideIcon> = {
   mangaPanelText: MessageSquare,
   glossaryTerm: BookA,
   mangaExtraPage: BookImage,
+  board: Images,
 };
 
 /** Jour (« 12 octobre 2026 ») et heure (« 14:32 ») dans la langue de l'interface. */
@@ -143,7 +145,7 @@ export function TrashView({ projectId, feature }: TrashViewProps) {
       actions={
         items.length > 0 ? (
           <div className="relative flex items-center">
-            {/* Sélection : seulement quand un élément est coché, à côté de « Vider la corbeille »
+            {/* Sélection : seulement quand un élément est coché, à la place de « Vider la corbeille »
                 (comme la liste des notes). Hors du flux : l'en-tête et la liste ne bougent pas. */}
             {selection.count > 0 && (
               <SelectionBar selection={selection} disabled={busy !== null} inHeader>
@@ -157,7 +159,7 @@ export function TrashView({ projectId, feature }: TrashViewProps) {
                 </Button>
               </SelectionBar>
             )}
-            <Button variant="destructive" onClick={() => setConfirmEmpty(true)}>
+            <Button variant="destructive" className={cn(selection.count > 0 && "invisible")} onClick={() => setConfirmEmpty(true)}>
               <Trash2 className="mr-1.5 size-4" />
               {t("view.empty")}
             </Button>

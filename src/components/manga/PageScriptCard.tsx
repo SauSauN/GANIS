@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   ArrowRightLeft,
   ChevronDown,
-  ChevronRight,
   ChevronsDownUp,
   ChevronsUpDown,
   ChevronUp,
@@ -19,6 +18,7 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react";
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { InfoTip } from "@/components/common/InfoTip";
 import { ActionMenu, type MenuItem } from "@/components/documents/ActionMenu";
@@ -585,13 +585,7 @@ function PanelEditor(props: PanelEditorProps) {
           onClick={props.onToggle}
           className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          <IconSwap state={open}>
-            {open ? (
-              <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            ) : (
-              <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            )}
-          </IconSwap>
+          <DisclosureIcon open={open} className="text-muted-foreground" />
           <span className="shrink-0 text-sm font-semibold tabular-nums">{t("panel.title", { number })}</span>
         </button>
         {tools}
@@ -752,7 +746,7 @@ function Fold({
           onClick={() => setOpen(!open)}
           className="flex items-center gap-1.5 rounded-sm text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          <IconSwap state={open}>{open ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}</IconSwap>
+          <DisclosureIcon open={open} />
           {title}
           {!open && marked && <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />}
         </button>
@@ -844,6 +838,7 @@ function MovePanelDialog({
 
   return (
     <Dialog
+      className="max-w-md"
       open={open}
       onOpenChange={(next) => {
         if (!next && !busy) {
@@ -852,14 +847,14 @@ function MovePanelDialog({
         }
       }}
     >
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("panel.moveToTitle", { number })}</DialogTitle>
         </DialogHeader>
         {pages.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("panel.noOtherPage")}</p>
+          <p className="mt-4 text-sm text-muted-foreground">{t("panel.noOtherPage")}</p>
         ) : (
-          <select aria-label={t("panel.moveTo")} value={target} onChange={(e) => setTarget(e.target.value)} className={cn(select, "h-9")}>
+          <select aria-label={t("panel.moveTo")} value={target} onChange={(e) => setTarget(e.target.value)} className={cn(select, "mt-4 h-9")}>
             <option value="">—</option>
             {pages.map((p) => (
               <option key={p.id} value={p.id}>

@@ -76,11 +76,16 @@ export function MenuBar() {
     exportProject: useCommand("exportProject"),
     importGanix: useCommand("importGanix"),
     exportPackage: useCommand("exportPackage"),
+    exportSheets: useCommand("exportSheets"),
     importPackage: useCommand("importPackage"),
     togglePanel: useCommand("togglePanel"),
     toggleRail: useCommand("toggleRail"),
+    focusMode: useCommand("focusMode"),
     nextTab: useCommand("nextTab"),
     previousTab: useCommand("previousTab"),
+    goToTab: useCommand("goToTab"),
+    nextNode: useCommand("nextNode"),
+    previousNode: useCommand("previousNode"),
     openHome: useCommand("openHome"),
     openSynopsis: useCommand("openSynopsis"),
     openProjectSettings: useCommand("openProjectSettings"),
@@ -89,7 +94,10 @@ export function MenuBar() {
     readStory: useCommand("readStory"),
     openTutorial: useCommand("openTutorial"),
     palette: useCommand("palette"),
+    quickOpen: useCommand("quickOpen"),
+    quickNote: useCommand("quickNote"),
     search: useCommand("search"),
+    replace: useCommand("replace"),
   };
 
   const command = (id: CommandId, fallbackLabel: string, shortcut?: AppAction): Entry => ({
@@ -120,6 +128,7 @@ export function MenuBar() {
   const menus: Record<Exclude<MenuId, "all">, Entry[]> = {
     file: [
       command("new", t("file.new"), "new"),
+      command("quickNote", t("file.quickNote"), "quickNote"),
       SEPARATOR,
       command("save", t("file.save"), "save"),
       command("saveAll", t("file.saveAll"), "saveAll"),
@@ -127,7 +136,7 @@ export function MenuBar() {
       command("closeTab", t("file.closeTab"), "closeTab"),
       command("reopenTab", t("file.reopenTab"), "reopenTab"),
       SEPARATOR,
-      command("exportProject", t("file.export")),
+      command("exportProject", t("file.export"), "exportProject"),
       {
         kind: "item",
         id: "importGanix",
@@ -146,6 +155,7 @@ export function MenuBar() {
         kind: "item",
         id: "settings",
         label: t("file.settings"),
+        shortcut: keys("settings"),
         onSelect: () => navigate("/settings"),
       },
       SEPARATOR,
@@ -168,7 +178,9 @@ export function MenuBar() {
       SEPARATOR,
       edit("selectAll", t("edit.selectAll"), "Ctrl+A"),
       SEPARATOR,
+      command("quickOpen", t("edit.quickOpen"), "quickOpen"),
       command("search", t("edit.searchProject"), "search"),
+      command("replace", t("edit.replace"), "replace"),
       command("palette", t("edit.search"), "palette"),
       SEPARATOR,
       command("openHistory", t("edit.history")),
@@ -177,9 +189,13 @@ export function MenuBar() {
     view: [
       command("togglePanel", t("view.togglePanel"), "togglePanel"),
       command("toggleRail", t("view.toggleRail")),
+      command("focusMode", t("view.focusMode"), "focusMode"),
       SEPARATOR,
       command("nextTab", t("view.nextTab"), "nextTab"),
       command("previousTab", t("view.previousTab"), "previousTab"),
+      SEPARATOR,
+      command("nextNode", t("view.nextNode"), "nextNode"),
+      command("previousNode", t("view.previousNode"), "previousNode"),
       SEPARATOR,
       // Images du panneau du milieu (aussi dans Paramètres › Apparence).
       {
@@ -220,9 +236,10 @@ export function MenuBar() {
       SEPARATOR,
       command("openHistory", t("project.history")),
       command("openTrash", t("project.trash")),
-      command("exportProject", t("project.export")),
+      command("exportProject", t("project.export"), "exportProject"),
       SEPARATOR,
       command("exportPackage", t("project.exportPackage")),
+      command("exportSheets", t("project.exportSheets")),
       command("importPackage", t("project.importPackage")),
     ],
     help: [

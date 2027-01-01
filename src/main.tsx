@@ -11,7 +11,7 @@ import { emitTo, listen } from "@tauri-apps/api/event";
 import { ASK_MAIN_READY_EVENT, MAIN_READY_EVENT, STARTUP_DONE_EVENT, STARTUP_WINDOW, StartupApp } from "@/components/startup/StartupApp";
 import { initColorTheme } from "@/lib/colorTheme";
 import { initNativeGuards, initNoAutofill } from "@/lib/nativeGuards";
-import { initCornerStyle, initPanelImageSize, initProfileFrame, initTextSize } from "@/lib/preferences";
+import { initCornerStyle, initPanelImageSize, initProfileFrame, initTextSize, initWriting } from "@/lib/preferences";
 import { initAutoHideScrollbars } from "@/lib/scrollbars";
 import { initErrorLog } from "@/lib/problemReport";
 import { initTheme } from "@/lib/theme";
@@ -27,6 +27,7 @@ initCornerStyle();
 initTextSize();
 initPanelImageSize();
 initProfileFrame();
+initWriting();
 
 // Derniers messages d'erreur, pour « Aide › Signaler un problème ».
 initErrorLog();

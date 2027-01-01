@@ -33,7 +33,7 @@ export function GlobalConfirm() {
         </label>
       )}
 
-      <DialogFooter className="mt-6 gap-2">
+      <DialogFooter>
         <Button variant="ghost" onClick={() => answer(false)}>
           {t("actions.cancel")}
         </Button>

@@ -5,9 +5,11 @@ import {
   PREVIOUS_MODULE_ORDER,
   featureAvailable,
   findFeature,
+  getModule,
   modulesFor,
   normalizeModuleOrder,
   orderSettingsSections,
+  projectTypeIcon,
   projectTypeModuleId,
 } from "@/components/workspace/modules";
 
@@ -90,6 +92,11 @@ describe("module du film", () => {
     expect(ids("series")).not.toContain("film");
     expect(projectTypeModuleId("film")).toBe("film");
     expect(projectTypeModuleId("custom")).toBeNull();
+    // Le tableau de bord montre la même icône que la barre de gauche.
+    for (const type of ["novel", "manga", "webtoon", "series", "film"]) {
+      expect(projectTypeIcon(type)).toBe(getModule(projectTypeModuleId(type)!).icon);
+    }
+    expect(projectTypeIcon("custom")).toBe(getModule("details").icon);
   });
 
   it("ses outils remplacent la lecture et la continuité génériques", () => {

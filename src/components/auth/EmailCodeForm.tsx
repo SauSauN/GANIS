@@ -12,6 +12,7 @@ import {
   verifyEmailCode,
   type EmailRecoveryIssue,
 } from "@/lib/emailRecovery";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 /** Délai avant de pouvoir redemander un code. */
 const RESEND_DELAY_S = 60;
@@ -109,11 +110,8 @@ export function EmailCodeForm({
         <p className="text-xs text-muted-foreground">{t("email.code.hint")}</p>
       </div>
 
-      {issue && (
-        <p role="alert" className="text-sm text-destructive">
-          {t(`email.errors.${issue}`)}
-        </p>
-      )}
+      {/* Deux lignes : ces messages sont longs. */}
+      <FormErrorLine message={issue && t(`email.errors.${issue}`)} className="-mt-2 mb-2 min-h-10" />
 
       <div className="flex flex-col gap-2">
         <Button type="submit" className="w-full" disabled={verifying || sending}>

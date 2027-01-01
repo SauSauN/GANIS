@@ -34,6 +34,8 @@ interface DialogProps {
 const DialogIdsContext = React.createContext<{
   titleId: string;
   descriptionId: string;
+  /** Affiché dans l'inspecteur, et non en fenêtre. */
+  inPanel: boolean;
 } | null>(null);
 
 /** Champ où l'on tape du texte (zone, champ texte, éditeur). */
@@ -81,6 +83,9 @@ export function keepFocusInside(e: KeyboardEvent, panel: HTMLElement) {
     first.focus();
   }
 }
+
+/** Fenêtres ouvertes, de la plus ancienne à la plus récente. */
+const openDialogs: symbol[] = [];
 
 function Dialog({ open, onOpenChange, children, className, guardInput = true, role = "dialog", inspector = false }: DialogProps) {
   const { t } = useTranslation("common");
@@ -145,6 +150,9 @@ function Dialog({ open, onOpenChange, children, className, guardInput = true, ro
   React.useEffect(() => {
     if (!open) return;
 
+    const id = Symbol("dialog");
+    openDialogs.push(id);
+
     const panel = panelRef.current;
 
     const focusables = () => (panel ? Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)) : []);
@@ -154,8 +162,10 @@ function Dialog({ open, onOpenChange, children, className, guardInput = true, ro
     if (!panel?.contains(document.activeElement)) (focusables()[0] ?? panel)?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
+      // Fenêtres superposées : seule la plus récente traite le clavier.
+      if (openDialogs[openDialogs.length - 1] !== id) return;
+
       if (e.key === "Escape") {
-        // Une seule fenêtre (la plus récente) traite Échap.
         e.stopImmediatePropagation();
         requestCloseRef.current();
         return;
@@ -170,6 +180,7 @@ function Dialog({ open, onOpenChange, children, className, guardInput = true, ro
     document.addEventListener("keydown", onKeyDown);
 
     return () => {
+      openDialogs.splice(openDialogs.indexOf(id), 1);
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [open, inPanel, slot?.element]);
@@ -180,7 +191,7 @@ function Dialog({ open, onOpenChange, children, className, guardInput = true, ro
     if (!slot?.element) return null;
     return createPortal(
       <section ref={panelRef} role={role} aria-labelledby={titleId} aria-describedby={descriptionId} tabIndex={-1} className="px-4 py-4 outline-none">
-        <DialogIdsContext.Provider value={{ titleId, descriptionId }}>{children}</DialogIdsContext.Provider>
+        <DialogIdsContext.Provider value={{ titleId, descriptionId, inPanel }}>{children}</DialogIdsContext.Provider>
       </section>,
       slot.element,
     );
@@ -234,7 +245,7 @@ function Dialog({ open, onOpenChange, children, className, guardInput = true, ro
             </button>
           </div>
         )}
-        <DialogIdsContext.Provider value={{ titleId, descriptionId }}>{children}</DialogIdsContext.Provider>
+        <DialogIdsContext.Provider value={{ titleId, descriptionId, inPanel }}>{children}</DialogIdsContext.Provider>
       </div>
     </div>
   );
@@ -256,8 +267,24 @@ function DialogDescription({ className, ...props }: React.ComponentProps<"p">) {
   return <p id={ids?.descriptionId} className={cn("text-sm text-muted-foreground", className)} {...props} />;
 }
 
+/**
+ * Boutons d'une fenêtre : toujours dans une bande grise en bas, séparée du
+ * texte par un trait, sur toute la largeur et de la même hauteur partout. À
+ * placer en dernier dans la fenêtre. Dans l'inspecteur : une simple ligne.
+ */
 function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className)} {...props} />;
+  const inPanel = React.useContext(DialogIdsContext)?.inPanel;
+
+  return (
+    <div
+      className={cn(
+        "mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end sm:space-x-2",
+        !inPanel && "-mx-6 -mb-6 min-h-16.25 rounded-b-xl border-t bg-muted/50 px-6 py-4",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 function DialogContent({ className, children, ...props }: React.ComponentProps<"div">) {

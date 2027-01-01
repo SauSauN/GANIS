@@ -8,6 +8,5 @@
   "submit": "Create account",
   "submitting": "Creating…",
   "hasAccount": "Already have an account?",
-  "signIn": "Sign in",
-  "passwordWarning": "Without it, your projects can't be recovered."
+  "signIn": "Sign in"
 }

@@ -62,6 +62,7 @@ const TARGET_ICONS: Partial<Record<CoherenceTarget["kind"], LucideIcon>> = {
 /** Ouvre l'élément montré par un signalement (fiche, scène, plateau, relations). */
 export function useOpenTarget(onOpenFeature: (featureId: string) => void) {
   const requestFocus = usePlotStore((s) => s.requestFocus);
+  const requestLane = usePlotStore((s) => s.requestLane);
   const select = usePlotStore((s) => s.select);
   return (target: CoherenceTarget) => {
     const plot = usePlotStore.getState().data;
@@ -82,7 +83,7 @@ export function useOpenTarget(onOpenFeature: (featureId: string) => void) {
         requestFocus(target.id);
         return onOpenFeature("plot.board");
       case "lane":
-        select({ type: "lane", id: target.id });
+        requestLane(target.id);
         return onOpenFeature("plot.board");
       case "plotLink":
         select({ type: "link", id: target.id });

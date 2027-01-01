@@ -117,7 +117,6 @@ interface WorldBannerProps {
   type: string;
   category: string | undefined;
   busy?: boolean;
-  error?: string | null;
   disabled?: boolean;
   /** Palette de la fiche : un cadre de ces couleurs entoure l'image. */
   ringColors?: string[];
@@ -143,7 +142,6 @@ export function WorldBanner({
   type,
   category,
   busy = false,
-  error,
   disabled = false,
   ringColors = [],
   tall = false,
@@ -253,11 +251,6 @@ export function WorldBanner({
         }}
       />
 
-      {error && (
-        <p role="alert" className="text-center text-xs text-destructive">
-          {error}
-        </p>
-      )}
       {viewing && url && projectId && frameKey && (
         <ImageDialog
           open

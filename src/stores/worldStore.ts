@@ -6,7 +6,7 @@ import { announceDeletion } from "@/lib/trash";
 import { useCharacterStore } from "@/stores/characterStore";
 import { useWorldLinkStore } from "@/stores/worldLinkStore";
 import type { Character, CharacterDetailLevel, CustomLocationType, SpeciesNature, WorldEntry, WorldEntryInput, WorldModule, WorldSettings } from "@/types";
-import { messageOf, replaceById } from "@/stores/helpers";
+import { createReader, messageOf, replaceById } from "@/stores/helpers";
 import { onTrashRestored, registerNames } from "@/lib/trashEvents";
 
 /*
@@ -98,7 +98,18 @@ const emptySlice = (): Slice => ({
   createPreset: null,
 });
 
-const latestFetch: Record<WorldModule, number> = { item: 0, species: 0, faction: 0, people: 0, magic: 0 };
+const readerOf = (module: WorldModule) =>
+  createReader(() => {
+    const { entries, settings } = useWorldStore.getState()[module];
+    return [entries, settings];
+  });
+const readers: Record<WorldModule, ReturnType<typeof readerOf>> = {
+  item: readerOf("item"),
+  species: readerOf("species"),
+  faction: readerOf("faction"),
+  people: readerOf("people"),
+  magic: readerOf("magic"),
+};
 const loadingPortraits = new Set<string>();
 
 function sortByName(list: WorldEntry[]): WorldEntry[] {
@@ -131,7 +142,6 @@ export const useWorldStore = create<WorldState>((set, get) => {
     magic: emptySlice(),
 
     fetchEntries: async (projectId, module) => {
-      const request = ++latestFetch[module];
       const current = get()[module];
       const sameProject = current.projectId === projectId;
 
@@ -145,14 +155,15 @@ export const useWorldStore = create<WorldState>((set, get) => {
         },
       } as Pick<WorldState, typeof module>);
 
-      try {
-        const [entries, settings] = await Promise.all([api.listWorldEntries(projectId, module), api.getWorldSettings(projectId, module)]);
-        if (request !== latestFetch[module]) return;
-        patch(module, projectId, () => ({ entries, settings, loaded: true, loading: false }));
-      } catch (error) {
-        if (request !== latestFetch[module]) return;
-        patch(module, projectId, () => ({ loading: false, error: messageOf(error, i18n.t("errors:load.world")) }));
-      }
+      await readers[module].read(
+        () => Promise.all([api.listWorldEntries(projectId, module), api.getWorldSettings(projectId, module)]),
+        ([entries, settings]) => {
+          patch(module, projectId, () => ({ entries, settings, loaded: true, loading: false }));
+        },
+        (error) => {
+          patch(module, projectId, () => ({ loading: false, error: messageOf(error, i18n.t("errors:load.world")) }));
+        },
+      );
     },
 
     createEntry: async (projectId, module, input) => {
@@ -274,11 +285,7 @@ export const useWorldStore = create<WorldState>((set, get) => {
     setCreatePreset: (module, preset) => set({ [module]: { ...get()[module], createPreset: preset } } as Pick<WorldState, typeof module>),
 
     reset: () => {
-      latestFetch.item++;
-      latestFetch.species++;
-      latestFetch.faction++;
-      latestFetch.people++;
-      latestFetch.magic++;
+      for (const reader of Object.values(readers)) reader.cancel();
       loadingPortraits.clear();
       set({ item: emptySlice(), species: emptySlice(), faction: emptySlice(), people: emptySlice(), magic: emptySlice() });
     },

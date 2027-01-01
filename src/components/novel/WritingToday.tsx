@@ -1,8 +1,10 @@
 import { NumberStepper } from "@/components/common/NumberStepper";
-import { useEffect, useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Flame, PenLine, RotateCcw } from "lucide-react";
+import { Flame, MoreHorizontal, PenLine, RotateCcw } from "lucide-react";
 import { ProgressBar } from "@/components/novel/NovelSheetCards";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
 import { goalPercent } from "@/lib/novel";
@@ -61,40 +63,65 @@ function clock(ms: number, language: string) {
   return new Intl.DateTimeFormat(language, { hour: "2-digit", minute: "2-digit" }).format(new Date(ms));
 }
 
+/** Petite fenêtre du bouton « ⋯ » : l'objectif de mots par jour. */
+function DailyGoalDialog({ goal, onClose, onSave }: { goal: number | null; onClose: () => void; onSave: (value: number | null) => Promise<unknown> }) {
+  const { t } = useTranslation(["novel", "common"]);
+  const [value, setValue] = useState(goal);
+  const [busy, setBusy] = useState(false);
+  const id = useId();
+
+  async function save() {
+    // Champ vidé (ou 0) : plus d'objectif.
+    const next = value || null;
+    if (next === goal) return onClose();
+    setBusy(true);
+    try {
+      await onSave(next);
+      onClose();
+    } catch (e) {
+      // En notification : la fenêtre reste ouverte et ne bouge pas.
+      notifyError(errorText(e), "novel:today");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && !busy && onClose()} className="max-w-sm">
+      <DialogHeader>
+        <DialogTitle>{t("today.goal")}</DialogTitle>
+      </DialogHeader>
+      <div className="mt-5 space-y-1.5">
+        <label htmlFor={id} className="block text-sm font-medium">
+          {t("progress.goalWords")}
+        </label>
+        <NumberStepper id={id} value={value} min={0} step={100} allowEmpty disabled={busy} onChange={setValue} valueClassName="w-24" />
+      </div>
+      <DialogFooter>
+        <Button variant="ghost" disabled={busy} onClick={onClose}>
+          {t("common:actions.cancel")}
+        </Button>
+        <Button disabled={busy} onClick={() => void save()}>
+          {t("common:actions.save")}
+        </Button>
+      </DialogFooter>
+    </Dialog>
+  );
+}
+
 /** Carte « Aujourd'hui » du suivi de rédaction. */
 export function WritingTodayCard({ projectId }: { projectId: string }) {
   const { t, i18n } = useTranslation("novel");
   const { stats, session, sessionWords: sessionCount } = useToday();
   const setGoal = useWritingStore((s) => s.setGoal);
   const newSession = useWritingStore((s) => s.newSession);
-  const [draft, setDraft] = useState("");
-  // Erreurs en notification : la page ne bouge pas.
-  const setError = (message: string | null) => {
-    if (message) notifyError(message, "novel:today");
-  };
-
-  useEffect(() => setDraft(stats?.dailyGoal ? String(stats.dailyGoal) : ""), [stats?.dailyGoal]);
+  /** Fenêtre « Objectif par jour » (bouton « ⋯ »). */
+  const [editing, setEditing] = useState(false);
 
   if (!stats) return null;
   const words = Math.max(0, stats.wordsToday);
   const goal = stats.dailyGoal;
   const percent = goalPercent(words, goal);
   const max = Math.max(goal ?? 0, ...stats.days.map((d) => d.words), 1);
-
-  async function commit(text = draft) {
-    const value = text.trim() === "" ? null : Number.parseInt(text, 10);
-    if (value !== null && (!Number.isFinite(value) || value < 0)) {
-      setDraft(goal ? String(goal) : "");
-      return;
-    }
-    if ((value || null) === goal) return;
-    setError(null);
-    try {
-      await setGoal(projectId, value || null);
-    } catch (e) {
-      setError(errorText(e));
-    }
-  }
 
   const dayLabel = (day: string) =>
     new Intl.DateTimeFormat(i18n.language, { weekday: "short", day: "numeric", month: "short" }).format(new Date(`${day}T12:00:00`));
@@ -110,24 +137,17 @@ export function WritingTodayCard({ projectId }: { projectId: string }) {
     <section className="rounded-xl border bg-card shadow-sm">
       <header className="flex items-center justify-between gap-3 border-b px-5 py-3">
         <h2 className="font-semibold">{t("today.title")}</h2>
-        <label className="flex items-center gap-2 text-sm text-muted-foreground">
-          {t("today.goal")}
-          <NumberStepper
-            value={goal ?? 0}
-            min={0}
-            step={100}
-            allowEmpty
-            placeholder={t("today.goalPlaceholder")}
-            aria-label={t("today.goal")}
-            onChange={(value) => {
-              const text = value === null ? "" : String(Math.round(value));
-              setDraft(text);
-              void commit(text);
-            }}
-            size="sm"
-            valueClassName="w-14"
-          />
-        </label>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-haspopup="dialog"
+          aria-label={t("today.editGoal")}
+          title={t("today.editGoal")}
+          onClick={() => setEditing(true)}
+        >
+          <MoreHorizontal aria-hidden="true" />
+        </Button>
       </header>
 
       <div className="space-y-4 px-5 py-5">
@@ -203,6 +223,8 @@ export function WritingTodayCard({ projectId }: { projectId: string }) {
           </figure>
         )}
       </div>
+
+      {editing && <DailyGoalDialog goal={goal} onClose={() => setEditing(false)} onSave={(value) => setGoal(projectId, value)} />}
     </section>
   );
 }

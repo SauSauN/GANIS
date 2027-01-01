@@ -10,10 +10,10 @@ import { PageShell } from "@/components/workspace/views/PageShell";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
-import { notifyError, notifySaved } from "@/lib/notify";
+import { notifyError, notifySaveFailed, notifySaved } from "@/lib/notify";
 import { countWordsPlain, plainText } from "@/lib/novel";
 import type { ExportDocument } from "@/lib/novelExport";
-import { useUnsavedChanges } from "@/lib/unsavedChanges";
+import { useRetrySave, useUnsavedChanges } from "@/lib/unsavedChanges";
 import type { Editorial, Project } from "@/types";
 import { IconSwap } from "@/components/common/IconSwap";
 import { Skeleton, SkeletonLine, SkeletonStatus } from "@/components/ui/skeleton";
@@ -79,6 +79,7 @@ export function EditorialView({ project, feature }: EditorialViewProps) {
     draft && saved && (draft.pitch !== saved.pitch || draft.summaryShort !== saved.summaryShort || draft.summaryLong !== saved.summaryLong),
   );
 
+  const retrySave = useRetrySave();
   async function save(): Promise<boolean> {
     if (!draft) return true;
     setSaving(true);
@@ -88,7 +89,7 @@ export function EditorialView({ project, feature }: EditorialViewProps) {
       notifySaved(t("editorial.saved"), `editorial:${project.id}`);
       return true;
     } catch (e) {
-      notifyError(errorText(e), `editorial:${project.id}`);
+      notifySaveFailed(e, `editorial:${project.id}`, retrySave);
       return false;
     } finally {
       setSaving(false);
@@ -129,7 +130,7 @@ export function EditorialView({ project, feature }: EditorialViewProps) {
             {error}
           </p>
         ) : (
-          // Mêmes trois cartes (pitch, résumés) : en-tête, zone de texte à sa hauteur, compteur.
+          // Mêmes trois cartes (pitch, résumés) : en-tête, compteur, zone de texte à sa hauteur.
           <SkeletonStatus label={t("text.loading")} className="space-y-6">
             {[3, 6, 16].map((rows, index) => (
               <div key={index} className="rounded-xl border bg-card shadow-sm">
@@ -138,8 +139,8 @@ export function EditorialView({ project, feature }: EditorialViewProps) {
                   <Skeleton className="h-8 w-24 rounded-md" />
                 </div>
                 <div className="px-5 py-4">
+                  <SkeletonLine className="mb-1.5 text-xs" width="w-16" />
                   <Skeleton className="rounded-lg opacity-50" style={{ height: `calc(${rows} * 1.5rem + 1rem + 2px)` }} />
-                  <SkeletonLine className="mt-1.5 text-xs" width="w-16" />
                 </div>
               </div>
             ))}
@@ -179,6 +180,9 @@ export function EditorialView({ project, feature }: EditorialViewProps) {
           </div>
         </header>
         <div className="px-5 py-4">
+          <p className="mb-1.5 text-xs text-muted-foreground tabular-nums">
+            {t("words", { count: words })} · {t("editorial.characters", { count: value.length })}
+          </p>
           <textarea
             aria-label={t(`editorial.${key}`)}
             rows={rows}
@@ -189,9 +193,6 @@ export function EditorialView({ project, feature }: EditorialViewProps) {
             // Même taille que le synopsis du projet.
             className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm leading-6 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
-          <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
-            {t("words", { count: words })} · {t("editorial.characters", { count: value.length })}
-          </p>
         </div>
       </section>
     );

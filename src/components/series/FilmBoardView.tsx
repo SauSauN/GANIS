@@ -102,7 +102,7 @@ export function FilmBoardView({ project, feature, onOpenFeature }: FilmBoardView
   let lastAct: string | null | undefined;
 
   return (
-    <PageShell title={feature.label} description={t("board.description")}>
+    <PageShell title={feature.label} info={t("board.description")}>
       {loading ? (
         // Mêmes colonnes que le tableau : acte, en-tête de séquence coloré, fiches de scène.
         <SkeletonStatus label={t("read.loading")} className="flex gap-4 overflow-hidden pb-4">

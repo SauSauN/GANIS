@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { create } from "zustand";
 import { api } from "@/lib/api";
 import type { SheetDisplay, SheetModule } from "@/types";
+import { createReader } from "@/stores/helpers";
 
 /*
  * Affichage des sections « Récit » et « Trame » sur les fiches du projet
@@ -20,22 +21,24 @@ interface SheetDisplayState {
   reset: () => void;
 }
 
-let latest = 0;
+const reader = createReader(() => [useSheetDisplayStore.getState().items]);
 
 export const useSheetDisplayStore = create<SheetDisplayState>((set, get) => ({
   projectId: null,
   items: null,
 
   fetch: async (projectId) => {
-    const request = ++latest;
     if (get().projectId !== projectId) set({ projectId, items: null });
-    try {
-      const items = await api.getSheetDisplay(projectId);
-      if (request === latest && get().projectId === projectId) set({ items });
-    } catch {
-      // Réglage illisible : les sections restent masquées (défaut).
-      if (request === latest && get().projectId === projectId) set({ items: [] });
-    }
+    await reader.read(
+      () => api.getSheetDisplay(projectId),
+      (items) => {
+        if (get().projectId === projectId) set({ items });
+      },
+      () => {
+        // Réglage illisible : les sections restent masquées (défaut).
+        if (get().projectId === projectId) set({ items: [] });
+      },
+    );
   },
 
   save: async (projectId, module, showStory, showPlot) => {
@@ -51,7 +54,7 @@ export const useSheetDisplayStore = create<SheetDisplayState>((set, get) => ({
   },
 
   reset: () => {
-    latest++;
+    reader.cancel();
     set({ projectId: null, items: null });
   },
 }));

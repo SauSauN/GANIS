@@ -10,7 +10,8 @@
     "all": "Projets actifs",
     "favorites": "Favoris",
     "archived": "Archivés",
-    "trash": "Corbeille"
+    "trash": "Corbeille",
+    "label": "Projets à afficher"
   },
   "recent": "Récemment ouverts",
   "list": {
@@ -32,7 +33,7 @@
     },
     "all": {
       "title": "Aucun projet pour l'instant",
-      "description": "Créez votre premier projet pour commencer à écrire."
+      "description": "Créez votre premier projet avec « Nouveau projet », en haut à droite."
     },
     "favorites": {
       "title": "Aucun projet favori",
@@ -42,7 +43,6 @@
       "title": "Aucun projet archivé",
       "description": "Les projets que vous archivez apparaissent ici."
     },
-    "createFirst": "Créer mon premier projet",
     "trash": {
       "title": "La corbeille est vide",
       "description": "Gardés 30 jours avant suppression."
@@ -54,13 +54,19 @@
     "deleteFailed": "Suppression du projet impossible.",
     "restoreFailed": "Restauration impossible."
   },
+  "openFailure": {
+    "title": "« {{name}} » ne s'ouvre pas.",
+    "restore": "Restaurer une copie"
+  },
   "delete": {
     "title": "Mettre ce projet à la corbeille ?",
     "description": "Le projet « {{name}} » quitte la liste. Vous pourrez le restaurer depuis la corbeille pendant 30 jours ; ensuite, il sera supprimé définitivement.",
     "confirm": "Mettre à la corbeille",
     "deleting": "Suppression…",
     "done": "« {{name}} » est dans la corbeille.",
-    "undo": "Annuler"
+    "undo": "Annuler",
+    "publicWarning": "Ce projet est public : il est partagé avec toutes les personnes qui utilisent GANIS sur cet ordinateur, qui ne le verront plus non plus.",
+    "typeName": "Pour confirmer, retapez le nom du projet :"
   },
   "guest": {
     "title": "Bienvenue"
@@ -96,17 +102,12 @@
   "trash": {
     "intro": "Les projets restent 30 jours dans la corbeille, puis sont supprimés définitivement avec toutes leurs données.",
     "deletedOn": "Supprimé le {{date}}",
-    "expiresIn_one": "Suppression définitive dans {{count}} jour",
-    "expiresIn_other": "Suppression définitive dans {{count}} jours",
-    "expiresToday": "Suppression définitive aujourd'hui",
     "select": "Sélectionner « {{name}} »",
     "restore": "Restaurer",
-    "restoreNamed": "Restaurer « {{name}} »",
+    "actionsNamed": "Actions pour « {{name}} »",
     "restoreSelected": "Restaurer",
     "purge": "Supprimer définitivement",
-    "purgeNamed": "Supprimer définitivement « {{name}} »",
     "purgeSelected": "Supprimer définitivement",
-    "empty": "Vider la corbeille",
     "restored_one": "{{count}} projet restauré.",
     "restored_other": "{{count}} projets restaurés.",
     "purged_one": "{{count}} projet supprimé définitivement.",

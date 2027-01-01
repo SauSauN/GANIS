@@ -4,7 +4,7 @@ import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
 import { announceDeletion, worldLinkLabel } from "@/lib/trash";
 import type { WorldLink, WorldLinkInput } from "@/types";
-import { replaceById } from "@/stores/helpers";
+import { createReader, replaceById } from "@/stores/helpers";
 import { onTrashRestored } from "@/lib/trashEvents";
 
 /*
@@ -28,7 +28,11 @@ interface WorldLinkState {
   reset: () => void;
 }
 
-let latestFetch = 0;
+/** Lecture en cours : refaite si un enregistrement passe devant. */
+const reader = createReader(() => {
+  const { links } = useWorldLinkStore.getState();
+  return [links];
+});
 
 export const useWorldLinkStore = create<WorldLinkState>((set, get) => {
   function upsert(projectId: string, link: WorldLink) {
@@ -44,7 +48,6 @@ export const useWorldLinkStore = create<WorldLinkState>((set, get) => {
     error: null,
 
     fetchLinks: async (projectId) => {
-      const request = ++latestFetch;
       const sameProject = get().projectId === projectId;
 
       set({
@@ -55,14 +58,15 @@ export const useWorldLinkStore = create<WorldLinkState>((set, get) => {
         error: null,
       });
 
-      try {
-        const links = await api.listWorldLinks(projectId);
-        if (request !== latestFetch) return;
-        set({ links, loaded: true, loading: false });
-      } catch (error) {
-        if (request !== latestFetch) return;
-        set({ loading: false, error: errorText(error, "errors:load.worldLinks") });
-      }
+      await reader.read(
+        () => api.listWorldLinks(projectId),
+        (links) => {
+          set({ links, loaded: true, loading: false });
+        },
+        (error) => {
+          set({ loading: false, error: errorText(error, "errors:load.worldLinks") });
+        },
+      );
     },
 
     createLink: async (projectId, input) => {
@@ -91,7 +95,7 @@ export const useWorldLinkStore = create<WorldLinkState>((set, get) => {
     },
 
     reset: () => {
-      latestFetch++;
+      reader.cancel();
       set({ projectId: null, links: [], loaded: false, loading: false, error: null });
     },
   };

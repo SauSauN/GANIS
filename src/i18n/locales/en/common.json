@@ -1,4 +1,5 @@
 {
+  "toasts": { "expand_one": "Show {{count}} message", "expand_other": "Show all {{count}} messages", "collapse": "Group messages" },
   "search": "Search…",
   "noResults": "No results.",
   "language": {
@@ -37,13 +38,13 @@
   "validation": {
     "usernameTooShort": "Username must be at least 3 characters long.",
     "usernameTooLong": "Username must not exceed 50 characters.",
-    "usernameInvalidChars": "Username can only contain letters, digits, hyphens and underscores.",
+    "usernameInvalidChars": "Username: only letters, digits, hyphens and underscores.",
     "passwordTooShort": "Password must be at least 12 characters long.",
     "passwordTooLong": "Password must not exceed 128 characters.",
     "passwordNeedsLetterAndDigit": "Password must contain at least one letter and one digit.",
     "passwordMismatch": "The two passwords do not match.",
     "emailInvalid": "This email address is not valid.",
-    "passwordWeak": "This password is too easy to guess: avoid common words (\"password\", \"qwerty\"…) and your username."
+    "passwordWeak": "This password is too common or too close to your username."
   },
   "image": {
     "removeTitle": "Remove this image?",
@@ -91,6 +92,8 @@
     "keepEditing": "Keep editing",
     "discard": "Discard"
   },
+  "resizePanel": "Resize the panel (double-click: default width)",
+  "resizeToc": "Resize the contents (double-click: default width)",
   "selection": {
     "label": "Multiple selection",
     "all": "Select all",
@@ -163,5 +166,6 @@
   "stepper": {
     "decrease": "Decrease",
     "increase": "Increase"
-  }
+  },
+  "saveFailed": "Saving failed."
 }

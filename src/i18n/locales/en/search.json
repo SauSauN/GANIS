@@ -41,6 +41,9 @@
   "palette": {
     "title": "Command palette",
     "placeholder": "Go to a page, run an action or find an item…",
+    "namesTitle": "Open an item by name",
+    "namesPlaceholder": "Name of a sheet, a chapter, a note…",
+    "namesHint": "Type a name to open the item.",
     "suggestions": "Suggestions",
     "actions": "Pages and actions",
     "commands": "Action"

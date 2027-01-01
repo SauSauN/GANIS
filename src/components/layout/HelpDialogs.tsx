@@ -35,14 +35,17 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { writeText as writeNativeClipboard } from "@tauri-apps/plugin-clipboard-manager";
 import { api, isTauri } from "@/lib/api";
-import { notifyError, notifySaved } from "@/lib/notify";
+import { notifyError, notifyDone } from "@/lib/notify";
 import { toast } from "@/stores/toastStore";
+import { useUpdateStore } from "@/stores/updateStore";
+import { UpdateDialog } from "@/components/layout/UpdateDialog";
 import { checkForUpdate, openReleasePage, setAutoUpdateCheck, shouldAutoCheck, UPDATE_HOST, useAutoUpdateCheck, type UpdateCheck } from "@/lib/updates";
 import { buildReport, ignoreError } from "@/lib/problemReport";
 import { RELEASES, releaseId, shouldShowWhatsNew } from "@/lib/releaseNotes";
 import { useSaveStatusStore } from "@/lib/saveStatus";
 import { useAuthStore } from "@/stores/authStore";
 import { comboParts, REFERENCE, SHORTCUTS, useHelpStore, type AppAction, type KeyCombo, type KeyLabels } from "@/lib/shortcuts";
+import { InfoTip } from "@/components/common/InfoTip";
 import { useKeyLabels } from "@/lib/keyLabels";
 import { cn } from "@/lib/utils";
 import { CENTER_SECTIONS, helpSectionOfTab, type CenterSection } from "@/components/layout/helpSection";
@@ -146,7 +149,7 @@ function GuideDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
         ))}
       </div>
 
-      <DialogFooter className="mt-6 gap-2">
+      <DialogFooter>
         {/* « Fermer le guide » à gauche, loin de la navigation. */}
         <Button variant="ghost" className="sm:mr-auto" onClick={onClose}>
           {t("guide.close")}
@@ -356,13 +359,20 @@ function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void
 // À propos
 // ----------------------------------------------------------------------------
 
+/** Installation intégrée possible ; sinon, seulement la page de téléchargement. */
+const canInstall = () => (isTauri() ? api.canInstallUpdate().catch(() => false) : Promise.resolve(false));
+
 /**
  * « Vérifier les mises à jour » : manuel, plus une option automatique
- * désactivée par défaut. Le texte dit quel serveur est contacté et que
- * c'est la seule connexion de GANIS (voir `lib/updates.ts`).
+ * désactivée par défaut. Le texte dit quel serveur est contacté (voir
+ * `lib/updates.ts`). « Installer » passe par `UpdateDialog` ; la page de
+ * téléchargement reste proposée.
  */
 function UpdateSection({ version }: { version: string | null }) {
   const { t } = useTranslation("help");
+  const closeHelp = useHelpStore((state) => state.close);
+  const propose = useUpdateStore((state) => state.propose);
+  const [installable, setInstallable] = useState(false);
   const auto = useAutoUpdateCheck();
   const [state, setState] = useState<{ step: "idle" } | { step: "checking" } | { step: "done"; result: UpdateCheck } | { step: "failed" }>({ step: "idle" });
 
@@ -370,7 +380,9 @@ function UpdateSection({ version }: { version: string | null }) {
     if (!version) return;
     setState({ step: "checking" });
     try {
-      setState({ step: "done", result: await checkForUpdate(version) });
+      const found = await checkForUpdate(version);
+      setInstallable(found.status === "available" && (await canInstall()));
+      setState({ step: "done", result: found });
     } catch {
       setState({ step: "failed" });
     }
@@ -385,8 +397,23 @@ function UpdateSection({ version }: { version: string | null }) {
         <Button variant="outline" size="sm" disabled={!version || state.step === "checking"} onClick={() => void check()}>
           {state.step === "checking" ? t("about.updates.checking") : t("about.updates.check")}
         </Button>
+        {result?.status === "available" && installable && (
+          <Button
+            size="sm"
+            onClick={() => {
+              closeHelp();
+              propose(result.latest, result.url);
+            }}
+          >
+            {t("about.updates.installVersion", { version: result.latest })}
+          </Button>
+        )}
         {result?.status === "available" && (
-          <Button size="sm" onClick={() => void openReleasePage(result.url).catch(() => notifyError(t("about.updates.openFailed")))}>
+          <Button
+            size="sm"
+            variant={installable ? "outline" : "default"}
+            onClick={() => void openReleasePage(result.url).catch(() => notifyError(t("about.updates.openFailed")))}
+          >
             {t("about.updates.download", { version: result.latest })}
           </Button>
         )}
@@ -461,7 +488,7 @@ function AboutDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
         </section>
       </div>
 
-      <DialogFooter className="mt-6">
+      <DialogFooter>
         <Button variant="outline" onClick={() => show("center")}>
           <BookOpen className="mr-1.5 size-4" />
           {t("about.openHelp")}
@@ -535,12 +562,12 @@ function HelpCenterDialog({ open, onClose }: { open: boolean; onClose: () => voi
       guardInput={false}
     >
       <div className="flex items-start justify-between gap-4 border-b px-6 py-4">
-        <div>
+        <div className="flex min-h-8 items-center gap-1.5">
           <DialogTitle className="flex items-center gap-2">
             <BookOpen className="size-5 text-muted-foreground" />
             {t("center.title")}
           </DialogTitle>
-          <DialogDescription className="mt-1.5">{t("center.description")}</DialogDescription>
+          <InfoTip>{t("center.description")}</InfoTip>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => show("guide")}>
@@ -566,6 +593,8 @@ function HelpCenterDialog({ open, onClose }: { open: boolean; onClose: () => voi
         <nav className="flex w-60 shrink-0 flex-col gap-2 border-r p-3" aria-label={t("center.title")}>
           <input
             type="search"
+            // Le clavier part d'ici, et non du « i » du titre.
+            autoFocus
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("center.search")}
@@ -675,7 +704,7 @@ function WhatsNewDialog({ open, onClose }: { open: boolean; onClose: () => void 
         })}
       </div>
 
-      <DialogFooter className="mt-6">
+      <DialogFooter>
         <Button onClick={onClose}>{t("common:actions.close")}</Button>
       </DialogFooter>
     </Dialog>
@@ -747,7 +776,7 @@ function ReportDialog({ open, onClose }: { open: boolean; onClose: () => void })
 
   // Résultat en notification, comme pour les autres actions.
   async function copy() {
-    if (await copyText(report)) notifySaved(t("report.copied"), "report-copy");
+    if (await copyText(report)) notifyDone(t("report.copied"), "report-copy");
     else notifyError(t("report.copyFailed"), "report-copy");
   }
 
@@ -796,7 +825,7 @@ function ReportDialog({ open, onClose }: { open: boolean; onClose: () => void })
         </div>
       </div>
 
-      <DialogFooter className="mt-6 gap-2">
+      <DialogFooter>
         <Button variant="ghost" onClick={onClose}>
           {t("common:actions.close")}
         </Button>
@@ -827,12 +856,15 @@ export function HelpDialogs() {
         if (shouldShowWhatsNew(info.version) && useHelpStore.getState().open === null) show("whatsNew");
         if (isTauri() && shouldAutoCheck()) {
           checkForUpdate(info.version)
-            .then((result) => {
+            .then(async (result) => {
               if (result.status !== "available") return;
+              const installable = await canInstall();
               toast({
                 tone: "info",
                 message: t("about.updates.available", { version: result.latest }),
-                action: { label: t("about.updates.downloadShort"), run: () => openReleasePage(result.url) },
+                action: installable
+                  ? { label: t("about.updates.installShort"), run: () => useUpdateStore.getState().propose(result.latest, result.url) }
+                  : { label: t("about.updates.downloadShort"), run: () => openReleasePage(result.url) },
                 duration: 15000,
               });
             })
@@ -850,6 +882,7 @@ export function HelpDialogs() {
       <HelpCenterDialog open={open === "center"} onClose={close} />
       <WhatsNewDialog open={open === "whatsNew"} onClose={close} />
       <ReportDialog open={open === "report"} onClose={close} />
+      <UpdateDialog />
     </>
   );
 }

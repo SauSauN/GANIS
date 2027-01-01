@@ -16,8 +16,8 @@ export const IMAGE_STAGE_CLASS = "h-[min(55vh,26rem)]";
 /** Largeur de la fenêtre de l'image (vue en grand et cadrage). */
 export const IMAGE_DIALOG_WIDTH_CLASS = "w-[min(96vw,44rem)] max-w-[min(96vw,44rem)]";
 
-/** Ligne de commandes sous l'image : même hauteur dans les deux modes. */
-export const IMAGE_ACTIONS_CLASS = "flex min-h-[3.25rem] flex-wrap items-center gap-3 border-t pt-4";
+/** Commandes sous l'image : la même bande que le bas des autres fenêtres (`DialogFooter`), de même hauteur dans les deux modes. */
+export const IMAGE_ACTIONS_CLASS = "-mx-6 mt-6 -mb-6 flex min-h-16.25 flex-wrap items-center gap-3 rounded-b-xl border-t bg-muted/50 px-6 py-4";
 
 interface FrameEditorProps {
   url: string;

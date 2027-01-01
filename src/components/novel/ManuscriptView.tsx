@@ -9,12 +9,13 @@ import { useProjectStructure } from "@/components/structure/useProjectStructure"
 import { Button } from "@/components/ui/button";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { goalPercent, readingMinutes, type ManuscriptEntry } from "@/lib/novel";
-import { htmlToBlocks, type ExportBlock, type ExportDocument } from "@/lib/novelExport";
+import { authorName, htmlToBlocks, type ExportBlock, type ExportDocument } from "@/lib/novelExport";
 import { structureNodeTabId } from "@/lib/structure";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import type { Project, StructureNode } from "@/types";
 import "@/components/novel/manuscript.css";
+import { ResizableToc, readTocWidth } from "@/components/common/ResizableToc";
 import { IconSwap } from "@/components/common/IconSwap";
 import { Skeleton, SkeletonLine, SkeletonStatus, widthAt } from "@/components/ui/skeleton";
 import { readStored, writeStored } from "@/lib/storage";
@@ -26,6 +27,7 @@ interface ManuscriptViewProps {
 }
 
 const TOC_KEY = "ganis.manuscript.toc";
+const TOC_WIDTH_KEY = "ganis.manuscript.tocWidth";
 
 /**
  * Manuscrit continu : le roman d'un seul tenant, assemblé dans l'ordre du
@@ -35,7 +37,7 @@ const TOC_KEY = "ganis.manuscript.toc";
 export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptViewProps) {
   const { t, i18n } = useTranslation("novel");
   const { structure, labelOf } = useProjectStructure(project.id);
-  const username = useAuthStore((s) => s.user?.username ?? null);
+  const author = useAuthStore((s) => authorName(s.user));
   const label = useCallback((node: StructureNode) => labelOf(node), [labelOf]);
   const manuscript = useManuscript(project.id, label);
   const [toc, setToc] = useState(() => {
@@ -87,16 +89,16 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
     const rounded = total < 1000 ? total : Math.round(total / 1000) * 1000;
     return {
       title: project.name,
-      author: username || undefined,
+      author: author || undefined,
       language: i18n.language.slice(0, 2),
-      subtitle: [...(username ? [username] : []), t("manuscript.approxWords", { words: rounded.toLocaleString() })],
+      subtitle: [...(author ? [author] : []), t("manuscript.approxWords", { words: rounded.toLocaleString() })],
       titlePage: true,
       blocks,
     };
   }
 
   if (!structure || !manuscript.ready) {
-    return <ManuscriptSkeleton label={t("text.loading")} toc={toc} />;
+    return <ManuscriptSkeleton label={t("text.loading")} toc={toc} tocWidthKey={TOC_WIDTH_KEY} />;
   }
 
   const empty = !manuscript.entries.some((e) => e.kind === "text");
@@ -134,6 +136,19 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
               {t("manuscript.loadingDocuments")}
             </span>
           )}
+          {/* Manuscrit vide : par où commencer (jamais de bouton dans le cadre vide). */}
+          {empty && (
+            <>
+              <Button variant="outline" size="sm" onClick={() => onOpenFeature("structure.plan")}>
+                <ListTree />
+                {t("manuscript.openPlan")}
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => onOpenFeature("manuscript.import")}>
+                <FileUp />
+                {t("import.title")}
+              </Button>
+            </>
+          )}
           <Button variant="ghost" size="sm" onClick={manuscript.refresh} title={t("manuscript.refresh")}>
             <RefreshCw />
             {t("manuscript.refresh")}
@@ -153,7 +168,7 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
       <div className="flex min-h-0 flex-1">
         {/* Sommaire */}
         {toc && headings.length > 0 && (
-          <nav aria-label={t("manuscript.toc")} className="w-60 shrink-0 overflow-y-auto border-r bg-card/40 py-2">
+          <ResizableToc label={t("manuscript.toc")} storageKey={TOC_WIDTH_KEY}>
             {headings.map((entry) => (
               <button
                 key={entry.node.id}
@@ -169,7 +184,7 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
                 <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{(manuscript.totals.get(entry.node.id) ?? 0).toLocaleString()}</span>
               </button>
             ))}
-          </nav>
+          </ResizableToc>
         )}
 
         {/* Texte */}
@@ -179,16 +194,6 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
               <BookOpenText className="size-8 text-muted-foreground/60" aria-hidden="true" />
               <p className="mt-4 font-medium">{t("manuscript.empty")}</p>
               <p className="mt-1 text-sm text-muted-foreground">{t("manuscript.emptyHint")}</p>
-              <div className="mt-5 flex flex-wrap justify-center gap-2">
-                <Button variant="outline" onClick={() => onOpenFeature("structure.plan")}>
-                  <ListTree />
-                  {t("manuscript.openPlan")}
-                </Button>
-                <Button variant="outline" onClick={() => onOpenFeature("manuscript.import")}>
-                  <FileUp />
-                  {t("import.title")}
-                </Button>
-              </div>
             </div>
           ) : (
             // Rien ne doit dépasser en largeur (pas de défilement horizontal).
@@ -196,7 +201,7 @@ export function ManuscriptView({ project, feature, onOpenFeature }: ManuscriptVi
               <article className="manuscript mx-auto max-w-[42rem] px-8 py-12">
                 <header className="mb-16 text-center">
                   <p className="manuscript-title">{project.name}</p>
-                  {username && <p className="mt-2 text-sm text-muted-foreground">{username}</p>}
+                  {author && <p className="mt-2 text-sm text-muted-foreground">{author}</p>}
                 </header>
                 {manuscript.entries.map((entry, index) =>
                   entry.kind === "heading" ? (
@@ -262,7 +267,7 @@ function ManuscriptParagraphSkeleton({ lines, indent = true }: { lines: number; 
  * Chargement du manuscrit (et de la lecture de l'histoire) : même barre, même sommaire et même page de livre
  * (titre, titre de chapitre centré, paragraphes justifiés avec retrait).
  */
-export function ManuscriptSkeleton({ label, toc, summary = true }: { label: string; toc: boolean; summary?: boolean }) {
+export function ManuscriptSkeleton({ label, toc, tocWidthKey, summary = true }: { label: string; toc: boolean; tocWidthKey: string; summary?: boolean }) {
   return (
     <main className="flex min-h-0 flex-1 flex-col">
       <SkeletonStatus label={label} className="flex min-h-0 flex-1 flex-col">
@@ -276,7 +281,7 @@ export function ManuscriptSkeleton({ label, toc, summary = true }: { label: stri
         </div>
         <div className="flex min-h-0 flex-1 overflow-hidden">
           {toc && (
-            <div className="w-60 shrink-0 border-r bg-card/40 py-2">
+            <div className="max-w-1/2 shrink-0 border-r bg-card/40 py-2" style={{ width: readTocWidth(tocWidthKey) }}>
               {Array.from({ length: 8 }, (_, index) => (
                 <div
                   key={index}

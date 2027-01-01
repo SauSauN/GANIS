@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { UnsavedQueueQuestion } from "@/components/layout/useUnsavedQueue";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 interface UnsavedChangesDialogProps {
   /** Ce qui déclenche la question : fermer des onglets, quitter la page ou GANIS. */
@@ -54,13 +55,9 @@ export function UnsavedChangesDialog({ reason, question, busy, failed, onSave, o
 
       {remaining > 0 && <p className="mt-3 text-sm text-muted-foreground">{t("remaining", { count: remaining })}</p>}
 
-      {failed && (
-        <p role="alert" className="mt-4 text-sm text-destructive">
-          {t("saveFailed", { name: question.label })}
-        </p>
-      )}
+      <FormErrorLine message={failed ? t("saveFailed", { name: question.label }) : null} />
 
-      <DialogFooter className="mt-6 gap-2">
+      <DialogFooter>
         <Button variant="ghost" onClick={onCancel} disabled={busy}>
           {t("cancel")}
         </Button>

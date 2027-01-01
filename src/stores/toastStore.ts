@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { getNotificationSettings, type NotificationLayout } from "@/lib/preferences";
 
 /*
  * Messages temporaires en bas de l'écran (« Personnage supprimé — Annuler »).
@@ -12,7 +13,8 @@ import { create } from "zustand";
  * l'enregistrement »…) passent par ici plutôt que par un texte dans
  * l'écran : l'interface ne bouge plus à chaque message. `key` regroupe
  * les messages d'une même source : un nouvel enregistrement remplace le
- * message précédent au lieu de s'empiler.
+ * message précédent au lieu de s'empiler. Une erreur qui dit la même chose
+ * qu'une erreur déjà affichée la remplace aussi, d'où qu'elle vienne.
  */
 
 export interface ToastAction {
@@ -36,6 +38,8 @@ export interface Toast {
   duration: number;
   /** Source du message : un nouveau message de même clé remplace l'ancien. */
   key?: string;
+  /** Actions des erreurs réunies en un seul message, par source. */
+  merged?: Record<string, ToastAction>;
 }
 
 interface ToastState {
@@ -47,8 +51,8 @@ interface ToastState {
 
 let nextId = 0;
 
-/** Au plus trois messages à la fois : le plus ancien laisse sa place. */
-const MAX_TOASTS = 3;
+/** Messages à la fois : au-delà, le plus ancien laisse sa place. Une pile prend moins de place. */
+const MAX_TOASTS: Record<NotificationLayout, number> = { list: 3, stack: 6 };
 
 export const useToastStore = create<ToastState>((set, get) => ({
   toasts: [],
@@ -62,15 +66,21 @@ export const useToastStore = create<ToastState>((set, get) => ({
       id,
     };
     const current = get().toasts;
-    const index = full.key ? current.findIndex((item) => item.key === full.key) : -1;
+    const sameSource = full.key ? current.findIndex((item) => item.key === full.key) : -1;
+    const sameError = full.tone === "error" ? current.findIndex((item) => item.tone === "error" && item.message === full.message) : -1;
 
-    if (index >= 0) {
+    if (sameError >= 0) {
+      // Même échec : un seul message, à la place du premier.
+      const next = [...current];
+      next[sameError] = mergeErrors(current[sameError], full);
+      set({ toasts: next.filter((_, index) => index === sameError || index !== sameSource) });
+    } else if (sameSource >= 0) {
       // Même source : remplacé sur place (pas de pile, pas de saut).
       const next = [...current];
-      next[index] = full;
+      next[sameSource] = full;
       set({ toasts: next });
     } else {
-      set({ toasts: [...current, full].slice(-MAX_TOASTS) });
+      set({ toasts: [...current, full].slice(-MAX_TOASTS[getNotificationSettings().layout]) });
     }
     return id;
   },
@@ -79,6 +89,25 @@ export const useToastStore = create<ToastState>((set, get) => ({
 
   clear: () => set({ toasts: [] }),
 }));
+
+/**
+ * Réunit deux erreurs au même texte : le bouton (« Réessayer ») relance
+ * alors toutes les actions, une seule fois par source.
+ */
+function mergeErrors(previous: Toast, next: Toast): Toast {
+  const own = ({ merged, action, key, id }: Toast) => merged ?? (action ? { [key ?? String(id)]: action } : {});
+  const merged = { ...own(previous), ...own(next) };
+  const actions = Object.values(merged);
+  if (actions.length < 2) return { ...next, action: actions[0] };
+  return {
+    ...next,
+    merged,
+    action: {
+      label: (next.action ?? actions[0]).label,
+      run: async () => void (await Promise.all(actions.map((action) => action.run()))),
+    },
+  };
+}
 
 /** Raccourci pour afficher un message. */
 export const toast = (input: Parameters<ToastState["show"]>[0]) => useToastStore.getState().show(input);

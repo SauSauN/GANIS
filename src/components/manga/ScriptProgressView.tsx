@@ -1,14 +1,20 @@
 import { NumberStepper } from "@/components/common/NumberStepper";
 import { StatusMark, statusProgress } from "@/components/common/StatusMark";
-import { useMemo } from "react";
+import { type CSSProperties, useId, useMemo, useState } from "react";
+import { InfoTip } from "@/components/common/InfoTip";
+import { SheetTabEmpty } from "@/components/common/SheetTabEmpty";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { SEGMENTED_GROUP, SEGMENTED_ITEM, SEGMENTED_ON } from "@/components/common/segmented";
+import { readStored, writeStored } from "@/lib/storage";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, CheckCircle2, MessageSquareOff } from "lucide-react";
+import { AlertTriangle, ChartNoAxesColumn, CheckCircle2, LayoutDashboard, MessageSquareOff, MessageSquareText, MoreHorizontal } from "lucide-react";
 import { SCRIPT_STATUS_COLORS, scriptStatusOf } from "@/components/manga/MangaChapterCard";
 import { ProgressBar } from "@/components/novel/NovelSheetCards";
 import { useProjectStructure } from "@/components/structure/useProjectStructure";
 import type { WorkspaceFeature } from "@/components/workspace/modules";
-import { PageShell } from "@/components/workspace/views/PageShell";
-import { SkeletonStats } from "@/components/ui/skeleton";
+import { fieldClass, PageShell } from "@/components/workspace/views/PageShell";
+import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { errorText } from "@/lib/errors";
 import { notifyError } from "@/lib/notify";
@@ -29,7 +35,7 @@ import { structureNodeTabId } from "@/lib/structure";
 import { cn } from "@/lib/utils";
 import { useMangaSettings, useMangaStore, useScriptPanels } from "@/stores/mangaStore";
 import { useStructureStore } from "@/stores/structureStore";
-import { PANEL_TEXT_KINDS, SCRIPT_STATUSES, type Project, type ScriptStatus, type StructureNode } from "@/types";
+import { PANEL_TEXT_KINDS, SCRIPT_STATUSES, type MangaSettings, type Project, type ScriptStatus, type StructureNode } from "@/types";
 
 interface ScriptProgressViewProps {
   project: Project;
@@ -45,10 +51,37 @@ const KIND_COLORS: Record<string, string> = {
   sign: "#10b981",
 };
 
+const TABS = [
+  { id: "overview", icon: LayoutDashboard },
+  { id: "chapters", icon: ChartNoAxesColumn },
+  { id: "text", icon: MessageSquareText },
+] as const;
+type ProgressTab = (typeof TABS)[number]["id"];
+
+/** Alertes : page trop chargée, case trop chargée, case sans texte. */
+const ISSUE_KINDS = ["page", "panel", "silent"] as const;
+type IssueKind = (typeof ISSUE_KINDS)[number];
+
+interface Issue {
+  key: string;
+  pageId: string;
+  chapter: string;
+  /** « Page 02 · Case 1 ». */
+  place: string;
+  kind: IssueKind;
+  words: number;
+  /** Seuil dépassé (`null` : case sans texte). */
+  limit: number | null;
+}
+
 /**
- * Suivi du scénario : pages prévues et écrites par chapitre, cases par
- * page, statuts, volume de texte et alertes (indicatives) selon des seuils
- * réglables.
+ * Suivi du scénario, en trois onglets (le dernier ouvert est gardé, par
+ * projet) :
+ * - l'ensemble : pages, cases et mots de toute l'histoire ;
+ * - les chapitres : pages prévues et écrites, cases, statut (moyenne par
+ *   page et mots au survol) ;
+ * - le volume de texte : alertes (indicatives), filtrées par sorte, selon des
+ *   seuils réglables (bouton « ⋯ »).
  */
 export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptProgressViewProps) {
   const { t } = useTranslation("manga");
@@ -64,6 +97,18 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
   const setError = (message: string | null) => {
     if (message) notifyError(message, "manga:progress");
   };
+
+  const tabKey = `ganis.manga.progressTab:${project.id}`;
+  const [tab, setTab] = useState<ProgressTab>(() => TABS.find((item) => item.id === readStored(tabKey))?.id ?? TABS[0].id);
+  function chooseTab(id: ProgressTab) {
+    setTab(id);
+    writeStored(tabKey, id);
+  }
+
+  /** Alertes affichées (onglet « Volume de texte »). */
+  const [issueFilter, setIssueFilter] = useState<IssueKind | "all">("all");
+  /** Fenêtre des seuils (bouton « ⋯ »). */
+  const [editingThresholds, setEditingThresholds] = useState(false);
 
   const levelCount = structure?.levels.length ?? 0;
   const { chapter: chapterLevel } = mangaLevels(levelCount);
@@ -93,34 +138,39 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
 
   const issues = entries.flatMap((entry) => {
     const list = byPage.get(entry.page.id) ?? [];
-    const out: Array<{ key: string; pageId: string; label: string; kind: "page" | "panel" | "silent"; detail: string }> = [];
+    const out: Issue[] = [];
     const page = pageStats(list);
-    const name = [entry.chapter ? labelOf(entry.chapter) : "", labelOf(entry.page)].filter(Boolean).join(" › ");
+    const chapter = entry.chapter ? labelOf(entry.chapter) : "";
+    const pageName = labelOf(entry.page);
     if (pageVolume(page, settings) === "high")
       out.push({
-        key: `${entry.page.id}`,
+        key: entry.page.id,
         pageId: entry.page.id,
-        label: name,
+        chapter,
+        place: pageName,
         kind: "page",
-        detail: t("words", { count: page.words, value: page.words.toLocaleString() }),
+        words: page.words,
+        limit: settings?.pageWordsMax ?? null,
       });
     list.forEach((panel, i) => {
       const stats = textStats(panel.texts);
       const volume = panelVolume(stats, settings);
-      if (volume === "high")
-        out.push({
-          key: panel.id,
-          pageId: entry.page.id,
-          label: `${name} · ${t("panel.title", { number: i + 1 })}`,
-          kind: "panel",
-          detail: t("words", { count: stats.words, value: stats.words.toLocaleString() }),
-        });
-      if (volume === "empty")
-        out.push({ key: panel.id, pageId: entry.page.id, label: `${name} · ${t("panel.title", { number: i + 1 })}`, kind: "silent", detail: "" });
+      if (volume === "ok") return;
+      const high = volume === "high";
+      out.push({
+        key: panel.id,
+        pageId: entry.page.id,
+        chapter,
+        place: `${pageName} · ${t("panel.title", { number: i + 1 })}`,
+        kind: high ? "panel" : "silent",
+        words: stats.words,
+        limit: high ? (settings?.panelWordsMax ?? null) : null,
+      });
     });
     return out;
   });
-  const count = (kind: "page" | "panel" | "silent") => issues.filter((i) => i.kind === kind).length;
+  const count = (kind: IssueKind) => issues.filter((i) => i.kind === kind).length;
+  const shownIssues = issueFilter === "all" ? issues : issues.filter((issue) => issue.kind === issueFilter);
 
   async function setStatus(chapter: StructureNode, status: ScriptStatus) {
     setError(null);
@@ -134,43 +184,82 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
     }
   }
 
-  /** Seuils de mots (case, page) et longueur visée d'un épisode (webtoon) ; `null` : aucun. */
-  async function commitThresholds(change: { panelWordsMax?: number | null; pageWordsMax?: number | null; episodePanelsTarget?: number | null }) {
-    const clean = (v: number | null | undefined) => (v === null || v === undefined ? null : Math.max(0, Math.round(v)) || null);
-    const next = {
-      panelWordsMax: "panelWordsMax" in change ? clean(change.panelWordsMax) : (settings?.panelWordsMax ?? null),
-      pageWordsMax: "pageWordsMax" in change ? clean(change.pageWordsMax) : (settings?.pageWordsMax ?? null),
-      episodePanelsTarget: "episodePanelsTarget" in change ? clean(change.episodePanelsTarget) : (settings?.episodePanelsTarget ?? null),
-    };
-    if (
-      next.panelWordsMax === settings?.panelWordsMax &&
-      next.pageWordsMax === settings?.pageWordsMax &&
-      next.episodePanelsTarget === settings?.episodePanelsTarget
-    )
-      return;
-    setError(null);
-    try {
-      await saveSettings(project.id, next);
-    } catch (e) {
-      setError(errorText(e));
-    }
-  }
-
   const percent = goalPercent(writtenPages, plannedPages || null);
 
-  // Découpage ou cases pas encore chargés : un indicateur dans la page.
-  if ((!structure || panels === null) && !panelsError) {
+  // Découpage ou cases pas encore chargés.
+  const loading = (!structure || panels === null) && !panelsError;
+
+  const toolbar = (
+    <>
+      <div className={SEGMENTED_GROUP} role="tablist" aria-label={feature.label}>
+        {TABS.map(({ id, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => chooseTab(id)}
+            className={cn(SEGMENTED_ITEM, tab === id && SEGMENTED_ON)}
+          >
+            <Icon aria-hidden="true" />
+            {t(`progress.tabs.${id}`)}
+          </button>
+        ))}
+      </div>
+      {tab === "text" && (
+        <div className="ml-auto flex items-center gap-2">
+          <InfoTip className="size-7">{t("progress.indicative")}</InfoTip>
+          <label className="flex items-center gap-2 text-sm text-muted-foreground">
+            {t("progress.show")}
+            <select
+              value={issueFilter}
+              disabled={loading}
+              onChange={(event) => setIssueFilter(event.target.value as IssueKind | "all")}
+              className={cn(fieldClass, "h-8 w-56")}
+            >
+              <option value="all">
+                {t("progress.issueFilter.all")}
+                {!loading && ` (${issues.length})`}
+              </option>
+              {ISSUE_KINDS.map((kind) => (
+                <option key={kind} value={kind}>
+                  {t(`progress.issueFilter.${kind}`)}
+                  {!loading && ` (${count(kind)})`}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            disabled={loading}
+            aria-haspopup="dialog"
+            aria-label={t("progress.editThresholds")}
+            title={t("progress.editThresholds")}
+            onClick={() => setEditingThresholds(true)}
+          >
+            <MoreHorizontal aria-hidden="true" />
+          </Button>
+        </div>
+      )}
+    </>
+  );
+
+  if (loading) {
     return (
-      <PageShell title={feature.label}>
-        <SkeletonStats label={t("loading", { ns: "common" })} />
+      <PageShell title={feature.label} toolbar={toolbar}>
+        <SkeletonStatus label={t("loading", { ns: "common" })}>
+          <Skeleton className={cn("rounded-xl", tab === "overview" ? "h-40" : "h-96")} />
+        </SkeletonStatus>
       </PageShell>
     );
   }
 
   return (
-    <PageShell title={feature.label}>
-      <div className="space-y-6">
-        {/* Totaux */}
+    <PageShell title={feature.label} toolbar={toolbar}>
+      {/* Totaux */}
+      {tab === "overview" && (
         <section className="grid gap-4 rounded-xl border bg-card p-5 shadow-sm sm:grid-cols-3">
           <div className="min-w-0 space-y-1">
             <p className="text-sm text-muted-foreground">{t("progress.pages")}</p>
@@ -214,9 +303,11 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
             )}
           </div>
         </section>
+      )}
 
-        {/* Chapitres */}
-        {rows.length === 0 ? (
+      {/* Chapitres */}
+      {tab === "chapters" &&
+        (rows.length === 0 ? (
           <p className="rounded-xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">{t("progress.empty")}</p>
         ) : (
           <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
@@ -232,8 +323,7 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
                       {t("progress.silentShare")}
                     </th>
                   )}
-                  <th className="px-3 py-4 text-right font-medium">{t("progress.words")}</th>
-                  <th className="px-3 py-4 font-medium">{t("progress.status")}</th>
+                  <th className="w-40 px-3 py-4 font-medium">{t("progress.status")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -241,8 +331,16 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
                   const length = episodeLength(panelCount, episodeTarget);
                   const p = goalPercent(written, chapter.pageGoal);
                   const status = scriptStatusOf(chapter);
+                  // Détails gardés au survol des cases : moyenne par page, mots, longueur de l'épisode.
+                  const details = [
+                    written > 0 && t("progress.perPage", { value: (panelCount / written).toFixed(1) }),
+                    t("words", { count: words, value: words.toLocaleString() }),
+                    length && t(`progress.episodeLength.${length}`, { count: panelCount, target: episodeTarget }),
+                  ]
+                    .filter(Boolean)
+                    .join("\n");
                   return (
-                    <tr key={chapter.id} className="hover:bg-muted/30">
+                    <tr key={chapter.id} className="h-16.25 hover:bg-muted/30">
                       <td className="px-4 py-2">
                         <button type="button" className="text-left font-medium hover:underline" onClick={() => onOpenFeature(structureNodeTabId(chapter.id))}>
                           {labelOf(chapter)}
@@ -253,20 +351,12 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
                         <span className="text-muted-foreground"> / {chapter.pageGoal ?? pages}</span>
                       </td>
                       <td className="px-3 py-2">{p !== null && <ProgressBar percent={p} />}</td>
-                      <td
-                        className={cn("px-3 py-2 text-right tabular-nums", length && length !== "ok" && "text-warning")}
-                        title={length ? t(`progress.episodeLength.${length}`, { count: panelCount, target: episodeTarget }) : undefined}
-                      >
+                      <td className={cn("px-3 py-2 text-right tabular-nums", length && length !== "ok" && "text-warning")} title={details}>
                         {panelCount}
-                        {/* Webtoon : les cases de l'épisode face à la longueur visée ; sinon, la moyenne par page. */}
-                        {episodeTarget ? (
-                          <span className="text-muted-foreground"> / {episodeTarget}</span>
-                        ) : (
-                          written > 0 && <span className="text-xs text-muted-foreground"> ({(panelCount / written).toFixed(1)})</span>
-                        )}
+                        {/* Webtoon : les cases de l'épisode face à la longueur visée. */}
+                        {episodeTarget ? <span className="text-muted-foreground"> / {episodeTarget}</span> : null}
                       </td>
                       {webtoon && <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">{silent === null ? "—" : `${silent} %`}</td>}
-                      <td className="px-3 py-2 text-right tabular-nums">{words.toLocaleString()}</td>
                       <td className="px-3 py-2">
                         <span className="flex items-center gap-1.5">
                           <StatusMark color={SCRIPT_STATUS_COLORS[status]} progress={statusProgress(SCRIPT_STATUSES, status)} />
@@ -274,10 +364,11 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
                             aria-label={t("progress.status")}
                             value={status}
                             onChange={(e) => void setStatus(chapter, e.target.value as ScriptStatus)}
-                            className="h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                            // Sans cadre : le statut et sa flèche, comme un simple texte.
+                            className="h-8 w-auto cursor-pointer rounded-md border-0 bg-transparent px-1.5 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             {SCRIPT_STATUSES.map((s) => (
-                              <option key={s} value={s}>
+                              <option key={s} value={s} className="option-dot" style={{ "--option-dot": SCRIPT_STATUS_COLORS[s] } as CSSProperties}>
                                 {t(`status.${s}`)}
                               </option>
                             ))}
@@ -290,102 +381,158 @@ export function ScriptProgressView({ project, feature, onOpenFeature }: ScriptPr
               </tbody>
             </table>
           </div>
-        )}
+        ))}
 
-        {/* Volume de texte */}
-        <section className="rounded-xl border bg-card shadow-sm">
-          <header className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b px-5 py-3">
-            <h2 className="font-semibold">{t("progress.volume")}</h2>
-            {webtoon && (
-              <label className="ml-auto flex items-center gap-2 text-sm" title={t("progress.episodeTargetHint")}>
-                {t("progress.episodeTarget")}
-                <NumberStepper
-                  value={settings?.episodePanelsTarget ?? null}
-                  min={0}
-                  step={5}
-                  allowEmpty
-                  placeholder={t("progress.none")}
-                  aria-label={t("progress.episodeTarget")}
-                  onChange={(value) => void commitThresholds({ episodePanelsTarget: value })}
-                  size="sm"
-                  valueClassName="w-16"
-                />
-              </label>
-            )}
-            <label className={cn("flex items-center gap-2 text-sm", !webtoon && "ml-auto")}>
-              {t("progress.panelMax")}
-              <NumberStepper
-                value={settings?.panelWordsMax ?? null}
-                min={0}
-                step={5}
-                allowEmpty
-                placeholder={t("progress.none")}
-                aria-label={t("progress.panelMax")}
-                onChange={(value) => void commitThresholds({ panelWordsMax: value })}
-                size="sm"
-                valueClassName="w-16"
-              />
-            </label>
-            <label className="flex items-center gap-2 text-sm">
-              {t("progress.pageMax")}
-              <NumberStepper
-                value={settings?.pageWordsMax ?? null}
-                min={0}
-                step={10}
-                allowEmpty
-                placeholder={t("progress.none")}
-                aria-label={t("progress.pageMax")}
-                onChange={(value) => void commitThresholds({ pageWordsMax: value })}
-                size="sm"
-                valueClassName="w-16"
-              />
-            </label>
-          </header>
-          <div className="space-y-3 px-5 py-4">
-            <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-              <span className={cn("flex items-center gap-1.5", count("page") > 0 && "text-warning")}>
-                <AlertTriangle className="size-4" aria-hidden="true" />
-                {t("progress.highPages", { count: count("page") })}
-              </span>
-              <span className={cn("flex items-center gap-1.5", count("panel") > 0 && "text-warning")}>
-                <AlertTriangle className="size-4" aria-hidden="true" />
-                {t("progress.highPanels", { count: count("panel") })}
-              </span>
-              <span className="flex items-center gap-1.5 text-muted-foreground">
-                <MessageSquareOff className="size-4" aria-hidden="true" />
-                {t("progress.silentPanels", { count: count("silent") })}
-              </span>
-            </p>
-            {issues.length === 0 ? (
-              <p className="flex items-center gap-2 text-sm text-success">
-                <CheckCircle2 className="size-4" aria-hidden="true" />
-                {t("progress.allGood")}
-              </p>
-            ) : (
-              <ul className="max-h-72 divide-y overflow-y-auto rounded-lg border">
-                {issues.map((issue) => (
-                  <li key={`${issue.kind}-${issue.key}`}>
-                    <button
-                      type="button"
-                      onClick={() => onOpenFeature(structureNodeTabId(issue.pageId))}
-                      className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-muted/50"
-                    >
-                      {issue.kind === "silent" ? (
-                        <MessageSquareOff className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                      ) : (
-                        <AlertTriangle className="size-3.5 shrink-0 text-warning" aria-hidden="true" />
-                      )}
-                      <span className="min-w-0 flex-1 truncate">{issue.label}</span>
-                      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{issue.kind === "silent" ? t("panel.silent") : issue.detail}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <p className="text-xs text-muted-foreground">{t("progress.indicative")}</p>
+      {/* Volume de texte */}
+      {tab === "text" &&
+        (issues.length === 0 ? (
+          <SheetTabEmpty icon={CheckCircle2} text={t("progress.allGood")} />
+        ) : (
+          // Le cadre garde sa hauteur quand un filtre ne laisse que peu de lignes
+          // (au plus l'écran). En-tête : 3 rem, ligne : 65 px.
+          <div
+            className="overflow-x-auto rounded-xl border bg-card shadow-sm"
+            style={{ minHeight: `min(${3 + issues.length * 4.0625}rem, calc(100dvh - 15rem))` }}
+          >
+            <table className="w-full min-w-[44rem] table-fixed text-sm">
+              <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-4 font-medium">{t("progress.chapter")}</th>
+                  <th className="w-44 px-3 py-4 font-medium">{t("progress.place")}</th>
+                  <th className="w-48 px-3 py-4 font-medium">{t("progress.issue")}</th>
+                  <th className="w-32 py-4 pr-5 pl-3 text-right font-medium">{t("progress.words")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {shownIssues.map((issue) => {
+                  const Icon = issue.kind === "silent" ? MessageSquareOff : AlertTriangle;
+                  return (
+                    // Toute la ligne ouvre la page : le bouton du nom s'étend dessus.
+                    <tr key={`${issue.kind}-${issue.key}`} className="relative h-16.25 hover:bg-muted/30">
+                      <td className="px-4 py-2">
+                        <button
+                          type="button"
+                          onClick={() => onOpenFeature(structureNodeTabId(issue.pageId))}
+                          title={issue.chapter || undefined}
+                          className="block max-w-full truncate text-left font-medium outline-none after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:underline"
+                        >
+                          {issue.chapter || t("progress.noChapter")}
+                        </button>
+                      </td>
+                      <td className="truncate px-3 py-2" title={issue.place}>
+                        {issue.place}
+                      </td>
+                      <td className="px-3 py-2">
+                        <span className={cn("flex items-center gap-2 whitespace-nowrap", issue.kind === "silent" ? "text-muted-foreground" : "text-warning")}>
+                          <Icon className="size-4 shrink-0" aria-hidden="true" />
+                          {t(`progress.issueKind.${issue.kind}`)}
+                        </span>
+                      </td>
+                      <td className="py-2 pr-5 pl-3 text-right tabular-nums">
+                        {issue.limit !== null && (
+                          <>
+                            {issue.words.toLocaleString()}
+                            <span className="text-muted-foreground"> / {issue.limit.toLocaleString()}</span>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-        </section>
-      </div>
+        ))}
+
+      {editingThresholds && (
+        <ThresholdsDialog settings={settings} webtoon={webtoon} onClose={() => setEditingThresholds(false)} onSave={(next) => saveSettings(project.id, next)} />
+      )}
     </PageShell>
+  );
+}
+
+interface ThresholdsDialogProps {
+  settings: MangaSettings | null;
+  webtoon: boolean;
+  onClose: () => void;
+  onSave: (settings: MangaSettings) => Promise<void>;
+}
+
+/** Petite fenêtre du bouton « ⋯ » : mots par case et par page ; webtoon : longueur visée d'un épisode. */
+function ThresholdsDialog({ settings, webtoon, onClose, onSave }: ThresholdsDialogProps) {
+  const { t } = useTranslation(["manga", "common"]);
+  const [panelMax, setPanelMax] = useState(settings?.panelWordsMax ?? null);
+  const [pageMax, setPageMax] = useState(settings?.pageWordsMax ?? null);
+  const [episodeTarget, setEpisodeTarget] = useState(settings?.episodePanelsTarget ?? null);
+  const [busy, setBusy] = useState(false);
+  const id = useId();
+
+  async function save() {
+    setBusy(true);
+    try {
+      // Champ vidé (ou 0) : pas de seuil.
+      await onSave({ panelWordsMax: panelMax || null, pageWordsMax: pageMax || null, episodePanelsTarget: episodeTarget || null });
+      onClose();
+    } catch (e) {
+      // En notification : la fenêtre reste ouverte et ne bouge pas.
+      notifyError(errorText(e), "manga:progress");
+      setBusy(false);
+    }
+  }
+
+  const fields = [
+    { key: "panel", label: t("progress.panelMax"), value: panelMax, step: 5, onChange: setPanelMax },
+    { key: "page", label: t("progress.pageMax"), value: pageMax, step: 10, onChange: setPageMax },
+    ...(webtoon
+      ? [
+          {
+            key: "episode",
+            label: t("progress.episodeTarget"),
+            hint: t("progress.episodeTargetHint"),
+            value: episodeTarget,
+            step: 5,
+            onChange: setEpisodeTarget,
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
+      <DialogHeader>
+        <DialogTitle>{t("progress.thresholds")}</DialogTitle>
+      </DialogHeader>
+      <div className="mt-5 flex flex-wrap gap-5">
+        {fields.map((field) => (
+          <div key={field.key} className="space-y-1.5">
+            <div className="flex h-5 items-center gap-1">
+              <label htmlFor={`${id}-${field.key}`} className="text-sm font-medium">
+                {field.label}
+              </label>
+              {"hint" in field && <InfoTip>{field.hint}</InfoTip>}
+            </div>
+            <NumberStepper
+              id={`${id}-${field.key}`}
+              value={field.value}
+              min={0}
+              step={field.step}
+              allowEmpty
+              placeholder={t("progress.none")}
+              disabled={busy}
+              onChange={field.onChange}
+              valueClassName="w-20"
+            />
+          </div>
+        ))}
+      </div>
+      <DialogFooter>
+        <Button variant="ghost" disabled={busy} onClick={onClose}>
+          {t("common:actions.cancel")}
+        </Button>
+        <Button disabled={busy} onClick={() => void save()}>
+          {t("common:actions.save")}
+        </Button>
+      </DialogFooter>
+    </Dialog>
   );
 }

@@ -7,7 +7,7 @@ import { useCharacterStore } from "@/stores/characterStore";
 import { usePlaceLinkStore } from "@/stores/placeLinkStore";
 import { useWorldLinkStore } from "@/stores/worldLinkStore";
 import type { CharacterDetailLevel, CustomLocationType, Location, LocationInput, LocationSettings } from "@/types";
-import { messageOf, replaceById } from "@/stores/helpers";
+import { createReader, messageOf, replaceById } from "@/stores/helpers";
 import { onTrashRestored, registerNames } from "@/lib/trashEvents";
 
 /*
@@ -64,7 +64,11 @@ interface LocationState {
 
 const EMPTY_SETTINGS: LocationSettings = { detailLevel: null, customTypes: [], lists: {} };
 
-let latestFetch = 0;
+/** Lecture en cours : refaite si un enregistrement passe devant. */
+const reader = createReader(() => {
+  const { locations, settings } = useLocationStore.getState();
+  return [locations, settings];
+});
 const loadingPortraits = new Set<string>();
 
 function sortByName(list: Location[]): Location[] {
@@ -89,7 +93,6 @@ export const useLocationStore = create<LocationState>((set, get) => {
     createPreset: null,
 
     fetchLocations: async (projectId) => {
-      const request = ++latestFetch;
       const sameProject = get().projectId === projectId;
 
       set({
@@ -103,17 +106,15 @@ export const useLocationStore = create<LocationState>((set, get) => {
         error: null,
       });
 
-      try {
-        const [locations, settings] = await Promise.all([api.listLocations(projectId), api.getLocationSettings(projectId)]);
-
-        if (request !== latestFetch) return;
-
-        set({ locations, settings, loaded: true, loading: false });
-      } catch (error) {
-        if (request !== latestFetch) return;
-
-        set({ loading: false, error: messageOf(error, i18n.t("errors:load.locations")) });
-      }
+      await reader.read(
+        () => Promise.all([api.listLocations(projectId), api.getLocationSettings(projectId)]),
+        ([locations, settings]) => {
+          set({ locations, settings, loaded: true, loading: false });
+        },
+        (error) => {
+          set({ loading: false, error: messageOf(error, i18n.t("errors:load.locations")) });
+        },
+      );
     },
 
     createLocation: async (projectId, input) => {
@@ -227,7 +228,7 @@ export const useLocationStore = create<LocationState>((set, get) => {
     setCreatePreset: (preset) => set({ createPreset: preset }),
 
     reset: () => {
-      latestFetch++;
+      reader.cancel();
       loadingPortraits.clear();
 
       set({

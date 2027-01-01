@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import {
   BookA,
   BookImage,
+  Images,
   Drama,
   FileText,
   Flag,
@@ -64,6 +65,7 @@ const ICONS: Record<HistoryKind, LucideIcon> = {
   editorial: Megaphone,
   glossaryTerm: BookA,
   mangaExtraPage: BookImage,
+  board: Images,
 };
 
 const KINDS = Object.keys(ICONS) as HistoryKind[];

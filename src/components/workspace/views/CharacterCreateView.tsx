@@ -54,7 +54,6 @@ export function CharacterCreateView({ projectId, feature, onOpenFeature }: Chara
   const [showNameError, setShowNameError] = useState(false);
   const [portrait, setPortraitDraft] = useState<PendingPortrait | null>(null);
   const [portraitBusy, setPortraitBusy] = useState(false);
-  const [portraitError, setPortraitError] = useState<string | null>(null);
   const [gallery, setGallery] = useState<PendingImage[]>([]);
   const [saving, setSaving] = useState(false);
   // Erreurs en notification : la page ne bouge pas.
@@ -72,7 +71,6 @@ export function CharacterCreateView({ projectId, feature, onOpenFeature }: Chara
   function clear() {
     setDraft(emptyDraft());
     setPortraitDraft(null);
-    setPortraitError(null);
     setGallery([]);
     setShowNameError(false);
     setError(null);
@@ -130,13 +128,12 @@ export function CharacterCreateView({ projectId, feature, onOpenFeature }: Chara
 
   async function pickPortrait(file: File) {
     setPortraitBusy(true);
-    setPortraitError(null);
 
     try {
       const { data, mime } = await preparePortrait(file);
       setPortraitDraft({ data, url: `data:${mime};base64,${data}` });
     } catch (e) {
-      setPortraitError(t(`portrait.errors.${e instanceof PortraitError ? e.code : "unreadable"}`));
+      notifyError(t(`portrait.errors.${e instanceof PortraitError ? e.code : "unreadable"}`), "character:portrait");
     } finally {
       setPortraitBusy(false);
     }
@@ -228,7 +225,6 @@ export function CharacterCreateView({ projectId, feature, onOpenFeature }: Chara
             colorKey: DRAFT_COLOR_KEY,
             url: portrait?.url ?? null,
             busy: portraitBusy,
-            error: portraitError,
             onPick: (file) => void pickPortrait(file),
             onRemove: () => setPortraitDraft(null),
           }}

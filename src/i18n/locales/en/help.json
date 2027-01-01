@@ -26,8 +26,8 @@
           "Created without an account, a project is public: it is not encrypted, and anyone using GANIS on this computer can open, edit or delete it.",
           "Created while signed in, a project is private: encrypted and only visible from your account.",
           "To change it: project settings › Status and organization › Visibility.",
-          "Making a public project private requires signing in and typing its name again: it then disappears from the public space for everyone else. Making a private project public asks for confirmation: it is no longer encrypted.",
-          "Permanently deleting a public project (trash) requires typing its name again, because the other people on this computer lose it too."
+          "Making a public project private requires signing in and typing its name again: it then disappears from the public space for everyone else. Its older backups can no longer be restored: GANIS makes a new one right away. Making a private project public asks for confirmation: it is no longer encrypted.",
+          "Deleting a public project requires typing its name again, both to move it to the trash and to delete it permanently, because the other people on this computer lose it too."
         ]
       },
       "layout": {
@@ -156,9 +156,10 @@
         "text": "Export a project as a .ganix file to back it up or open it on another computer.",
         "points": [
           "File › Export project (.ganix), or the download icon on the project card.",
-          "The .ganix file is not encrypted: keep it somewhere safe.",
+          "When exporting, you can protect the file with a password. Without one, it is not encrypted: keep it somewhere safe.",
           "“Import a project” (with an account) adds it to your private space, or replaces an existing project after a backup.",
-          "Duplicate a project to try a variant without touching the original."
+          "Duplicate a project to try a variant without touching the original.",
+          "To reuse only a few sheets in another project: Project › Export data, then, in the other project, Project › Import a package."
         ]
       },
       "personalize": {
@@ -176,7 +177,9 @@
         "text": "Everything can be done from the keyboard too.",
         "points": [
           "Ctrl+N create, Ctrl+S save, Ctrl+W close the tab.",
-          "Ctrl+Tab switch tabs, Ctrl+K find anything.",
+          "Ctrl+Tab switch tabs, Ctrl+1 to 8 go to a tab, Ctrl+K find anything.",
+          "Alt+PgDn and Alt+PgUp go to the next or previous chapter or scene.",
+          "Ctrl+P open an item by name, Ctrl+Shift+N jot down an idea, Ctrl+Shift+F keep only the text on screen.",
           "Alt or F10 moves the keyboard to the menu bar.",
           "Full list: Help › Keyboard shortcuts (Ctrl+/)."
         ]
@@ -198,6 +201,14 @@
       "reopenTab": "Reopen closed tab",
       "nextTab": "Next tab",
       "previousTab": "Previous tab",
+      "quickNote": "New quick note",
+      "quickOpen": "Open an item by name",
+      "focusMode": "Focus mode",
+      "exportProject": "Export the project",
+      "nextNode": "Next chapter or scene",
+      "previousNode": "Previous chapter or scene",
+      "replace": "Find and replace",
+      "settings": "General settings",
       "guide": "Getting started",
       "shortcuts": "Keyboard shortcuts",
       "palette": "Command palette",
@@ -209,9 +220,12 @@
     "reference": {
       "undoDeletion": "Undo a deletion",
       "panelNavigate": "Middle panel: move around",
+      "panelRename": "Middle panel: rename",
       "panelTree": "Middle panel: collapse a folder",
       "escape": "Close a dialog or menu",
       "quit": "Quit GANIS",
+      "goToTab": "Go to tab 1 to 8",
+      "lastTab": "Go to the last tab",
       "moveTab": "Move the tab",
       "tabMenu": "Tab menu",
       "undo": "Undo",
@@ -256,7 +270,24 @@
       "failed": "Could not check: no connection, or the server is not responding. Try again later.",
       "openFailed": "The download page could not be opened.",
       "auto": "Check at startup (at most once a day)",
-      "privacy": "This is GANIS's only network connection: it only reads the latest version number from {{host}}. Nothing about your account or projects is sent, and nothing installs by itself."
+      "privacy": "GANIS only reads the latest version number from {{host}}. If you choose to install it, it downloads it from github.com. Nothing about your account or projects is sent, and nothing installs by itself.",
+      "installVersion": "Install version {{version}}",
+      "installShort": "Install",
+      "install": {
+        "title": "Install GANIS {{version}}",
+        "text": "GANIS saves your work, backs up your projects, downloads the new version and checks that it is genuine. It then closes, installs and restarts. If a step fails, nothing is installed.",
+        "confirm": "Install and restart",
+        "later": "Later",
+        "saving": "Saving your work…",
+        "backup": "Backing up your projects…",
+        "download": "Downloading…",
+        "downloadPercent": "Downloading… {{percent}}%",
+        "install": "Installing: GANIS is about to close…",
+        "progress": "Update progress",
+        "failedTitle": "Version {{version}} was not installed",
+        "failedText": "Your current version and your projects have not changed.",
+        "manual": "Download manually"
+      }
     }
   },
   "whatsNew": {
@@ -275,7 +306,8 @@
           "Edit › Paste works from the menu.",
           "New: Help › Report a problem, to copy useful technical information.",
           "Save messages (success or failure) appear as notifications at the bottom of the screen: the page no longer moves.",
-          "Double-click: on a row of the outline, progress or history, and in the reading table of contents, it opens the sheet; on a plot lane header, it renames the lane."
+          "Double-click: on a row of the outline, progress or history, and in the reading table of contents, it opens the sheet; on a plot lane header, it renames the lane.",
+          "New: Project › Export data, to reuse characters, places or other sheets in another project without typing them again."
         ]
       }
     }
@@ -454,7 +486,7 @@
         "items": [
           "The text is written in each scene's sheet (“Text” card), or comes from a Word or text document kept on the scene. The scene's “Writing” card holds its word goal, drafting state, point of view and narration (person, tense).",
           "Novel › Manuscript: the whole book in one piece, in outline order, with contents, word count and reading time. It exports to Word, PDF or text.",
-          "Novel › Progress: words per chapter, the novel's goal and words left, drafting states, point of view. Scenes whose narration differs from the rest of the novel (another person, another tense) are flagged.",
+          "Manuscript › Writing progress has two tabs. “Goals”: words written against the novel goal, words of the day. “Progress”: words per chapter, writing statuses. Scenes whose narration differs from the rest of the novel (another person, another tense) are flagged.",
           "“Today” tracks your daily word goal, the current session (“New session” starts again from zero), your streak and the last 30 days. The status bar shows the words written today.",
           "Novel › Replace fixes a name or a word in the text of every scene (case, whole word). Tick the occurrences to replace: a version of each changed scene is kept, and “Undo” reverses the whole replacement.",
           "Novel › Import takes a Word (.docx), Markdown (.md) or text (.txt) file and splits it into parts, chapters and scenes (* * * separators cut scenes). You check the proposed structure before importing, and the import can be undone in one click.",
@@ -468,11 +500,11 @@
         "items": [
           "Script › Flatplan shows a volume's pages as spreads, in the chosen reading direction. A page shows the art filed on its sheet; otherwise, art filed on the chapter is shared out in order. The first printed page decides which pages face each other: a reveal planned at the page turn on an even page is flagged.",
           "Non-story pages (cover, title page, contents, credits, bonus, afterword…) are added below the flatplan. They take their place in the spreads and the page numbers; covers stand apart, without a page number.",
-          "Script › Production tracking gives each page its step (storyboard, pencils, inks, screentones, lettering, approved), one page or a whole selection at a time. The flatplan can show these steps in colour (“Show: Production”).",
+          "Script › Production tracking gives each page its step (storyboard, pencils, inks, screentones, lettering, approved), one page or a whole selection at a time, in the “Pages” tab, filtered by step if needed; “Overview” shows the progress of the volume and of each chapter. The flatplan can show these steps in colour (“Show: Production”).",
           "“Export the script”, in the flatplan, saves the volume script for the artist (Word, PDF or text): characters and locations first, non-story pages, each page's number, panels and texts.",
           "A chapter's sheet creates its pages in one go (“Add pages”). File each piece of art on its page's sheet: it shows next to the panels, and the chapter's “Read the pages” chains them. Panels are found by the search and kept in the page's versions.",
           "Script › Reading: the story chapter by chapter, with each chapter's explanation (its summary), then what its pages show.",
-          "Script › Progress: planned and written pages, statuses and amount of text.",
+          "Script › Script progress has three tabs. “Overview”: pages, panels and words of the whole story. “Chapters”: planned and written pages, panels and status of each chapter (hover the panels for words and average per page). “Text volume”: pages and panels with too much text, based on your thresholds.",
           "Script › Continuity: where each character appears, and in what state, panel by panel."
         ]
       },
@@ -481,15 +513,15 @@
         "intro": "The Screenplay module of a film or series writes in the standard format and prepares the shoot.",
         "items": [
           "Film: each scene sheet has its script in standard format (INT. / EXT. heading, location, time; actions, lines, transitions, shots, notes). A sequence sheet tracks its writing status and estimated runtime (one script page per minute).",
-          "Film: Screenplay › Film tracking gathers the film sheet (logline, target runtime, writer), the estimated runtime of the whole film against the target, the runtime and share of each act, the status of the sequences and the lines per character.",
+          "Film: Screenplay › Film tracking has three tabs. “Film sheet”: logline, target runtime, writer, pitch and statement of intent. “Progress”: the estimated runtime of the whole film against the target, the runtime and share of each act, the status of the sequences. “Rhythm”: structure beats and speaking time.",
           "Film: Screenplay › Script reading shows the whole film, scenes numbered, and exports it to Word, PDF, text or Fountain: a title page (writer, logline), without act or sequence titles, like a feature screenplay.",
           "Film: the film sheet (Screenplay › Film tracking) holds the logline, pitch and statement of intent; “Export the dossier” adds the project synopsis, characters, step outline and treatment, built from the outline, as Word, PDF or text.",
           "Film: Screenplay › Breakdown gives, for each scene, the characters and their state, the linked sheets, and the extras, props, wardrobe, effects… to plan; the Shooting schedule tab groups scenes by set, interior or exterior, day or night.",
           "Film: Screenplay › Index cards shows one card per scene, in its act's colour; drag a card to move it, even into another sequence.",
           "Film: in script reading, “Revisions” locks scene numbers (an added scene becomes 12A) and starts a coloured revision: anything changed afterwards is marked with an asterisk. Choosing an actor keeps only their scenes, for auditions. The PDF export follows the standard format (Courier 12, 55 lines per page, (MORE) and (CONT'D)).",
           "Film: Screenplay › Import a screenplay brings in a Fountain or Final Draft (.fdx) file; characters and locations are linked to sheets with the same name, or created. In a scene sheet, suggestions follow your typing (transitions, shots, character and location names).",
-          "Series: Screenplay has the same tools as the film — Index cards (one column per episode), Breakdown and shooting schedule across episodes, Fountain or Final Draft import, revisions and locked numbers (episode.scene: 2.5, then 2.5A). Episode tracking shows each episode's due date (in red once passed), speaking time by episode, and “Export the bible” assembles the concept, characters, seasons and their episodes.",
-          "Film: Film tracking places the structure beats (inciting incident, plot points, midpoint, climax) on scenes and tells you whether they fall too early or too late; each character's speaking time shows by act, with their longest absence."
+          "Series: Screenplay has the same tools as the film — Index cards (one column per episode), Breakdown and shooting schedule across episodes, Fountain or Final Draft import, revisions and locked numbers (episode.scene: 2.5, then 2.5A). Episode tracking has three tabs: “Episodes” shows each episode's due date (in red once passed), “Arcs” the plots episode by episode, “Speaking time” the speaking time by episode; and “Export the bible” assembles the concept, characters, seasons and their episodes.",
+          "Film: the “Rhythm” tab of Film tracking places the structure beats (inciting incident, plot points, midpoint, climax) on scenes and tells you whether they fall too early or too late; each character's speaking time shows by act, with their longest absence."
         ]
       },
       "reading": {
@@ -508,7 +540,7 @@
         "title": "Plot",
         "intro": "The board of parallel plots: one column per plot, time going down.",
         "items": [
-          "Double-click a column to place an event; drag cards to change their moment or plot.",
+          "Double-click a column to place an event, and an event to edit it; drag cards to change their moment or plot.",
           "Drag a card's round handle onto another to create a link: impact, influence or crossing.",
           "Link each event to the project: point of view, characters present, location, structure chapter and notes.",
           "“Plot reading” shows the events in reading order (by default the structure's) with everything attached, chapter documents included.",
@@ -565,9 +597,13 @@
         "intro": "Your projects stay on this computer.",
         "items": [
           "Each private project is encrypted: without your password, its data can't be read. Public projects (created without an account) are not encrypted and can be opened by anyone who uses GANIS on this computer.",
-          "Export as .ganix (File › Export) makes a full copy of the project, to keep as a backup or open on another computer. Note: this file is not encrypted.",
+          "Export as .ganix (File › Export) makes a full copy of the project, to keep as a backup or open on another computer. You can protect it with a password, asked for on import; without one, this file is not encrypted.",
           "Import a .ganix (File › Import) adds the project, or replaces the existing one (the previous version first goes to the project trash, encrypted, for 30 days).",
-          "Backups (Project settings › Backups): GANIS copies the project on its own when it has changed, as often as set in Settings › Saving, when you sign out and before each update. Backups stay encrypted. “Back up now” makes one right away; “Restore” brings the project back to a backup, after copying its current state so you can return to it.",
+          "Export templates (Project › Export templates) saves a .ganixpkg file with the way the project works: story structure, sheet templates, lists, glossary words. It holds no sheet and no text.",
+          "Export data (Project › Export data) saves a .ganixpkg file with the sheets you tick: characters, places, items, wildlife, factions, peoples, magic, with their images and the links between them. Note: this file is not encrypted.",
+          "Import a package (Project › Import a package) opens a .ganixpkg in the current project: GANIS tells by itself whether it holds templates or sheets, and you tick what you want. No existing sheet is replaced.",
+          "Backups (Project settings › Backups): GANIS copies the project on its own when it has changed, as often as set in Settings › Saving, when you sign out and before each update. Backups stay encrypted. “Back up now” makes one right away; “Restore” brings the project back to a backup, after copying its current state so you can return to it. If a project no longer opens, its backups can still be reached from the dashboard (the “⋯” menu on its card).",
+          "Copies in an external folder (Settings › Saving): choose a USB stick, an external drive or a synced folder, then a password. Once a day, GANIS copies each open project that changed there, and keeps the last 5 copies of each. After a failure or a theft, import them into GANIS on another computer. If you forget the password, the copies can no longer be opened.",
           "GANIS works fully offline."
         ]
       },
@@ -582,7 +618,7 @@
           "Structure: the outline's levels (Part, Chapter, Scene…), their names, numbering and colour. Plot: plot line colours, the timeline's date precision and the name of the years. Notes: system notes, which let you edit sheet descriptions from the notes.",
           "Export layout: one setting for the manuscript, the full reading and the editorial pack (Word, PDF, EPUB, text). Start from a preset (“Book” or “Submission manuscript”), then adjust font, size, line spacing, justification, indent, title page, chapters on a new page, headers and scene break. Film, series and manga scripts keep their standard format.",
           "Backups: the project's automatic copies, restored in one click (see “Projects, files and security”). Project management: export as .ganix, duplicate the project or move it to the trash (30 days to change your mind).",
-          "General settings (gear at the top): account, password, recovery key, language, appearance, automatic or manual saving.",
+          "General settings (gear at the top): account, password, recovery key, language, experience level and guides, appearance, writing (font, size, line spacing, spelling, personal dictionary), automatic or manual saving, notifications (messages shown, position and duration).",
           "Packages: colour themes for the whole app."
         ]
       },
@@ -634,6 +670,10 @@
           "a": "Export the project as .ganix (File › Export), copy the file, then import it in GANIS on the other computer."
         },
         {
+          "q": "How do I reuse a character in another project?",
+          "a": "In the original project, choose Project › Export data, tick the character (and whatever is linked to it, if you like), then save the file on your computer. Open the other project, choose Project › Import a package and open that file. The character arrives with all its fields and images, and the two sheets then live separately. Its scenes, its arc and your notes stay in the first project."
+        },
+        {
           "q": "Why don't chapter numbers change when I move them?",
           "a": "Automatic numbering is off by default. Turn it on in Project settings › Structure, or renumber by hand."
         },
@@ -647,7 +687,7 @@
         },
         {
           "q": "I deleted a project by mistake.",
-          "a": "Click “Undo” in the message that appears, or open Trash on the dashboard and choose “Restore”. A project stays in the trash for 30 days before being permanently deleted."
+          "a": "Click “Undo” in the message that appears, or open Trash on the dashboard and choose “Restore” in the project's “⋯” menu. A project stays in the trash for 30 days before being permanently deleted."
         },
         {
           "q": "How do I lock GANIS when I step away?",
@@ -691,7 +731,7 @@
         },
         {
           "q": "How do I go back to an older copy of my project?",
-          "a": "Project settings › Backups: pick the backup by its date and click “Restore”. The project's current state is copied first: you can return to it from the same list. For a single sheet, “Versions” in the sheet is enough."
+          "a": "Project settings › Backups: pick the backup by its date and click “Restore”. The project's current state is copied first: you can return to it from the same list. For a single sheet, “Versions” in the sheet is enough. If the project no longer opens: dashboard, “⋯” menu on its card › Backups; its unreadable database is set aside without being erased."
         },
         {
           "q": "How do I set how my exports look (font, line spacing, title page)?",

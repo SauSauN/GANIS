@@ -11,7 +11,7 @@ import type { WorkspaceFeature } from "@/components/workspace/modules";
 import { fullName } from "@/lib/characters";
 import { mangaLevels } from "@/lib/manga";
 import { textToHtml } from "@/lib/novel";
-import { htmlToBlocks, type ExportBlock, type ExportDocument } from "@/lib/novelExport";
+import { authorName, htmlToBlocks, type ExportBlock, type ExportDocument } from "@/lib/novelExport";
 import type { PlotEvent } from "@/lib/plot";
 import { structureNodeTabId } from "@/lib/structure";
 import { assembleStory, eventsByNode, type StoryEntry } from "@/lib/storyReading";
@@ -22,6 +22,7 @@ import { useProjectLocations } from "@/stores/locationStore";
 import { useProjectPlot } from "@/stores/plotStore";
 import { usesMangaTools, type Project, type StructureNode } from "@/types";
 import "@/components/novel/manuscript.css";
+import { ResizableToc } from "@/components/common/ResizableToc";
 import { IconSwap } from "@/components/common/IconSwap";
 import { ManuscriptSkeleton } from "@/components/novel/ManuscriptView";
 import { readStored, writeStored } from "@/lib/storage";
@@ -33,6 +34,7 @@ interface StoryReadViewProps {
 }
 
 const TOC_KEY = "ganis.story.toc";
+const TOC_WIDTH_KEY = "ganis.story.tocWidth";
 
 type Heading = Extract<StoryEntry, { kind: "heading" }>;
 
@@ -53,7 +55,7 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
   const { data: plot } = useProjectPlot(project.id);
   const { characters } = useProjectCharacters(project.id);
   const { locations } = useProjectLocations(project.id);
-  const username = useAuthStore((s) => s.user?.username ?? null);
+  const author = useAuthStore((s) => authorName(s.user));
   const scrollRef = useRef<HTMLDivElement>(null);
   const [toc, setToc] = useState(() => {
     try {
@@ -121,16 +123,16 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
     }
     return {
       title: project.name,
-      author: username || undefined,
+      author: author || undefined,
       language: i18n.language.slice(0, 2),
-      subtitle: username ? [username] : [],
+      subtitle: author ? [author] : [],
       titlePage: true,
       blocks,
     };
   }
 
   if (!structure || !manuscript.ready) {
-    return <ManuscriptSkeleton label={t("reading.loading")} toc={toc} summary={false} />;
+    return <ManuscriptSkeleton label={t("reading.loading")} toc={toc} tocWidthKey={TOC_WIDTH_KEY} summary={false} />;
   }
 
   const empty = entries.length === 0;
@@ -170,7 +172,7 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
       <div className="flex min-h-0 flex-1">
         {/* Sommaire */}
         {toc && headings.length > 0 && (
-          <nav aria-label={t("reading.toc")} className="w-60 shrink-0 overflow-y-auto border-r bg-card/40 py-2">
+          <ResizableToc label={t("reading.toc")} storageKey={TOC_WIDTH_KEY}>
             {headings.map((entry) => (
               <button
                 key={entry.node.id}
@@ -185,7 +187,7 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
                 <span className={cn("truncate", entry.depth === 0 && "font-medium")}>{entry.label}</span>
               </button>
             ))}
-          </nav>
+          </ResizableToc>
         )}
 
         <div ref={scrollRef} className="screen-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">
@@ -210,7 +212,7 @@ export function StoryReadView({ project, feature, onOpenFeature }: StoryReadView
               <article className="manuscript mx-auto max-w-[42rem] px-8 py-12">
                 <header className="mb-16 text-center">
                   <p className="manuscript-title">{project.name}</p>
-                  {username && <p className="mt-2 text-sm text-muted-foreground">{username}</p>}
+                  {author && <p className="mt-2 text-sm text-muted-foreground">{author}</p>}
                 </header>
                 {entries.map((entry, index) => {
                   if (entry.kind === "heading") {

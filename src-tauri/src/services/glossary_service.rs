@@ -12,6 +12,7 @@
 //!   casse ; l'interface regroupe par lettre en ignorant les accents.
 
 use crate::error::{AppError, AppResult};
+use crate::services::stored_json;
 use crate::services::trash_service::Snapshot;
 use crate::utils::{new_id, now_utc};
 use serde::{Deserialize, Serialize};
@@ -53,6 +54,9 @@ pub struct GlossaryTerm {
     pub definition: String,
     pub category: String,
     pub links: Vec<GlossaryLink>,
+    /// Liens illisibles (données abîmées) : affichés vides, jamais remplacés.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub damaged: bool,
     pub created_at: String,
     pub updated_at: String,
 }
@@ -83,13 +87,14 @@ struct Row {
 
 impl From<Row> for GlossaryTerm {
     fn from(row: Row) -> Self {
+        let (links, damaged) = stored_json::read(&row.links);
         Self {
             id: row.id,
             term: row.term,
             definition: row.definition,
             category: row.category,
-            // Colonne abîmée à la main : le terme reste lisible, sans liens.
-            links: serde_json::from_str(&row.links).unwrap_or_default(),
+            links,
+            damaged,
             created_at: row.created_at,
             updated_at: row.updated_at,
         }
@@ -197,6 +202,10 @@ pub async fn create(pool: &SqlitePool, input: &GlossaryInput) -> AppResult<Gloss
 
 pub async fn update(pool: &SqlitePool, id: &str, input: &GlossaryInput) -> AppResult<GlossaryTerm> {
     let (term, definition, category, links) = clean(pool, input).await?;
+    let stored: Option<String> =
+        sqlx::query_scalar("SELECT links FROM glossary_terms WHERE id = ?").bind(id).fetch_optional(pool).await?;
+    let damaged = stored.filter(|raw| stored_json::read::<Vec<GlossaryLink>>(raw).1);
+    let links = stored_json::keep_or_refuse(damaged, input.links.is_empty(), links)?;
     let result = sqlx::query(
         "UPDATE glossary_terms SET term = ?, definition = ?, category = ?, links = ?, updated_at = ? WHERE id = ?",
     )

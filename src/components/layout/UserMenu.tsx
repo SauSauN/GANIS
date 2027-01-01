@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Blocks, Check, ChevronRight, Languages, LogOut, Settings, User as UserIcon } from "lucide-react";
+import { Blocks, Check, Languages, LogOut, Maximize, Minimize, Settings, User as UserIcon } from "lucide-react";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useNavigate } from "react-router-dom";
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { useGuardedNavigate } from "@/components/layout/UnsavedChangesGuard";
 import { DEFAULT_LANGUAGE, isLanguage, LANGUAGE_NAMES, LANGUAGES, setLanguage } from "@/i18n";
+import { isTauri } from "@/lib/api";
+import { ignoreError } from "@/lib/problemReport";
 import { cn } from "@/lib/utils";
 import { useUnsavedStore } from "@/lib/unsavedChanges";
 import { useAuthStore } from "@/stores/authStore";
@@ -31,7 +35,7 @@ function LanguageItem() {
         <span className="truncate text-xs text-muted-foreground" lang={current}>
           {LANGUAGE_NAMES[current]}
         </span>
-        <ChevronRight className={cn("h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")} />
+        <DisclosureIcon open={open} className="size-3.5 text-muted-foreground" />
       </button>
 
       {open && (
@@ -73,6 +77,65 @@ function LanguageItem() {
   );
 }
 
+/**
+ * Plein écran de la fenêtre : elle couvre tout l'écran, barre des tâches
+ * comprise. La barre de titre de GANIS reste visible : on en sort par le
+ * même bouton.
+ */
+/** La fenêtre était agrandie avant le plein écran : elle le redevient en sortant. */
+let maximizedBeforeFullscreen = false;
+
+/**
+ * Sous Windows, une fenêtre sans cadre agrandie qui passe en plein écran
+ * garde la taille « agrandie » (une bande vide reste en bas de l'écran) :
+ * on rétablit d'abord sa taille normale, puis on la ré-agrandit en sortant.
+ */
+async function switchFullscreen(on: boolean) {
+  const win = getCurrentWindow();
+  if (on) {
+    maximizedBeforeFullscreen = await win.isMaximized();
+    if (maximizedBeforeFullscreen) await win.unmaximize();
+    await win.setFullscreen(true);
+  } else {
+    await win.setFullscreen(false);
+    if (maximizedBeforeFullscreen) await win.maximize();
+    maximizedBeforeFullscreen = false;
+  }
+}
+
+function FullscreenItem() {
+  const { t } = useTranslation("usermenu");
+  const [fullscreen, setFullscreen] = useState(false);
+
+  useEffect(() => {
+    if (!isTauri()) return;
+    let cancelled = false;
+    getCurrentWindow()
+      .isFullscreen()
+      .then((value) => !cancelled && setFullscreen(value))
+      .catch(ignoreError);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!isTauri()) return null;
+
+  const toggle = () => {
+    const next = !fullscreen;
+    void switchFullscreen(next)
+      .then(() => setFullscreen(next))
+      .catch(ignoreError);
+  };
+
+  return (
+    <button type="button" data-close onClick={toggle} className={itemClass}>
+      {fullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
+      {fullscreen ? t("exitFullscreen") : t("fullscreen")}
+    </button>
+  );
+}
+
 export function UserMenu() {
   // Sorties de page : demandent d'abord quoi faire des modifications.
   const navigate = useGuardedNavigate();
@@ -109,8 +172,8 @@ export function UserMenu() {
   }, [open]);
 
   // Sans compte (espace public, après « Commencer ») : le menu donne aussi
-  // accès aux paramètres généraux et aux packages. La langue reste dans la
-  // barre du haut et « Se connecter » à côté du menu.
+  // accès aux paramètres généraux, aux packages et à la langue. « Se
+  // connecter » reste à côté du menu.
   if (!user && !guest) {
     return null;
   }
@@ -159,11 +222,13 @@ export function UserMenu() {
             {t("packages")}
           </button>
 
+          {/* Langue de l'interface (connecté ou dans l'espace public ; avant, dans la barre du haut) */}
+          <LanguageItem />
+
+          <FullscreenItem />
+
           {user && (
             <>
-              {/* Langue de l'interface (une fois connecté ; avant, dans la barre du haut) */}
-              <LanguageItem />
-
               <div className="my-1 h-px bg-border" />
 
               <button type="button" data-close onClick={handleLogout} className={cn(itemClass, "text-destructive hover:bg-destructive/10")}>

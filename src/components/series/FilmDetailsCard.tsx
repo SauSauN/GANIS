@@ -1,42 +1,39 @@
+import { UnreadableNotice } from "@/components/common/UnreadableNotice";
 import { NumberStepper } from "@/components/common/NumberStepper";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { InfoTip } from "@/components/common/InfoTip";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Film } from "lucide-react";
-import { ProgressBar } from "@/components/novel/NovelSheetCards";
-import { errorText } from "@/lib/errors";
-import { notifyError } from "@/lib/notify";
-import { goalPercent } from "@/lib/novel";
-import { EMPTY_FILM, formatMinutes } from "@/lib/series";
+import { EMPTY_FILM } from "@/lib/series";
 import type { FilmDetails } from "@/types";
 import { fieldClass as sharedField } from "@/components/ui/field";
 
 const input = sharedField("md");
+const textarea =
+  "w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm leading-6 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 interface FilmDetailsCardProps {
   /** Fiche enregistrée (`null` pendant le chargement). */
   details: FilmDetails | null;
-  /** Durée estimée du film entier (minutes). */
-  minutes: number;
-  onSave: (details: FilmDetails) => Promise<FilmDetails>;
-  /** Bouton d'export du dossier du film, en tête de la fiche. */
-  action?: ReactNode;
+  /** Enregistre les champs changés (les enregistrements se suivent, voir `saveFilm`). */
+  onSave: (changes: Partial<FilmDetails>) => void;
 }
 
-/** Textes du dossier du film, plus longs : ils se déplient. */
+/** Textes du dossier du film, plus longs. */
 const DOSSIER: Array<{ key: "pitch" | "intention"; rows: number }> = [
   { key: "pitch", rows: 3 },
   { key: "intention", rows: 6 },
 ];
 
 /**
- * Fiche du film entier, en tête du Suivi du film : logline, durée visée et
- * scénariste (imprimés sur la page de titre de l'export), avec la durée
- * estimée par rapport à la durée visée ; pitch et note d'intention du
- * dossier du film (exporté avec le synopsis du projet, le séquencier et le
+ * Fiche du film entier, premier onglet du Suivi du film, en deux cartes :
+ * l'essentiel (logline, durée visée et scénariste, imprimés sur la page de
+ * titre de l'export), puis les textes du dossier du film (pitch et note
+ * d'intention, exportés avec le synopsis du projet, le séquencier et le
  * traitement). Chaque champ s'enregistre quand on le quitte.
  */
-export function FilmDetailsCard({ details, minutes, onSave, action }: FilmDetailsCardProps) {
+export function FilmDetailsCard({ details, onSave }: FilmDetailsCardProps) {
   const { t } = useTranslation("series");
+  const baseId = useId();
   const saved = details ?? EMPTY_FILM;
   const [logline, setLogline] = useState(saved.logline);
   const [writer, setWriter] = useState(saved.writer);
@@ -48,32 +45,16 @@ export function FilmDetailsCard({ details, minutes, onSave, action }: FilmDetail
   const [dossier, setDossier] = useState({ pitch: saved.pitch, intention: saved.intention });
   useEffect(() => setDossier({ pitch: saved.pitch, intention: saved.intention }), [saved.pitch, saved.intention]);
 
-  // Deux champs quittés coup sur coup : chaque enregistrement part de la
-  // fiche la plus récente (pas de celle affichée au moment du clic) et ils
-  // passent l'un après l'autre, sinon le second effacerait le premier.
+  // Dernières valeurs demandées, enregistrées ou non : un champ validé avec
+  // Entrée puis quitté ne part pas deux fois.
   const latest = useRef<FilmDetails>(saved);
-  const queue = useRef<Promise<unknown>>(Promise.resolve());
-  // Enregistrements en attente : tant qu'il y en a, la réponse d'un
-  // enregistrement plus ancien ne remplace pas les valeurs plus récentes.
-  const pending = useRef(0);
   useEffect(() => {
-    if (details && pending.current === 0) latest.current = details;
+    if (details) latest.current = details;
   }, [details]);
 
   function save(changes: Partial<FilmDetails>) {
     latest.current = { ...latest.current, ...changes };
-    const next = latest.current;
-    pending.current += 1;
-    const run = queue.current.then(async () => {
-      try {
-        await onSave(next);
-      } catch (e) {
-        notifyError(errorText(e), "series:film");
-      } finally {
-        pending.current -= 1;
-      }
-    });
-    queue.current = run;
+    onSave(changes);
   }
 
   function commitGoal(text = goal) {
@@ -82,101 +63,103 @@ export function FilmDetailsCard({ details, minutes, onSave, action }: FilmDetail
       setGoal(saved.runtimeGoal ? String(saved.runtimeGoal) : "");
       return;
     }
-    if ((value || null) !== latest.current.runtimeGoal) void save({ runtimeGoal: value || null });
+    if ((value || null) !== latest.current.runtimeGoal) save({ runtimeGoal: value || null });
   }
 
-  const duration = (value: number) =>
-    formatMinutes(value, {
-      lessThanOne: t("duration.lessThanOne"),
-      minutes: (n) => t("duration.minutes", { count: n }),
-      hours: (h, m) => t("duration.hours", { hours: h, minutes: m }),
-    });
-  const percent = goalPercent(minutes, saved.runtimeGoal);
   // Les champs restent ouverts pendant un enregistrement : ils passent en file.
   const disabled = details === null;
 
   return (
-    <section className="space-y-5 rounded-xl border bg-card p-5 shadow-sm" aria-labelledby="film-details-title">
-      <div className="flex items-start gap-3">
-        <Film className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <div>
-          <h2 id="film-details-title" className="text-sm font-semibold">
-            {t("film.details.title")}
+    <div className="space-y-6">
+      {details?.damaged && <UnreadableNotice />}
+
+      <section className="rounded-xl border bg-card shadow-sm" aria-labelledby={`${baseId}-essentials`}>
+        <header className="flex items-center gap-1.5 border-b px-5 py-4">
+          <h2 id={`${baseId}-essentials`} className="font-semibold">
+            {t("film.details.essentials")}
           </h2>
-          <p className="text-xs text-muted-foreground">{t("film.details.description")}</p>
+          <InfoTip>{t("film.details.description")}</InfoTip>
+        </header>
+        <div className="space-y-5 px-5 py-5">
+          <label className="block space-y-1.5">
+            <span className="text-sm font-medium">{t("episode.logline")}</span>
+            <textarea
+              rows={3}
+              value={logline}
+              disabled={disabled}
+              placeholder={t("film.details.loglinePlaceholder")}
+              onChange={(e) => setLogline(e.target.value)}
+              onBlur={() => logline !== latest.current.logline && save({ logline })}
+              className={textarea}
+            />
+          </label>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="space-y-1.5">
+              <span className="block text-sm font-medium">{t("episode.writer")}</span>
+              <input
+                value={writer}
+                maxLength={300}
+                disabled={disabled}
+                placeholder={t("film.details.writerPlaceholder")}
+                onChange={(e) => setWriter(e.target.value)}
+                onBlur={() => writer.trim() !== latest.current.writer && save({ writer })}
+                onKeyDown={(e) => e.key === "Enter" && writer.trim() !== latest.current.writer && save({ writer })}
+                className={input}
+              />
+            </label>
+            <label className="space-y-1.5">
+              <span className="block text-sm font-medium">{t("episode.runtimeGoal")}</span>
+              <NumberStepper
+                value={saved.runtimeGoal ?? null}
+                min={0}
+                step={5}
+                allowEmpty
+                disabled={disabled}
+                placeholder={t("film.details.runtimeGoalPlaceholder")}
+                aria-label={t("episode.runtimeGoal")}
+                onChange={(value) => {
+                  const text = value === null ? "" : String(Math.round(value));
+                  setGoal(text);
+                  commitGoal(text);
+                }}
+                valueClassName="w-16"
+              />
+            </label>
+          </div>
         </div>
-        {action && <div className="ml-auto shrink-0">{action}</div>}
-      </div>
+      </section>
 
-      <label className="block space-y-1.5">
-        <span className="text-sm font-medium">{t("episode.logline")}</span>
-        <textarea
-          rows={2}
-          value={logline}
-          disabled={disabled}
-          placeholder={t("film.details.loglinePlaceholder")}
-          onChange={(e) => setLogline(e.target.value)}
-          onBlur={() => logline !== latest.current.logline && void save({ logline })}
-          className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm leading-6 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-        />
-      </label>
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="space-y-1.5">
-          <p className="text-sm font-medium">{t("episode.estimated")}</p>
-          <p className="flex h-9 items-center text-lg font-semibold tabular-nums">
-            {saved.runtimeGoal ? t("film.details.ofGoal", { duration: duration(minutes), goal: duration(saved.runtimeGoal) }) : duration(minutes)}
-          </p>
-          {percent !== null && <ProgressBar percent={percent} />}
+      <section className="rounded-xl border bg-card shadow-sm" aria-labelledby={`${baseId}-dossier`}>
+        <header className="border-b px-5 py-4">
+          <h2 id={`${baseId}-dossier`} className="font-semibold">
+            {t("dossier.subtitle")}
+          </h2>
+        </header>
+        <div className="space-y-5 px-5 py-5">
+          {DOSSIER.map(({ key, rows }) => (
+            <div key={key} className="space-y-1.5">
+              {/* Le « i » est à côté de l'intitulé, pas dedans : cliquer sur l'intitulé doit aller dans le champ. */}
+              <div className="flex items-center gap-1.5">
+                <label htmlFor={`${baseId}-${key}`} className="text-sm font-medium">
+                  {t(`dossier.fields.${key}`)}
+                </label>
+                <InfoTip>{t(`dossier.hints.${key}`)}</InfoTip>
+              </div>
+              <textarea
+                id={`${baseId}-${key}`}
+                rows={rows}
+                value={dossier[key]}
+                disabled={disabled}
+                placeholder={t(`dossier.placeholders.${key}`)}
+                onChange={(e) => setDossier((d) => ({ ...d, [key]: e.target.value }))}
+                onBlur={() => dossier[key] !== latest.current[key] && save({ [key]: dossier[key] })}
+                className={textarea}
+              />
+            </div>
+          ))}
         </div>
-        <label className="space-y-1.5">
-          <span className="block text-sm font-medium">{t("episode.runtimeGoal")}</span>
-          <NumberStepper
-            value={saved.runtimeGoal ?? null}
-            min={0}
-            step={5}
-            allowEmpty
-            disabled={disabled}
-            placeholder={t("film.details.runtimeGoalPlaceholder")}
-            aria-label={t("episode.runtimeGoal")}
-            onChange={(value) => {
-              const text = value === null ? "" : String(Math.round(value));
-              setGoal(text);
-              commitGoal(text);
-            }}
-            valueClassName="w-16"
-          />
-        </label>
-        <label className="space-y-1.5">
-          <span className="block text-sm font-medium">{t("episode.writer")}</span>
-          <input
-            value={writer}
-            maxLength={300}
-            disabled={disabled}
-            placeholder={t("film.details.writerPlaceholder")}
-            onChange={(e) => setWriter(e.target.value)}
-            onBlur={() => writer.trim() !== latest.current.writer && void save({ writer })}
-            onKeyDown={(e) => e.key === "Enter" && writer.trim() !== latest.current.writer && void save({ writer })}
-            className={input}
-          />
-        </label>
-      </div>
-
-      {DOSSIER.map(({ key, rows }) => (
-        <label key={key} className="block space-y-1.5">
-          <span className="text-sm font-medium">{t(`dossier.fields.${key}`)}</span>
-          <span className="block text-xs text-muted-foreground">{t(`dossier.hints.${key}`)}</span>
-          <textarea
-            rows={rows}
-            value={dossier[key]}
-            disabled={disabled}
-            placeholder={t(`dossier.placeholders.${key}`)}
-            onChange={(e) => setDossier((d) => ({ ...d, [key]: e.target.value }))}
-            onBlur={() => dossier[key] !== latest.current[key] && void save({ [key]: dossier[key] })}
-            className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm leading-6 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-          />
-        </label>
-      ))}
-    </section>
+      </section>
+    </div>
   );
 }

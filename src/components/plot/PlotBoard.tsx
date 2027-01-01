@@ -13,7 +13,23 @@ import {
   nudgeSelected,
   openOrCreateAt,
 } from "@/components/plot/actions";
-import { cardOrigin, cellCenter, clampZoom, ZOOM_MAX, ZOOM_MIN, GUTTER, HEAD, metrics, rowAt, slotAt, TENSION_W } from "@/components/plot/geometry";
+import {
+  cardOrigin,
+  cellCenter,
+  clampZoom,
+  ZOOM_MAX,
+  ZOOM_MIN,
+  GUTTER,
+  HEAD,
+  metrics,
+  rowAt,
+  glideTo,
+  inWindow,
+  scrollToCell,
+  scrollToLane,
+  slotAt,
+  TENSION_W,
+} from "@/components/plot/geometry";
 import { PlotBoardToolbar } from "@/components/plot/PlotBoardToolbar";
 import { PlotBoardFooter } from "@/components/plot/PlotBoardFooter";
 import { PlotPanel } from "@/components/plot/PlotPanel";
@@ -49,6 +65,10 @@ import { PlotEventCard } from "@/components/plot/PlotEventCard";
 import { PlotBoardOverlay, PlotLaneHeaders, PlotMoments } from "@/components/plot/PlotBoardParts";
 import { handlePlotBoardKey } from "@/components/plot/plotBoardKeys";
 import { usePlotAutoScroll, type Drag } from "@/components/plot/usePlotAutoScroll";
+import { usePlotWindow } from "@/components/plot/usePlotWindow";
+
+/** Partie visible d'un cadre qui défile. */
+const viewOf = (el: HTMLElement) => ({ left: el.scrollLeft, top: el.scrollTop, width: el.clientWidth, height: el.clientHeight });
 
 interface PlotBoardProps {
   projectId: string;
@@ -75,6 +95,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
   const flush = usePlotStore((s) => s.flush);
   const mutate = usePlotStore((s) => s.mutate);
   const focusRequest = usePlotStore((s) => s.focusRequest);
+  const laneRequest = usePlotStore((s) => s.laneRequest);
 
   const [view, setViewState] = useState<PlotView>(readView);
   const [filter, setFilter] = useState<PlotFilter>(EMPTY_FILTER);
@@ -85,16 +106,31 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
   const [tour, setTour] = useState<TourState | null>(null);
   const [drag, setDrag] = useState<Drag>(null);
   const [editing, setEditing] = useState<string | null>(null);
+  /** Augmente à chaque double clic sur un événement : le panneau ouvert, on va à son titre. */
+  const [titleRequest, setTitleRequest] = useState(0);
+  const panelRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (titleRequest > 0) panelRef.current?.querySelector<HTMLElement>("[data-event-title]")?.focus();
+  }, [titleRequest]);
+
+  /** Ouvre ou ferme le panneau (choix mémorisé sur l'appareil). */
+  const setPanel = useCallback((open: boolean) => {
+    setPanelOpen(open);
+    writeStored(PANEL_KEY, open ? "1" : "0");
+  }, []);
+  const closePanel = useCallback(() => setPanel(false), [setPanel]);
 
   const rootRef = useRef<HTMLElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
-  /** Hauteur visible du plateau : les moments la remplissent jusqu'en bas. */
-  const [viewportHeight, setViewportHeight] = useState(0);
+  const { shown, viewportHeight } = usePlotWindow(scrollerRef, Boolean(data));
+  /** Carte qui a le clavier : elle reste dessinée hors de l'écran, pour ne pas le perdre. */
+  const [focusedCard, setFocusedCard] = useState<string | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const viewButtonRef = useRef<HTMLButtonElement>(null);
   const tensionPainting = useRef(false);
   const tensionRef = useRef<HTMLDivElement>(null);
   const [dialog, setDialog] = useState<"templates" | "import" | null>(null);
+  const closeDialog = useCallback(() => setDialog(null), []);
   /** Vrai juste après un glisser : le « click » qui suit ne doit rien désélectionner. */
   const justDragged = useRef(false);
   const markDragged = () => {
@@ -104,7 +140,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
 
   /** Lignes du passé narratif, au-dessus du début de l'histoire. */
   const past = data ? pastRowsCount(data) : 0;
-  const m = metrics(view.zoom, past);
+  const m = useMemo(() => metrics(view.zoom, past), [view.zoom, past]);
   const setView = useCallback((next: PlotView) => {
     setViewState(next);
     writeView(next);
@@ -118,7 +154,9 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
   const total = past + rows;
   const width = lanes.length * m.lane;
   const height = total * m.row;
-  const columnOf = useCallback((laneId: string) => lanes.findIndex((l) => l.id === laneId), [lanes]);
+  const columns = useMemo(() => new Map(lanes.map((lane, index) => [lane.id, index])), [lanes]);
+  const columnOf = useCallback((laneId: string) => columns.get(laneId) ?? -1, [columns]);
+  const eventById = useMemo(() => new Map((data?.events ?? []).map((event) => [event.id, event])), [data]);
 
   // Textes liés à chaque événement (pour la recherche et la mise en avant).
   const linkedText = useCallback(
@@ -134,7 +172,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
     [links],
   );
 
-  const focus = data ? computeFocus(data, selection) : null;
+  const focus = useMemo(() => (data ? computeFocus(data, selection) : null), [data, selection]);
   /**
    * Panneau réellement affiché (le bouton du haut suit cet état) : ouvert, et
    * quelque chose de choisi, ou aucun événement du tout (panneau vide).
@@ -211,12 +249,22 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
 
   // --- Faire défiler jusqu'à un événement ----------------------------------
 
-  const scrollToEvent = useCallback((id: string, center = false) => {
-    requestAnimationFrame(() => {
-      const node = stageRef.current?.querySelector<HTMLElement>(`[data-event="${CSS.escape(id)}"]`);
-      node?.scrollIntoView({ block: center ? "center" : "nearest", inline: center ? "center" : "nearest", behavior: "smooth" });
-    });
-  }, []);
+  const { zoom } = view;
+  const sticky = GUTTER + (view.tension ? TENSION_W : 0);
+  const scrollToEvent = useCallback(
+    (id: string, center = false) => {
+      // Par sa case, et non par sa carte : hors de l'écran, elle n'est pas dessinée.
+      requestAnimationFrame(() => {
+        const scroller = scrollerRef.current;
+        const plot = usePlotStore.getState().data;
+        const event = plot && eventOf(plot, id);
+        const column = event ? visibleLanes(plot).findIndex((l) => l.id === event.laneId) : -1;
+        if (!scroller || !event || column < 0) return;
+        glideTo(scroller, scrollToCell(metrics(zoom, pastRowsCount(plot)), column, event.row, center, sticky, viewOf(scroller)));
+      });
+    },
+    [zoom, sticky],
+  );
 
   useEffect(() => {
     if (!focusRequest || !data) return;
@@ -231,6 +279,30 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
     scrollToEvent(event.id, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusRequest?.at, Boolean(data)]);
+
+  // Trame demandée (liste de gauche, cohérence) : le plateau défile jusqu'à
+  // elle, même si elle était déjà choisie ; une trame masquée est réaffichée.
+  useEffect(() => {
+    if (!laneRequest || !data) return;
+    usePlotStore.setState({ laneRequest: null });
+    const { laneId } = laneRequest;
+    if (data.lanes.find((l) => l.id === laneId)?.hidden) {
+      mutate(projectId, (d) => {
+        const lane = d.lanes.find((l) => l.id === laneId);
+        if (lane) lane.hidden = false;
+      });
+    }
+    // Après l'affichage : le panneau de droite a pu réduire le plateau.
+    requestAnimationFrame(() => {
+      const scroller = scrollerRef.current;
+      const plot = usePlotStore.getState().data;
+      const column = plot ? visibleLanes(plot).findIndex((l) => l.id === laneId) : -1;
+      if (!scroller || !plot || column < 0) return;
+      const eventRows = plot.events.filter((e) => e.laneId === laneId).map((e) => e.row);
+      glideTo(scroller, scrollToLane(metrics(zoom, pastRowsCount(plot)), column, eventRows, sticky, viewOf(scroller)));
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [laneRequest, Boolean(data)]);
 
   // --- Glisser : cartes, liens, trames, tension ----------------------------
 
@@ -527,10 +599,12 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
     setPanel(true);
   }
 
-  /** Ouvre ou ferme le panneau (choix mémorisé sur l'appareil). */
-  function setPanel(open: boolean) {
-    setPanelOpen(open);
-    writeStored(PANEL_KEY, open ? "1" : "0");
+  /** Ouvre le panneau d'un événement, même masqué, le titre prêt à modifier. */
+  function openEvent(id: string) {
+    select({ type: "event", id });
+    setClean(false);
+    setPanel(true);
+    setTitleRequest((count) => count + 1);
   }
 
   function toggleInfo() {
@@ -540,15 +614,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
     });
   }
 
-  // Hauteur visible du plateau, suivie quand la fenêtre change de taille.
   const hasData = Boolean(data);
-  useEffect(() => {
-    const scroller = scrollerRef.current;
-    if (!scroller) return;
-    const observer = new ResizeObserver(() => setViewportHeight(scroller.clientHeight));
-    observer.observe(scroller);
-    return () => observer.disconnect();
-  }, [hasData]);
 
   // Choix fait ailleurs (panneau, parcours) : la carte reste visible.
   useLayoutEffect(() => {
@@ -600,6 +666,8 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
     return (
       <BoardSvg
         data={data}
+        eventById={eventById}
+        shown={shown}
         m={m}
         lanes={lanes}
         rows={total}
@@ -611,7 +679,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
         dimmed={dimmed}
       />
     );
-  }, [data, m, lanes, total, height, view, selection, focus, geometryOf, dimmed]);
+  }, [data, eventById, shown, m, lanes, total, height, view, selection, focus, geometryOf, dimmed]);
 
   if (loading || !data) {
     return (
@@ -715,6 +783,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
               <div className="sticky left-0 z-10 shrink-0 border-r bg-background" style={{ width: GUTTER, height }}>
                 <PlotMoments
                   total={total}
+                  shown={shown}
                   past={past}
                   rowHeight={m.row}
                   rowLabels={data.rowLabels}
@@ -735,7 +804,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
                   aria-label={t("board.tensionAria")}
                   title={t("board.tensionHelp")}
                 >
-                  <TensionCurve data={data} rows={total} past={past} rowHeight={m.row} width={TENSION_W} rowLines={view.rowLines} />
+                  <TensionCurve data={data} rows={total} past={past} rowHeight={m.row} width={TENSION_W} rowLines={view.rowLines} shown={shown} />
                 </div>
               )}
 
@@ -746,6 +815,8 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
                 className="relative isolate flex-1"
                 style={{ minWidth: width, height }}
                 onDoubleClick={onStageDoubleClick}
+                onFocus={(e) => setFocusedCard((e.target as Element).closest<HTMLElement>("[data-event]")?.dataset.event ?? null)}
+                onBlur={() => setFocusedCard(null)}
                 onClick={(e) => {
                   if (tensionPainting.current || justDragged.current) return;
                   if (e.target === e.currentTarget && selection) select(null);
@@ -813,13 +884,17 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
                   if (column < 0) return null;
                   const isDragging = drag?.type === "move" && drag.id === event.id;
                   const selected = selection?.type === "event" && selection.id === event.id;
+                  // Hors de l'écran : seulement les cartes en cours d'utilisation.
+                  const kept = selected || isDragging || editing === event.id || focusedCard === event.id || (drag?.type === "link" && drag.from === event.id);
+                  const { left, top } = cardOrigin(m, column, event.row);
+                  if (!kept && !inWindow(shown, left, top, left + m.node, top + m.nodeHeight)) return null;
                   return (
                     <PlotEventCard
                       key={event.id}
                       event={event}
                       lane={lanes[column]}
                       m={m}
-                      origin={isDragging ? { left: drag.left, top: drag.top } : cardOrigin(m, column, event.row)}
+                      origin={isDragging ? { left: drag.left, top: drag.top } : { left, top }}
                       links={links}
                       selected={selected}
                       dimmed={dimmed(event)}
@@ -831,6 +906,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
                       onStartMove={(e) => startMove(e, event)}
                       onStartLink={(e) => startLink(e, event)}
                       onSelect={() => select({ type: "event", id: event.id })}
+                      onOpen={() => openEvent(event.id)}
                       onEdit={() => setEditing(event.id)}
                       onTitleDone={(value) => {
                         setEditing(null);
@@ -848,9 +924,10 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
                 {/* Noms des liens et débuts d'actes */}
                 <PlotBoardOverlay
                   data={data}
+                  eventById={eventById}
+                  shown={shown}
                   view={view}
                   m={m}
-                  past={past}
                   selectedLink={selection?.type === "link" ? selection.id : null}
                   geometryOf={geometryOf}
                   linkDimmed={(link, a, b) =>
@@ -885,7 +962,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
           </aside>
         )}
         {panelOpen && !clean && selection && (
-          <aside className="flex w-[320px] shrink-0 flex-col border-l bg-card" aria-label={t("panel.label")}>
+          <aside ref={panelRef} className="flex w-[320px] shrink-0 flex-col border-l bg-card" aria-label={t("panel.label")}>
             <PlotPanel
               projectId={projectId}
               data={data}
@@ -894,7 +971,7 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
               onStartTour={startTour}
               filter={filter}
               onFilter={setFilter}
-              onClose={() => setPanel(false)}
+              onClose={closePanel}
             />
           </aside>
         )}
@@ -903,8 +980,8 @@ export function PlotBoard({ projectId, feature, onOpenFeature }: PlotBoardProps)
       {/* Pied : types de liens et avancement */}
       {!clean && infoOpen && <PlotBoardFooter unplaced={unplaced} filter={filter} onFilter={setFilter} written={written} total={data.events.length} />}
 
-      <PlotTemplatesDialog open={dialog === "templates"} projectId={projectId} data={data} onClose={() => setDialog(null)} />
-      <PlotStructureImportDialog open={dialog === "import"} projectId={projectId} data={data} links={links} onClose={() => setDialog(null)} />
+      <PlotTemplatesDialog open={dialog === "templates"} projectId={projectId} data={data} onClose={closeDialog} />
+      <PlotStructureImportDialog open={dialog === "import"} projectId={projectId} data={data} links={links} onClose={closeDialog} />
 
       {menuOpen && (
         <PlotViewMenu

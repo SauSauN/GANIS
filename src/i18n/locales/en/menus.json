@@ -9,6 +9,7 @@
   },
   "file": {
     "new": "New",
+    "quickNote": "New quick note",
     "newIn": {
       "characters.create": "New character",
       "locations.create": "New location",
@@ -43,6 +44,8 @@
     "nothing": "Nothing to undo here: place the cursor in a field first.",
     "pasteEmpty": "Nothing to paste: the clipboard contains no text.",
     "searchProject": "Search the project",
+    "quickOpen": "Open by name…",
+    "replace": "Find and replace",
     "search": "Search…",
     "history": "History…"
   },
@@ -53,8 +56,12 @@
     "toggleRail": "Module bar",
     "railNames": "Module bar: icons and names",
     "railIcons": "Module bar: icons only",
+    "focusMode": "Focus mode",
+    "leaveFocusMode": "Leave focus mode",
     "nextTab": "Next tab",
     "previousTab": "Previous tab",
+    "nextNode": "Next chapter or scene",
+    "previousNode": "Previous chapter or scene",
     "darkTheme": "Dark theme",
     "lightTheme": "Light theme",
     "panelImagesLarger": "Larger panel images",
@@ -66,11 +73,12 @@
     "synopsis": "Synopsis",
     "settings": "Project settings",
     "trash": "Trash",
-    "export": "Export as .ganix…",
+    "export": "Export as .ganix",
     "history": "History",
     "read": "Read the story",
-    "exportPackage": "Export a template package (.ganixpkg)…",
-    "importPackage": "Apply a template package…"
+    "exportPackage": "Export templates .ganixpkg",
+    "exportSheets": "Export data .ganixpkg",
+    "importPackage": "Import a package .ganixpkg"
   },
   "help": {
     "guide": "Getting started",

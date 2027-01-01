@@ -82,7 +82,9 @@ export function ColorMenu({ id, label, options, value, onSelect, current, none, 
     const top = below ? button.bottom + 4 : Math.max(8, button.top - 4 - panel.height);
     const left = Math.min(Math.max(8, button.left), window.innerWidth - panel.width - 8);
     setPosition({ top, left });
-    (panelRef.current.querySelector<HTMLButtonElement>('[aria-checked="true"]') ?? panelRef.current.querySelector<HTMLButtonElement>("button"))?.focus({ preventScroll: true });
+    (panelRef.current.querySelector<HTMLButtonElement>('[aria-checked="true"]') ?? panelRef.current.querySelector<HTMLButtonElement>("button"))?.focus({
+      preventScroll: true,
+    });
   }, [open]);
 
   // Défiler la page ferme le menu.

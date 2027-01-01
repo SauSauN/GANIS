@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Brain, ChevronDown, Eye, Fingerprint, WandSparkles, type LucideIcon } from "lucide-react";
+import { Brain, Eye, Fingerprint, WandSparkles, type LucideIcon } from "lucide-react";
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
 import { useProjectCharacters } from "@/stores/characterStore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,13 +31,13 @@ import type { CharacterDetailLevel } from "@/types";
 import { InfoTip } from "@/components/common/InfoTip";
 import { readStoredJson, writeStored } from "@/lib/storage";
 import { loose } from "@/i18n/loose";
+import { FieldErrorLine } from "@/components/common/ErrorLine";
 
 export interface PortraitControls {
   /** Clé de couleur des initiales (identifiant du personnage, ou provisoire). */
   colorKey: string;
   url: string | null;
   busy?: boolean;
-  error?: string | null;
   onPick: (file: File) => void;
   onRemove: () => void;
   /** Clé du cadrage (fiche enregistrée) : un clic sur l'image l'ouvre en grand pour la cadrer, la remplacer ou la retirer. */
@@ -146,9 +147,7 @@ function Field({
  */
 function GroupTitle({ first = false, children }: { first?: boolean; children: ReactNode }) {
   return (
-    <h4 className={cn("border-b pb-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase @md:col-span-2", !first && "pt-3")}>
-      {children}
-    </h4>
+    <h4 className={cn("border-b pb-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase @md:col-span-2", !first && "pt-3")}>{children}</h4>
   );
 }
 
@@ -335,11 +334,7 @@ export function CharacterSheet({
               onChange={(e) => set("lastName", e.target.value.toLocaleUpperCase())}
             />
           </div>
-          {nameError && (
-            <p role="alert" className="text-sm text-destructive">
-              {nameError}
-            </p>
-          )}
+          <FieldErrorLine message={nameError} />
         </div>
       </Fragment>
     );
@@ -395,7 +390,6 @@ export function CharacterSheet({
             name={name}
             url={portrait.url}
             busy={portrait.busy}
-            error={portrait.error}
             disabled={disabled}
             frame
             ringColors={palette}
@@ -435,7 +429,6 @@ export function CharacterSheet({
               name={name}
               url={portrait.url}
               busy={portrait.busy}
-              error={portrait.error}
               disabled={disabled}
               frame
               ringColors={palette}
@@ -513,7 +506,7 @@ export function CharacterSheet({
                   <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground tabular-nums">
                     {progress.filled} / {progress.total}
                   </span>
-                  <ChevronDown className={cn("size-5 shrink-0 text-muted-foreground transition-transform duration-300", !open && "-rotate-90")} />
+                  <DisclosureIcon open={open} className="size-5 text-muted-foreground" />
                 </button>
               </CardHeader>
 

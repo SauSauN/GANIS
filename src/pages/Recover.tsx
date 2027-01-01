@@ -10,9 +10,11 @@ import { api } from "@/lib/api";
 import { isRecoveryKeyFormat } from "@/lib/recoveryKey";
 import { checkPassword, type ValidationIssue } from "@/lib/validators";
 import { errorText } from "@/lib/errors";
+import { FieldErrorLine, FormErrorLine } from "@/components/common/ErrorLine";
 
 /**
- * Problème affiché sous le formulaire.
+ * Problème de la saisie, affiché sous son champ, ou échec de Rust (`text`),
+ * affiché en bas.
  *
  * On garde un code plutôt qu'un texte : le message suit la langue si elle
  * change pendant qu'il est affiché. `text` sert aux erreurs de Rust.
@@ -96,13 +98,12 @@ export default function Recover() {
     );
   }
 
-  const message = !problem
-    ? null
-    : "local" in problem
-      ? t(`forgot.errors.${problem.local}`)
-      : "issue" in problem
-        ? t(`common:validation.${problem.issue}`)
-        : problem.text;
+  const local = problem && "local" in problem ? problem.local : null;
+  const issue = problem && "issue" in problem ? problem.issue : null;
+  const usernameError = local === "usernameRequired" ? t("forgot.errors.usernameRequired") : null;
+  const keyError = local === "keyFormat" ? t("forgot.errors.keyFormat") : null;
+  const passwordError = issue && issue !== "passwordMismatch" ? t(`common:validation.${issue}`) : null;
+  const confirmError = issue === "passwordMismatch" ? t("common:validation.passwordMismatch") : null;
 
   return (
     <main className="flex flex-1 items-center justify-center bg-background px-4 py-6">
@@ -122,8 +123,14 @@ export default function Recover() {
                 autoComplete="username"
                 autoFocus
                 value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                aria-invalid={usernameError ? true : undefined}
+                aria-describedby={usernameError ? "recover-username-error" : undefined}
+                onChange={(e) => {
+                  setUsername(e.target.value);
+                  if (usernameError) setProblem(null);
+                }}
               />
+              <FieldErrorLine id="recover-username-error" message={usernameError} />
             </div>
 
             <div className="space-y-2">
@@ -135,9 +142,15 @@ export default function Recover() {
                 placeholder="XXXXXX-XXXXXX-XXXXXX-XXXXXX-XXXXXX-XXXXXX"
                 className="font-mono uppercase tracking-wider"
                 value={recoveryKey}
-                onChange={(e) => setRecoveryKey(e.target.value)}
+                aria-invalid={keyError ? true : undefined}
+                aria-describedby={keyError ? "recover-key-error" : undefined}
+                onChange={(e) => {
+                  setRecoveryKey(e.target.value);
+                  if (keyError) setProblem(null);
+                }}
               />
               <p className="text-xs text-muted-foreground">{t("forgot.recoveryKeyHint")}</p>
+              <FieldErrorLine id="recover-key-error" message={keyError} className="min-h-8" />
             </div>
 
             <div className="space-y-2">
@@ -148,8 +161,14 @@ export default function Recover() {
                 type="password"
                 autoComplete="new-password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                aria-invalid={passwordError ? true : undefined}
+                aria-describedby={passwordError ? "recover-password-error" : undefined}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (passwordError) setProblem(null);
+                }}
               />
+              <FieldErrorLine id="recover-password-error" message={passwordError} />
             </div>
 
             <div className="space-y-2">
@@ -160,15 +179,17 @@ export default function Recover() {
                 type="password"
                 autoComplete="new-password"
                 value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
+                aria-invalid={confirmError ? true : undefined}
+                aria-describedby={confirmError ? "recover-confirm-error" : undefined}
+                onChange={(e) => {
+                  setConfirm(e.target.value);
+                  if (confirmError) setProblem(null);
+                }}
               />
+              <FieldErrorLine id="recover-confirm-error" message={confirmError} />
             </div>
 
-            {message && (
-              <p role="alert" className="text-sm text-destructive">
-                {message}
-              </p>
-            )}
+            <FormErrorLine message={problem && "text" in problem ? problem.text : null} className="my-0 mb-4" />
 
             <p className="text-xs text-muted-foreground">{t("forgot.noKey")}</p>
           </CardContent>

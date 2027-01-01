@@ -89,6 +89,8 @@
     "nameTooLong": "Le nom du projet ne peut pas dépasser 200 caractères.",
     "descriptionTooLong": "La description ne peut pas dépasser {{max}} caractères.",
     "dataMissing": "Les données de ce projet sont introuvables.",
+    "dataUnreadable": "Les données de ce projet sont illisibles : son fichier est abîmé.",
+    "trashPublicConfirm": "Ce projet public est partagé avec les autres personnes qui utilisent cet ordinateur : retapez son nom pour le mettre à la corbeille.",
     "purgePublicConfirm": "Ce projet public est partagé avec les autres personnes qui utilisent cet ordinateur : confirmez sa suppression définitive.",
     "makePrivateConfirm": "Pour rendre ce projet privé, retapez son nom : il ne sera plus accessible aux autres personnes qui utilisent cet ordinateur.",
     "imageNotFound": "Image introuvable.",
@@ -98,7 +100,9 @@
     "galleryFolderNotFound": "Dossier introuvable.",
     "galleryFolderNameEmpty": "Le nom du dossier ne peut pas être vide.",
     "galleryFolderNameTooLong": "Le nom du dossier ne peut pas dépasser {{max}} caractères.",
-    "galleryFolderCycle": "Un dossier ne peut pas aller dans un de ses sous-dossiers."
+    "galleryFolderCycle": "Un dossier ne peut pas aller dans un de ses sous-dossiers.",
+    "keyUnreadable": "La clé de ce projet est illisible : il ne peut pas s'ouvrir.",
+    "detailsUnreadable": "Le nom ou la description de ce projet est illisible."
   },
   "synopsis": {
     "tooManyTags": "{{field}} : {{max}} éléments au maximum.",
@@ -205,7 +209,9 @@
     "tooNew": "Ce projet a été créé avec une version plus récente de GANIS : mettez l'application à jour pour l'ouvrir.",
     "stagingMissing": "Cet import n'est plus disponible. Choisissez à nouveau le fichier.",
     "signInFirst": "Connectez-vous pour importer le projet que vous avez ouvert : il s'affichera ensuite.",
-    "migrationFailed": "Ce projet n'a pas pu être mis à jour pour cette version de GANIS."
+    "migrationFailed": "Ce projet n'a pas pu être mis à jour pour cette version de GANIS.",
+    "passwordRequired": "Ce fichier est protégé par un mot de passe.",
+    "wrongPassword": "Mot de passe incorrect."
   },
   "structureLink": {
     "invalidRole": "Rôle inconnu."
@@ -254,7 +260,10 @@
     },
     "project": {
       "notFound": "Il a peut-être été supprimé ou importé sous un autre nom : revenez au tableau de bord.",
-      "dataMissing": "Si vous avez une sauvegarde .ganix, importez-la depuis le tableau de bord."
+      "dataMissing": "Restaurez une copie de sécurité depuis le tableau de bord (menu « ⋯ » du projet), ou importez votre sauvegarde .ganix si vous en avez une.",
+      "dataUnreadable": "Restaurez une copie de sécurité depuis le tableau de bord (menu « ⋯ » du projet), ou importez votre sauvegarde .ganix si vous en avez une.",
+      "keyUnreadable": "Son fichier n'a pas été modifié. Si vous avez un fichier .ganix de ce projet, importez-le depuis le tableau de bord.",
+      "detailsUnreadable": "Depuis le tableau de bord, modifiez le projet pour lui redonner un nom et une description, puis recommencez."
     },
     "recovery": {
       "invalid": "La clé figure dans le fichier enregistré à la création du compte (6 groupes de 6 caractères)."
@@ -310,6 +319,13 @@
       "notFound": "Rouvrez la liste des copies : elle a peut-être été remplacée par une plus récente.",
       "verifyFailed": "Vérifiez qu'il reste de la place sur le disque, puis réessayez.",
       "beforeMigrationFailed": "Vérifiez qu'il reste de la place sur le disque, puis rouvrez le projet."
+    },
+    "sheet": {
+      "unreadable": "Remettez une version précédente (bouton « Versions »), ou restaurez une copie de sécurité dans Paramètres du projet › Copies de sécurité.",
+      "exportUnreadable": "Décochez cette fiche pour exporter les autres, ou ouvrez-la et remettez une version précédente (bouton « Versions »)."
+    },
+    "stored": {
+      "unreadable": "Vous pouvez restaurer une copie de sécurité dans Paramètres du projet › Copies de sécurité."
     }
   },
   "history": {
@@ -364,7 +380,10 @@
     "manuscript": "Impossible d'assembler le manuscrit.",
     "world": "Impossible de charger les objets ou la faune et flore.",
     "worldLinks": "Impossible de charger les liens entre éléments.",
-    "glossary": "Impossible de charger le glossaire."
+    "glossary": "Impossible de charger le glossaire.",
+    "film": "Impossible de charger la fiche du film.",
+    "breakdown": "Impossible de charger le dépouillement.",
+    "coherence": "Impossible de charger les réglages de cohérence."
   },
   "novel": {
     "contentTooLong": "Ce texte est trop long ({{max}} caractères au maximum).",
@@ -474,7 +493,8 @@
     "damaged": "Ce paquet est endommagé ou contient des valeurs non valides.",
     "tooNew": "Ce paquet a été créé avec une version plus récente de GANIS : mettez l'application à jour.",
     "empty": "Choisissez au moins un élément à mettre dans le paquet.",
-    "nameRequired": "Donnez un nom au paquet."
+    "nameRequired": "Donnez un nom au paquet.",
+    "notOpened": "Ce paquet n'est plus ouvert : ouvrez-le à nouveau."
   },
   "backup": {
     "notFound": "Cette copie de sécurité est introuvable.",
@@ -486,5 +506,28 @@
   "publishing": {
     "tooLarge": "Les réglages de publication dépassent 256 Ko.",
     "invalid": "Les réglages de publication reçus sont illisibles."
+  },
+  "externalBackup": {
+    "unavailable": "Le dossier des copies est introuvable : branchez la clé ou le disque.",
+    "insideData": "Choisissez un dossier hors des données de GANIS (clé USB, disque externe, dossier synchronisé).",
+    "notWritable": "GANIS ne peut pas écrire dans ce dossier : choisissez-en un autre.",
+    "notEnabled": "Choisissez d'abord un dossier."
+  },
+  "update": {
+    "untrusted": "Le fichier reçu n'est pas une version authentique de GANIS : il n'a pas été installé.",
+    "network": "Le téléchargement n'a pas abouti : connexion interrompue, ou serveur qui ne répond pas. Réessayez plus tard.",
+    "unavailable": "Cette version ne peut pas être installée depuis GANIS : téléchargez-la à la main.",
+    "failed": "L'installateur n'a pas pu démarrer. Réessayez, ou téléchargez la version à la main.",
+    "appBackup": "La copie de sécurité de vos comptes et de la liste des projets a échoué. Vérifiez qu'il reste de la place sur le disque.",
+    "projectBackup": "La copie de sécurité du projet « {{name}} » a échoué. Vérifiez qu'il reste de la place sur le disque.",
+    "running": "Une mise à jour est déjà en cours."
+  },
+  "sheet": {
+    "unreadableTitle": "Fiche illisible",
+    "unreadable": "Cette fiche est illisible : ses données sont abîmées. Rien n'a été modifié.",
+    "exportUnreadable": "« {{name}} » est une fiche illisible : ses données sont abîmées. Rien n'a été exporté."
+  },
+  "stored": {
+    "unreadable": "Ces données sont illisibles, car abîmées. Rien n'a été modifié."
   }
 }

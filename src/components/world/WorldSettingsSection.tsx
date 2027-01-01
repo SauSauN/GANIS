@@ -1,3 +1,4 @@
+import { UnreadableNotice } from "@/components/common/UnreadableNotice";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SheetDisplayCard } from "@/components/project-settings/SheetDisplayCard";
@@ -6,6 +7,7 @@ import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { LevelPicker } from "@/components/characters/LevelPicker";
 import { cardClass, cardContentClass, cardHeaderClass, fieldClass } from "@/components/workspace/views/PageShell";
 import { useWorldLabels } from "@/components/world/useWorldLabels";
@@ -70,9 +72,6 @@ export function WorldSettingsSection({ projectId, module }: { projectId: string;
     <div className="space-y-8">
       {/* Activation */}
       <Card className={cardClass}>
-        <CardHeader className={cardHeaderClass}>
-          <TitleWithInfo info={labels.text("settings.description")}>{labels.text("settings.title")}</TitleWithInfo>
-        </CardHeader>
         <CardContent className={`${cardContentClass} space-y-3`}>
           <div className="flex items-start gap-4 rounded-lg border p-4">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -93,26 +92,12 @@ export function WorldSettingsSection({ projectId, module }: { projectId: string;
               </Button>
             </div>
             {busy === "enabled" && <LoadingDots className="mt-1 size-4 text-muted-foreground" aria-hidden="true" />}
-            <button
-              type="button"
-              role="switch"
-              aria-checked={settings.enabled}
-              aria-labelledby={switchLabel}
+            <Switch
+              checked={settings.enabled}
+              labelledBy={switchLabel}
               disabled={locked}
               onClick={() => void run("enabled", () => setEnabled(projectId, module, !settings.enabled))}
-              className={cn(
-                "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-transparent transition-colors",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50",
-                settings.enabled ? "bg-primary" : "bg-input",
-              )}
-            >
-              <span
-                className={cn(
-                  "inline-block h-5 w-5 rounded-full bg-background shadow transition-transform",
-                  settings.enabled ? "translate-x-5" : "translate-x-0",
-                )}
-              />
-            </button>
+            />
           </div>
         </CardContent>
       </Card>
@@ -226,7 +211,8 @@ function CustomTypesCard({ projectId, module }: { projectId: string; module: Wor
     if (value && (await save([...types, { name: value, category }]))) setName("");
   }
 
-  const locked = !loaded || busy;
+  const damaged = settings.damaged?.includes("customTypes") ?? false;
+  const locked = !loaded || busy || damaged;
 
   return (
     <Card className={cardClass}>
@@ -235,6 +221,7 @@ function CustomTypesCard({ projectId, module }: { projectId: string; module: Wor
       </CardHeader>
       {/* Barre d'ajout en haut : elle ne bouge pas quand la liste grandit. */}
       <CardContent className={`${cardContentClass} space-y-5`}>
+        {damaged && <UnreadableNotice />}
         <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_14rem_auto]">
           <Input
             value={name}
@@ -269,7 +256,7 @@ function CustomTypesCard({ projectId, module }: { projectId: string; module: Wor
           </Button>
         </div>
 
-        {types.length === 0 ? (
+        {damaged ? null : types.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("settings.types.empty")}</p>
         ) : (
           <ul className="divide-y rounded-lg border">
@@ -346,7 +333,8 @@ function StatusListCard({ projectId, module }: { projectId: string; module: Worl
     if (await save([...values, value])) setDraft("");
   }
 
-  const locked = !loaded || busy;
+  const damaged = settings.damaged?.includes("lists") ?? false;
+  const locked = !loaded || busy || damaged;
 
   return (
     <Card className={cardClass}>
@@ -363,6 +351,7 @@ function StatusListCard({ projectId, module }: { projectId: string; module: Worl
       </CardHeader>
       {/* Barre d'ajout en haut : elle ne bouge pas quand la liste grandit. */}
       <CardContent className={`${cardContentClass} space-y-4`}>
+        {damaged && <UnreadableNotice />}
         <div className="flex gap-2">
           <Input
             value={draft}

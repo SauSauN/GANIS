@@ -1,3 +1,4 @@
+import { ProjectDeleteDialog } from "@/components/projects/ProjectDeleteDialog";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Archive, ArchiveRestore, Copy, Download, Star, Trash2 } from "lucide-react";
@@ -5,7 +6,6 @@ import { LoadingDots } from "@/components/common/LoadingDots";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CharacterSettingsSection } from "@/components/characters/CharacterSettingsSection";
@@ -20,12 +20,12 @@ import { VisibilityCard } from "@/components/project-settings/VisibilityCard";
 import { NovelGoalCard } from "@/components/project-settings/NovelGoalCard";
 import { BackupsSection } from "@/components/project-settings/BackupsSection";
 import { api } from "@/lib/api";
-import { confirmGanixExport } from "@/lib/ganixExport";
+import { askGanixExport } from "@/lib/ganixExport";
 import { cn } from "@/lib/utils";
-import { useUnsavedChanges } from "@/lib/unsavedChanges";
-import { fileNameOf, notifyError, notifyExported, notifySaved } from "@/lib/notify";
+import { useRetrySave, useUnsavedChanges } from "@/lib/unsavedChanges";
+import { fileNameOf, notifyError, notifyExported, notifySaveFailed, notifySaved } from "@/lib/notify";
 import { useProjectStore } from "@/stores/projectStore";
-import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS, type Project, type ProjectStatus, type ProjectType } from "@/types";
+import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS, type Project, type ProjectStatus, type ProjectType, type WorldModule } from "@/types";
 import { errorText } from "@/lib/errors";
 import { PageTitleWithInfo, TitleWithInfo } from "@/components/common/TitleWithInfo";
 import { IconSwap } from "@/components/common/IconSwap";
@@ -53,7 +53,7 @@ const cardHeaderClass = "border-b px-6 py-5";
 const cardFooterClass = "border-t bg-transparent px-6 py-4";
 
 /** Messages de ce panneau (clés de `projectSettings.json`). */
-type PanelMessage = "info.saved" | "info.saveFailed" | "status.failed" | "danger.duplicateFailed" | "danger.deleteFailed";
+type PanelMessage = "info.saved" | "status.failed" | "danger.duplicateFailed" | "danger.deleteFailed";
 
 /**
  * Retour affiché sous un formulaire.
@@ -115,6 +115,15 @@ function FeedbackMessage({ feedback }: { feedback: Feedback | null }) {
   return null;
 }
 
+/** Sections des modules facultatifs, et le module qu'elles règlent. */
+const SECTION_MODULES: Partial<Record<ProjectSettingsId, WorldModule>> = {
+  items: "item",
+  species: "species",
+  factions: "faction",
+  peoples: "people",
+  magic: "magic",
+};
+
 interface ProjectSettingsPanelProps {
   project: Project;
   section: ProjectSettingsId;
@@ -129,9 +138,24 @@ interface ProjectSettingsPanelProps {
 export function ProjectSettingsPanel({ project, section }: ProjectSettingsPanelProps) {
   // Abonne le panneau aux changements de langue : le titre et la
   // description de la section (lus via `meta`) sont alors relus.
-  useTranslation(["projectSettings", "common"]);
+  const { t } = useTranslation(["projectSettings", "common", "world"]);
 
   const meta = PROJECT_SETTINGS_SECTIONS.find((item) => item.id === section) ?? PROJECT_SETTINGS_SECTIONS[0];
+
+  // Un seul titre par page : l'explication de la carte principale, qui
+  // portait le même nom, est réunie ici à celle de la section.
+  const module = SECTION_MODULES[section];
+  const detail = module ? t(`world:${module}.settings.description`) : section === "backups" ? t("backups.info") : null;
+  const info = detail ? (
+    <>
+      {detail}
+      <br />
+      <br />
+      {meta.description}
+    </>
+  ) : (
+    meta.description
+  );
 
   return (
     <main className="screen-scroll relative flex min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
@@ -142,7 +166,7 @@ export function ProjectSettingsPanel({ project, section }: ProjectSettingsPanelP
 
         {/* Même taille que les titres des cartes ; l'explication est derrière le « i ». */}
         <header className="mb-6">
-          <PageTitleWithInfo info={meta.description}>{meta.label}</PageTitleWithInfo>
+          <PageTitleWithInfo info={info}>{meta.label}</PageTitleWithInfo>
         </header>
 
         {/* ================================================================
@@ -157,15 +181,7 @@ export function ProjectSettingsPanel({ project, section }: ProjectSettingsPanelP
 
         {section === "locations" && <LocationSettingsSection projectId={project.id} />}
 
-        {section === "items" && <WorldSettingsSection projectId={project.id} module="item" />}
-
-        {section === "species" && <WorldSettingsSection projectId={project.id} module="species" />}
-
-        {section === "factions" && <WorldSettingsSection projectId={project.id} module="faction" />}
-
-        {section === "peoples" && <WorldSettingsSection projectId={project.id} module="people" />}
-
-        {section === "magic" && <WorldSettingsSection projectId={project.id} module="magic" />}
+        {module && <WorldSettingsSection key={module} projectId={project.id} module={module} />}
 
         {section === "structure" && <StructureSettingsSection project={project} />}
 
@@ -209,6 +225,7 @@ function InfoSection({ project }: { project: Project }) {
    * Enregistre ; renvoie `false` si les champs sont invalides ou si
    * l'enregistrement échoue (le message s'affiche sous le formulaire).
    */
+  const retrySave = useRetrySave();
   async function save(): Promise<boolean> {
     setFeedback(null);
 
@@ -246,7 +263,7 @@ function InfoSection({ project }: { project: Project }) {
       setFeedback({ kind: "success", key: "info.saved" });
       return true;
     } catch (e) {
-      setFeedback(failure(e, "info.saveFailed"));
+      notifySaveFailed(e, "project-settings", retrySave);
       return false;
     } finally {
       setSaving(false);
@@ -459,13 +476,14 @@ function DangerSection({ project }: { project: Project }) {
   const [deleteError, setDeleteError] = useState<Feedback | null>(null);
 
   async function handleExport() {
-    if (!(await confirmGanixExport(project))) return;
+    const choice = await askGanixExport(project);
+    if (!choice) return;
 
     setExporting(true);
     setExportFeedback(null);
 
     try {
-      const file = await api.exportProject(project.id, t("projects:ganix.export.dialogTitle"));
+      const file = await api.exportProject(project.id, t("projects:ganix.export.dialogTitle"), choice.password);
 
       if (file) {
         setExportFeedback({ kind: "success", exported: file });
@@ -492,14 +510,14 @@ function DangerSection({ project }: { project: Project }) {
     }
   }
 
-  async function handleDelete() {
+  async function handleDelete(confirmName?: string) {
     setDeleting(true);
     setDeleteError(null);
 
     try {
       // Une fois le projet retiré du store, l'espace de travail
       // redirige automatiquement vers le tableau de bord.
-      await deleteProject(project.id);
+      await deleteProject(project.id, confirmName);
     } catch (e) {
       setDeleteError(failure(e, "danger.deleteFailed"));
 
@@ -517,7 +535,9 @@ function DangerSection({ project }: { project: Project }) {
         </CardHeader>
 
         <CardContent className="space-y-3 px-6 py-6">
-          <p className="rounded-md border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-muted-foreground">{t("projects:ganix.export.notEncrypted")}</p>
+          <p className="rounded-md border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-muted-foreground">
+            {t("projects:ganix.export.passwordOffered")}
+          </p>
 
           <Button type="button" variant="outline" disabled={exporting} onClick={() => void handleExport()}>
             <Download className="mr-2 h-4 w-4" />
@@ -565,33 +585,12 @@ function DangerSection({ project }: { project: Project }) {
       </Card>
 
       {/* Confirmation */}
-      <Dialog
-        role="alertdialog"
-        open={confirmOpen}
-        onOpenChange={(open) => {
-          if (!deleting) {
-            setConfirmOpen(open);
-          }
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("dashboard:delete.title")}</DialogTitle>
-
-            <DialogDescription>{t("dashboard:delete.description", { name: project.name })}</DialogDescription>
-          </DialogHeader>
-
-          <DialogFooter className="mt-6 gap-2">
-            <Button type="button" variant="outline" onClick={() => setConfirmOpen(false)} disabled={deleting}>
-              {t("common:actions.cancel")}
-            </Button>
-
-            <Button type="button" variant="destructive" onClick={() => void handleDelete()} disabled={deleting}>
-              {deleting ? t("dashboard:delete.deleting") : t("dashboard:delete.confirm")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ProjectDeleteDialog
+        project={confirmOpen ? project : null}
+        busy={deleting}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={(confirmName) => void handleDelete(confirmName)}
+      />
     </div>
   );
 }

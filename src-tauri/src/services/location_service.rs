@@ -31,6 +31,8 @@
 use crate::error::{AppError, AppResult};
 use crate::services::character_service::{decode_image, DetailLevel, Portrait};
 use crate::services::nesting;
+use crate::services::sheet_fields;
+use crate::services::stored_json;
 use crate::utils::{new_id, now_utc};
 use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine;
@@ -136,15 +138,15 @@ pub struct Catalog {
 }
 
 impl Catalog {
-    fn field(&self, key: &str) -> Option<&FieldDef> {
+    pub(crate) fn field(&self, key: &str) -> Option<&FieldDef> {
         self.fields.iter().find(|field| field.key == key)
     }
 
-    fn builtin_type(&self, id: &str) -> Option<&TypeDef> {
+    pub(crate) fn builtin_type(&self, id: &str) -> Option<&TypeDef> {
         self.types.iter().find(|item| item.id == id)
     }
 
-    fn has_category(&self, id: &str) -> bool {
+    pub(crate) fn has_category(&self, id: &str) -> bool {
         self.categories.iter().any(|category| category == id)
     }
 }
@@ -180,6 +182,9 @@ pub struct Location {
     pub status: String,
     /// Champs remplis (les champs vides ne sont pas stockés).
     pub fields: BTreeMap<String, String>,
+    /// Champs illisibles (données abîmées) : affichés vides, jamais remplacés.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub damaged: bool,
     /// Date de l'image principale (`None` : pas d'image).
     pub portrait_updated_at: Option<String>,
     /// Nombre d'images de la galerie.
@@ -229,6 +234,9 @@ pub struct LocationSettings {
     pub custom_types: Vec<CustomType>,
     /// Listes personnalisées. Une liste absente : valeurs par défaut.
     pub lists: BTreeMap<String, Vec<String>>,
+    /// Réglages illisibles (données abîmées) : affichés vides, jamais remplacés.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub damaged: Vec<&'static str>,
 }
 
 #[derive(sqlx::FromRow)]
@@ -248,14 +256,15 @@ struct LocationRow {
 
 impl LocationRow {
     fn into_location(self) -> Location {
+        let (fields, damaged) = sheet_fields::read(&self.fields);
         Location {
             id: self.id,
             name: self.name,
             kind: self.kind,
             parent_id: self.parent_id,
             status: self.status,
-            // Valeur illisible : la fiche s'affiche quand même.
-            fields: serde_json::from_str(&self.fields).unwrap_or_default(),
+            fields,
+            damaged,
             portrait_updated_at: self.portrait_updated_at,
             gallery_count: self.gallery_count,
             created_at: self.created_at,
@@ -341,6 +350,22 @@ fn category_of<'a>(kind: &str, settings: &'a LocationSettings) -> Option<&'a str
 async fn clean_value(pool: &SqlitePool, def: &FieldDef, raw: &str, self_id: Option<&str>) -> AppResult<Option<String>> {
     let value = raw.trim();
 
+    let sql = match def.kind {
+        FieldKind::Reference => "SELECT id FROM structure_nodes WHERE id = ?",
+        FieldKind::Location if Some(value) == self_id => return Ok(None),
+        FieldKind::Location => "SELECT id FROM locations WHERE id = ?",
+        FieldKind::Character => "SELECT id FROM characters WHERE id = ?",
+        _ => return clean_plain_value(def, raw),
+    };
+    Ok(exists(pool, sql, value).await?.then(|| value.to_owned()))
+}
+
+/// Nettoie une valeur qui ne dépend pas du projet (aussi : fiches d'un
+/// paquet `.ganixpkg`). Un lien vers le découpage, un lieu ou un personnage
+/// est retiré : c'est à l'appelant de le traiter.
+pub(crate) fn clean_plain_value(def: &FieldDef, raw: &str) -> AppResult<Option<String>> {
+    let value = raw.trim();
+
     if value.is_empty() {
         return Ok(None);
     }
@@ -387,20 +412,7 @@ async fn clean_value(pool: &SqlitePool, def: &FieldDef, raw: &str, self_id: Opti
                 Err(AppError::validation("Valeur inconnue.").with_key("location.invalidValue"))
             }
         }
-        FieldKind::Reference => {
-            let found = exists(pool, "SELECT id FROM structure_nodes WHERE id = ?", value).await?;
-            Ok(found.then(|| value.to_owned()))
-        }
-        FieldKind::Location => {
-            if Some(value) == self_id {
-                return Ok(None);
-            }
-            Ok(location_exists(pool, value).await?.then(|| value.to_owned()))
-        }
-        FieldKind::Character => {
-            let found = exists(pool, "SELECT id FROM characters WHERE id = ?", value).await?;
-            Ok(found.then(|| value.to_owned()))
-        }
+        FieldKind::Reference | FieldKind::Location | FieldKind::Character => Ok(None),
         FieldKind::Colors => {
             let colors = crate::services::character_service::clean_palette(value)
                 .ok_or_else(|| AppError::validation("Palette illisible.").with_key("location.invalidValue"))?;
@@ -493,22 +505,24 @@ pub async fn get_settings(pool: &SqlitePool) -> AppResult<LocationSettings> {
             .await?;
 
     let (level, custom_types, lists) = row.unwrap_or_else(|| (None, "[]".to_owned(), "{}".to_owned()));
+    let (custom_types, types_damaged) = stored_json::read(&custom_types);
+    let (lists, lists_damaged) = stored_json::read(&lists);
 
     Ok(LocationSettings {
         detail_level: level.as_deref().and_then(DetailLevel::parse),
-        custom_types: serde_json::from_str(&custom_types).unwrap_or_default(),
-        lists: serde_json::from_str(&lists).unwrap_or_default(),
+        custom_types,
+        lists,
+        damaged: stored_json::damaged_settings(&[("customTypes", types_damaged), ("lists", lists_damaged)]),
     })
 }
 
-async fn save_settings(pool: &SqlitePool, settings: &LocationSettings) -> AppResult<()> {
-    sqlx::query(
-        "INSERT INTO location_settings (id, custom_types, lists, updated_at) VALUES ('default', ?, ?, ?) \
-         ON CONFLICT (id) DO UPDATE SET custom_types = excluded.custom_types, \
-         lists = excluded.lists, updated_at = excluded.updated_at",
-    )
-    .bind(serde_json::to_string(&settings.custom_types)?)
-    .bind(serde_json::to_string(&settings.lists)?)
+/// Enregistre un seul réglage : l'autre, peut-être illisible, n'est pas réécrit.
+async fn save_setting(pool: &SqlitePool, column: &'static str, value: &str) -> AppResult<()> {
+    sqlx::query(&format!(
+        "INSERT INTO location_settings (id, {column}, updated_at) VALUES ('default', ?, ?) \
+         ON CONFLICT (id) DO UPDATE SET {column} = excluded.{column}, updated_at = excluded.updated_at"
+    ))
+    .bind(value)
     .bind(now_utc())
     .execute(pool)
     .await?;
@@ -540,6 +554,7 @@ pub async fn set_detail_level(pool: &SqlitePool, level: &str) -> AppResult<Locat
 /// perdraient leur catégorie) : il faut d'abord changer leur type.
 pub async fn set_custom_types(pool: &SqlitePool, inputs: &[CustomTypeInput]) -> AppResult<LocationSettings> {
     let mut settings = get_settings(pool).await?;
+    stored_json::ensure_readable(&settings.damaged, "customTypes")?;
     let known: HashSet<&str> = settings.custom_types.iter().map(|item| item.id.as_str()).collect();
 
     if inputs.len() > MAX_CUSTOM_TYPES {
@@ -592,7 +607,7 @@ pub async fn set_custom_types(pool: &SqlitePool, inputs: &[CustomTypeInput]) -> 
     }
 
     settings.custom_types = cleaned;
-    save_settings(pool, &settings).await?;
+    save_setting(pool, "custom_types", &serde_json::to_string(&settings.custom_types)?).await?;
 
     Ok(settings)
 }
@@ -604,6 +619,7 @@ pub async fn set_list(pool: &SqlitePool, list: &str, values: Option<&[String]>) 
     }
 
     let mut settings = get_settings(pool).await?;
+    stored_json::ensure_readable(&settings.damaged, "lists")?;
 
     match values {
         None => {
@@ -636,7 +652,7 @@ pub async fn set_list(pool: &SqlitePool, list: &str, values: Option<&[String]>) 
         }
     }
 
-    save_settings(pool, &settings).await?;
+    save_setting(pool, "lists", &serde_json::to_string(&settings.lists)?).await?;
 
     Ok(settings)
 }
@@ -715,6 +731,7 @@ pub async fn update_location(pool: &SqlitePool, id: &str, input: &LocationInput)
     }
 
     let clean = clean_input(pool, input, Some(id)).await?;
+    sheet_fields::ensure_readable(pool, "locations", id).await?;
 
     sqlx::query(
         r#"
@@ -769,16 +786,18 @@ pub async fn delete_location(pool: &SqlitePool, id: &str) -> AppResult<String> {
     for key in crate::services::character_service::place_field_keys() {
         let path = format!("$.{key}");
 
-        let ids: Vec<String> = sqlx::query_scalar("SELECT id FROM characters WHERE json_extract(fields, ?) = ?")
-            .bind(&path)
-            .bind(id)
-            .fetch_all(&mut *tx)
-            .await?;
+        let ids: Vec<String> = sqlx::query_scalar(
+            "SELECT id FROM characters WHERE CASE WHEN json_valid(fields) THEN json_extract(fields, ?) END = ?",
+        )
+        .bind(&path)
+        .bind(id)
+        .fetch_all(&mut *tx)
+        .await?;
         for character in ids {
             snapshot.restore_json("characters", &character, "fields", &path, id, Some(&name));
         }
 
-        sqlx::query("UPDATE characters SET fields = json_set(fields, ?, ?) WHERE json_extract(fields, ?) = ?")
+        sqlx::query("UPDATE characters SET fields = json_set(fields, ?, ?) WHERE CASE WHEN json_valid(fields) THEN json_extract(fields, ?) END = ?")
             .bind(&path)
             .bind(&name)
             .bind(&path)

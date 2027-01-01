@@ -26,6 +26,7 @@ import { api } from "@/lib/api";
 import { canDevelop } from "@/lib/roles";
 import { useAuthStore } from "@/stores/authStore";
 import { errorText } from "@/lib/errors";
+import { notifyError } from "@/lib/notify";
 
 /** Types de packages à venir (§20.2), affichés comme « Bientôt ». */
 const UPCOMING: { id: "iconPack" | "list" | "template" | "plugin"; icon: LucideIcon }[] = [
@@ -64,7 +65,6 @@ function BecomeDeveloper() {
 
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const perks: { id: "create" | "direct" | "share"; icon: LucideIcon }[] = [
     { id: "create", icon: Palette },
@@ -74,7 +74,6 @@ function BecomeDeveloper() {
 
   async function activate() {
     setBusy(true);
-    setError(null);
 
     try {
       const updated = await api.becomeDeveloper();
@@ -82,7 +81,7 @@ function BecomeDeveloper() {
       // Le rôle change : la section affiche aussitôt les outils.
       setUser(updated);
     } catch (e) {
-      setError(errorText(e, "settings:developer.become.failed"));
+      notifyError(errorText(e, "settings:developer.become.failed"), "developer");
       setConfirming(false);
     } finally {
       setBusy(false);
@@ -111,12 +110,6 @@ function BecomeDeveloper() {
         </ul>
 
         <p className="mt-5 text-xs text-muted-foreground">{t("developer.become.note")}</p>
-
-        {error && (
-          <p role="alert" className="mt-3 text-sm text-destructive">
-            {error}
-          </p>
-        )}
       </CardContent>
 
       <CardFooter className={cardFooterClass}>
@@ -131,7 +124,7 @@ function BecomeDeveloper() {
           <DialogTitle>{t("developer.become.confirmTitle")}</DialogTitle>
           <DialogDescription>{t("developer.become.confirmText", { username: user?.username ?? "" })}</DialogDescription>
         </DialogHeader>
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button variant="outline" onClick={() => setConfirming(false)} disabled={busy}>
             {t("developer.become.cancel")}
           </Button>
@@ -233,11 +226,9 @@ function LeaveDeveloper() {
 
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   async function leave() {
     setBusy(true);
-    setError(null);
 
     try {
       const updated = await api.leaveDeveloperMode();
@@ -246,7 +237,7 @@ function LeaveDeveloper() {
       // créations sont masquées et un thème créé n'est plus appliqué.
       setUser(updated);
     } catch (e) {
-      setError(errorText(e, "settings:developer.leave.failed"));
+      notifyError(errorText(e, "settings:developer.leave.failed"), "developer");
       setConfirming(false);
       setBusy(false);
     }
@@ -260,12 +251,6 @@ function LeaveDeveloper() {
 
       <CardContent className="px-6 py-6">
         <p className="text-sm leading-6 text-muted-foreground">{t("developer.leave.details")}</p>
-
-        {error && (
-          <p role="alert" className="mt-3 text-sm text-destructive">
-            {error}
-          </p>
-        )}
       </CardContent>
 
       <CardFooter className={cardFooterClass}>
@@ -280,7 +265,7 @@ function LeaveDeveloper() {
           <DialogTitle>{t("developer.leave.confirmTitle")}</DialogTitle>
           <DialogDescription>{t("developer.leave.confirmText")}</DialogDescription>
         </DialogHeader>
-        <DialogFooter className="mt-6 gap-2">
+        <DialogFooter>
           <Button variant="outline" onClick={() => setConfirming(false)} disabled={busy}>
             {t("developer.leave.cancel")}
           </Button>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { LocationItemMenu } from "@/components/common/PanelItemMenus";
 import { LocationThumb } from "@/components/locations/LocationVisuals";
 import { buildLocationTree, flattenTree, locationTabId } from "@/lib/locations";
@@ -9,7 +9,6 @@ import { activeGuide } from "@/lib/treeGuides";
 import { cn } from "@/lib/utils";
 import { useProjectLocations } from "@/stores/locationStore";
 import { useSheetDisplay } from "@/stores/sheetDisplayStore";
-import { IconSwap } from "@/components/common/IconSwap";
 import { SkeletonTree } from "@/components/ui/skeleton";
 
 interface SideBarLocationsProps {
@@ -99,7 +98,7 @@ export function SideBarLocations({ projectId, activeTab, onOpenFeature }: SideBa
                           children.length === 0 && "invisible",
                         )}
                       >
-                        <IconSwap state={open}>{open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}</IconSwap>
+                        <DisclosureIcon open={open} className="size-3.5" />
                       </button>
                     )}
 

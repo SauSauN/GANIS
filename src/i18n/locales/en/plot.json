@@ -325,9 +325,9 @@
   },
   "templates": {
     "title": "Structure templates",
-    "description": "Pick a template to place its acts and main beats on the moments, create your own, or apply none.",
-    "rows": "Target number of moments",
-    "replace": "Replace existing acts",
+    "description": "Click a template to place its acts and main beats on the board, spread over the target number of moments.",
+    "rows": "Target moments",
+    "replace": "Replace acts",
     "applied": "Template “{{name}}” applied.",
     "three": {
       "name": "Three acts",
@@ -424,20 +424,18 @@
     "edit": "Edit “{{name}}”",
     "remove": "Delete “{{name}}”",
     "known": "Known templates",
-    "none": "Don’t apply a template",
-    "clear": "Remove the acts from the board",
+    "clear": "Remove acts",
     "cleared": "Acts removed from the board."
   },
   "import": {
     "title": "Events from the structure",
-    "description": "Creates one event for each item of a structure level (each chapter, for instance), in outline order, linked to that item and with its summary.",
+    "description": "Each item of the chosen level (each chapter, for instance) becomes an event: in outline order, linked to that item, with its summary.",
     "noStructure": "The structure is empty: create parts, chapters or scenes in the story outline first.",
-    "level": "Structure level",
-    "lane": "In the plot",
-    "skip": "Skip items already linked to an event",
-    "count_one": "{{count}} event will be created.",
-    "count_other": "{{count}} events will be created.",
-    "confirm": "Create ({{count}})",
+    "level": "Level",
+    "lane": "Plot",
+    "skip": "Skip items already linked",
+    "confirm_one": "Create {{count}} event",
+    "confirm_other": "Create {{count}} events",
     "done_one": "{{count}} event created.",
     "done_other": "{{count}} events created."
   },
@@ -555,7 +553,6 @@
     "eraColor": "Era colour",
     "deleteEra": "Delete the era “{{name}}”",
     "undated": "Events without a year",
-    "undatedHint": "Enter the year of each one: it will take its place on the timeline.",
     "select": "Choose an event on the timeline to see its details.",
     "lane": "Plot line",
     "moment": "Moment",
@@ -642,5 +639,6 @@
     "hourValue": "{{hour}}:00",
     "needMonth": "Choose the month first",
     "needDay": "Choose the day first"
-  }
+  },
+  "unreadable": "This project's plot is unreadable: its data is damaged. Nothing was changed. Restore a backup in Project settings › Backups."
 }

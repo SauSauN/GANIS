@@ -230,7 +230,7 @@
     "saved": "Modifications enregistrées.",
     "delete": "Supprimer",
     "deleteTitle": "Supprimer « {{name}} » ?",
-    "deleteDescription": "Sa fiche et ses images seront définitivement supprimées.",
+    "deleteDescription": "Sa fiche, ses images et ses liens iront dans la corbeille : vous pourrez les restaurer pendant 30 jours.",
     "deleteConfirm": "Supprimer",
     "notFound": {
       "title": "Ce personnage n'existe plus",
@@ -361,7 +361,8 @@
       "up": "Il change en mieux",
       "steady": "Il ne change pas",
       "down": "Il change en pire"
-    }
+    },
+    "unreadable": "L'arc de {{name}} est illisible : ses données sont abîmées. Rien n'a été modifié. Restaurez une copie de sécurité dans Paramètres du projet › Copies de sécurité."
   },
   "inspector": {
     "title": "Inspecteur",

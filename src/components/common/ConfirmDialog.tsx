@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { errorText } from "@/lib/errors";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -60,13 +61,9 @@ export function ConfirmDialog({ open, title, description, confirmLabel, onCancel
         <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
 
-      {error && (
-        <p role="alert" className="mt-4 text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      <FormErrorLine message={error} />
 
-      <DialogFooter className="mt-6 gap-2">
+      <DialogFooter>
         <Button variant="ghost" disabled={busy} onClick={onCancel}>
           {t("actions.cancel")}
         </Button>

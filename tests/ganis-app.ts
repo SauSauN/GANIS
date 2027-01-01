@@ -10,7 +10,7 @@
  * Prérequis : Windows (WebView2), `cargo build` dans `src-tauri` et le
  * serveur Vite sur le port 1420 (lancé par `playwright.config.ts`).
  */
-import { chromium, type Browser, type Page } from "@playwright/test";
+import { chromium, type Browser, type Locator, type Page } from "@playwright/test";
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -26,12 +26,14 @@ export interface GanisApp {
   page: Page;
   dataDir: string;
   close: () => Promise<void>;
+  /** Attend que GANIS se ferme de lui-même ; son code de sortie. */
+  exited: () => Promise<number | null>;
   /** Relance l'application sur le même dossier de données. */
   restart: () => Promise<GanisApp>;
 }
 
 /** Efface le dossier temporaire ; WebView2 peut le garder verrouillé un instant. */
-async function removeDir(dir: string) {
+export async function removeDir(dir: string) {
   for (let attempt = 0; attempt < 10; attempt++) {
     try {
       rmSync(dir, { recursive: true, force: true });
@@ -133,6 +135,21 @@ export async function windowPage(browser: Browser, label = "main", timeoutMs = 6
   throw new Error(`Fenêtre GANIS « ${label} » introuvable`);
 }
 
+/**
+ * Clique sur un bouton qui ouvre un menu, comme une personne : on l'amène à
+ * l'écran, on attend la fin du défilement, puis on clique. Avec `click()`
+ * seul, Playwright fait défiler dans le même geste : l'évènement de
+ * défilement arrive après l'ouverture et referme aussitôt le menu (voir
+ * `src/lib/useCloseOnScroll.ts`).
+ */
+export async function clickInView(target: Locator) {
+  await target.scrollIntoViewIfNeeded();
+  // Les évènements de défilement partent au rendu suivant : deux images
+  // suffisent pour qu'ils soient tous passés avant le clic.
+  await target.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+  await target.click();
+}
+
 export interface LaunchOptions {
   /**
    * Garde la vraie fenêtre de démarrage (chargement puis assistant du
@@ -140,6 +157,15 @@ export interface LaunchOptions {
    * s'ouvre directement.
    */
   startup?: boolean;
+  /** Fichier ouvert au lancement, comme par un double-clic dans Windows. */
+  file?: string;
+  /**
+   * Réponses aux fenêtres de fichiers de Windows, que Playwright ne pilote
+   * pas (`commands/dialogs.rs`, version de développement seulement).
+   */
+  dialogs?: { saveAs?: string; folder?: string };
+  /** Autres variables d'environnement (mise à jour : serveur et clé de test). */
+  env?: Record<string, string>;
 }
 
 /** Lance GANIS. Sans `dataDir`, un dossier vide est créé (premier lancement). */
@@ -151,7 +177,7 @@ export async function launchGanis(dataDir?: string, options: LaunchOptions = {})
   const dir = dataDir ?? mkdtempSync(path.join(tmpdir(), "ganis-e2e-"));
   const port = nextPort++;
 
-  const child = spawn(EXE, [], {
+  const child = spawn(EXE, options.file ? [options.file] : [], {
     env: {
       ...process.env,
       GANIS_DATA_DIR: path.join(dir, "data"),
@@ -163,6 +189,9 @@ export async function launchGanis(dataDir?: string, options: LaunchOptions = {})
       // développement) : `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` est ignorée
       // sur les machines de la CI.
       GANIS_DEVTOOLS_PORT: String(port),
+      GANIS_TEST_SAVE_AS: options.dialogs?.saveAs ?? "",
+      GANIS_TEST_FOLDER: options.dialogs?.folder ?? "",
+      ...options.env,
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -185,6 +214,10 @@ export async function launchGanis(dataDir?: string, options: LaunchOptions = {})
     browser,
     page,
     dataDir: dir,
+    exited: async () => {
+      if (child.exitCode === null) await new Promise((r) => child.once("exit", r));
+      return child.exitCode;
+    },
     close: async () => {
       await stop();
       if (fresh) await removeDir(dir);

@@ -1,9 +1,12 @@
 //! Format `.ganixpkg` : paquet de modèles et de réglages réutilisables d'un
 //! projet, à partager ou à appliquer à un autre projet.
 //!
-//! Un `.ganixpkg` ne contient **aucun contenu** de projet (ni personnage, ni
-//! lieu, ni texte, ni image) : seulement la façon de travailler du projet
-//! (découpage, modèles de fiches, listes, mots du glossaire, réglages).
+//! Un paquet de modèles ne contient **aucun contenu** de projet (ni
+//! personnage, ni lieu, ni texte, ni image) : seulement la façon de
+//! travailler du projet (découpage, modèles de fiches, listes, mots du
+//! glossaire, réglages). Les paquets de **données** (fiches choisies par
+//! l'auteur) ont la même extension et la version de format 2 : voir
+//! `data_package.rs`.
 //!
 //! ```text
 //! mon-paquet.ganixpkg
@@ -238,15 +241,15 @@ impl PackageContent {
 // Erreurs
 // ----------------------------------------------------------------------------
 
-fn not_package(detail: impl std::fmt::Display) -> AppError {
+pub(super) fn not_package(detail: impl std::fmt::Display) -> AppError {
     ganix_error("ganixpkg.notPackage", "Ce fichier n'est pas un paquet GANIS.", detail)
 }
 
-fn package_damaged(detail: impl std::fmt::Display) -> AppError {
+pub(super) fn package_damaged(detail: impl std::fmt::Display) -> AppError {
     ganix_error("ganixpkg.damaged", "Ce paquet est endommagé ou contient des valeurs non valides.", detail)
 }
 
-fn package_too_new(detail: impl std::fmt::Display) -> AppError {
+pub(super) fn package_too_new(detail: impl std::fmt::Display) -> AppError {
     ganix_error(
         "ganixpkg.tooNew",
         "Ce paquet a été créé avec une version plus récente de GANIS : mettez l'application à jour.",
@@ -254,7 +257,7 @@ fn package_too_new(detail: impl std::fmt::Display) -> AppError {
     )
 }
 
-fn package_empty() -> AppError {
+pub(super) fn package_empty() -> AppError {
     AppError::validation("Choisissez au moins un élément à mettre dans le paquet.").with_key("ganixpkg.empty")
 }
 
@@ -263,7 +266,7 @@ fn package_empty() -> AppError {
 // ----------------------------------------------------------------------------
 
 /// Texte sur une ligne (attribut) : sans caractère de contrôle.
-fn check_line(value: &str, max: usize, what: &str) -> AppResult<()> {
+pub(super) fn check_line(value: &str, max: usize, what: &str) -> AppResult<()> {
     if value.chars().count() > max || value.chars().any(char::is_control) {
         return Err(package_damaged(format!("{what} invalide")));
     }
@@ -271,7 +274,7 @@ fn check_line(value: &str, max: usize, what: &str) -> AppResult<()> {
 }
 
 /// Texte sur plusieurs lignes (définition, description).
-fn check_text(value: &str, max: usize, what: &str) -> AppResult<()> {
+pub(super) fn check_text(value: &str, max: usize, what: &str) -> AppResult<()> {
     if value.chars().count() > max || !xml_safe(value) {
         return Err(package_damaged(format!("{what} invalide")));
     }
@@ -298,7 +301,11 @@ fn check_key(value: &str, what: &str) -> AppResult<()> {
 
 /// Vérifie l'identité et tout le contenu d'un paquet.
 pub fn validate_package(package: &PackageFile) -> AppResult<()> {
-    let info = &package.info;
+    validate_info(&package.info)?;
+    validate_content(&package.content)
+}
+
+pub(super) fn validate_info(info: &PackageInfo) -> AppResult<()> {
     if info.name.trim().is_empty() {
         return Err(AppError::validation("Donnez un nom au paquet.").with_key("ganixpkg.nameRequired"));
     }
@@ -312,9 +319,7 @@ pub fn validate_package(package: &PackageFile) -> AppResult<()> {
     }
     check_line(&info.created_with, 40, "Version")?;
     check_line(&info.created_at, 40, "Date")?;
-    check_line(&info.id, 100, "Identifiant")?;
-
-    validate_content(&package.content)
+    check_line(&info.id, 100, "Identifiant")
 }
 
 fn validate_content(content: &PackageContent) -> AppResult<()> {
@@ -425,13 +430,19 @@ fn clean_line(value: &str) -> String {
     clean_text(value).replace(['\n', '\t'], " ").trim().to_owned()
 }
 
+impl PackageInfo {
+    pub(super) fn cleaned(mut self) -> Self {
+        self.name = clean_line(&self.name);
+        self.description = clean_text(&self.description).trim().to_owned();
+        self.author = self.author.as_deref().map(clean_line).filter(|a| !a.is_empty());
+        self
+    }
+}
+
 impl PackageFile {
     /// Nettoie les textes (fins de ligne, caractères invisibles).
     pub fn cleaned(mut self) -> Self {
-        let info = &mut self.info;
-        info.name = clean_line(&info.name);
-        info.description = clean_text(&info.description).trim().to_owned();
-        info.author = info.author.as_deref().map(clean_line).filter(|a| !a.is_empty());
+        self.info = self.info.cleaned();
 
         let content = &mut self.content;
         if let Some(structure) = &mut content.structure {
@@ -473,11 +484,11 @@ fn bool_text(value: bool) -> &'static str {
     }
 }
 
-fn package_manifest_xml(info: &PackageInfo) -> AppResult<Vec<u8>> {
+pub(super) fn package_manifest_xml(info: &PackageInfo, format_version: u32) -> AppResult<Vec<u8>> {
     let mut writer = Writer::new_with_indent(Vec::new(), b' ', 2);
     write_decl(&mut writer)?;
 
-    let format_version = PACKAGE_FORMAT_VERSION.to_string();
+    let format_version = format_version.to_string();
     writer
         .create_element("manifest")
         .with_attributes([
@@ -655,7 +666,7 @@ pub fn write_package(package: &PackageFile, target: &Path) -> AppResult<()> {
         let write_err = |e: std::io::Error| io_error("Écriture du paquet", e);
 
         zip.start_file(MANIFEST, deflated).map_err(zip_err)?;
-        zip.write_all(&package_manifest_xml(&package.info)?).map_err(write_err)?;
+        zip.write_all(&package_manifest_xml(&package.info, PACKAGE_FORMAT_VERSION)?).map_err(write_err)?;
         zip.start_file(CHECKSUMS, deflated).map_err(zip_err)?;
         zip.write_all(&checksums_xml(&checksums)?).map_err(write_err)?;
         zip.start_file(PACKAGE_DATA, deflated).map_err(zip_err)?;
@@ -685,7 +696,7 @@ pub fn write_package(package: &PackageFile, target: &Path) -> AppResult<()> {
 // ----------------------------------------------------------------------------
 
 /// Lit une entrée entière (taille annoncée vérifiée, jamais plus que la limite).
-fn read_entry(archive: &mut zip::ZipArchive<BufReader<File>>, name: &str) -> AppResult<Vec<u8>> {
+pub(super) fn read_entry(archive: &mut zip::ZipArchive<BufReader<File>>, name: &str) -> AppResult<Vec<u8>> {
     let entry = archive.by_name(name).map_err(|e| not_package(format!("{name} manquant : {e}")))?;
     let declared = entry.size();
     if declared > MAX_PACKAGE_ENTRY_BYTES {
@@ -735,7 +746,8 @@ fn only_children(node: &XmlNode, allowed: &[&str]) -> AppResult<()> {
     }
 }
 
-fn parse_package_manifest(bytes: &[u8]) -> AppResult<PackageInfo> {
+/// Identité du paquet et version de son format (1 : modèles, 2 : données).
+pub(super) fn parse_package_manifest(bytes: &[u8]) -> AppResult<(PackageInfo, u32)> {
     let root = parse_tree(bytes).map_err(|e| not_package(format!("manifest.xml : {:?}", e.detail())))?;
 
     if root.name != "manifest" || attr(&root, "format") != Some(PACKAGE_FORMAT) {
@@ -743,7 +755,7 @@ fn parse_package_manifest(bytes: &[u8]) -> AppResult<PackageInfo> {
     }
     let version: u32 =
         required_attr(&root, "formatVersion")?.parse().map_err(|_| not_package("formatVersion invalide"))?;
-    if version > PACKAGE_FORMAT_VERSION {
+    if version > DATA_PACKAGE_FORMAT_VERSION {
         return Err(package_too_new(format!("FORMAT_TOO_NEW : {version}")));
     }
     let min_app = required_attr(&root, "minAppVersion")?;
@@ -754,7 +766,7 @@ fn parse_package_manifest(bytes: &[u8]) -> AppResult<PackageInfo> {
     let package = children(&root, "package").next().ok_or_else(|| not_package("package manquant"))?;
     let description = children(&root, "description").next().map(|d| d.text.clone()).unwrap_or_default();
 
-    Ok(PackageInfo {
+    let info = PackageInfo {
         id: required_attr(package, "id")?.to_owned(),
         name: required_attr(package, "name")?.to_owned(),
         description,
@@ -762,7 +774,8 @@ fn parse_package_manifest(bytes: &[u8]) -> AppResult<PackageInfo> {
         created_at: required_attr(package, "createdAt")?.to_owned(),
         created_with: attr(&root, "createdWith").unwrap_or_default().to_owned(),
         source_project_type: attr(package, "sourceProjectType").map(str::to_owned),
-    })
+    };
+    Ok((info, version))
 }
 
 fn parse_package_data(bytes: &[u8]) -> AppResult<PackageContent> {
@@ -888,7 +901,10 @@ pub fn read_package(path: &Path) -> AppResult<PackageFile> {
         return Err(not_package("Fichiers manquants"));
     }
 
-    let info = parse_package_manifest(&read_entry(&mut archive, MANIFEST)?)?;
+    let (info, version) = parse_package_manifest(&read_entry(&mut archive, MANIFEST)?)?;
+    if version != PACKAGE_FORMAT_VERSION {
+        return Err(package_damaged(format!("Version de format inattendue : {version}")));
+    }
 
     let checksums = parse_checksums(&read_entry(&mut archive, CHECKSUMS)?)?;
     if checksums.files.len() != 1 {

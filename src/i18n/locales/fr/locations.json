@@ -386,7 +386,7 @@
     "saved": "Enregistré",
     "delete": "Supprimer le lieu",
     "deleteTitle": "Supprimer « {{name}} » ?",
-    "deleteDescription": "Sa fiche et ses images seront supprimées définitivement.",
+    "deleteDescription": "Sa fiche, ses images et ses liens iront dans la corbeille : vous pourrez les restaurer pendant 30 jours.",
     "deleteChildrenUp": "Les lieux qu'il contient ({{count}}) seront déplacés dans « {{parent}} ».",
     "deleteChildrenTop": "Les lieux qu'il contient ({{count}}) remonteront tout en haut.",
     "deleteConfirm": "Supprimer",

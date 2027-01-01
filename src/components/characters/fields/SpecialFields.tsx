@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { useCharacterStore } from "@/stores/characterStore";
 import type { CharacterListKey } from "@/types";
 import { errorText } from "@/lib/errors";
+import { notifyError } from "@/lib/notify";
 
 // ----------------------------------------------------------------------------
 // Libellé d'une valeur de liste
@@ -55,7 +56,6 @@ export function ChoiceField({ id, projectId, list, value, onChange, allowEmpty, 
   const [adding, setAdding] = useState(false);
   const [newValue, setNewValue] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const values = listValues(lists, list);
   // Valeur retirée de la liste depuis : toujours proposée pour ce personnage.
@@ -79,7 +79,6 @@ export function ChoiceField({ id, projectId, list, value, onChange, allowEmpty, 
     }
 
     setBusy(true);
-    setError(null);
 
     try {
       await setList(projectId, list, [...values, added]);
@@ -87,7 +86,7 @@ export function ChoiceField({ id, projectId, list, value, onChange, allowEmpty, 
       setAdding(false);
       setNewValue("");
     } catch (e) {
-      setError(errorText(e));
+      notifyError(errorText(e), "choice:add");
     } finally {
       setBusy(false);
     }
@@ -122,7 +121,6 @@ export function ChoiceField({ id, projectId, list, value, onChange, allowEmpty, 
             <X />
           </Button>
         </div>
-        {error && <p className="text-xs text-destructive">{error}</p>}
       </div>
     );
   }

@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { VersionsButton } from "@/components/history/VersionsDialog";
-import { useUnsavedChanges } from "@/lib/unsavedChanges";
-import { notifyError, notifySaved } from "@/lib/notify";
-import { errorText } from "@/lib/errors";
+import { useRetrySave, useUnsavedChanges } from "@/lib/unsavedChanges";
+import { notifySaveFailed, notifySaved } from "@/lib/notify";
 import { useTranslation } from "react-i18next";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Plus, RefreshCw, Save, X } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { TitleWithInfo } from "@/components/common/TitleWithInfo";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useProjectSynopsis, useSynopsisStore } from "@/stores/synopsisStore";
@@ -185,7 +185,10 @@ export function SynopsisEditView({ projectId, feature }: SynopsisEditViewProps) 
     onUpdate: ({ editor: current }) => setContentHtml(current.getHTML()),
     editorProps: {
       attributes: {
-        class: "prose prose-sm dark:prose-invert max-w-none focus:outline-none min-h-[240px]",
+        role: "textbox",
+        "aria-multiline": "true",
+        "aria-label": t("content"),
+        class: "writing-text prose prose-sm dark:prose-invert max-w-none focus:outline-none min-h-[240px]",
       },
     },
   });
@@ -236,6 +239,7 @@ export function SynopsisEditView({ projectId, feature }: SynopsisEditViewProps) 
   // Enregistrement
   // -------------------------------------------------------------------------
 
+  const retrySave = useRetrySave();
   /**
    * Enregistre ; renvoie `false` en cas d'échec. Utilisé par le bouton,
    * l'enregistrement automatique et la question « Enregistrer ? ».
@@ -284,7 +288,7 @@ export function SynopsisEditView({ projectId, feature }: SynopsisEditViewProps) 
 
       return true;
     } catch (error) {
-      notifyError(`${t("saveFailed")} ${errorText(error)}`, `synopsis:${projectId}`);
+      notifySaveFailed(error, `synopsis:${projectId}`, retrySave);
       return false;
     }
   }
@@ -319,29 +323,25 @@ export function SynopsisEditView({ projectId, feature }: SynopsisEditViewProps) 
             EN-TÊTE
             ================================================================ */}
 
-        <header className="mb-6">
-          <h1 className="sr-only">{feature.label}</h1>
-
-          <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{feature.description}</p>
-        </header>
+        {/* Le titre est déjà sur l'onglet : gardé pour les lecteurs d'écran. */}
+        <h1 className="sr-only">{feature.label}</h1>
 
         {/* ================================================================
             ERREUR
             ================================================================ */}
 
-        {error && (
+        {/* Lecture refusée seulement : un enregistrement refusé est en notification (rien ne bouge). */}
+        {loadFailed && (
           <div
             role="alert"
             className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
           >
             <p>{error}</p>
 
-            {loadFailed && (
-              <Button type="button" variant="outline" size="sm" onClick={() => void fetchSynopsis(projectId)}>
-                <RefreshCw className="mr-2 h-4 w-4" />
-                {t("retry")}
-              </Button>
-            )}
+            <Button type="button" variant="outline" size="sm" onClick={() => void fetchSynopsis(projectId)}>
+              <RefreshCw className="mr-2 h-4 w-4" />
+              {t("retry")}
+            </Button>
           </div>
         )}
 
@@ -355,9 +355,7 @@ export function SynopsisEditView({ projectId, feature }: SynopsisEditViewProps) 
 
         <Card className="mb-8 gap-0 border py-0 shadow-sm ring-0">
           <CardHeader className="border-b px-6 py-5">
-            <CardTitle className="text-base">{t("card.title")}</CardTitle>
-
-            <CardDescription>{t("card.description")}</CardDescription>
+            <TitleWithInfo info={t("card.description")}>{t("card.title")}</TitleWithInfo>
           </CardHeader>
 
           <CardContent className="space-y-8 px-6 py-6">

@@ -7,13 +7,10 @@ import { SheetReading } from "@/components/common/SheetReading";
 import { useInspectorSlot } from "@/components/ui/inspectorSlot";
 import { ProgressBar } from "@/components/novel/NovelSheetCards";
 import { CollapsibleCard, useCollapsible } from "@/components/workspace/views/CollapsibleCard";
-import { api } from "@/lib/api";
-import { errorText } from "@/lib/errors";
-import { notifyError } from "@/lib/notify";
 import { goalPercent } from "@/lib/novel";
-import { episodeFieldsOf, episodeStatusOf, formatMinutes, isOverdue } from "@/lib/series";
+import { episodeStatusOf, formatMinutes, isOverdue } from "@/lib/series";
 import { cn } from "@/lib/utils";
-import { useStructureStore } from "@/stores/structureStore";
+import { saveEpisodeFields } from "@/stores/nodeFields";
 import { EPISODE_STATUSES, type EpisodeFields, type StructureNode } from "@/types";
 import { fieldClass as sharedField } from "@/components/ui/field";
 
@@ -42,7 +39,6 @@ interface EpisodeCardProps {
 export function EpisodeCard({ projectId, node, scenes, writtenScenes, minutes, film = false }: EpisodeCardProps) {
   const { t } = useTranslation(["series", "common"]);
   const [open, setOpen] = useCollapsible(film ? "ganis.nodeSheet.filmSequence.collapsed" : "ganis.nodeSheet.seriesEpisode.collapsed");
-  const applyNode = useStructureStore((s) => s.applyNode);
   const [logline, setLogline] = useState(node.logline);
   const [writer, setWriter] = useState(node.writer);
   const [goal, setGoal] = useState(node.runtimeGoal ? String(node.runtimeGoal) : "");
@@ -51,21 +47,7 @@ export function EpisodeCard({ projectId, node, scenes, writtenScenes, minutes, f
   useEffect(() => setWriter(node.writer), [node.writer]);
   useEffect(() => setGoal(node.runtimeGoal ? String(node.runtimeGoal) : ""), [node.runtimeGoal]);
 
-  const fields: EpisodeFields = episodeFieldsOf(node);
-
-  async function save(changes: Partial<EpisodeFields>) {
-    try {
-      applyNode(
-        projectId,
-        await api.setSeriesEpisode(projectId, node.id, {
-          ...fields,
-          ...changes,
-        }),
-      );
-    } catch (e) {
-      notifyError(errorText(e), "series:episode");
-    }
-  }
+  const save = (changes: Partial<EpisodeFields>) => saveEpisodeFields(projectId, node, changes);
 
   function commitGoal(text = goal) {
     const value = text.trim() === "" ? null : Number.parseInt(text, 10);
@@ -73,7 +55,7 @@ export function EpisodeCard({ projectId, node, scenes, writtenScenes, minutes, f
       setGoal(node.runtimeGoal ? String(node.runtimeGoal) : "");
       return;
     }
-    if ((value || null) !== node.runtimeGoal) void save({ runtimeGoal: value || null });
+    if ((value || null) !== node.runtimeGoal) save({ runtimeGoal: value || null });
   }
 
   const status = episodeStatusOf(node);
@@ -112,7 +94,7 @@ export function EpisodeCard({ projectId, node, scenes, writtenScenes, minutes, f
               value={logline}
               placeholder={t("episode.loglinePlaceholder")}
               onChange={(e) => setLogline(e.target.value)}
-              onBlur={() => logline !== node.logline && void save({ logline })}
+              onBlur={() => logline !== node.logline && save({ logline })}
               className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm leading-6 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             />
           </label>
@@ -151,8 +133,8 @@ export function EpisodeCard({ projectId, node, scenes, writtenScenes, minutes, f
                 maxLength={300}
                 placeholder={t("episode.writerPlaceholder")}
                 onChange={(e) => setWriter(e.target.value)}
-                onBlur={() => writer.trim() !== node.writer && void save({ writer })}
-                onKeyDown={(e) => e.key === "Enter" && writer.trim() !== node.writer && void save({ writer })}
+                onBlur={() => writer.trim() !== node.writer && save({ writer })}
+                onKeyDown={(e) => e.key === "Enter" && writer.trim() !== node.writer && save({ writer })}
                 className={input}
               />
             </label>
@@ -164,19 +146,22 @@ export function EpisodeCard({ projectId, node, scenes, writtenScenes, minutes, f
         {!inDock && <p className="text-sm text-muted-foreground">{t("episode.scenes", { written: writtenScenes, count: scenes })}</p>}
         {!film && (
           <label className={inDock ? "w-full space-y-1.5" : "ml-auto space-y-1.5"}>
-            <span className="block text-sm font-medium">{t("episode.dueDate")}</span>
+            {/* À côté du libellé : la carte ne bouge pas quand l'échéance est dépassée. */}
+            <span className="flex items-baseline justify-between gap-2 text-sm font-medium">
+              {t("episode.dueDate")}
+              {isOverdue(node) && (
+                <span id={`due-${node.id}`} className="text-xs font-normal text-destructive">
+                  {t("episode.overdue")}
+                </span>
+              )}
+            </span>
             <input
               type="date"
               value={node.dueDate ?? ""}
-              onChange={(e) => (e.target.value || null) !== (node.dueDate ?? null) && void save({ dueDate: e.target.value || null })}
+              onChange={(e) => (e.target.value || null) !== (node.dueDate ?? null) && save({ dueDate: e.target.value || null })}
               className={cn(input, !inDock && "w-44", isOverdue(node) && "border-destructive text-destructive")}
               aria-describedby={isOverdue(node) ? `due-${node.id}` : undefined}
             />
-            {isOverdue(node) && (
-              <span id={`due-${node.id}`} className="block text-xs text-destructive">
-                {t("episode.overdue")}
-              </span>
-            )}
           </label>
         )}
       </div>
@@ -186,7 +171,7 @@ export function EpisodeCard({ projectId, node, scenes, writtenScenes, minutes, f
         <select
           id={`episode-status-${node.id}`}
           value={status}
-          onChange={(e) => e.target.value !== status && void save({ episodeStatus: e.target.value as EpisodeFields["episodeStatus"] })}
+          onChange={(e) => e.target.value !== status && save({ episodeStatus: e.target.value as EpisodeFields["episodeStatus"] })}
           className={input}
         >
           {EPISODE_STATUSES.map((value) => (

@@ -113,6 +113,14 @@
     "estimate": "Durée estimée : {{duration}}"
   },
   "progress": {
+    "tabs": {
+      "details": "Fiche du film",
+      "progress": "Avancement",
+      "rhythm": "Rythme",
+      "episodes": "Épisodes",
+      "arcs": "Arcs",
+      "speaking": "Temps de parole"
+    },
     "title": "Suivi des épisodes",
     "loading": "Chargement…",
     "failed": "Impossible de charger le suivi.",
@@ -132,7 +140,6 @@
       "due": "Échéance"
     },
     "noSeason": "Sans saison",
-    "season": "{{label}} · {{duration}}",
     "overGoal": "Au-delà de la durée visée"
   },
   "film": {
@@ -144,12 +151,11 @@
     "sequences_other": "{{count}} séquences",
     "sequence": "Séquence",
     "noAct": "Hors acte",
-    "act": "{{label}} · {{duration}} · {{share}} % du film",
+    "act": "{{duration}} · {{share}} % du film",
     "details": {
-      "title": "Fiche du film",
+      "essentials": "L'essentiel",
       "description": "Logline, durée visée et scénariste du film entier ; ils figurent sur la page de titre de l'export.",
       "loglinePlaceholder": "Le film en une phrase : qui veut quoi, et ce qui l'en empêche.",
-      "ofGoal": "{{duration}} / {{goal}}",
       "runtimeGoalPlaceholder": "Ex. 100",
       "writerPlaceholder": "Qui écrit ce film ?"
     }
@@ -268,7 +274,8 @@
     "sceneCount_one": "{{count}} scène",
     "sceneCount_other": "{{count}} scènes",
     "groupCount_one": "{{count}} groupe de tournage",
-    "groupCount_other": "{{count}} groupes de tournage"
+    "groupCount_other": "{{count}} groupes de tournage",
+    "damaged": "Dépouillement illisible — scènes : {{scenes}}"
   },
   "board": {
     "description": "Une carte par scène, de la couleur de son acte. Glissez une carte pour la déplacer ; double-cliquez pour ouvrir la scène.",
@@ -344,7 +351,6 @@
     "exportTitle": "Exporter la bible de la série"
   },
   "arcs": {
-    "title": "Arcs de la saison",
     "lane": "Trame",
     "openBoard": "Ouvrir la trame",
     "empty": "Aucune trame n'avance encore dans ces épisodes. Reliez les événements de la Trame aux scènes depuis leur fiche.",

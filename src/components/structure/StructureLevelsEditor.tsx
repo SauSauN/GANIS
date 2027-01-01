@@ -1,7 +1,8 @@
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { NumberStepper } from "@/components/common/NumberStepper";
 import { useEffect, useMemo, useState, type ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
-import { BetweenHorizontalEnd, BetweenHorizontalStart, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
+import { BetweenHorizontalEnd, BetweenHorizontalStart, Trash2 } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +25,6 @@ import { cn } from "@/lib/utils";
 import type { Structure, StructureNumbering } from "@/types";
 import { errorText } from "@/lib/errors";
 import { notifyError, notifySaved } from "@/lib/notify";
-import { IconSwap } from "@/components/common/IconSwap";
 import { fieldBase } from "@/components/ui/field";
 
 const fieldClass = fieldBase;
@@ -318,9 +318,7 @@ export function StructureLevelsEditor({ projectId, structure, levels, onSaved, o
                 onClick={() => toggleMore(level.key)}
                 className="mt-2 ml-auto flex w-fit items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
-                <IconSwap state={expanded.has(level.key)}>
-                  {expanded.has(level.key) ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
-                </IconSwap>
+                <DisclosureIcon open={expanded.has(level.key)} className="size-3.5" />
                 {expanded.has(level.key) ? t("levels.showLess") : t("levels.showMore")}
               </button>
             </li>

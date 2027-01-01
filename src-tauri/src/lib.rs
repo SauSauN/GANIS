@@ -108,11 +108,18 @@ fn open_startup_window(app: &mut tauri::App) -> tauri::Result<()> {
 /// `http(s)://tauri.localhost` (Windows). Développement : serveur Vite
 /// local. `blob:` et `about:` servent aux cadres internes (aperçu PDF).
 fn is_app_url(url: &tauri::Url) -> bool {
+    is_app_url_in(url, cfg!(debug_assertions))
+}
+
+/// `dev` : version de développement, la seule où le serveur Vite local est
+/// accepté. La version publiée refuse `localhost` : un autre programme de
+/// l'ordinateur pourrait y servir une page.
+fn is_app_url_in(url: &tauri::Url, dev: bool) -> bool {
     match url.scheme() {
         "tauri" | "blob" | "about" => true,
         "http" | "https" => match url.host_str() {
             Some("tauri.localhost") => true,
-            Some("localhost" | "127.0.0.1") => cfg!(debug_assertions),
+            Some("localhost" | "127.0.0.1") => dev,
             _ => false,
         },
         _ => false,
@@ -174,6 +181,11 @@ pub fn run() {
             None,
         ))))
         // `.ganixpkg` ouvert par double-clic au lancement de GANIS.
+        .manage(commands::ganixpkg::PendingData::default())
+        // `.ganix` protégé en attente de son mot de passe, et dossier choisi
+        // pour les copies externes.
+        .manage(commands::ganix::LockedGanix::default())
+        .manage(commands::backups::ChosenFolder::default())
         .manage(commands::ganixpkg::OpenedPackage(std::sync::Mutex::new(commands::ganixpkg::package_in_args(
             std::env::args(),
             None,
@@ -182,6 +194,8 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(services::update_service::UpdateControl::default())
         .setup(|app| {
             // -----------------------------------------------------------------
             // 0. Fenêtre de démarrage
@@ -229,6 +243,12 @@ pub fn run() {
                     app.manage(commands::device::DeviceLock { data_dir, issue });
                     return Ok(());
                 }
+                // Base disparue ou abîmée : l'interface propose ses copies.
+                db::app_db::AppDbOpen::Lost(loss) => {
+                    tracing::error!(loss = loss.as_str(), "Base de l'application perdue");
+                    app.manage(commands::device::DataLoss { data_dir, loss });
+                    return Ok(());
+                }
             };
 
             // -----------------------------------------------------------------
@@ -245,6 +265,7 @@ pub fn run() {
             services::backup_service::clean_partial_backups(&data_dir);
 
             let state = AppState::new(app_db, data_dir);
+            tauri::async_runtime::block_on(backup_app_db(&state));
 
             // Projets restés plus de 30 jours dans la corbeille : supprimés
             // définitivement.
@@ -262,10 +283,13 @@ pub fn run() {
                 loop {
                     ticks.tick().await;
                     let state = handle.state::<AppState>();
+                    backup_app_db(&state).await;
                     let settings = services::backup_service::load_settings(&state.data_dir);
                     if let Some(interval) = settings.interval() {
                         services::backup_service::backup_open_projects(&state, interval).await;
                     }
+                    // Dossier externe choisi par le compte : une fois par jour.
+                    services::external_backup_service::copy_open_projects(&state).await;
                 }
             });
 
@@ -291,9 +315,15 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             app_info,
             commands::device::device_status,
+            commands::device::list_app_backups,
+            commands::device::restore_app_backup,
+            commands::device::start_over_without_app_db,
             commands::device::restore_device_key,
             commands::device::save_device_key_backup,
             commands::window::show_snap_layouts,
+            commands::update::can_install_update,
+            commands::update::install_update,
+            commands::update::cancel_update,
             commands::ganix::take_opened_ganix,
             commands::ganixpkg::take_opened_package,
             commands::ganixpkg::has_opened_package,
@@ -309,6 +339,11 @@ pub fn run() {
             commands::backups::restore_project_backup,
             commands::backups::get_backup_settings,
             commands::backups::set_backup_settings,
+            commands::backups::get_external_backup,
+            commands::backups::pick_external_backup_folder,
+            commands::backups::enable_external_backup,
+            commands::backups::disable_external_backup,
+            commands::backups::run_external_backup,
             commands::auth::set_session_idle_limit,
             commands::auth::recover_account,
             commands::auth::regenerate_recovery_key,
@@ -337,10 +372,15 @@ pub fn run() {
             commands::projects::purge_project,
             commands::ganix::export_project,
             commands::ganix::inspect_ganix,
+            commands::ganix::unlock_ganix,
+            commands::ganix::forget_locked_ganix,
             commands::ganix::confirm_ganix_import,
             commands::ganix::cancel_ganix_import,
             commands::ganixpkg::export_package,
             commands::ganixpkg::open_package,
+            commands::ganixpkg::list_package_sheets,
+            commands::ganixpkg::export_sheets,
+            commands::ganixpkg::import_sheets,
             commands::synopsis::get_synopsis,
             commands::synopsis::update_synopsis,
             commands::project_images::get_project_logo,
@@ -366,6 +406,7 @@ pub fn run() {
             commands::novel::set_manuscript_goal,
             commands::novel::find_in_manuscript,
             commands::novel::replace_in_manuscript,
+            commands::novel::undo_replace_in_manuscript,
             commands::novel::get_writing_stats,
             commands::novel::set_daily_goal,
             commands::novel::import_manuscript,
@@ -583,6 +624,14 @@ pub fn run() {
         });
 }
 
+/// Copie `app.db` si elle a changé ; un échec est journalisé et la copie
+/// sera retentée une minute plus tard.
+async fn backup_app_db(state: &AppState) {
+    if let Err(error) = services::app_backup_service::backup_if_needed(&state.app_db, &state.data_dir).await {
+        tracing::error!(error = %error, "Copie de sécurité d'app.db impossible");
+    }
+}
+
 /// Fermeture de GANIS : les documents ouverts dans une autre application
 /// sont repris une dernière fois (compte connecté et espace public), puis
 /// les copies de travail dont le contenu est dans le projet sont
@@ -600,13 +649,14 @@ fn close_open_documents_on_exit(app: &tauri::AppHandle) {
         services::auth_service::reclaim_open_documents(&state, commands::documents::PUBLIC_OPEN_DIR).await;
         // Copies du compte : supprimées ou chiffrées avec sa clé.
         state.close_session().await;
+        backup_app_db(&state).await;
     });
     services::document_service::prune_open_copies(&state.data_dir);
 }
 
 #[cfg(test)]
 mod tests {
-    use super::is_app_url;
+    use super::{is_app_url, is_app_url_in};
 
     fn url(text: &str) -> tauri::Url {
         text.parse().unwrap()
@@ -623,5 +673,17 @@ mod tests {
         assert!(!is_app_url(&url("https://tauri.localhost.example.org/")));
         assert!(!is_app_url(&url("file:///C:/Windows/win.ini")));
         assert!(!is_app_url(&url("javascript:alert(1)")));
+    }
+
+    #[test]
+    fn the_local_server_is_only_accepted_in_development() {
+        for local in ["http://localhost:1420/", "http://127.0.0.1:1420/", "https://localhost/"] {
+            assert!(is_app_url_in(&url(local), true), "{local}");
+            assert!(!is_app_url_in(&url(local), false), "{local}");
+        }
+
+        // L'adresse de la version publiée est acceptée partout.
+        assert!(is_app_url_in(&url("http://tauri.localhost/index.html"), false));
+        assert!(is_app_url_in(&url("tauri://localhost/"), false));
     }
 }

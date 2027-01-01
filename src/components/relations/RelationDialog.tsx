@@ -1,9 +1,10 @@
+import { DisclosureIcon } from "@/components/common/DisclosureIcon";
 import { NumberStepper } from "@/components/common/NumberStepper";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useReturnFocus } from "@/lib/useReturnFocus";
-import { ArrowLeftRight, ArrowRight, ChevronRight, Repeat, Unlink, X } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, Repeat, Unlink, X } from "lucide-react";
 import { LoadingDots } from "@/components/common/LoadingDots";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,8 +25,10 @@ import type { RelationInput } from "@/types";
 import { errorText } from "@/lib/errors";
 import { InfoTip } from "@/components/common/InfoTip";
 import { IconSwap } from "@/components/common/IconSwap";
+import { PanelLeftEdge, usePanelWidth } from "@/components/common/PanelLeftEdge";
 import { useInspectorSlot } from "@/components/ui/inspectorSlot";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle, keepFocusInside } from "@/components/ui/dialog";
+import { FormErrorLine } from "@/components/common/ErrorLine";
 
 interface RelationDialogProps {
   projectId: string;
@@ -120,6 +123,8 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
   /** Second affichage des fiches : le panneau va dans l'inspecteur, à droite, au lieu de flotter sur la fiche. */
   const slot = useInspectorSlot();
   const inPanel = !fullscreen && slot !== null;
+  /** Largeur du panneau flottant, tirée par son bord gauche (l'inspecteur a la sienne). */
+  const panelWidth = usePanelWidth("ganis.relation.panelWidth", 368, 800);
 
   // Inspecteur fermé : on l'ouvre, le panneau s'y affiche au rendu suivant.
   // Inspecteur fermé par sa croix une fois le panneau affiché : la relation est abandonnée.
@@ -286,7 +291,8 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
       aria-modal={inPanel ? undefined : "true"}
       aria-labelledby={inPanel ? undefined : "relation-panel-title"}
       aria-label={inPanel ? (relationId ? t("form.editTitle") : t("form.createTitle")) : undefined}
-      className={cn("flex flex-col", inPanel ? "" : "h-full w-full max-w-[23rem] border-l bg-card shadow-2xl")}
+      className={cn("flex flex-col", inPanel ? "" : "relative h-full max-w-full shrink-0 border-l bg-card shadow-2xl")}
+      style={inPanel ? undefined : { width: panelWidth.width }}
     >
       <form ref={formRef} onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
         {/* En-tête (pas dans l'inspecteur : il a déjà son titre et sa croix) */}
@@ -433,7 +439,7 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
               onClick={() => setShowDetails((value) => !value)}
               className="-ml-1 flex items-center gap-1 rounded-md px-1 py-1 text-left text-sm font-semibold hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
-              <ChevronRight className={cn("size-4 transition-transform", showDetails && "rotate-90")} aria-hidden="true" />
+              <DisclosureIcon open={showDetails} />
               {t("form.moreDetails")}
             </button>
 
@@ -509,11 +515,7 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
             )}
           </section>
 
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
+          <FormErrorLine message={error} className="my-0" />
         </div>
 
         {/* Pied, hors de l'inspecteur seulement : là, « Enregistrer » et « Rompre » sont dans la barre du bas de la fiche. */}
@@ -545,6 +547,7 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
           </div>
         )}
       </form>
+      {!inPanel && <PanelLeftEdge panel={panelWidth} />}
     </div>
   );
 
@@ -563,7 +566,7 @@ export function RelationDialog({ projectId, open, relationId, initial, onClose, 
         <DialogTitle>{t("form.deleteConfirm")}</DialogTitle>
         <DialogDescription>{t("form.deleteDescription")}</DialogDescription>
       </DialogHeader>
-      <DialogFooter className="mt-6 gap-2">
+      <DialogFooter>
         <Button variant="ghost" disabled={busy} onClick={() => setConfirmDelete(false)}>
           {t("form.cancel")}
         </Button>

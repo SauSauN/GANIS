@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { api, isTauri } from "@/lib/api";
 import { errorText } from "@/lib/errors";
-import type { DeviceLockIssue } from "@/types";
+import type { DataLossKind, DeviceLockIssue } from "@/types";
 
 /*
  * État de la configuration initiale (§37.9).
@@ -30,6 +30,12 @@ interface SetupState {
    */
   deviceLock: DeviceLockIssue | null;
 
+  /**
+   * Base des comptes et des clés disparue ou abîmée : une copie de sécurité
+   * est proposée avant toute autre page.
+   */
+  dataLoss: DataLossKind | null;
+
   /** Interroge Rust pour savoir si un compte existe. */
   check: () => Promise<void>;
 
@@ -41,6 +47,7 @@ export const useSetupStore = create<SetupState>((set) => ({
   needsSetup: null,
   error: null,
   deviceLock: null,
+  dataLoss: null,
 
   check: async () => {
     // Hors de Tauri (simple navigateur, mode démo), il n'y a pas de
@@ -54,6 +61,11 @@ export const useSetupStore = create<SetupState>((set) => ({
       const device = await api.deviceStatus();
       if (device.locked) {
         set({ deviceLock: device.issue ?? "missing", needsSetup: null, error: null });
+        return;
+      }
+
+      if (device.loss) {
+        set({ dataLoss: device.loss, needsSetup: null, error: null });
         return;
       }
 

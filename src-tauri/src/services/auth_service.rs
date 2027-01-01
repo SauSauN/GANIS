@@ -537,6 +537,7 @@ pub async fn delete_own_account(state: &AppState, password: &str) -> AppResult<V
     let project_ids = crate::services::project_service::list_project_ids_for_user(&state.app_db, &user.id).await?;
 
     session_service::delete_user_sessions(&state.app_db, &user.id).await?;
+    crate::services::external_backup_service::forget_account(&state.app_db, &user.id).await?;
     user_service::delete_by_id(&state.app_db, &user.id).await?;
     state.close_session().await;
 
@@ -1168,15 +1169,17 @@ mod tests {
 
         // L'ancien secret marche encore, et le nouveau aussi (le serveur
         // peut l'avoir reçu).
-        recover_with_email(&state, "denise", &[first.secret.to_string()], "plume-violette-2").await.unwrap();
-        recover_with_email(&state, "denise", &[second.secret.to_string()], "plume-violette-3").await.unwrap();
+        recover_with_email(&state, "denise", std::slice::from_ref(&*first.secret), "plume-violette-2").await.unwrap();
+        recover_with_email(&state, "denise", std::slice::from_ref(&*second.secret), "plume-violette-3").await.unwrap();
 
         // Confirmation : seul le nouveau reste.
         login_user(&state, "denise", "plume-violette-3").await.unwrap();
         confirm_email_recovery(&state, &user.id, &second.secret).await.unwrap();
         assert!(!keyring_service::has_slot(&pool, &user.id, SlotKind::EmailPending).await.unwrap());
-        assert!(recover_with_email(&state, "denise", &[first.secret.to_string()], "plume-violette-4").await.is_err());
-        recover_with_email(&state, "denise", &[second.secret.to_string()], "plume-violette-5").await.unwrap();
+        assert!(recover_with_email(&state, "denise", std::slice::from_ref(&*first.secret), "plume-violette-4")
+            .await
+            .is_err());
+        recover_with_email(&state, "denise", std::slice::from_ref(&*second.secret), "plume-violette-5").await.unwrap();
 
         let _ = std::fs::remove_dir_all(data_dir);
     }

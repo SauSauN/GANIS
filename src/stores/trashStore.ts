@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { api } from "@/lib/api";
 import type { TrashItem } from "@/types";
 import { errorText } from "@/lib/errors";
+import { createReader } from "@/stores/helpers";
 
 /*
  * Contenu de la corbeille du projet ouvert. Relu à l'ouverture de la vue
@@ -24,7 +25,11 @@ interface TrashState {
   reset: () => void;
 }
 
-let latest = 0;
+/** Lecture en cours : refaite si un enregistrement passe devant. */
+const reader = createReader(() => {
+  const { items } = useTrashStore.getState();
+  return [items];
+});
 
 export const useTrashStore = create<TrashState>((set, get) => ({
   projectId: null,
@@ -34,21 +39,21 @@ export const useTrashStore = create<TrashState>((set, get) => ({
   error: null,
 
   fetchTrash: async (projectId) => {
-    const request = ++latest;
     const same = get().projectId === projectId;
     set({ projectId, items: same ? get().items : [], loading: true, error: null, loaded: same && get().loaded });
-    try {
-      const items = await api.listTrash(projectId);
-      if (request !== latest) return;
-      set({ items, loaded: true, loading: false });
-    } catch (error) {
-      if (request !== latest) return;
-      set({ loading: false, error: errorText(error, "errors:load.trash") });
-    }
+    await reader.read(
+      () => api.listTrash(projectId),
+      (items) => {
+        set({ items, loaded: true, loading: false });
+      },
+      (error) => {
+        set({ loading: false, error: errorText(error, "errors:load.trash") });
+      },
+    );
   },
 
   invalidate: (projectId) => {
-    if (get().projectId === projectId && get().loaded) void get().fetchTrash(projectId);
+    if (get().projectId === projectId && (get().loaded || get().loading)) void get().fetchTrash(projectId);
   },
 
   remove: (projectId, id) => {
@@ -66,7 +71,7 @@ export const useTrashStore = create<TrashState>((set, get) => ({
   },
 
   reset: () => {
-    latest++;
+    reader.cancel();
     set({ projectId: null, items: [], loaded: false, loading: false, error: null });
   },
 }));

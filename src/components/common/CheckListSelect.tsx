@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, Search } from "lucide-react";
 import { useCloseOnScroll } from "@/lib/useCloseOnScroll";
+import { fold } from "@/lib/glossary";
 import { cn } from "@/lib/utils";
 
 export interface CheckOption {
@@ -82,8 +83,8 @@ export function CheckListSelect({ label, options, selected, onToggle, max, disab
     if (focusButton) buttonRef.current?.focus();
   }
 
-  const needle = query.trim().toLocaleLowerCase();
-  const shown = needle ? options.filter((option) => option.label.toLocaleLowerCase().includes(needle)) : options;
+  const needle = fold(query.trim());
+  const shown = needle ? options.filter((option) => fold(option.label).includes(needle)) : options;
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const items = Array.from(listRef.current?.querySelectorAll<HTMLElement>("[role='option']:not([aria-disabled='true'])") ?? []);
